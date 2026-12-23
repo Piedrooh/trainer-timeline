@@ -1,0 +1,19 @@
+*{box-sizing:border-box}
+html,body{margin:0;background:#0E2A66;color:#F8F8F8;font-family:'Press Start 2P',monospace}
+a{color:#F8D838}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:1520px;margin:0 auto;padding:16px}
+.brand{color:#F8F8F8;text-decoration:none;font-size:14px;text-shadow:2px 2px 0 #101838}
+.nav{display:flex;gap:16px;flex-wrap:wrap;font-size:10px}
+.nav a{text-decoration:none;padding:10px 8px;min-height:44px;display:inline-flex;align-items:center}
+main{max-width:1520px;margin:0 auto;padding:0 16px 24px}
+.ttl{font-size:16px;line-height:28px;margin:8px 0 16px;text-shadow:2px 2px 0 #101838}
+.ttl small{display:block;font-size:10px;color:#B8C8F0}
+.board{margin:0 0 32px}
+.lab{font-size:11px;color:#B8C8F0;margin:0 0 10px}
+.fit{position:relative;overflow:hidden;width:100%}
+.inner{transform-origin:0 0;position:absolute;left:0;top:0}
+.tile{display:block;color:inherit;text-decoration:none;flex-shrink:0;transition:transform .12s}
+.tile:hover,.tile:focus-visible{transform:translateY(-4px)}
+.tile:focus-visible{outline:3px solid #F8D838;outline-offset:4px}
+.foot{text-align:center;font-size:8px;color:#8898C8;padding:24px 16px 40px}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
