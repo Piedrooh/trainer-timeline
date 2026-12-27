@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conceito · menu de jogo</title>
+<style>
+@font-face{font-family:PS;src:url(../fonts/press-start-2p-latin.woff2) format('woff2')}
+@font-face{font-family:PS;src:url(../fonts/press-start-2p-latin-ext.woff2) format('woff2');unicode-range:U+0100-024F}
+@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-400-normal.woff2) format('woff2');font-weight:400}
+@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-800-normal.woff2) format('woff2');font-weight:800}
+:root{--ink:#101838;--paper:#f8f8f8;--blue:#4868b0;--rc:#c8385a;--rcd:#7a1f37;--gold:#f8d838}
+*{box-sizing:border-box}
+body{margin:0;font:400 16px/1.6 Nunito,sans-serif;color:var(--paper);background:#0b1033;min-height:100vh;overflow-x:hidden}
+.px{font-family:PS,monospace;letter-spacing:0;-webkit-font-smoothing:none}
+/* fundo: mapa pixelado em tom da região + xadrez de pixel (dither) + faixa diagonal */
+.bg{position:fixed;inset:0;z-index:-1;background:#0b1033}
+.bg::before{content:"";position:absolute;inset:0;background:url(../img/a9011970ebed6330fd2b7c78af93c1ff.png) center/cover;image-rendering:pixelated;opacity:.28;filter:saturate(.6) hue-rotate(-20deg)}
+.bg::after{content:"";position:absolute;inset:0;
+ background:repeating-conic-gradient(rgba(11,16,51,.55) 0 25%,rgba(11,16,51,.85) 0 50%) 0 0/4px 4px,
+ linear-gradient(180deg,rgba(200,56,90,.35),transparent 40%)}
+/* moldura de janela do jogo (igual ao Trainer Card) */
+.win{position:relative;border:4px solid var(--ink);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 6px var(--blue);
+ clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px);
+ background:linear-gradient(180deg,#24306e,#18205a)}
+.win.paper{background:var(--paper);color:var(--ink)}
+.win.red{box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 6px var(--rcd);background:linear-gradient(180deg,var(--rc),var(--rcd))}
+/* placa de título */
+.plate{display:inline-flex;align-items:center;gap:10px;padding:10px 14px 9px;font-size:11px;color:#fff;text-shadow:2px 2px 0 var(--ink)}
+.pb{width:16px;height:16px;flex:0 0 16px;background:
+ linear-gradient(var(--ink),var(--ink)) 0 7px/16px 2px no-repeat,
+ radial-gradient(circle,var(--paper) 0 2px,var(--ink) 2.5px 4px,transparent 4.5px),
+ linear-gradient(180deg,#e83838 50%,var(--paper) 50%);border:2px solid var(--ink);border-radius:50%}
+/* botões de toque do DS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;min-width:44px;padding:0 12px;border:3px solid var(--ink);
+ background:linear-gradient(180deg,#fff 0 50%,#dfe4f2 50%);box-shadow:inset 0 -5px 0 #a7b0cc,inset 0 2px 0 #fff;color:var(--ink);text-decoration:none;font-size:9px;
+ clip-path:polygon(3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px),0 3px)}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 #a7b0cc}
+.btn.rc{background:linear-gradient(180deg,#e0506f 0 50%,var(--rc) 50%);box-shadow:inset 0 -5px 0 var(--rcd),inset 0 2px 0 #f08aa0;color:#fff;text-shadow:1px 1px 0 var(--ink)}
+.arr{width:8px;height:14px;background:currentColor;clip-path:polygon(0 0,25% 0,25% 14.3%,50% 14.3%,50% 28.6%,75% 28.6%,75% 42.9%,100% 42.9%,100% 57.1%,75% 57.1%,75% 71.4%,50% 71.4%,50% 85.7%,25% 85.7%,25% 100%,0 100%)}
+.arr.l{transform:scaleX(-1)}
+/* topo */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--ink);border-bottom:4px solid var(--rc);box-shadow:0 4px 0 var(--ink)}
+.top h1{flex:1;margin:0;font-size:13px;line-height:1.5;color:#fff}
+.top h1 small{display:block;font:800 12px/1.2 Nunito;color:#b8c8f0;letter-spacing:.02em}
+main{max-width:720px;margin:0 auto;padding:18px 14px 60px}
+/* banner do capítulo */
+.banner{display:flex;gap:14px;align-items:center;padding:16px}
+.banner .pt{width:104px;height:104px;flex:0 0 104px;image-rendering:pixelated;border:4px solid var(--ink);box-shadow:0 0 0 3px var(--paper);background:#c8dcf8}
+.cap{display:inline-block;padding:5px 8px 4px;background:var(--gold);color:var(--ink);font-size:8px;border:2px solid var(--ink)}
+.banner h2{margin:10px 0 6px;font-size:22px;line-height:1.2;text-shadow:3px 3px 0 var(--ink)}
+.banner p{margin:0;font-weight:800;color:#ffd6df}
+.hp{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:8px}
+.hp .bar{flex:1;height:8px;border:2px solid var(--ink);background:#2a2a2a;position:relative}
+.hp .bar i{position:absolute;inset:0 30% 0 0;background:linear-gradient(180deg,#78f878 0 50%,#38c838 50%)}
+/* menu de abas (caixa branca com cursor) */
+.menu{display:flex;gap:4px;margin:16px 0;padding:10px 12px;overflow-x:auto;scrollbar-width:none}
+.menu a{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px;color:var(--ink);text-decoration:none;font-size:9px}
+.menu a::before{content:"";width:6px;height:10px;background:transparent;clip-path:polygon(0 0,33% 0,33% 20%,66% 20%,66% 40%,100% 40%,100% 60%,66% 60%,66% 80%,33% 80%,33% 100%,0 100%)}
+.menu a.on::before{background:var(--ink);animation:blink 1s steps(1) infinite}
+.menu a.on{color:var(--rc)}
+@keyframes blink{50%{opacity:0}}
+h3.sec{margin:26px 0 12px}
+/* time: tela de grupo do jogo */
+.slot{margin-bottom:14px;padding:12px}
+.slot .row{display:flex;gap:12px;align-items:center}
+.stage{position:relative;width:110px;height:96px;flex:0 0 110px;display:flex;align-items:flex-end;justify-content:center}
+.stage::before{content:"";position:absolute;left:8px;right:8px;bottom:2px;height:22px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.35),rgba(255,255,255,.08) 60%,transparent 70%);border:2px solid rgba(255,255,255,.25)}
+.stage img{position:relative;max-width:110px;max-height:96px;image-rendering:pixelated}
+.id .n{font-size:8px;color:var(--gold)}
+.id b{display:block;margin:6px 0 4px;font-size:13px;line-height:1.4;color:#fff;text-shadow:2px 2px 0 var(--ink)}
+.id span{font-weight:800;font-size:14px;color:#ffd6df}
+.tags{display:flex;gap:6px;margin-top:8px}
+.tg{padding:4px 6px 3px;font-size:7px;border:2px solid var(--ink);background:var(--paper);color:var(--ink)}
+.tg.mg{background:linear-gradient(90deg,#f8a8d8,#a8d8f8,#f8f0a8)}
+.say{position:relative;margin:12px 0 0;padding:14px 16px 16px;font:800 15px/1.5 Nunito}
+.say small{display:inline-block;margin-left:6px;padding:2px 6px;font:400 7px/1.4 PS;border:2px dashed var(--rc);color:var(--rc);vertical-align:middle}
+.say::after{content:"";position:absolute;right:14px;bottom:8px;width:10px;height:6px;background:var(--rc);clip-path:polygon(0 0,100% 0,100% 33%,80% 33%,80% 66%,60% 66%,60% 100%,40% 100%,40% 66%,20% 66%,20% 33%,0 33%);animation:bob .8s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(2px)}}
+/* dossiê */
+.dos{padding:18px}
+.dos p{margin:0 0 12px;font-size:16px;line-height:1.7}
+.ficha{margin-top:14px;display:grid;gap:6px}
+.ficha div{display:grid;grid-template-columns:96px 1fr;align-items:stretch;border:2px solid var(--ink)}
+.ficha dt{display:flex;align-items:center;padding:6px 8px;background:var(--rc);font-size:7px;color:#fff;text-shadow:1px 1px 0 var(--ink)}
+.ficha dd{margin:0;padding:6px 10px;background:var(--paper);color:var(--ink);font-weight:800;font-size:14px}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.nav .btn{height:56px;justify-content:space-between;font-size:9px}
+.note{margin-top:28px;font-size:13px;color:#b8c8f0;text-align:center}
+</style></head><body>
+<div class="bg"></div>
+<header class="top">
+ <a class="btn px" href="#"><i class="arr l"></i>LINHA</a>
+ <h1 class="px">KALOS<small>X / Y</small></h1>
+ <a class="btn" href="#" aria-label="anterior"><i class="arr l"></i></a>
+ <a class="btn rc" href="#" aria-label="próximo"><i class="arr"></i></a>
+</header>
+<main>
+ <section class="win red banner">
+  <img class="pt" src="../img/1fefb46e6aae890dadaf788b08e087ed.png" alt="">
+  <div>
+   <span class="cap px">CAPÍTULO 06</span>
+   <h2 class="px">KALOS</h2>
+   <p>Pokémon X e Y · 14 a 15 anos</p>
+   <div class="hp px">JORNADA<span class="bar"><i></i></span>6/15</div>
+  </div>
+ </section>
+
+ <nav class="win paper menu px"><a href="#">DOSSIÊ</a><a class="on" href="#">POKÉMON</a><a href="#">CARD</a><a href="#">HALL</a><a href="#">SHEET</a></nav>
+
+ <h3 class="sec"><span class="win red plate px"><i class="pb"></i>POKÉMON</span></h3>
+ <div class="win slot">
+  <div class="row">
+   <div class="stage"><img src="../img/anim/kalos-0.gif" alt="Chesnaught"></div>
+   <div class="id"><span class="n px">Nº 01</span><b class="px">BRIGARON</b><span>Chesnaught</span><div class="tags px"><i class="tg mg">MEGA</i><i class="tg">INICIAL</i></div></div>
+  </div>
+  <p class="win paper say">Inspiração a definir.</p>
+ </div>
+ <div class="win slot">
+  <div class="row">
+   <div class="stage"><img src="../img/anim/kalos-1.gif" alt="Talonflame"></div>
+   <div class="id"><span class="n px">Nº 02</span><b class="px">PEREGRINUS</b><span>Talonflame</span></div>
+  </div>
+  <p class="win paper say">Falco peregrinus, o falcão-peregrino. <small>PALPITE</small></p>
+ </div>
+
+ <h3 class="sec"><span class="win red plate px"><i class="pb"></i>DOSSIÊ</span></h3>
+ <section class="win dos">
+  <p>Intrigado pela Mega Evolução que conheceu em Kanto, o jovem treinador viaja para Kalos, centro das pesquisas sobre o fenômeno…</p>
+  <dl class="ficha"><div><dt class="px">JOGO</dt><dd>Pokémon X e Y</dd></div><div><dt class="px">INICIAL</dt><dd>Chespin</dd></div><div><dt class="px">IDADE</dt><dd>14 a 15 anos</dd></div></dl>
+ </section>
+
+ <div class="nav px"><a class="btn" href="#"><i class="arr l"></i>KANTO</a><a class="btn rc" href="#">ALOLA<i class="arr"></i></a></div>
+ <p class="note">Conceito: só esta tela, para aprovar o estilo.</p>
+</main>
+</body></html>
