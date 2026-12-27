@@ -149,6 +149,11 @@ ZCRYSTAL = {'Incineroar': ('incinium-z', 'Incinium Z'), 'Lycanroc Dusk Form': ('
             'Alolan Ninetales': ('icium-z', 'Icium Z'), 'Wishiwashi': ('waterium-z', 'Waterium Z'),
             'Silvally': ('normalium-z', 'Normalium Z')}
 
+SILVALLY = [('normal', 'Normal'), ('fighting', 'Lutador'), ('flying', 'Voador'), ('poison', 'Venenoso'), ('ground', 'Terrestre'),
+            ('rock', 'Pedra'), ('bug', 'Inseto'), ('ghost', 'Fantasma'), ('steel', 'Aço'), ('fire', 'Fogo'), ('water', 'Água'),
+            ('grass', 'Planta'), ('electric', 'Elétrico'), ('psychic', 'Psíquico'), ('ice', 'Gelo'), ('dragon', 'Dragão'),
+            ('dark', 'Sombrio'), ('fairy', 'Fada')]
+
 
 def pokemon_html(h, u, slug):
     eq = equipe(h)
@@ -199,7 +204,19 @@ def pokemon_html(h, u, slug):
             mg = (f'<button class="mstone{" gmax" if mkind != "Mega" else ""}" type="button" aria-pressed="false" data-k="{mkind}" data-a="{u}{a_src}" data-b="{u}{mega_src}" data-n="{H.escape(nome)}" '
                   f'data-as="width:{aw}px;height:{ah}px" data-bs="width:{bw}px;height:{bh}px" '
                   f'aria-label="{acao} {H.escape(nome)}" title="{acao}"><img src="{u}{icone}" alt=""></button>')
-        if slug == 'alola':
+        if slug == 'alola' and nome == 'Silvally' and a_src:
+            sh_ = '_s' if shiny else ''
+            fs = []
+            for t, pt in SILVALLY:
+                spr_t = a_src if t == 'normal' else f'img/hof/2d-silvally-{t}{sh_}.gif'
+                if not os.path.exists(spr_t):
+                    continue
+                w_, h_ = tam_spr(spr_t)
+                fs.append(f'{t}|{pt}|{u}{spr_t}|width:{w_}px;height:{h_}px|{u}img/itens/{t}-memory.png')
+            mg += (f'<button class="mdisc" type="button" data-i="0" data-n="{H.escape(nome)}" data-f="{";".join(fs)}" '
+                   f'aria-label="Trocar o disco de memória de {H.escape(nome)}" title="Disco de memória: Normal">'
+                   f'<img src="{u}img/itens/normal-memory.png" alt=""></button>')
+        elif slug == 'alola':
             zc = ZCRYSTAL.get(re.sub(r'^Shiny ', '', esp))
             if zc:
                 mg += f'<span class="zcr" title="{zc[1]}" aria-label="{zc[1]}"><img src="{u}img/itens/{zc[0]}.png" alt=""></span>'
