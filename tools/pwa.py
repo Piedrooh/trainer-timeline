@@ -9,7 +9,7 @@ os.chdir(root)
 GF=re.compile(r'<link rel="preconnect" href="https://fonts\.googleapis\.com">\s*<link rel="preconnect" href="https://fonts\.gstatic\.com" crossorigin>\s*<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2\?family=Press\+Start\+2P&display=swap">\s*')
 files=[]
 for d,_,fs in os.walk('.'):
-    if d.startswith(('./.git','./tools')):continue
+    if d.startswith(('./.git','./tools','./previa')):continue
     for f in fs:
         p=os.path.join(d,f)[2:]
         if p in('sw.js','README.md'):continue

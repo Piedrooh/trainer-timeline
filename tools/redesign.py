@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Gera as páginas no padrão visual da Champion Academy a partir das páginas atuais.
+Uso: python3 tools/redesign.py <pasta-de-saída>   (ex.: previa)
+Lê index.html e regiao/*.html da raiz (as versões geradas do canvas) e escreve
+<saída>/index.html e <saída>/regiao/*.html. Os quadros em pixel art ficam iguais."""
+import os, re, sys, html as H
+
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(root)
+out = sys.argv[1] if len(sys.argv) > 1 else 'previa'
+up = '../' * (out.strip('/').count('/') + 1) if out not in ('.', '') else ''
+
+src = open('index.html', encoding='utf-8').read()
+caps = []
+for m in re.finditer(r'<a class="tile" href="(.*?)" aria-label="(.*?)">(.*?)</a>', src, re.S):
+    t = m.group(3)
+    img = re.search(r'<img src="(.*?)" alt="(.*?)" style="(.*?)"', t)
+    txt = re.search(r'line-height:18px">(.*?)<br><span[^>]*>(.*?)</span><br><span[^>]*>(.*?)</span>', t, re.S)
+    num, name = txt.group(1).split('. ', 1)
+    caps.append(dict(
+        href=m.group(1), slug=os.path.basename(m.group(1))[:-5], num=int(num),
+        name=name.title(), game=H.unescape(txt.group(2)), age=txt.group(3),
+        img=img.group(1) if img else None, alt=img.group(2) if img else '',
+        gray='grayscale' in img.group(3) if img else False))
+
+FONTS = '<link rel="preload" href="{u}fonts/saira-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>'
+HEAD = '''<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{title}</title>
+<link rel="manifest" href="{u}manifest.webmanifest"><meta name="theme-color" content="#0b1033">
+<link rel="icon" href="{u}icons/favicon-64.png"><link rel="apple-touch-icon" href="{u}icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+''' + FONTS + '''
+<link rel="stylesheet" href="{u}{css}">
+</head><body>
+'''
+
+def age_label(a):
+    return a if not re.match(r'^[\d–+ ]+$', a) else a + ' anos'
+
+def portrait(c, u, cls='pt'):
+    if not c['img']:
+        return f'<div class="{cls} empty" aria-hidden="true">?</div>'
+    g = ' gray' if c['gray'] else ''
+    return f'<img class="{cls}{g}" src="{u}{c["img"]}" alt="{H.escape(c["alt"])}" loading="lazy">'
+
+def page_index():
+    u = up
+    css = out.strip('/') + '/tt.css' if out not in ('.', '') else 'tt.css'
+    css = 'tt.css'
+    cards = []
+    for c in caps:
+        cards.append(f'''<a class="cap" href="regiao/{c['slug']}.html">
+  <div class="ph">{portrait(c, u)}<span class="n">{c['num']}</span></div>
+  <div class="info"><b>{H.escape(c['name'])}</b><span class="g">{H.escape(c['game'])}</span><span class="a">{H.escape(age_label(c['age']))}</span></div>
+</a>''')
+    ages = [c for c in caps if c['num'] > 0]
+    body = f'''<div class="bg" aria-hidden="true"></div>
+<header class="top"><a class="back home" href="index.html"><img src="{u}icons/favicon-64.png" alt=""><span>Trainer Timeline</span></a><span class="sp"></span></header>
+<main>
+<section class="hero">
+  <img class="hero-pt" src="{u}{caps[1]['img']}" alt="">
+  <div>
+    <h1>Trainer Timeline</h1>
+    <p class="lead">A história do treinador, região por região. Toque num capítulo para ver o Trainer Card e o Hall of Fame.</p>
+    <div class="stats"><span><b>{len(caps)}</b> capítulos</span><span><b>{len(set(c['name'] for c in caps))}</b> regiões</span><span><b>10 a 30</b> anos</span></div>
+  </div>
+</section>
+<h2>Capítulos</h2>
+<div class="grid">
+{chr(10).join(cards)}
+</div>
+<p class="foot">Dioramas 1:35 · linha do tempo do treinador</p>
+</main>
+<script src="{u}app.js"></script></body></html>'''
+    return HEAD.format(title='Trainer Timeline', u=u, css=css) + body
+
+def page_region(i):
+    c = caps[i]
+    u = up + '../'
+    h = open(c['href'], encoding='utf-8').read()
+    boards = re.findall(r'<section class="board"><h2 class="lab">(.*?)</h2>(<div class="fit".*?)</section>', h, re.S)
+    prev = caps[i - 1] if i > 0 else None
+    nxt = caps[i + 1] if i + 1 < len(caps) else None
+    secs = []
+    for lab, fit in boards:
+        fit = fit.replace('src="../img/', f'src="{u}img/')
+        title = 'Trainer Card' if 'CARD' in lab else 'Hall of Fame' if 'HALL' in lab else lab.title()
+        sid = 'card' if 'CARD' in lab else 'hof'
+        secs.append(f'<section class="board" id="{sid}"><h2>{title}</h2><div class="frame">{fit}</div></section>')
+    def navcard(x, cls, lbl):
+        if not x:
+            return '<span></span>'
+        return f'''<a class="nb {cls}" href="{x['slug']}.html">{portrait(x, u, 'mini')}<span><small>{lbl}</small><b>{H.escape(x['name'])}</b><em>{H.escape(x['game'])}</em></span></a>'''
+    tp = f'<a class="tbtn" href="{prev["slug"]}.html" aria-label="Capítulo anterior: {H.escape(prev["name"])}">◀</a>' if prev else ''
+    tn = f'<a class="tbtn" href="{nxt["slug"]}.html" aria-label="Próximo capítulo: {H.escape(nxt["name"])}">▶</a>' if nxt else ''
+    body = f'''<div class="bg" aria-hidden="true"></div>
+<header class="top"><a class="back" href="../index.html" aria-label="Voltar à linha do tempo"><span class="ar">◀</span><span>Linha do tempo</span></a>
+<h1>{H.escape(c['name'])}<small>{H.escape(c['game'])}</small></h1>{tp}{tn}</header>
+<main>
+<div class="chead">{portrait(c, u, 'cpt')}<div><span class="chip">Capítulo {c['num']}</span><p class="cg">{H.escape(c['game'])}</p><p class="ca">{H.escape(age_label(c['age']))}</p></div></div>
+<nav class="mtabs"><a class="mtab" href="#card">Trainer Card</a><a class="mtab" href="#hof">Hall of Fame</a></nav>
+{chr(10).join(secs)}
+<nav class="pn">{navcard(prev, 'prev', 'Anterior')}{navcard(nxt, 'next', 'Próximo')}</nav>
+</main>
+<script src="{u}fit.js"></script><script src="{u}app.js"></script></body></html>'''
+    return HEAD.format(title=f"{c['name']} — {c['game']} · Trainer Timeline", u=u, css='../tt.css') + body
+
+os.makedirs(os.path.join(out, 'regiao'), exist_ok=True)
+open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(page_index())
+for i, c in enumerate(caps):
+    open(os.path.join(out, 'regiao', c['slug'] + '.html'), 'w', encoding='utf-8').write(page_region(i))
+print('ok', len(caps), 'capítulos em', out)

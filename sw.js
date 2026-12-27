@@ -1,12 +1,19 @@
 // Gerado por tools/pwa.py — não editar à mão.
-var CACHE='tt-73390ae0a1';
+var CACHE='tt-647edece2c';
 var FILES=[
 "./",
 ".nojekyll",
 "app.js",
 "fit.js",
+"fonts/nunito-latin-400-normal.woff2",
+"fonts/nunito-latin-700-normal.woff2",
+"fonts/nunito-latin-800-normal.woff2",
+"fonts/nunito-latin-ext-400-normal.woff2",
+"fonts/nunito-latin-ext-700-normal.woff2",
+"fonts/nunito-latin-ext-800-normal.woff2",
 "fonts/press-start-2p-latin-ext.woff2",
 "fonts/press-start-2p-latin.woff2",
+"fonts/saira-latin-800-italic.woff2",
 "icons/apple-touch-icon.png",
 "icons/favicon-64.png",
 "icons/icon-192.png",
