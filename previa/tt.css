@@ -253,3 +253,7 @@ h2{margin:var(--s-8) 0 var(--s-4);font:800 italic var(--t-title2)/var(--lh-title
 .pkt .insp{margin:var(--s-2) 0 0;color:var(--fg-2);font:400 var(--t-sub)/var(--lh-sub) var(--f-text)}
 .pkt .insp .draft{margin-left:var(--s-1);height:20px}
 .pkt .muted{color:var(--fg-3)}
+.bg::after{background:linear-gradient(180deg,rgba(11,16,51,.15) 0%,rgba(11,16,51,.55) 60%,rgba(11,16,51,.8) 100%)}
+.bgmap{opacity:.32}
+.orb.o1{opacity:.7}.orb.o2{opacity:.45}
+.ball{opacity:.08}
