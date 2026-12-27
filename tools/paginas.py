@@ -253,8 +253,11 @@ def page_region(caps, i, u, HEAD, SRC):
 <a class="gbtn wide" href="https://piedrooh.github.io/champion-academy/">Abrir a Champion Academy {SETA_D}</a></div></div></section>''')
     if os.path.exists(f"img/concept/{c['slug']}.webp"):
         secs.append(f'''<section class="blk" id="concept"><h2 class="sec">Concept sheet</h2><a class="frame sheet" href="{u}img/concept/{c['slug']}-full.webp?v={_cv(c['slug'] + '-full')}" target="_blank" rel="noopener"><img class="art" src="{u}img/concept/{c['slug']}.webp?v={_cv(c['slug'])}" alt="Concept sheet do Piedro em {H.escape(c['name'])}: arte principal, turnaround, ficha e paleta" loading="lazy" width="2400" height="1400"><span class="zoom">Ver em tamanho cheio</span></a></section>''')
+    if not os.path.exists(f"img/concept/{c['slug']}.webp") and os.path.exists(f"img/vistas/{c['slug']}.webp"):
+        _vv = hashlib.md5(open(f"img/vistas/{c['slug']}.webp", 'rb').read()).hexdigest()[:8]
+        secs.append(f'''<section class="blk" id="vistas"><h2 class="sec">Vistas</h2><a class="frame sheet" href="{u}img/vistas/{c['slug']}.webp?v={_vv}" target="_blank" rel="noopener"><img class="art" src="{u}img/vistas/{c['slug']}.webp?v={_vv}" alt="Piedro em {H.escape(c['name'])} de frente, de perfil e de costas" loading="lazy" width="1344" height="756"><span class="zoom">Ver em tamanho cheio</span></a></section>''')
     secs = [x for x in secs if x]
-    names = {'dossie': 'Dossiê', 'pokemon': 'Pokémon', 'card': 'Trainer Card', 'hof': 'Hall of Fame', 'concept': 'Concept sheet'}
+    names = {'dossie': 'Dossiê', 'pokemon': 'Pokémon', 'card': 'Trainer Card', 'hof': 'Hall of Fame', 'concept': 'Concept sheet', 'vistas': 'Vistas'}
     ids = re.findall(r'<section class="blk" id="(\w+)">', ''.join(secs))
     tabs = ('<nav class="tabs">' + ''.join(f'<a class="mtab" href="#{x}">{names[x]}</a>' for x in ids) + '</nav>'
             if len(ids) > 1 else '')
