@@ -636,3 +636,90 @@ img[src*="/3d-"]{image-rendering:auto!important}
 .pg.g-hisui .washi{box-sizing:border-box;background-color:#E9DAB6;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .38  0 0 0 0 .26  0 0 0 0 .12  0 0 0 .30 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");border:3px solid #2b1a0e;border-radius:2px;box-shadow:inset 0 0 0 5px #E9DAB6,inset 0 0 0 7px #8a6a3f,4px 4px 0 rgba(20,10,2,.5);color:#2b1a0e}
 .pg.g-hisui .wood{box-sizing:border-box;background:linear-gradient(180deg,#6b4a2e,#3f2816);border:3px solid #1f120a;border-radius:2px;box-shadow:inset 0 0 0 2px #9a7a4a,4px 4px 0 rgba(20,10,2,.5);color:#E9CF8A;font-family:Georgia,'Noto Serif',serif;font-weight:700;letter-spacing:.14em;text-shadow:0 2px 0 #1f120a}
 .pg.g-hisui .tag{height:38px;display:flex;align-items:center;justify-content:center;font-family:Georgia,'Noto Serif',serif;font-weight:700;font-size:15px;letter-spacing:.02em;white-space:nowrap;box-shadow:inset 0 0 0 3px #E9DAB6,inset 0 0 0 4px #8a6a3f,3px 3px 0 rgba(20,10,2,.5)}
+
+/* =================== padrão visual da Champion Academy (DESIGN.md) + layout de PC =================== */
+:root{
+  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:40px;--s-8:48px;--s-9:64px;--s-10:80px;
+  --g-margin:16px;--g-gutter:16px;--g-max:1200px;--hit:44px;
+  --dur-q:150ms;--dur:250ms;--dur-l:400ms;--ease:cubic-bezier(.22,1,.36,1)
+}
+@media (min-width:600px){:root{--g-margin:24px;--g-gutter:24px}}
+@media (min-width:840px){:root{--g-margin:32px;--g-gutter:24px}}
+
+/* movimento: três durações, uma curva; botões afundam ao toque; hover só com mouse */
+.gbtn,.mtab,.install,.chap,.mstone,.extra summary,.frame.sheet{transition:transform var(--dur-q) var(--ease),box-shadow var(--dur-q) var(--ease),background-color var(--dur-q) var(--ease),filter var(--dur-q) var(--ease)}
+.gbtn:active,.mtab:active,.install:active,.mstone:active{transform:scale(.96)}
+.chap:hover{transform:none}
+.chap:active{transform:scale(.98)}
+@media (hover:hover) and (pointer:fine){
+  .chap:hover{transform:translateY(-2px)}
+  .gbtn:hover,.install:hover{filter:brightness(1.06)}
+  .mtab:not(.on):hover{background:rgba(255,255,255,.24)}
+  .frame.sheet:hover{transform:translateY(-2px)}
+}
+.js-rv .reveal{transition:opacity var(--dur-l) var(--ease),transform var(--dur-l) var(--ease)}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .spark,.medal::before,.spr.bob img{animation:none!important}
+  .js-rv .reveal{transform:none!important}
+  .gbtn:active,.mtab:active,.install:active,.mstone:active,.chap:active,.chap:hover,.frame.sheet:hover{transform:none!important}
+}
+
+/* limpeza: sem rótulo acima do título, sem caixa alta nos rótulos pequenos */
+.ficha dt,.nb small{text-transform:none;letter-spacing:0;font-size:13px}
+.top h1 small{letter-spacing:0}
+.hero .stats{margin:var(--s-3) 0}
+.hero .htx .journey{margin-top:var(--s-3)}
+.mtab{min-height:var(--hit);display:inline-flex;align-items:center}
+.gbtn{min-width:var(--hit);min-height:var(--hit)}
+
+/* grade e larguras */
+main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
+.sec{margin-left:0;margin-right:0}
+.party,.dos,.chapters{padding:0}
+.frame,.pn,.foot{margin-left:0;margin-right:0}
+.tabs{margin:0 calc(50% - 50vw);padding-left:max(var(--g-margin),calc(50vw - var(--g-max) / 2 + var(--g-margin)));padding-right:max(var(--g-margin),calc(50vw - var(--g-max) / 2 + var(--g-margin)))}
+.hero{padding-left:0;padding-right:0}
+
+/* tablet */
+@media (min-width:760px){
+  .chapters{column-gap:var(--g-gutter);row-gap:var(--s-5)}
+  .party{column-gap:var(--g-gutter)}
+}
+
+/* PC: blocos */
+@media (min-width:1024px){
+  main{padding-bottom:var(--s-10)}
+  .top{padding-left:max(var(--g-margin),calc((100vw - var(--g-max)) / 2 + var(--g-margin) - 14px));padding-right:max(var(--g-margin),calc((100vw - var(--g-max)) / 2 + var(--g-margin) - 14px))}
+  /* início */
+  .home .hero{padding:var(--s-9) 0 var(--s-6)}
+  .home .hn{font-size:64px}
+  .home .hg{font-size:20px}
+  .chapters{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:var(--s-6)}
+  .sec{margin-top:var(--s-8);margin-bottom:var(--s-5);font-size:28px}
+  /* capítulo: abertura em linha, medalha à esquerda */
+  .pg:not(.home) .hero{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:var(--s-7);padding:var(--s-8) 0 var(--s-6);text-align:left}
+  .pg:not(.home) .hero .medal{margin:0}
+  .pg:not(.home) .hn{font-size:64px;margin-top:0}
+  .pg:not(.home) .hero .stats,.pg:not(.home) .hero .journey{justify-content:flex-start}
+  .tabs{justify-content:center}
+  /* dossiê ao lado da ficha */
+  .dos{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:var(--s-6);align-items:start}
+  .dos .ficha{margin:0;grid-template-columns:1fr;position:sticky;top:140px}
+  .sin p{max-width:70ch}
+  /* Pokémon em 3 colunas */
+  .party{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:var(--s-6)}
+  .pn{margin-top:var(--s-8)}
+}
+/* PC largo: Trainer Card e Hall of Fame lado a lado */
+@media (min-width:1200px){
+  .chapters{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .chap .bar{padding-right:var(--s-4)}
+  .chap .bar .age{position:static;margin-top:var(--s-2);display:inline-flex}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:var(--g-gutter);align-items:start}
+}
+
+/* cartões de capítulo do mesmo tamanho */
+.chapters .chap{align-items:stretch}
+.chapters .chap .bar{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:96px;width:auto;max-width:none}
+.chapters .chap .bar .age{align-self:flex-start}
