@@ -678,7 +678,7 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .sec{margin-left:0;margin-right:0}
 .party,.dos,.chapters{padding:0}
 .frame,.pn,.foot{margin-left:0;margin-right:0}
-.tabs{margin:0 calc(-1 * var(--g-margin));padding-left:var(--g-margin);padding-right:var(--g-margin)}
+.tabs{margin:0 calc(50% - 50vw);padding-left:max(var(--g-margin),calc(50vw - var(--g-max) / 2 + var(--g-margin)));padding-right:max(var(--g-margin),calc(50vw - var(--g-max) / 2 + var(--g-margin)))}
 .hero{padding-left:0;padding-right:0}
 
 /* tablet */
@@ -718,3 +718,8 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
   .chap .bar .age{position:static;margin-top:var(--s-2);display:inline-flex}
   .duo{display:grid;grid-template-columns:1fr 1fr;gap:var(--g-gutter);align-items:start}
 }
+
+/* cartões de capítulo do mesmo tamanho */
+.chapters .chap{align-items:stretch}
+.chapters .chap .bar{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:96px;width:auto;max-width:none}
+.chapters .chap .bar .age{align-self:flex-start}
