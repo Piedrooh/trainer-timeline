@@ -583,13 +583,11 @@ i.mini.q{display:inline-flex;align-items:center;justify-content:center;backgroun
 /* Paldea = menus do Scarlet/Violet: vidro escuro, etiquetas inclinadas, barra de vida e brilho listrado */
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet){--yl:#f5e64b;--gn:#7ee05a;--pn:rgba(14,10,26,.5);--ed:rgba(255,255,255,.16)}
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bg::after{inset:0;opacity:1;background:repeating-linear-gradient(-60deg,rgba(255,255,255,.06) 0 3px,transparent 3px 14px),radial-gradient(circle,rgba(255,255,255,.12) 1px,transparent 1.5px) 0 0/10px 10px;mask-image:linear-gradient(160deg,#000 0%,transparent 45%,transparent 60%,#000 100%);-webkit-mask-image:linear-gradient(160deg,#000 0%,transparent 45%,transparent 60%,#000 100%)}
-:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar{border-radius:14px 14px 14px 4px;border:1px solid var(--ed);background:var(--pn);padding-bottom:14px;overflow:hidden}
-:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar::after{content:"";position:absolute;left:16px;right:16px;bottom:7px;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--gn) 0 82%,rgba(255,255,255,.18) 82%)}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar{border-radius:14px 14px 14px 4px;border:1px solid var(--ed);background:var(--pn)}
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar::before{display:none}
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar span{display:inline-block;margin-top:4px;padding:1px 10px;transform:skewX(-14deg);background:var(--yl);color:#16121f;font-weight:900;border-radius:3px}
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .mon:first-child .bar{background:var(--yl);border-color:var(--yl)}
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .mon:first-child .bar span{background:#16121f;color:var(--yl)}
-:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .mon:first-child .bar::after{background:linear-gradient(90deg,#2f9a2a 0 82%,rgba(0,0,0,.18) 82%)}
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .say{border:1px solid var(--ed);border-radius:4px 14px 14px 14px;color:#fff}
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .ficha div{border:1px solid var(--ed);border-radius:14px 14px 14px 4px}
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .ficha dt{display:inline-block;padding:2px 8px;transform:skewX(-14deg);background:var(--yl);color:#16121f;border-radius:3px;opacity:1}
@@ -603,6 +601,7 @@ i.mini.q{display:inline-flex;align-items:center;justify-content:center;backgroun
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .chip.sh{background:var(--yl);color:#16121f;transform:skewX(-14deg)}
 .home .chap:is(.g-paldea-violet,.g-paldea-scarlet) .bar span{transform:skewX(-14deg)}
 /* Sprites 2D sem animação própria: balanço leve, como em batalha */
-.spr.bob img{animation:bob 1.6s steps(2,end) infinite}
-@keyframes bob{50%{transform:translateY(-3px)}}
+.spr.bob img{transform-origin:50% 100%;animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:scale(1,1) translateY(0)}30%{transform:scale(1.04,.95) translateY(0)}60%{transform:scale(.97,1.05) translateY(-4px)}}
 .spr img{image-rendering:pixelated}
+.pk.bob{transform-origin:50% 100%;animation:bob 1.1s ease-in-out infinite}

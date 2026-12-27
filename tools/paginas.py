@@ -113,13 +113,16 @@ def hof_2d(fit):
     def tr(m):
         k = apel.get(m.group(3).lower(), m.group(3))
         f = f'img/hof/2d-{k}.gif'
-        return f'{m.group(1)}../{f}{m.group(2)}' if os.path.exists(f) else m.group(0)
+        if not os.path.exists(f):
+            return m.group(0)
+        pre = m.group(1).replace('class="pk"', 'class="pk bob"') if Image.open(f).n_frames == 1 else m.group(1)
+        return f'{pre}../{f}{m.group(2)}'
     fit = re.sub(r'(<img class="pk" src=")[^"]+(" alt="([^"]*) animated sprite")', tr, fit)
     def tam(m):
         w, h = Image.open(m.group(2)).size
         k = min(1.4, 140 / h)
         return f'{m.group(1)}width:{round(w * k)}px;height:{round(h * k)}px'
-    return re.sub(r'(<img class="pk" src="\.\./(img/hof/2d-[^"]+)" alt="[^"]*" style="[^"]*?)width:\d+px;height:\d+px', tam, fit)
+    return re.sub(r'(<img class="pk(?: bob)?" src="\.\./(img/hof/2d-[^"]+)" alt="[^"]*" style="[^"]*?)width:\d+px;height:\d+px', tam, fit)
 
 def pokemon_html(h, u, slug):
     eq = equipe(h)
