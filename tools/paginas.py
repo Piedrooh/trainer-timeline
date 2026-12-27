@@ -61,8 +61,13 @@ SETA_E = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2 4 8l7 6" fi
 SETA_D = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 2 7 6-7 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 
+VARIANTE = {'hisui': 'lt', 'sinnoh': 'lt', 'unova-white': 'lt', 'unova-white-2': 'lt',
+            'lumiose': 'dk', 'champions': 'dk', 'piedro': 'dk', 'hoenn': 'dk'}
+
+
 def tema(slug):
-    return TEMA.get(slug, 'switch')
+    """Classes do capítulo: geração (th-*), jogo (g-*) e se o fundo é claro (lt) ou painel escuro (dk)."""
+    return f"{TEMA.get(slug, 'switch')} g-{slug} {VARIANTE.get(slug, '')}".strip()
 
 
 def animados(h, slug):

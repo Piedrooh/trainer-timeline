@@ -296,3 +296,193 @@ i.mini.q{display:inline-flex;align-items:center;justify-content:center;backgroun
 
 .th-gba .say em,.th-ds .say em,.th-gba .draft,.th-ds .draft{border-color:var(--ink);color:var(--ink)}
 .th-switch .say em{border-color:#fff;color:#fff}
+
+/* =================== ajuste fino por jogo =================== */
+
+/* base clara (lt): painéis de papel/branco, texto escuro. Cada jogo define --pp, --tx, --ac, --ln e o fundo */
+:is(.pg,.chap).lt{--pp:#fff;--tx:#1b2440;--ac:var(--rc);--ln:#1b2440;--rd:14px}
+.pg.lt{color:var(--tx)}
+.pg.lt .top{background:color-mix(in srgb,var(--pp) 88%,transparent);border-bottom:2px solid var(--ln);box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.pg.lt .top h1{color:var(--tx);text-shadow:none}
+.pg.lt .tabs{background:color-mix(in srgb,var(--pp) 82%,transparent)}
+.pg.lt .hn{color:var(--tx);text-shadow:3px 3px 0 color-mix(in srgb,var(--ac) 35%,transparent)}
+.pg.lt .hg{color:var(--tx)}
+.pg.lt .medal::before{border-color:color-mix(in srgb,var(--tx) 35%,transparent)}
+.pg.lt .journey i{background:color-mix(in srgb,var(--tx) 16%,transparent);box-shadow:none}
+.pg.lt .journey i.d{background:var(--ac);box-shadow:none}
+.pg.lt .sec::after{background:var(--ln);height:2px;transform:none}
+.pg.lt .sec b{background:var(--ln);color:var(--pp)}
+.pg.lt .sin p{text-shadow:none}
+.pg.lt .draft,.pg.lt .say em{border-color:var(--ac);color:var(--ac)}
+.pg.lt .extra{background:var(--pp);border:1.5px solid var(--ln)}
+.pg.lt .spark{display:none}
+:is(.pg,.chap).lt .gbtn{background:var(--pp);color:var(--tx);border:2px solid var(--ln);box-shadow:0 3px 0 var(--ln);border-radius:var(--rd);transform:none}
+:is(.pg,.chap).lt .gbtn>*{transform:none}
+:is(.pg,.chap).lt .gbtn::after{display:none}
+.pg.lt .gbtn:not(.wide):not(.nb){border-radius:50%}
+.pg.lt .mtab{transform:none;border-radius:999px;background:color-mix(in srgb,var(--pp) 70%,transparent);color:var(--tx);border:1.5px solid var(--ln);box-shadow:none;font:800 14px/1 Nunito,sans-serif;padding:9px 16px;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:none}
+.pg.lt .mtab.on{background:var(--ln);color:var(--pp)}
+:is(.pg,.chap).lt .bar{transform:none;border-radius:var(--rd);background:var(--pp);border:2px solid var(--ln);box-shadow:4px 4px 0 color-mix(in srgb,var(--ln) 25%,transparent);color:var(--tx)}
+:is(.pg,.chap).lt .bar>*{transform:none}
+:is(.pg,.chap).lt .bar::before{background:var(--ac);border-radius:calc(var(--rd) - 2px) 0 0 calc(var(--rd) - 2px)}
+:is(.pg,.chap).lt .bar b{color:var(--tx)}
+:is(.pg,.chap).lt .bar span{color:var(--ac)}
+.pg.lt .say{background:var(--pp);color:var(--tx);border:1.5px solid var(--ln);border-radius:var(--rd);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.pg.lt .say::before{display:block;background:var(--pp);border:1.5px solid var(--ln);border-right:0;border-bottom:0}
+.pg.lt .ficha div{background:var(--pp);color:var(--tx);border:1.5px solid var(--ln);border-radius:var(--rd);box-shadow:none}
+.pg.lt .ficha dt{color:var(--ac);opacity:1}
+.pg.lt .frame{background:var(--pp);border:2px solid var(--ln);border-radius:var(--rd);box-shadow:none}
+.pg.lt .ribbon{transform:none;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);background:var(--ac);color:var(--pp);box-shadow:none}
+.pg.lt .medal{background:radial-gradient(circle closest-side,var(--pp) 0 70%,var(--ln) 71% 74%,var(--ac) 75% 86%,var(--ln) 87% 90%,rgba(0,0,0,0) 91%);box-shadow:none}
+.pg.lt .medal img,.pg.lt .medal .q{left:28px;top:28px;width:120px;height:120px;border-radius:50%}
+
+/* base de painel escuro (dk): vidro escuro com borda de neon na cor --ac */
+:is(.pg,.chap).dk{--ac:var(--rcl)}
+:is(.pg,.chap).dk .bar{transform:none;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03)),rgba(6,10,30,.75);border:1.5px solid var(--ac);box-shadow:0 0 18px color-mix(in srgb,var(--ac) 35%,transparent),inset 0 0 12px color-mix(in srgb,var(--ac) 15%,transparent);color:#fff}
+:is(.pg,.chap).dk .bar>*{transform:none}
+:is(.pg,.chap).dk .bar::before{background:var(--ac);width:6px;border-radius:10px 0 0 10px;box-shadow:0 0 10px var(--ac)}
+:is(.pg,.chap).dk .bar b{color:#fff}
+:is(.pg,.chap).dk .bar span{color:var(--ac)}
+.pg.dk .say{background:rgba(6,10,30,.6);border:1px solid color-mix(in srgb,var(--ac) 50%,transparent);border-left:4px solid var(--ac);border-radius:10px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pg.dk .say::before{display:none}
+.pg.dk .ficha div{background:rgba(6,10,30,.6);border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);border-radius:10px;color:#fff;box-shadow:none}
+.pg.dk .ficha dt{color:var(--ac);opacity:1}
+.pg.dk .frame{background:rgba(6,10,30,.6);border:1.5px solid var(--ac);border-radius:14px;box-shadow:0 0 24px color-mix(in srgb,var(--ac) 30%,transparent)}
+:is(.pg,.chap).dk .gbtn{transform:none;border-radius:12px;background:rgba(6,10,30,.7);color:var(--ac);border:1.5px solid var(--ac);box-shadow:0 0 12px color-mix(in srgb,var(--ac) 40%,transparent)}
+:is(.pg,.chap).dk .gbtn>*{transform:none}
+:is(.pg,.chap).dk .gbtn::after{display:none}
+.pg.dk .mtab{transform:none;border-radius:10px;background:rgba(6,10,30,.55);border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);color:#fff}
+.pg.dk .mtab.on{background:var(--ac);color:#06102a;box-shadow:0 0 14px color-mix(in srgb,var(--ac) 60%,transparent)}
+.pg.dk .sec::after{transform:none;height:2px;background:linear-gradient(90deg,var(--ac),transparent);box-shadow:0 0 8px var(--ac)}
+.pg.dk .sec b{background:var(--ac);color:#06102a}
+.pg.dk .ribbon{transform:none;background:var(--ac);color:#06102a;box-shadow:none}
+.pg.dk .medal{background:radial-gradient(circle closest-side,#0a1430 0 70%,var(--ac) 71% 76%,rgba(0,0,0,0) 77%);box-shadow:0 0 30px color-mix(in srgb,var(--ac) 45%,transparent)}
+.pg.dk .medal img,.pg.dk .medal .q{left:28px;top:28px;width:120px;height:120px}
+.pg.dk .hn{text-shadow:0 0 18px color-mix(in srgb,var(--ac) 70%,transparent),0 3px 0 rgba(0,0,0,.4)}
+.pg.dk .journey i.d{background:var(--ac);box-shadow:0 0 8px var(--ac)}
+.pg.dk .journey i{border-radius:50%;transform:none}
+.pg.dk .journey i.c{transform:scale(1.35)}
+
+/* Hisui (Legends: Arceus): papel antigo, tinta e vermelho de carimbo */
+:is(.pg,.chap).g-hisui{--pp:#fbf3df;--tx:#2a1d10;--ac:#b23a2b;--ln:#2a1d10;--rd:3px;--hd:700 1em/1.15 Georgia,'Noto Serif',serif}
+.g-hisui .bg{background:radial-gradient(120% 80% at 50% 0%,#f6ead0,#e4d2aa 55%,#c9ae7f)}
+.g-hisui .bg::before{opacity:.22;mix-blend-mode:multiply;filter:grayscale(1) sepia(.7) contrast(1.2)}
+.g-hisui .bg::after{inset:0;opacity:1;background:repeating-linear-gradient(0deg,rgba(90,60,20,.06) 0 1px,transparent 1px 4px),radial-gradient(80% 60% at 50% 120%,rgba(90,50,10,.25),transparent);mask-image:none;-webkit-mask-image:none}
+.g-hisui .hn{font-size:46px;letter-spacing:.02em;text-shadow:none}
+.g-hisui .bar b{font-size:24px}
+.g-hisui .ribbon{clip-path:none;border-radius:2px;letter-spacing:.3em}
+.g-hisui .medal{border-radius:6px;background:var(--pp);box-shadow:0 0 0 3px var(--ln),0 0 0 9px var(--pp),0 0 0 11px var(--ac),6px 10px 0 11px rgba(42,29,16,.2)}
+.g-hisui .medal img,.g-hisui .medal .q{left:12px;top:12px;width:152px;height:152px;border-radius:2px}
+.g-hisui .medal::before{border-radius:8px;border-style:solid}
+
+/* Sinnoh (Brilliant Diamond): céu azul, branco e cantos bem redondos, estilo chibi */
+:is(.pg,.chap).g-sinnoh{--pp:#fff;--tx:#1b2d5c;--ac:#3e6fd8;--ln:#2a4fa8;--rd:22px;--hd:800 1em/1.1 Nunito,sans-serif}
+.g-sinnoh .bg{background:linear-gradient(180deg,#e9f1ff 0%,#c9dbff 45%,#94b4f0 100%)}
+.g-sinnoh .bg::before{opacity:.18;mix-blend-mode:multiply;filter:saturate(.5)}
+.g-sinnoh .bg::after{inset:0;opacity:1;background:radial-gradient(circle,rgba(255,255,255,.8) 0 2px,transparent 3px) 0 0/28px 28px;mask-image:linear-gradient(180deg,#000,transparent 70%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%)}
+.g-sinnoh .hn{font-size:46px;text-shadow:0 4px 0 #b9cdf5}
+.g-sinnoh .bar{box-shadow:0 5px 0 #9fb8ea}
+.g-sinnoh .bar b{font-size:22px;font-style:normal}
+
+/* Unova (White): branco e cinza, linhas finas e pretas, cantos retos */
+:is(.pg,.chap).g-unova-white{--pp:#fff;--tx:#1d1d22;--ac:#4b5563;--ln:#1d1d22;--rd:2px}
+.g-unova-white .bg{background:linear-gradient(180deg,#f4f4f6,#dcdde2 60%,#bfc1c9)}
+.g-unova-white .bg::before{opacity:.12;mix-blend-mode:multiply;filter:grayscale(1)}
+.g-unova-white .bg::after{inset:0;opacity:1;background:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 1px,transparent 1px 16px);mask-image:none;-webkit-mask-image:none}
+.g-unova-white .top{background:#fff;border-bottom:3px solid #1d1d22}
+.g-unova-white .hn{text-shadow:3px 3px 0 #bfc1c9}
+.g-unova-white .bar{box-shadow:5px 5px 0 #1d1d22}
+.g-unova-white .bar::before{background:#1d1d22}
+.g-unova-white .medal{background:#fff;border-radius:2px;box-shadow:0 0 0 3px #1d1d22,8px 8px 0 #1d1d22}
+.g-unova-white .medal img,.g-unova-white .medal .q{left:10px;top:10px;width:156px;height:156px;border-radius:0}
+.g-unova-white .medal::before{border-radius:0;border-style:solid}
+.g-unova-white .ribbon{background:#1d1d22;clip-path:none}
+
+/* Unova (White 2): branco com azul-gelo, faixas diagonais finas */
+:is(.pg,.chap).g-unova-white-2{--pp:#f6fbff;--tx:#10273d;--ac:#2f86c8;--ln:#163a5c;--rd:6px}
+.g-unova-white-2 .bg{background:linear-gradient(160deg,#eef7ff,#cfe6f8 50%,#8fc0e4)}
+.g-unova-white-2 .bg::before{opacity:.15;mix-blend-mode:multiply}
+.g-unova-white-2 .bg::after{inset:0;opacity:1;background:repeating-linear-gradient(135deg,rgba(47,134,200,.08) 0 2px,transparent 2px 14px);mask-image:none;-webkit-mask-image:none}
+.g-unova-white-2 .top{background:linear-gradient(180deg,#fff 0 50%,#e3f0fb 50%)}
+.g-unova-white-2 .bar{box-shadow:0 4px 0 #163a5c}
+
+/* Kalos (X/Y): vermelho e azul em vidro, brilho de holograma */
+.g-kalos .bg{background:radial-gradient(110% 60% at 15% -10%,#ff6f93 0%,#c8385a 35%,transparent 60%),radial-gradient(110% 70% at 100% 30%,#3b6fd8 0%,#1d3f8f 40%,transparent 70%),linear-gradient(180deg,#4a0f2e,#0f1d4a)}
+.g-kalos .bg::after{background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%) 0 0/200% 100%;mask-image:none;-webkit-mask-image:none;opacity:.25;animation:holo 9s linear infinite}
+@keyframes holo{from{background-position:200% 0}to{background-position:-200% 0}}
+.g-kalos .bar::before{background:linear-gradient(180deg,#e23d6b 50%,#3b6fd8 50%)}
+
+/* Alola (Ultra Sun): pôr do sol laranja e rosa, tudo bem arredondado, flores ao fundo */
+.g-alola .bg{background:linear-gradient(180deg,#ffb36b 0%,#ff7a59 30%,#e0436f 62%,#5a1d4f 100%)}
+.g-alola .bg::before{opacity:.18}
+.g-alola .bg::after{inset:0;opacity:.22;background:radial-gradient(circle at 30% 30%,#fff 0 6px,transparent 7px),radial-gradient(circle at 70% 30%,#fff 0 6px,transparent 7px),radial-gradient(circle at 50% 60%,#fff 0 6px,transparent 7px),radial-gradient(circle at 50% 42%,#ffe08a 0 5px,transparent 6px);background-size:90px 90px;mask-image:linear-gradient(180deg,transparent,#000 40%,transparent);-webkit-mask-image:linear-gradient(180deg,transparent,#000 40%,transparent)}
+.g-alola .bar{border-radius:48px;background:linear-gradient(180deg,#fff,#ffe9dc)}
+.g-alola .bar::before{display:none}
+.g-alola .say{border-radius:24px}
+.g-alola .mtab.on{background:linear-gradient(180deg,#fff,#ffd9c4)}
+.g-alola .medal{background:radial-gradient(circle closest-side,#fff7ef 0 70%,#ff8a4c 71% 80%,#ffd166 81% 86%,#fff 87% 92%,rgba(0,0,0,0) 93%)}
+
+/* Hoenn (Omega Ruby): azul-marinho com grade de navegador, vermelho rubi */
+:is(.pg,.chap).g-hoenn{--ac:#ff4d5a}
+.g-hoenn .bg{background:linear-gradient(180deg,#0f2d55,#0a1d3a 60%,#071226)}
+.g-hoenn .bg::before{opacity:.15;filter:hue-rotate(180deg) saturate(.4) brightness(1.4)}
+.g-hoenn .bg::after{inset:0;opacity:1;background:linear-gradient(rgba(80,170,255,.12) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(80,170,255,.12) 1px,transparent 1px) 0 0/24px 24px;mask-image:none;-webkit-mask-image:none}
+.g-hoenn .top{background:linear-gradient(180deg,rgba(15,45,85,.95),rgba(10,29,58,.9));border-bottom:2px solid #ff4d5a}
+
+/* Kanto (FireRed): caixas brancas com borda azul, como as caixas de texto do GBA */
+.g-kanto .bar,.g-kanto .say,.g-kanto .ficha div{border-color:#3b5bb0}
+.g-kanto .bar{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px #88b0f0,4px 4px 0 rgba(0,0,0,.35)}
+.g-kanto .say{box-shadow:inset 0 0 0 3px #88b0f0}
+.g-kanto .bg{background:linear-gradient(180deg,#e84a3a 0%,#b52a24 40%,#4a1210 100%)}
+
+/* Johto (HeartGold): dourado com painéis de navegador arredondados */
+.g-johto .bg{background:radial-gradient(120% 70% at 50% -10%,#ffe27a,#d9a41c 40%,#7a5208 75%,#2e1f04)}
+.g-johto .bar{background:linear-gradient(180deg,#fffdf4 0 50%,#f5ecd0 50%)}
+
+/* Paldea (Violet e Scarlet): amarelo forte, contorno preto grosso, recortes inclinados */
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet){--yl:#ffd42a;--bk:#16121f}
+.g-paldea-violet .bg{background:linear-gradient(160deg,#9b5de5 0%,#6a2fc0 45%,#2b1157 100%)}
+.g-paldea-scarlet .bg{background:linear-gradient(160deg,#ff7a45 0%,#e0312b 45%,#5a0f12 100%)}
+:is(.g-paldea-violet,.g-paldea-scarlet) .bg::after{inset:0;opacity:1;background:repeating-linear-gradient(-60deg,rgba(255,212,42,.10) 0 24px,transparent 24px 60px);mask-image:linear-gradient(180deg,#000,transparent 75%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 75%)}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar{background:var(--yl);border:3px solid var(--bk);box-shadow:6px 6px 0 var(--bk);border-radius:10px}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar::before{background:var(--bk)}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar b{color:var(--bk)}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar span{color:#4a3a00}
+:is(.g-paldea-violet,.g-paldea-scarlet) .say{background:var(--bk);border-left-color:var(--yl)}
+:is(.g-paldea-violet,.g-paldea-scarlet) .say em{border-color:var(--yl);color:var(--yl)}
+:is(.g-paldea-violet,.g-paldea-scarlet) .gbtn{background:var(--yl);color:var(--bk);border:3px solid var(--bk);box-shadow:4px 4px 0 var(--bk)}
+:is(.g-paldea-violet,.g-paldea-scarlet) .mtab.on{background:var(--yl);color:var(--bk);box-shadow:4px 4px 0 var(--bk)}
+:is(.g-paldea-violet,.g-paldea-scarlet) .ficha div{background:var(--yl);color:var(--bk);border:3px solid var(--bk);box-shadow:4px 4px 0 var(--bk)}
+:is(.g-paldea-violet,.g-paldea-scarlet) .ficha dt{color:var(--bk)}
+:is(.g-paldea-violet,.g-paldea-scarlet) .medal{background:var(--yl);box-shadow:0 0 0 4px var(--bk),8px 8px 0 4px var(--bk)}
+:is(.g-paldea-violet,.g-paldea-scarlet) .ribbon{background:var(--yl);color:var(--bk);box-shadow:4px 4px 0 var(--bk)}
+:is(.g-paldea-violet,.g-paldea-scarlet) .sec b{background:var(--yl);color:var(--bk)}
+:is(.g-paldea-violet,.g-paldea-scarlet) .sec::after{background:linear-gradient(90deg,var(--yl),transparent)}
+:is(.g-paldea-violet,.g-paldea-scarlet) .hn{text-shadow:5px 5px 0 var(--bk)}
+:is(.g-paldea-violet,.g-paldea-scarlet) .frame{background:var(--yl);box-shadow:8px 8px 0 var(--bk);border:3px solid var(--bk)}
+:is(.g-paldea-violet,.g-paldea-scarlet) .journey i.d{background:var(--yl)}
+
+/* Galar (Sword/Shield): azul-noite de estádio, faixas magenta e ciano */
+:is(.pg,.chap).g-galar{--mg:#e6007e;--cy:#00c8e8}
+.g-galar .bg{background:linear-gradient(180deg,#1d1f45,#141633 60%,#0b0c1f)}
+.g-galar .bg::before{opacity:.12}
+.g-galar .bg::after{inset:0;opacity:1;background:linear-gradient(115deg,transparent 0 62%,rgba(230,0,126,.5) 62% 66%,transparent 66% 69%,rgba(0,200,232,.45) 69% 72%,transparent 72%);mask-image:none;-webkit-mask-image:none}
+:is(.pg,.chap).g-galar .bar::before{background:linear-gradient(180deg,var(--mg) 50%,var(--cy) 50%)}
+:is(.pg,.chap).g-galar .bar{box-shadow:6px 6px 0 var(--mg)}
+.g-galar .gbtn{box-shadow:4px 4px 0 var(--mg)}
+.g-galar .mtab.on{box-shadow:4px 4px 0 var(--cy)}
+.g-galar .medal{box-shadow:8px 8px 0 var(--mg),-6px -6px 0 var(--cy)}
+.g-galar .ficha div{box-shadow:5px 5px 0 var(--cy)}
+.g-galar .frame{box-shadow:8px 8px 0 var(--mg)}
+.g-galar .say{border-left-color:var(--cy)}
+
+/* Lumiose (Legends: Z-A): cidade à noite, verde-água neon e quarteirões */
+:is(.pg,.chap).g-lumiose{--ac:#5af2c8}
+.g-lumiose .bg{background:radial-gradient(90% 50% at 50% 0%,#1b5b56,#0b2a33 50%,#06141c)}
+.g-lumiose .bg::before{opacity:.16;filter:hue-rotate(120deg) saturate(.6) brightness(1.3)}
+.g-lumiose .bg::after{inset:0;opacity:1;background:linear-gradient(rgba(90,242,200,.10) 2px,transparent 2px) 0 0/64px 64px,linear-gradient(90deg,rgba(90,242,200,.10) 2px,transparent 2px) 0 0/64px 64px;mask-image:radial-gradient(70% 60% at 50% 30%,#000,transparent);-webkit-mask-image:radial-gradient(70% 60% at 50% 30%,#000,transparent)}
+
+/* Champions e Piedro: o verde-limão do Pokémon Champions sobre azul-marinho */
+:is(.pg,.chap):is(.g-champions,.g-piedro){--ac:#d4e83a}
+:is(.g-champions,.g-piedro) .bg{background:radial-gradient(100% 60% at 50% -10%,#3a2f8a,#141a4d 50%,#0b1033)}
+:is(.g-champions,.g-piedro) .bg::after{inset:0;opacity:1;background:radial-gradient(circle,rgba(212,232,58,.25) 0 1px,transparent 2px) 0 0/22px 22px;mask-image:linear-gradient(180deg,#000,transparent 70%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%)}
