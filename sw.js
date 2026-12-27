@@ -176,10 +176,19 @@ self.addEventListener('fetch',function(e){
   if(e.request.method!=='GET')return;
   var u=new URL(e.request.url);
   if(u.origin!==location.origin)return;
-  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(function(r){
-    return r||fetch(e.request).then(function(res){
-      if(res.ok){var cp=res.clone();caches.open(CACHE).then(function(c){c.put(e.request,cp);});}
-      return res;
-    }).catch(function(){return caches.match('./index.html');});
+  var rel='./'+u.pathname.slice(new URL(self.registration.scope).pathname.length);
+  var known=FILES.indexOf(rel)>=0||rel==='./';
+  if(known){
+    e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(function(r){return r||fetch(e.request);}));
+    return;
+  }
+  // fora da lista (ex.: prévias): rede primeiro, cache só se estiver sem internet
+  e.respondWith(fetch(e.request).then(function(res){
+    if(res.ok){var cp=res.clone();caches.open(CACHE).then(function(c){c.put(e.request,cp);});}
+    return res;
+  }).catch(function(){
+    return caches.match(e.request,{ignoreSearch:true}).then(function(r){
+      return r||(e.request.mode==='navigate'?caches.match('./index.html'):Response.error());
+    });
   }));
 });
