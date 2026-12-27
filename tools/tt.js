@@ -10,3 +10,12 @@
     tabs[0].classList.add('on');
   }
 })();
+/* Mega evolução: a pedra embaixo do nome troca a sprite */
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.mstone');if(!b)return;
+  var on=b.getAttribute('aria-pressed')!=='true',mon=b.closest('.mon'),im=mon&&mon.querySelector('.spr img'),sp=b.parentNode.querySelector('span:not(.chips)');
+  b.setAttribute('aria-pressed',on);
+  if(im){im.src=on?b.dataset.b:b.dataset.a;mon.classList.add('mflash');setTimeout(function(){mon.classList.remove('mflash');},600);}
+  if(sp)sp.textContent=on?'Mega '+b.dataset.n:b.dataset.n;
+  b.querySelector('span').textContent=on?'Voltar ao normal':'Mega evoluir';
+});

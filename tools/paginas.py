@@ -20,7 +20,8 @@ def equipe(h):
         if not t:
             continue
         cut = blk[:blk.find(t[-1]) + len(t[-1])]
-        out.append(dict(arte=m.group(1), esp=H.unescape(m.group(2)), ape=H.unescape(t[-1].strip()), mega='alt="Mega Stone"' in cut))
+        pd = re.search(r'src="\.\./(img/[^"]+)" alt="Mega Stone"', blk)
+        out.append(dict(arte=m.group(1), esp=H.unescape(m.group(2)), ape=H.unescape(t[-1].strip()), mega='alt="Mega Stone"' in cut, pedra=pd.group(1) if pd else ''))
     return out
 
 
@@ -90,7 +91,10 @@ def animados(h, slug):
     return out
 
 
-def id2d(esp):
+REG3D = {'paldea-violet', 'paldea-scarlet', 'champions', 'kalos', 'lumiose'}  # algum Pokémon sem 2D animado: região toda em 3D
+
+
+def id2d(esp, pre='2d'):
     """Espécie do Trainer Card -> sprite 2D (estilo Black/White) em img/hof/2d-<id>.gif, ou None."""
     e = esp.strip(); sh = e.lower().startswith('shiny ')
     e = e[6:] if sh else e
@@ -104,25 +108,25 @@ def id2d(esp):
         if re.match(a, e):
             e = re.sub(a, b, e); break
     e = e.replace(' ', '-') + ('_s' if sh else '')
-    return f'img/hof/2d-{e}.gif' if os.path.exists(f'img/hof/2d-{e}.gif') else None
+    return f'img/hof/{pre}-{e}.gif' if os.path.exists(f'img/hof/{pre}-{e}.gif') else None
 
 
-def hof_2d(fit):
+def hof_2d(fit, pre='2d'):
     """Troca as sprites do Hall of Fame pelas 2D."""
     apel = {'corvisquire': 'corvisquire', 'thwackey': 'thwackey', "farfetch'd de galar": 'farfetchd-galar'}
     def tr(m):
         k = apel.get(m.group(3).lower(), m.group(3))
-        f = f'img/hof/2d-{k}.gif'
+        f = f'img/hof/{pre}-{k}.gif'
         if not os.path.exists(f):
             return m.group(0)
-        pre = m.group(1).replace('class="pk"', 'class="pk bob"') if Image.open(f).n_frames == 1 else m.group(1)
-        return f'{pre}../{f}{m.group(2)}'
+        ini = m.group(1).replace('class="pk"', 'class="pk bob"') if Image.open(f).n_frames == 1 else m.group(1)
+        return f'{ini}../{f}{m.group(2)}'
     fit = re.sub(r'(<img class="pk" src=")[^"]+(" alt="([^"]*) animated sprite")', tr, fit)
     def tam(m):
         w, h = Image.open(m.group(2)).size
-        k = min(1.4, 140 / h)
+        k = min(1.4, 140 / h) if "/2d-" in m.group(2) else min(1.05, 130 / h)
         return f'{m.group(1)}width:{round(w * k)}px;height:{round(h * k)}px'
-    return re.sub(r'(<img class="pk(?: bob)?" src="\.\./(img/hof/2d-[^"]+)" alt="[^"]*" style="[^"]*?)width:\d+px;height:\d+px', tam, fit)
+    return re.sub(r'(<img class="pk(?: bob)?" src="\.\./(img/hof/[23]d-[^"]+)" alt="[^"]*" style="[^"]*?)width:\d+px;height:\d+px', tam, fit)
 
 def pokemon_html(h, u, slug):
     eq = equipe(h)
@@ -135,7 +139,8 @@ def pokemon_html(h, u, slug):
     mons = []
     for p, a_src in zip(eq, anim):
         esp = p['esp']; shiny = esp.startswith('Shiny ')
-        a_src = id2d(esp) or a_src
+        a_src = id2d(esp, '3d' if slug in REG3D else '2d') or a_src
+        mega_src = id2d('Mega ' + esp, '3d') if (slug == 'lumiose' and p['mega'] and a_src) else None
         nome = esp[6:] if shiny else esp
         sem = any(norm(p['ape']) == norm(w) for w in nome.split()) or norm(p['ape']) == norm(nome)
         a = APE.get(p['ape'], {})
@@ -153,7 +158,11 @@ def pokemon_html(h, u, slug):
             spr = f'<div class="spr{est}"><img src="{u}{a_src}" alt="{H.escape(esp)}" loading="lazy"></div>'
         else:
             spr = f'<div class="spr still"><img src="{u}{p["arte"]}" alt="{H.escape(esp)}" loading="lazy"></div>'
-        mons.append(f'<div class="mon reveal">{spr}<div class="bar">{"<span class=chips>" + chips + "</span>" if chips else ""}<b>{titulo}</b>{sub}</div><p class="say">{fala}</p></div>')
+        mg = ''
+        if mega_src:
+            mg = (f'<button class="mstone" type="button" aria-pressed="false" data-a="{u}{a_src}" data-b="{u}{mega_src}" data-n="{H.escape(nome)}" '
+                  f'aria-label="Mega evoluir {H.escape(nome)}"><img src="{u}{p["pedra"]}" alt=""><span>Mega evoluir</span></button>')
+        mons.append(f'<div class="mon reveal">{spr}<div class="bar">{"<span class=chips>" + chips + "</span>" if chips else ""}<b>{titulo}</b>{sub}{mg}</div><p class="say">{fala}</p></div>')
     return f'<section class="blk" id="pokemon"><h2 class="sec"><b>{len(eq)}</b>Pokémon</h2><div class="party">{"".join(mons)}</div></section>'
 
 
@@ -207,7 +216,7 @@ def page_region(caps, i, u, HEAD, SRC):
     nxt = caps[i + 1] if i + 1 < len(caps) else None
     secs = [dossie_html(d), pokemon_html(h, u, c['slug'])]
     for lab, fit in boards:
-        fit = hof_2d(fit).replace('src="../img/', f'src="{u}img/')
+        fit = hof_2d(fit, '3d' if c['slug'] in REG3D else '2d').replace('src="../img/', f'src="{u}img/')
         title = 'Trainer Card' if 'CARD' in lab else 'Hall of Fame' if 'HALL' in lab else lab.title()
         sid = 'card' if 'CARD' in lab else 'hof'
         secs.append(f'<section class="blk" id="{sid}"><h2 class="sec">{title}</h2><div class="frame">{fit}</div></section>')
