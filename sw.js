@@ -1,5 +1,5 @@
 // Gerado por tools/pwa.py — não editar à mão.
-var CACHE='tt-1a4a90ab31';
+var CACHE='tt-f4b423a1d3';
 var FILES=[
 "./",
 "app.js",
@@ -213,6 +213,8 @@ var FILES=[
 "img/concept/go.webp",
 "img/concept/kalos-full.webp",
 "img/concept/kalos.webp",
+"img/concept/kanto-full.webp",
+"img/concept/kanto.webp",
 "img/concept/lumiose-full.webp",
 "img/concept/lumiose.webp",
 "img/concept/paldea-violet-full.webp",
