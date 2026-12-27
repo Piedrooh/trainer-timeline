@@ -228,6 +228,11 @@ def jornada(caps, i):
         ''.join(f'<i class="{"d" if j < pos else "d c" if j == pos else ""}"></i>' for j in range(len(caps))))
 
 
+def _cv(n):
+    import hashlib
+    return hashlib.md5(open(f'img/concept/{n}.webp','rb').read()).hexdigest()[:8]
+
+
 def page_region(caps, i, u, HEAD, SRC):
     c = caps[i]
     d, cor, mapa = info(c, SRC)
@@ -247,7 +252,7 @@ def page_region(caps, i, u, HEAD, SRC):
 <div class="pinfo"><h3>Piedro</h3><p>O treinador que guia as aulas da Champion Academy.</p>
 <a class="gbtn wide" href="https://piedrooh.github.io/champion-academy/">Abrir a Champion Academy {SETA_D}</a></div></div></section>''')
     if os.path.exists(f"img/concept/{c['slug']}.webp"):
-        secs.append(f'''<section class="blk" id="concept"><h2 class="sec">Concept sheet</h2><a class="frame sheet" href="{u}img/concept/{c['slug']}-full.webp" target="_blank" rel="noopener"><img class="art" src="{u}img/concept/{c['slug']}.webp" alt="Concept sheet do Piedro em {H.escape(c['name'])}: arte principal, turnaround, ficha e paleta" loading="lazy" width="2400" height="1400"><span class="zoom">Ver em tamanho cheio</span></a></section>''')
+        secs.append(f'''<section class="blk" id="concept"><h2 class="sec">Concept sheet</h2><a class="frame sheet" href="{u}img/concept/{c['slug']}-full.webp?v={_cv(c['slug'] + '-full')}" target="_blank" rel="noopener"><img class="art" src="{u}img/concept/{c['slug']}.webp?v={_cv(c['slug'])}" alt="Concept sheet do Piedro em {H.escape(c['name'])}: arte principal, turnaround, ficha e paleta" loading="lazy" width="2400" height="1400"><span class="zoom">Ver em tamanho cheio</span></a></section>''')
     secs = [x for x in secs if x]
     names = {'dossie': 'Dossiê', 'pokemon': 'Pokémon', 'card': 'Trainer Card', 'hof': 'Hall of Fame', 'concept': 'Concept sheet'}
     ids = re.findall(r'<section class="blk" id="(\w+)">', ''.join(secs))
