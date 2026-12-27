@@ -29,7 +29,7 @@ _i = next(i for i, c in enumerate(caps) if c['slug'] == 'lumiose') + 1
 for c in caps[_i:]:
     c['num'] += 1
 caps.insert(_i, dict(href=None, slug='piedro', num=caps[_i - 1]['num'] + 1, name='Champions',
-    game='Piedro · Pokémon Champions', age='Champion Academy', img='img/retrato-piedro-2.png',
+    game='Pokémon Champions', age='Champion Academy', img='img/retrato-piedro-2.png',
     alt='Piedro, o treinador da Champion Academy', gray=False))
 
 FONTS = '<link rel="preload" href="{u}fonts/saira-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>'

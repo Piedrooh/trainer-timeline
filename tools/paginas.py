@@ -257,6 +257,11 @@ def page_region(caps, i, u, HEAD, SRC):
         _vv = hashlib.md5(open(f"img/vistas/{c['slug']}.webp", 'rb').read()).hexdigest()[:8]
         secs.append(f'''<section class="blk" id="vistas"><h2 class="sec">Vistas</h2><a class="frame sheet" href="{u}img/vistas/{c['slug']}.webp?v={_vv}" target="_blank" rel="noopener"><img class="art" src="{u}img/vistas/{c['slug']}.webp?v={_vv}" alt="Piedro em {H.escape(c['name'])} de frente, de perfil e de costas" loading="lazy" width="1344" height="756"><span class="zoom">Ver em tamanho cheio</span></a></section>''')
     secs = [x for x in secs if x]
+    _ic = [k for k, x in enumerate(secs) if x.startswith('<section class="blk" id="card"')]
+    _ih = [k for k, x in enumerate(secs) if x.startswith('<section class="blk" id="hof"')]
+    if _ic and _ih and _ih[0] == _ic[0] + 1:
+        secs[_ic[0]] = '<div class="duo">' + secs[_ic[0]] + secs[_ih[0]] + '</div>'
+        del secs[_ih[0]]
     names = {'dossie': 'Dossiê', 'pokemon': 'Pokémon', 'card': 'Trainer Card', 'hof': 'Hall of Fame', 'concept': 'Concept sheet', 'vistas': 'Vistas'}
     ids = re.findall(r'<section class="blk" id="(\w+)">', ''.join(secs))
     tabs = ('<nav class="tabs">' + ''.join(f'<a class="mtab" href="#{x}">{names[x]}</a>' for x in ids) + '</nav>'
@@ -277,10 +282,12 @@ def page_region(caps, i, u, HEAD, SRC):
 <main>
 <section class="hero">
   {medal(c, u)}
-  <span class="ribbon">Capítulo {c['num']}</span>
+  <div class="htx">
   <h2 class="hn">{H.escape(c['name'])}</h2>
-  <p class="hg">{H.escape(c['game'])} · {H.escape(age_label(c['age']))}</p>
+  <p class="hg">{H.escape(c['game'])}</p>
+  <div class="stats"><span>Capítulo <b>{c['num']}</b></span><span>{H.escape(age_label(c['age']))}</span></div>
   {jornada(caps, i)}
+  </div>
 </section>
 {tabs}
 {chr(10).join(secs)}
@@ -314,7 +321,7 @@ def page_index(caps, u, HEAD, SRC):
 <div class="chapters">
 {chr(10).join(rows)}
 </div>
-<p class="foot">Trainer Timeline · a jornada do treinador</p>
+<p class="foot">Trainer Timeline, a jornada do treinador</p>
 </main></div>
 <script src="tt.{V}.js"></script><script src="{u}app.js"></script></body></html>'''
     return HEAD.format(title='Trainer Timeline', u=u, css=f'tt.{V}.css') + body
