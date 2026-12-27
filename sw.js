@@ -1,5 +1,5 @@
 // Gerado por tools/pwa.py — não editar à mão.
-var CACHE='tt-f4b423a1d3';
+var CACHE='tt-2568a82a64';
 var FILES=[
 "./",
 "app.js",
