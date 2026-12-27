@@ -24,7 +24,7 @@ button{font:inherit;color:inherit}
 
 /* ---------- fundo ---------- */
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;
-  background:radial-gradient(120% 70% at 50% -10%,var(--rcl) 0%,var(--rc) 35%,var(--rcd) 70%,#12040e 100%)}
+  background:radial-gradient(120% 70% at 50% -10%,var(--rcl) 0%,var(--rc) 35%,var(--rcd) 75%,color-mix(in srgb,var(--rcd) 70%,#000) 100%)}
 .bg::before{content:"";position:absolute;inset:0;opacity:.2;background:var(--map,none) center 20%/cover no-repeat;filter:blur(2px) saturate(.4) brightness(1.6);mix-blend-mode:screen}
 .bg::after{content:"";position:absolute;inset:-50%;opacity:.16;
   background:linear-gradient(45deg,transparent 48%,rgba(255,255,255,.5) 49% 51%,transparent 52%) 0 0/48px 48px,

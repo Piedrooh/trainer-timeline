@@ -151,7 +151,7 @@ def fundo(cor, mapa, u):
 def jornada(caps, i):
     return '<div class="journey" aria-label="Capítulo {} de {}">{}</div>'.format(
         caps[i]['num'], len(caps),
-        ''.join(f'<i class="{"d" if j < i else "d c" if j == i else ""}"></i>' for j in range(len(caps))))
+        ''.join(f'<i class="{"d" if j < caps[i]['num'] - 1 else "d c" if j == caps[i]['num'] - 1 else ""}"></i>' for j in range(len(caps))))
 
 
 def page_region(caps, i, u, HEAD, SRC):
