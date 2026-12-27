@@ -164,7 +164,6 @@ def pokemon_html(h, u, slug):
             fala = H.escape(a['texto']) + (' <em>Palpite</em>' if a.get('palpite') else '')
         else:
             fala = 'Inspiração a definir.'
-        chips = ('<i class="chip sh">Shiny</i>' if shiny else '') + ('<i class="chip mg">Mega</i>' if p['mega'] else '')
         titulo = H.escape(nome) if sem else H.escape(p['ape'].title() if p['ape'].isupper() else p['ape'])
         sub = '' if sem else f'<span>{H.escape(nome)}</span>'
         if a_src:
@@ -173,6 +172,7 @@ def pokemon_html(h, u, slug):
             spr = f'<div class="spr{est}"><img src="{u}{a_src}" alt="{H.escape(esp)}" loading="lazy" style="width:{sw}px;height:{sh}px"></div>'
         else:
             spr = f'<div class="spr still"><img src="{u}{p["arte"]}" alt="{H.escape(esp)}" loading="lazy"></div>'
+        chips = ('<i class="chip sh">Shiny</i>' if shiny else '') + ('<i class="chip mg">Mega</i>' if p['mega'] and not mega_src else '')
         mg = ''
         if mega_src:
             aw, ah = tam_spr(a_src); bw, bh = tam_spr(mega_src, True)
