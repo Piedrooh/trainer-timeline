@@ -128,3 +128,13 @@ h2{margin:var(--s-8) 0 var(--s-4);font:800 italic var(--t-title2)/var(--lh-title
   .nb .mini{width:40px;height:40px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.cap:hover{transform:none}}
+/* capítulo do Piedro (arte da Champion Academy, sem pixel art) */
+.art{image-rendering:auto!important}
+.cap .ph:has(.art){background:linear-gradient(160deg,#2a3a12,#0b1033)}
+.frame.piedro{display:flex;align-items:center;gap:var(--s-6);padding:var(--s-6);background:radial-gradient(500px 300px at 20% 30%,rgba(212,232,58,.18),transparent 60%),var(--surface)}
+.pfull{height:360px;width:auto;flex-shrink:0}
+.pinfo h3{margin:var(--s-3) 0 var(--s-2);font:800 italic var(--t-large)/var(--lh-large) var(--f-display)}
+.pinfo p{color:var(--fg-2);max-width:40ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:var(--hit);padding:0 var(--s-5);border-radius:var(--r-pill);background:var(--accent);color:var(--on-accent);font:800 var(--t-callout)/1 var(--f-text);text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+@media (max-width:599px){.frame.piedro{flex-direction:column;text-align:center;padding:var(--s-5)}.pfull{height:280px}}

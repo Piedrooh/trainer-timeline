@@ -23,6 +23,14 @@ for m in re.finditer(r'<a class="tile" href="(.*?)" aria-label="(.*?)">(.*?)</a>
         img=img.group(1) if img else None, alt=img.group(2) if img else '',
         gray='grayscale' in img.group(3) if img else False))
 
+# capítulo extra: o Piedro da Champion Academy, depois do Legends: Z-A
+_i = next(i for i, c in enumerate(caps) if c['slug'] == 'lumiose') + 1
+for c in caps[_i:]:
+    c['num'] += 1
+caps.insert(_i, dict(href=None, slug='piedro', num=caps[_i - 1]['num'] + 1, name='Champions',
+    game='Piedro · Pokémon Champions', age='Champion Academy', img='img/piedro-rosto.webp',
+    alt='Piedro, o treinador da Champion Academy', gray=False, art=True))
+
 FONTS = '<link rel="preload" href="{u}fonts/saira-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>'
 HEAD = '''<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -41,7 +49,7 @@ def age_label(a):
 def portrait(c, u, cls='pt'):
     if not c['img']:
         return f'<div class="{cls} empty" aria-hidden="true">?</div>'
-    g = ' gray' if c['gray'] else ''
+    g = (' gray' if c['gray'] else '') + (' art' if c.get('art') else '')
     return f'<img class="{cls}{g}" src="{u}{c["img"]}" alt="{H.escape(c["alt"])}" loading="lazy">'
 
 def page_index():
@@ -78,7 +86,7 @@ def page_index():
 def page_region(i):
     c = caps[i]
     u = up + '../'
-    h = open(c['href'], encoding='utf-8').read()
+    h = open(c['href'], encoding='utf-8').read() if c['href'] else ''
     boards = re.findall(r'<section class="board"><h2 class="lab">(.*?)</h2>(<div class="fit".*?)</section>', h, re.S)
     prev = caps[i - 1] if i > 0 else None
     nxt = caps[i + 1] if i + 1 < len(caps) else None
@@ -88,6 +96,14 @@ def page_region(i):
         title = 'Trainer Card' if 'CARD' in lab else 'Hall of Fame' if 'HALL' in lab else lab.title()
         sid = 'card' if 'CARD' in lab else 'hof'
         secs.append(f'<section class="board" id="{sid}"><h2>{title}</h2><div class="frame">{fit}</div></section>')
+    if not c['href']:
+        secs.append(f'''<section class="board" id="card"><h2>Trainer Card</h2><div class="frame piedro">
+<img class="pfull art" src="{u}img/piedro-saudacao.webp" alt="Piedro acenando, de roupa preta e verde e bermuda cargo">
+<div class="pinfo"><span class="chip">Pokémon Champions</span><h3>Piedro</h3>
+<p>O treinador que guia as aulas da Champion Academy.</p>
+<a class="btn" href="https://piedrooh.github.io/champion-academy/">Abrir a Champion Academy</a></div></div></section>''')
+    tabs = ('<nav class="mtabs"><a class="mtab" href="#card">Trainer Card</a><a class="mtab" href="#hof">Hall of Fame</a></nav>'
+            if len(secs) > 1 else '')
     def navcard(x, cls, lbl):
         if not x:
             return '<span></span>'
@@ -99,7 +115,7 @@ def page_region(i):
 <h1>{H.escape(c['name'])}<small>{H.escape(c['game'])}</small></h1>{tp}{tn}</header>
 <main>
 <div class="chead">{portrait(c, u, 'cpt')}<div><span class="chip">Capítulo {c['num']}</span><p class="cg">{H.escape(c['game'])}</p><p class="ca">{H.escape(age_label(c['age']))}</p></div></div>
-<nav class="mtabs"><a class="mtab" href="#card">Trainer Card</a><a class="mtab" href="#hof">Hall of Fame</a></nav>
+{tabs}
 {chr(10).join(secs)}
 <nav class="pn">{navcard(prev, 'prev', 'Anterior')}{navcard(nxt, 'next', 'Próximo')}</nav>
 </main>

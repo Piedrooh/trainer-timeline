@@ -1,5 +1,5 @@
 // Gerado por tools/pwa.py — não editar à mão.
-var CACHE='tt-74eef0a852';
+var CACHE='tt-3c2fd78c28';
 var FILES=[
 "./",
 ".nojekyll",
@@ -146,6 +146,8 @@ var FILES=[
 "img/fb224792300fb355ac4db79815826bc9.png",
 "img/fd08fd5736bd083146cecc2a5e6b3cc7.png",
 "img/ff3ecc1ea68ca8efbeade0ef02444f25.png",
+"img/piedro-rosto.webp",
+"img/piedro-saudacao.webp",
 "index.html",
 "manifest.webmanifest",
 "regiao/alola.html",
