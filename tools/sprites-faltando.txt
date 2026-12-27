@@ -137,3 +137,4 @@ cetitan.gif gen5ani/cetitan.gif
 3d-floette-mega.gif ani/floette-mega.gif,ani/floettemega.gif
 3d-zygarde-mega.gif ani/zygarde-mega.gif,ani/zygardemega.gif
 3d-florges-mega.gif ani/florges-mega.gif,ani/florgesmega.gif
+2d-melmetal-gmax_s.gif gen5ani-shiny/melmetal-gmax.gif,ani-shiny/melmetal-gmax.gif,dex-shiny/melmetal-gmax.png
