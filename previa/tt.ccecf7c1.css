@@ -614,3 +614,5 @@ i.mini.q{display:inline-flex;align-items:center;justify-content:center;backgroun
 .mon.mflash .spr img{animation:mflash .6s ease-out}
 @keyframes mflash{0%{filter:brightness(4) saturate(0)}100%{filter:brightness(1)}}
 .bar .mstone{position:relative;z-index:3}
+:is(.pg,.chap) .bar .mstone span{display:inline;margin:0;padding:0;background:none;transform:none;border-radius:0;color:inherit;font:inherit;text-shadow:none;opacity:1}
+:is(.pg,.chap) .bar .mstone[aria-pressed="true"]{color:#1a1030}
