@@ -1,5 +1,5 @@
 // Gerado por tools/pwa.py — não editar à mão.
-var CACHE='tt-351d4703c1';
+var CACHE='tt-b30e29b99e';
 var FILES=[
 "./",
 "app.js",
@@ -395,8 +395,8 @@ var FILES=[
 "regiao/sinnoh.html",
 "regiao/unova-white-2.html",
 "regiao/unova-white.html",
-"tt.29feeceb.css",
-"tt.29feeceb.js"
+"tt.2888f956.css",
+"tt.2888f956.js"
 ];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES);}).then(function(){return self.skipWaiting();}));
