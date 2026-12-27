@@ -485,3 +485,6 @@ i.mini.q{display:inline-flex;align-items:center;justify-content:center;backgroun
 :is(.pg,.chap):is(:is(.pg,.chap).g-champions,:is(.pg,.chap).g-piedro){--ac:#d4e83a}
 :is(:is(.pg,.chap).g-champions,:is(.pg,.chap).g-piedro) .bg{background:radial-gradient(100% 60% at 50% -10%,#3a2f8a,#141a4d 50%,#0b1033)}
 :is(:is(.pg,.chap).g-champions,:is(.pg,.chap).g-piedro) .bg::after{inset:0;opacity:1;background:radial-gradient(circle,rgba(212,232,58,.25) 0 1px,transparent 2px) 0 0/22px 22px;mask-image:linear-gradient(180deg,#000,transparent 70%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%)}
+.pg.lt .journey i{transform:none;border-radius:50%}
+.pg.lt .journey i.c{transform:scale(1.35)}
+.pg.g-unova-white .medal::before,.pg.g-hisui .medal::before{animation:none}
