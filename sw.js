@@ -1,5 +1,5 @@
 // Gerado por tools/pwa.py — não editar à mão.
-var CACHE='tt-647edece2c';
+var CACHE='tt-74eef0a852';
 var FILES=[
 "./",
 ".nojekyll",

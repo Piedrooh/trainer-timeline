@@ -31,7 +31,7 @@ HEAD = '''<!doctype html>
 <link rel="icon" href="{u}icons/favicon-64.png"><link rel="apple-touch-icon" href="{u}icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 ''' + FONTS + '''
-<link rel="stylesheet" href="{u}{css}">
+<link rel="stylesheet" href="{css}">
 </head><body>
 '''
 

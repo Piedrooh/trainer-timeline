@@ -33,6 +33,7 @@ for p in files:
     open(p,'w',encoding='utf-8').write(h)
 hsh=hashlib.sha256()
 for p in files:hsh.update(p.encode());hsh.update(open(p,'rb').read())
+hsh.update(open('tools/sw.template.js','rb').read())
 ver=hsh.hexdigest()[:10]
 sw=open('tools/sw.template.js').read().replace('__VERSION__',ver).replace('__FILES__',json.dumps(['./']+files,indent=0))
 open('sw.js','w').write(sw)
