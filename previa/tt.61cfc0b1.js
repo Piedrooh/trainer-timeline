@@ -17,5 +17,6 @@ document.addEventListener('click',function(e){
   b.setAttribute('aria-pressed',on);
   if(im){im.src=on?b.dataset.b:b.dataset.a;mon.classList.add('mflash');setTimeout(function(){mon.classList.remove('mflash');},600);}
   if(sp)sp.textContent=on?'Mega '+b.dataset.n:b.dataset.n;
-  b.querySelector('span').textContent=on?'Voltar ao normal':'Mega evoluir';
+  if(mon)mon.classList.toggle('is-mega',on);
+  b.setAttribute('aria-label',(on?'Voltar ao normal: ':'Mega evoluir ')+b.dataset.n);
 });

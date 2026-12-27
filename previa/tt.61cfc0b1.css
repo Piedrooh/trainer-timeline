@@ -616,3 +616,8 @@ i.mini.q{display:inline-flex;align-items:center;justify-content:center;backgroun
 .bar .mstone{position:relative;z-index:3}
 :is(.pg,.chap) .bar .mstone span{display:inline;margin:0;padding:0;background:none;transform:none;border-radius:0;color:inherit;font:inherit;text-shadow:none;opacity:1}
 :is(.pg,.chap) .bar .mstone[aria-pressed="true"]{color:#1a1030}
+/* Pedra sozinha, e a Mega no tamanho dela */
+.bar .mstone{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%}
+.bar .mstone img{width:28px;height:28px}
+.bar .mstone[aria-pressed="true"]{box-shadow:0 0 0 3px rgba(255,255,255,.35),0 0 18px rgba(255,255,255,.7)}
+.mon.is-mega .spr img{height:auto;width:auto;max-height:220px;max-width:240px}

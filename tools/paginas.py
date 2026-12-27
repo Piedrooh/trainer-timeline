@@ -165,7 +165,7 @@ def pokemon_html(h, u, slug):
         mg = ''
         if mega_src:
             mg = (f'<button class="mstone" type="button" aria-pressed="false" data-a="{u}{a_src}" data-b="{u}{mega_src}" data-n="{H.escape(nome)}" '
-                  f'aria-label="Mega evoluir {H.escape(nome)}"><img src="{u}{p["pedra"]}" alt=""><span>Mega evoluir</span></button>')
+                  f'aria-label="Mega evoluir {H.escape(nome)}" title="Mega evoluir"><img src="{u}{p["pedra"]}" alt=""></button>')
         mons.append(f'<div class="mon reveal">{spr}<div class="bar">{"<span class=chips>" + chips + "</span>" if chips else ""}<b>{titulo}</b>{sub}{mg}</div><p class="say">{fala}</p></div>')
     return f'<section class="blk" id="pokemon"><h2 class="sec"><b>{len(eq)}</b>Pokémon</h2><div class="party">{"".join(mons)}</div></section>'
 
