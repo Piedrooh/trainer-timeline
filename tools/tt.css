@@ -433,7 +433,6 @@ i.mini.q{display:inline-flex;align-items:center;justify-content:center;backgroun
 .g-kanto .bar,.g-kanto .say,.g-kanto .ficha div{border-color:#3b5bb0}
 .g-kanto .bar{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px #88b0f0,4px 4px 0 rgba(0,0,0,.35)}
 .g-kanto .say{box-shadow:inset 0 0 0 3px #88b0f0}
-.g-kanto .bg{background:linear-gradient(180deg,#e84a3a 0%,#b52a24 40%,#4a1210 100%)}
 
 /* Johto (HeartGold): dourado com painéis de navegador arredondados */
 .g-johto .bg{background:radial-gradient(120% 70% at 50% -10%,#ffe27a,#d9a41c 40%,#7a5208 75%,#2e1f04)}
