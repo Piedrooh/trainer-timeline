@@ -48,7 +48,11 @@ sys.path.insert(0, 'tools')
 import paginas
 
 os.makedirs(os.path.join(out, 'regiao'), exist_ok=True)
-open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(paginas.page_index(caps, up, HEAD, SRC))
+_idx = paginas.page_index(caps, up, HEAD, SRC)
+# Pokémon que passam correndo ao fundo do início: as sprites 2D animadas do próprio time
+_run = sorted(f for f in os.listdir('img/hof') if f.startswith('2d-') and f.endswith('.gif') and '-gmax' not in f)
+_idx = _idx.replace('<div class="bg" aria-hidden="true"', '<div class="bg" aria-hidden="true" data-run="' + ','.join(up + 'img/hof/' + f for f in _run) + '"', 1)
+open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(_idx)
 for i, c in enumerate(caps):
     open(os.path.join(out, 'regiao', c['slug'] + '.html'), 'w', encoding='utf-8').write(paginas.page_region(caps, i, up + '../', HEAD, SRC))
 css = open('tools/tt.css', encoding='utf-8').read()
