@@ -51,14 +51,6 @@ import paginas
 
 os.makedirs(os.path.join(out, 'regiao'), exist_ok=True)
 _idx = paginas.page_index(caps, up, HEAD, SRC)
-# Pokémon que passam correndo ao fundo do início: as sprites 2D animadas do próprio time
-_run = sorted(f for f in os.listdir('img/hof') if f.startswith('2d-') and f.endswith('.gif') and '-gmax' not in f)
-_pmd = json.load(open('img/pmd/pmd.json', encoding='utf-8')) if os.path.exists('img/pmd/pmd.json') else []
-_pmdd = ';'.join(f"{up}img/pmd/{e['f']}|{e['w']}|{e['h']}|{e['n']}|{e['ms']}" for e in _pmd)
-_idx = _idx.replace('<div class="bg" aria-hidden="true"', '<div class="bg" aria-hidden="true" data-pmd="' + _pmdd + '" data-run="' + ','.join(up + 'img/hof/' + f for f in _run) + '"', 1)
-if _pmd:
-    _art = sorted({e['a'] for e in _pmd}, key=str.lower)
-    _idx = _idx.replace('Trainer Timeline, a jornada do treinador</p>', 'Trainer Timeline, a jornada do treinador</p><p class="cred">Pokémon que correm ao fundo: sprites do <a href="https://github.com/PMDCollab/SpriteCollab" rel="noopener">PMD Sprite Repository</a> (CC BY-NC 4.0), por ' + ', '.join(H.escape(a) for a in _art) + '.</p>', 1)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(_idx)
 for i, c in enumerate(caps):
     open(os.path.join(out, 'regiao', c['slug'] + '.html'), 'w', encoding='utf-8').write(paginas.page_region(caps, i, up + '../', HEAD, SRC))

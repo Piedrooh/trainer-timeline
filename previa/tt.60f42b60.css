@@ -741,7 +741,7 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .bar .mdisc:active{transform:scale(.92)}
 .bar:has(.mdisc) .chips{right:62px}
 
-/* =================== início: cor girando, lava lamp e Pokémon correndo ===================
+/* =================== início: cor girando, lava lamp ===================
    leve no celular: a cor gira com hue-rotate numa camada só (sem repintar o gradiente),
    as bolhas já nascem desfocadas no próprio gradiente e só se movem com transform */
 @keyframes hgira{to{filter:hue-rotate(360deg)}}
@@ -755,8 +755,3 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .home .lava i:nth-child(3){left:18%;width:34vmax;height:34vmax;--c:35,95%,62%;--t:26s;--d:-18s}
 .home .lava i:nth-child(4){left:66%;width:28vmax;height:28vmax;--c:150,80%,58%;--t:34s;--d:-5s}
 @keyframes lava{0%{transform:translate3d(0,0,0) scale(1,1)}50%{transform:translate3d(4vw,-75vh,0) scale(1.12,.92)}100%{transform:translate3d(-3vw,-150vh,0) scale(.92,1.1)}}
-.home .runs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.home .runner{position:absolute;left:0;top:0;image-rendering:pixelated;opacity:.9;will-change:transform}
-.home .runner.pmd{display:block;image-rendering:pixelated;opacity:.9}
-.home .cred{font-size:12px;opacity:.6;text-align:center;margin:4px auto 24px;max-width:640px;padding:0 16px}
-.home .cred a{color:inherit}
