@@ -128,6 +128,16 @@ def hof_2d(fit, pre='2d'):
         return f'{m.group(1)}width:{round(w * k)}px;height:{round(h * k)}px'
     return re.sub(r'(<img class="pk(?: bob)?" src="\.\./(img/hof/[23]d-[^"]+)" alt="[^"]*" style="[^"]*?)width:\d+px;height:\d+px', tam, fit)
 
+def tam_spr(path, mega=False):
+    """Tamanho de exibição em px: escala inteira da sprite, sem achatar."""
+    w, h = Image.open(path).size
+    if mega:
+        k = min(1.6, 280 / h, 330 / w)
+    else:
+        k = min(1.25 if '/3d-' in path else 1.5, 130 / h, 175 / w)
+    return round(w * k), round(h * k)
+
+
 def pokemon_html(h, u, slug):
     eq = equipe(h)
     if not eq:
@@ -159,12 +169,15 @@ def pokemon_html(h, u, slug):
         sub = '' if sem else f'<span>{H.escape(nome)}</span>'
         if a_src:
             est = '' if not a_src.endswith('.gif') or Image.open(a_src).n_frames > 1 else ' bob'
-            spr = f'<div class="spr{est}"><img src="{u}{a_src}" alt="{H.escape(esp)}" loading="lazy"></div>'
+            sw, sh = tam_spr(a_src)
+            spr = f'<div class="spr{est}"><img src="{u}{a_src}" alt="{H.escape(esp)}" loading="lazy" style="width:{sw}px;height:{sh}px"></div>'
         else:
             spr = f'<div class="spr still"><img src="{u}{p["arte"]}" alt="{H.escape(esp)}" loading="lazy"></div>'
         mg = ''
         if mega_src:
+            aw, ah = tam_spr(a_src); bw, bh = tam_spr(mega_src, True)
             mg = (f'<button class="mstone" type="button" aria-pressed="false" data-a="{u}{a_src}" data-b="{u}{mega_src}" data-n="{H.escape(nome)}" '
+                  f'data-as="width:{aw}px;height:{ah}px" data-bs="width:{bw}px;height:{bh}px" '
                   f'aria-label="Mega evoluir {H.escape(nome)}" title="Mega evoluir"><img src="{u}{p["pedra"]}" alt=""></button>')
         mons.append(f'<div class="mon reveal">{spr}<div class="bar">{"<span class=chips>" + chips + "</span>" if chips else ""}<b>{titulo}</b>{sub}{mg}</div><p class="say">{fala}</p></div>')
     return f'<section class="blk" id="pokemon"><h2 class="sec"><b>{len(eq)}</b>Pokémon</h2><div class="party">{"".join(mons)}</div></section>'

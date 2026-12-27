@@ -620,4 +620,12 @@ i.mini.q{display:inline-flex;align-items:center;justify-content:center;backgroun
 .bar .mstone{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%}
 .bar .mstone img{width:28px;height:28px}
 .bar .mstone[aria-pressed="true"]{box-shadow:0 0 0 3px rgba(255,255,255,.35),0 0 18px rgba(255,255,255,.7)}
-.mon.is-mega .spr img{height:auto;width:auto;max-height:220px;max-width:240px}
+
+/* Sprites no tamanho da própria arte (sem encolher), e a Mega numa linha só dela */
+.mon{grid-template-columns:120px 1fr}
+.mon .spr{height:auto;min-height:104px}
+.mon .spr img{max-width:none;flex-shrink:0;object-fit:fill}
+.mon.is-mega{grid-template-columns:1fr}
+.mon.is-mega .spr{grid-column:1/-1;justify-content:center;margin-bottom:-8px}
+.mon.is-mega .spr img{max-width:100%;object-fit:contain}
+.mon.is-mega .bar{margin-left:0;padding-left:18px}
