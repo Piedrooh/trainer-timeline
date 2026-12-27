@@ -16,7 +16,18 @@ document.addEventListener('click',function(e){
   var on=b.getAttribute('aria-pressed')!=='true',mon=b.closest('.mon'),im=mon&&mon.querySelector('.spr img'),sp=b.parentNode.querySelector('span:not(.chips)');
   b.setAttribute('aria-pressed',on);
   if(im){im.src=on?b.dataset.b:b.dataset.a;im.style.cssText=on?b.dataset.bs:b.dataset.as;mon.classList.add('mflash');setTimeout(function(){mon.classList.remove('mflash');},600);}
-  if(sp)sp.textContent=on?'Mega '+b.dataset.n:b.dataset.n;
+  var k=b.dataset.k||'Mega';
+  if(sp)sp.textContent=on?(k==='Mega'?'Mega '+b.dataset.n:b.dataset.n+' Gigantamax'):b.dataset.n;
   if(mon)mon.classList.toggle('is-mega',on);
-  b.setAttribute('aria-label',(on?'Voltar ao normal: ':'Mega evoluir ')+b.dataset.n);
+  b.setAttribute('aria-label',(on?'Voltar ao normal: ':(k==='Mega'?'Mega evoluir ':'Gigantamax '))+b.dataset.n);
+});
+
+/* Silvally: cada toque no disco troca o tipo (sprite e disco) */
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.mdisc');if(!b)return;
+  var f=b.dataset.f.split('~').map(function(x){return x.split('|');}),i=(+b.dataset.i+1)%f.length,c=f[i];
+  var mon=b.closest('.mon'),im=mon&&mon.querySelector('.spr img'),sp=b.parentNode.querySelector('span:not(.chips)');
+  b.dataset.i=i;b.querySelector('img').src=c[4];b.title='Disco de memória: '+c[1];
+  if(im){im.src=c[2];im.style.cssText=c[3];mon.classList.add('mflash');setTimeout(function(){mon.classList.remove('mflash');},400);}
+  if(sp)sp.textContent=c[0]==='normal'?b.dataset.n:b.dataset.n+' tipo '+c[1];
 });
