@@ -1,14 +1,14 @@
 /* Trainer Timeline v4 · estilo aprovado no conceito de Kalos, com um toque por geração (gba, ds, 3ds, switch, go) */
-@font-face{font-family:Saira;src:url(../fonts/saira-latin-800-italic.woff2) format('woff2');font-weight:800;font-style:italic;font-display:swap}
-@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
-@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-ext-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
-@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-ext-700-normal.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
-@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-ext-800-normal.woff2) format('woff2');font-weight:800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
-@font-face{font-family:PS;src:url(../fonts/press-start-2p-latin.woff2) format('woff2');font-display:swap}
-@font-face{font-family:PS;src:url(../fonts/press-start-2p-latin-ext.woff2) format('woff2');font-display:swap;unicode-range:U+0100-024F}
-@font-face{font-family:'Press Start 2P';src:url(../fonts/press-start-2p-latin.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Saira;src:url(fonts/saira-latin-800-italic.woff2) format('woff2');font-weight:800;font-style:italic;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-ext-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-ext-700-normal.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-ext-800-normal.woff2) format('woff2');font-weight:800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:PS;src:url(fonts/press-start-2p-latin.woff2) format('woff2');font-display:swap}
+@font-face{font-family:PS;src:url(fonts/press-start-2p-latin-ext.woff2) format('woff2');font-display:swap;unicode-range:U+0100-024F}
+@font-face{font-family:'Press Start 2P';src:url(fonts/press-start-2p-latin.woff2) format('woff2');font-display:swap}
 
 *{box-sizing:border-box;min-width:0}
 html{background:#140612;-webkit-text-size-adjust:100%;scroll-behavior:smooth}

@@ -1,5 +1,5 @@
 // Gerado por tools/pwa.py — não editar à mão.
-var CACHE='tt-425f41ba24';
+var CACHE='tt-cc6f062d10';
 var FILES=[
 "./",
 "app.js",
@@ -323,6 +323,45 @@ var FILES=[
 "img/hof/2d-wyrdeer.gif",
 "img/hof/2d-zebstrika.gif",
 "img/hof/2d-zygarde-10.gif",
+"img/hof/3d-aegislash.gif",
+"img/hof/3d-armarouge.gif",
+"img/hof/3d-cetitan.gif",
+"img/hof/3d-chesnaught.gif",
+"img/hof/3d-clawitzer.gif",
+"img/hof/3d-clodsire.gif",
+"img/hof/3d-emboar-mega.gif",
+"img/hof/3d-emboar.gif",
+"img/hof/3d-empoleon.gif",
+"img/hof/3d-floette-eternal.gif",
+"img/hof/3d-floette-mega.gif",
+"img/hof/3d-florges.gif",
+"img/hof/3d-garchomp_s.gif",
+"img/hof/3d-gimmighoul-roaming_s.gif",
+"img/hof/3d-glalie-mega.gif",
+"img/hof/3d-glalie.gif",
+"img/hof/3d-greninja-mega.gif",
+"img/hof/3d-greninja.gif",
+"img/hof/3d-hydrapple.gif",
+"img/hof/3d-kingambit.gif",
+"img/hof/3d-lucario_s.gif",
+"img/hof/3d-mabosstiff.gif",
+"img/hof/3d-manectric_s.gif",
+"img/hof/3d-meowstic-f.gif",
+"img/hof/3d-miraidon.gif",
+"img/hof/3d-pawmi.gif",
+"img/hof/3d-quaquaval.gif",
+"img/hof/3d-rillaboom.gif",
+"img/hof/3d-salamence-mega.gif",
+"img/hof/3d-salamence.gif",
+"img/hof/3d-scizor-mega.gif",
+"img/hof/3d-scizor.gif",
+"img/hof/3d-sirfetchd.gif",
+"img/hof/3d-sprigatito.gif",
+"img/hof/3d-talonflame.gif",
+"img/hof/3d-typhlosion_s.gif",
+"img/hof/3d-tyrantrum.gif",
+"img/hof/3d-zygarde-10.gif",
+"img/hof/3d-zygarde-mega.gif",
 "img/hof/armarouge.gif",
 "img/hof/cetitan.gif",
 "img/hof/floette-eternal.gif",
@@ -356,8 +395,8 @@ var FILES=[
 "regiao/sinnoh.html",
 "regiao/unova-white-2.html",
 "regiao/unova-white.html",
-"tt.fc382f97.css",
-"tt.fc382f97.js"
+"tt.2e86139a.css",
+"tt.2e86139a.js"
 ];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES);}).then(function(){return self.skipWaiting();}));
