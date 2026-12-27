@@ -1,8 +1,7 @@
 // Gerado por tools/pwa.py — não editar à mão.
-var CACHE='tt-3c2fd78c28';
+var CACHE='tt-33b8c0efde';
 var FILES=[
 "./",
-".nojekyll",
 "app.js",
 "fit.js",
 "fonts/nunito-latin-400-normal.woff2",
@@ -180,7 +179,8 @@ self.addEventListener('fetch',function(e){
   if(u.origin!==location.origin)return;
   var rel='./'+u.pathname.slice(new URL(self.registration.scope).pathname.length);
   var known=FILES.indexOf(rel)>=0||rel==='./';
-  if(known){
+  var page=e.request.mode==='navigate'||rel.slice(-5)==='.html'||rel.slice(-1)==='/';
+  if(known&&!page){
     e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(function(r){return r||fetch(e.request);}));
     return;
   }

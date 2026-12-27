@@ -12,7 +12,7 @@ for d,_,fs in os.walk('.'):
     if d.startswith(('./.git','./tools','./previa')):continue
     for f in fs:
         p=os.path.join(d,f)[2:]
-        if p in('sw.js','README.md'):continue
+        if p in('sw.js','README.md') or os.path.basename(p).startswith('.'):continue
         files.append(p)
 files.sort()
 for p in files:
