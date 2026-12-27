@@ -206,8 +206,8 @@ def page_region(caps, i, u, HEAD, SRC):
 {chr(10).join(secs)}
 <nav class="pn">{nb(prev, 'prev', 'Anterior')}{nb(nxt, 'next', 'Próximo')}</nav>
 </main></div>
-<script src="{u}fit.js"></script><script src="../tt.js?v={V}"></script><script src="{u}app.js"></script></body></html>'''
-    return HEAD.format(title=f"{c['name']} — {c['game']} · Trainer Timeline", u=u, css=f'../tt.css?v={V}') + body
+<script src="{u}fit.js"></script><script src="../tt.{V}.js"></script><script src="{u}app.js"></script></body></html>'''
+    return HEAD.format(title=f"{c['name']} — {c['game']} · Trainer Timeline", u=u, css=f'../tt.{V}.css') + body
 
 
 def page_index(caps, u, HEAD, SRC):
@@ -238,5 +238,5 @@ def page_index(caps, u, HEAD, SRC):
 </div>
 <p class="foot">Dioramas 1:35 · linha do tempo do treinador</p>
 </main></div>
-<script src="tt.js?v={V}"></script><script src="{u}app.js"></script></body></html>'''
-    return HEAD.format(title='Trainer Timeline', u=u, css=f'tt.css?v={V}') + body
+<script src="tt.{V}.js"></script><script src="{u}app.js"></script></body></html>'''
+    return HEAD.format(title='Trainer Timeline', u=u, css=f'tt.{V}.css') + body

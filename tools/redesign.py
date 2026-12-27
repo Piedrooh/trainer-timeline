@@ -54,6 +54,13 @@ for i, c in enumerate(caps):
 css = open('tools/tt.css', encoding='utf-8').read()
 if out in ('.', ''):
     css = css.replace('url(../fonts/', 'url(fonts/')
-open(os.path.join(out, 'tt.css'), 'w', encoding='utf-8').write(css)
-open(os.path.join(out, 'tt.js'), 'w', encoding='utf-8').write(open('tools/tt.js', encoding='utf-8').read())
+import glob
+for old in glob.glob(os.path.join(out, 'tt.*.css')) + glob.glob(os.path.join(out, 'tt.*.js')):
+    os.remove(old)
+# arquivos com a versão no nome: um app instalado com a versão antiga não confunde com o estilo velho
+open(os.path.join(out, f'tt.{paginas.V}.css'), 'w', encoding='utf-8').write(css)
+open(os.path.join(out, f'tt.{paginas.V}.js'), 'w', encoding='utf-8').write(open('tools/tt.js', encoding='utf-8').read())
+for oldname in ('tt.css', 'tt.js'):
+    if os.path.exists(os.path.join(out, oldname)):
+        os.remove(os.path.join(out, oldname))
 print('ok', len(caps), 'capítulos em', out)

@@ -1,6 +1,9 @@
 (function(){
   var base=document.currentScript.src.replace(/app\.js(\?.*)?$/,'');
   if('serviceWorker' in navigator){
+    // quando sai versão nova do site, recarrega uma vez para não misturar página nova com estilo antigo
+    var hadCtrl=!!navigator.serviceWorker.controller,reloaded=false;
+    navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadCtrl&&!reloaded){reloaded=true;location.reload();}});
     window.addEventListener('load',function(){
       navigator.serviceWorker.register(base+'sw.js',{scope:base}).then(function(reg){
         if(!localStorage.getItem('tt-offline-ok')){
