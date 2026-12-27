@@ -230,8 +230,6 @@ def page_index(caps, u, HEAD, SRC):
 <header class="top"><a class="gbtn wide back" href="index.html"><img class="logo" src="{u}icons/favicon-64.png" alt=""><span>Trainer Timeline</span></a><span class="sp"></span></header>
 <main>
 <section class="hero">
-  <div class="medal duo"><img src="{u}{first['img']}" alt=""><img class="b" src="{u}{last['img']}" alt=""></div>
-  <span class="ribbon">Dioramas 1:35</span>
   <h2 class="hn">Trainer Timeline</h2>
   <p class="hg">A jornada do Piedro, região por região, dos 10 aos 30 anos.</p>
   <div class="stats"><span><b>{len(caps)}</b> capítulos</span><span><b>{len(set(c['name'] for c in caps))}</b> regiões</span><span><b>20</b> anos</span></div>
@@ -241,7 +239,7 @@ def page_index(caps, u, HEAD, SRC):
 <div class="chapters">
 {chr(10).join(rows)}
 </div>
-<p class="foot">Dioramas 1:35 · linha do tempo do treinador</p>
+<p class="foot">Trainer Timeline · a jornada do treinador</p>
 </main></div>
 <script src="tt.{V}.js"></script><script src="{u}app.js"></script></body></html>'''
     return HEAD.format(title='Trainer Timeline', u=u, css=f'tt.{V}.css') + body
