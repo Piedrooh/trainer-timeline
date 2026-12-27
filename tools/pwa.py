@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Deixa o site instalável e offline. Rode na raiz do repo depois de gerar o site:
+    python3 tools/pwa.py
+Troca a fonte do Google pela local, põe manifest/ícones/app.js em cada página
+e regera sw.js com a lista de arquivos e uma versão nova."""
+import os, re, hashlib, json
+root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(root)
+GF=re.compile(r'<link rel="preconnect" href="https://fonts\.googleapis\.com">\s*<link rel="preconnect" href="https://fonts\.gstatic\.com" crossorigin>\s*<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2\?family=Press\+Start\+2P&display=swap">\s*')
+files=[]
+for d,_,fs in os.walk('.'):
+    if d.startswith(('./.git','./tools')):continue
+    for f in fs:
+        p=os.path.join(d,f)[2:]
+        if p in('sw.js','README.md'):continue
+        files.append(p)
+files.sort()
+for p in files:
+    if not p.endswith('.html'):continue
+    pre='../'*p.count('/')
+    h=open(p,encoding='utf-8').read()
+    h=GF.sub('',h)
+    if 'manifest.webmanifest' not in h:
+        head=(f'<link rel="manifest" href="{pre}manifest.webmanifest">'
+              f'<meta name="theme-color" content="#1848A0">'
+              f'<link rel="icon" href="{pre}icons/favicon-64.png">'
+              f'<link rel="apple-touch-icon" href="{pre}icons/apple-touch-icon.png">'
+              f'<meta name="apple-mobile-web-app-capable" content="yes">'
+              f'<meta name="mobile-web-app-capable" content="yes">\n')
+        h=h.replace('<link rel="stylesheet" href="'+pre+'site.css">',head+'<link rel="stylesheet" href="'+pre+'site.css">',1)
+    if 'app.js' not in h:
+        h=h.replace('</body>',f'<script src="{pre}app.js"></script></body>',1)
+    open(p,'w',encoding='utf-8').write(h)
+hsh=hashlib.sha256()
+for p in files:hsh.update(p.encode());hsh.update(open(p,'rb').read())
+ver=hsh.hexdigest()[:10]
+sw=open('tools/sw.template.js').read().replace('__VERSION__',ver).replace('__FILES__',json.dumps(['./']+files,indent=0))
+open('sw.js','w').write(sw)
+print('sw.js versão',ver,'com',len(files)+1,'arquivos')
