@@ -1,0 +1,32 @@
+name: Baixar sprites animadas
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tools/sprites-faltando.txt']
+permissions:
+  contents: write
+jobs:
+  baixar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar do Pokémon Showdown
+        run: |
+          mkdir -p img/hof
+          grep -v '^#' tools/sprites-faltando.txt | while read arq caminhos; do
+            [ -z "$arq" ] && continue
+            [ -s "img/hof/$arq" ] && continue
+            ok=0
+            for c in $(echo "$caminhos" | tr ',' ' '); do
+              if curl -sfL -A 'TrainerTimelineBot/1.0 (site pessoal)' -o "img/hof/$arq" "https://play.pokemonshowdown.com/sprites/$c"; then ok=1; echo "ok $arq <- $c"; break; fi
+            done
+            [ $ok = 1 ] || { rm -f "img/hof/$arq"; echo "faltou $arq"; }
+          done
+          ls -la img/hof
+      - name: Salvar no repositório
+        run: |
+          git config user.name 'github-actions'
+          git config user.email 'github-actions@users.noreply.github.com'
+          git add img/hof
+          git diff --cached --quiet || git commit -m 'Sprites animadas do Hall of Fame'
+          git push

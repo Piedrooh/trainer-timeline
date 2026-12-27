@@ -1,0 +1,10 @@
+# Sprites animadas que faltavam no Hall of Fame (estilo Black/White).
+# Uma por linha: arquivo-de-saída  caminho no Pokémon Showdown (tenta os caminhos na ordem, separados por vírgula)
+sirfetchd.gif gen5ani/sirfetchd.gif
+meowstic-f.gif gen5ani/meowstic-f.gif,gen5ani/meowsticf.gif
+sprigatito.gif gen5ani/sprigatito.gif
+pawmi.gif gen5ani/pawmi.gif
+gimmighoul-roaming_s.gif gen5ani-shiny/gimmighoul-roaming.gif,gen5ani-shiny/gimmighoulroaming.gif
+quaquaval.gif gen5ani/quaquaval.gif
+mabosstiff.gif gen5ani/mabosstiff.gif
+cetitan.gif gen5ani/cetitan.gif
