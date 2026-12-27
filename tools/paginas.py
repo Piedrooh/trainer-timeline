@@ -47,7 +47,8 @@ def info(c, SRC):
 
 
 # ---------- v4: estilo aprovado (conceito de Kalos), com um toque por geração ----------
-import base64
+import base64, hashlib
+V = hashlib.md5((open('tools/tt.css','rb').read() + open('tools/tt.js','rb').read())).hexdigest()[:8]
 
 TEMA = {  # geração do jogo jogado em cada capítulo
     'kanto': 'gba',
@@ -204,8 +205,8 @@ def page_region(caps, i, u, HEAD, SRC):
 {chr(10).join(secs)}
 <nav class="pn">{nb(prev, 'prev', 'Anterior')}{nb(nxt, 'next', 'Próximo')}</nav>
 </main></div>
-<script src="{u}fit.js"></script><script src="../tt.js"></script><script src="{u}app.js"></script></body></html>'''
-    return HEAD.format(title=f"{c['name']} — {c['game']} · Trainer Timeline", u=u, css='../tt.css') + body
+<script src="{u}fit.js"></script><script src="../tt.js?v={V}"></script><script src="{u}app.js"></script></body></html>'''
+    return HEAD.format(title=f"{c['name']} — {c['game']} · Trainer Timeline", u=u, css=f'../tt.css?v={V}') + body
 
 
 def page_index(caps, u, HEAD, SRC):
@@ -236,5 +237,5 @@ def page_index(caps, u, HEAD, SRC):
 </div>
 <p class="foot">Dioramas 1:35 · linha do tempo do treinador</p>
 </main></div>
-<script src="tt.js"></script><script src="{u}app.js"></script></body></html>'''
-    return HEAD.format(title='Trainer Timeline', u=u, css='tt.css') + body
+<script src="tt.js?v={V}"></script><script src="{u}app.js"></script></body></html>'''
+    return HEAD.format(title='Trainer Timeline', u=u, css=f'tt.css?v={V}') + body
