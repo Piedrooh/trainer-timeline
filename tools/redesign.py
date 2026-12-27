@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Gera as páginas no padrão visual da Champion Academy a partir das páginas atuais.
-Uso: python3 tools/redesign.py <pasta-de-saída>   (ex.: previa)
-Lê index.html e regiao/*.html da raiz (as versões geradas do canvas) e escreve
+Uso: python3 tools/redesign.py [pasta-de-saída]   (padrão: raiz do site)
+Lê src/index.html e src/regiao/*.html (as versões geradas do canvas) e escreve
 <saída>/index.html e <saída>/regiao/*.html. Os quadros em pixel art ficam iguais."""
 import os, re, sys, html as H
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(root)
-out = sys.argv[1] if len(sys.argv) > 1 else 'previa'
+out = sys.argv[1] if len(sys.argv) > 1 else '.'
+SRC = 'src'
 up = '../' * (out.strip('/').count('/') + 1) if out not in ('.', '') else ''
 
-src = open('index.html', encoding='utf-8').read()
+src = open(os.path.join(SRC, 'index.html'), encoding='utf-8').read()
 caps = []
 for m in re.finditer(r'<a class="tile" href="(.*?)" aria-label="(.*?)">(.*?)</a>', src, re.S):
     t = m.group(3)
@@ -86,7 +87,7 @@ def page_index():
 def page_region(i):
     c = caps[i]
     u = up + '../'
-    h = open(c['href'], encoding='utf-8').read() if c['href'] else ''
+    h = open(os.path.join(SRC, c['href']), encoding='utf-8').read() if c['href'] else ''
     boards = re.findall(r'<section class="board"><h2 class="lab">(.*?)</h2>(<div class="fit".*?)</section>', h, re.S)
     prev = caps[i - 1] if i > 0 else None
     nxt = caps[i + 1] if i + 1 < len(caps) else None
@@ -96,14 +97,18 @@ def page_region(i):
         title = 'Trainer Card' if 'CARD' in lab else 'Hall of Fame' if 'HALL' in lab else lab.title()
         sid = 'card' if 'CARD' in lab else 'hof'
         secs.append(f'<section class="board" id="{sid}"><h2>{title}</h2><div class="frame">{fit}</div></section>')
+    if os.path.exists(f"img/concept/{c['slug']}.webp"):
+        secs.append(f'''<section class="board" id="concept"><h2>Concept sheet</h2><a class="frame sheet" href="{u}img/concept/{c['slug']}-full.webp" target="_blank" rel="noopener"><img class="art" src="{u}img/concept/{c['slug']}.webp" alt="Concept sheet do Piedro em {H.escape(c['name'])}: arte principal, turnaround, ficha e paleta" loading="lazy" width="2400" height="1400"><span class="zoom">Ver em tamanho cheio</span></a></section>''')
     if not c['href']:
         secs.append(f'''<section class="board" id="card"><h2>Trainer Card</h2><div class="frame piedro">
 <img class="pfull art" src="{u}img/piedro-saudacao.webp" alt="Piedro acenando, de roupa preta e verde e bermuda cargo">
 <div class="pinfo"><span class="chip">Pokémon Champions</span><h3>Piedro</h3>
 <p>O treinador que guia as aulas da Champion Academy.</p>
 <a class="btn" href="https://piedrooh.github.io/champion-academy/">Abrir a Champion Academy</a></div></div></section>''')
-    tabs = ('<nav class="mtabs"><a class="mtab" href="#card">Trainer Card</a><a class="mtab" href="#hof">Hall of Fame</a></nav>'
-            if len(secs) > 1 else '')
+    names = {'card': 'Trainer Card', 'hof': 'Hall of Fame', 'concept': 'Concept sheet'}
+    ids = re.findall(r'<section class="board" id="(\w+)">', ''.join(secs))
+    tabs = ('<nav class="mtabs">' + ''.join(f'<a class="mtab" href="#{i}">{names[i]}</a>' for i in ids) + '</nav>'
+            if len(ids) > 1 else '')
     def navcard(x, cls, lbl):
         if not x:
             return '<span></span>'
@@ -126,4 +131,8 @@ os.makedirs(os.path.join(out, 'regiao'), exist_ok=True)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(page_index())
 for i, c in enumerate(caps):
     open(os.path.join(out, 'regiao', c['slug'] + '.html'), 'w', encoding='utf-8').write(page_region(i))
+css = open('tools/tt.css', encoding='utf-8').read()
+if out in ('.', ''):
+    css = css.replace('url(../fonts/', 'url(fonts/')
+open(os.path.join(out, 'tt.css'), 'w', encoding='utf-8').write(css)
 print('ok', len(caps), 'capítulos em', out)

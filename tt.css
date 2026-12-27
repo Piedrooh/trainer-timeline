@@ -1,12 +1,12 @@
 /* Trainer Timeline · padrão visual da Champion Academy (tokens iguais a hub/tokens.css dela) */
-@font-face{font-family:Saira;src:url(../fonts/saira-latin-800-italic.woff2) format('woff2');font-weight:800;font-style:italic;font-display:swap}
-@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
-@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-ext-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
-@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-ext-700-normal.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
-@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-ext-800-normal.woff2) format('woff2');font-weight:800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
-@font-face{font-family:'Press Start 2P';src:url(../fonts/press-start-2p-latin.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Saira;src:url(fonts/saira-latin-800-italic.woff2) format('woff2');font-weight:800;font-style:italic;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-ext-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-ext-700-normal.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-ext-800-normal.woff2) format('woff2');font-weight:800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:'Press Start 2P';src:url(fonts/press-start-2p-latin.woff2) format('woff2');font-display:swap}
 :root{
   --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:40px;--s-8:48px;--s-9:64px;--s-10:80px;
   --g-margin:16px;--g-gutter:16px;--g-max:1200px;
@@ -140,3 +140,6 @@ h2{margin:var(--s-8) 0 var(--s-4);font:800 italic var(--t-title2)/var(--lh-title
 @media (max-width:599px){.frame.piedro{flex-direction:column;text-align:center;padding:var(--s-5)}.pfull{height:280px}}
 .cap .pt.empty{display:flex}
 @media (max-width:599px){.top h1~.install{display:none}}
+.frame.sheet{display:block;position:relative;padding:var(--s-2);background:#fff}
+.frame.sheet img{display:block;width:100%;height:auto;border-radius:var(--r-m)}
+.frame.sheet .zoom{position:absolute;right:var(--s-4);bottom:var(--s-4);display:inline-flex;align-items:center;height:32px;padding:0 var(--s-3);border-radius:var(--r-pill);background:rgba(11,16,51,.86);color:var(--fg-1);font:800 var(--t-foot)/1 var(--f-text)}

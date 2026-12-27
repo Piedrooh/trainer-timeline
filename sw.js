@@ -1,5 +1,5 @@
 // Gerado por tools/pwa.py — não editar à mão.
-var CACHE='tt-06c7a15318';
+var CACHE='tt-24aee82a17';
 var FILES=[
 "./",
 "app.js",
@@ -126,6 +126,18 @@ var FILES=[
 "img/c9910034aa35f83f56ce391794f22224.png",
 "img/cc3eb893ddadf7260b6314d3a7ab402c.png",
 "img/cf073326d4e8d4519624f8dc80e1657d.png",
+"img/concept/alola-full.webp",
+"img/concept/alola.webp",
+"img/concept/go-full.webp",
+"img/concept/go.webp",
+"img/concept/kalos-full.webp",
+"img/concept/kalos.webp",
+"img/concept/lumiose-full.webp",
+"img/concept/lumiose.webp",
+"img/concept/paldea-violet-full.webp",
+"img/concept/paldea-violet.webp",
+"img/concept/sinnoh-full.webp",
+"img/concept/sinnoh.webp",
 "img/d625038eeaea5f5a21e38b77ff20fb22.png",
 "img/d625ca6e9cb316d2d8e0d0a4caf9a3cc.png",
 "img/d71d6171e7218c201e8c3fb8cb881f30.png",
@@ -162,10 +174,11 @@ var FILES=[
 "regiao/lumiose.html",
 "regiao/paldea-scarlet.html",
 "regiao/paldea-violet.html",
+"regiao/piedro.html",
 "regiao/sinnoh.html",
 "regiao/unova-white-2.html",
 "regiao/unova-white.html",
-"site.css"
+"tt.css"
 ];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES);}).then(function(){return self.skipWaiting();}));

@@ -140,3 +140,6 @@ h2{margin:var(--s-8) 0 var(--s-4);font:800 italic var(--t-title2)/var(--lh-title
 @media (max-width:599px){.frame.piedro{flex-direction:column;text-align:center;padding:var(--s-5)}.pfull{height:280px}}
 .cap .pt.empty{display:flex}
 @media (max-width:599px){.top h1~.install{display:none}}
+.frame.sheet{display:block;position:relative;padding:var(--s-2);background:#fff}
+.frame.sheet img{display:block;width:100%;height:auto;border-radius:var(--r-m)}
+.frame.sheet .zoom{position:absolute;right:var(--s-4);bottom:var(--s-4);display:inline-flex;align-items:center;height:32px;padding:0 var(--s-3);border-radius:var(--r-pill);background:rgba(11,16,51,.86);color:var(--fg-1);font:800 var(--t-foot)/1 var(--f-text)}
