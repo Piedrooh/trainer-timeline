@@ -1,5 +1,5 @@
 // Gerado por tools/pwa.py — não editar à mão.
-var CACHE='tt-24aee82a17';
+var CACHE='tt-8ae51b7648';
 var FILES=[
 "./",
 "app.js",
@@ -157,6 +157,10 @@ var FILES=[
 "img/fb224792300fb355ac4db79815826bc9.png",
 "img/fd08fd5736bd083146cecc2a5e6b3cc7.png",
 "img/ff3ecc1ea68ca8efbeade0ef02444f25.png",
+"img/hof/armarouge.gif",
+"img/hof/floette-eternal.gif",
+"img/hof/kingambit.gif",
+"img/hof/rillaboom.gif",
 "img/piedro-rosto.webp",
 "img/piedro-saudacao.webp",
 "index.html",
