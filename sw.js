@@ -1,5 +1,5 @@
 // Gerado por tools/pwa.py — não editar à mão.
-var CACHE='tt-56b7388052';
+var CACHE='tt-06c7a15318';
 var FILES=[
 "./",
 "app.js",
@@ -185,7 +185,7 @@ self.addEventListener('fetch',function(e){
     return;
   }
   // fora da lista (ex.: prévias): rede primeiro, cache só se estiver sem internet
-  e.respondWith(fetch(e.request).then(function(res){
+  e.respondWith(fetch(e.request,page?{cache:'no-cache'}:{}).then(function(res){
     if(res.ok){var cp=res.clone();caches.open(CACHE).then(function(c){c.put(e.request,cp);});}
     return res;
   }).catch(function(){
