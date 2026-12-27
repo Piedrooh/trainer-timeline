@@ -1,0 +1,152 @@
+{
+  "_como_editar": "Um bloco por capítulo (o nome é o arquivo em regiao/). sinopse = parágrafos. extras = partes extras (DLC, pós-jogo). ficha = linhas da ficha. rascunho = true mostra o selo 'Rascunho' até o Bruno aprovar.",
+  "hisui": {
+    "cor": "#B23A2B", "mapa": "img/d625ca6e9cb316d2d8e0d0a4caf9a3cc.png",
+    "rascunho": true,
+    "sinopse": [
+      "Muito antes de existirem insígnias, ligas ou Pokédex, a região que um dia se chamaria Sinnoh era conhecida como Hisui, uma terra selvagem onde pessoas e Pokémon ainda se olhavam com desconfiança. É nesse tempo que vive Rei, um jovem que chega à Vila Jubileu sem saber explicar de onde veio e acaba aceito no Time Galaxy, a expedição encarregada de estudar as criaturas da região.",
+      "Encarregado de montar a primeira Pokédex da história, Rei percorre campos, pântanos, montanhas e geleiras, aprendendo a observar, capturar e conviver com Pokémon que nunca tinham visto um humano de perto. No caminho, ganha a confiança dos clãs Diamond e Pearl, rivais em quase tudo, e enfrenta os Nobres, Pokémon poderosos tomados por uma fúria que ninguém sabe explicar.",
+      "Quanto mais Hisui revela seus segredos, mais Rei percebe que a sua chegada não foi um acaso, e que o vínculo que ele constrói entre pessoas e Pokémon pode ser o início de uma tradição que atravessará gerações."
+    ],
+    "ficha": [["Jogo", "Pokémon Legends: Arceus"], ["Quem é", "Rei, o ancestral do treinador"], ["Personagens", "Time Galaxy, clãs Diamond e Pearl, Nobres"], ["Origem", "Em aberto: ancestral, o próprio treinador de outro universo ou o Lucas original"]]
+  },
+  "sinnoh": {
+    "cor": "#3E6FD8", "mapa": "img/45473720b52bc744479ce7010e9ba143.png",
+    "sinopse": [
+      "Acompanhado de três parceiros de infância e de um Piplup recebido do Professor Rowan, um jovem treinador de dez anos parte em busca das oito insígnias de Sinnoh. Movido mais pela força bruta do que pela estratégia, ele avança rapidamente pelos ginásios, até que seu caminho começa a cruzar com o da misteriosa Equipe Galactic.",
+      "À medida que os planos de Cyrus se revelam, a jornada deixa de ser uma disputa por títulos e se transforma em uma corrida até o topo do Monte Coronet, onde o próprio tecido do universo está prestes a ser reescrito."
+    ],
+    "ficha": [["Jogo", "Pokémon Brilliant Diamond"], ["Idade", "10 a 11 anos"], ["Inicial", "Piplup, do Professor Rowan"], ["Personagens", "Dawn, Barry, Professor Rowan, Cyrus e a Equipe Galactic"]]
+  },
+  "paldea-violet": {
+    "cor": "#8C4FD0", "mapa": "img/954e8346e8fab3dd3fb7266612cffabe.png",
+    "sinopse": [
+      "Após se mudar com a família para Paldea, o jovem treinador é matriculado na Academia Uva e apresentado à Caça ao Tesouro, um projeto que convida cada aluno a descobrir, por conta própria, aquilo que realmente busca.",
+      "Livre para percorrer a região como quiser, ele cruza o caminho de Nemona, Arven e Penny, três colegas que, cada um à sua maneira, escondem as próprias batalhas. À medida que essas histórias se entrelaçam, todas as trilhas passam a apontar para o mesmo destino: a Área Zero, uma cratera inexplorada no coração da região, onde o passado e o futuro de Paldea se encontram."
+    ],
+    "extras": [
+      {"titulo": "Kitakami · The Teal Mask", "texto": "Uma excursão escolar leva o jovem treinador a Kitakami, uma vila rural cercada de montanhas e tradições. Lá ele conhece os irmãos Carmine e Kieran, criados ouvindo a lenda dos três heróis que um dia salvaram a vila de um ogro mascarado. Mas, quanto mais se aprofunda no folclore local, mais o treinador percebe que a história contada há gerações pode não ser toda a verdade, e que a amizade recém-formada com Kieran talvez não resista ao que está por ser revelado."},
+      {"titulo": "Blueberry Academy · The Indigo Disk", "texto": "Selecionado para um programa de intercâmbio, o jovem treinador chega à Blueberry Academy, uma escola construída sobre o oceano e famosa por sua liga de batalhas em dupla. O reencontro com Kieran, porém, revela um rival transformado: frio, obsessivo e determinado a provar seu valor a qualquer custo. Enquanto disputa seu lugar na Liga Blueberry, o treinador é levado a uma nova expedição às profundezas da Área Zero, onde um segredo ainda mais antigo aguarda para ser descoberto."}
+    ],
+    "ficha": [["Jogo", "Pokémon Violet + The Teal Mask + The Indigo Disk"], ["Idade", "11 a 12 anos"], ["Escola", "Academia Uva"], ["Personagens", "Nemona, Arven, Penny, Carmine, Kieran, Miraidon"]]
+  },
+  "paldea-scarlet": {
+    "cor": "#D63A3A", "mapa": "img/954e8346e8fab3dd3fb7266612cffabe.png",
+    "rascunho": true,
+    "sinopse": [
+      "Após se mudar com a família para Paldea, o jovem treinador é matriculado na Academia Naranja e apresentado à Caça ao Tesouro, um projeto que convida cada aluno a descobrir, por conta própria, aquilo que realmente busca.",
+      "Livre para percorrer a região como quiser, ele cruza o caminho de Nemona, Arven e Penny, três colegas que, cada um à sua maneira, escondem as próprias batalhas. À medida que essas histórias se entrelaçam, todas as trilhas passam a apontar para o mesmo destino: a Área Zero, uma cratera inexplorada no coração da região, onde o passado e o futuro de Paldea se encontram."
+    ],
+    "ficha": [["Jogo", "Pokémon Scarlet"], ["Idade", "11 a 12 anos"], ["Escola", "Academia Naranja"], ["Personagens", "Nemona, Arven, Penny"]]
+  },
+  "galar": {
+    "cor": "#C2185B", "mapa": "img/0c68e7f7b3d62dbf4e571c7c96646132.png",
+    "sinopse": [
+      "Já consagrado em duas regiões, o jovem treinador desembarca em Galar como um estrangeiro imprevisível e se inscreve no Gym Challenge, um torneio transformado em espetáculo de massas e transmitido para todo o país a partir de estádios lotados.",
+      "Impulsionado pelo poder do Dynamax, ele supera rivais e líderes de ginásio em uma escalada meteórica rumo ao invicto Campeão Leon. Mas, enquanto sua fama cresce, a força colossal de seus Pokémon encobre fraquezas que ele ainda não é capaz de enxergar, e o despertar de Eternatus ameaça mergulhar a região na escuridão."
+    ],
+    "ficha": [["Jogo", "Pokémon Sword"], ["Idade", "12 a 13 anos"], ["Torneio", "Gym Challenge"], ["Personagens", "Leon, Hop, Eternatus"]]
+  },
+  "champions": {
+    "cor": "#B83FA6", "mapa": "",
+    "sinopse": [
+      "Campeão de três regiões, o jovem treinador entra no circuito competitivo mundial certo de estar pronto para qualquer adversário. A ilusão dura pouco: diante dos veteranos do torneio, ele sofre uma derrota esmagadora, que expõe a fragilidade de uma carreira construída sobre a força bruta.",
+      "Confrontado com os próprios limites, ele toma a decisão mais difícil de sua trajetória. Deixa seus parceiros mais fortes na Reserva HOME e parte para reaprender o básico do zero em Kanto, a região onde foram forjados treinadores lendários como Red e Blue."
+    ],
+    "ficha": [["Jogo", "Pokémon Champions"], ["Idade", "13 anos"], ["Torneio", "Torneio de Campeões, circuito mundial"], ["Depois", "Deixa os parceiros mais fortes na Reserva HOME"]]
+  },
+  "kanto": {
+    "cor": "#3F9142", "mapa": "img/286891b40a79485ed8c9c496cb0cea6f.png",
+    "sinopse": [
+      "De volta ao ponto de partida, sem a equipe que o consagrou, o jovem treinador percorre Kanto como um iniciante, reaprendendo na prática os fundamentos que um dia ignorou.",
+      "A região, porém, vive um momento delicado. Com o lendário Red em viagem pelo mundo, Giovanni aproveita o vazio deixado pelo herói para reerguer a Equipe Rocket. Enquanto reconstrói sua equipe, insígnia por insígnia, o treinador se vê envolvido em uma conspiração que tem como alvo a Silph Co. e que pode devolver Kanto ao controle de seu antigo inimigo."
+    ],
+    "ficha": [["Jogo", "Pokémon FireRed + Let's Go"], ["Idade", "13 a 14 anos"], ["Inicial", "Charmander"], ["Personagens", "Blue, Professor Oak, Giovanni e a Equipe Rocket"]]
+  },
+  "kalos": {
+    "cor": "#C8385A", "mapa": "img/a9011970ebed6330fd2b7c78af93c1ff.png",
+    "sinopse": [
+      "Intrigado pela Mega Evolução que conheceu em Kanto, o jovem treinador viaja para Kalos, centro das pesquisas sobre o fenômeno, determinado a entender a origem desse poder.",
+      "Ao lado dos novos amigos que faz pelo caminho, ele inicia a conquista das insígnias da região e descobre que a Mega Evolução guarda raízes muito mais antigas e sombrias do que imaginava. Quando a Team Flare revela seus planos para a Arma Suprema, a busca por conhecimento dá lugar a uma luta desesperada para impedir a destruição de tudo o que existe."
+    ],
+    "ficha": [["Jogo", "Pokémon X e Y"], ["Idade", "14 a 15 anos"], ["Inicial", "Chespin"], ["Personagens", "Serena, Shauna, Tierno, Trevor, Lysandre e a Team Flare, AZ"]]
+  },
+  "alola": {
+    "cor": "#E05830", "mapa": "img/842bb2371628b65a5dd0f7b5202046f9.png",
+    "sinopse": [
+      "Em busca de descanso após os eventos em Kalos, o treinador parte para Alola, um arquipélago tropical onde a vida parece seguir em outro ritmo. Ao lado de Hau, Lillie e Gladion, ele se deixa envolver pela cultura local e embarca no tradicional Island Challenge, que transforma as férias em uma nova jornada.",
+      "Mas a tranquilidade das ilhas é ilusória. Fendas no céu passam a trazer criaturas de outros mundos, e uma ameaça vinda de outra realidade coloca em risco o lugar que, pouco a pouco, ele começou a chamar de lar."
+    ],
+    "ficha": [["Jogo", "Pokémon Ultra Sun"], ["Idade", "15 a 16 anos"], ["Inicial", "Litten"], ["Personagens", "Hau, Lillie, Gladion, Team Rainbow Rocket"], ["Pós-jogo", "Silvally shiny, Archimerus"]]
+  },
+  "hoenn": {
+    "cor": "#B3262E", "mapa": "img/a688d118b5e98cea19854ce40787d8b4.png",
+    "sinopse": [
+      "Durante a invasão da Team Rainbow Rocket em Alola, o treinador enfrentou versões de Maxie e Archie vindas de mundos onde seus planos foram bem-sucedidos, e viu de perto o que restou dessas realidades. Determinado a descobrir se as Equipes Magma e Aqua do seu próprio mundo representam a mesma ameaça, ele parte para Hoenn.",
+      "Lá encontra uma nova geração de treinadores dando os primeiros passos: Brendan, filho do líder de ginásio Norman, May, filha do Professor Birch, e o tímido Wally. Pela primeira vez, a jornada não é dele. Enquanto os três avançam rumo à Liga, ele acompanha de perto a escalada do conflito entre as duas organizações pelo poder de Groudon e Kyogre, e descobre que, às vezes, o papel de um campeão é garantir que outros tenham a chance de se tornar um."
+    ],
+    "extras": [
+      {"titulo": "Pós-jogo · Delta Episode", "texto": "Pouco depois da vitória na Liga, quando já se preparava para deixar Hoenn, o treinador percebe que a calmaria após a queda das Equipes Magma e Aqua não passa de uma pausa. Uma nova ameaça, maior do que qualquer disputa entre terra e mar, se aproxima da região. Ao lado de Steven Stone e dos amigos que fez pelo caminho, ele se vê diante de segredos guardados há gerações e descobre que as respostas que procura desde Kanto estavam mais perto do que imaginava."}
+    ],
+    "ficha": [["Jogo", "Pokémon Omega Ruby + Delta Episode"], ["Idade", "16 a 17 anos"], ["Inicial", "Torchic"], ["Personagens", "Brendan, May, Wally, Steven Stone, Maxie, Archie"]]
+  },
+  "unova-white": {
+    "cor": "#4B5563", "mapa": "img/23cfcb34138c7411de2629b85002e88f.png",
+    "sinopse": [
+      "Durante a invasão da Team Rainbow Rocket, o jovem treinador ouve falar de Ghetsis, líder da Equipe Plasma, e fica com uma dúvida: o Ghetsis do seu próprio mundo seria uma ameaça igual? Atrás da resposta, ele deixa Hoenn e parte para Unova, onde a Equipe Plasma prega a libertação dos Pokémon e põe em xeque o papel dos treinadores.",
+      "À frente dessa causa está N, um rapaz tão convicto de suas verdades quanto o treinador é de seus ideais. Entre uma insígnia e outra, o jovem, ele mesmo um campeão, passa a se perguntar qual é o papel de um Campeão num mundo onde pessoas e Pokémon dividem o mesmo caminho: provar que um domina o outro, ou que os dois podem caminhar juntos?",
+      "Ele aprende que verdade e ideais nem sempre andam separados, e que o mundo nem sempre é branco ou preto. A jornada termina deixando uma pergunta que nenhuma batalha é capaz de responder."
+    ],
+    "ficha": [["Jogo", "Pokémon White"], ["Idade", "17 a 18 anos"], ["Lendário", "Zekrom"], ["Personagens", "N, Ghetsis e a Equipe Plasma, Cheren, Bianca"]]
+  },
+  "johto": {
+    "cor": "#C89A1C", "mapa": "img/373c8647c9eb463256fe71d240f1c976.png",
+    "sinopse": [
+      "Ainda marcado pela pergunta que o N lhe deixou em Unova (qual é o papel de um Campeão num mundo onde pessoas e Pokémon dividem o mesmo caminho?), o jovem treinador viaja a Johto, região onde as tradições entre pessoas e Pokémon são mais antigas.",
+      "Com as insígnias de Kanto já na bolsa, ele percorre os oito ginásios menos para vencer e mais para aprender: cada líder é uma escola de como conviver com um tipo, e cada cidade guarda uma lenda que parece responder à sua dúvida. Mas, à medida que a jornada avança, algo que ele julgava encerrado começa a se mover nas sombras da região, e a resposta que procurava pode custar mais do que ele imaginava."
+    ],
+    "ficha": [["Jogo", "Pokémon HeartGold"], ["Idade", "18 a 20 anos"], ["Inicial", "Chikorita"], ["Personagens", "Silver, Lance, Red, Equipe Rocket"]]
+  },
+  "unova-white-2": {
+    "cor": "#5FA8D3", "mapa": "img/69da2163df84b401d8010031d65b9812.png",
+    "sinopse": [
+      "Dois anos depois de deixar Unova, o jovem treinador volta à região em busca de N, a quem ainda deve uma resposta trazida de Johto. Seguindo o rastro do rapaz, descobre que Ghetsis, que julgava derrotado para sempre, voltou.",
+      "Ao contrário de N, que acreditava em suas verdades, Ghetsis nunca defendeu verdade ou ideal algum: só a ambição. É ela que o leva às profundezas de Unova, onde repousa o que sobrou do dragão que um dia se partiu em dois, um monstro vazio, sem o calor das verdades nem a centelha dos ideais. O treinador aprendeu que o mundo não é só branco ou preto, mas ainda não conhecia um cinza tão frio quanto a indiferença."
+    ],
+    "ficha": [["Jogo", "Pokémon White 2"], ["Idade", "20 a 21 anos"], ["Lendário", "Kyurem"], ["Personagens", "N, Ghetsis"]]
+  },
+  "lumiose": {
+    "cor": "#2E9C7E", "mapa": "",
+    "sinopse": [
+      "Cinco anos depois de salvar Kalos, o treinador retorna a Lumiose City como um simples visitante. A capital está irreconhecível: um ambicioso Plano de Reurbanização promete transformá-la em um lugar onde humanos e Pokémon convivam em harmonia.",
+      "Logo na chegada, porém, um esbarrão acidental com Taunie, uma jovem treinadora local, muda os rumos da viagem e o leva ao Hotel Z, uma modesta hospedagem administrada por AZ, o rei milenar que enfim encontrou a paz ao lado de sua Floette.",
+      "Dali em diante, o treinador passa a disputar o Z-A Royale, um torneio de batalhas que toma conta das ruas à noite, enquanto Pokémon começam a Megaevoluir de forma descontrolada pela cidade sem que ninguém saiba explicar a causa. Entre rostos conhecidos, como um homem chamado \"L\", incapaz de lembrar o próprio passado, ele se vê no centro do mistério que decidirá o futuro de Lumiose."
+    ],
+    "ficha": [["Jogo", "Pokémon Legends: Z-A"], ["Idade", "21 anos em diante"], ["Torneio", "Z-A Royale"], ["Personagens", "Taunie, AZ, \"L\", Team MZ"], ["Lendários consolidados", "Miraidon, Naganadel shiny, Floette Eterna, Zygarde"]]
+  },
+  "piedro": {
+    "cor": "#7FA21E", "mapa": "",
+    "rascunho": true,
+    "sinopse": [
+      "Seis meses depois de Lumiose, o treinador volta ao lugar onde um dia foi derrotado: o circuito mundial de Pokémon Champions. Não é mais o garoto de treze anos que achava que a força bastava. Agora ele chega com tudo o que aprendeu em Kanto, Kalos, Alola, Hoenn, Unova e Johto.",
+      "Dessa vez, cada batalha é também uma aula. Entre um torneio e outro, ele passa a dividir o caminho com quem está começando, mostrando que ler o adversário, montar uma equipe e confiar nos parceiros valem mais do que qualquer número no ranking."
+    ],
+    "ficha": [["Jogo", "Pokémon Champions"], ["Idade", "21 anos"], ["Também chamado", "Champion Time"], ["Na Champion Academy", "Piedro, o treinador que guia as aulas"]]
+  },
+  "go": {
+    "cor": "#1A9DB0", "mapa": "img/42a3859b0607fc00ba20e8f512d84f9e.png",
+    "sinopse": [
+      "Encerrado o ciclo de insígnias e torneios, o treinador que um dia partiu de Sinnoh se torna pesquisador de campo ao lado do Professor Willow. Seu campo de atuação deixa de ser uma região e passa a ser o mundo inteiro.",
+      "Anomalias míticas surgem sem aviso, operações de campo mobilizam milhares de treinadores e a Equipe GO Rocket se espalha em células por todos os continentes. Diante do maior desafio de sua carreira, ele precisará reunir tudo o que aprendeu ao longo de quinze anos de jornada."
+    ],
+    "ficha": [["Jogo", "Pokémon GO"], ["Idade", "25 anos em diante"], ["Trabalho", "Pesquisador de campo"], ["Personagens", "Professor Willow, Equipe GO Rocket"]]
+  },
+  "go-30": {
+    "cor": "#1A9DB0", "mapa": "img/42a3859b0607fc00ba20e8f512d84f9e.png",
+    "rascunho": true,
+    "sinopse": [
+      "Aos trinta anos, o treinador já não precisa provar nada a ninguém. A barba cobre a pinta de sempre, mas o olhar é o mesmo do garoto que saiu de Sinnoh com um Piplup. Esta página guarda o que vem depois, e a sinopse ainda está por escrever."
+    ],
+    "ficha": [["Jogo", "Pokémon GO"], ["Idade", "30 anos"]]
+  }
+}
