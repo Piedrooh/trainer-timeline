@@ -530,3 +530,4 @@ i.mini.q{display:inline-flex;align-items:center;justify-content:center;backgroun
 :is(.pg,.chap).g-alola .sec b{color:#0f4a57}
 :is(.pg,.chap).g-alola .frame{background:rgba(255,255,255,.3);border:3px solid #fff}
 :is(.pg,.chap).g-alola .journey i.d{background:radial-gradient(circle at 40% 35%,#fff,#ffd447 60%,#ef5a2a)}
+.home .chap:is(.lt,.dk,.g-paldea-violet,.g-paldea-scarlet) .bar,.home .chap:is(.lt,.dk,.g-paldea-violet,.g-paldea-scarlet) .bar>*,.home .chap:is(.lt,.dk,.g-paldea-violet,.g-paldea-scarlet) .bar .age{transform:none}
