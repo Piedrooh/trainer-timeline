@@ -126,7 +126,11 @@ def hof_2d(fit, pre='2d'):
         w, h = Image.open(m.group(2)).size
         k = min(1.4, 140 / h) if "/2d-" in m.group(2) else min(1.05, 130 / h)
         return f'{m.group(1)}width:{round(w * k)}px;height:{round(h * k)}px'
-    return re.sub(r'(<img class="pk(?: bob)?" src="\.\./(img/hof/[23]d-[^"]+)" alt="[^"]*" style="[^"]*?)width:\d+px;height:\d+px', tam, fit)
+    fit = re.sub(r'(<img class="pk(?: bob)?" src="\.\./(img/hof/[23]d-[^"]+)" alt="[^"]*" style="[^"]*?)width:\d+px;height:\d+px', tam, fit)
+    # a caixa de cada sprite acompanha o tamanho novo, para todas pisarem na mesma linha
+    def caixa(m):
+        return f'{m.group(1)}width:{m.group(4)}px;height:{m.group(5)}px{m.group(2)}{m.group(3)}width:{m.group(4)}px;height:{m.group(5)}px'
+    return re.sub(r'(<div style="position:relative;)width:\d+px;height:\d+px("><div style="position:absolute;left:50%;bottom:-5px[^>]*></div>)(<img class="pk(?: bob)?" src="\.\./img/hof/[23]d-[^"]+" alt="[^"]*" style="[^"]*?)width:(\d+)px;height:(\d+)px', caixa, fit)
 
 def tam_spr(path, mega=False):
     """Tamanho de exibição em px: escala inteira da sprite, sem achatar."""
