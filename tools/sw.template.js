@@ -11,9 +11,9 @@ self.addEventListener('fetch',function(e){
   if(e.request.method!=='GET')return;
   var u=new URL(e.request.url);
   if(u.origin!==location.origin)return;
-  var rel='./'+u.pathname.slice(new URL(self.registration.scope).pathname.length);
-  var known=FILES.indexOf(rel)>=0||rel==='./';
-  var page=e.request.mode==='navigate'||rel.slice(-5)==='.html'||rel.slice(-1)==='/';
+  var rel=u.pathname.slice(new URL(self.registration.scope).pathname.length);
+  var known=FILES.indexOf(rel)>=0;
+  var page=e.request.mode==='navigate'||rel.slice(-5)==='.html'||rel===''||rel.slice(-1)==='/';
   if(known&&!page){
     e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(function(r){return r||fetch(e.request);}));
     return;
