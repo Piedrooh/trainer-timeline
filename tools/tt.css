@@ -477,10 +477,6 @@ i.mini.q{display:inline-flex;align-items:center;justify-content:center;backgroun
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar::before{background:var(--yl);width:6px;border-radius:10px 0 0 10px}
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar b{color:#fff;font:800 20px/1.2 Nunito,sans-serif}
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar span{color:var(--yl)}
-:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .mon:first-child .bar{background:var(--yl)}
-:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .mon:first-child .bar b{color:#1b1626}
-:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .mon:first-child .bar span{color:#4b4218}
-:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .mon:first-child .bar::before{background:#1b1626}
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .say{background:var(--pn);border:0;border-radius:10px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .say::before{display:none}
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .say em{border-color:var(--yl);color:var(--yl)}
@@ -586,8 +582,6 @@ i.mini.q{display:inline-flex;align-items:center;justify-content:center;backgroun
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar{border-radius:14px 14px 14px 4px;border:1px solid var(--ed);background:var(--pn)}
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar::before{display:none}
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar span{display:inline-block;margin-top:4px;padding:1px 10px;transform:skewX(-14deg);background:var(--yl);color:#16121f;font-weight:900;border-radius:3px}
-:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .mon:first-child .bar{background:var(--yl);border-color:var(--yl)}
-:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .mon:first-child .bar span{background:#16121f;color:var(--yl)}
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .say{border:1px solid var(--ed);border-radius:4px 14px 14px 14px;color:#fff}
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .ficha div{border:1px solid var(--ed);border-radius:14px 14px 14px 4px}
 :is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .ficha dt{display:inline-block;padding:2px 8px;transform:skewX(-14deg);background:var(--yl);color:#16121f;border-radius:3px;opacity:1}
@@ -629,3 +623,7 @@ i.mini.q{display:inline-flex;align-items:center;justify-content:center;backgroun
 .mon.is-mega .spr{grid-column:1/-1;justify-content:center;margin-bottom:-8px}
 .mon.is-mega .spr img{max-width:100%;object-fit:contain}
 .mon.is-mega .bar{margin-left:0;padding-left:18px}
+/* Cartões alinhados (altura fixa da sprite) e 3D suavizado em vez de pixelado */
+.mon .spr{height:132px;min-height:0}
+.mon.is-mega .spr{height:auto}
+img[src*="/3d-"]{image-rendering:auto!important}
