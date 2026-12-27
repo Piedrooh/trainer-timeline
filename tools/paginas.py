@@ -48,6 +48,7 @@ def info(c, SRC):
 
 # ---------- v4: estilo aprovado (conceito de Kalos), com um toque por geração ----------
 import base64, hashlib
+from PIL import Image
 V = hashlib.md5((open('tools/tt.css','rb').read() + open('tools/tt.js','rb').read())).hexdigest()[:8]
 
 TEMA = {  # geração do jogo jogado em cada capítulo
@@ -89,6 +90,37 @@ def animados(h, slug):
     return out
 
 
+def id2d(esp):
+    """Espécie do Trainer Card -> sprite 2D (estilo Black/White) em img/hof/2d-<id>.gif, ou None."""
+    e = esp.strip(); sh = e.lower().startswith('shiny ')
+    e = e[6:] if sh else e
+    e = e.lower().replace("'", '').replace('’', '')
+    regras = [(r'^hisuian (.+)', r'\1-hisui'), (r'^(.+) \(hisui\)$', r'\1-hisui'), (r'^alolan (.+)', r'\1-alola'),
+              (r'^(.+) de galar$', r'\1-galar'), (r'^mega (.+)', r'\1-mega'), (r'^lycanroc dusk form$', 'lycanroc-dusk'),
+              (r'^meowstic \(female\)$', 'meowstic-f'), (r'^zygarde 10% forme$', 'zygarde-10'),
+              (r'^eternal flower floette$', 'floette-eternal'), (r'^gimmighoul \(roaming form\)$', 'gimmighoul-roaming'),
+              (r'^porygon-z$', 'porygonz')]
+    for a, b in regras:
+        if re.match(a, e):
+            e = re.sub(a, b, e); break
+    e = e.replace(' ', '-') + ('_s' if sh else '')
+    return f'img/hof/2d-{e}.gif' if os.path.exists(f'img/hof/2d-{e}.gif') else None
+
+
+def hof_2d(fit):
+    """Troca as sprites do Hall of Fame pelas 2D."""
+    apel = {'corvisquire': 'corvisquire', 'thwackey': 'thwackey', "farfetch'd de galar": 'farfetchd-galar'}
+    def tr(m):
+        k = apel.get(m.group(3).lower(), m.group(3))
+        f = f'img/hof/2d-{k}.gif'
+        return f'{m.group(1)}../{f}{m.group(2)}' if os.path.exists(f) else m.group(0)
+    fit = re.sub(r'(<img class="pk" src=")[^"]+(" alt="([^"]*) animated sprite")', tr, fit)
+    def tam(m):
+        w, h = Image.open(m.group(2)).size
+        k = min(1.4, 140 / h)
+        return f'{m.group(1)}width:{round(w * k)}px;height:{round(h * k)}px'
+    return re.sub(r'(<img class="pk" src="\.\./(img/hof/2d-[^"]+)" alt="[^"]*" style="[^"]*?)width:\d+px;height:\d+px', tam, fit)
+
 def pokemon_html(h, u, slug):
     eq = equipe(h)
     if not eq:
@@ -100,6 +132,7 @@ def pokemon_html(h, u, slug):
     mons = []
     for p, a_src in zip(eq, anim):
         esp = p['esp']; shiny = esp.startswith('Shiny ')
+        a_src = id2d(esp) or a_src
         nome = esp[6:] if shiny else esp
         sem = any(norm(p['ape']) == norm(w) for w in nome.split()) or norm(p['ape']) == norm(nome)
         a = APE.get(p['ape'], {})
@@ -113,7 +146,8 @@ def pokemon_html(h, u, slug):
         titulo = H.escape(nome) if sem else H.escape(p['ape'].title() if p['ape'].isupper() else p['ape'])
         sub = '' if sem else f'<span>{H.escape(nome)}</span>'
         if a_src:
-            spr = f'<div class="spr"><img src="{u}{a_src}" alt="{H.escape(esp)}" loading="lazy"></div>'
+            est = '' if not a_src.endswith('.gif') or Image.open(a_src).n_frames > 1 else ' bob'
+            spr = f'<div class="spr{est}"><img src="{u}{a_src}" alt="{H.escape(esp)}" loading="lazy"></div>'
         else:
             spr = f'<div class="spr still"><img src="{u}{p["arte"]}" alt="{H.escape(esp)}" loading="lazy"></div>'
         mons.append(f'<div class="mon reveal">{spr}<div class="bar">{"<span class=chips>" + chips + "</span>" if chips else ""}<b>{titulo}</b>{sub}</div><p class="say">{fala}</p></div>')
@@ -170,7 +204,7 @@ def page_region(caps, i, u, HEAD, SRC):
     nxt = caps[i + 1] if i + 1 < len(caps) else None
     secs = [dossie_html(d), pokemon_html(h, u, c['slug'])]
     for lab, fit in boards:
-        fit = fit.replace('src="../img/', f'src="{u}img/')
+        fit = hof_2d(fit).replace('src="../img/', f'src="{u}img/')
         title = 'Trainer Card' if 'CARD' in lab else 'Hall of Fame' if 'HALL' in lab else lab.title()
         sid = 'card' if 'CARD' in lab else 'hof'
         secs.append(f'<section class="blk" id="{sid}"><h2 class="sec">{title}</h2><div class="frame">{fit}</div></section>')
