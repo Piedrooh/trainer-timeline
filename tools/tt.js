@@ -25,7 +25,7 @@ document.addEventListener('click',function(e){
 /* Silvally: cada toque no disco troca o tipo (sprite e disco) */
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('.mdisc');if(!b)return;
-  var f=b.dataset.f.split(';').map(function(x){return x.split('|');}),i=(+b.dataset.i+1)%f.length,c=f[i];
+  var f=b.dataset.f.split('~').map(function(x){return x.split('|');}),i=(+b.dataset.i+1)%f.length,c=f[i];
   var mon=b.closest('.mon'),im=mon&&mon.querySelector('.spr img'),sp=b.parentNode.querySelector('span:not(.chips)');
   b.dataset.i=i;b.querySelector('img').src=c[4];b.title='Disco de memória: '+c[1];
   if(im){im.src=c[2];im.style.cssText=c[3];mon.classList.add('mflash');setTimeout(function(){mon.classList.remove('mflash');},400);}

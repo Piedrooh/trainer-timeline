@@ -213,7 +213,7 @@ def pokemon_html(h, u, slug):
                     continue
                 w_, h_ = tam_spr(spr_t)
                 fs.append(f'{t}|{pt}|{u}{spr_t}|width:{w_}px;height:{h_}px|{u}img/itens/{t}-memory.png')
-            mg += (f'<button class="mdisc" type="button" data-i="0" data-n="{H.escape(nome)}" data-f="{";".join(fs)}" '
+            mg += (f'<button class="mdisc" type="button" data-i="0" data-n="{H.escape(nome)}" data-f="{"~".join(fs)}" '
                    f'aria-label="Trocar o disco de memória de {H.escape(nome)}" title="Disco de memória: Normal">'
                    f'<img src="{u}img/itens/normal-memory.png" alt=""></button>')
         elif slug == 'alola':
