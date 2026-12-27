@@ -134,7 +134,7 @@ def tam_spr(path, mega=False):
     if mega:
         k = min(1.6, 280 / h, 330 / w)
     else:
-        k = min(1.25 if '/3d-' in path else 1.5, 130 / h, 150 / w)
+        k = min(1.25 if '/3d-' in path else 1.5, 130 / h, 135 / w)
     return round(w * k), round(h * k)
 
 
