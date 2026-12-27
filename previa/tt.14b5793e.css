@@ -757,3 +757,6 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 @keyframes lava{0%{transform:translate3d(0,0,0) scale(1,1)}50%{transform:translate3d(4vw,-75vh,0) scale(1.12,.92)}100%{transform:translate3d(-3vw,-150vh,0) scale(.92,1.1)}}
 .home .runs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .home .runner{position:absolute;left:0;top:0;image-rendering:pixelated;opacity:.9;will-change:transform}
+.home .runner.pmd{display:block;image-rendering:pixelated;opacity:.9}
+.home .cred{font-size:12px;opacity:.6;text-align:center;margin:4px auto 24px;max-width:640px;padding:0 16px}
+.home .cred a{color:inherit}
