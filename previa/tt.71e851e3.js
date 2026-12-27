@@ -16,7 +16,8 @@ document.addEventListener('click',function(e){
   var on=b.getAttribute('aria-pressed')!=='true',mon=b.closest('.mon'),im=mon&&mon.querySelector('.spr img'),sp=b.parentNode.querySelector('span:not(.chips)');
   b.setAttribute('aria-pressed',on);
   if(im){im.src=on?b.dataset.b:b.dataset.a;im.style.cssText=on?b.dataset.bs:b.dataset.as;mon.classList.add('mflash');setTimeout(function(){mon.classList.remove('mflash');},600);}
-  if(sp)sp.textContent=on?'Mega '+b.dataset.n:b.dataset.n;
+  var k=b.dataset.k||'Mega';
+  if(sp)sp.textContent=on?(k==='Mega'?'Mega '+b.dataset.n:b.dataset.n+' Gigantamax'):b.dataset.n;
   if(mon)mon.classList.toggle('is-mega',on);
-  b.setAttribute('aria-label',(on?'Voltar ao normal: ':'Mega evoluir ')+b.dataset.n);
+  b.setAttribute('aria-label',(on?'Voltar ao normal: ':(k==='Mega'?'Mega evoluir ':'Gigantamax '))+b.dataset.n);
 });

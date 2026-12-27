@@ -142,6 +142,14 @@ def tam_spr(path, mega=False):
     return round(w * k), round(h * k)
 
 
+GMAX = {'melmetal', 'rillaboom', 'corviknight', 'cinderace', 'inteleon', 'charizard', 'pikachu', 'eevee', 'snorlax', 'gengar', 'lapras', 'machamp', 'kingler', 'butterfree', 'meowth', 'garbodor', 'drednaw', 'centiskorch', 'sandaconda', 'coalossal', 'flapple', 'appletun', 'orbeetle', 'toxtricity', 'alcremie', 'copperajah', 'duraludon', 'grimmsnarl', 'hatterene'}
+# Z-Crystal: o exclusivo quando existe, senão o do primeiro tipo
+ZCRYSTAL = {'Incineroar': ('incinium-z', 'Incinium Z'), 'Lycanroc Dusk Form': ('lycanium-z', 'Lycanium Z'),
+            'Naganadel': ('poisonium-z', 'Poisonium Z'), 'Mudsdale': ('groundium-z', 'Groundium Z'),
+            'Alolan Ninetales': ('icium-z', 'Icium Z'), 'Wishiwashi': ('waterium-z', 'Waterium Z'),
+            'Silvally': ('normalium-z', 'Normalium Z')}
+
+
 def pokemon_html(h, u, slug):
     eq = equipe(h)
     if not eq:
@@ -159,6 +167,12 @@ def pokemon_html(h, u, slug):
             base = re.sub(r'^img/hof/3d-|\.gif$', '', a_src)
             base = {'zygarde-10': 'zygarde', 'floette-eternal': 'floette'}.get(base, base)
             mega_src = f'img/hof/3d-{base}-mega.gif' if os.path.exists(f'img/hof/3d-{base}-mega.gif') else None
+        mkind = 'Mega'
+        if slug == 'galar' and a_src:
+            base = re.sub(r'^img/hof/2d-|\.gif$', '', a_src)
+            g = f'img/hof/2d-{base.replace("_s", "")}-gmax{"_s" if base.endswith("_s") else ""}.gif'
+            if base.replace('_s', '') in GMAX and os.path.exists(g):
+                mega_src, mkind = g, 'Gigantamax'
         nome = esp[6:] if shiny else esp
         sem = any(norm(p['ape']) == norm(w) for w in nome.split()) or norm(p['ape']) == norm(nome)
         a = APE.get(p['ape'], {})
@@ -180,9 +194,15 @@ def pokemon_html(h, u, slug):
         mg = ''
         if mega_src:
             aw, ah = tam_spr(a_src); bw, bh = tam_spr(mega_src, True)
-            mg = (f'<button class="mstone" type="button" aria-pressed="false" data-a="{u}{a_src}" data-b="{u}{mega_src}" data-n="{H.escape(nome)}" '
+            acao = 'Mega evoluir' if mkind == 'Mega' else 'Gigantamax'
+            icone = p['pedra'] if mkind == 'Mega' else 'img/itens/dynamax-band.png'
+            mg = (f'<button class="mstone{" gmax" if mkind != "Mega" else ""}" type="button" aria-pressed="false" data-k="{mkind}" data-a="{u}{a_src}" data-b="{u}{mega_src}" data-n="{H.escape(nome)}" '
                   f'data-as="width:{aw}px;height:{ah}px" data-bs="width:{bw}px;height:{bh}px" '
-                  f'aria-label="Mega evoluir {H.escape(nome)}" title="Mega evoluir"><img src="{u}{p["pedra"]}" alt=""></button>')
+                  f'aria-label="{acao} {H.escape(nome)}" title="{acao}"><img src="{u}{icone}" alt=""></button>')
+        if slug == 'alola':
+            zc = ZCRYSTAL.get(re.sub(r'^Shiny ', '', esp))
+            if zc:
+                mg += f'<span class="zcr" title="{zc[1]}" aria-label="{zc[1]}"><img src="{u}img/itens/{zc[0]}.png" alt=""></span>'
         mons.append(f'<div class="mon reveal">{spr}<div class="bar">{"<span class=chips>" + chips + "</span>" if chips else ""}<b>{titulo}</b>{sub}{mg}</div><p class="say">{fala}</p></div>')
     return f'<section class="blk" id="pokemon"><h2 class="sec"><b>{len(eq)}</b>Pokémon</h2><div class="party">{"".join(mons)}</div></section>'
 

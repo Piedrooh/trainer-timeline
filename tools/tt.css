@@ -723,3 +723,8 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .chapters .chap{align-items:stretch}
 .chapters .chap .bar{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:96px;width:auto;max-width:none}
 .chapters .chap .bar .age{align-self:flex-start}
+
+/* Galar: Dynamax Band no lugar da pedra; Alola: Z-Crystal do Pokémon (só o item, sem animação) */
+.bar .mstone.gmax[aria-pressed="true"]{background:radial-gradient(circle,#ff6b9a,#d81b60);border-color:#fff}
+.bar .zcr{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-top:6px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(0,0,0,.28)}
+.bar .zcr img{width:28px;height:28px;image-rendering:pixelated;filter:drop-shadow(0 0 4px rgba(255,255,255,.6))}
