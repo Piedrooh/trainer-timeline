@@ -412,16 +412,6 @@ i.mini.q{display:inline-flex;align-items:center;justify-content:center;backgroun
 @keyframes holo{from{background-position:200% 0}to{background-position:-200% 0}}
 :is(.pg,.chap).g-kalos .bar::before{background:linear-gradient(180deg,#e23d6b 50%,#3b6fd8 50%)}
 
-/* Alola (Ultra Sun): pôr do sol laranja e rosa, tudo bem arredondado, flores ao fundo */
-:is(.pg,.chap).g-alola .bg{background:linear-gradient(180deg,#ffb36b 0%,#ff7a59 30%,#e0436f 62%,#5a1d4f 100%)}
-:is(.pg,.chap).g-alola .bg::before{opacity:.18}
-:is(.pg,.chap).g-alola .bg::after{inset:0;opacity:.22;background:radial-gradient(circle at 30% 30%,#fff 0 6px,transparent 7px),radial-gradient(circle at 70% 30%,#fff 0 6px,transparent 7px),radial-gradient(circle at 50% 60%,#fff 0 6px,transparent 7px),radial-gradient(circle at 50% 42%,#ffe08a 0 5px,transparent 6px);background-size:90px 90px;mask-image:linear-gradient(180deg,transparent,#000 40%,transparent);-webkit-mask-image:linear-gradient(180deg,transparent,#000 40%,transparent)}
-:is(.pg,.chap).g-alola .bar{border-radius:48px;background:linear-gradient(180deg,#fff,#ffe9dc)}
-:is(.pg,.chap).g-alola .bar::before{display:none}
-:is(.pg,.chap).g-alola .say{border-radius:24px}
-:is(.pg,.chap).g-alola .mtab.on{background:linear-gradient(180deg,#fff,#ffd9c4)}
-:is(.pg,.chap).g-alola .medal{background:radial-gradient(circle closest-side,#fff7ef 0 70%,#ff8a4c 71% 80%,#ffd166 81% 86%,#fff 87% 92%,rgba(0,0,0,0) 93%)}
-
 /* Hoenn (Omega Ruby): azul-marinho com grade de navegador, vermelho rubi */
 :is(.pg,.chap).g-hoenn{--ac:#ff4d5a}
 :is(.pg,.chap).g-hoenn .bg{background:linear-gradient(180deg,#0f2d55,#0a1d3a 60%,#071226)}
@@ -437,29 +427,6 @@ i.mini.q{display:inline-flex;align-items:center;justify-content:center;backgroun
 /* Johto (HeartGold): dourado com painéis de navegador arredondados */
 :is(.pg,.chap).g-johto .bg{background:radial-gradient(120% 70% at 50% -10%,#ffe27a,#d9a41c 40%,#7a5208 75%,#2e1f04)}
 :is(.pg,.chap).g-johto .bar{background:linear-gradient(180deg,#fffdf4 0 50%,#f5ecd0 50%)}
-
-/* Paldea (Violet e Scarlet): amarelo forte, contorno preto grosso, recortes inclinados */
-:is(.pg,.chap):is(:is(.pg,.chap).g-paldea-violet,:is(.pg,.chap).g-paldea-scarlet){--yl:#ffd42a;--bk:#16121f}
-:is(.pg,.chap).g-paldea-violet .bg{background:linear-gradient(160deg,#9b5de5 0%,#6a2fc0 45%,#2b1157 100%)}
-:is(.pg,.chap).g-paldea-scarlet .bg{background:linear-gradient(160deg,#ff7a45 0%,#e0312b 45%,#5a0f12 100%)}
-:is(:is(.pg,.chap).g-paldea-violet,:is(.pg,.chap).g-paldea-scarlet) .bg::after{inset:0;opacity:1;background:repeating-linear-gradient(-60deg,rgba(255,212,42,.10) 0 24px,transparent 24px 60px);mask-image:linear-gradient(180deg,#000,transparent 75%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 75%)}
-:is(.pg,.chap):is(:is(.pg,.chap).g-paldea-violet,:is(.pg,.chap).g-paldea-scarlet) .bar{background:var(--yl);border:3px solid var(--bk);box-shadow:6px 6px 0 var(--bk);border-radius:10px}
-:is(.pg,.chap):is(:is(.pg,.chap).g-paldea-violet,:is(.pg,.chap).g-paldea-scarlet) .bar::before{background:var(--bk)}
-:is(.pg,.chap):is(:is(.pg,.chap).g-paldea-violet,:is(.pg,.chap).g-paldea-scarlet) .bar b{color:var(--bk)}
-:is(.pg,.chap):is(:is(.pg,.chap).g-paldea-violet,:is(.pg,.chap).g-paldea-scarlet) .bar span{color:#4a3a00}
-:is(:is(.pg,.chap).g-paldea-violet,:is(.pg,.chap).g-paldea-scarlet) .say{background:var(--bk);border-left-color:var(--yl)}
-:is(:is(.pg,.chap).g-paldea-violet,:is(.pg,.chap).g-paldea-scarlet) .say em{border-color:var(--yl);color:var(--yl)}
-:is(:is(.pg,.chap).g-paldea-violet,:is(.pg,.chap).g-paldea-scarlet) .gbtn{background:var(--yl);color:var(--bk);border:3px solid var(--bk);box-shadow:4px 4px 0 var(--bk)}
-:is(:is(.pg,.chap).g-paldea-violet,:is(.pg,.chap).g-paldea-scarlet) .mtab.on{background:var(--yl);color:var(--bk);box-shadow:4px 4px 0 var(--bk)}
-:is(:is(.pg,.chap).g-paldea-violet,:is(.pg,.chap).g-paldea-scarlet) .ficha div{background:var(--yl);color:var(--bk);border:3px solid var(--bk);box-shadow:4px 4px 0 var(--bk)}
-:is(:is(.pg,.chap).g-paldea-violet,:is(.pg,.chap).g-paldea-scarlet) .ficha dt{color:var(--bk)}
-:is(:is(.pg,.chap).g-paldea-violet,:is(.pg,.chap).g-paldea-scarlet) .medal{background:var(--yl);box-shadow:0 0 0 4px var(--bk),8px 8px 0 4px var(--bk)}
-:is(:is(.pg,.chap).g-paldea-violet,:is(.pg,.chap).g-paldea-scarlet) .ribbon{background:var(--yl);color:var(--bk);box-shadow:4px 4px 0 var(--bk)}
-:is(:is(.pg,.chap).g-paldea-violet,:is(.pg,.chap).g-paldea-scarlet) .sec b{background:var(--yl);color:var(--bk)}
-:is(:is(.pg,.chap).g-paldea-violet,:is(.pg,.chap).g-paldea-scarlet) .sec::after{background:linear-gradient(90deg,var(--yl),transparent)}
-:is(:is(.pg,.chap).g-paldea-violet,:is(.pg,.chap).g-paldea-scarlet) .hn{text-shadow:5px 5px 0 var(--bk)}
-:is(:is(.pg,.chap).g-paldea-violet,:is(.pg,.chap).g-paldea-scarlet) .frame{background:var(--yl);box-shadow:8px 8px 0 var(--bk);border:3px solid var(--bk)}
-:is(:is(.pg,.chap).g-paldea-violet,:is(.pg,.chap).g-paldea-scarlet) .journey i.d{background:var(--yl)}
 
 /* Galar (Sword/Shield): azul-noite de estádio, faixas magenta e ciano */
 :is(.pg,.chap).g-galar{--mg:#e6007e;--cy:#00c8e8}
@@ -488,3 +455,80 @@ i.mini.q{display:inline-flex;align-items:center;justify-content:center;backgroun
 .pg.lt .journey i{transform:none;border-radius:50%}
 .pg.lt .journey i.c{transform:scale(1.35)}
 .pg.g-unova-white .medal::before,.pg.g-hisui .medal::before{animation:none}
+
+/* ---- correções de celular: nada mais largo que a tela ---- */
+html{overflow-x:clip}
+.pg{overflow-x:clip}
+.pn .nb{flex:1 1 0;min-width:0;max-width:calc(50% - 6px)}
+.pn .nb span{min-width:0;overflow:hidden}
+.pn .nb span,.pn .nb small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:100%}
+.pn .nb.next{justify-content:flex-end}
+@media (max-width:440px){.pn .nb .mini{display:none}}
+/* início: a idade vai para baixo do nome, para não cobrir texto longo */
+.chap .bar{padding-right:16px}
+.chap .bar .age{position:static;margin-top:6px;transform:none}
+.th-switch .chap .bar .age,.chap.th-switch .bar .age{transform:skewX(8deg)}
+
+/* Paldea (Violet e Scarlet): painéis escuros translúcidos e amarelo-claro na seleção */
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet){--yl:#f3e36a;--pn:rgba(18,14,30,.58)}
+:is(.pg,.chap).g-paldea-violet .bg{background:radial-gradient(90% 60% at 80% 0%,#b07cf0,transparent 60%),linear-gradient(170deg,#7d45d6 0%,#4c1f9e 50%,#1e0b45 100%)}
+:is(.pg,.chap).g-paldea-scarlet .bg{background:radial-gradient(90% 60% at 80% 0%,#ffa06a,transparent 60%),linear-gradient(170deg,#e8553a 0%,#a8221f 50%,#3d0a0c 100%)}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bg::after{inset:0;opacity:1;background:repeating-linear-gradient(-60deg,rgba(255,255,255,.05) 0 2px,transparent 2px 22px);mask-image:linear-gradient(180deg,#000,transparent 80%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 80%)}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar{transform:none;border-radius:10px;background:var(--pn);border:0;box-shadow:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar>*{transform:none}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar::before{background:var(--yl);width:6px;border-radius:10px 0 0 10px}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar b{color:#fff;font:800 20px/1.2 Nunito,sans-serif}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .bar span{color:var(--yl)}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .mon:first-child .bar{background:var(--yl)}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .mon:first-child .bar b{color:#1b1626}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .mon:first-child .bar span{color:#4b4218}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .mon:first-child .bar::before{background:#1b1626}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .say{background:var(--pn);border:0;border-radius:10px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .say::before{display:none}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .say em{border-color:var(--yl);color:var(--yl)}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .gbtn{transform:none;border-radius:10px;background:var(--pn);color:#fff;border:0;box-shadow:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .gbtn>*{transform:none}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .mtab{transform:none;border-radius:8px;background:var(--pn);color:#fff;font-style:normal}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .mtab.on{background:var(--yl);color:#1b1626;box-shadow:none}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .ficha div{background:var(--pn);color:#fff;border:0;box-shadow:none;border-radius:10px}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .ficha dt{color:var(--yl)}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .medal{background:radial-gradient(circle closest-side,rgba(18,14,30,.4) 0 70%,var(--yl) 71% 78%,rgba(0,0,0,0) 79%);box-shadow:none}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .medal img{left:28px;top:28px;width:120px;height:120px}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .ribbon{transform:none;clip-path:none;border-radius:6px;background:var(--yl);color:#1b1626;box-shadow:none}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .sec b{background:var(--yl);color:#1b1626}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .sec::after{transform:none;height:2px;background:linear-gradient(90deg,var(--yl),transparent)}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .hn{text-shadow:0 3px 12px rgba(0,0,0,.35)}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .journey i{transform:none;border-radius:50%}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .journey i.d{background:var(--yl);box-shadow:none}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .journey i.c{transform:scale(1.35)}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .frame{background:var(--pn);border:0;box-shadow:none;border-radius:12px}
+:is(.pg,.chap):is(.g-paldea-violet,.g-paldea-scarlet) .top{background:rgba(18,14,30,.45)}
+.home .chap:is(.g-paldea-violet,.g-paldea-scarlet) .bar{background:var(--pn)}
+.home .chap:is(.g-paldea-violet,.g-paldea-scarlet) .bar b{color:#fff}
+
+/* Alola (Ultra Sun): água verde-azulada e botões bem coloridos */
+:is(.pg,.chap).g-alola{--aq:#2fb7b3}
+:is(.pg,.chap).g-alola .bg{background:linear-gradient(180deg,#9ff0e6 0%,#4fd0c8 30%,#1f9fae 65%,#0e5a73 100%)}
+:is(.pg,.chap).g-alola .bg::before{opacity:.16;mix-blend-mode:soft-light}
+:is(.pg,.chap).g-alola .bg::after{inset:0;opacity:1;background:radial-gradient(circle at 50% 50%,transparent 0 18px,rgba(255,255,255,.22) 19px 21px,transparent 22px 34px,rgba(255,255,255,.14) 35px 37px,transparent 38px) 0 0/120px 120px;mask-image:linear-gradient(180deg,transparent 10%,#000 60%);-webkit-mask-image:linear-gradient(180deg,transparent 10%,#000 60%)}
+:is(.pg,.chap).g-alola .top{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.12)),rgba(31,159,174,.6)}
+:is(.pg,.chap).g-alola .bar{border-radius:26px;border:3px solid #fff;color:#fff;background:linear-gradient(180deg,#6fd36a 0 48%,#46b54a 52%);box-shadow:0 5px 0 rgba(0,0,0,.18)}
+:is(.pg,.chap).g-alola .bar::before{display:none}
+:is(.pg,.chap).g-alola .bar b{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+:is(.pg,.chap).g-alola .bar span{color:rgba(255,255,255,.92)}
+:is(.pg,.chap).g-alola .mon:nth-child(4n+2) .bar{background:linear-gradient(180deg,#ffd447 0 48%,#f2b51c 52%)}
+:is(.pg,.chap).g-alola .mon:nth-child(4n+3) .bar{background:linear-gradient(180deg,#ff8a4c 0 48%,#ef5a2a 52%)}
+:is(.pg,.chap).g-alola .mon:nth-child(4n+4) .bar{background:linear-gradient(180deg,#5fb0ff 0 48%,#3a86e6 52%)}
+:is(.pg,.chap).g-alola .say{background:rgba(255,255,255,.88);color:#0f4a57;border:0;border-radius:22px}
+:is(.pg,.chap).g-alola .say::before{background:rgba(255,255,255,.88);border:0}
+:is(.pg,.chap).g-alola .say em{border-color:#ef5a2a;color:#ef5a2a}
+:is(.pg,.chap).g-alola .gbtn{background:radial-gradient(circle at 50% 30%,#fff,#ffd0b0 45%,#ff8a4c 75%,#ef5a2a);color:#7a2a0c}
+:is(.pg,.chap).g-alola .mtab{background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.6)}
+:is(.pg,.chap).g-alola .mtab.on{background:linear-gradient(180deg,#ff8a4c 0 48%,#ef5a2a 52%);color:#fff;border:2px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+:is(.pg,.chap).g-alola .ficha div{background:rgba(255,255,255,.85);color:#0f4a57;border:0}
+:is(.pg,.chap).g-alola .ficha dt{color:#ef5a2a;opacity:1}
+:is(.pg,.chap).g-alola .medal{background:radial-gradient(circle closest-side,#fff 0 70%,#46b54a 71% 76%,#f2b51c 77% 82%,#ef5a2a 83% 88%,#3a86e6 89% 93%,rgba(0,0,0,0) 94%)}
+:is(.pg,.chap).g-alola .ribbon{background:linear-gradient(180deg,#ffd447,#f2b51c);color:#5a3a00}
+:is(.pg,.chap).g-alola .sec b{color:#0f4a57}
+:is(.pg,.chap).g-alola .frame{background:rgba(255,255,255,.3);border:3px solid #fff}
+:is(.pg,.chap).g-alola .journey i.d{background:radial-gradient(circle at 40% 35%,#fff,#ffd447 60%,#ef5a2a)}
