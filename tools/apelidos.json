@@ -1,72 +1,287 @@
 {
-  "_como_editar": "Inspiração de cada apelido. palpite = true mostra o selo 'Palpite' até o Bruno confirmar ou corrigir. Texto vazio = 'Inspiração a definir'.",
-  "Sulfire": {"texto": "Sulfur (enxofre) + fire (fogo).", "palpite": true},
-  "Rougaroshi": {"texto": "Rougarou, o lobisomem do folclore da Louisiana.", "palpite": true},
-  "Wyspinger": {"texto": "Wasp (vespa) + stinger (ferrão).", "palpite": true},
-  "Clydes": {"texto": "Clydesdale, a raça escocesa de cavalo de tração.", "palpite": true},
-  "Kurama": {"texto": "Kurama, a raposa de nove caudas de Naruto.", "palpite": true},
-  "Sardinops": {"texto": "Sardinops, o gênero científico de sardinhas.", "palpite": true},
-  "Archimerus": {"texto": "Archi (o primeiro, o principal) + quimera, a criatura feita de várias partes.", "palpite": true},
-  "Lepingon": {"texto": "Le pingouin, pinguim em francês.", "palpite": true},
-  "Nomad": {"texto": "Nômade, quem vive viajando.", "palpite": true},
-  "Fulgurea": {"texto": "Fulgur, relâmpago em latim.", "palpite": true},
-  "Aurum": {"texto": "Aurum, ouro em latim, pela cor dourada do shiny.", "palpite": true},
-  "Kharkarias": {"texto": "Carcharias, nome científico do tubarão-branco.", "palpite": true},
-  "Lancelot": {"texto": "Lancelot, o cavaleiro da Távola Redonda, com o alho-poró como lança.", "palpite": true},
-  "Taikollin": {"texto": "Taiko, o tambor japonês, + Phil Collins, o baterista.", "palpite": false},
-  "Munnin": {"texto": "Muninn, um dos dois corvos de Odin na mitologia nórdica.", "palpite": true},
-  "Anvil": {"texto": "Anvil, bigorna em inglês: um Pokémon de metal puro.", "palpite": true},
-  "ANVIL": {"texto": "Anvil, bigorna em inglês: um Pokémon de metal puro.", "palpite": true},
-  "Karuha": {"texto": "Karura, a ave de fogo da mitologia budista japonesa (a Garuda).", "palpite": true},
-  "Spear": {"texto": "Spear, lança em inglês, pelos ferrões.", "palpite": true},
-  "Lontrean": {"texto": "Lontra, o bicho que inspirou a linha do Oshawott.", "palpite": true},
-  "Andorin": {"texto": "Andorinha.", "palpite": true},
-  "Hanajisai": {"texto": "Hana (flor) + ajisai (hortênsia), em japonês.", "palpite": true},
-  "Antumbrea": {"texto": "Antumbra, a parte da sombra num eclipse, + Umbreon.", "palpite": true},
-  "Gamatono": {"texto": "Gama (sapo) + tono (senhor), em japonês: o senhor sapo.", "palpite": true},
-  "Angelos": {"texto": "Ángelos, anjo e mensageiro em grego.", "palpite": true},
-  "Ampere": {"texto": "Ampère, a unidade de corrente elétrica.", "palpite": true},
-  "Adaman": {"texto": "Adamas, o inquebrável, de onde vem adamantina.", "palpite": true},
-  "Kabutoshi": {"texto": "Kabutomushi, o besouro-rinoceronte em japonês.", "palpite": true},
-  "Heliantha": {"texto": "Helianthus, o gênero do girassol.", "palpite": true},
-  "Tenohira": {"texto": "Tenohira, a palma da mão em japonês.", "palpite": true},
-  "Peregrinus": {"texto": "Falco peregrinus, o falcão-peregrino.", "palpite": true},
-  "Bulldoz": {"texto": "Bulldozer, o trator que derruba tudo.", "palpite": true},
-  "Chakra": {"texto": "Chakra, a energia interior, pelo lado psíquico.", "palpite": true},
-  "Excalibur": {"texto": "Excalibur, a espada do Rei Arthur.", "palpite": true},
-  "Tyranex": {"texto": "Tyrannosaurus rex.", "palpite": true},
-  "Brigaron": {"texto": "", "palpite": true},
-  "Aegon": {"texto": "Aegon, o Conquistador, que unificou Westeros montado em dragões.", "palpite": true},
-  "Himawari": {"texto": "Himawari, girassol em japonês.", "palpite": true},
-  "Balboa": {"texto": "Rocky Balboa, o boxeador.", "palpite": true},
-  "Spyro": {"texto": "Spyro, o dragão dos videogames.", "palpite": true},
-  "Beiji": {"texto": "Zhu Bajie, o porco de Jornada ao Oeste.", "palpite": true},
-  "Anthousai": {"texto": "Anthousai, as ninfas das flores na mitologia grega.", "palpite": true},
-  "Akaikenshi": {"texto": "Akai kenshi, espadachim vermelho em japonês.", "palpite": true},
-  "Gekkoyuki": {"texto": "Gekkō (luar) + yuki (neve), em japonês.", "palpite": true},
-  "Hyoni": {"texto": "Hyō (gelo) + oni (demônio), em japonês.", "palpite": true},
-  "Alkahest": {"texto": "Alcaest, o solvente universal procurado pelos alquimistas.", "palpite": true},
-  "Harllynx": {"texto": "Lynx, lince em inglês.", "palpite": true},
-  "Dynamot": {"texto": "Dínamo, o gerador de eletricidade.", "palpite": true},
-  "ElDorado": {"texto": "Eldorado, a lendária cidade de ouro.", "palpite": true},
-  "Tenerife": {"texto": "Tenerife, a ilha espanhola das Canárias (Paldea é inspirada na Espanha).", "palpite": true},
-  "Ruckus": {"texto": "Ruckus, bagunça e barulho em inglês.", "palpite": true},
-  "Poisonous": {"texto": "Venenoso, em inglês.", "palpite": true},
-  "Fahrenheit": {"texto": "Fahrenheit, a escala de temperatura.", "palpite": true},
-  "Nobunaga": {"texto": "Oda Nobunaga, o grande senhor da guerra do Japão.", "palpite": true},
-  "Moby": {"texto": "Moby Dick, a baleia branca.", "palpite": true},
-  "Ladon": {"texto": "Ladon, o dragão que guardava as maçãs de ouro das Hespérides.", "palpite": true},
-  "Agias": {"texto": "", "palpite": true},
-  "Pipifloures": {"texto": "Fleurs, flores em francês.", "palpite": true},
-  "Rigby": {"texto": "Rigby, do desenho Apenas um Show.", "palpite": true},
-  "Iwazaru": {"texto": "Iwazaru, o macaco sábio que não fala.", "palpite": true},
-  "Saxony": {"texto": "", "palpite": true},
-  "Tusk": {"texto": "Tusk, presa em inglês.", "palpite": true},
-  "Sterope": {"texto": "Estérope, o relâmpago (nome de um dos ciclopes gregos).", "palpite": true},
-  "Bushiro": {"texto": "Bushi, guerreiro em japonês.", "palpite": true},
-  "Wurdiz": {"texto": "", "palpite": true},
-  "Hydrargyros": {"texto": "Hydrargyros, mercúrio em grego: o metal líquido.", "palpite": true},
-  "Victorialis": {"texto": "Victoria, vitória em latim.", "palpite": true},
-  "Euclidean": {"texto": "A geometria euclidiana.", "palpite": true},
-  "Skinfakse": {"texto": "Skinfaxi, o cavalo do dia na mitologia nórdica.", "palpite": true}
+ "_como_editar": "Inspiração de cada apelido. palpite = true mostra o selo 'Palpite' até o Bruno confirmar ou corrigir. Texto vazio = 'Inspiração a definir'.",
+ "Sulfire": {
+  "texto": "Sulfur (enxofre) + fire (fogo).",
+  "palpite": false
+ },
+ "Rougaroshi": {
+  "texto": "Rougarou, o lobisomem da Louisiana, + yenaldooshi, uma lenda dos povos nativos americanos.",
+  "palpite": false
+ },
+ "Wyspinger": {
+  "texto": "Wasp (vespa) + stinger (ferrão).",
+  "palpite": false
+ },
+ "Clydes": {
+  "texto": "Clydesdale, a raça escocesa de cavalo de tração.",
+  "palpite": false
+ },
+ "Kurama": {
+  "texto": "Kurama, a montanha sagrada e o vilarejo ao norte de Kyoto.",
+  "palpite": false
+ },
+ "Sardinops": {
+  "texto": "Sardinops, o gênero científico de sardinhas.",
+  "palpite": false
+ },
+ "Archimerus": {
+  "texto": "Archi (o primeiro, o principal) e Arc, de Arceus, + quimera, a criatura feita de várias partes.",
+  "palpite": false
+ },
+ "Lepingon": {
+  "texto": "Le pingouin, pinguim em francês, + Napoleon.",
+  "palpite": false
+ },
+ "Nomad": {
+  "texto": "Nômade, quem vive viajando.",
+  "palpite": false
+ },
+ "Fulgurea": {
+  "texto": "Fulgur, relâmpago em latim.",
+  "palpite": false
+ },
+ "Aurum": {
+  "texto": "Aurum, ouro em latim, pela cor dourada do shiny.",
+  "palpite": false
+ },
+ "Kharkarias": {
+  "texto": "Karkharías, tubarão em grego antigo, de onde vem Carcharias, o nome científico do tubarão-branco.",
+  "palpite": false
+ },
+ "Lancelot": {
+  "texto": "Lancelot, o cavaleiro da Távola Redonda, com o alho-poró como lança.",
+  "palpite": false
+ },
+ "Taikollin": {
+  "texto": "Taiko, o tambor japonês, + Phil Collins, o baterista.",
+  "palpite": false
+ },
+ "Munnin": {
+  "texto": "Muninn, um dos dois corvos de Odin na mitologia nórdica.",
+  "palpite": false
+ },
+ "Anvil": {
+  "texto": "Anvil, bigorna em inglês: um Pokémon de metal puro.",
+  "palpite": false
+ },
+ "ANVIL": {
+  "texto": "Anvil, bigorna em inglês: um Pokémon de metal puro.",
+  "palpite": false
+ },
+ "Karuha": {
+  "texto": "Karura, a ave de fogo da mitologia budista japonesa (a Garuda).",
+  "palpite": false
+ },
+ "Spear": {
+  "texto": "Spear, lança em inglês, pelos ferrões.",
+  "palpite": false
+ },
+ "Lontrean": {
+  "texto": "Lontra + ocean, oceano em inglês.",
+  "palpite": false
+ },
+ "Andorin": {
+  "texto": "Andorinha.",
+  "palpite": false
+ },
+ "Hanajisai": {
+  "texto": "Hana (flor) + ajisai (hortênsia), em japonês.",
+  "palpite": false
+ },
+ "Antumbrea": {
+  "texto": "Antumbra, a parte da sombra num eclipse, + Umbreon.",
+  "palpite": false
+ },
+ "Gamatono": {
+  "texto": "Gama (sapo) + tono (senhor), em japonês: o senhor sapo.",
+  "palpite": false
+ },
+ "Angelos": {
+  "texto": "Ángelos, anjo e mensageiro em grego.",
+  "palpite": false
+ },
+ "Ampere": {
+  "texto": "Ampère, a unidade de corrente elétrica.",
+  "palpite": false
+ },
+ "Adaman": {
+  "texto": "Adamas, o inquebrável, de onde vem adamantina.",
+  "palpite": false
+ },
+ "Kabutoshi": {
+  "texto": "Kabutomushi, o besouro-rinoceronte em japonês.",
+  "palpite": false
+ },
+ "Heliantha": {
+  "texto": "Helianthus, o gênero do girassol.",
+  "palpite": false
+ },
+ "Tenohira": {
+  "texto": "Tenohira, a palma da mão em japonês.",
+  "palpite": false
+ },
+ "Peregrinus": {
+  "texto": "Falco peregrinus, o falcão-peregrino.",
+  "palpite": false
+ },
+ "Bulldoz": {
+  "texto": "Bulldozer, o trator que derruba tudo.",
+  "palpite": false
+ },
+ "Chakra": {
+  "texto": "Chakra, a energia interior, pelo lado psíquico.",
+  "palpite": false
+ },
+ "Excalibur": {
+  "texto": "Excalibur, a espada do Rei Arthur.",
+  "palpite": false
+ },
+ "Tyranex": {
+  "texto": "Tyrannosaurus rex.",
+  "palpite": false
+ },
+ "Brigaron": {
+  "texto": "Brigandine, a armadura de placas, + marron, castanha em francês.",
+  "palpite": false
+ },
+ "Aegon": {
+  "texto": "Aegon, o Conquistador, que unificou Westeros montado em dragões.",
+  "palpite": false
+ },
+ "Himawari": {
+  "texto": "Himawari, girassol em japonês.",
+  "palpite": false
+ },
+ "Balboa": {
+  "texto": "Rocky Balboa, o boxeador.",
+  "palpite": false
+ },
+ "Spyro": {
+  "texto": "Spyro, o dragão dos videogames.",
+  "palpite": false
+ },
+ "Beiji": {
+  "texto": "Zhu Bajie, o porco de Jornada ao Oeste.",
+  "palpite": false
+ },
+ "Anthousai": {
+  "texto": "Anthousai, as ninfas das flores na mitologia grega.",
+  "palpite": false
+ },
+ "Akaikenshi": {
+  "texto": "Akai kenshi, espadachim vermelho em japonês.",
+  "palpite": false
+ },
+ "Gekkoyuki": {
+  "texto": "Gekkō (luar) + yuki (neve), em japonês.",
+  "palpite": false
+ },
+ "Hyoni": {
+  "texto": "Hyō (gelo) + oni (demônio), em japonês.",
+  "palpite": false
+ },
+ "Alkahest": {
+  "texto": "Alcaest, o solvente universal procurado pelos alquimistas.",
+  "palpite": false
+ },
+ "Harllynx": {
+  "texto": "Harley (de arlequim) + lynx, lince em inglês.",
+  "palpite": false
+ },
+ "Dynamot": {
+  "texto": "Dínamo, o gerador de eletricidade, + marmot, marmota em inglês.",
+  "palpite": false
+ },
+ "ElDorado": {
+  "texto": "Eldorado, a lendária cidade de ouro.",
+  "palpite": false
+ },
+ "Tenerife": {
+  "texto": "Tenerife, a ilha espanhola das Canárias (Paldea é inspirada na Espanha).",
+  "palpite": false
+ },
+ "Ruckus": {
+  "texto": "Ruckus, bagunça e barulho em inglês.",
+  "palpite": false
+ },
+ "Poisonous": {
+  "texto": "Venenoso, em inglês.",
+  "palpite": false
+ },
+ "Fahrenheit": {
+  "texto": "Fahrenheit, a escala de temperatura.",
+  "palpite": false
+ },
+ "Nobunaga": {
+  "texto": "Oda Nobunaga, o grande senhor da guerra do Japão.",
+  "palpite": false
+ },
+ "Moby": {
+  "texto": "Moby Dick, a baleia branca.",
+  "palpite": false
+ },
+ "Ladon": {
+  "texto": "Ladon, o dragão que guardava as maçãs de ouro das Hespérides.",
+  "palpite": false
+ },
+ "Agias": {
+  "texto": "O som que o Miraidon faz.",
+  "palpite": false
+ },
+ "Pipifloures": {
+  "texto": "Pipi, apelido carinhoso dado pela esposa, + fleurs, flores em francês.",
+  "palpite": false
+ },
+ "Rigby": {
+  "texto": "Sem inspiração especial: a esposa só gostou do nome.",
+  "palpite": false
+ },
+ "Iwazaru": {
+  "texto": "Iwazaru, o macaco sábio que não fala.",
+  "palpite": false
+ },
+ "Saxony": {
+  "texto": "A ave-do-paraíso-rei-da-Saxônia, de penas longas, que só vive nas montanhas da Nova Guiné.",
+  "palpite": false
+ },
+ "Tusk": {
+  "texto": "Tusk, presa em inglês.",
+  "palpite": false
+ },
+ "Sterope": {
+  "texto": "Estérope, o relâmpago (nome de um dos ciclopes gregos).",
+  "palpite": false
+ },
+ "Bushiro": {
+  "texto": "Bushi (guerreiro, em japonês) + bushidō, o código dos samurais.",
+  "palpite": false
+ },
+ "Wurdiz": {
+  "texto": "*Wurđíz, a raiz protogermânica de wyrd: o destino na cultura anglo-saxã (de onde vem \"weird\"), ligada a Urðr, uma das Nornas nórdicas.",
+  "palpite": false
+ },
+ "Hydrargyros": {
+  "texto": "Hydrargyros, mercúrio em grego: o metal líquido.",
+  "palpite": false
+ },
+ "Victorialis": {
+  "texto": "Allium victorialis, o alho-alpino: uma erva de montanha resistente ao frio e à sombra.",
+  "palpite": false
+ },
+ "Euclidean": {
+  "texto": "A geometria euclidiana.",
+  "palpite": false
+ },
+ "Skinfakse": {
+  "texto": "Skinfaxi, o cavalo do dia na mitologia nórdica.",
+  "palpite": false
+ },
+ "Quixote": {
+  "texto": "Dom Quixote, o cavaleiro sonhador, pensando na evolução para Gallade.",
+  "palpite": false
+ },
+ "Elfya": {
+  "texto": "Elfos e ninfas, pensando na evolução para Gardevoir.",
+  "palpite": false
+ }
 }
