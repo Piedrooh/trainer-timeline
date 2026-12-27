@@ -627,3 +627,6 @@ i.mini.q{display:inline-flex;align-items:center;justify-content:center;backgroun
 .mon .spr{height:132px;min-height:0}
 .mon.is-mega .spr{height:auto}
 img[src*="/3d-"]{image-rendering:auto!important}
+/* Em Z-A a pedra ocupa o lugar do selo "Mega" */
+.bar .mstone{position:absolute;right:14px;top:-16px;margin:0;width:38px;height:38px;background:#141a26;border-color:rgba(255,255,255,.7)}
+.bar .mstone img{width:26px;height:26px}
