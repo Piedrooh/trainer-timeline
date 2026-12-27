@@ -1,5 +1,5 @@
 // Gerado por tools/pwa.py — não editar à mão.
-var CACHE='tt-38c6eef3a6';
+var CACHE='tt-46d3f8d1c5';
 var FILES=[
 "./",
 "app.js",
@@ -378,6 +378,9 @@ var FILES=[
 "img/hof/sprigatito.gif",
 "img/piedro-rosto.webp",
 "img/piedro-saudacao.webp",
+"img/retrato-kanto.png",
+"img/retrato-piedro.png",
+"img/retrato-unova-white.png",
 "index.html",
 "manifest.webmanifest",
 "regiao/alola.html",
