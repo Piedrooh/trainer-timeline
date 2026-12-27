@@ -744,7 +744,7 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 /* =================== início: cor girando, lava lamp e Pokémon correndo =================== */
 @property --hh{syntax:'<number>';inherits:true;initial-value:265}
 @keyframes hh{to{--hh:625}}
-.home .bg{animation:hh 80s linear infinite;
+.home .bg{animation:hh 180s linear infinite;
   background:radial-gradient(120% 70% at 50% -10%,hsl(var(--hh) 62% 64%) 0%,hsl(var(--hh) 56% 46%) 35%,hsl(var(--hh) 58% 22%) 75%,hsl(var(--hh) 55% 9%) 100%)}
 .home .lava{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .home .lava i{position:absolute;bottom:-40vmax;display:block;border-radius:50%;opacity:.5;mix-blend-mode:screen;filter:blur(34px);

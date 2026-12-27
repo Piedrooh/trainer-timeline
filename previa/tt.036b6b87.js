@@ -55,5 +55,5 @@ document.addEventListener('click',function(e){
     im.src=list[Math.floor(Math.random()*list.length)];
   }
   function agenda(){setTimeout(corre,5000+Math.random()*12000);}
-  setTimeout(corre,2500);
+  setTimeout(corre,1200);
 })();
