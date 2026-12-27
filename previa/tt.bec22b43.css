@@ -457,8 +457,6 @@ i.mini.q{display:inline-flex;align-items:center;justify-content:center;backgroun
 .pg.g-unova-white .medal::before,.pg.g-hisui .medal::before{animation:none}
 
 /* ---- correções de celular: nada mais largo que a tela ---- */
-html{overflow-x:clip}
-.pg{overflow-x:clip}
 .pn .nb{flex:1 1 0;min-width:0;max-width:calc(50% - 6px)}
 .pn .nb span{min-width:0;overflow:hidden}
 .pn .nb span,.pn .nb small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:100%}
