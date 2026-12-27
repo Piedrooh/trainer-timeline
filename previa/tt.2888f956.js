@@ -1,0 +1,22 @@
+/* Trainer Timeline: aba ativa conforme a rolagem e entrada suave dos cartões */
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.mtab'));
+  if(tabs.length&&'IntersectionObserver' in window){
+    var map={};tabs.forEach(function(t){map[t.getAttribute('href').slice(1)]=t;});
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting){tabs.forEach(function(t){t.classList.remove('on');});var t=map[e.target.id];if(t){t.classList.add('on');t.scrollIntoView({block:'nearest',inline:'nearest'});}}
+    });},{rootMargin:'-40% 0px -55% 0px'});
+    Object.keys(map).forEach(function(id){var s=document.getElementById(id);if(s)io.observe(s);});
+    tabs[0].classList.add('on');
+  }
+})();
+/* Mega evolução: a pedra embaixo do nome troca a sprite */
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.mstone');if(!b)return;
+  var on=b.getAttribute('aria-pressed')!=='true',mon=b.closest('.mon'),im=mon&&mon.querySelector('.spr img'),sp=b.parentNode.querySelector('span:not(.chips)');
+  b.setAttribute('aria-pressed',on);
+  if(im){im.src=on?b.dataset.b:b.dataset.a;im.style.cssText=on?b.dataset.bs:b.dataset.as;mon.classList.add('mflash');setTimeout(function(){mon.classList.remove('mflash');},600);}
+  if(sp)sp.textContent=on?'Mega '+b.dataset.n:b.dataset.n;
+  if(mon)mon.classList.toggle('is-mega',on);
+  b.setAttribute('aria-label',(on?'Voltar ao normal: ':'Mega evoluir ')+b.dataset.n);
+});
