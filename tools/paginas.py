@@ -140,7 +140,11 @@ def pokemon_html(h, u, slug):
     for p, a_src in zip(eq, anim):
         esp = p['esp']; shiny = esp.startswith('Shiny ')
         a_src = id2d(esp, '3d' if slug in REG3D else '2d') or a_src
-        mega_src = id2d('Mega ' + esp, '3d') if (slug == 'lumiose' and p['mega'] and a_src) else None
+        mega_src = None
+        if slug == 'lumiose' and p['mega'] and a_src:
+            base = re.sub(r'^img/hof/3d-|\.gif$', '', a_src)
+            base = {'zygarde-10': 'zygarde', 'floette-eternal': 'floette'}.get(base, base)
+            mega_src = f'img/hof/3d-{base}-mega.gif' if os.path.exists(f'img/hof/3d-{base}-mega.gif') else None
         nome = esp[6:] if shiny else esp
         sem = any(norm(p['ape']) == norm(w) for w in nome.split()) or norm(p['ape']) == norm(nome)
         a = APE.get(p['ape'], {})
