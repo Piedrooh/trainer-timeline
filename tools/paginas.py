@@ -519,7 +519,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
 <header class="top"><a class="gbtn wide back" href="index.html">{SETA_E}<span>Trainer Timeline</span></a><span class="sp"></span></header>
 <main>
 <section class="hero rh">
-  <h2 class="hn">Reserva do Professor Willow</h2>
+  <h2 class="hn">PokeRanche</h2>
   <p class="hg">Os Pokémon do time vivem aqui, cada um no seu habitat. Escolha uma área e toque em um Pokémon para ver o apelido.</p>
 </section>
 <nav class="irs" aria-label="Áreas da reserva">{chips}<button type="button" class="zm" aria-pressed="false">Aproximar</button><button type="button" class="tela">Tela cheia</button></nav>
@@ -529,4 +529,4 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
 </main></div>
 <script type="application/json" id="reserva-dados">{js}</script>
 <script src="tt.{V}.js"></script><script src="{u}app.js"></script></body></html>'''
-    return HEAD.format(title='Reserva do Prof. Willow · Trainer Timeline', u=u, css=f'tt.{V}.css') + body
+    return HEAD.format(title='PokeRanche · Trainer Timeline', u=u, css=f'tt.{V}.css') + body
