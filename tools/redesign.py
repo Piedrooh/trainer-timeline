@@ -63,7 +63,7 @@ _cr = _cred.replace('<p class="foot cred">', '').replace('</p>', '').replace('Po
 _ra = json.load(open('tools/reserva_anim.json', encoding='utf-8'))['artistas']
 _todos = list(dict.fromkeys(list(_pmd['artistas']) + _ra))
 _cr = _cr.replace(H.escape(', '.join(_pmd['artistas'])), H.escape(', '.join(_todos)))
-_cr = _cr.replace('Pokémon do Rancho:', 'Pokémon da Reserva:') + ' Cenários: The Fan-tasy Tileset (Free), de Ventilatore; Serene Village, de LimeZu (CC BY 4.0); PixelWorlds Desert, de GrayCat Games; e Ashlands, de finalbossblues. Cores adaptadas em algumas áreas.'
+_cr = _cr.replace('Pokémon do Rancho:', 'Pokémon da Reserva:') + ' Cenários: The Fan-tasy Tileset (Free), de Ventilatore; Serene Village, de LimeZu (CC BY 4.0); PixelWorlds Desert, de GrayCat Games; e Ashlands, de finalbossblues. Cores adaptadas em algumas áreas. Treinadores: sprites de Pokémon Ranger, extraídas por Ragey.'
 open(os.path.join(out, 'rancho.html'), 'w', encoding='utf-8').write(paginas.page_reserva(up, HEAD, _pmd['walk'], json.load(open('tools/rancho.json', encoding='utf-8')), _cr, json.load(open('tools/reserva.json', encoding='utf-8'))))
 for i, c in enumerate(caps):
     open(os.path.join(out, 'regiao', c['slug'] + '.html'), 'w', encoding='utf-8').write(paginas.page_region(caps, i, up + '../', HEAD, SRC))
