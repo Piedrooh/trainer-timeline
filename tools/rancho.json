@@ -1,0 +1,387 @@
+{
+ "aegislash": {
+  "area": "montanha",
+  "esp": "Aegislash",
+  "ape": "Excalibur"
+ },
+ "ambipom": {
+  "area": "campo",
+  "esp": "Ambipom",
+  "ape": "Tenohira"
+ },
+ "ampharos": {
+  "area": "usina",
+  "esp": "Ampharos",
+  "ape": "Ampere"
+ },
+ "armarouge": {
+  "area": "vulcao",
+  "esp": "Armarouge",
+  "ape": "Fahrenheit"
+ },
+ "axew-s": {
+  "area": "ceu",
+  "esp": "Axew",
+  "ape": "Tusk"
+ },
+ "carvanha": {
+  "area": "lago",
+  "esp": "Carvanha",
+  "ape": ""
+ },
+ "cetitan": {
+  "area": "neve",
+  "esp": "Cetitan",
+  "ape": "Moby"
+ },
+ "charmeleon": {
+  "area": "vulcao",
+  "esp": "Charmeleon",
+  "ape": "Aegon"
+ },
+ "chesnaught": {
+  "area": "floresta",
+  "esp": "Chesnaught",
+  "ape": "Brigaron"
+ },
+ "clawitzer": {
+  "area": "lago",
+  "esp": "Clawitzer",
+  "ape": "Bulldoz"
+ },
+ "clodsire": {
+  "area": "escura",
+  "esp": "Clodsire",
+  "ape": "Poisonous"
+ },
+ "combusken-s": {
+  "area": "vulcao",
+  "esp": "Combusken",
+  "ape": "Karuha"
+ },
+ "corvisquire": {
+  "area": "ceu",
+  "esp": "Corvisquire",
+  "ape": "Munnin"
+ },
+ "darmanitan": {
+  "area": "vulcao",
+  "esp": "Darmanitan",
+  "ape": "Dharma"
+ },
+ "deino-s": {
+  "area": "escura",
+  "esp": "Deino",
+  "ape": ""
+ },
+ "dratini": {
+  "area": "ceu",
+  "esp": "Dratini",
+  "ape": "Spyro"
+ },
+ "emboar": {
+  "area": "vulcao",
+  "esp": "Emboar",
+  "ape": "Beiji"
+ },
+ "empoleon": {
+  "area": "lago",
+  "esp": "Empoleon",
+  "ape": "Lepingon"
+ },
+ "farfetchd-galar": {
+  "area": "dojo",
+  "esp": "Farfetch'd de Galar",
+  "ape": "Lancelot"
+ },
+ "floette-eternal": {
+  "area": "jardim",
+  "esp": "Eternal Flower Floette",
+  "ape": ""
+ },
+ "florges": {
+  "area": "jardim",
+  "esp": "Florges",
+  "ape": "Anthousai"
+ },
+ "garchomp-s": {
+  "area": "ceu",
+  "esp": "Garchomp",
+  "ape": "Kharkarias"
+ },
+ "glalie": {
+  "area": "neve",
+  "esp": "Glalie",
+  "ape": "Hyoni"
+ },
+ "golett": {
+  "area": "montanha",
+  "esp": "Golett",
+  "ape": ""
+ },
+ "goodra-hisui": {
+  "area": "montanha",
+  "esp": "Goodra (Hisui)",
+  "ape": "Hydrargyros"
+ },
+ "greninja": {
+  "area": "lago",
+  "esp": "Greninja",
+  "ape": "Gekkoyuki"
+ },
+ "heracross": {
+  "area": "floresta",
+  "esp": "Heracross",
+  "ape": "Kabutoshi"
+ },
+ "hydrapple": {
+  "area": "floresta",
+  "esp": "Hydrapple",
+  "ape": "Ladon"
+ },
+ "incineroar": {
+  "area": "vulcao",
+  "esp": "Incineroar",
+  "ape": "Sulfire"
+ },
+ "joltik-s": {
+  "area": "floresta",
+  "esp": "Joltik",
+  "ape": ""
+ },
+ "kingambit": {
+  "area": "escura",
+  "esp": "Kingambit",
+  "ape": "Nobunaga"
+ },
+ "kirlia-s": {
+  "area": "jardim",
+  "esp": "Kirlia",
+  "ape": "Quixote e Elfya"
+ },
+ "krokorok-s": {
+  "area": "montanha",
+  "esp": "Krokorok",
+  "ape": "Gakudo"
+ },
+ "lilligant-hisui": {
+  "area": "floresta",
+  "esp": "Hisuian Lilligant",
+  "ape": "Victorialis"
+ },
+ "lucario-s": {
+  "area": "dojo",
+  "esp": "Lucario",
+  "ape": "Aurum"
+ },
+ "lycanroc-dusk": {
+  "area": "montanha",
+  "esp": "Lycanroc Dusk Form",
+  "ape": "Rougaroshi"
+ },
+ "mamoswine-s": {
+  "area": "neve",
+  "esp": "Mamoswine",
+  "ape": "Adaman"
+ },
+ "manectric-s": {
+  "area": "usina",
+  "esp": "Manectric",
+  "ape": "Fulgurea"
+ },
+ "melmetal-s": {
+  "area": "montanha",
+  "esp": "Melmetal",
+  "ape": "Anvil"
+ },
+ "meowstic-f": {
+  "area": "jardim",
+  "esp": "Meowstic (female)",
+  "ape": "Chakra"
+ },
+ "minun": {
+  "area": "usina",
+  "esp": "Minun",
+  "ape": ""
+ },
+ "mudsdale": {
+  "area": "montanha",
+  "esp": "Mudsdale",
+  "ape": "Clydes"
+ },
+ "munna": {
+  "area": "jardim",
+  "esp": "Munna",
+  "ape": ""
+ },
+ "naganadel-s": {
+  "area": "escura",
+  "esp": "Naganadel",
+  "ape": "Wyspinger"
+ },
+ "ninetales-alola": {
+  "area": "neve",
+  "esp": "Alolan Ninetales",
+  "ape": "Kurama"
+ },
+ "pawmi": {
+  "area": "usina",
+  "esp": "Pawmi",
+  "ape": "Dynamot"
+ },
+ "pikachu": {
+  "area": "usina",
+  "esp": "Pikachu",
+  "ape": "Himawari"
+ },
+ "politoed": {
+  "area": "lago",
+  "esp": "Politoed",
+  "ape": "Gamatono"
+ },
+ "porygonz": {
+  "area": "campo",
+  "esp": "Porygon-Z",
+  "ape": "Euclidean"
+ },
+ "primeape": {
+  "area": "dojo",
+  "esp": "Primeape",
+  "ape": "Balboa"
+ },
+ "quaquaval": {
+  "area": "lago",
+  "esp": "Quaquaval",
+  "ape": "Tenerife"
+ },
+ "rapidash": {
+  "area": "vulcao",
+  "esp": "Rapidash",
+  "ape": "Skinfakse"
+ },
+ "rillaboom": {
+  "area": "floresta",
+  "esp": "Rillaboom",
+  "ape": ""
+ },
+ "roserade": {
+  "area": "floresta",
+  "esp": "Roserade",
+  "ape": "Pipifloures"
+ },
+ "rufflet": {
+  "area": "campo",
+  "esp": "Rufflet",
+  "ape": ""
+ },
+ "salamence": {
+  "area": "ceu",
+  "esp": "Salamence",
+  "ape": "Alkahest"
+ },
+ "samurott-hisui": {
+  "area": "lago",
+  "esp": "Hisuian Samurott",
+  "ape": "Bushiro"
+ },
+ "samurott-s": {
+  "area": "lago",
+  "esp": "Samurott",
+  "ape": "Lontrean"
+ },
+ "scizor": {
+  "area": "floresta",
+  "esp": "Scizor",
+  "ape": "Akaikenshi"
+ },
+ "silvally-s": {
+  "area": "campo",
+  "esp": "Silvally",
+  "ape": "Archimerus"
+ },
+ "simisage": {
+  "area": "floresta",
+  "esp": "Simisage",
+  "ape": "Iwazaru"
+ },
+ "sirfetchd": {
+  "area": "dojo",
+  "esp": "Sirfetch'd",
+  "ape": "Lancelot"
+ },
+ "skuntank": {
+  "area": "escura",
+  "esp": "Skuntank",
+  "ape": "Rigby"
+ },
+ "snivy-s": {
+  "area": "floresta",
+  "esp": "Snivy",
+  "ape": ""
+ },
+ "sprigatito": {
+  "area": "floresta",
+  "esp": "Sprigatito",
+  "ape": "Harllynx"
+ },
+ "sunflora": {
+  "area": "floresta",
+  "esp": "Sunflora",
+  "ape": "Heliantha"
+ },
+ "swellow": {
+  "area": "campo",
+  "esp": "Swellow",
+  "ape": "Andorin"
+ },
+ "talonflame": {
+  "area": "vulcao",
+  "esp": "Talonflame",
+  "ape": "Peregrinus"
+ },
+ "thwackey": {
+  "area": "floresta",
+  "esp": "Thwackey",
+  "ape": "Taikollin"
+ },
+ "togekiss": {
+  "area": "jardim",
+  "esp": "Togekiss",
+  "ape": "Angelos"
+ },
+ "typhlosion-s": {
+  "area": "vulcao",
+  "esp": "Typhlosion",
+  "ape": "Nomad"
+ },
+ "tyrantrum": {
+  "area": "montanha",
+  "esp": "Tyrantrum",
+  "ape": "Tyranex"
+ },
+ "umbreon": {
+  "area": "escura",
+  "esp": "Umbreon",
+  "ape": "Antumbrea"
+ },
+ "unfezant": {
+  "area": "campo",
+  "esp": "Unfezant",
+  "ape": "Saxony"
+ },
+ "wishiwashi": {
+  "area": "lago",
+  "esp": "Wishiwashi",
+  "ape": "Sardinops"
+ },
+ "wyrdeer": {
+  "area": "campo",
+  "esp": "Wyrdeer",
+  "ape": "Wurdiz"
+ },
+ "zygarde-10": {
+  "area": "ceu",
+  "esp": "Zygarde 10% Forme",
+  "ape": ""
+ }
+}

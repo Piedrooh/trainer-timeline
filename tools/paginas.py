@@ -362,3 +362,66 @@ def page_index(caps, u, HEAD, SRC):
 </main></div>
 <script src="tt.{V}.js"></script><script src="{u}app.js"></script></body></html>'''
     return HEAD.format(title='Trainer Timeline', u=u, css=f'tt.{V}.css') + body
+
+
+# ---------- Rancho: cada Pokémon do time solto na área do seu tipo ----------
+RANCHO_AREAS = [  # (id, nome, frase, onde o chão começa, cenário)
+    ('floresta', 'Floresta', 'Planta e inseto, entre as árvores.', .42, 'tr'),
+    ('campo', 'Campo', 'Os normais, no pasto aberto.', .48, 'hl'),
+    ('lago', 'Lago', 'Os de água, na beira e no raso.', .40, 'wv'),
+    ('vulcao', 'Vulcão', 'Os de fogo, perto da lava.', .50, 'vc'),
+    ('montanha', 'Montanha', 'Pedra, terra e aço, no meio das rochas.', .46, 'mt'),
+    ('dojo', 'Dojo', 'Os lutadores, treinando no tatame.', .38, 'dj'),
+    ('ceu', 'Céu', 'Os dragões e voadores, entre as nuvens.', .08, 'cl'),
+    ('jardim', 'Jardim', 'Psíquicos e fadas, no meio das flores.', .46, 'fl'),
+    ('usina', 'Usina', 'Os elétricos, perto das torres de energia.', .50, 'pw'),
+    ('neve', 'Neve', 'Os de gelo, no campo nevado.', .48, 'sn'),
+    ('escura', 'Floresta Escura', 'Sombrios e venenosos, na noite.', .46, 'dk'),
+]
+
+_SV = {
+ 'tr': '<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice">' + ''.join(f'<path d="M{x} {y}l-{s} {s*2.2}h{s*2}z" fill="{c}"/><rect x="{x-3}" y="{y+s*2.2}" width="6" height="{s*.5}" fill="#4a3220"/>' for x, y, s, c in [(20,40,26,'#2f7a3c'),(70,24,32,'#24663a'),(130,46,24,'#348a44'),(190,20,34,'#2a7040'),(250,42,26,'#2f7a3c'),(310,26,30,'#24663a'),(370,44,24,'#348a44')]) + '</svg>',
+ 'hl': '<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><circle cx="330" cy="40" r="20" fill="#ffe27a"/><path d="M0 110 Q90 60 190 100 T400 90 V200 H0z" fill="#8fd46a"/><path d="M0 130 Q120 95 240 125 T400 120 V200 H0z" fill="#6cbf4f"/>' + ''.join(f'<rect x="{x}" y="112" width="5" height="26" fill="#a0703a"/>' for x in range(14, 400, 46)) + '<rect x="0" y="118" width="400" height="4" fill="#b98447"/><rect x="0" y="128" width="400" height="4" fill="#b98447"/></svg>',
+ 'wv': '<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><path d="M0 70 Q100 55 200 70 T400 70 V200 H0z" fill="#3d8fd6"/>' + ''.join(f'<path d="M{x} {y} q12 -7 24 0" stroke="#bfe3ff" stroke-width="3" fill="none" stroke-linecap="round"/>' for x, y in [(30,100),(120,130),(220,95),(310,140),(70,165),(260,175),(350,110)]) + '<path d="M0 60 Q60 50 120 62 V80 Q60 70 0 78z" fill="#e8d59a"/></svg>',
+ 'vc': '<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><path d="M140 110 L200 20 L230 20 L290 110z" fill="#5a2a24"/><path d="M200 20 h30 l-8 14 h-14z" fill="#ff8a2a"/><path d="M212 34 q-6 40 -24 76 h12 q14 -34 18 -76z" fill="#ff6a1a" opacity=".85"/><path d="M0 110 H400 V200 H0z" fill="#3a1e1a"/>' + ''.join(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r/3}" fill="#ff7a22" opacity=".8"/>' for x, y, r in [(60,150,26),(300,170,30),(180,185,20)]) + '</svg>',
+ 'mt': '<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><path d="M0 100 L70 30 L130 90 L200 10 L280 95 L340 40 L400 90 V200 H0z" fill="#7d7f8c"/><path d="M200 10 L222 34 L200 30 L180 32z M70 30 L86 46 L60 44z" fill="#eef"/><path d="M0 120 H400 V200 H0z" fill="#9b8f80"/>' + ''.join(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r*.6}" fill="#7a6e62"/>' for x, y, r in [(40,160,14),(170,185,10),(330,150,16),(260,190,9)]) + '</svg>',
+ 'dj': '<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><rect width="400" height="80" fill="#efe4c8"/>' + ''.join(f'<rect x="{x}" y="0" width="4" height="80" fill="#8a5a32"/>' for x in range(0, 400, 50)) + '<rect y="40" width="400" height="3" fill="#8a5a32"/><rect y="78" width="400" height="6" fill="#6b4022"/>' + ''.join(f'<rect x="{x}" y="84" width="98" height="116" fill="{"#c9c27a" if (x//100)%2 else "#d6cf88"}" stroke="#8a8450" stroke-width="2"/>' for x in range(0, 400, 100)) + '</svg>',
+ 'cl': '<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice">' + ''.join(f'<g fill="#fff" opacity=".9"><ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r*.45}"/><ellipse cx="{x+r*.5}" cy="{y-r*.25}" rx="{r*.6}" ry="{r*.4}"/></g>' for x, y, r in [(60,40,34),(250,30,40),(360,90,30),(150,120,36),(40,170,30),(300,175,38)]) + '</svg>',
+ 'fl': '<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><path d="M0 100 H400 V200 H0z" fill="#9fd88a"/>' + ''.join(f'<g><rect x="{x-1}" y="{y}" width="2" height="12" fill="#3f8a3a"/><circle cx="{x}" cy="{y}" r="5" fill="{c}"/><circle cx="{x}" cy="{y}" r="2" fill="#ffe27a"/></g>' for x, y, c in [(20,110,'#ff7aa8'),(60,140,'#c58cff'),(100,118,'#fff'),(150,170,'#ff7aa8'),(190,126,'#ffb35a'),(240,150,'#c58cff'),(280,112,'#fff'),(320,175,'#ff7aa8'),(360,132,'#ffb35a'),(390,160,'#c58cff'),(80,185,'#ffb35a'),(220,188,'#fff')]) + '</svg>',
+ 'pw': '<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice">' + ''.join(f'<g stroke="#2a2f45" stroke-width="4" fill="none"><path d="M{x} 110 L{x+20} 20 L{x+40} 110 M{x+8} 70 H{x+32} M{x+4} 90 H{x+36} M{x+12} 45 H{x+28}"/></g>' for x in (30, 180, 330)) + '<path d="M50 30 Q125 60 200 30 T350 30" stroke="#2a2f45" stroke-width="2" fill="none"/><path d="M0 110 H400 V200 H0z" fill="#5d6274"/><path d="M120 20 l-10 22 h10 l-8 20" stroke="#ffe23a" stroke-width="4" fill="none" stroke-linejoin="round"/></svg>',
+ 'sn': '<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><path d="M0 100 Q100 70 200 96 T400 90 V200 H0z" fill="#f4f8ff"/><path d="M0 130 Q140 108 260 128 T400 124 V200 H0z" fill="#e2ecfb"/>' + ''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fff" opacity=".9"/>' for x, y, r in [(30,20,3),(90,50,2),(150,15,3),(210,60,2),(270,25,3),(330,55,2),(380,18,3),(120,80,2),(300,85,2)]) + '</svg>',
+ 'dk': '<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><circle cx="320" cy="34" r="18" fill="#f4f0d8"/><circle cx="328" cy="30" r="16" fill="#2a1b4a"/>' + ''.join(f'<path d="M{x} 110 V{y} M{x} {y+20} l-14 -14 M{x} {y+34} l12 -12" stroke="#120a22" stroke-width="5" stroke-linecap="round" fill="none"/>' for x, y in [(40,40),(120,30),(210,50),(290,36),(370,44)]) + '<path d="M0 110 H400 V200 H0z" fill="#2c2340"/><ellipse cx="200" cy="160" rx="70" ry="14" fill="#5a3a7a" opacity=".6"/></svg>',
+}
+
+
+def page_ranch(u, HEAD, walk, info_mons, credito):
+    porarea = {}
+    for w in walk:
+        nome = os.path.basename(w.split('|')[0])[:-4]
+        d = info_mons.get(nome)
+        if not d:
+            continue
+        rot = (d['ape'] + ' · ' + d['esp']) if d['ape'] else d['esp']
+        porarea.setdefault(d['area'], []).append('|'.join((u + x if x.startswith('img/') else x) for x in w.split('|')) + '|' + rot.replace('|', ' ').replace(',', ' '))
+    zonas = []
+    for aid, nome, frase, chao, sv in RANCHO_AREAS:
+        lst = porarea.get(aid, [])
+        if not lst:
+            continue
+        zonas.append(f'''<section class="zona z-{aid}" data-chao="{chao}" data-mons="{H.escape(','.join(lst))}">
+  <div class="cen" aria-hidden="true">{_SV[sv]}</div>
+  <header class="zh"><b>{nome}</b><span>{frase}</span><i>{len(lst)}</i></header>
+</section>''')
+    body = f'''<div class="pg th-3ds rancho" style="--rc:#3f9a4f">
+{fundo('#3f9a4f', '', u)}
+<header class="top"><a class="gbtn wide back" href="index.html">{SETA_E}<span>Trainer Timeline</span></a><span class="sp"></span></header>
+<main>
+<section class="hero rh">
+  <h2 class="hn">Rancho</h2>
+  <p class="hg">Os Pokémon do time, cada um na área do seu tipo. Toque em um para ver o apelido.</p>
+</section>
+{chr(10).join(zonas)}
+<p class="foot cred">{credito}</p>
+</main></div>
+<script src="tt.{V}.js"></script><script src="{u}app.js"></script></body></html>'''
+    return HEAD.format(title='Rancho · Trainer Timeline', u=u, css=f'tt.{V}.css') + body
