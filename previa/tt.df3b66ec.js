@@ -363,7 +363,10 @@ document.addEventListener('click',function(e){
   function criaEu(){if(EU){EU.el.remove();ws.splice(ws.indexOf(EU),1);EU=null;}if(!GEN||!C)return;
     var d=document.createElement('div');d.className='eu';d.style.backgroundImage='url('+u+'img/reserva/treinador/'+GEN+'.png)';camada.appendChild(d);
     EU={eu:1,el:d,m:{k:EUK},x:0,y:0,r:6,h:30,d:0,lin:0,f:0,ft:0,alt:0,st:'para',rota:[],cd:0,anda:0,n:EUN[GEN]||[2,4,6,4,2,4,6,4]};
-    for(var k=0;k<200;k++){var c=sorteia(terra),x=c[0]*T+T/2,y=c[1]*T+T-3;if(pode(EU,x,y)&&!perto(EU,x,y)){EU.x=x;EU.y=y;break;}}
+    /* começa na ponta de uma trilha (como se tivesse acabado de chegar), senão num lugar livre */
+    var sl=Object.keys(C.saidas||{}),ok=false;
+    if(sl.length){var l0=sorteia(sl),p0=C.saidas[l0],x0=p0[1]+(l0==='L'?26:l0==='R'?-26:0),y0=p0[2]+(l0==='T'?16:l0==='B'?-22:0);if(pode(EU,x0,y0)){EU.x=x0;EU.y=y0;EU.d={L:2,R:6,T:0,B:4}[l0];EU.saiu=1;ok=true;}}
+    for(var k=0;!ok&&k<200;k++){var c=sorteia(terra),x=c[0]*T+T/2,y=c[1]*T+T-3;if(pode(EU,x,y)&&!perto(EU,x,y)){EU.x=x;EU.y=y;break;}}
     ws.push(EU);desenhaEu();if(box.style.overflow==='auto'){box.scrollLeft=EU.x*S-box.clientWidth/2;box.scrollTop=EU.y*S-box.clientHeight/2;ajusta();}}
   function desenhaEu(){var e=EU.el,col=EU.anda?1+EU.f%(EU.n[EU.d]||1):0;e.style.backgroundPosition=(-col*EUF[0])+'px '+(-EU.d*EUF[1])+'px';
     e.style.transform='translate3d('+Math.round(EU.x-EUF[0]/2)+'px,'+Math.round(EU.y-EUF[1]+1)+'px,0) scale('+EUK+')';e.style.zIndex=Math.round(EU.y);}
