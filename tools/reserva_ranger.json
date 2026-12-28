@@ -6,9 +6,9 @@
    48,
    3,
    [
-    8,
-    8,
-    8
+    9,
+    9,
+    9
    ],
    [
     0,
@@ -25,11 +25,10 @@
    "img/reserva/a/sharpedo-idle.png",
    48,
    48,
-   3,
+   2,
    [
-    10,
-    10,
-    10
+    14,
+    14
    ],
    [
     0,
@@ -64,18 +63,15 @@
     0
    ]
   ],
-  "hop": [
-   "img/reserva/a/sharpedo-hop.png",
+  "attack": [
+   "img/reserva/a/sharpedo-attack.png",
    48,
    48,
-   6,
+   3,
    [
-    5,
-    5,
-    5,
-    5,
-    5,
-    5
+    8,
+    8,
+    8
    ],
    [
     0,

@@ -800,7 +800,7 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .reserva .irs button{flex:0 0 auto;border:0;border-radius:16px;padding:7px 12px;font:700 13px/1 system-ui,sans-serif;background:rgba(255,255,255,.92);color:#23351f;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer}
 .reserva .irs .zm{background:#2f6b3a;color:#fff}
 .reserva .mapa-box{position:relative;z-index:2;isolation:isolate;margin:0 auto;overflow:auto;border-radius:18px;border:3px solid rgba(255,255,255,.8);box-shadow:0 10px 28px rgba(0,0,0,.35);background:#5c8a4a;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.reserva .mapa{position:relative;transform-origin:0 0;image-rendering:pixelated}
+.reserva .mapa{position:relative;transform-origin:0 0;image-rendering:pixelated;overflow:hidden}
 .reserva .mapa .chao{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none;user-select:none}
 .reserva .ob{position:absolute;background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none}
 .reserva .ob.anim{animation-name:quadros;animation-iteration-count:infinite}
@@ -862,3 +862,14 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .reserva .mapa-box:fullscreen{width:100vw!important;height:100vh!important}
 .reserva .sai-tela{display:none;position:fixed;top:12px;right:12px;z-index:20;border:0;border-radius:16px;padding:8px 14px;font:700 13px/1 system-ui,sans-serif;background:rgba(255,255,255,.92);color:#23351f;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer}
 .reserva .mapa-box.cheia .sai-tela{display:block}
+
+/* PokeRanch: placas das saídas pelas trilhas */
+.reserva .saida{position:absolute;z-index:8000;transform:translate(-50%,-100%);white-space:nowrap;pointer-events:none;font:700 8px/1 system-ui,sans-serif;color:#fff;background:rgba(30,40,30,.72);border:1px solid rgba(255,255,255,.7);border-radius:6px;padding:2px 5px}
+.reserva .saida.sL{transform:translate(0,-130%)}.reserva .saida.sL::before{content:"\2190  "}
+.reserva .saida.sR{transform:translate(-100%,-130%)}.reserva .saida.sR::after{content:"  \2192"}
+.reserva .saida.sT{transform:translate(-50%,-10%)}.reserva .saida.sT::before{content:"\2191  "}
+.reserva .saida.sB{transform:translate(-50%,-110%)}.reserva .saida.sB::after{content:"  \2193"}
+/* metade dentro d'água: onda na linha d'água */
+.reserva .rk .onda{top:auto;left:12%;right:12%}
+.reserva .rk .onda[hidden]{display:none!important}
+.reserva .rk:has(.onda) .onda{display:block}

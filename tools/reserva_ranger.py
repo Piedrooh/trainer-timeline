@@ -12,9 +12,9 @@ R=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(R)
 MONS={
  # Sharpedo nadando: só a barbatana e o dorso aparecem fora d'água; mergulha e volta; salta com a boca aberta
  'sharpedo':{'fonte':'sharpedo','cel':(48,48),
-   'grupos':{'nada':[41,42,43],'nada_c':[44,45,46],'mergulho':[55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70],'salto':[87,88,89,90,91,92]},
-   'walk':{'g':['nada','nada','nada','nada_c','nada_c','nada_c','nada','nada'],'du':8},'idle':{'g':'nada','du':10},
-   'extras':{'pose':('mergulho',5),'hop':('salto',5)}},
+   'grupos':{'nada':[74,75,76],'parado':[74,75],'mergulho':[55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70],'morde':[99,100,101]},
+   'walk':{'g':['nada']*8,'du':9},'idle':{'g':'parado','du':14},
+   'extras':{'pose':('mergulho',5),'attack':('morde',8)}},
  # Tauros galopando; empina e bate as patas
  'tauros':{'fonte':'tauros','cel':(48,48),
    'grupos':{'galope':[34,35,36,37],'costas':[20,21],'parado':[7],'empina':[3,4,5,6]},

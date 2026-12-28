@@ -459,8 +459,10 @@ VOO = {}   # o Float do PMD do Salamence e do Swellow é deitado e olha sempre p
 
 VOADORES = {'salamence', 'swellow', 'corvisquire', 'talonflame', 'togekiss'}
 NADADORES = {'sharpedo', 'wishiwashi'}
+MEIO = {'sharpedo', 'wishiwashi'}
+MEIO_SEM_ACAO = {'sharpedo'}
 FORA = {'rillaboom', 'sirfetchd', 'carvanha'}   # Carvanha virou Sharpedo (Bruno, 28/12); os do Champions são os mesmos de antes, já evoluídos (Bruno, 28/12); os do GO já moram pela região de origem
-AJUSTE_K = {'quaquaval': 1.4, 'miraidon': 1.2, 'ampharos': 1.4,   # Bruno, 28/12: Miraidon bem menor, Ampharos um pouco
+AJUSTE_K = {'wishiwashi': .85, 'quaquaval': 1.4, 'miraidon': 1.2, 'ampharos': 1.4,   # Bruno, 28/12: Miraidon bem menor, Ampharos um pouco
               # a crista alta faz o corpo parecer pequeno
             'dratini': 1.1}     # 1,8 m de comprimento, mas é fino e fica enrolado
 
@@ -476,11 +478,13 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
         return r
     mons = []
     # PMD (walk da página inicial) e, depois, os que vêm das sprites de Pokémon Ranger (tools/reserva_ranger.py)
-    cands = []
+    # e as formas alternativas (tools/reserva_formas.py), que tomam o lugar da forma normal
+    cands = []; EXTRA = json.load(open('tools/reserva_ranger.json', encoding='utf-8'))
+    EXTRA.update(json.load(open('tools/reserva_formas.json', encoding='utf-8')))
     for w in walk:
         p = w.split('|'); nome = os.path.basename(p[0])[:-4]; A = anim.get(nome)
-        if A: cands.append((nome, [p[0], int(p[1]), int(p[2]), int(p[3]), A['walk']['du'], A['walk']['o']], A))
-    for nome, A in json.load(open('tools/reserva_ranger.json', encoding='utf-8')).items():
+        if A and nome not in EXTRA: cands.append((nome, [p[0], int(p[1]), int(p[2]), int(p[3]), A['walk']['du'], A['walk']['o']], A))
+    for nome, A in EXTRA.items():
         cands.append((nome, A['walk'], A))
     for nome, wk, A in cands:
         d = info_mons.get(nome)
@@ -509,6 +513,8 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
         m['at'] = [u + f'img/reserva/a/atlas/{nome}-{hs}.png', at.width, at.height]
         if nome in VOADORES: m['v'] = 1
         if nome in NADADORES: m['n'] = 1
+        if nome in MEIO: m['meio'] = 1   # nada com metade do corpo dentro d'água
+        if nome in MEIO_SEM_ACAO: m['mx'] = 1   # nas ações (mergulho) a folha já mostra só a barbatana
         bb = _I.open(A['idle'][0]).convert('RGBA').crop((0, 0, A['idle'][1], A['idle'][2])).getbbox()
         m['ch'] = bb[3] - bb[1]   # altura do corpo, para pôr o balão em cima da cabeça
         m['k'] = max(.85, min(1.8, AJUSTE_K.get(nome, tam.get(nome, {}).get('k', 1)))); m['lw'] = bb[2] - bb[0]
