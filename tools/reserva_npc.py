@@ -6,9 +6,8 @@ from PIL import Image, ImageOps
 SRC = '/home/claude/ranger/npc5.gif'; Q = json.load(open('/home/claude/ranger/npc5q.json'))
 im = Image.open(SRC).convert('RGBA')
 # linha da folha, área, nome no balão
-NPCS = [(6, 'centro', 'Pesquisador da Reserva'), (7, 'centro', 'Pesquisador da Reserva'), (10, 'centro', 'Visitante'),
-        (0, 'dojo', 'Red'), (1, 'jardim', 'Leaf'), (2, 'floresta', 'May'), (3, 'montanha', 'Brock'), (4, 'lago', 'Misty'),
-        (5, 'campo', 'Treinador'), (8, 'vale', 'Lance'), (9, 'usina', 'Steven'), (11, 'escura', 'Guarda-florestal')]
+NPCS = [(10, 'centro', 'Visitante'), (5, 'campo', 'Treinador'), (11, 'floresta', 'Guarda-florestal'), (11, 'escura', 'Guarda-florestal')]
+# Bruno, 28/12: só personagens genéricos (saíram Red, Leaf, May, Brock, Misty, Lance, Steven e os professores Carvalho e Birch)
 def limpa(b):
     f = im.crop(tuple(b)); a = np.array(f); cor = a[0, 0, :3].copy()
     for c in [cor, (255, 0, 255), (0, 232, 248), (216, 248, 248)]:

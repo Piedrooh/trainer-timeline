@@ -1,5 +1,5 @@
 // Gerado por tools/pwa.py — não editar à mão.
-var CACHE='tt-cdfc397de6';
+var CACHE='tt-9f2e75c40f';
 var FILES=[
 "./",
 "app.js",
@@ -680,16 +680,8 @@ var FILES=[
 "img/reserva/a/atlas/ninetales-alola.png",
 "img/reserva/a/atlas/npc-0.png",
 "img/reserva/a/atlas/npc-1.png",
-"img/reserva/a/atlas/npc-10.png",
-"img/reserva/a/atlas/npc-11.png",
 "img/reserva/a/atlas/npc-2.png",
 "img/reserva/a/atlas/npc-3.png",
-"img/reserva/a/atlas/npc-4.png",
-"img/reserva/a/atlas/npc-5.png",
-"img/reserva/a/atlas/npc-6.png",
-"img/reserva/a/atlas/npc-7.png",
-"img/reserva/a/atlas/npc-8.png",
-"img/reserva/a/atlas/npc-9.png",
 "img/reserva/a/atlas/pawmi.png",
 "img/reserva/a/atlas/pikachu.png",
 "img/reserva/a/atlas/politoed.png",

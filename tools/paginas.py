@@ -460,7 +460,7 @@ VOO = {}   # o Float do PMD do Salamence e do Swellow é deitado e olha sempre p
 VOADORES = {'salamence', 'swellow', 'corvisquire', 'talonflame', 'togekiss'}
 NADADORES = {'carvanha', 'wishiwashi'}
 FORA = {'rillaboom', 'sirfetchd'}   # os do Champions são os mesmos de antes, já evoluídos (Bruno, 28/12); os do GO já moram pela região de origem
-AJUSTE_K = {'quaquaval': 1.4, 'miraidon': 1.0, 'ampharos': 1.4,   # Bruno, 28/12: Miraidon bem menor, Ampharos um pouco
+AJUSTE_K = {'quaquaval': 1.4, 'miraidon': 1.2, 'ampharos': 1.4,   # Bruno, 28/12: Miraidon bem menor, Ampharos um pouco
               # a crista alta faz o corpo parecer pequeno
             'dratini': 1.1}     # 1,8 m de comprimento, mas é fino e fica enrolado
 
