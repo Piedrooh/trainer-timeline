@@ -470,7 +470,8 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
             f = VOO[nome]; m['f'] = [u + f[0], f[1], f[2], f[3]]
         from PIL import Image as _I
         bb = _I.open(p[4]).convert('RGBA').crop((0, 0, int(p[5]), int(p[6]))).getbbox()
-        k = 28 / max(1, bb[3] - bb[1]); m['k'] = 1 if k < 1.25 else (1.5 if k < 1.75 else 2)
+        tam = json.load(open('tools/reserva_tamanhos.json'))
+        m['k'] = max(.85, min(1.8, tam.get(nome, {}).get('k', 1))); m['lw'] = bb[2] - bb[0]
         mons.append(m)
     dados = dict(dados); dados['mons'] = mons; dados['u'] = u
     js = json.dumps(dados, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')

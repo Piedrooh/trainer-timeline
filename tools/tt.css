@@ -815,7 +815,7 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .reserva .rk.nadando .onda{display:block}
 @keyframes onda{0%,100%{transform:scaleX(.85);opacity:.9}50%{transform:scaleX(1.1);opacity:.5}}
 .reserva .sombra{position:absolute;left:0;top:0;width:24px;height:8px;border-radius:50%;background:rgba(0,0,0,.9);z-index:3;pointer-events:none;opacity:0}
-.reserva .rk .tag{position:absolute;left:50%;bottom:100%;transform:translate(-50%,4px);white-space:nowrap;background:#fff;color:#1d1d2b;font:700 11px/1.2 system-ui,sans-serif;padding:4px 8px;border-radius:9px;box-shadow:0 3px 8px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:2}
-.reserva .rk.on .tag,.reserva .rk:focus-visible .tag{opacity:1;transform:translate(-50%,-4px)}
+.reserva .rk .tag{position:absolute;left:50%;bottom:100%;transform:translate(-50%,4px) scale(var(--ik,1));transform-origin:50% 100%;white-space:nowrap;background:#fff;color:#1d1d2b;font:700 11px/1.2 system-ui,sans-serif;padding:4px 8px;border-radius:9px;box-shadow:0 3px 8px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:2}
+.reserva .rk.on .tag,.reserva .rk:focus-visible .tag{opacity:1;transform:translate(-50%,-4px) scale(var(--ik,1))}
 .reserva .rk.on{z-index:9800!important}
 @media (max-width:599px){.reserva .mapa-box{height:70vh;border-radius:14px}}

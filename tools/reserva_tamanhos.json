@@ -1,0 +1,310 @@
+{
+"aegislash": {
+"h": 1.7,
+"k": 1.38
+},
+"ambipom": {
+"h": 1.2,
+"k": 1.08
+},
+"ampharos": {
+"h": 1.4,
+"k": 1.65
+},
+"armarouge": {
+"h": 1.5,
+"k": 1.21
+},
+"axew-s": {
+"h": 0.6,
+"k": 1.07
+},
+"carvanha": {
+"h": 0.8,
+"k": 1.18
+},
+"cetitan": {
+"h": 4.5,
+"k": 1.48
+},
+"charmeleon": {
+"h": 1.1,
+"k": 1.4
+},
+"chesnaught": {
+"h": 1.6,
+"k": 1.18
+},
+"clawitzer": {
+"h": 1.3,
+"k": 1.29
+},
+"clodsire": {
+"h": 1.8,
+"k": 1.73
+},
+"combusken-s": {
+"h": 0.9,
+"k": 1.14
+},
+"corvisquire": {
+"h": 0.8,
+"k": 1.29
+},
+"darmanitan": {
+"h": 1.3,
+"k": 1.2
+},
+"deino-s": {
+"h": 0.8,
+"k": 1.35
+},
+"dratini": {
+"h": 1.8,
+"k": 1.8
+},
+"emboar": {
+"h": 1.6,
+"k": 1.29
+},
+"empoleon": {
+"h": 1.7,
+"k": 1.34
+},
+"farfetchd-galar": {
+"h": 0.8,
+"k": 1.23
+},
+"floette-eternal": {
+"h": 0.2,
+"k": 0.88
+},
+"florges": {
+"h": 1.1,
+"k": 1.15
+},
+"garchomp-s": {
+"h": 1.9,
+"k": 1.33
+},
+"glalie": {
+"h": 1.5,
+"k": 1.34
+},
+"golett": {
+"h": 1.0,
+"k": 1.11
+},
+"goodra-hisui": {
+"h": 1.7,
+"k": 1.11
+},
+"greninja": {
+"h": 1.5,
+"k": 1.29
+},
+"heracross": {
+"h": 1.5,
+"k": 1.29
+},
+"hydrapple": {
+"h": 1.8,
+"k": 1.18
+},
+"incineroar": {
+"h": 1.8,
+"k": 1.34
+},
+"joltik-s": {
+"h": 0.1,
+"k": 1.69
+},
+"kingambit": {
+"h": 2.0,
+"k": 1.13
+},
+"kirlia-s": {
+"h": 0.8,
+"k": 1.29
+},
+"krokorok-s": {
+"h": 1.0,
+"k": 1.15
+},
+"lilligant-hisui": {
+"h": 1.2,
+"k": 1.2
+},
+"lucario-s": {
+"h": 1.2,
+"k": 1.16
+},
+"lycanroc-dusk": {
+"h": 0.8,
+"k": 0.86
+},
+"mamoswine-s": {
+"h": 2.5,
+"k": 1.68
+},
+"manectric-s": {
+"h": 1.5,
+"k": 1.34
+},
+"melmetal-s": {
+"h": 2.5,
+"k": 1.42
+},
+"meowstic-f": {
+"h": 0.6,
+"k": 0.99
+},
+"minun": {
+"h": 0.4,
+"k": 1.1
+},
+"mudsdale": {
+"h": 2.5,
+"k": 1.31
+},
+"munna": {
+"h": 0.6,
+"k": 1.72
+},
+"naganadel-s": {
+"h": 3.6,
+"k": 1.62
+},
+"ninetales-alola": {
+"h": 1.1,
+"k": 1.29
+},
+"pawmi": {
+"h": 0.3,
+"k": 1.16
+},
+"pikachu": {
+"h": 0.4,
+"k": 0.86
+},
+"politoed": {
+"h": 1.1,
+"k": 1.29
+},
+"porygonz": {
+"h": 0.9,
+"k": 1.1
+},
+"primeape": {
+"h": 1.0,
+"k": 1.29
+},
+"quaquaval": {
+"h": 1.8,
+"k": 1.09
+},
+"rapidash": {
+"h": 1.7,
+"k": 1.29
+},
+"rillaboom": {
+"h": 2.1,
+"k": 1.17
+},
+"roserade": {
+"h": 0.9,
+"k": 1.19
+},
+"rufflet": {
+"h": 0.5,
+"k": 1.07
+},
+"salamence": {
+"h": 1.5,
+"k": 1.07
+},
+"samurott-hisui": {
+"h": 1.5,
+"k": 1.29
+},
+"samurott-s": {
+"h": 1.5,
+"k": 1.39
+},
+"scizor": {
+"h": 1.8,
+"k": 1.53
+},
+"silvally-s": {
+"h": 2.3,
+"k": 1.07
+},
+"simisage": {
+"h": 1.1,
+"k": 1.11
+},
+"sirfetchd": {
+"h": 0.8,
+"k": 0.69
+},
+"skuntank": {
+"h": 1.0,
+"k": 1.03
+},
+"snivy-s": {
+"h": 0.6,
+"k": 1.36
+},
+"sprigatito": {
+"h": 0.4,
+"k": 1.16
+},
+"sunflora": {
+"h": 0.8,
+"k": 1.14
+},
+"swellow": {
+"h": 0.7,
+"k": 1.35
+},
+"talonflame": {
+"h": 1.2,
+"k": 1.05
+},
+"thwackey": {
+"h": 0.7,
+"k": 0.9
+},
+"togekiss": {
+"h": 1.5,
+"k": 1.79
+},
+"typhlosion-s": {
+"h": 1.7,
+"k": 1.54
+},
+"tyrantrum": {
+"h": 2.5,
+"k": 1.12
+},
+"umbreon": {
+"h": 1.0,
+"k": 1.19
+},
+"unfezant": {
+"h": 1.2,
+"k": 1.29
+},
+"wishiwashi": {
+"h": 0.2,
+"k": 1.47
+},
+"wyrdeer": {
+"h": 1.8,
+"k": 1.34
+},
+"zygarde-10": {
+"h": 1.2,
+"k": 1.16
+}
+}

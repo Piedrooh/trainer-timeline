@@ -463,7 +463,28 @@ def exportar():
         placas.append([NOMES[n], n, int(cx * T), int(cy * T)])
     fios = [[int(a[0] * T), int(a[1] * T - 52), int(b[0] * T), int(b[1] * T - 52)] for a, b in FIOS]
     lavas = [[x0 * T, y0 * T, w * T, h * T] for x0, y0, w, h in LAVA]
-    dados = {'w': MW * T, 'h': MH * T, 't': T, 'cod': cod, 'area': area_s, 'andar': andar_s, 'objs': objs, 'tam': feitos, 'placas': placas, 'fios': fios, 'lava': lavas}
+    # máscara fina (4 px) com o pé de cada objeto, para ninguém andar por cima
+    G4 = 4; mw, mh = MW * T // G4, MH * T // G4
+    mk = np.zeros((mh, mw), np.uint8)
+    def tapa(x0, y0, x1, y1):
+        mk[max(0, int(y0 // G4)):max(0, int(math.ceil(y1 / G4))), max(0, int(x0 // G4)):max(0, int(math.ceil(x1 / G4)))] = 1
+    for nome, x, y in OBJ:
+        im, b = LIB[nome]; w = im.width; cx = x + w / 2; by = y + b
+        if nome.startswith('arv') and not nome.startswith('arv_seca'): tapa(cx - w * .2, by - 12, cx + w * .2, by + 1)
+        elif nome in ('palmeira', 'palmeira_p'): tapa(cx - 7, by - 9, cx + 7, by + 1)
+        elif nome.startswith('arv_seca'): tapa(cx - 9, by - 10, cx + 9, by + 1)
+        elif nome.startswith('house') or nome == 'gerador': tapa(x + 3, by - 40, x + w - 3, by)
+        elif nome in ('lamppost_3', 'banner_stick_1_purple'): tapa(cx - 5, by - 6, cx + 5, by + 1)
+        elif nome == 'torre': tapa(cx - 12, by - 10, cx + 12, by + 1)
+        elif nome in ('cerca',): tapa(x, by - 8, x + w, by + 1)
+        elif nome in ('cerca_v',): tapa(x - 2, y, x + w + 2, by + 1)
+        else:
+            hh = min(im.height * .65, 20); tapa(cx - w * .45, by - hh, cx + w * .45, by + 1)
+    for x0, y0, w, h in LAVA: tapa(x0 * T - 4, y0 * T - 4, (x0 + w) * T + 4, (y0 + h) * T + 4)
+    import base64
+    bits = np.packbits(mk.flatten())
+    dados_m = {'g': G4, 'mw': mw, 'mh': mh, 'b': base64.b64encode(bits.tobytes()).decode()}
+    dados = {'m': dados_m, 'w': MW * T, 'h': MH * T, 't': T, 'cod': cod, 'area': area_s, 'andar': andar_s, 'objs': objs, 'tam': feitos, 'placas': placas, 'fios': fios, 'lava': lavas}
     json.dump(dados, open('tools/reserva.json', 'w'), separators=(',', ':'))
     print('exportado', base.size, len(objs), 'objetos', len(feitos), 'sprites', os.path.getsize('img/reserva/mapa.png') // 1024, 'KB')
 
