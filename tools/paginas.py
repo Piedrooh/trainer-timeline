@@ -454,7 +454,7 @@ def page_ranch(u, HEAD, walk, info_mons, credito):
 
 
 # ---------- Reserva do Professor Willow: um mapa só, com cada Pokémon no seu habitat ----------
-VOO = {}   # o Float do PMD do Salamence e do Swellow é deitado e olha sempre para o mesmo lado: no ar eles usam o andar, de asas abertas
+VOO = {'swellow': ['img/reserva/a/swellow-voo.png', 32, 56, 2, [9, 9]]}   # Swellow: asas fechadas/abertas tiradas do FlapAround do PMD (uma direção por linha); o Float é deitado, de asas abertas
 
 
 VOADORES = {'salamence', 'swellow', 'corvisquire', 'talonflame', 'togekiss'}
@@ -496,7 +496,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
         fs += [('x', A[k]) for k in ('eat', 'pose', 'hop') if k in A]
         fs += [(k2, A[k]) for k, k2 in (('attack', 'at_'), ('hurt', 'hu')) if k in A]   # golpe e dor: batalhas e encontros
         if nome in VOO:
-            f = VOO[nome]; fs.append(('f', [f[0], f[1], f[2], f[3], [9, 18, 9, 14], _pe(f[0], f[1], f[2])]))
+            f = VOO[nome]; fs.append(('f', [f[0], f[1], f[2], f[3], f[4] if len(f) > 4 else [9, 18, 9, 14], _pe(f[0], f[1], f[2])]))
         ims = [_I.open(f[0]).convert('RGBA') for _, f in fs]
         at = _I.new('RGBA', (max(i.width for i in ims), sum(i.height for i in ims))); y = 0
         m = {'a': d['area'], 'r': (d['ape'] + ' · ' + d['esp']) if d['ape'] else d['esp'], 'x': []}
