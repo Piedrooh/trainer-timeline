@@ -459,7 +459,7 @@ VOO = {}   # o Float do PMD do Salamence e do Swellow é deitado e olha sempre p
 
 VOADORES = {'salamence', 'swellow', 'corvisquire', 'talonflame', 'togekiss'}
 NADADORES = {'sharpedo', 'wishiwashi'}
-MEIO = {'sharpedo', 'wishiwashi'}
+MEIO = {'sharpedo': .28, 'wishiwashi': .42}
 MEIO_SEM_ACAO = {'sharpedo'}
 FORA = {'rillaboom', 'sirfetchd', 'carvanha'}   # Carvanha virou Sharpedo (Bruno, 28/12); os do Champions são os mesmos de antes, já evoluídos (Bruno, 28/12); os do GO já moram pela região de origem
 AJUSTE_K = {'wishiwashi': .85, 'quaquaval': 1.4, 'miraidon': 1.2, 'ampharos': 1.4,   # Bruno, 28/12: Miraidon bem menor, Ampharos um pouco
@@ -513,7 +513,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
         m['at'] = [u + f'img/reserva/a/atlas/{nome}-{hs}.png', at.width, at.height]
         if nome in VOADORES: m['v'] = 1
         if nome in NADADORES: m['n'] = 1
-        if nome in MEIO: m['meio'] = 1   # nada com metade do corpo dentro d'água
+        if nome in MEIO: m['meio'] = MEIO[nome]   # parte do corpo que fica dentro d'água
         if nome in MEIO_SEM_ACAO: m['mx'] = 1   # nas ações (mergulho) a folha já mostra só a barbatana
         bb = _I.open(A['idle'][0]).convert('RGBA').crop((0, 0, A['idle'][1], A['idle'][2])).getbbox()
         m['ch'] = bb[3] - bb[1]   # altura do corpo, para pôr o balão em cima da cabeça

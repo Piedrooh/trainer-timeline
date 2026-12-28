@@ -256,7 +256,7 @@ document.addEventListener('click',function(e){
     var px=Math.round(W.x-s[0]/2),py=Math.round(W.y-s[1]+o*(W.m.k||1)-W.alt);
     var tr='translate3d('+px+'px,'+py+'px,0)'+(W.m.k!==1?' scale('+W.m.k+')':'');if(tr!==W.tr){e.style.transform=tr;W.tr=tr;}
     var zi=W.voa&&W.alt>4?9000:Math.round(W.y);if(zi!==W.zi){e.style.zIndex=zi;W.zi=zi;}
-    if(W.m.meio){var cl=(W.m.mx&&W.m.x.indexOf(s)>=0)?0:o+Math.round((W.m.ch||24)*.42);if(cl!==W.cl){W.cl=cl;e.style.clipPath=cl?'inset(-80px -80px '+cl+'px -80px)':'';if(W.on)W.on.style.bottom=(cl-3)+'px';W.on.hidden=!cl;}}
+    if(W.m.meio){var cl=(W.m.mx&&W.m.x.indexOf(s)>=0)?0:o+Math.round((W.m.ch||24)*W.m.meio);if(cl!==W.cl){W.cl=cl;e.style.clipPath=cl?'inset(-80px -80px '+cl+'px -80px)':'';if(W.on)W.on.style.bottom=(cl-3)+'px';W.on.hidden=!cl;}}
     if(W.sb){W.sb.style.transform='translate3d('+Math.round(W.x-12)+'px,'+Math.round(W.y-4)+'px,0)';W.sb.style.opacity=Math.min(.45,W.alt/60)+'';}}
   function passo(W,dt){if(W.eu)return;
     var s=W.s;W.ft+=dt;if(W.ft>=(s[3][W.f]||8)/60){W.ft=0;W.f++;if(W.f>=s[2]){W.f=0;W.volta++;}}
@@ -320,7 +320,7 @@ document.addEventListener('click',function(e){
       var W={m:m,el:b,voa:!!m.v,nada:!!m.n,x:0,y:0,d:0,f:0,ft:0,st:'para',tt:1+Math.random()*3,alt:0};
       W.r=Math.max(4,(m.lw||20)*(m.k||1)*.32);W.h=Math.max(22,(m.lw||20)*(m.k||1)*.95);
       if(W.voa){var sb=document.createElement('i');sb.className='sombra';camada.appendChild(sb);W.sb=sb;}
-      if(m.meio){W.on=document.createElement('i');W.on.className='onda';b.appendChild(W.on);}
+      if(m.meio){W.on=document.createElement('i');W.on.className='onda';var ow=Math.round((m.lw||20)*1.1);W.on.style.cssText='left:50%;right:auto;width:'+ow+'px;margin-left:'+(-ow/2)+'px';b.appendChild(W.on);}
       b.addEventListener('click',function(e){e.stopPropagation();camada.querySelectorAll('.rk.on').forEach(function(o){if(o!==b)o.classList.remove('on');});b.classList.toggle('on');clearTimeout(W.to);W.to=setTimeout(function(){b.classList.remove('on');},3500);});
       var p=lugar(W);if(!p)return;W.x=p[0];W.y=p[1];
       if(W.voa&&Math.random()<.5){W.st='voo';W.alt=46;W.tt=4+Math.random()*8;}
