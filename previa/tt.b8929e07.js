@@ -39,6 +39,10 @@ document.addEventListener('click',function(e){
 (function(){
   var bg=document.querySelector('.home .bg');if(!bg)return;
   var lv=document.createElement('div');lv.className='lava';lv.innerHTML='<i></i><i></i><i></i><i></i>';bg.insertBefore(lv,bg.firstChild);
+  /* a cor do fundo dá uma volta completa a cada 3 minutos, em passos de 1 grau */
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var h=Math.floor(Math.random()*360);bg.style.setProperty('--hue',h+'deg');
+  setInterval(function(){if(document.hidden)return;h=(h+1)%360;bg.style.setProperty('--hue',h+'deg');},500);
 })();
 
 /* início: dois Pokémon do time frente a frente no topo, parados, só com a animação de espera da própria sprite (PMD);
@@ -85,9 +89,10 @@ document.addEventListener('click',function(e){
   function anda(W){var s=W.s,z=W.z;W.el.style.width=s.w*z+'px';W.el.style.height=s.h*z+'px';W.el.style.backgroundImage='url('+s.u+')';W.el.style.backgroundSize=(s.w*s.n*z)+'px '+(s.h*8*z)+'px';W.parado=0;}
   function para(W){var s=W.s,z=W.z,lado=D[W.d][0]<0?1:0;W.el.style.width=s.iw*z+'px';W.el.style.height=s.ih*z+'px';W.el.style.backgroundImage='url('+s.iu+')';W.el.style.backgroundSize=(s.iw*s.in_*z)+'px '+(s.ih*2*z)+'px';W.parado=1;W.lado=lado;W.f=0;}
   function desenha(W){
-    var s=W.s,z=W.z,el=W.el;
-    if(W.parado){el.style.backgroundPosition=(-W.f*s.iw*z)+'px '+(-W.lado*s.ih*z)+'px';el.style.transform='translate3d('+Math.round(W.x+(s.w-s.iw)*z/2)+'px,'+Math.round(W.y+(s.h-s.ih)*z)+'px,0)';}
-    else{el.style.backgroundPosition=(-W.f*s.w*z)+'px '+(-W.d*s.h*z)+'px';el.style.transform='translate3d('+Math.round(W.x)+'px,'+Math.round(W.y)+'px,0)';}
+    var s=W.s,z=W.z,el=W.el,bp,tr;
+    if(W.parado){bp=(-W.f*s.iw*z)+'px '+(-W.lado*s.ih*z)+'px';tr='translate3d('+Math.round(W.x+(s.w-s.iw)*z/2)+'px,'+Math.round(W.y+(s.h-s.ih)*z)+'px,0)';}
+    else{bp=(-W.f*s.w*z)+'px '+(-W.d*s.h*z)+'px';tr='translate3d('+Math.round(W.x)+'px,'+Math.round(W.y)+'px,0)';}
+    if(bp!==W.bp){el.style.backgroundPosition=bp;W.bp=bp;}if(tr!==W.tr){el.style.transform=tr;W.tr=tr;}
   }
   for(var i=0;i<quantos;i++)novo();
   var t0=performance.now();
@@ -246,10 +251,10 @@ document.addEventListener('click',function(e){
   function alvo(W){for(var k=0;k<30;k++){var p=lugar(W);if(!p)return false;var dx=p[0]-W.x,dy=p[1]-W.y,dd=Math.hypot(dx,dy);if(dd<8)continue;
       var tx=p[0],ty=p[1];if(!(W.voa&&W.alt>0)&&dd>T*8){tx=W.x+dx/dd*T*8;ty=W.y+dy/dd*T*8;if(!pode(W,tx,ty))continue;}W.tx=tx;W.ty=ty;return true;}return false;}
   function desenha(W){var e=W.el,s=W.s,ln=W.lin===8?W.d:W.lin===2?W.lado:0,fx=W.f*s[0],fy=s[5]+ln*s[1],o=s[4][ln]||0;
-    e.style.backgroundPosition=(-fx)+'px '+(-fy)+'px';
+    var bp=(-fx)+'px '+(-fy)+'px';if(bp!==W.bp){e.style.backgroundPosition=bp;W.bp=bp;}
     var px=Math.round(W.x-s[0]/2),py=Math.round(W.y-s[1]+o*(W.m.k||1)-W.alt);
-    e.style.transform='translate3d('+px+'px,'+py+'px,0)'+(W.m.k!==1?' scale('+W.m.k+')':'');
-    e.style.zIndex=W.voa&&W.alt>4?9000:Math.round(W.y);
+    var tr='translate3d('+px+'px,'+py+'px,0)'+(W.m.k!==1?' scale('+W.m.k+')':'');if(tr!==W.tr){e.style.transform=tr;W.tr=tr;}
+    var zi=W.voa&&W.alt>4?9000:Math.round(W.y);if(zi!==W.zi){e.style.zIndex=zi;W.zi=zi;}
     if(W.sb){W.sb.style.transform='translate3d('+Math.round(W.x-12)+'px,'+Math.round(W.y-4)+'px,0)';W.sb.style.opacity=Math.min(.45,W.alt/60)+'';}}
   function passo(W,dt){if(W.eu)return;
     var s=W.s;W.ft+=dt;if(W.ft>=(s[3][W.f]||8)/60){W.ft=0;W.f++;if(W.f>=s[2]){W.f=0;W.volta++;}}

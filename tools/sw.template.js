@@ -1,30 +1,39 @@
 // Gerado por tools/pwa.py — não editar à mão.
-var CACHE='tt-__VERSION__';
+// Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
+// As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
+// entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
+var CACHE='tt-__VERSION__',IMG='tt-img-1';
 var FILES=__FILES__;
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES);}).then(function(){return self.skipWaiting();}));
 });
 self.addEventListener('activate',function(e){
-  e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('tt-')===0&&k!==CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));
+  e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('tt-')===0&&k!==CACHE&&k!==IMG;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));
 });
+function rede(req,nome){return fetch(req).then(function(res){if(res.ok){var cp=res.clone();caches.open(nome).then(function(c){c.put(req,cp);});}return res;});}
 self.addEventListener('fetch',function(e){
   if(e.request.method!=='GET')return;
   var u=new URL(e.request.url);
   if(u.origin!==location.origin)return;
   var rel=u.pathname.slice(new URL(self.registration.scope).pathname.length);
-  var known=FILES.indexOf(rel)>=0;
   var page=e.request.mode==='navigate'||rel.slice(-5)==='.html'||rel===''||rel.slice(-1)==='/';
-  if(known&&!page){
-    e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(function(r){return r||fetch(e.request);}));
+  if(page){
+    // páginas: rede primeiro (sempre a versão nova), cache só sem internet
+    e.respondWith(fetch(e.request,{cache:'no-cache'}).then(function(res){
+      if(res.ok){var cp=res.clone();caches.open(CACHE).then(function(c){c.put(e.request,cp);});}return res;
+    }).catch(function(){return caches.match(e.request,{ignoreSearch:true}).then(function(r){return r||caches.match('./index.html');});}));
     return;
   }
-  // fora da lista (ex.: prévias): rede primeiro, cache só se estiver sem internet
-  e.respondWith(fetch(e.request,page?{cache:'no-cache'}:{}).then(function(res){
-    if(res.ok){var cp=res.clone();caches.open(CACHE).then(function(c){c.put(e.request,cp);});}
-    return res;
-  }).catch(function(){
-    return caches.match(e.request,{ignoreSearch:true}).then(function(r){
-      return r||(e.request.mode==='navigate'?caches.match('./index.html'):Response.error());
-    });
-  }));
+  if(FILES.indexOf(rel)>=0){
+    e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(function(r){return r||rede(e.request,CACHE);}));
+    return;
+  }
+  if(/^img\//.test(rel)){
+    // imagens: do cache na hora; se o arquivo mudou, a cópia nova entra para a próxima visita
+    e.respondWith(caches.open(IMG).then(function(c){return c.match(e.request,{ignoreSearch:true}).then(function(r){
+      var nova=fetch(e.request).then(function(res){if(res.ok)c.put(e.request,res.clone());return res;}).catch(function(){return r||Response.error();});
+      if(r){e.waitUntil(nova.catch(function(){}));return r;}return nova;});}));
+    return;
+  }
+  e.respondWith(rede(e.request,CACHE).catch(function(){return caches.match(e.request,{ignoreSearch:true}).then(function(r){return r||Response.error();});}));
 });

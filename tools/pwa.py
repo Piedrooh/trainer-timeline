@@ -15,6 +15,8 @@ for d,_,fs in os.walk('.'):
         if p in('sw.js','README.md','site.css') or os.path.basename(p).startswith('.'):continue
         files.append(p)
 files.sort()
+# o service worker guarda na instalação só o essencial; imagens entram no cache quando usadas
+essencial=[p for p in files if not p.startswith('img/')]
 for p in files:
     if not p.endswith('.html'):continue
     pre='../'*p.count('/')
@@ -32,9 +34,9 @@ for p in files:
         h=h.replace('</body>',f'<script src="{pre}app.js"></script></body>',1)
     open(p,'w',encoding='utf-8').write(h)
 hsh=hashlib.sha256()
-for p in files:hsh.update(p.encode());hsh.update(open(p,'rb').read())
+for p in essencial:hsh.update(p.encode());hsh.update(open(p,'rb').read())
 hsh.update(open('tools/sw.template.js','rb').read())
 ver=hsh.hexdigest()[:10]
-sw=open('tools/sw.template.js').read().replace('__VERSION__',ver).replace('__FILES__',json.dumps(['./']+files,indent=0))
+sw=open('tools/sw.template.js').read().replace('__VERSION__',ver).replace('__FILES__',json.dumps(['./']+essencial,indent=0))
 open('sw.js','w').write(sw)
-print('sw.js versão',ver,'com',len(files)+1,'arquivos')
+print('sw.js versão',ver,'com',len(essencial)+1,'arquivos na instalação')
