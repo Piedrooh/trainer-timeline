@@ -51,6 +51,9 @@ import paginas
 
 os.makedirs(os.path.join(out, 'regiao'), exist_ok=True)
 _idx = paginas.page_index(caps, up, HEAD, SRC)
+# dois Pokémon do próprio time, parados frente a frente no topo do início (sorteados a cada visita)
+_duo = sorted(f for f in os.listdir('img/hof') if f.startswith('2d-') and f.endswith('.gif') and '-gmax' not in f and '-mega' not in f)
+_idx = _idx.replace('<section class="hero">', '<section class="hero" data-duo="' + ','.join(up + 'img/hof/' + f for f in _duo) + '">', 1)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(_idx)
 for i, c in enumerate(caps):
     open(os.path.join(out, 'regiao', c['slug'] + '.html'), 'w', encoding='utf-8').write(paginas.page_region(caps, i, up + '../', HEAD, SRC))

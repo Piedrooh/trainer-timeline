@@ -37,3 +37,17 @@ document.addEventListener('click',function(e){
   var bg=document.querySelector('.home .bg');if(!bg)return;
   var lv=document.createElement('div');lv.className='lava';lv.innerHTML='<i></i><i></i><i></i><i></i>';bg.insertBefore(lv,bg.firstChild);
 })();
+
+/* início: dois Pokémon do time frente a frente no topo, parados, só com a animação da própria sprite */
+(function(){
+  var h=document.querySelector('.home .hero[data-duo]');if(!h)return;
+  var l=h.dataset.duo.split(',').filter(Boolean);if(l.length<2)return;
+  var a=Math.floor(Math.random()*l.length),b;do{b=Math.floor(Math.random()*l.length)}while(b===a);
+  var box=document.createElement('div');box.className='duo-bg';box.setAttribute('aria-hidden','true');
+  [l[a],l[b]].forEach(function(src,i){
+    var im=new Image();im.alt='';im.className=i?'dr':'dl';
+    im.onload=function(){im.style.width=Math.round(im.naturalWidth*1.6)+'px';im.style.height=Math.round(im.naturalHeight*1.6)+'px';box.appendChild(im);};
+    im.src=src;
+  });
+  h.insertBefore(box,h.firstChild);
+})();
