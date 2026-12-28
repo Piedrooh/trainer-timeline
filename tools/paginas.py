@@ -462,7 +462,7 @@ NADADORES = {'sharpedo', 'wishiwashi'}
 MEIO = {'sharpedo': .28, 'wishiwashi': .42}
 MEIO_SEM_ACAO = {'sharpedo'}
 FORA = {'rillaboom', 'sirfetchd', 'carvanha'}   # Carvanha virou Sharpedo (Bruno, 28/12); os do Champions são os mesmos de antes, já evoluídos (Bruno, 28/12); os do GO já moram pela região de origem
-AJUSTE_K = {'salamence': 1.5, 'wishiwashi': .85, 'quaquaval': 1.4, 'miraidon': 1.2, 'ampharos': 1.4,   # Bruno, 28/12: Miraidon bem menor, Ampharos um pouco
+AJUSTE_K = {'tauros': 1.2, 'salamence': 1.5, 'wishiwashi': .85, 'quaquaval': 1.4, 'miraidon': 1.2, 'ampharos': 1.4,   # Bruno, 28/12: Miraidon bem menor, Ampharos um pouco
               # a crista alta faz o corpo parecer pequeno
             'dratini': 1.1}     # 1,8 m de comprimento, mas é fino e fica enrolado
 
