@@ -94,18 +94,27 @@ add('palmeira', dz(5, 9, 3, 4)); add('palmeira_p', dz(2, 9, 3, 2)); add('cacto',
 add('pedrinha_d', dz(2, 11, 1, 1)); add('pedrinha_d2', dz(3, 11, 1, 1)); add('mesa', dz(8, 9, 4, 4)); add('arb_d', dz(3, 10, 1, 1))
 # cinzas
 az = lambda tx, ty, w, h: cut(ASH, tx, ty, w, h)
-add('arv_seca', az(35, 2, 4, 6)); add('arv_seca2', az(33, 2, 2, 6)); add('toco', az(31, 5, 1, 3)); add('toco2', az(32, 4, 1, 4))
+add('arv_seca', az(35, 2, 4, 6)); add('arv_seca2', az(33, 3, 2, 5)); add('toco', az(31, 5, 1, 3)); add('toco2', az(32, 4, 1, 4))
 add('espinhos', az(23, 14, 2, 2)); add('espinhos2', az(26, 14, 2, 2)); add('espinho', az(20, 14, 1, 2)); add('rocha_c', az(26, 12, 2, 2)); add('rocha_c2', az(20, 12, 2, 1))
 add('osso', az(20, 16, 1, 1)); add('cranio', az(22, 16, 1, 1)); add('arb_c', az(20, 11, 2, 1)); add('tronco_c', az(31, 2, 2, 1)); add('lapide', az(24, 16, 1, 1)); add('lapide2', az(25, 16, 1, 1))
 from PIL import ImageDraw
-def torre_img():
-    im = Image.new('RGBA', (34, 70)); d = ImageDraw.Draw(im); c = (52, 56, 72, 255); l = (110, 116, 138, 255); x, y = 6, 4
-    d.line([(x, y + 64), (x + 10, y)], fill=c, width=2); d.line([(x + 22, y + 64), (x + 12, y)], fill=c, width=2)
-    for yy in range(y + 8, y + 62, 8):
-        a = x + 10 - (yy - y) / 6.4; b = x + 12 + (yy - y) / 6.4
-        d.line([(a, yy), (b, yy)], fill=l); d.line([(a, yy), (b, min(y + 64, yy + 8))], fill=l)
-    d.line([(0, y + 6), (33, y + 6)], fill=c, width=2); d.line([(3, y + 15), (30, y + 15)], fill=c, width=2)
-    for xx, yy in ((1, y + 7), (32, y + 7), (4, y + 16), (29, y + 16)): d.rectangle([xx - 1, yy, xx, yy + 3], fill=(240, 220, 120, 255))
+def torre_img():   # torre de alta tensão, alta e com sombreado no aço
+    W_, H_ = 44, 124; im = Image.new('RGBA', (W_, H_)); d = ImageDraw.Draw(im)
+    esc, cla, luz = (44, 48, 62, 255), (96, 104, 126, 255), (150, 158, 182, 255)
+    base, topo, mx = H_ - 2, 10, W_ // 2
+    def larg(y): return 3 + (y - topo) / (base - topo) * 14
+    d.line([(mx - larg(base), base), (mx - 3, topo)], fill=esc, width=2); d.line([(mx + larg(base), base), (mx + 3, topo)], fill=esc, width=2)
+    d.line([(mx - larg(base) + 2, base), (mx - 2, topo)], fill=luz)
+    ys = list(range(topo + 6, base, 9))
+    for i, y in enumerate(ys):
+        a_, b_ = mx - larg(y), mx + larg(y); d.line([(a_, y), (b_, y)], fill=cla)
+        if i + 1 < len(ys):
+            y2 = ys[i + 1]; d.line([(a_, y), (mx + larg(y2), y2)], fill=cla); d.line([(b_, y), (mx - larg(y2), y2)], fill=cla)
+    for y, w in ((topo + 2, 21), (topo + 14, 17), (topo + 26, 13)):
+        d.rectangle([mx - w, y, mx + w, y + 2], fill=esc); d.line([(mx - w, y), (mx + w, y)], fill=luz)
+        for xx in (mx - w + 1, mx + w - 1): d.rectangle([xx - 1, y + 3, xx + 1, y + 8], fill=(214, 220, 236, 255)); d.point((xx, y + 9), fill=(120, 126, 150, 255))
+    d.rectangle([mx - 2, topo - 8, mx + 2, topo], fill=esc); d.point((mx, topo - 9), fill=(240, 70, 60, 255))
+    for xx in (mx - larg(base), mx + larg(base)): d.rectangle([xx - 3, base - 2, xx + 3, base + 1], fill=(120, 120, 120, 255))
     return im
 def gerador_img():
     im = Image.new('RGBA', (44, 40)); d = ImageDraw.Draw(im)
@@ -248,6 +257,15 @@ class Cena:
         if s.nome == 'escura': g = hsv_fn(g, pantano)
         for c in s.CHAO:
             if c[0] == '_ash': g.alpha_composite(cut(ASH, c[3], c[4], c[5], c[6]), (c[1], c[2]))
+        if getattr(s, 'TEXTURA', False):   # manchas de luz e sombra no chão, para não ficar liso
+            a = np.array(g).astype(np.float32); rr = random.Random(8)
+            yy, xx = np.mgrid[0:CH * T, 0:CW * T]
+            n = np.zeros((CH * T, CW * T), np.float32)
+            for k in range(6):
+                fx, fy, ph = rr.uniform(.01, .05), rr.uniform(.01, .05), rr.uniform(0, 6)
+                n += np.sin(xx * fx + ph) * np.cos(yy * fy + ph * 1.7)
+            n = (np.floor((n / 6) * 4) / 4)   # em degraus, com cara de pixel art
+            a[..., :3] *= (1 + n[..., None] * .12); g = Image.fromarray(a.clip(0, 255).astype(np.uint8))
         g.alpha_composite(s.camada(s.rv, R))
         agua = s.camada(s.wv, W, frame)
         if s.nome == 'neve': agua = hsv_fn(agua, gelo)
@@ -255,6 +273,11 @@ class Cena:
         g.alpha_composite(agua)
         for c in s.CHAO:
             if c[0] == '_des': g.alpha_composite(cut(DES, c[3], c[4], c[5], c[6]), (c[1], c[2]))
+        if getattr(s, 'METAL', None):
+            x0, y0, x1, y1 = s.METAL; rr = random.Random(4)
+            for y in range(y0, y1):
+                for x in range(x0, x1): g.alpha_composite(chapa(rr), (x * T, y * T))
+            d0 = ImageDraw.Draw(g); d0.rectangle([x0 * T - 1, y0 * T - 1, x1 * T, y1 * T], outline=(60, 64, 76, 255))
         f = frame % 3
         for x0, y0, w, h in s.LAVA:
             for y in range(h):
@@ -303,7 +326,7 @@ class Cena:
             elif nome in ('palmeira', 'palmeira_p'): tapa(cx - 7, by - 9, cx + 7, by + 1)
             elif nome.startswith('arv_seca'): tapa(cx - w * .3, by - 14, cx + w * .3, by + 5)
             elif nome.startswith('house') or nome == 'gerador': tapa(x + 3, by - 44, x + w - 3, by)
-            elif nome == 'torre': tapa(cx - 12, by - 10, cx + 12, by + 1)
+            elif nome == 'torre': tapa(cx - 19, by - 12, cx + 19, by + 4)
             elif nome == 'cerca': tapa(x, by - 8, x + w, by + 1)
             elif nome == 'cerca_v': tapa(x - 2, y, x + w + 2, by + 1)
             else: tapa(cx - w * .5, by - min(im.height * .75, 24), cx + w * .5, by + 4)
@@ -312,8 +335,19 @@ class Cena:
         for x0, y0, w, h in s.LAVA: tapa(x0 * T - 4, y0 * T - 4, (x0 + w) * T + 4, (y0 + h) * T + 4)
         import base64
         return {'andar': andar, 'objs': objs, 'm': {'g': G4, 'mw': mw, 'mh': mh, 'b': base64.b64encode(np.packbits(mk.flatten()).tobytes()).decode()},
-                'fios': [[int(a[0] * T), int(a[1] * T - 52), int(b[0] * T), int(b[1] * T - 52)] for a, b in s.FIOS],
+                'fios': [[int(a[0] * T), int((a[1] + 1) * T - 112), int(b[0] * T), int((b[1] + 1) * T - 112)] for a, b in s.FIOS],
                 'lava': [[x0 * T, y0 * T, w * T, h * T] for x0, y0, w, h in s.LAVA]}
+
+def chapa(rr):
+    t = Image.new('RGBA', (T, T)); d = ImageDraw.Draw(t); v = rr.randint(-6, 6)
+    c = (118 + v, 124 + v, 136 + v, 255); d.rectangle([0, 0, T - 1, T - 1], fill=c)
+    d.line([(0, 0), (T - 1, 0)], fill=(150 + v, 156 + v, 168 + v, 255)); d.line([(0, 0), (0, T - 1)], fill=(146 + v, 152 + v, 164 + v, 255))
+    d.line([(0, T - 1), (T - 1, T - 1)], fill=(78, 82, 94, 255)); d.line([(T - 1, 0), (T - 1, T - 1)], fill=(84, 88, 100, 255))
+    for x, y in ((2, 2), (T - 3, 2), (2, T - 3), (T - 3, T - 3)): d.point((x, y), fill=(178, 184, 196, 255)); d.point((x + 1, y + 1), fill=(70, 74, 86, 255))
+    if rr.random() < .35:   # padrão de piso antiderrapante
+        for k in range(3, T - 3, 4): d.line([(k, 5), (k + 2, 7)], fill=(98 + v, 104 + v, 116 + v, 255)); d.line([(k, 10), (k + 2, 12)], fill=(98 + v, 104 + v, 116 + v, 255))
+    if rr.random() < .12: d.ellipse([rr.randint(3, 8), rr.randint(3, 8), rr.randint(9, 13), rr.randint(9, 13)], fill=(104, 86, 70, 120))
+    return t
 
 _SPR = {}
 def sprite(nome, cena):
@@ -419,17 +453,17 @@ def c_usina():
     for x in range(6, 39):
         for y in range(4, 23): c.gv[y, x] = 2
     linha(c.rv, [(-1, 13), (6, 13)], 1.6)
+    c.METAL = (7, 5, 38, 23)
     c.predio('gerador', 22, 12, 3, 2)
-    TOR = [(10, 6), (34, 6), (10, 20), (34, 20)]
+    TOR = [(10, 8), (34, 8), (10, 21), (34, 21)]
     for x, y in TOR: c.poe('torre', x, y, 2)
-    c.FIOS = [((10, 6), (34, 6)), ((10, 20), (34, 20)), ((10, 6), (10, 20)), ((34, 6), (34, 20)), ((10, 6), (-1, 9)), ((34, 20), (45, 23))]
+    c.FIOS = [((10, 8), (34, 8)), ((10, 21), (34, 21)), ((10, 8), (10, 21)), ((34, 8), (34, 21)), ((10, 8), (-1, 11)), ((34, 21), (45, 24))]
     for x in range(5, 39, 3): c.poe('cerca', x + 1.5, 3, 3); c.poe('cerca', x + 1.5, 23, 3)
     for y in range(4, 24, 2):
         if not 11 <= y <= 15: c.poe('cerca_v', 5.2, y, 1)
         c.poe('cerca_v', 39, y, 1)
     for n, x, y in [('crate_large_empty', 15, 16), ('crate_medium_closed', 16, 16), ('barrel_small_empty', 28, 16), ('barrel_small_empty', 29, 16.6), ('sign_1', 4, 11), ('crate_medium_closed', 30, 9)]: c.poe(n, x, int(y), 1)
     terra_sob(c, borda_arvores(c, ['arv1', 'arv2'], 8, 2, 3))
-    c.espalha(['ped6', 'ped9'], 12, 2, chao=True, ret=(6, 4, 39, 23))
     c.espalha(FL_CHAO, 18, 1.2, chao=True, perto=lambda x, y: not (5 <= x <= 39 and 3 <= y <= 23))
     return c
 
@@ -439,10 +473,12 @@ def c_montanha():
         for x in range(CW + 1): c.gv[y, x] = 2
     for _ in range(9): blob(c.gv, c.rr.randrange(CW), c.rr.randrange(CH), c.rr.uniform(1.5, 3), 1, .6)
     linha(c.wv, [(30, -1), (28, 6), (31, 12), (27, 18), (29, 27)], 1.8)
+    linha(c.rv, [(-1, 9), (12, 11), (26, 9)], 1.4); linha(c.rv, [(33, 10), (40, 6), (45, 6)], 1.4); linha(c.rv, [(14, 11), (12, 20), (6, 27)], 1.2)
+    c.TEXTURA = True
     c.DOCA = [(26 * T, 9 * T - 2, 33 * T, 10 * T + 6)]
     c.espalha(['arv1'], 9, 4, 2)
     c.espalha(['ped4', 'ped2', 'ped1', 'ped4', 'ped2'], 26, 2.4, 2)
-    c.espalha(['ped6', 'ped9', 'ped6', 'arb7'], 40, 1.3, chao=True)
+    c.espalha(['ped6', 'ped9', 'ped6', 'pedrinha_d', 'pedrinha_d2', 'arb7'], 110, .9, chao=True)
     return c
 
 def c_escura():

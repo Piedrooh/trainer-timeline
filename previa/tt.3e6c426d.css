@@ -799,7 +799,7 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .reserva .irs::-webkit-scrollbar{display:none}
 .reserva .irs button{flex:0 0 auto;border:0;border-radius:16px;padding:7px 12px;font:700 13px/1 system-ui,sans-serif;background:rgba(255,255,255,.92);color:#23351f;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer}
 .reserva .irs .zm{background:#2f6b3a;color:#fff}
-.reserva .mapa-box{position:relative;z-index:0;isolation:isolate;contain:paint;overflow:auto;border-radius:18px;border:3px solid rgba(255,255,255,.8);box-shadow:0 10px 28px rgba(0,0,0,.35);background:#5c8a4a;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.reserva .mapa-box{position:relative;z-index:2;isolation:isolate;margin:0 auto;overflow:auto;border-radius:18px;border:3px solid rgba(255,255,255,.8);box-shadow:0 10px 28px rgba(0,0,0,.35);background:#5c8a4a;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .reserva .mapa{position:relative;transform-origin:0 0;image-rendering:pixelated}
 .reserva .mapa .chao{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none;user-select:none}
 .reserva .ob{position:absolute;background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none}
@@ -824,3 +824,8 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 
 .reserva .cena{position:absolute;inset:0}
 .reserva .ir[aria-pressed=true]{background:#2f7d3e;color:#fff;border-color:#2f7d3e}
+.reserva .spark{display:none}
+.reserva .mapa{will-change:transform}
+.reserva .raios{position:absolute;left:0;top:0;pointer-events:none;z-index:9500;overflow:visible}
+.reserva .raios polyline{fill:none;stroke:#fff6a8;stroke-width:1.6;filter:drop-shadow(0 0 3px #ffe94a) drop-shadow(0 0 6px #ffd200)}
+.reserva .raios circle{fill:#fffbd0;filter:drop-shadow(0 0 4px #ffe94a)}
