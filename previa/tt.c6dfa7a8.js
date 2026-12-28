@@ -330,7 +330,7 @@ document.addEventListener('click',function(e){
   }
   document.querySelectorAll('.reserva .ir').forEach(function(b){b.addEventListener('click',function(){abre(b.dataset.ir);});});
   var tc=document.querySelector('.reserva .tela');
-  if(tc){if(!box.requestFullscreen)tc.hidden=true;else{tc.addEventListener('click',function(){if(document.fullscreenElement)document.exitFullscreen();else box.requestFullscreen().catch(function(){});});
+  if(tc){if(!box.requestFullscreen)tc.hidden=true;else{var sai=document.createElement('button');sai.type='button';sai.className='sai-tela';sai.textContent='Sair da tela cheia (Esc)';sai.addEventListener('click',function(e){e.stopPropagation();document.exitFullscreen();});box.appendChild(sai);tc.addEventListener('click',function(){if(document.fullscreenElement)document.exitFullscreen();else box.requestFullscreen().catch(function(){});});
     document.addEventListener('fullscreenchange',function(){var on=document.fullscreenElement===box;tc.textContent=on?'Sair da tela cheia':'Tela cheia';box.classList.toggle('cheia',on);setTimeout(escala,60);});}}
   var z=document.querySelector('.reserva .zm');z.addEventListener('click',function(){var cx=(box.scrollLeft+box.clientWidth/2)/S,cy=(box.scrollTop+box.clientHeight/2)/S;Z=Z===1?2:1;escala();z.setAttribute('aria-pressed',Z===2);z.textContent=Z===2?'Afastar':'Aproximar';box.scrollLeft=cx*S-box.clientWidth/2;box.scrollTop=cy*S-box.clientHeight/2;ajusta();});
   mapa.addEventListener('click',function(e){mapa.querySelectorAll('.rk.on').forEach(function(o){o.classList.remove('on');});
