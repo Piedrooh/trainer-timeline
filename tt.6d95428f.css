@@ -740,3 +740,26 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .bar .mdisc{position:absolute;right:14px;top:-16px;z-index:3;width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .bar .mdisc:active{transform:scale(.92)}
 .bar:has(.mdisc) .chips{right:62px}
+
+/* =================== início: cor girando, lava lamp ===================
+   leve no celular: a cor gira com hue-rotate numa camada só (sem repintar o gradiente),
+   as bolhas já nascem desfocadas no próprio gradiente e só se movem com transform */
+@keyframes hgira{to{filter:hue-rotate(360deg)}}
+.home .bg{animation:hgira 180s linear infinite;will-change:filter}
+.home .lava{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.home .lava i{position:absolute;bottom:-45vmax;display:block;border-radius:50%;will-change:transform;
+  background:radial-gradient(closest-side,hsla(var(--c),.55),hsla(var(--c),.28) 55%,hsla(var(--c),0));
+  animation:lava var(--t,30s) ease-in-out var(--d,0s) infinite alternate}
+.home .lava i:nth-child(1){left:-12%;width:52vmax;height:52vmax;--c:315,90%,65%;--t:38s}
+.home .lava i:nth-child(2){left:48%;width:44vmax;height:44vmax;--c:200,90%,62%;--t:30s;--d:-11s}
+.home .lava i:nth-child(3){left:18%;width:34vmax;height:34vmax;--c:35,95%,62%;--t:26s;--d:-18s}
+.home .lava i:nth-child(4){left:66%;width:28vmax;height:28vmax;--c:150,80%,58%;--t:34s;--d:-5s}
+@keyframes lava{0%{transform:translate3d(0,0,0) scale(1,1)}50%{transform:translate3d(4vw,-75vh,0) scale(1.12,.92)}100%{transform:translate3d(-3vw,-150vh,0) scale(.92,1.1)}}
+
+/* início: dois Pokémon do time frente a frente, ao fundo do topo */
+.home .hero>*:not(.duo-bg){position:relative;z-index:1}
+.home .duo-bg{position:absolute;inset:auto 0 6px 0;height:0;z-index:0;pointer-events:none}
+.home .duo-bg img{position:absolute;bottom:0;image-rendering:pixelated;opacity:.85;transition:opacity .7s ease;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+.home .duo-bg .dl{left:2%;transform:scaleX(-1)}
+.home .duo-bg .dr{right:2%}
+@media (min-width:1024px){.home .duo-bg .dl{left:8%}.home .duo-bg .dr{right:8%}}
