@@ -165,8 +165,8 @@ document.addEventListener('click',function(e){
   function sorteia(l){return l[Math.floor(Math.random()*l.length)];}
   var PRE=[];D.mons.forEach(function(m){var im=new Image();im.src=m.at[0];PRE.push(im);});
   var S=1,Z=1,C=null,ws=[],camada=null,MB=null,MK=null,terra=[],agua=[],TD=null;
-  function escala(){var pw=box.parentNode.clientWidth-6,wS=pw/D.w,top=box.getBoundingClientRect().top+scrollY,hS=(innerHeight-Math.min(top,innerHeight*.45)-16)/D.h,base=Math.min(wS,hS);if(base<1)base=1;
-    box.style.width=Math.min(pw,Math.round(D.w*base))+6+'px';box.style.overflow=Z===1&&wS>=base?'hidden':'auto';S=base*Z;mapa.style.transform='scale('+S+')';box.style.height=(Math.round(D.h*base)+(box.style.overflow==='auto'&&Z===1?12:0))+'px';ajusta();}
+  function escala(){var fs=document.fullscreenElement===box,pw=fs?innerWidth:box.parentNode.clientWidth-6,wS=pw/D.w,top=box.getBoundingClientRect().top+scrollY,hS=fs?innerHeight/D.h:(innerHeight-Math.min(top,innerHeight*.45)-16)/D.h,base=Math.min(wS,hS);if(base<1)base=1;
+    box.style.width=Math.min(pw,Math.round(D.w*base))+6+'px';box.style.overflow=Z===1&&wS>=base?'hidden':'auto';S=base*Z;var ox=fs?Math.max(0,(innerWidth-D.w*S)/2):0,oy=fs?Math.max(0,(innerHeight-D.h*S)/2):0;mapa.style.transform='translate('+ox+'px,'+oy+'px) scale('+S+')';box.style.height=(Math.round(D.h*base)+(box.style.overflow==='auto'&&Z===1?12:0))+'px';ajusta();}
   var vx0=0,vy0=0,vw=0,vh=0;function ajusta(){vx0=box.scrollLeft/S;vy0=box.scrollTop/S;vw=box.clientWidth/S;vh=box.clientHeight/S;}
   box.addEventListener('scroll',ajusta,{passive:true});addEventListener('resize',escala);
   function chao(cx,cy){var r=C.andar[cy];return r?r[cx]:'#';}
@@ -297,7 +297,7 @@ document.addEventListener('click',function(e){
     C.lava.forEach(function(l){var d=document.createElement('div');d.className='brilho';d.style.cssText='left:'+l[0]+'px;top:'+l[1]+'px;width:'+l[2]+'px;height:'+l[3]+'px';camada.appendChild(d);});
     terra=[];agua=[];for(var y=0;y<C.andar.length;y++)for(var x=0;x<C.andar[y].length;x++){var c=C.andar[y][x];if(c==='.')terra.push([x,y]);else if(c==='~')agua.push([x,y]);}
     var lista=D.mons.filter(function(m){return m.a===nome;});
-    if(nome==='centro'){var todos=D.mons.filter(function(m){return !m.n;});lista=[];while(lista.length<5&&todos.length)lista.push(todos.splice(Math.floor(Math.random()*todos.length),1)[0]);}
+    if(nome==='centro'){var todos=D.mons.filter(function(m){return !m.n&&!m.npc;}),fim=lista.length+5;while(lista.length<fim&&todos.length)lista.push(todos.splice(Math.floor(Math.random()*todos.length),1)[0]);}
     ws=[];
     lista.forEach(function(m){
       var b=document.createElement('button');b.type='button';b.className='rk';b.setAttribute('aria-label',m.r);b.style.transformOrigin='50% 100%';b.style.setProperty('--ik',1/(m.k||1));b.style.backgroundImage='url('+m.at[0]+')';b.style.backgroundSize=m.at[1]+'px '+m.at[2]+'px';
@@ -329,6 +329,9 @@ document.addEventListener('click',function(e){
     box.scrollTo(0,0);ajusta();
   }
   document.querySelectorAll('.reserva .ir').forEach(function(b){b.addEventListener('click',function(){abre(b.dataset.ir);});});
+  var tc=document.querySelector('.reserva .tela');
+  if(tc){if(!box.requestFullscreen)tc.hidden=true;else{tc.addEventListener('click',function(){if(document.fullscreenElement)document.exitFullscreen();else box.requestFullscreen().catch(function(){});});
+    document.addEventListener('fullscreenchange',function(){var on=document.fullscreenElement===box;tc.textContent=on?'Sair da tela cheia':'Tela cheia';box.classList.toggle('cheia',on);setTimeout(escala,60);});}}
   var z=document.querySelector('.reserva .zm');z.addEventListener('click',function(){var cx=(box.scrollLeft+box.clientWidth/2)/S,cy=(box.scrollTop+box.clientHeight/2)/S;Z=Z===1?2:1;escala();z.setAttribute('aria-pressed',Z===2);z.textContent=Z===2?'Afastar':'Aproximar';box.scrollLeft=cx*S-box.clientWidth/2;box.scrollTop=cy*S-box.clientHeight/2;ajusta();});
   mapa.addEventListener('click',function(e){mapa.querySelectorAll('.rk.on').forEach(function(o){o.classList.remove('on');});
     if(EU&&C){var r=mapa.getBoundingClientRect(),x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;EU.rota=rota(EU,x,y);EU.rota.push([x,y]);EU.alvoT=1;}});

@@ -503,6 +503,8 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
         m['ch'] = bb[3] - bb[1]   # altura do corpo, para pôr o balão em cima da cabeça
         m['k'] = max(.85, min(1.8, AJUSTE_K.get(nome, tam.get(nome, {}).get('k', 1)))); m['lw'] = bb[2] - bb[0]
         mons.append(m)
+    for n in json.load(open('tools/reserva_npc.json', encoding='utf-8')):   # pesquisadores e treinadores (Pokémon Ranger)
+        n = dict(n); n['at'] = [u + n['at'][0]] + n['at'][1:]; mons.append(n)
     dados = dict(dados); dados['mons'] = mons; dados['u'] = u
     js = json.dumps(dados, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     ordem = [('centro', 'Posto'), ('floresta', 'Floresta'), ('campo', 'Campo'), ('neve', 'Neve'), ('jardim', 'Jardim'), ('dojo', 'Dojo'), ('usina', 'Usina'),
@@ -516,7 +518,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
   <h2 class="hn">Reserva do Professor Willow</h2>
   <p class="hg">Os Pokémon do time vivem aqui, cada um no seu habitat. Escolha uma área e toque em um Pokémon para ver o apelido.</p>
 </section>
-<nav class="irs" aria-label="Áreas da reserva">{chips}<button type="button" class="zm" aria-pressed="false">Aproximar</button></nav>
+<nav class="irs" aria-label="Áreas da reserva">{chips}<button type="button" class="zm" aria-pressed="false">Aproximar</button><button type="button" class="tela">Tela cheia</button></nav>
 <div class="eus"><span>Passear como</span><button type="button" class="eu-bt" data-eu="menino" aria-pressed="false">Menino</button><button type="button" class="eu-bt" data-eu="menina" aria-pressed="false">Menina</button><small>Setas ou WASD, ou toque no mapa</small></div>
 <div class="mapa-box"><div class="mapa" style="width:{dados['w']}px;height:{dados['h']}px"><img class="chao" src="{u}img/reserva/centro.png" width="{dados['w']}" height="{dados['h']}" alt="Mapa da área da reserva"></div></div>
 <details class="creditos"><summary class="gbtn wide">Créditos</summary><p class="foot cred">{credito}</p></details>
