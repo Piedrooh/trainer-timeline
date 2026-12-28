@@ -759,7 +759,9 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 /* início: dois Pokémon do time frente a frente, ao fundo do topo */
 .home .hero>*:not(.duo-bg){position:relative;z-index:1}
 .home .duo-bg{position:absolute;inset:auto 0 6px 0;height:0;z-index:0;pointer-events:none}
-.home .duo-bg img{position:absolute;bottom:0;image-rendering:pixelated;opacity:.85;transition:opacity .7s ease;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
-.home .duo-bg .dl{left:2%;transform:scaleX(-1)}
+.home .duo-bg .pk{position:absolute;bottom:0;background-repeat:no-repeat;image-rendering:pixelated;opacity:.9;transition:opacity .7s ease;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+.home .duo-bg .dl{left:2%}
 .home .duo-bg .dr{right:2%}
 @media (min-width:1024px){.home .duo-bg .dl{left:8%}.home .duo-bg .dr{right:8%}}
+
+.home .foot.cred{font-size:11px;opacity:.6;max-width:720px;margin:4px auto 0;line-height:1.5}

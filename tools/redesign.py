@@ -51,9 +51,12 @@ import paginas
 
 os.makedirs(os.path.join(out, 'regiao'), exist_ok=True)
 _idx = paginas.page_index(caps, up, HEAD, SRC)
-# dois Pokémon do próprio time, parados frente a frente no topo do início (sorteados a cada visita)
-_duo = sorted(f for f in os.listdir('img/hof') if f.startswith('2d-') and f.endswith('.gif') and '-gmax' not in f and '-mega' not in f)
-_idx = _idx.replace('<section class="hero">', '<section class="hero" data-duo="' + ','.join(up + 'img/hof/' + f for f in _duo) + '">', 1)
+# dois Pokémon do próprio time, parados frente a frente no topo do início, com as sprites do PMD Sprite Repository
+_pmd = json.load(open('img/pmd/pmd.json', encoding='utf-8'))
+_idx = _idx.replace('<section class="hero">', '<section class="hero" data-duo="' + ','.join(up + d for d in _pmd['duo']) + '">', 1)
+_cred = ('<p class="foot cred">Pokémon do topo: sprites do PMD Sprite Repository (PMDCollab), feitas por '
+         + H.escape(', '.join(_pmd['artistas'])) + '. Uso sem fins comerciais, com crédito aos artistas.</p>')
+_idx = _idx.replace('</main></div>', _cred + '</main></div>', 1)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(_idx)
 for i, c in enumerate(caps):
     open(os.path.join(out, 'regiao', c['slug'] + '.html'), 'w', encoding='utf-8').write(paginas.page_region(caps, i, up + '../', HEAD, SRC))
