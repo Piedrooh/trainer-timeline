@@ -57,10 +57,11 @@ _idx = _idx.replace('<section class="hero">', '<section class="hero" data-duo="'
 _cred = ('<p class="foot cred">Pokémon da página inicial: sprites do PMD Sprite Repository (PMDCollab), feitas por '
          + H.escape(', '.join(_pmd['artistas'])) + '. Uso sem fins comerciais, com crédito aos artistas.</p>')
 _idx = _idx.replace('</main></div>', _cred + '</main></div>', 1)
-_idx = _idx.replace(f'Começar pelo capítulo 1 {paginas.SETA_D}</a>', f'Começar pelo capítulo 1 {paginas.SETA_D}</a>\n  <a class="gbtn wide go rch" href="rancho.html">Rancho do time {paginas.SETA_D}</a>', 1)
+_idx = _idx.replace(f'Começar pelo capítulo 1 {paginas.SETA_D}</a>', f'Começar pelo capítulo 1 {paginas.SETA_D}</a>\n  <a class="gbtn wide go rch" href="rancho.html">Reserva do Willow {paginas.SETA_D}</a>', 1)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(_idx)
 _cr = _cred.replace('<p class="foot cred">', '').replace('</p>', '').replace('Pokémon da página inicial:', 'Pokémon do Rancho:')
-open(os.path.join(out, 'rancho.html'), 'w', encoding='utf-8').write(paginas.page_ranch(up, HEAD, _pmd['walk'], json.load(open('tools/rancho.json', encoding='utf-8')), _cr))
+_cr = _cr.replace('Pokémon do Rancho:', 'Pokémon da Reserva:') + ' Cenários: The Fan-tasy Tileset (Free), de Ventilatore; Serene Village, de LimeZu (CC BY 4.0); PixelWorlds Desert, de GrayCat Games; e Ashlands, de finalbossblues. Cores adaptadas em algumas áreas.'
+open(os.path.join(out, 'rancho.html'), 'w', encoding='utf-8').write(paginas.page_reserva(up, HEAD, _pmd['walk'], json.load(open('tools/rancho.json', encoding='utf-8')), _cr, json.load(open('tools/reserva.json', encoding='utf-8'))))
 for i, c in enumerate(caps):
     open(os.path.join(out, 'regiao', c['slug'] + '.html'), 'w', encoding='utf-8').write(paginas.page_region(caps, i, up + '../', HEAD, SRC))
 css = open('tools/tt.css', encoding='utf-8').read()

@@ -793,3 +793,29 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .rancho .z-neve{background:linear-gradient(180deg,#bcd6f2 0%,#e6f0fb 45%,#f4f8ff 46%,#e2ecfb 100%)}
 .rancho .z-escura{background:linear-gradient(180deg,#120a22 0%,#2a1b4a 50%,#2c2340 51%,#211a33 100%)}
 @media (max-width:599px){.rancho .zona .zh b{font-size:19px}.rancho .zona .zh span{font-size:12px}}
+/* Reserva do Professor Willow */
+.reserva main{max-width:1140px;margin:0 auto;padding:0 12px 40px}
+.reserva .irs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.reserva .irs::-webkit-scrollbar{display:none}
+.reserva .irs button{flex:0 0 auto;border:0;border-radius:16px;padding:7px 12px;font:700 13px/1 system-ui,sans-serif;background:rgba(255,255,255,.92);color:#23351f;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer}
+.reserva .irs .zoom{background:#2f6b3a;color:#fff}
+.reserva .mapa-box{position:relative;height:min(76vh,780px);overflow:auto;border-radius:18px;border:3px solid rgba(255,255,255,.8);box-shadow:0 10px 28px rgba(0,0,0,.35);background:#5c8a4a;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.reserva .mapa{position:relative;transform-origin:0 0;image-rendering:pixelated}
+.reserva .mapa .chao{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none;user-select:none}
+.reserva .ob{position:absolute;background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none}
+.reserva .fios{position:absolute;left:0;top:0;z-index:8000;pointer-events:none;overflow:visible}
+.reserva .fios path{fill:none;stroke:#2b2f3f;stroke-width:1}
+.reserva .placa{position:absolute;z-index:9500;transform:translate(-50%,-50%);white-space:nowrap;background:#7a4d2b;color:#fff3d6;font:800 11px/1 system-ui,sans-serif;letter-spacing:.3px;padding:5px 8px;border-radius:6px;border:2px solid #4a2c16;box-shadow:0 3px 0 #3a2210,0 4px 8px rgba(0,0,0,.35);pointer-events:none;text-transform:uppercase}
+.reserva .placa.grande{font-size:12px;background:#2f6b3a;border-color:#1d4425;box-shadow:0 3px 0 #163520,0 4px 8px rgba(0,0,0,.35)}
+.reserva .brilho{position:absolute;z-index:2;pointer-events:none;border-radius:6px;background:radial-gradient(ellipse at center,rgba(255,170,60,.45),rgba(255,90,20,0) 70%);animation:brilho 2.4s ease-in-out infinite alternate;mix-blend-mode:screen}
+@keyframes brilho{from{opacity:.35}to{opacity:.9}}
+.reserva .rk{position:absolute;left:0;top:0;padding:0;border:0;background-color:transparent;background-repeat:no-repeat;image-rendering:pixelated;cursor:pointer;will-change:transform}
+.reserva .rk.nadando{clip-path:inset(0 0 42% 0)}
+.reserva .rk .onda{display:none;position:absolute;left:10%;right:10%;top:52%;height:6px;border-radius:50%;border:2px solid rgba(255,255,255,.75);animation:onda 1.2s ease-in-out infinite}
+.reserva .rk.nadando .onda{display:block}
+@keyframes onda{0%,100%{transform:scaleX(.85);opacity:.9}50%{transform:scaleX(1.1);opacity:.5}}
+.reserva .sombra{position:absolute;left:0;top:0;width:24px;height:8px;border-radius:50%;background:rgba(0,0,0,.9);z-index:3;pointer-events:none;opacity:0}
+.reserva .rk .tag{position:absolute;left:50%;bottom:100%;transform:translate(-50%,4px);white-space:nowrap;background:#fff;color:#1d1d2b;font:700 11px/1.2 system-ui,sans-serif;padding:4px 8px;border-radius:9px;box-shadow:0 3px 8px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:2}
+.reserva .rk.on .tag,.reserva .rk:focus-visible .tag{opacity:1;transform:translate(-50%,-4px)}
+.reserva .rk.on{z-index:9800!important}
+@media (max-width:599px){.reserva .mapa-box{height:70vh;border-radius:14px}}

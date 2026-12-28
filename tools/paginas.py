@@ -451,3 +451,44 @@ def page_ranch(u, HEAD, walk, info_mons, credito):
 </main></div>
 <script src="tt.{V}.js"></script><script src="{u}app.js"></script></body></html>'''
     return HEAD.format(title='Rancho · Trainer Timeline', u=u, css=f'tt.{V}.css') + body
+
+
+# ---------- Reserva do Professor Willow: um mapa só, com cada Pokémon no seu habitat ----------
+VOO = {'salamence': ('img/pmd/float/salamence.png', 48, 48, 4), 'swellow': ('img/pmd/float/swellow.png', 40, 24, 4)}
+
+
+def page_reserva(u, HEAD, walk, info_mons, credito, dados):
+    mons = []
+    for w in walk:
+        p = w.split('|'); nome = os.path.basename(p[0])[:-4]
+        d = info_mons.get(nome)
+        if not d:
+            continue
+        m = {'w': [u + p[0], int(p[1]), int(p[2]), int(p[3])], 'i': [u + p[4], int(p[5]), int(p[6]), int(p[7]), int(p[8])],
+             'a': d['area'], 'r': (d['ape'] + ' · ' + d['esp']) if d['ape'] else d['esp']}
+        if nome in VOO:
+            f = VOO[nome]; m['f'] = [u + f[0], f[1], f[2], f[3]]
+        from PIL import Image as _I
+        bb = _I.open(p[4]).convert('RGBA').crop((0, 0, int(p[5]), int(p[6]))).getbbox()
+        k = 28 / max(1, bb[3] - bb[1]); m['k'] = 1 if k < 1.25 else (1.5 if k < 1.75 else 2)
+        mons.append(m)
+    dados = dict(dados); dados['mons'] = mons; dados['u'] = u
+    js = json.dumps(dados, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    ordem = [('centro', 'Posto'), ('floresta', 'Floresta'), ('campo', 'Campo'), ('neve', 'Neve'), ('jardim', 'Jardim'), ('dojo', 'Dojo'), ('usina', 'Usina'),
+             ('montanha', 'Montanha'), ('escura', 'Floresta Escura'), ('lago', 'Lago'), ('vale', 'Vale dos Dragões'), ('vulcao', 'Vulcão')]
+    chips = ''.join(f'<button type="button" class="ir" data-ir="{a}">{H.escape(n)}</button>' for a, n in ordem)
+    body = f'''<div class="pg th-3ds reserva" style="--rc:#3f9a4f">
+{fundo('#3f9a4f', '', u)}
+<header class="top"><a class="gbtn wide back" href="index.html">{SETA_E}<span>Trainer Timeline</span></a><span class="sp"></span></header>
+<main>
+<section class="hero rh">
+  <h2 class="hn">Reserva do Professor Willow</h2>
+  <p class="hg">Os Pokémon do time vivem aqui, cada um no seu habitat. Arraste o mapa para explorar e toque em um Pokémon para ver o apelido.</p>
+</section>
+<nav class="irs" aria-label="Áreas da reserva">{chips}<button type="button" class="zoom" aria-pressed="false">Aproximar</button></nav>
+<div class="mapa-box"><div class="mapa" style="width:{dados['w']}px;height:{dados['h']}px"><img class="chao" src="{u}img/reserva/mapa.png" width="{dados['w']}" height="{dados['h']}" alt="Mapa da reserva"></div></div>
+<p class="foot cred">{credito}</p>
+</main></div>
+<script type="application/json" id="reserva-dados">{js}</script>
+<script src="tt.{V}.js"></script><script src="{u}app.js"></script></body></html>'''
+    return HEAD.format(title='Reserva do Prof. Willow · Trainer Timeline', u=u, css=f'tt.{V}.css') + body

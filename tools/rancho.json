@@ -20,7 +20,7 @@
   "ape": "Fahrenheit"
  },
  "axew-s": {
-  "area": "ceu",
+  "area": "vale",
   "esp": "Axew",
   "ape": "Tusk"
  },
@@ -70,12 +70,12 @@
   "ape": "Dharma"
  },
  "deino-s": {
-  "area": "escura",
+  "area": "vale",
   "esp": "Deino",
   "ape": ""
  },
  "dratini": {
-  "area": "ceu",
+  "area": "lago",
   "esp": "Dratini",
   "ape": "Spyro"
  },
@@ -105,7 +105,7 @@
   "ape": "Anthousai"
  },
  "garchomp-s": {
-  "area": "ceu",
+  "area": "vale",
   "esp": "Garchomp",
   "ape": "Kharkarias"
  },
@@ -270,7 +270,7 @@
   "ape": "Pipifloures"
  },
  "rufflet": {
-  "area": "campo",
+  "area": "ceu",
   "esp": "Rufflet",
   "ape": ""
  },
@@ -330,12 +330,12 @@
   "ape": "Heliantha"
  },
  "swellow": {
-  "area": "campo",
+  "area": "ceu",
   "esp": "Swellow",
   "ape": "Andorin"
  },
  "talonflame": {
-  "area": "vulcao",
+  "area": "ceu",
   "esp": "Talonflame",
   "ape": "Peregrinus"
  },
@@ -345,7 +345,7 @@
   "ape": "Taikollin"
  },
  "togekiss": {
-  "area": "jardim",
+  "area": "ceu",
   "esp": "Togekiss",
   "ape": "Angelos"
  },
@@ -365,7 +365,7 @@
   "ape": "Antumbrea"
  },
  "unfezant": {
-  "area": "campo",
+  "area": "ceu",
   "esp": "Unfezant",
   "ape": "Saxony"
  },
@@ -380,7 +380,7 @@
   "ape": "Wurdiz"
  },
  "zygarde-10": {
-  "area": "ceu",
+  "area": "vale",
   "esp": "Zygarde 10% Forme",
   "ape": ""
  }
