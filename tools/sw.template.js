@@ -30,7 +30,7 @@ self.addEventListener('fetch',function(e){
   }
   if(/^img\//.test(rel)){
     // imagens: do cache na hora; se o arquivo mudou, a cópia nova entra para a próxima visita
-    e.respondWith(caches.open(IMG).then(function(c){return c.match(e.request,{ignoreSearch:true}).then(function(r){
+    e.respondWith(caches.open(IMG).then(function(c){return c.match(e.request).then(function(r){
       var nova=fetch(e.request).then(function(res){if(res.ok)c.put(e.request,res.clone());return res;}).catch(function(){return r||Response.error();});
       if(r){e.waitUntil(nova.catch(function(){}));return r;}return nova;});}));
     return;

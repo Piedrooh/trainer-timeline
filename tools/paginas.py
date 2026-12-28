@@ -516,6 +516,12 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
     for n in json.load(open('tools/reserva_npc.json', encoding='utf-8')):   # pesquisadores e treinadores (Pokémon Ranger)
         n = dict(n); n['at'] = [u + n['at'][0]] + n['at'][1:]; mons.append(n)
     dados = dict(dados); dados['mons'] = mons; dados['u'] = u
+    # marca de versão das imagens dos mapas e objetos (o nome não muda): o navegador e o app pegam a nova
+    import hashlib as _hl; _h = _hl.md5()
+    for _d, _, _fs in sorted(os.walk('img/reserva')):
+        if '/a' in _d: continue
+        for _f in sorted(_fs): _h.update(_f.encode()); _h.update(open(os.path.join(_d, _f), 'rb').read())
+    dados['v'] = _h.hexdigest()[:8]
     js = json.dumps(dados, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     ordem = [('centro', 'Posto'), ('floresta', 'Floresta'), ('campo', 'Campo'), ('neve', 'Neve'), ('jardim', 'Jardim'), ('dojo', 'Dojo'), ('usina', 'Usina'),
              ('montanha', 'Montanha'), ('escura', 'Pântano'), ('lago', 'Lago'), ('vale', 'Vale dos Dragões'), ('vulcao', 'Vulcão')]
@@ -531,7 +537,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
 </section>
 <nav class="irs" aria-label="Áreas da reserva">{chips}<button type="button" class="zm" aria-pressed="false">Aproximar</button><button type="button" class="tela">Tela cheia</button></nav>
 <div class="eus"><span>Passear como</span><button type="button" class="eu-bt" data-eu="lunick" data-n="{EUN['lunick']}" aria-pressed="false">Menino</button><button type="button" class="eu-bt" data-eu="solana" data-n="{EUN['solana']}" aria-pressed="false">Menina</button><small>Setas ou WASD, ou toque no mapa</small></div>
-<div class="mapa-box"><div class="mapa" style="width:{dados['w']}px;height:{dados['h']}px"><img class="chao" src="{u}img/reserva/centro.png" width="{dados['w']}" height="{dados['h']}" alt="Mapa da área da reserva"></div></div>
+<div class="mapa-box"><div class="mapa" style="width:{dados['w']}px;height:{dados['h']}px"><img class="chao" src="{u}img/reserva/centro.png?v={dados['v']}" width="{dados['w']}" height="{dados['h']}" alt="Mapa da área da reserva"></div></div>
 <details class="creditos"><summary class="gbtn wide">Créditos</summary><p class="foot cred">{credito}</p></details>
 </main></div>
 <script type="application/json" id="reserva-dados">{js}</script>

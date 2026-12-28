@@ -290,10 +290,10 @@ document.addEventListener('click',function(e){
     C=D.cenas[nome];if(!C)return;
     document.querySelectorAll('.reserva .ir').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.ir===nome);});
     if(camada)camada.remove();camada=document.createElement('div');camada.className='cena';mapa.appendChild(camada);
-    chaoImg.src=u+'img/reserva/'+nome+'.png';
+    chaoImg.src=u+'img/reserva/'+nome+'.png?v='+D.v;
     var mb=atob(C.m.b);MB=new Uint8Array(mb.length);for(var i=0;i<mb.length;i++)MB[i]=mb.charCodeAt(i);MK=C.m;
     /* objetos; os animados (fogo, tochas, máquinas) vêm numa tira de quadros [largura, altura, quadros, ms] */
-    C.objs.forEach(function(o){var t=D.tam[o[0]],d=document.createElement('div');d.className='ob';d.style.cssText='left:'+o[1]+'px;top:'+o[2]+'px;width:'+t[0]+'px;height:'+t[1]+'px;background-image:url('+u+'img/reserva/o/'+o[0]+'.png);z-index:'+(o[3]|0);
+    C.objs.forEach(function(o){var t=D.tam[o[0]],d=document.createElement('div');d.className='ob';d.style.cssText='left:'+o[1]+'px;top:'+o[2]+'px;width:'+t[0]+'px;height:'+t[1]+'px;background-image:url('+u+'img/reserva/o/'+o[0]+'.png?v='+D.v+');z-index:'+(o[3]|0);
       if(t[2]>1&&!calmo){d.classList.add('anim');d.style.setProperty('--tw',(-t[0]*t[2])+'px');d.style.animationDuration=(t[2]*t[3])+'ms';d.style.animationTimingFunction='steps('+t[2]+')';d.style.animationDelay=(-Math.random()*t[2]*t[3])+'ms';}
       camada.appendChild(d);});
     if(C.fios.length){var sv=document.createElementNS(NS,'svg');sv.setAttribute('class','fios');sv.setAttribute('width',D.w);sv.setAttribute('height',D.h);
