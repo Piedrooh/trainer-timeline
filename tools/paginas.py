@@ -454,39 +454,40 @@ def page_ranch(u, HEAD, walk, info_mons, credito):
 
 
 # ---------- Reserva do Professor Willow: um mapa só, com cada Pokémon no seu habitat ----------
-VOO = {'salamence': ('img/pmd/float/salamence.png', 48, 48, 4), 'swellow': ('img/pmd/float/swellow.png', 40, 24, 4)}
+VOO = {'swellow': ('img/pmd/float/swellow.png', 40, 24, 4)}   # o Float do Salamence é ele deitado; no ar ele usa o andar (asas abertas)
 
 
 VOADORES = {'salamence', 'swellow', 'corvisquire', 'talonflame', 'togekiss'}
 NADADORES = {'carvanha', 'wishiwashi'}
-AJUSTE_K = {'quaquaval': 1.4}   # a crista alta faz o corpo parecer pequeno   # o andar do PMD deles já é nadando
+AJUSTE_K = {'quaquaval': 1.4,   # a crista alta faz o corpo parecer pequeno
+            'dratini': 1.1}     # 1,8 m de comprimento, mas é fino e fica enrolado
 
 def page_reserva(u, HEAD, walk, info_mons, credito, dados):
+    import numpy as _np
+    from PIL import Image as _I
+    anim = json.load(open('tools/reserva_anim.json', encoding='utf-8'))['mons']
+    tam = json.load(open('tools/reserva_tamanhos.json'))
+    def _pe(path, fw, fh):
+        a = _np.array(_I.open(path).convert('RGBA'))[..., 3] > 0; r = []
+        for y in range(a.shape[0] // fh):
+            ys = _np.where(a[y * fh:(y + 1) * fh].any(1))[0]; r.append(int(fh - ys[-1] - 1) if len(ys) else 0)
+        return r
     mons = []
     for w in walk:
         p = w.split('|'); nome = os.path.basename(p[0])[:-4]
-        d = info_mons.get(nome)
-        if not d:
+        d = info_mons.get(nome); A = anim.get(nome)
+        if not d or not A:
             continue
-        m = {'w': [u + p[0], int(p[1]), int(p[2]), int(p[3])], 'i': [u + p[4], int(p[5]), int(p[6]), int(p[7]), int(p[8])],
+        fol = lambda f: [u + f[0], f[1], f[2], f[3], f[4], f[5]]
+        m = {'w': [u + p[0], int(p[1]), int(p[2]), int(p[3]), A['walk']['du'], A['walk']['o']], 'i': fol(A['idle']),
              'a': d['area'], 'r': (d['ape'] + ' · ' + d['esp']) if d['ape'] else d['esp']}
+        if 'sleep' in A: m['z'] = fol(A['sleep'])
+        m['x'] = [fol(A[k]) for k in ('eat', 'pose', 'hop') if k in A]
         if nome in VOO:
-            f = VOO[nome]; m['f'] = [u + f[0], f[1], f[2], f[3]]
+            f = VOO[nome]; m['f'] = [u + f[0], f[1], f[2], f[3], [9, 18, 9, 14], _pe(f[0], f[1], f[2])]
         if nome in VOADORES: m['v'] = 1
-        # quanto sobra de transparente embaixo do pé em cada folha (o PMD centraliza o bicho no quadro)
-        def _pe(path, fw, fh):
-            from PIL import Image as _I2
-            im = _I2.open(path).convert('RGBA'); a = __import__('numpy').array(im)[..., 3]; fundo = 0
-            for r in range(im.height // fh):
-                lin = a[r * fh:(r + 1) * fh]; ys = __import__('numpy').where(lin.max(1) > 0)[0]
-                if len(ys): fundo = max(fundo, ys[-1] + 1)
-            return int(fh - fundo)
-        m['o'] = [_pe(p[0], int(p[1]), int(p[2])), _pe(p[4], int(p[5]), int(p[6]))]
-        if 'f' in m: m['o'].append(_pe(VOO[nome][0], VOO[nome][1], VOO[nome][2]))
         if nome in NADADORES: m['n'] = 1
-        from PIL import Image as _I
-        bb = _I.open(p[4]).convert('RGBA').crop((0, 0, int(p[5]), int(p[6]))).getbbox()
-        tam = json.load(open('tools/reserva_tamanhos.json'))
+        bb = _I.open(A['idle'][0]).convert('RGBA').crop((0, 0, A['idle'][1], A['idle'][2])).getbbox()
         m['k'] = max(.85, min(1.8, AJUSTE_K.get(nome, tam.get(nome, {}).get('k', 1)))); m['lw'] = bb[2] - bb[0]
         mons.append(m)
     dados = dict(dados); dados['mons'] = mons; dados['u'] = u

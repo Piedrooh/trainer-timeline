@@ -325,7 +325,7 @@ class Cena:
             elif nome.startswith('arv') and not nome.startswith('arv_seca'): tapa(cx - w * .34, by - 18, cx + w * .34, by + 6)
             elif nome in ('palmeira', 'palmeira_p'): tapa(cx - 7, by - 9, cx + 7, by + 1)
             elif nome.startswith('arv_seca'): tapa(cx - w * .3, by - 14, cx + w * .3, by + 5)
-            elif nome.startswith('house') or nome == 'gerador': tapa(x + 3, by - 44, x + w - 3, by)
+            elif nome.startswith('house') or nome == 'gerador': tapa(x + 1, by - 46, x + w - 1, by + 5)
             elif nome == 'torre': tapa(cx - 19, by - 12, cx + 19, by + 4)
             elif nome == 'cerca': tapa(x, by - 8, x + w, by + 1)
             elif nome == 'cerca_v': tapa(x - 2, y, x + w + 2, by + 1)
