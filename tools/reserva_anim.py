@@ -59,7 +59,8 @@ for nome, d in caminhos.items():
     for l in open(cr, encoding='utf-8'):
         p = l.rstrip('\n').split('\t')
         if len(p) >= 5 and USADAS & set(p[4].split(',')):
-            artistas['Spike Chunsoft' if p[1] == 'CHUNSOFT' else nomes.get(p[1], p[1])] = 1
+            nm = 'Spike Chunsoft' if p[1] == 'CHUNSOFT' else nomes.get(p[1], p[1]).strip()
+            if nm and not nm.startswith('<@'): artistas[nm] = 1
 json.dump({'mons': dados, 'artistas': sorted(artistas, key=str.lower)}, open(R + '/tools/reserva_anim.json', 'w'), ensure_ascii=False, indent=0)
 from collections import Counter
 print(len(dados), Counter(k for e in dados.values() for k in e), len(artistas))
