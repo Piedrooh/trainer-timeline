@@ -171,7 +171,7 @@ document.addEventListener('click',function(e){
   box.addEventListener('scroll',ajusta,{passive:true});addEventListener('resize',escala);
   function chao(cx,cy){var r=C.andar[cy];return r?r[cx]:'#';}
   function tapado(px,py){var gx=Math.floor(px/MK.g),gy=Math.floor(py/MK.g);if(gx<0||gy<0||gx>=MK.mw||gy>=MK.mh)return true;var n=gy*MK.mw+gx;return (MB[n>>3]>>(7-(n&7)))&1;}
-  function livre(W,px,py){var r=W.r;if(px<r||py<22||px>D.w-r||py>D.h-2)return false;return !tapado(px,py)&&!tapado(px-r,py)&&!tapado(px+r,py)&&!tapado(px,py-r*.6)&&!tapado(px-r*.7,py-r*.5)&&!tapado(px+r*.7,py-r*.5);}
+  function livre(W,px,py){var r=W.r;if(px<r||py<W.h||px>D.w-r||py>D.h-2)return false;return !tapado(px,py)&&!tapado(px-r,py)&&!tapado(px+r,py)&&!tapado(px,py-r*.6)&&!tapado(px-r*.7,py-r*.5)&&!tapado(px+r*.7,py-r*.5);}
   function pode(W,px,py){var cx=Math.floor(px/T),cy=Math.floor(py/T);if(cx<0||cy<0||cx>=C.andar[0].length||cy>=C.andar.length)return false;
     if(W.voa&&W.alt>0)return true;var c=chao(cx,cy);if(c==='#')return false;if(W.nada)return c==='~'&&!tapado(px,py);if(c==='~')return false;return livre(W,px,py);}
   /* ciclo do PMD: parado (Idle), andando (Walk), dormindo (Sleep), comendo, pose ou pulinho (Eat, Pose, Hop) e, nos voadores, voando */
@@ -241,7 +241,7 @@ document.addEventListener('click',function(e){
       var b=document.createElement('button');b.type='button';b.className='rk';b.setAttribute('aria-label',m.r);b.style.transformOrigin='50% 100%';b.style.setProperty('--ik',1/(m.k||1));b.style.backgroundImage='url('+m.at[0]+')';b.style.backgroundSize=m.at[1]+'px '+m.at[2]+'px';
       var tag=document.createElement('span');tag.className='tag';tag.textContent=m.r;b.appendChild(tag);camada.appendChild(b);
       var W={m:m,el:b,voa:!!m.v,nada:!!m.n,x:0,y:0,d:0,f:0,ft:0,st:'para',tt:1+Math.random()*3,alt:0};
-      W.r=Math.max(4,(m.lw||20)*(m.k||1)*.32);
+      W.r=Math.max(4,(m.lw||20)*(m.k||1)*.32);W.h=Math.max(22,(m.lw||20)*(m.k||1)*.95);
       if(W.voa){var sb=document.createElement('i');sb.className='sombra';camada.appendChild(sb);W.sb=sb;}
       b.addEventListener('click',function(e){e.stopPropagation();camada.querySelectorAll('.rk.on').forEach(function(o){if(o!==b)o.classList.remove('on');});b.classList.toggle('on');clearTimeout(W.to);W.to=setTimeout(function(){b.classList.remove('on');},3500);});
       var p=lugar(W);if(!p)return;W.x=p[0];W.y=p[1];
