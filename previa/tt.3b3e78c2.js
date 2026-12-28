@@ -318,6 +318,7 @@ document.addEventListener('click',function(e){
     noite.className='noite';camada.appendChild(noite);
     /* luz das tochas, fogueiras e máquinas acesas à noite */
     C.objs.forEach(function(o){var t=D.tam[o[0]];if(t[2]>1&&/tocha|fogo|lava|maquina/.test(o[0])){var l=document.createElement('i');l.className='luz';var r=Math.max(40,t[0]*2.2);l.style.cssText='left:'+(o[1]+t[0]/2-r/2)+'px;top:'+(o[2]+t[1]*.55-r/2)+'px;width:'+r+'px;height:'+r+'px';camada.appendChild(l);luzes.push(l);}});
+    C.objs.forEach(function(o){if(o[0].indexOf('estab')!==0)return;var t=D.tam[o[0]],l=document.createElement('i');l.className='luz';l.style.cssText='left:'+(o[1]+t[0]-35)+'px;top:'+(o[2]-5)+'px;width:60px;height:60px';camada.appendChild(l);luzes.push(l);});   /* lampião do estábulo */
     C.lava.forEach(function(v){var l=document.createElement('i');l.className='luz';l.style.cssText='left:'+(v[0]-16)+'px;top:'+(v[1]-16)+'px;width:'+(v[2]+32)+'px;height:'+(v[3]+32)+'px';camada.appendChild(l);luzes.push(l);});
     function pinta(){var c=corDia(hora());if(tipo==='chuva'||tipo==='tempestade')c=c.map(function(v,k){return v*[.68,.72,.82][k];});else if(tipo==='areia')c=c.map(function(v,k){return v*[1,.86,.66][k];});else if(tipo==='neve')c=c.map(function(v,k){return v*[.8,.84,.94][k];});
       noite.style.backgroundColor='rgb('+c.map(Math.round).join(',')+')';var esc=1-(c[0]+c[1]+c[2])/765;luzes.forEach(function(l){l.style.opacity=Math.min(1,Math.max(0,(esc-.18)*2.2)).toFixed(2);});if(cv)cv.style.opacity=(1-esc*.55).toFixed(2);CEU&&(CEU.escuro=esc);}
