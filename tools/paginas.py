@@ -514,7 +514,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
 </section>
 <nav class="irs" aria-label="Áreas da reserva">{chips}<button type="button" class="zm" aria-pressed="false">Aproximar</button></nav>
 <div class="mapa-box"><div class="mapa" style="width:{dados['w']}px;height:{dados['h']}px"><img class="chao" src="{u}img/reserva/centro.png" width="{dados['w']}" height="{dados['h']}" alt="Mapa da área da reserva"></div></div>
-<details class="creditos"><summary class="gbtn">Créditos</summary><p class="foot cred">{credito}</p></details>
+<details class="creditos"><summary class="gbtn wide">Créditos</summary><p class="foot cred">{credito}</p></details>
 </main></div>
 <script type="application/json" id="reserva-dados">{js}</script>
 <script src="tt.{V}.js"></script><script src="{u}app.js"></script></body></html>'''

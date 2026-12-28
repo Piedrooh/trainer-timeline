@@ -835,6 +835,6 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 
 /* Reserva: créditos atrás de um botão */
 .reserva .creditos{margin:18px auto 0;text-align:center;max-width:760px}
-.reserva .creditos summary{display:inline-flex;list-style:none;cursor:pointer;padding:8px 18px;font:700 13px/1 system-ui,sans-serif}
+.reserva .creditos summary{display:inline-flex;list-style:none;cursor:pointer;padding:0 18px}
 .reserva .creditos summary::-webkit-details-marker{display:none}
 .reserva .creditos .foot.cred{margin:12px 12px 0;font-size:12px;line-height:1.5;opacity:.8}
