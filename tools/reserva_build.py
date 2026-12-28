@@ -332,7 +332,7 @@ class Cena:
             else: tapa(cx - w * .5, by - min(im.height * .75, 24), cx + w * .5, by + 4)
             k = nome + ('-' + CORES[s.nome][0] if s.nome in CORES else '')
             objs.append([k, x, y, y + b])
-        for x0, y0, w, h in s.LAVA: tapa(x0 * T - 4, y0 * T - 4, (x0 + w) * T + 4, (y0 + h) * T + 4)
+        for x0, y0, w, h in s.LAVA: tapa(x0 * T - 8, y0 * T - 6, (x0 + w) * T + 8, (y0 + h) * T + 18)
         import base64
         return {'andar': andar, 'objs': objs, 'm': {'g': G4, 'mw': mw, 'mh': mh, 'b': base64.b64encode(np.packbits(mk.flatten()).tobytes()).decode()},
                 'fios': [[int(a[0] * T), int((a[1] + 1) * T - 112), int(b[0] * T), int((b[1] + 1) * T - 112)] for a, b in s.FIOS],

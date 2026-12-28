@@ -165,7 +165,7 @@ document.addEventListener('click',function(e){
   function sorteia(l){return l[Math.floor(Math.random()*l.length)];}
   var PRE=[];D.mons.forEach(function(m){[m.w[0],m.i[0],m.f&&m.f[0]].forEach(function(s){if(s){var im=new Image();im.src=s;PRE.push(im);}});});
   var S=1,Z=1,C=null,ws=[],camada=null,MB=null,MK=null,terra=[],agua=[];
-  function escala(){var pw=box.parentNode.clientWidth-6,wS=pw/D.w,hS=(innerHeight-130)/D.h,base=Math.min(wS,hS);if(base<1)base=1;
+  function escala(){var pw=box.parentNode.clientWidth-6,wS=pw/D.w,top=box.getBoundingClientRect().top+scrollY,hS=(innerHeight-Math.min(top,innerHeight*.45)-16)/D.h,base=Math.min(wS,hS);if(base<1)base=1;
     box.style.width=Math.min(pw,Math.round(D.w*base))+6+'px';box.style.overflow=Z===1&&wS>=base?'hidden':'auto';S=base*Z;mapa.style.transform='scale('+S+')';box.style.height=(Math.round(D.h*base)+(box.style.overflow==='auto'&&Z===1?12:0))+'px';ajusta();}
   var vx0=0,vy0=0,vw=0,vh=0;function ajusta(){vx0=box.scrollLeft/S;vy0=box.scrollTop/S;vw=box.clientWidth/S;vh=box.clientHeight/S;}
   box.addEventListener('scroll',ajusta,{passive:true});addEventListener('resize',escala);
