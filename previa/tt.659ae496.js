@@ -241,7 +241,7 @@ document.addEventListener('click',function(e){
     while(fila.length){var c=fila.shift();if(c[0]===gx&&c[1]===gy)break;
       [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var nx=c[0]+d[0],ny=c[1]+d[1],nk=nx+','+ny;if(nk in pai||!ok(nx,ny))return;pai[nk]=c;fila.push([nx,ny]);});}
     var gk=gx+','+gy;if(!(gk in pai))return [];var l=[],c=[gx,gy];while(c){l.unshift([c[0]*T+T/2,c[1]*T+T-3]);c=pai[c[0]+','+c[1]];}l.shift();return l;}
-  function livreP(W){return !W.eu&&(W.st==='para'||W.st==='anda')&&!(W.voa&&W.alt>0)&&!W.luta&&(W.cd||0)<=0;}
+  function livreP(W){return !W.emCasa&&!W.fora&&!W.indo&&!W.saindo&&!W.eu&&(W.st==='para'||W.st==='anda')&&!(W.voa&&W.alt>0)&&!W.luta&&(W.cd||0)<=0;}
   function procura(W,dt){W.chk=(W.chk||0)-dt;if(W.chk>0)return;W.chk=.8;if(!livreP(W))return;
     for(var i=0;i<ws.length;i++){var O=ws[i];if(O===W||!livreP(O)||O.nada!==W.nada)continue;
       var ddx=Math.abs(O.x-W.x),ddy=Math.abs(O.y-W.y),dd=Math.hypot(ddx,ddy),rr=W.r+O.r;
@@ -263,16 +263,26 @@ document.addEventListener('click',function(e){
       if(mg!==W.mg){W.mg=mg;e.style.webkitMaskImage=mg;e.style.maskImage=mg;if(W.on){W.on.hidden=!mg;W.on.style.bottom=(o+2)+'px';}}}
     if(W.sb){W.sb.style.transform='translate3d('+Math.round(W.x-12)+'px,'+Math.round(W.y-4)+'px,0)';W.sb.style.opacity=Math.min(.45,W.alt/60)+'';}}
   function vaiCasa(W){var c=W.casa;W.indo=1;W.st='vai';W.chegou=0;W.vt=0;W.alt=0;W.tx=c[1];W.ty=c[2];W.lado0=0;W.rota=rota(W,c[1],c[2])||[];folha(W);}
-  function emCasa(W){W.emCasa=1;W.st=W.m.z?'dorme':'para';W.tt=1e9;W.alt=0;W.x=W.casa[1];W.y=W.casa[2];W.d=0;folha(W);if(W.casa[3]!=='baia')W.el.style.visibility='hidden';}
+  function emCasa(W){W.emCasa=1;W.st=W.m.z?'dorme':'para';W.tt=1e9;W.alt=0;W.x=W.casa[1];W.y=W.casa[2];W.d=0;folha(W);W.el.style.visibility=W.casa[3]==='sai'?'hidden':'';}
   function acorda(W){W.emCasa=0;W.indo=0;W.el.style.visibility='';W.st='para';W.tt=1+Math.random()*4;W.rota=[];W.chegou=0;folha(W);}
   function passo(W,dt){if(W.eu)return;
     var s=W.s;W.ft+=dt;if(W.ft>=(s[3][W.f]||8)/60){W.ft=0;W.f++;if(W.f>=s[2]){W.f=0;W.volta++;}}
     W.tt-=dt;W.cd=(W.cd||0)-dt;
     /* à noite cada um vai para a sua baia (ou toca/buraco) e dorme; de manhã sai */
     if(W.casa&&!W.luta){var nt=CEU&&CEU.escuro>.45;
-      if(nt&&!W.emCasa&&!W.indo)vaiCasa(W);else if(!nt&&(W.emCasa||W.indo))acorda(W);
-      if(W.indo&&W.chegou){W.indo=0;emCasa(W);}
-      if(W.emCasa)return;}
+      if(W.est){   /* mapa de dormir: de dia ninguém; à noite chegam pela trilha e deitam na cama */
+        if(nt){if(W.fora){W.fora=0;W.saindo=0;W.x=W.entrada[0];W.y=W.entrada[1];W.el.style.visibility='';vaiCasa(W);}
+          else if(W.saindo){W.saindo=0;vaiCasa(W);}
+          if(W.indo&&W.chegou){W.indo=0;emCasa(W);}
+          if(W.emCasa)return;}
+        else{if(W.fora)return;
+          if(W.emCasa||W.indo){W.emCasa=0;W.indo=0;W.el.style.visibility='';W.saindo=1;W.st='vai';W.chegou=0;W.vt=0;W.tx=W.entrada[0];W.ty=W.entrada[1];W.lado0=0;W.rota=rota(W,W.tx,W.ty)||[];folha(W);}
+          if(W.saindo&&W.chegou){W.saindo=0;W.fora=1;W.el.style.visibility='hidden';return;}}}
+      else{
+        if(nt&&!W.emCasa&&!W.indo){if(W.saiPor){var q=W.saiPor();if(q)W.casa=[W.m.r,q[1],q[2],'sai'];}vaiCasa(W);}
+        else if(!nt&&(W.emCasa||W.indo))acorda(W);
+        if(W.indo&&W.chegou){W.indo=0;emCasa(W);}
+        if(W.emCasa)return;}}
     if(W.st==='fila'){if(W.tt<=0)proximo(W);return;}
     if(W.st==='vai'){if(W.chegou)return;var pt=W.rota[0]||[W.tx,W.ty],ex=pt[0]-W.x,ey=pt[1]-W.y,ed=Math.hypot(ex,ey);
       if(ed<2){if(W.rota.length){W.rota.shift();return;}W.chegou=1;W.d=W.lado0;folha(W);return;}
@@ -349,7 +359,7 @@ document.addEventListener('click',function(e){
       g.stroke();
       if(tipo==='tempestade'){prox-=dt;if(prox<=0){flash=.55;prox=6+Math.random()*9;}if(flash>0){g.fillStyle='rgba(235,240,255,'+flash.toFixed(2)+')';g.fillRect(0,0,W_,H_);flash-=dt*1.8;}}}
   }
-  var NOMES={centro:'Posto',floresta:'Floresta',campo:'Campo',neve:'Neve',jardim:'Jardim',dojo:'Dojo',usina:'Usina',montanha:'Montanha',escura:'Pântano',lago:'Lago',vale:'Vale dos Dragões',vulcao:'Vulcão'};
+  var NOMES={centro:'Posto',floresta:'Floresta',campo:'Campo',neve:'Neve',jardim:'Jardim',dojo:'Dojo',usina:'Usina',montanha:'Montanha',escura:'Pântano',lago:'Lago',vale:'Vale dos Dragões',vulcao:'Vulcão',celeiro:'Celeiro',ninhos:'Ninhos',tocas:'Tocas',caverna:'Caverna',beira:'Beira do Lago'};
   /* de: área de onde o treinador veio pela trilha (entra pela saída que leva de volta para lá) */
   function abre(nome,de){
     C=D.cenas[nome];if(!C)return;
@@ -373,21 +383,27 @@ document.addEventListener('click',function(e){
     C.lava.forEach(function(l){var d=document.createElement('div');d.className='brilho';d.style.cssText='left:'+l[0]+'px;top:'+l[1]+'px;width:'+l[2]+'px;height:'+l[3]+'px';camada.appendChild(d);});
     ceu(nome);
     terra=[];agua=[];for(var y=0;y<C.andar.length;y++)for(var x=0;x<C.andar[y].length;x++){var c=C.andar[y][x];if(c==='.')terra.push([x,y]);else if(c==='~')agua.push([x,y]);}
-    var lista=D.mons.filter(function(m){return m.a===nome;});
+    var CAMA={};Object.keys(D.cenas).forEach(function(k){var cn=D.cenas[k];if(cn.dorme)(cn.baias||[]).forEach(function(b){CAMA[b[0]]=k;});});
+    var lista=C.dorme?D.mons.filter(function(m){return CAMA[m.r]===nome;}):D.mons.filter(function(m){return m.a===nome;});
+    var ENTRADA=null;Object.keys(C.saidas||{}).forEach(function(l){var sd=C.saidas[l];if(!ENTRADA||l==='B'||l==='L'&&sd[0]!==nome)ENTRADA=[sd[1],sd[2]];});
     if(nome==='centro'){var todos=D.mons.filter(function(m){return !m.n&&!m.npc;}),fim=lista.length+5;while(lista.length<fim&&todos.length)lista.push(todos.splice(Math.floor(Math.random()*todos.length),1)[0]);}
     ws=[];
     lista.forEach(function(m){
       var b=document.createElement('button');b.type='button';b.className='rk';b.setAttribute('aria-label',m.r);b.style.transformOrigin='50% 100%';b.style.setProperty('--ik',1/(m.k||1));b.style.backgroundImage='url('+m.at[0]+')';b.style.backgroundSize=m.at[1]+'px '+m.at[2]+'px';
       var tag=document.createElement('span');tag.className='tag';tag.textContent=m.r;b.appendChild(tag);camada.appendChild(b);
       var W={m:m,el:b,voa:!!m.v,nada:!!m.n,x:0,y:0,d:0,f:0,ft:0,st:'para',tt:1+Math.random()*3,alt:0};
-      (C.baias||[]).forEach(function(c){if(c[0]===m.r)W.casa=c;});
+      if(C.dorme){(C.baias||[]).forEach(function(c){if(c[0]===m.r)W.casa=c;});W.est=1;W.entrada=ENTRADA;}
+      else if(CAMA[m.r]){var sx=null,sd=1e9;Object.keys(C.saidas||{}).forEach(function(l){var q=C.saidas[l];sx=sx||q;});   /* à noite sai pela trilha mais perto */
+        W.saiPor=function(){var best=null,bd=1e9;Object.keys(C.saidas||{}).forEach(function(l){var q=C.saidas[l],dd=Math.hypot(q[1]-W.x,q[2]-W.y);if(dd<bd){bd=dd;best=q;}});return best;};
+        if(sx)W.casa=[m.r,sx[1],sx[2],'sai'];}
       W.r=Math.max(4,(m.lw||20)*(m.k||1)*.32);W.h=Math.max(22,(m.lw||20)*(m.k||1)*.95);
       if(W.voa){var sb=document.createElement('i');sb.className='sombra';camada.appendChild(sb);W.sb=sb;}
       if(m.meio){W.on=document.createElement('i');W.on.className='onda';var ow=Math.round((m.lw||20)*1.1);W.on.style.cssText='left:50%;right:auto;width:'+ow+'px;margin-left:'+(-ow/2)+'px';b.appendChild(W.on);}
       b.addEventListener('click',function(e){e.stopPropagation();camada.querySelectorAll('.rk.on').forEach(function(o){if(o!==b)o.classList.remove('on');});b.classList.toggle('on');clearTimeout(W.to);W.to=setTimeout(function(){b.classList.remove('on');},3500);});
       var p=lugar(W);if(!p)return;W.x=p[0];W.y=p[1];
       if(W.voa&&Math.random()<.5){W.st='voo';W.alt=46;W.tt=4+Math.random()*8;}
-      if(W.casa&&CEU&&CEU.escuro>.45)emCasa(W);   /* área aberta à noite: já começam dormindo nas baias */
+      if(W.casa&&CEU&&CEU.escuro>.45){if(W.saiPor){var q0=W.saiPor();if(q0)W.casa=[m.r,q0[1],q0[2],'sai'];}emCasa(W);}   /* aberta à noite: já estão nas camas (ou foram embora) */
+      else if(W.est){W.fora=1;b.style.visibility='hidden';}   /* mapa de dormir de dia: vazio */
       folha(W);if(W.st==='voo')alvo(W);desenha(W);ws.push(W);
     });
     EU=null;if(typeof criaEu==='function'&&GEN)criaEu();

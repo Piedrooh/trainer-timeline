@@ -530,7 +530,8 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
     dados['v'] = _h.hexdigest()[:8]
     js = json.dumps(dados, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     ordem = [('centro', 'Posto'), ('floresta', 'Floresta'), ('campo', 'Campo'), ('neve', 'Neve'), ('jardim', 'Jardim'), ('dojo', 'Dojo'), ('usina', 'Usina'),
-             ('montanha', 'Montanha'), ('escura', 'Pântano'), ('lago', 'Lago'), ('vale', 'Vale dos Dragões'), ('vulcao', 'Vulcão')]
+             ('montanha', 'Montanha'), ('escura', 'Pântano'), ('lago', 'Lago'), ('vale', 'Vale dos Dragões'), ('vulcao', 'Vulcão'),
+             ('celeiro', 'Celeiro'), ('ninhos', 'Ninhos'), ('tocas', 'Tocas'), ('caverna', 'Caverna'), ('beira', 'Beira do Lago')]
     chips = ''.join(f'<button type="button" class="ir" data-ir="{a}">{H.escape(n)}</button>' for a, n in ordem)
     EUN = {k: ','.join(map(str, v)) for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reserva_treinador.json'))).items()}
     body = f'''<div class="pg th-3ds reserva" style="--rc:#3f9a4f">

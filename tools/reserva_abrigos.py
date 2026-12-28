@@ -17,33 +17,36 @@ def moradores():
     if not m: return {}
     D = json.loads(m.group(1)); out = {}
     for mo in D['mons']:
-        if mo.get('npc') or mo.get('n'): continue
+        if mo.get('npc') or mo.get('n') or mo.get('v'): continue   # nadadores boiam e voadores dormem nos galhos
         esp = mo['r'].split(' · ')[-1]
         if esp in GRANDES: out.setdefault('_grandes', {}).setdefault(mo['a'], []).append((mo['r'], GRANDES[esp])); continue
-        w = max(44, min(96, round((mo.get('lw') or 20) * (mo.get('k') or 1) * 1.25) + 10))
-        out.setdefault(mo['a'], []).append((mo['r'], w))
+        k = mo.get('k') or 1; z = mo.get('z') or mo.get('i') or [24, 32]
+        w = max(48, round(max((mo.get('lw') or 20) * k * 1.25, z[0] * k * .9)) + 12)   # baia do tamanho do Pokémon deitado
+        h = round(z[1] * k) + 6
+        out.setdefault(mo['a'], []).append((mo['r'], w, h))
     return out
 
-def estabulo(larguras, est, seed=1):
+def estabulo(larguras, est, seed=1, extra=0):   # extra: parede mais alta para Pokémon grandes
     E = ESTILO[est]; BW = sum(larguras); rr = random.Random(seed)
-    im = Image.new('RGBA', (BW + 12, ALTO + 6)); d = ImageDraw.Draw(im); X, Y = 6, 5; BH = ALTO - 6
+    im = Image.new('RGBA', (BW + 12, ALTO + extra + 6)); d = ImageDraw.Draw(im); X, Y = 6, 5; BH = ALTO + extra - 6; P = 30 + extra
     d.rectangle([X+3, Y+BH-1, X+BW+4, Y+BH+3], fill=(0,0,0,70))
-    d.rectangle([X+3, Y+14, X+BW-3, Y+30], fill=E['parede'])
+    d.rectangle([X+3, Y+14, X+BW-3, Y+P], fill=E['parede'])
     if E['pedra']:
-        for yy in range(Y+14, Y+30, 5):
+        for yy in range(Y+14, Y+P, 5):
             off = 0 if (yy // 5) % 2 else 5
             for k in range(X+3+off, X+BW-3, 10): d.rectangle([k, yy, min(k+9, X+BW-3), yy+4], outline=E['linha'])
     else:
-        for k in range(X+3, X+BW-3, 8): d.line([k, Y+14, k, Y+30], fill=E['linha'])
+        for k in range(X+3, X+BW-3, 8): d.line([k, Y+14, k, Y+P], fill=E['linha'])
         d.line([X+3, Y+22, X+BW-3, Y+22], fill=E['luz'])
-    d.rectangle([X+2, Y+30, X+BW-2, Y+BH-1], fill=(214,178,92))
+        if extra: d.line([X+3, Y+22+extra//2, X+BW-3, Y+22+extra//2], fill=E['luz'])
+    d.rectangle([X+2, Y+P, X+BW-2, Y+BH-1], fill=(214,178,92))
     for _ in range(BW * 3):
-        px = rr.randint(X+3, X+BW-4); py = rr.randint(Y+31, Y+BH-2)
+        px = rr.randint(X+3, X+BW-4); py = rr.randint(Y+P+1, Y+BH-2)
         d.line([px, py, px + rr.choice((-2, 2)), py-1], fill=rr.choice([(186,148,70),(236,204,120),(200,160,80)]))
     x = X; centros = []
     for i, sw in enumerate(larguras):
         cx = x + sw // 2; centros.append(cx)
-        d.ellipse([x+5, Y+33, x+sw-5, Y+BH-2], fill=(196,156,72)); d.ellipse([x+7, Y+34, x+sw-7, Y+BH-5], fill=(226,192,108))
+        d.ellipse([x+5, Y+P+3, x+sw-5, Y+BH-2], fill=(196,156,72)); d.ellipse([x+7, Y+P+4, x+sw-7, Y+BH-5], fill=(226,192,108))
         if i: d.rectangle([x-1, Y+14, x+1, Y+BH-1], fill=E['poste'])
         x += sw
     for px in (X, X+BW-3): d.rectangle([px, Y+6, px+3, Y+BH], fill=E['poste'])
@@ -73,3 +76,76 @@ def buraco_img():
     d.ellipse([20, 12, 50, 26], fill=(40,28,20)); d.ellipse([22, 13, 48, 21], fill=(64,44,30))
     for _ in range(30): d.point([rr.randint(2, 68), rr.randint(6, 36)], fill=(150,108,62))
     return im
+
+GRUPOS = {'estab1': ['floresta', 'campo', 'jardim', 'dojo'], 'estab2': ['escura', 'lago', 'usina'], 'estab3': ['montanha', 'neve', 'vale', 'vulcao']}
+NOMES_ESTAB = {'estab1': 'Estábulos I', 'estab2': 'Estábulos II', 'estab3': 'Estábulos III'}
+def fileiras(mor, areas, cap=650, gap=6):
+    """Empacota as baias em fileiras de até cap px. Cada fileira tem trechos por área (estilo da área)."""
+    rows = [[]]; usado = 0
+    for a in areas:
+        for t in sorted(mor.get(a, []), key=lambda t: t[2]):
+            extra_gap = gap if (rows[-1] and rows[-1][-1][0] != a) else 0
+            if usado + t[1] + extra_gap + 12 > cap: rows.append([]); usado = 0; extra_gap = 0
+            if not rows[-1] or rows[-1][-1][0] != a: rows[-1].append((a, [])); usado += extra_gap + 12
+            rows[-1][-1][1].append(t); usado += t[1]
+    return rows
+
+# ---------- lugares de dormir por espécie (como na natureza) ----------
+LUGARES = {
+ 'celeiro': ['Tauros', 'Wyrdeer', 'Mudsdale', 'Rapidash', 'Mamoswine', 'Ampharos'],
+ 'caverna': ['Salamence', 'Tyrantrum', 'Goodra', 'Axew', 'Deino', 'Zygarde', 'Lycanroc', 'Lucario', 'Cetitan', 'Glalie', 'Kingambit', 'Aegislash',
+             'Charmeleon', 'Emboar', 'Incineroar', 'Armarouge', 'Darmanitan', 'Manectric', 'Golett', 'Naganadel', 'Ninetales'],
+ 'tocas': ['Garchomp', 'Krokorok', 'Clodsire', 'Skuntank', 'Typhlosion', 'Umbreon', 'Pikachu', 'Minun', 'Pawmi', 'Gimmighoul'],
+ 'ninhos': ['Heracross', 'Scizor', 'Joltik', 'Ambipom', 'Simisage', 'Thwackey', 'Primeape', 'Sunflora', 'Roserade', 'Floette', 'Florges', 'Kirlia',
+            'Lilligant', 'Snivy', 'Sprigatito', 'Chesnaught', 'Hydrapple', 'Meowstic', 'Munna', "Farfetch'd", 'Combusken', 'Rufflet', 'Unfezant',
+            'Corvisquire', 'Swellow', 'Talonflame', 'Togekiss'],
+ 'beira': ['Politoed', 'Greninja', 'Empoleon', 'Samurott', 'Quaquaval', 'Clawitzer', 'Dratini'],
+}
+NOMES_DORME = {'celeiro': 'Celeiro', 'ninhos': 'Ninhos', 'tocas': 'Tocas', 'caverna': 'Caverna', 'beira': 'Beira do Lago'}
+def lugar_de(esp):
+    for l, lst in LUGARES.items():
+        if any(n in esp for n in lst): return l
+    return None
+def quem_dorme():
+    """lugar -> [(rótulo, largura da cama, altura do Pokémon)] na ordem da página. Nadadores e máquinas ficam de fora."""
+    if not os.path.exists('rancho.html'): return {}
+    s = open('rancho.html').read(); m = re.search(r'id="reserva-dados">(.*?)</script>', s, re.S)
+    if not m: return {}
+    out = {}
+    for mo in json.loads(m.group(1))['mons']:
+        if mo.get('npc') or mo.get('n'): continue
+        l = lugar_de(mo['r'].split(' · ')[-1])
+        if not l: continue
+        k = mo.get('k') or 1; z = mo.get('z') or mo.get('i') or [24, 32]
+        w = max(44, round(max((mo.get('lw') or 20) * k * 1.25, z[0] * k * .9)) + 10); h = round(z[1] * k) + 6
+        out.setdefault(l, []).append((mo['r'], w, h))
+    return out
+
+def cama(tipo, w, h):
+    """Cama provisória de cada Pokémon (até chegar o pacote): devolve imagem e onde fica o pé do Pokémon (y)."""
+    rr = random.Random(w * 31 + h)
+    if tipo == 'caverna':   # boca de caverna na rocha, do tamanho do Pokémon
+        W_, H_ = w + 16, h + 22; im = Image.new('RGBA', (W_, H_)); d = ImageDraw.Draw(im)
+        d.ellipse([0, 4, W_ - 1, H_ - 1], fill=(112, 100, 92)); d.ellipse([4, 0, W_ - 5, H_ - 10], fill=(140, 126, 114))
+        d.ellipse([W_ * .2, 2, W_ * .55, H_ * .35], fill=(164, 150, 136))
+        for _ in range(W_ // 3): d.point([rr.randint(4, W_ - 5), rr.randint(4, H_ - 8)], fill=(96, 86, 78))
+        aw = w * .8; d.pieslice([W_ / 2 - aw / 2, H_ * .28, W_ / 2 + aw / 2, H_ + H_ * .55], 180, 360, fill=(40, 32, 30))
+        d.rectangle([W_ / 2 - aw / 2, H_ * .28 + (H_ * .55 + H_ * .72) / 2 - 2, W_ / 2 + aw / 2, H_ - 3], fill=(40, 32, 30))
+        return im, H_ - 4
+    if tipo == 'tocas':     # buraco cavado com terra em volta
+        W_, H_ = w + 8, max(22, h // 2 + 10); im = Image.new('RGBA', (W_, H_)); d = ImageDraw.Draw(im)
+        d.ellipse([0, 0, W_ - 1, H_ - 1], fill=(170, 126, 76)); d.ellipse([4, 2, W_ - 5, H_ - 4], fill=(120, 84, 50)); d.ellipse([8, 5, W_ - 9, H_ - 7], fill=(70, 48, 30))
+        for _ in range(W_ // 2): d.point([rr.randint(1, W_ - 2), rr.randint(1, H_ - 2)], fill=(150, 108, 62))
+        return im, H_ - 5
+    if tipo == 'ninhos':    # ninho de galhos e folhas
+        W_, H_ = w + 6, max(18, h // 3 + 12); im = Image.new('RGBA', (W_, H_)); d = ImageDraw.Draw(im)
+        d.ellipse([0, 0, W_ - 1, H_ - 1], fill=(120, 82, 46)); d.ellipse([4, 3, W_ - 5, H_ - 4], fill=(176, 140, 80))
+        for _ in range(W_):
+            x = rr.randint(0, W_ - 4); y = rr.randint(0, H_ - 2); d.line([x, y, x + rr.randint(2, 5), y + rr.choice((-1, 0, 1))], fill=rr.choice([(96, 64, 34), (140, 100, 56), (80, 120, 50)]))
+        return im, H_ - 4
+    # beira: cama de juncos e folhas na margem
+    W_, H_ = w + 6, max(18, h // 3 + 12); im = Image.new('RGBA', (W_, H_)); d = ImageDraw.Draw(im)
+    d.ellipse([0, 0, W_ - 1, H_ - 1], fill=(92, 120, 70)); d.ellipse([3, 2, W_ - 4, H_ - 3], fill=(150, 168, 96))
+    for _ in range(W_ // 2):
+        x = rr.randint(1, W_ - 2); d.line([x, rr.randint(1, H_ - 2), x + rr.choice((-2, 2)), rr.randint(1, H_ - 2)], fill=rr.choice([(70, 100, 52), (190, 196, 120)]))
+    return im, H_ - 4
