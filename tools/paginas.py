@@ -394,6 +394,12 @@ _SV = {
 }
 
 
+def _svurl(sv):
+    import urllib.parse
+    x = _SV[sv].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ', 1).replace(' preserveAspectRatio="xMidYMax slice"', '')
+    return urllib.parse.quote(x, safe=' =:/,.-')
+
+
 def page_ranch(u, HEAD, walk, info_mons, credito):
     porarea = {}
     for w in walk:
@@ -409,7 +415,7 @@ def page_ranch(u, HEAD, walk, info_mons, credito):
         if not lst:
             continue
         zonas.append(f'''<section class="zona z-{aid}" data-chao="{chao}" data-mons="{H.escape(','.join(lst))}">
-  <div class="cen" aria-hidden="true">{_SV[sv]}</div>
+  <div class="cen" aria-hidden="true" style="background-image:url(&quot;data:image/svg+xml,{_svurl(sv)}&quot;)"></div>
   <header class="zh"><b>{nome}</b><span>{frase}</span><i>{len(lst)}</i></header>
 </section>''')
     body = f'''<div class="pg th-3ds rancho" style="--rc:#3f9a4f">
