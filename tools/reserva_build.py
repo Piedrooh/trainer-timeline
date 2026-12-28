@@ -298,14 +298,15 @@ class Cena:
         objs = []
         for nome, x, y in s.OBJ:
             im, b = LIB[nome]; w = im.width; cx = x + w / 2; by = y + b
-            if nome.startswith('arv') and not nome.startswith('arv_seca'): tapa(cx - w * .22, by - 12, cx + w * .22, by + 1)
+            if nome == 'arv1': tapa(cx - w * .46, by - 22, cx + w * .46, by + 6)
+            elif nome.startswith('arv') and not nome.startswith('arv_seca'): tapa(cx - w * .34, by - 18, cx + w * .34, by + 6)
             elif nome in ('palmeira', 'palmeira_p'): tapa(cx - 7, by - 9, cx + 7, by + 1)
-            elif nome.startswith('arv_seca'): tapa(cx - 10, by - 10, cx + 10, by + 1)
+            elif nome.startswith('arv_seca'): tapa(cx - w * .3, by - 14, cx + w * .3, by + 5)
             elif nome.startswith('house') or nome == 'gerador': tapa(x + 3, by - 44, x + w - 3, by)
             elif nome == 'torre': tapa(cx - 12, by - 10, cx + 12, by + 1)
             elif nome == 'cerca': tapa(x, by - 8, x + w, by + 1)
             elif nome == 'cerca_v': tapa(x - 2, y, x + w + 2, by + 1)
-            else: tapa(cx - w * .48, by - min(im.height * .7, 22), cx + w * .48, by + 1)
+            else: tapa(cx - w * .5, by - min(im.height * .75, 24), cx + w * .5, by + 4)
             k = nome + ('-' + CORES[s.nome][0] if s.nome in CORES else '')
             objs.append([k, x, y, y + b])
         for x0, y0, w, h in s.LAVA: tapa(x0 * T - 4, y0 * T - 4, (x0 + w) * T + 4, (y0 + h) * T + 4)
