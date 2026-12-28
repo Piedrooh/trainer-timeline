@@ -60,7 +60,7 @@
   "ape": "Karuha"
  },
  "corvisquire": {
-  "area": "ceu",
+  "area": "floresta",
   "esp": "Corvisquire",
   "ape": "Munnin"
  },
@@ -275,7 +275,7 @@
   "ape": ""
  },
  "salamence": {
-  "area": "ceu",
+  "area": "vale",
   "esp": "Salamence",
   "ape": "Alkahest"
  },
@@ -330,12 +330,12 @@
   "ape": "Heliantha"
  },
  "swellow": {
-  "area": "ceu",
+  "area": "campo",
   "esp": "Swellow",
   "ape": "Andorin"
  },
  "talonflame": {
-  "area": "ceu",
+  "area": "vulcao",
   "esp": "Talonflame",
   "ape": "Peregrinus"
  },
@@ -345,7 +345,7 @@
   "ape": "Taikollin"
  },
  "togekiss": {
-  "area": "ceu",
+  "area": "jardim",
   "esp": "Togekiss",
   "ape": "Angelos"
  },

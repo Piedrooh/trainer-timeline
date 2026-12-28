@@ -457,6 +457,9 @@ def page_ranch(u, HEAD, walk, info_mons, credito):
 VOO = {'salamence': ('img/pmd/float/salamence.png', 48, 48, 4), 'swellow': ('img/pmd/float/swellow.png', 40, 24, 4)}
 
 
+VOADORES = {'salamence', 'swellow', 'corvisquire', 'talonflame', 'togekiss'}
+NADADORES = {'carvanha', 'wishiwashi'}   # o andar do PMD deles já é nadando
+
 def page_reserva(u, HEAD, walk, info_mons, credito, dados):
     mons = []
     for w in walk:
@@ -468,6 +471,8 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
              'a': d['area'], 'r': (d['ape'] + ' · ' + d['esp']) if d['ape'] else d['esp']}
         if nome in VOO:
             f = VOO[nome]; m['f'] = [u + f[0], f[1], f[2], f[3]]
+        if nome in VOADORES: m['v'] = 1
+        if nome in NADADORES: m['n'] = 1
         from PIL import Image as _I
         bb = _I.open(p[4]).convert('RGBA').crop((0, 0, int(p[5]), int(p[6]))).getbbox()
         tam = json.load(open('tools/reserva_tamanhos.json'))
@@ -484,10 +489,10 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
 <main>
 <section class="hero rh">
   <h2 class="hn">Reserva do Professor Willow</h2>
-  <p class="hg">Os Pokémon do time vivem aqui, cada um no seu habitat. Arraste o mapa para explorar e toque em um Pokémon para ver o apelido.</p>
+  <p class="hg">Os Pokémon do time vivem aqui, cada um no seu habitat. Escolha uma área e toque em um Pokémon para ver o apelido.</p>
 </section>
 <nav class="irs" aria-label="Áreas da reserva">{chips}<button type="button" class="zm" aria-pressed="false">Aproximar</button></nav>
-<div class="mapa-box"><div class="mapa" style="width:{dados['w']}px;height:{dados['h']}px"><img class="chao" src="{u}img/reserva/mapa.png" width="{dados['w']}" height="{dados['h']}" alt="Mapa da reserva"></div></div>
+<div class="mapa-box"><div class="mapa" style="width:{dados['w']}px;height:{dados['h']}px"><img class="chao" src="{u}img/reserva/centro.png" width="{dados['w']}" height="{dados['h']}" alt="Mapa da área da reserva"></div></div>
 <p class="foot cred">{credito}</p>
 </main></div>
 <script type="application/json" id="reserva-dados">{js}</script>
