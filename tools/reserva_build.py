@@ -82,7 +82,7 @@ linha(wv, rio, 2.6)
 blob(wv, 27, 42, 6.5, 1, .3); blob(wv, 21, 44, 3.5, 1, .3); blob(wv, 33, 43, 4, 1, .25)
 blob(wv, 7, 6, 2.6, 1, .2)    # nascente na floresta
 blob(wv, 61, 5, 2.4, 1, .2)   # lago congelado
-blob(wv, 7, 41, 2.6, 1, .3)   # brejo escuro
+blob(wv, 7, 41, 3.2, 1, .35); blob(wv, 3, 36, 2.2, 1, .35); blob(wv, 11, 45, 2.0, 1, .35)   # pântano
 C = (27, 21)
 ESTR = [[C, (27, 12), (27, 1)], [C, (21, 21), (15, 21), (7, 22)], [C, (34, 21), (46, 21), (55, 22), (63, 23)],
         [C, (27, 27), (22, 31)], [(46, 21), (45, 28), (46, 33), (49, 39)], [(21, 21), (18, 13), (12, 9)],
@@ -193,9 +193,9 @@ def neve_fn(h, s, v):
     return h2, s2, v2
 def noite_fn(h, s, v):
     verde = (h > 50) & (h < 170) & (s > .2); agua = (h > 180) & (h < 250) & (s > .2)
-    h2 = np.where(verde, h + 25, h); s2 = np.where(verde, s * .75, s * .8); v2 = v * np.where(agua, .55, .5)
-    # leve tom azulado da noite
-    return np.where(agua, 215, h2), s2, v2
+    h2 = np.where(verde, h - 18, h); s2 = np.where(verde, s * .8, np.where(agua, s * .55, s)); v2 = v * np.where(verde, .82, np.where(agua, .78, .92))
+    # pântano: verde oliva e água turva
+    return np.where(agua, 160, h2), s2, v2
 def pinta(im, fn): return hsv_fn(im, fn)
 
 # ---------- objetos ----------
@@ -281,15 +281,13 @@ def predio(nome, cx, cy, larg, prof=3):
     for yy in range(cy - prof + 1, cy + 1):
         for xx in range(int(cx - larg / 2), int(cx + larg / 2) + 1):
             if 0 <= yy < MH and 0 <= xx < MW: bloq[yy, xx] = 1
-predio('house_hay_3', 27, 17, 10, 4); predio('house_hay_1', 19.5, 17, 5, 3); predio('house_hay_2', 34, 17, 9, 3)
+predio('house_hay_2', 20.5, 17, 10, 3); predio('house_hay_1', 31.5, 17, 6, 3)
 predio('well_hay_1', 31, 25, 3, 2); predio('bulletinboard_1', 23, 24, 2, 1)
-for cx, cy in [(24.5, 19.6), (29.5, 19.6), (24.5, 23.6), (29.5, 23.6)]: poe('lamppost_3', cx, int(cy), 1)
-for cx, cy in [(22, 19), (32, 19)]: poe('banner_stick_1_purple', cx, cy, 1)
+for cx, cy in [(24, 19), (30, 19), (24, 23), (30, 23)]: poe('canteiro', cx, cy, 1)
 for nome, cx, cy in [('bench_3', 21, 23), ('bench_3', 33, 23), ('crate_large_empty', 38, 19), ('crate_medium_closed', 37, 19), ('barrel_small_empty', 38.4, 20),
                      ('table_medium_1', 34, 26), ('sack_3', 16.5, 19), ('basket_empty', 17.5, 19), ('caixa_correio', 29, 18)]:
     poe(nome, cx, cy, 1)
 # dojo
-for cx, cy in [(17, 30), (26, 30), (17, 35), (26, 35)]: poe('banner_stick_1_purple', cx, cy, 1)
 for cx, cy in [(19.5, 32), (23.5, 32), (21.5, 34)]: poe('chopped_tree_1', cx, cy, 2)
 for nome, cx, cy in [('fireplace_1', 21.5, 30), ('crate_water_1', 16, 33), ('barrel_small_empty', 27, 33)]: poe(nome, cx, cy, 1)
 # campo: currais com cerca
@@ -306,7 +304,7 @@ espalha('floresta', ['arb1', 'arb2', 'arb3', 'arb4', 'chopped_tree_1', 'ped4', '
 espalha('floresta', ['arb5', 'arb6', 'arb7', 'plant_2', 'ped6', 'ped9', 'florb0', 'florv1', 'florv2'], 60, 1.1, chao=True)
 # jardim
 espalha('jardim', ['florv0', 'florv1', 'florv2', 'florb0', 'florb1', 'florb2', 'flor_sv1', 'flor_sv2', 'flor_sv3'], 90, 1.05, chao=True)
-espalha('jardim', ['canteiro', 'bench_1', 'arb3', 'arb1', 'arv2', 'lamppost_3', 'arb4', 'canteiro'], 16, 2.4, 1)
+espalha('jardim', ['canteiro', 'bench_1', 'arb3', 'arb1', 'arv2', 'arb4', 'canteiro'], 16, 2.4, 1)
 # lago
 espalha('lago', ['arb1', 'arb3', 'arb2', 'arv2', 'ped4', 'ped1', 'crate_water_1', 'arb4'], 16, 2.2, 1)
 espalha('lago', ['arb5', 'arb6', 'arb7', 'plant_2', 'ped6', 'florb0'], 34, 1.2, chao=True)
@@ -338,19 +336,19 @@ LINHA = [(41.5, 22.6), (37, 22.6)]
 for x in range(43, 54, 3): poe('cerca', x + 1.5, 15, 3); poe('cerca', x + 1.5, 26.4, 3)
 for y in range(16, 27, 2): poe('cerca_v', 43.2, y, 1); poe('cerca_v', 54, y, 1)
 for nome, cx, cy in [('crate_large_empty', 46, 23), ('crate_medium_closed', 47, 23), ('barrel_small_empty', 50.5, 23), ('barrel_small_empty', 51.2, 22.6), ('sign_1', 42.5, 21)]: poe(nome, cx, int(cy), 1)
-espalha('usina', ['ped6', 'ped9', 'pedras_fila'], 10, 1.6, chao=True)
-FIOS = [((44.5, 17), (51.5, 17)), ((44.5, 25), (51.5, 25)), ((44.5, 17), (44.5, 25)), ((51.5, 17), (51.5, 25)), ((44.5, 25), (34.5, 15.4))]
+espalha('usina', ['ped6', 'ped9'], 8, 1.8, chao=True)
+FIOS = [((44.5, 17), (51.5, 17)), ((44.5, 25), (51.5, 25)), ((44.5, 17), (44.5, 25)), ((51.5, 17), (51.5, 25)), ((44.5, 25), (32.5, 15.4))]
 # montanha
 espalha('montanha', ['pedregulho', 'ped4', 'ped2', 'ped1', 'pedregulho', 'arv1', 'rocha_c', 'pedregulho'], 30, 2.0, 2)
-espalha('montanha', ['ped6', 'ped9', 'pedras_fila', 'arb7', 'rocha_c2'], 34, 1.2, chao=True)
+espalha('montanha', ['ped6', 'ped9', 'arb7', 'rocha_c2'], 30, 1.3, chao=True)
 # neve
 espalha('neve', ['arv1', 'arv1', 'arv3', 'arv4', 'arv1'], 34, 2.5, 2)
 espalha('neve', ['ped4', 'pedregulho', 'arb3', 'arb1'], 10, 2.6, 1)
 espalha('neve', ['ped6', 'ped9', 'arb6', 'arb7'], 24, 1.4, chao=True)
 # floresta escura
-espalha('escura', ['arv2', 'arv3', 'arv4', 'arv1', 'arv4'], 30, 2.3, 2)
-espalha('escura', ['arb1', 'arb3', 'lapide', 'lapide2', 'chopped_tree_1', 'ped4'], 12, 2.2, 1)
-espalha('escura', ['arb6', 'arb7', 'ped6', 'osso', 'florb2', 'plant_2'], 30, 1.3, chao=True)
+espalha('escura', ['arv2', 'arv3', 'arv1'], 18, 2.8, 2)
+espalha('escura', ['arb1', 'arb3', 'toco', 'toco2', 'chopped_tree_1', 'ped4'], 12, 2.2, 1)
+espalha('escura', ['arb6', 'arb7', 'ped6', 'plant_2', 'plant_2', 'arb6'], 34, 1.2, chao=True)
 # vale (deserto) com oásis
 CHAO.append(('_des', 45 * T, 36 * T, 0, 0, 4, 4))
 for yy in range(36, 40):
@@ -373,13 +371,19 @@ SH = {}
 for n in ('16x16', '24x24', '32x16', '32x32', '48x24', '40x40'):
     _s = np.array(img(A + f'Shadows/Shadow_Round_{n}_Flat_Black.png')); _s[..., 3] = (_s[..., 3] * .32).astype(np.uint8); SH[n] = Image.fromarray(_s)
 SOMBRA = []
+def _elipse(w, h, a):
+    yy, xx = np.mgrid[0:h, 0:w]; d = ((xx - (w - 1) / 2) / (w / 2)) ** 2 + ((yy - (h - 1) / 2) / (h / 2)) ** 2
+    al = np.clip(1 - d, 0, 1) ** 1.5 * a; z = np.zeros((h, w, 4), np.uint8); z[..., 3] = al.astype(np.uint8); return Image.fromarray(z)
 for nome, x, y in OBJ:
     im, b = LIB[nome]
-    if nome.startswith('arv') or nome in ('pedregulho', 'haystack_2', 'well_hay_1', 'chopped_tree_1', 'palmeira', 'arv_seca', 'mesa'):
-        k = '48x24' if im.width >= 44 else '32x16'
-    elif nome.startswith(('arb', 'ped', 'rocha', 'crate', 'barrel', 'toco', 'cacto', 'espinho')): k = '24x24' if im.width >= 20 else '16x16'
-    else: continue
-    s_ = SH[k]; SOMBRA.append((s_, x + im.width // 2 - s_.width // 2, y + b - s_.height // 2 - 2))
+    if not (nome.startswith(('arv', 'arb', 'ped', 'rocha', 'crate', 'barrel', 'toco', 'cacto', 'palmeira', 'house', 'well', 'haystack', 'chopped', 'tronco', 'lapide', 'gerador'))): continue
+    al = np.array(im)[..., 3]; rows = np.where(al.max(1) > 0)[0]
+    if not len(rows): continue
+    fundo = rows[-1]; faixa = al[max(0, fundo - 3):fundo + 1].max(0); cols = np.where(faixa > 0)[0]
+    if not len(cols): continue
+    w = int((cols[-1] - cols[0] + 1) * (1.15 if nome.startswith(('house', 'well', 'gerador')) else .9)) + 4; w = max(8, min(w, 70)); h = max(4, w // 4)
+    sh = _elipse(w, h, 70 if nome.startswith('arv') else 55)
+    SOMBRA.append((sh, x + (cols[0] + cols[-1]) // 2 - w // 2, y + fundo - h // 2))
 
 # ---------- montagem ----------
 def grama_escura():
@@ -396,7 +400,16 @@ def grama_escura():
 
 def montar(frame=0):
     g = ground('normal'); g.alpha_composite(grama_escura())
-    for kind, area in (('deserto', 'vale'), ('cinza', 'vulcao'), ('pedra', 'montanha')):
+    ESP = (('deserto', 'vale'), ('cinza', 'vulcao'), ('pedra', 'montanha'))
+    esp = np.isin(reg, [a_ for _, a_ in ESP])
+    # entre dois biomas sem grama, a grama não aparece no meio da transição
+    viz = esp.copy()
+    for dy in (-2, -1, 0, 1, 2):
+        for dx in (-2, -1, 0, 1, 2): viz &= np.roll(np.roll(esp, dy, 0), dx, 1)
+    for kind, area in ESP:
+        o = np.array(ground(kind)); cel = (reg == area) & viz
+        mh_ = cel.repeat(T, 0).repeat(T, 1); a = np.array(g); a[mh_] = o[mh_]; g = Image.fromarray(a)
+    for kind, area in ESP:
         m = mascara(area, 8); o = ground(kind)
         a = np.array(g); b = np.array(o); a[m == 1] = b[m == 1]; g = Image.fromarray(a)
     g.alpha_composite(camadas(frame))
@@ -465,7 +478,7 @@ def exportar():
         area_s.append(a_); andar_s.append(w_)
     # placas com o nome de cada área, numa célula livre perto do meio
     NOMES = {'floresta': 'Floresta', 'campo': 'Campo', 'neve': 'Neve', 'jardim': 'Jardim', 'centro': 'Posto do Prof. Willow', 'dojo': 'Dojo',
-             'usina': 'Usina', 'montanha': 'Montanha', 'escura': 'Floresta Escura', 'lago': 'Lago', 'vale': 'Vale dos Dragões', 'vulcao': 'Vulcão'}
+             'usina': 'Usina', 'montanha': 'Montanha', 'escura': 'Pântano', 'lago': 'Lago', 'vale': 'Vale dos Dragões', 'vulcao': 'Vulcão'}
     placas = []
     for n, x0, y0, x1, y1 in AREAS:
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2

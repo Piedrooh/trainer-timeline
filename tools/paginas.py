@@ -476,7 +476,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
     dados = dict(dados); dados['mons'] = mons; dados['u'] = u
     js = json.dumps(dados, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     ordem = [('centro', 'Posto'), ('floresta', 'Floresta'), ('campo', 'Campo'), ('neve', 'Neve'), ('jardim', 'Jardim'), ('dojo', 'Dojo'), ('usina', 'Usina'),
-             ('montanha', 'Montanha'), ('escura', 'Floresta Escura'), ('lago', 'Lago'), ('vale', 'Vale dos Dragões'), ('vulcao', 'Vulcão')]
+             ('montanha', 'Montanha'), ('escura', 'Pântano'), ('lago', 'Lago'), ('vale', 'Vale dos Dragões'), ('vulcao', 'Vulcão')]
     chips = ''.join(f'<button type="button" class="ir" data-ir="{a}">{H.escape(n)}</button>' for a, n in ordem)
     body = f'''<div class="pg th-3ds reserva" style="--rc:#3f9a4f">
 {fundo('#3f9a4f', '', u)}
