@@ -241,7 +241,7 @@ document.addEventListener('click',function(e){
     while(fila.length){var c=fila.shift();if(c[0]===gx&&c[1]===gy)break;
       [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var nx=c[0]+d[0],ny=c[1]+d[1],nk=nx+','+ny;if(nk in pai||!ok(nx,ny))return;pai[nk]=c;fila.push([nx,ny]);});}
     var gk=gx+','+gy;if(!(gk in pai))return [];var l=[],c=[gx,gy];while(c){l.unshift([c[0]*T+T/2,c[1]*T+T-3]);c=pai[c[0]+','+c[1]];}l.shift();return l;}
-  function livreP(W){return !W.emCasa&&!W.fora&&!W.indo&&!W.saindo&&!W.eu&&(W.st==='para'||W.st==='anda')&&!(W.voa&&W.alt>0)&&!W.luta&&(W.cd||0)<=0;}
+  function livreP(W){return !W.dormindo&&!W.emCasa&&!W.fora&&!W.indo&&!W.saindo&&!W.eu&&(W.st==='para'||W.st==='anda')&&!(W.voa&&W.alt>0)&&!W.luta&&(W.cd||0)<=0;}
   function procura(W,dt){W.chk=(W.chk||0)-dt;if(W.chk>0)return;W.chk=.8;if(!livreP(W))return;
     for(var i=0;i<ws.length;i++){var O=ws[i];if(O===W||!livreP(O)||O.nada!==W.nada)continue;
       var ddx=Math.abs(O.x-W.x),ddy=Math.abs(O.y-W.y),dd=Math.hypot(ddx,ddy),rr=W.r+O.r;
@@ -269,6 +269,10 @@ document.addEventListener('click',function(e){
     var s=W.s;W.ft+=dt;if(W.ft>=(s[3][W.f]||8)/60){W.ft=0;W.f++;if(W.f>=s[2]){W.f=0;W.volta++;}}
     W.tt-=dt;W.cd=(W.cd||0)-dt;
     /* à noite cada um vai para a sua baia (ou toca/buraco) e dorme; de manhã sai */
+    if(!W.casa&&!W.luta&&!W.m.npc){var nt0=CEU&&CEU.escuro>.45;   /* sem cama: à noite deita onde está e dorme até de manhã */
+      if(nt0&&!W.dormindo&&W.st!=='vai'&&!(W.voa&&W.alt>0)){W.dormindo=1;W.st=W.m.z?'dorme':'para';W.tt=1e9;folha(W);}
+      else if(!nt0&&W.dormindo){W.dormindo=0;W.st='para';W.tt=1+Math.random()*3;folha(W);}
+      if(W.dormindo)return;}
     if(W.casa&&!W.luta){var nt=CEU&&CEU.escuro>.45;
       if(W.est){   /* mapa de dormir: de dia ninguém; à noite chegam pela trilha e deitam na cama */
         if(nt){if(W.fora){W.fora=0;W.saindo=0;W.x=W.entrada[0];W.y=W.entrada[1];W.el.style.visibility='';vaiCasa(W);}
@@ -393,6 +397,8 @@ document.addEventListener('click',function(e){
       var tag=document.createElement('span');tag.className='tag';tag.textContent=m.r;b.appendChild(tag);camada.appendChild(b);
       var W={m:m,el:b,voa:!!m.v,nada:!!m.n,x:0,y:0,d:0,f:0,ft:0,st:'para',tt:1+Math.random()*3,alt:0};
       if(C.dorme){(C.baias||[]).forEach(function(c){if(c[0]===m.r)W.casa=c;});W.est=1;W.entrada=ENTRADA;}
+      else if(nome==='vulcao'&&!m.npc){var fg=C.objs.filter(function(o){return o[0].indexOf('fogo')===0;});   /* dormem em volta das fogueiras */
+        if(fg.length){var k=ws.length,o=fg[k%fg.length],t=D.tam[o[0]],an=(Math.floor(k/fg.length)*2.1+k)*1.3;W.casa=[m.r,Math.round(o[1]+t[0]/2+Math.cos(an)*(t[0]/2+16)),Math.round(o[2]+t[1]+6+Math.sin(an)*10),'fogo'];}}
       else if(CAMA[m.r]){var sx=null,sd=1e9;Object.keys(C.saidas||{}).forEach(function(l){var q=C.saidas[l];sx=sx||q;});   /* à noite sai pela trilha mais perto */
         W.saiPor=function(){var best=null,bd=1e9;Object.keys(C.saidas||{}).forEach(function(l){var q=C.saidas[l],dd=Math.hypot(q[1]-W.x,q[2]-W.y);if(dd<bd){bd=dd;best=q;}});return best;};
         if(sx)W.casa=[m.r,sx[1],sx[2],'sai'];}

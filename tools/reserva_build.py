@@ -670,32 +670,50 @@ def c_dormir(nome):
                 for tx in range(x // T, (x + im.width) // T + 1): c.LIVRE.add((tx, ty))
             for t, cx in zip(f, centros): c.BAIAS.append([t[0], x + cx, y + pe, 'baia'])
             y += im.height + 14
-    else:   # uma cama para cada um, em fileiras centralizadas
-        camas = [(t, AB.cama(nome, t[1], t[2])) for t in lista]
-        fil = [[]]; larg = 0
-        for item in camas:
-            w = item[1][0].width + 12
-            if fil[-1] and larg + w > 640: fil.append([]); larg = 0
-            fil[-1].append(item); larg += w
-        y = y0
-        for i, f in enumerate(fil):
-            alt = max(im.height for _, (im, _) in f); tot = sum(im.width + 12 for _, (im, _) in f) - 12
-            x = (CW * T - tot) // 2
-            for j, (t, (im, pe)) in enumerate(f):
-                nm = f'cama_{nome}_{i}_{j}'; add(nm, im, im.height - 8 if nome == 'caverna' else 2); NATIVO.add(nm)
-                yy = y + alt - im.height
-                if nome == 'caverna': c.OBJ.append((nm, x, yy))
-                else: c.CHAO.append((nm, x, yy))
-                for ty in range(yy // T, (yy + im.height) // T + 1):
-                    for tx in range(x // T, (x + im.width) // T + 1): c.LIVRE.add((tx, ty))
-                c.BAIAS.append([t[0], x + im.width // 2, yy + pe, nome]); x += im.width + 12
-            y += alt + 12
+    else:   # camas por grupo (quem dorme perto de quem), cada grupo na sua região, com espaço entre elas
+        zonas = AB.ZONAS.get(nome, {'_': (56, 36, 650, 368)}); grupos = {}
+        for t in lista:
+            g = AB.grupo_de(nome, t[0].split(' · ')[-1])
+            if g not in zonas: g = '_' if '_' in zonas else list(zonas)[-1]
+            grupos.setdefault(g, []).append(t)
+        n_ = 0
+        for g, itens in grupos.items():
+            zx0, zy0, zx1, zy1 = zonas[g]
+            if g == 'amigos':   # dormem juntos numa toca só
+                w = sum(t[1] for t in itens) + 8; h = max(t[2] for t in itens)
+                im, pe = AB.cama(nome, w, h); nm = f'cama_{nome}_{n_}'; n_ += 1; add(nm, im, 2); NATIVO.add(nm)
+                x = (zx0 + zx1 - im.width) // 2; yy = (zy0 + zy1 - im.height) // 2; c.CHAO.append((nm, x, yy))
+                cx = x + 8
+                for t in itens: c.BAIAS.append([t[0], cx + t[1] // 2, yy + pe, nome]); cx += t[1]
+                continue
+            camas = [(t, AB.cama(nome, t[1], t[2])) for t in itens]
+            gap = 22; fil = [[]]; larg = 0
+            for item in camas:
+                w = item[1][0].width + gap
+                if fil[-1] and larg + w > zx1 - zx0: fil.append([]); larg = 0
+                fil[-1].append(item); larg += w
+            alts = [max(im.height for _, (im, _) in f) for f in fil]
+            sobra = (zy1 - zy0) - sum(alts); gy = max(10, min(40, sobra // (len(fil) + 1)))
+            y = zy0 + max(0, (sobra - gy * (len(fil) - 1)) // 2)
+            for f, alt in zip(fil, alts):
+                tot = sum(im.width + gap for _, (im, _) in f) - gap; x = (zx0 + zx1 - tot) // 2
+                for t, (im, pe) in f:
+                    nm = f'cama_{nome}_{n_}'; n_ += 1; add(nm, im, im.height - 8 if nome == 'caverna' else 2); NATIVO.add(nm)
+                    yy = y + alt - im.height + c.rr.randint(-4, 4)
+                    if nome == 'caverna': c.OBJ.append((nm, x, yy))
+                    else: c.CHAO.append((nm, x, yy))
+                    for ty in range(yy // T, (yy + im.height) // T + 1):
+                        for tx in range(x // T, (x + im.width) // T + 1): c.LIVRE.add((tx, ty))
+                    c.BAIAS.append([t[0], x + im.width // 2, yy + pe, nome]); x += im.width + gap
+                y += alt + gy
     # enfeites em volta, sem cobrir as camas
     if nome == 'ninhos': terra_sob(c, borda_arvores(c, ['arv_r1', 'arv_r2', 'arv_r3'], 26, 3, 2.6)); c.espalha(['arb1', 'arb2', 'arb3'], 8, 2.2, 1)
     elif nome == 'celeiro':
         terra_sob(c, borda_arvores(c, ['arv_r2', 'arv_r3', 'arv_r1'], 14, 3, 3.2))
         c.espalha(['haystack_2', 'barrel_small_empty', 'sack_3'], 5, 3, 1)
-    elif nome == 'beira': c.espalha(['arb1', 'arb4', 'pedra_r'], 8, 2.5, 1); c.espalha(['arv_r1', 'arv_r2'], 6, 3, 2)
+    elif nome == 'beira':
+        longe = lambda x, y: y >= 20 or x < 2 or x > CW - 3
+        c.espalha(['arb1', 'arb4', 'pedra_r'], 8, 2.5, 1, perto=longe); c.espalha(['arv_r1', 'arv_r2'], 5, 3, 2, perto=lambda x, y: x < 2 or x > CW - 3)
     elif nome == 'tocas': c.espalha(['cacto', 'rocha_d', 'rocha_d2', 'palmeira_p'], 10, 2.5, 1)
     elif nome == 'caverna': c.espalha(['rocha_d', 'rocha_d2', 'pedra_verm'], 10, 2.5, 1)
     c.espalha(FL_CHAO if kind == 'normal' else [], 30 if kind == 'normal' else 0, 1.1, chao=True)

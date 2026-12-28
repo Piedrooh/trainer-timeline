@@ -94,8 +94,8 @@ def fileiras(mor, areas, cap=650, gap=6):
 LUGARES = {
  'celeiro': ['Tauros', 'Wyrdeer', 'Mudsdale', 'Rapidash', 'Mamoswine', 'Ampharos'],
  'caverna': ['Salamence', 'Tyrantrum', 'Goodra', 'Axew', 'Deino', 'Zygarde', 'Lycanroc', 'Lucario', 'Cetitan', 'Glalie', 'Kingambit', 'Aegislash',
-             'Charmeleon', 'Emboar', 'Incineroar', 'Armarouge', 'Darmanitan', 'Manectric', 'Golett', 'Naganadel', 'Ninetales'],
- 'tocas': ['Garchomp', 'Krokorok', 'Clodsire', 'Skuntank', 'Typhlosion', 'Umbreon', 'Pikachu', 'Minun', 'Pawmi', 'Gimmighoul'],
+             'Manectric', 'Golett', 'Naganadel', 'Ninetales'],
+ 'tocas': ['Garchomp', 'Krokorok', 'Clodsire', 'Skuntank', 'Umbreon', 'Pikachu', 'Minun', 'Pawmi', 'Gimmighoul'],
  'ninhos': ['Heracross', 'Scizor', 'Joltik', 'Ambipom', 'Simisage', 'Thwackey', 'Primeape', 'Sunflora', 'Roserade', 'Floette', 'Florges', 'Kirlia',
             'Lilligant', 'Snivy', 'Sprigatito', 'Chesnaught', 'Hydrapple', 'Meowstic', 'Munna', "Farfetch'd", 'Combusken', 'Rufflet', 'Unfezant',
             'Corvisquire', 'Swellow', 'Talonflame', 'Togekiss'],
@@ -113,7 +113,7 @@ def quem_dorme():
     if not m: return {}
     out = {}
     for mo in json.loads(m.group(1))['mons']:
-        if mo.get('npc') or mo.get('n'): continue
+        if mo.get('npc') or mo.get('n') or mo['a'] == 'vulcao': continue   # os do Vulcão dormem perto do fogo
         l = lugar_de(mo['r'].split(' · ')[-1])
         if not l: continue
         k = mo.get('k') or 1; z = mo.get('z') or mo.get('i') or [24, 32]
@@ -149,3 +149,22 @@ def cama(tipo, w, h):
     for _ in range(W_ // 2):
         x = rr.randint(1, W_ - 2); d.line([x, rr.randint(1, H_ - 2), x + rr.choice((-2, 2)), rr.randint(1, H_ - 2)], fill=rr.choice([(70, 100, 52), (190, 196, 120)]))
     return im, H_ - 4
+
+# grupos dentro de cada lugar (quem dorme perto de quem) e a região do mapa de cada grupo (px)
+GRUPO = {
+ 'ninhos': {'aves': ['Corvisquire', 'Swellow', 'Togekiss', 'Unfezant', 'Rufflet', "Farfetch'd", 'Talonflame'],
+            'macacos': ['Ambipom', 'Simisage', 'Thwackey', 'Primeape'],
+            'flores': ['Sunflora', 'Roserade', 'Floette', 'Florges', 'Lilligant', 'Hydrapple', 'Kirlia', 'Munna'],
+            'insetos': ['Heracross', 'Scizor', 'Joltik'],
+            'grama': ['Snivy', 'Sprigatito', 'Meowstic', 'Chesnaught']},
+ 'tocas': {'amigos': ['Pikachu', 'Minun', 'Pawmi']},
+}
+ZONAS = {
+ 'ninhos': {'aves': (64, 36, 340, 180), 'macacos': (380, 36, 644, 180), 'flores': (64, 212, 340, 368), 'insetos': (372, 212, 500, 368), 'grama': (512, 212, 644, 368)},
+ 'tocas': {'amigos': (64, 50, 300, 170), '_': (330, 40, 650, 368)},
+ 'caverna': {'_': (56, 36, 650, 368)}, 'beira': {'_': (40, 140, 664, 368)},
+}
+def grupo_de(lugar, esp):
+    for g, lst in GRUPO.get(lugar, {}).items():
+        if any(n in esp for n in lst): return g
+    return '_'
