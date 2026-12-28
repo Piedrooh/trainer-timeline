@@ -258,8 +258,8 @@ document.addEventListener('click',function(e){
     var zi=W.voa&&W.alt>4?9000:Math.round(W.y);if(zi!==W.zi){e.style.zIndex=zi;W.zi=zi;}
     /* nadando: a cara fica fora d'água e o corpo, para o lado oposto, some aos poucos dentro d'água */
     if(W.m.meio){var mg='';if(!(W.m.mx&&W.m.x.indexOf(s)>=0)){var lf=W.lin===8?(W.d>=5?1:W.d>=1&&W.d<=3?0:-1):(W.lin===2?W.lado:-1);
-        var dirG=W.lin===8&&W.d===4?'to bottom':lf===1?'to right':lf===0?'to left':'to top';
-        mg='linear-gradient('+dirG+',#000 48%,rgba(0,0,0,.28) 78%,rgba(0,0,0,.15))';}
+        var dirG=lf===1?'to right':lf===0?'to left':'to top';
+        mg='linear-gradient('+dirG+',#000 60%,rgba(0,0,0,.72) 82%,rgba(0,0,0,.55))';}
       if(mg!==W.mg){W.mg=mg;e.style.webkitMaskImage=mg;e.style.maskImage=mg;if(W.on){W.on.hidden=!mg;W.on.style.bottom=(o+2)+'px';}}}
     if(W.sb){W.sb.style.transform='translate3d('+Math.round(W.x-12)+'px,'+Math.round(W.y-4)+'px,0)';W.sb.style.opacity=Math.min(.45,W.alt/60)+'';}}
   function passo(W,dt){if(W.eu)return;

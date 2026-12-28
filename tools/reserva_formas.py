@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Formas alternativas do PMD SpriteCollab que substituem a forma normal no PokeRanch.
     python3 tools/reserva_formas.py
-Hoje: Wishiwashi em cardume (School Form, sprite/0746/0001), nadando com metade fora d'água.
+Hoje: Tauros (forma normal, trocando a sprite de Pokémon Ranger) e Wishiwashi em cardume (School Form, sprite/0746/0001), nadando com metade fora d'água.
 Saída: img/reserva/a/<nome>-<anim>.png e tools/reserva_formas.json (mesmo formato de reserva_ranger.json)."""
 import json, os, re
 import numpy as np
 from PIL import Image
 B = '/home/claude/pmdcollab/spritecollab'; R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FORMAS = {'wishiwashi': 'sprite/0746/0001'}
+FORMAS = {'wishiwashi': 'sprite/0746/0001', 'tauros': 'sprite/0128'}   # Tauros do PMD no lugar do de Pokémon Ranger (Bruno, 28/12)
 def anims(d):
     s = open(f'{B}/{d}/AnimData.xml').read(); out = {}
     for blk in re.findall(r'<Anim>(.*?)</Anim>', s, re.S):
@@ -28,7 +28,11 @@ def faixa(im, fh, linhas):
     out = Image.new('RGBA', (im.width, fh * len(linhas)))
     for i, l in enumerate(linhas): out.paste(im.crop((0, l * fh, im.width, (l + 1) * fh)), (0, i * fh))
     return out
-saida = {}
+saida = {}; artistas = []
+nomes = {}
+for l in open('/home/claude/credit_names.txt', encoding='utf-8').read().splitlines()[1:]:
+    p_ = l.split('\t')
+    if len(p_) >= 2: nomes.setdefault(p_[1], p_[0])
 for nome, d in FORMAS.items():
     A = anims(d); e = {}
     for an in ('Walk', 'Idle', 'Sleep', 'Hop', 'Attack', 'Hurt'):
@@ -42,4 +46,12 @@ for nome, d in FORMAS.items():
         fn = f'img/reserva/a/{nome}-forma-{an.lower()}.png'; st.save(os.path.join(R, fn), optimize=True)
         e[an.lower()] = [fn, fw, fh, len(du), du, pe(st, fw, fh)]
     saida[nome] = e; print(nome, {k: v[3] for k, v in e.items()})
+    cr = f'{B}/{d}/credits.txt'
+    if not os.path.exists(cr): cr = f'{B}/{os.path.dirname(d)}/credits.txt'
+    for l in open(cr, encoding='utf-8'):
+        p_ = l.rstrip('\n').split('\t')
+        if len(p_) >= 5:
+            nm = 'Spike Chunsoft' if p_[1] == 'CHUNSOFT' else nomes.get(p_[1], p_[1]).strip()
+            if nm and not nm.startswith('<@') and nm not in artistas: artistas.append(nm)
 json.dump(saida, open(os.path.join(R, 'tools', 'reserva_formas.json'), 'w'), indent=1)
+json.dump(artistas, open(os.path.join(R, 'tools', 'reserva_formas_artistas.json'), 'w'), ensure_ascii=False); print(artistas)

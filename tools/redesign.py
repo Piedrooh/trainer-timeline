@@ -60,10 +60,10 @@ _idx = _idx.replace('</main></div>', _cred + '</main></div>', 1)
 _idx = _idx.replace(f'Começar pelo capítulo 1 {paginas.SETA_D}</a>', f'Começar pelo capítulo 1 {paginas.SETA_D}</a>\n  <a class="gbtn wide go rch" href="rancho.html">PokeRanch {paginas.SETA_D}</a>', 1)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(_idx)
 _cr = _cred.replace('<p class="foot cred">', '').replace('</p>', '').replace('Pokémon da página inicial:', 'Pokémon do Rancho:')
-_ra = json.load(open('tools/reserva_anim.json', encoding='utf-8'))['artistas']
+_ra = json.load(open('tools/reserva_anim.json', encoding='utf-8'))['artistas'] + json.load(open('tools/reserva_formas_artistas.json', encoding='utf-8'))
 _todos = list(dict.fromkeys(list(_pmd['artistas']) + _ra))
 _cr = _cr.replace(H.escape(', '.join(_pmd['artistas'])), H.escape(', '.join(_todos)))
-_cr = _cr.replace('Pokémon do Rancho:', 'Pokémon do PokeRanch:') + ' Cenários: The Fan-tasy Tileset (Free), de Ventilatore; Serene Village, de LimeZu (CC BY 4.0); PixelWorlds Desert, de GrayCat Games; e Ashlands, de finalbossblues. Cores adaptadas em algumas áreas. Treinadores (Lunick e Solana), Sharpedo e Tauros: sprites de Pokémon Ranger, extraídas por Ragey. Casas: Ringtown de Pokémon Ranger, extraída por Vice. Árvores, pedras, fogo e outros objetos: Pokémon Ranger: Shadows of Almia, extraídos por Lemon, e Guardian Signs.'
+_cr = _cr.replace('Pokémon do Rancho:', 'Pokémon do PokeRanch:') + ' Cenários: The Fan-tasy Tileset (Free), de Ventilatore; Serene Village, de LimeZu (CC BY 4.0); PixelWorlds Desert, de GrayCat Games; e Ashlands, de finalbossblues. Cores adaptadas em algumas áreas. Treinadores (Lunick e Solana) e Sharpedo: sprites de Pokémon Ranger, extraídas por Ragey. Casas: Ringtown de Pokémon Ranger, extraída por Vice. Árvores, pedras, fogo e outros objetos: Pokémon Ranger: Shadows of Almia, extraídos por Lemon, e Guardian Signs.'
 open(os.path.join(out, 'rancho.html'), 'w', encoding='utf-8').write(paginas.page_reserva(up, HEAD, _pmd['walk'], json.load(open('tools/rancho.json', encoding='utf-8')), _cr, json.load(open('tools/reserva.json', encoding='utf-8'))))
 for i, c in enumerate(caps):
     open(os.path.join(out, 'regiao', c['slug'] + '.html'), 'w', encoding='utf-8').write(paginas.page_region(caps, i, up + '../', HEAD, SRC))

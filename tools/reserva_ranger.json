@@ -78,58 +78,5 @@
     0
    ]
   ]
- },
- "tauros": {
-  "walk": [
-   "img/reserva/a/tauros-walk.png",
-   48,
-   48,
-   4,
-   [
-    6,
-    6,
-    6,
-    6
-   ],
-   [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  ],
-  "idle": [
-   "img/reserva/a/tauros-idle.png",
-   48,
-   48,
-   1,
-   [
-    60
-   ],
-   [
-    0,
-    0
-   ]
-  ],
-  "attack": [
-   "img/reserva/a/tauros-attack.png",
-   48,
-   48,
-   4,
-   [
-    7,
-    7,
-    7,
-    7
-   ],
-   [
-    0,
-    0
-   ]
-  ]
  }
 }

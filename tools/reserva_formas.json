@@ -128,5 +128,122 @@
     62
    ]
   ]
+ },
+ "tauros": {
+  "walk": [
+   "img/reserva/a/tauros-forma-walk.png",
+   40,
+   56,
+   7,
+   [
+    8,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   [
+    15,
+    16,
+    21,
+    21,
+    18,
+    21,
+    21,
+    16
+   ]
+  ],
+  "idle": [
+   "img/reserva/a/tauros-forma-idle.png",
+   32,
+   56,
+   5,
+   [
+    40,
+    3,
+    6,
+    3,
+    2
+   ],
+   [
+    20,
+    20
+   ]
+  ],
+  "sleep": [
+   "img/reserva/a/tauros-forma-sleep.png",
+   32,
+   32,
+   2,
+   [
+    30,
+    35
+   ],
+   [
+    7
+   ]
+  ],
+  "hop": [
+   "img/reserva/a/tauros-forma-hop.png",
+   40,
+   96,
+   10,
+   [
+    2,
+    1,
+    2,
+    3,
+    4,
+    4,
+    3,
+    2,
+    1,
+    2
+   ],
+   [
+    40,
+    40
+   ]
+  ],
+  "attack": [
+   "img/reserva/a/tauros-forma-attack.png",
+   72,
+   80,
+   12,
+   [
+    1,
+    2,
+    4,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   [
+    14,
+    14
+   ]
+  ],
+  "hurt": [
+   "img/reserva/a/tauros-forma-hurt.png",
+   48,
+   64,
+   2,
+   [
+    2,
+    8
+   ],
+   [
+    30,
+    29
+   ]
+  ]
  }
 }

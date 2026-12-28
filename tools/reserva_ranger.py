@@ -15,13 +15,10 @@ MONS={
    # frente (barriga para a câmera), três quartos, lado, três quartos de costas, costas
    'grupos':{'frente':[90,91,92],'diag':[74,75,76],'lado':[87,88,73],'diag_c':[80,81,82],'costas':[84,85,86],
              'parado':[74,75],'mergulho':[55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70],'morde':[99,100,101]},
-   'walk':{'g':['frente','diag','lado','diag_c','costas','diag_c','lado','diag'],'du':9},'idle':{'g':'parado','du':14},
+   # sem as de costas: nadando, ele sempre mostra a cara (Bruno, 28/12)
+   'walk':{'g':['frente','diag','lado','diag','diag','diag','lado','diag'],'du':9},'idle':{'g':'parado','du':14},
    'extras':{'pose':('mergulho',5),'attack':('morde',8)}},
- # Tauros galopando; empina e bate as patas
- 'tauros':{'fonte':'tauros','cel':(48,48),
-   'grupos':{'galope':[34,35,36,37],'costas':[20,21],'parado':[7],'empina':[3,4,5,6]},
-   'walk':{'g':['galope','galope','galope','costas','costas','costas','galope','galope'],'du':6},'idle':{'g':'parado','du':60},
-   'extras':{'attack':('empina',7)}},
+ # Tauros saiu daqui: agora usa a sprite do PMD (tools/reserva_formas.py)
 }
 ESPELHO=[1,1,1,1,0,0,0,0]   # d0..d3 olham para a direita (espelho), d4..d7 para a esquerda
 def quadro(im,box):
