@@ -164,7 +164,7 @@ document.addEventListener('click',function(e){
   function dirDe(vx,vy){return [2,1,0,7,6,5,4,3][Math.round(Math.atan2(vy,vx)/Math.PI*4+8)%8];}
   function sorteia(l){return l[Math.floor(Math.random()*l.length)];}
   var S=1,Z=1,C=null,ws=[],camada=null,MB=null,MK=null,terra=[],agua=[];
-  function escala(){var base=Math.max(1,(box.clientWidth)/D.w);S=base*Z;mapa.style.transform='scale('+S+')';box.style.height=Z===1?Math.round(D.h*S)+'px':'';ajusta();}
+  function escala(){var base=Math.max(1,(box.offsetWidth-6)/D.w);box.style.overflow=Z===1&&box.offsetWidth-6>=D.w?'hidden':'auto';S=base*Z;mapa.style.transform='scale('+S+')';box.style.height=Math.round(D.h*base)+'px';ajusta();}
   var vx0=0,vy0=0,vw=0,vh=0;function ajusta(){vx0=box.scrollLeft/S;vy0=box.scrollTop/S;vw=box.clientWidth/S;vh=box.clientHeight/S;}
   box.addEventListener('scroll',ajusta,{passive:true});addEventListener('resize',escala);
   function chao(cx,cy){var r=C.andar[cy];return r?r[cx]:'#';}
