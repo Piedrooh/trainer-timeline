@@ -744,16 +744,16 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 /* =================== início: cor girando, lava lamp ===================
    leve no celular: a cor gira com hue-rotate numa camada só (sem repintar o gradiente),
    as bolhas já nascem desfocadas no próprio gradiente e só se movem com transform */
-@keyframes hgira{to{filter:hue-rotate(360deg)}}
-.home .bg{animation:hgira 180s linear infinite;will-change:filter}
+/* a cor gira mudando o tom (--hue) aos poucos pelo script, duas vezes por segundo, sem filtro animado em cima das bolhas */
+.home .bg{background:radial-gradient(120% 70% at 50% -10%,hsl(calc(262deg + var(--hue,0deg)) 70% 72%) 0%,hsl(calc(262deg + var(--hue,0deg)) 62% 57%) 35%,hsl(calc(262deg + var(--hue,0deg)) 55% 22%) 75%,hsl(calc(262deg + var(--hue,0deg)) 55% 12%) 100%)}
 .home .lava{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .home .lava i{position:absolute;bottom:-45vmax;display:block;border-radius:50%;will-change:transform;
-  background:radial-gradient(closest-side,hsla(var(--c),.55),hsla(var(--c),.28) 55%,hsla(var(--c),0));
+  background:radial-gradient(closest-side,hsl(calc(var(--c) + var(--hue,0deg)) var(--cs) / .55),hsl(calc(var(--c) + var(--hue,0deg)) var(--cs) / .28) 55%,hsl(calc(var(--c) + var(--hue,0deg)) var(--cs) / 0));
   animation:lava var(--t,30s) ease-in-out var(--d,0s) infinite alternate}
-.home .lava i:nth-child(1){left:-12%;width:52vmax;height:52vmax;--c:315,90%,65%;--t:38s}
-.home .lava i:nth-child(2){left:48%;width:44vmax;height:44vmax;--c:200,90%,62%;--t:30s;--d:-11s}
-.home .lava i:nth-child(3){left:18%;width:34vmax;height:34vmax;--c:35,95%,62%;--t:26s;--d:-18s}
-.home .lava i:nth-child(4){left:66%;width:28vmax;height:28vmax;--c:150,80%,58%;--t:34s;--d:-5s}
+.home .lava i:nth-child(1){left:-12%;width:52vmax;height:52vmax;--c:315deg;--cs:90% 65%;--t:38s}
+.home .lava i:nth-child(2){left:48%;width:44vmax;height:44vmax;--c:200deg;--cs:90% 62%;--t:30s;--d:-11s}
+.home .lava i:nth-child(3){left:18%;width:34vmax;height:34vmax;--c:35deg;--cs:95% 62%;--t:26s;--d:-18s}
+.home .lava i:nth-child(4){left:66%;width:28vmax;height:28vmax;--c:150deg;--cs:80% 58%;--t:34s;--d:-5s}
 @keyframes lava{0%{transform:translate3d(0,0,0) scale(1,1)}50%{transform:translate3d(4vw,-75vh,0) scale(1.12,.92)}100%{transform:translate3d(-3vw,-150vh,0) scale(.92,1.1)}}
 
 /* início: dois Pokémon do time frente a frente, ao fundo do topo */
@@ -766,7 +766,7 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 
 .home .foot.cred{font-size:11px;opacity:.6;max-width:720px;margin:4px auto 0;line-height:1.5}
 .home .walkers{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.home .walkers .wk{position:absolute;left:0;top:0;background-repeat:no-repeat;image-rendering:pixelated;opacity:.8;transition:opacity .6s ease;will-change:transform;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}
+.home .walkers .wk{position:absolute;left:0;top:0;background-repeat:no-repeat;image-rendering:pixelated;opacity:.8;transition:opacity .6s ease;will-change:transform}
 /* Rancho */
 .home .hero .gbtn.rch{margin-top:10px}
 .rancho main{max-width:1100px;margin:0 auto;padding:0 14px 40px}
@@ -778,7 +778,7 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .rancho .zona .zh b{font:800 italic 22px/1 Saira,system-ui,sans-serif;letter-spacing:.2px}
 .rancho .zona .zh span{font-size:13px;opacity:.92;flex:1;min-width:0}
 .rancho .zona .zh i{font-style:normal;font-weight:800;font-size:13px;background:rgba(255,255,255,.9);color:#222;border-radius:12px;padding:2px 9px;text-shadow:none}
-.rancho .rk{position:absolute;left:0;top:0;padding:0;border:0;background-color:transparent;background-repeat:no-repeat;image-rendering:pixelated;cursor:pointer;will-change:transform;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
+.rancho .rk{position:absolute;left:0;top:0;padding:0;border:0;background-color:transparent;background-repeat:no-repeat;image-rendering:pixelated;cursor:pointer;will-change:transform}
 .rancho .rk .tag{position:absolute;left:50%;bottom:100%;transform:translate(-50%,4px);white-space:nowrap;background:#fff;color:#1d1d2b;font:700 12px/1.2 system-ui,sans-serif;padding:4px 9px;border-radius:10px;box-shadow:0 3px 8px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .rancho .rk.on .tag,.rancho .rk:focus-visible .tag{opacity:1;transform:translate(-50%,-4px)}
 .rancho .z-floresta{background:linear-gradient(180deg,#bfe6ff 0%,#a8dca0 40%,#5fae4f 41%,#4c9a3e 100%)}
@@ -803,6 +803,8 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .reserva .mapa{position:relative;transform-origin:0 0;image-rendering:pixelated}
 .reserva .mapa .chao{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none;user-select:none}
 .reserva .ob{position:absolute;background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none}
+.reserva .ob.anim{animation-name:quadros;animation-iteration-count:infinite}
+@keyframes quadros{to{background-position:var(--tw) 0}}
 .reserva .fios{position:absolute;left:0;top:0;z-index:8000;pointer-events:none;overflow:visible}
 .reserva .fios path{fill:none;stroke:#2b2f3f;stroke-width:1}
 .reserva .placa{position:absolute;z-index:9500;transform:translate(-50%,-50%);white-space:nowrap;background:#7a4d2b;color:#fff3d6;font:800 11px/1 system-ui,sans-serif;letter-spacing:.3px;padding:5px 8px;border-radius:6px;border:2px solid #4a2c16;box-shadow:0 3px 0 #3a2210,0 4px 8px rgba(0,0,0,.35);pointer-events:none;text-transform:uppercase}

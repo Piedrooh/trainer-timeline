@@ -41,7 +41,7 @@ document.addEventListener('click',function(e){
   var lv=document.createElement('div');lv.className='lava';lv.innerHTML='<i></i><i></i><i></i><i></i>';bg.insertBefore(lv,bg.firstChild);
   /* a cor do fundo dá uma volta completa a cada 3 minutos, em passos de 1 grau */
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  var h=Math.floor(Math.random()*360);bg.style.setProperty('--hue',h+'deg');
+  var h=0;
   setInterval(function(){if(document.hidden)return;h=(h+1)%360;bg.style.setProperty('--hue',h+'deg');},500);
 })();
 
