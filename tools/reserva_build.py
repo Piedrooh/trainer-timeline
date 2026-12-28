@@ -393,6 +393,7 @@ class Cena:
             elif nome.startswith('arv') and not nome.startswith('arv_seca'): tapa(cx - w * .34, by - 18, cx + w * .34, by + 6)
             elif nome in ('palmeira', 'palmeira_p'): tapa(cx - 7, by - 9, cx + 7, by + 1)
             elif nome.startswith('arv_seca'): tapa(cx - w * .3, by - 14, cx + w * .3, by + 5)
+            elif nome in ('house_azul', 'house_vermelha', 'house_laranja', 'house_base'): tapa(x + 1, y + 8, x + w - 1, by + 5)   # visto de cima: o telhado também é o prédio
             elif nome.startswith('house') or nome == 'gerador': tapa(x + 1, by - 46, x + w - 1, by + 5)
             elif nome == 'torre': tapa(cx - 19, by - 12, cx + 19, by + 4)
             elif nome == 'cerca': tapa(x, by - 8, x + w, by + 1)
@@ -438,7 +439,7 @@ def c_centro():
     linha(c.rv, [(22, -1), (22, 27)], 1.8); linha(c.rv, [(-1, 16), (45, 16)], 1.8)
     blob(c.gv, 22, 16, 5, 2, .2); blob(c.gv, 8, 5, 2.5, 2, .5); blob(c.gv, 37, 22, 2.5, 2, .5)
     for _ in range(12): blob(c.gp, c.rr.randrange(CW), c.rr.randrange(CH), c.rr.uniform(1.2, 2.6), 1, .6)
-    c.predio('house_base', 12, 12, 10, 3); c.predio('house_vermelha', 32, 12, 11, 3)
+    c.predio('house_base', 12, 12, 10, 7); c.predio('house_vermelha', 32, 12, 11, 7)
     for n, x, y in [('well_hay_1', 27, 20), ('bulletinboard_1', 17, 19), ('bench_3', 14, 19), ('bench_3', 30, 19), ('caixa_correio', 24.6, 12),
                     ('caixa_r', 4.5, 12), ('barrel_small_empty', 4.6, 13), ('sack_3', 20, 11), ('canteiro', 19, 13), ('placa_r', 20.5, 15),
                     ('canteiro', 25, 13), ('table_medium_1', 33.5, 19), ('basket_empty', 34.6, 19), ('sign_1', 24, 23)]:
@@ -470,7 +471,7 @@ def c_campo():
         for x in range(x0, x1, 3): c.poe('cerca', x + 1.5, y0, 3); c.poe('cerca', x + 1.5, y1, 3)
         for y in range(y0 + 1, y1 + 1, 2): c.poe('cerca_v', x0 + .2, y, 1); c.poe('cerca_v', x1 - .2 + 1, y, 1)
     curral(4, 3, 16, 11)
-    c.predio('house_laranja', 34, 9, 11, 3)
+    c.predio('house_laranja', 34, 9, 11, 7)
     for n, x, y in [('haystack_2', 7, 6), ('haystack_2', 13, 8), ('haystack_2', 39, 11), ('sack_3', 29, 11), ('barrel_small_empty', 28, 11), ('caixa_r', 39.5, 13), ('tronco_r', 25, 6)]: c.poe(n, x, y, 2)
     for y in range(14, 19, 2):   # plantação
         for x in range(4, 16, 2): c.poe(c.rr.choice(['florv0', 'florv1', 'florb0', 'florb1']), x + .5, y, 1, chao=True); c.bloq[y, x] = 1
@@ -506,7 +507,7 @@ def c_dojo():
     c = Cena('dojo', 13)
     blob(c.gv, 22, 14, 7.5, 2, .12)
     linha(c.rv, [(22, 27), (22, 22)], 1.6)
-    c.predio('house_azul', 22, 6, 11, 3)
+    c.predio('house_azul', 22, 6, 11, 7)
     for x, y in [(15, 10), (29, 10), (15, 18), (29, 18)]: c.poe('tocha', x, y, 1)
     for x, y in [(17, 11), (27, 11), (17, 17), (27, 17)]: c.poe('chopped_tree_1', x, y, 2)
     for n, x, y in [('fireplace_1', 22, 17), ('crate_water_1', 13, 8), ('barrel_small_empty', 31.5, 8), ('caixa_r', 33, 9), ('table_medium_1', 12, 18)]: c.poe(n, x, y, 1)
