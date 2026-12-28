@@ -184,7 +184,19 @@ add('rocha_red', pecas(o1(90))[0]); add('rocha_red_v', pecas(o1(101))[0]); add('
 add('caixa_r', pecas(o1(12))[0]); add('caixa_verde', o2(19)); add('placa_r', o2(74)); add('folhas_r', o2(168))
 add('cerca_r', o2(2)); _tr = pecas(o2(44)); add('tronco_r', _tr[0]); add('tronco_r2', _tr[1]); add('tronco_obst', pecas(rg('log.png', (0, 0, 280, 70), (0, 38, 255)))[0])
 add('pedra_obst', pecas(rg('rock.png', (0, 0, 310, 130), (0, 38, 255)))[0])
-for _n, _fs in add_anim_tarde: add_anim(_n, [o2(i) for i in _fs], 190)
+def balanca(im):
+    """folhas ao vento: a copa entorta 1 px (2 px no alto) para um lado e para o outro; o tronco fica parado"""
+    a = np.array(im); h = a.shape[0]; fs = []
+    for d in (0, 1, 0, -1):
+        b = np.zeros_like(a)
+        for y in range(h):
+            sh = 0 if y >= h * .62 else (d if y >= h * .3 else 2 * d)
+            b[y] = np.roll(a[y], sh, axis=0)
+            if sh > 0: b[y, :sh] = 0
+            elif sh < 0: b[y, sh:] = 0
+        fs.append(Image.fromarray(b))
+    return fs
+for _n, _fs in add_anim_tarde: add_anim(_n, balanca(o2(_fs[0])), 420)
 NATIVO.add('arv_neve')
 add_anim('rocha_lava', pecas(o2(1)), 220)
 add_anim('tocha', [o2(i) for i in (15, 16, 17, 18)], 120)

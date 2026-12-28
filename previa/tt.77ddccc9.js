@@ -256,7 +256,11 @@ document.addEventListener('click',function(e){
     var px=Math.round(W.x-s[0]/2),py=Math.round(W.y-s[1]+o*(W.m.k||1)-W.alt);
     var tr='translate3d('+px+'px,'+py+'px,0)'+(W.m.k!==1?' scale('+W.m.k+')':'');if(tr!==W.tr){e.style.transform=tr;W.tr=tr;}
     var zi=W.voa&&W.alt>4?9000:Math.round(W.y);if(zi!==W.zi){e.style.zIndex=zi;W.zi=zi;}
-    if(W.m.meio){var cl=(W.m.mx&&W.m.x.indexOf(s)>=0)?0:o+Math.round((W.m.ch||24)*W.m.meio);if(cl!==W.cl){W.cl=cl;e.style.clipPath=cl?'inset(-80px -80px '+cl+'px -80px)':'';if(W.on)W.on.style.bottom=(cl-3)+'px';W.on.hidden=!cl;}}
+    /* nadando: a cara fica fora d'água e o corpo, para o lado oposto, some aos poucos dentro d'água */
+    if(W.m.meio){var mg='';if(!(W.m.mx&&W.m.x.indexOf(s)>=0)){var lf=W.lin===8?(W.d>=5?1:W.d>=1&&W.d<=3?0:-1):(W.lin===2?W.lado:-1);
+        var dirG=W.lin===8&&W.d===4?'to bottom':lf===1?'to right':lf===0?'to left':'to top';
+        mg='linear-gradient('+dirG+',#000 48%,rgba(0,0,0,.28) 78%,rgba(0,0,0,.15))';}
+      if(mg!==W.mg){W.mg=mg;e.style.webkitMaskImage=mg;e.style.maskImage=mg;if(W.on){W.on.hidden=!mg;W.on.style.bottom=(o+2)+'px';}}}
     if(W.sb){W.sb.style.transform='translate3d('+Math.round(W.x-12)+'px,'+Math.round(W.y-4)+'px,0)';W.sb.style.opacity=Math.min(.45,W.alt/60)+'';}}
   function passo(W,dt){if(W.eu)return;
     var s=W.s;W.ft+=dt;if(W.ft>=(s[3][W.f]||8)/60){W.ft=0;W.f++;if(W.f>=s[2]){W.f=0;W.volta++;}}
