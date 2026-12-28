@@ -243,7 +243,7 @@ document.addEventListener('click',function(e){
   // botões das áreas e zoom
   function vai(a){var p=document.getElementById('area-'+a);if(!p)return;var x=parseFloat(p.style.left)*S-box.clientWidth/2,y=parseFloat(p.style.top)*S-box.clientHeight/2+40;box.scrollTo({left:x,top:y,behavior:'smooth'});}
   document.querySelectorAll('.reserva .ir').forEach(function(b){b.addEventListener('click',function(){vai(b.dataset.ir);});});
-  var z=document.querySelector('.reserva .zoom');z.addEventListener('click',function(){var cx=(box.scrollLeft+box.clientWidth/2)/S,cy=(box.scrollTop+box.clientHeight/2)/S;escala(S===1?2:1);z.setAttribute('aria-pressed',S===2);z.textContent=S===2?'Afastar':'Aproximar';box.scrollLeft=cx*S-box.clientWidth/2;box.scrollTop=cy*S-box.clientHeight/2;ajusta();});
+  var z=document.querySelector('.reserva .zm');z.addEventListener('click',function(){var cx=(box.scrollLeft+box.clientWidth/2)/S,cy=(box.scrollTop+box.clientHeight/2)/S;escala(S===1?2:1);z.setAttribute('aria-pressed',S===2);z.textContent=S===2?'Afastar':'Aproximar';box.scrollLeft=cx*S-box.clientWidth/2;box.scrollTop=cy*S-box.clientHeight/2;ajusta();});
   mapa.addEventListener('click',function(){mapa.querySelectorAll('.rk.on').forEach(function(o){o.classList.remove('on');});});
   escala(1);requestAnimationFrame(function(){vai('centro');setTimeout(ajusta,400);});
   if(calmo)return;

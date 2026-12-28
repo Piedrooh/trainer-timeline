@@ -485,7 +485,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
   <h2 class="hn">Reserva do Professor Willow</h2>
   <p class="hg">Os Pokémon do time vivem aqui, cada um no seu habitat. Arraste o mapa para explorar e toque em um Pokémon para ver o apelido.</p>
 </section>
-<nav class="irs" aria-label="Áreas da reserva">{chips}<button type="button" class="zoom" aria-pressed="false">Aproximar</button></nav>
+<nav class="irs" aria-label="Áreas da reserva">{chips}<button type="button" class="zm" aria-pressed="false">Aproximar</button></nav>
 <div class="mapa-box"><div class="mapa" style="width:{dados['w']}px;height:{dados['h']}px"><img class="chao" src="{u}img/reserva/mapa.png" width="{dados['w']}" height="{dados['h']}" alt="Mapa da reserva"></div></div>
 <p class="foot cred">{credito}</p>
 </main></div>
