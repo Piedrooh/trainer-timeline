@@ -190,7 +190,7 @@ document.addEventListener('click',function(e){
     else if(st==='para'||st==='vai'&&W.chegou)s=m.i;
     else if(st==='dorme'){s=m.z;lin=1;}
     else if(st==='acao')s=W.ac;
-    else if((st==='voo'||st==='plana')&&m.f){s=m.f;lin=8;}
+    else if((st==='voo'||st==='plana'||st==='sobe'||st==='desce')&&m.f){s=m.f;lin=8;}   /* decolando, voando e pousando: bate as asas */
     else{s=m.w;lin=8;}
     W.lin=lin;e.style.width=s[0]+'px';e.style.height=s[1]+'px';W.s=s;W.f=0;W.ft=0;W.volta=0;
     if(W.bl)W.bl.style.bottom=((s[4][lin===2?W.lado:0]||0)+(m.ch||24)+2)+'px';}
