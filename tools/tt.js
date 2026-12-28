@@ -61,3 +61,51 @@ document.addEventListener('click',function(e){
   poe(0);poe(1);
   var vez=0;setInterval(function(){if(!document.hidden){poe(vez);vez=1-vez;}},9000);
 })();
+
+/* início: alguns Pokémon do time passeando pela página, atrás do conteúdo, com a animação de andar (PMD);
+   andam em uma das 8 direções, às vezes param, e de tempos em tempos um vai embora e outro chega */
+(function(){
+  var h=document.querySelector('.home .hero[data-walk]');if(!h||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var l=h.dataset.walk.split(',').filter(Boolean).map(function(x){var p=x.split('|');return {u:p[0],w:+p[1],h:+p[2],n:+p[3],iu:p[4],iw:+p[5],ih:+p[6],in_:+p[7],ims:+p[8]};});
+  if(l.length<4)return;
+  var bg=document.querySelector('.home .bg'),lay=document.createElement('div');lay.className='walkers';lay.setAttribute('aria-hidden','true');
+  (bg&&bg.parentNode?bg.parentNode.insertBefore(lay,bg.nextSibling):document.body.appendChild(lay));
+  var D=[[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]],quantos=innerWidth<600?3:5,ws=[],usados={};
+  function k(){return innerWidth<600?1.5:2;}
+  function sorteia(){var s,t=0;do{s=l[Math.floor(Math.random()*l.length)];t++}while(usados[s.u]&&t<40);usados[s.u]=1;return s;}
+  function novo(){
+    var s=sorteia(),el=document.createElement('i'),z=k();el.className='wk';lay.appendChild(el);
+    var W={s:s,el:el,z:z,x:Math.random()*(innerWidth-s.w*z),y:innerHeight*(.25+Math.random()*.7)-s.h*z,d:Math.floor(Math.random()*8),f:0,ft:0,para:0,muda:2+Math.random()*4,v:26+Math.random()*16,vai:0};
+    var im=new Image();im.onload=function(){el.style.opacity='';};im.src=s.u;
+    el.style.opacity=0;anda(W);ws.push(W);return W;
+  }
+  function anda(W){var s=W.s,z=W.z;W.el.style.width=s.w*z+'px';W.el.style.height=s.h*z+'px';W.el.style.backgroundImage='url('+s.u+')';W.el.style.backgroundSize=(s.w*s.n*z)+'px '+(s.h*8*z)+'px';W.parado=0;}
+  function para(W){var s=W.s,z=W.z,lado=D[W.d][0]<0?1:0;W.el.style.width=s.iw*z+'px';W.el.style.height=s.ih*z+'px';W.el.style.backgroundImage='url('+s.iu+')';W.el.style.backgroundSize=(s.iw*s.in_*z)+'px '+(s.ih*2*z)+'px';W.parado=1;W.lado=lado;W.f=0;}
+  function desenha(W){
+    var s=W.s,z=W.z,el=W.el;
+    if(W.parado){el.style.backgroundPosition=(-W.f*s.iw*z)+'px '+(-W.lado*s.ih*z)+'px';el.style.transform='translate3d('+Math.round(W.x+(s.w-s.iw)*z/2)+'px,'+Math.round(W.y+(s.h-s.ih)*z)+'px,0)';}
+    else{el.style.backgroundPosition=(-W.f*s.w*z)+'px '+(-W.d*s.h*z)+'px';el.style.transform='translate3d('+Math.round(W.x)+'px,'+Math.round(W.y)+'px,0)';}
+  }
+  for(var i=0;i<quantos;i++)novo();
+  var t0=performance.now();
+  function passo(t){
+    var dt=Math.min(.1,(t-t0)/1000);t0=t;
+    if(!document.hidden){
+      for(var i=ws.length-1;i>=0;i--){var W=ws[i],s=W.s,z=W.z;
+        W.ft+=dt;var fr=W.parado?s.ims/1000:.11;if(W.ft>=fr){W.ft=0;W.f=(W.f+1)%(W.parado?s.in_:s.n);}
+        if(W.parado){W.para-=dt;if(W.para<=0){anda(W);W.muda=2+Math.random()*4;}}
+        else{
+          var dd=D[W.d],m=dd[0]&&dd[1]?.7071:1;W.x+=dd[0]*m*W.v*dt;W.y+=dd[1]*m*W.v*dt;W.muda-=dt;
+          var mx=innerWidth-s.w*z,my=innerHeight-s.h*z,fora=W.x<-4||W.x>mx+4||W.y<innerHeight*.15||W.y>my+4;
+          if(W.vai){if(W.x<-s.w*z-20||W.x>innerWidth+20||W.y<-s.h*z-20||W.y>innerHeight+20){W.el.remove();delete usados[s.u];ws.splice(i,1);novo();continue;}}
+          else if(fora){W.x=Math.max(-4,Math.min(mx+4,W.x));W.y=Math.max(innerHeight*.15,Math.min(my+4,W.y));var cx=innerWidth/2-W.x,cy=innerHeight*.6-W.y;W.d=[2,1,0,7,6,5,4,3][Math.round((Math.atan2(cy,cx)/Math.PI*4+8))%8];W.muda=1.5+Math.random()*3;}
+          else if(W.muda<=0){if(Math.random()<.35){W.para=1.5+Math.random()*3;para(W);}else{W.d=(W.d+[1,-1,2,-2,0][Math.floor(Math.random()*5)]+8)%8;W.muda=2+Math.random()*4;}}
+        }
+        desenha(W);
+      }
+    }
+    requestAnimationFrame(passo);
+  }
+  requestAnimationFrame(passo);
+  setInterval(function(){if(document.hidden||!ws.length)return;var cand=ws.filter(function(w){return !w.vai});if(!cand.length)return;var W=cand[Math.floor(Math.random()*cand.length)];if(W.parado)anda(W);W.vai=1;W.d=W.x<innerWidth/2?6:2;},14000);
+})();
