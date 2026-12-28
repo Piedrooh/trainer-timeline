@@ -301,13 +301,15 @@ document.addEventListener('click',function(e){
   var CORES_DIA=[[0,62,76,140],[4.5,62,76,140],[6,190,150,170],[7.5,255,255,255],[16.5,255,255,255],[18,255,188,140],[19.3,120,112,168],[20.5,62,76,140],[24,62,76,140]];
   function hora(){var h=QS.get('hora');if(h!==null&&h!==''&&!isNaN(+h))return (+h)%24;var d=new Date();return d.getHours()+d.getMinutes()/60;}
   function corDia(h){for(var i=1;i<CORES_DIA.length;i++){var a=CORES_DIA[i-1],b=CORES_DIA[i];if(h<=b[0]){var t=(h-a[0])/(b[0]-a[0]);return [0,1,2].map(function(k){return a[k+1]+(b[k+1]-a[k+1])*t;});}}return [255,255,255];}
-  function climaDe(nome){var q=QS.get('clima');if(q)return q==='limpo'?null:q;var c=CLIMA[nome];if(!c)return null;
+  function climaDe(nome){var q=QS.get('clima'),c=CLIMA[nome];if(!c)return null;
+    /* ?clima= liga o clima, mas cada área só tem o seu (chuva não cai na lava); chuva e tempestade valem nas áreas verdes */
+    if(q){if(q==='limpo')return null;if((q==='chuva'||q==='tempestade')&&(c[0]==='chuva'||c[0]==='tempestade'))return q;return c[0];}
     var s=Math.floor(Date.now()/108e5)*31,i;for(i=0;i<nome.length;i++)s=(s*33+nome.charCodeAt(i))%2147483647;s=(s*16807)%2147483647;return (s/2147483647)<c[1]?c[0]:null;}
   function ceu(nome){
     var tipo=climaDe(nome),noite=document.createElement('div'),luzes=[],cv=null,g=null,ps=[],pingos=[],flash=0,prox=4+Math.random()*6;
     noite.className='noite';camada.appendChild(noite);
     /* luz das tochas, fogueiras e máquinas acesas à noite */
-    C.objs.forEach(function(o){var t=D.tam[o[0]];if(t[2]>1){var l=document.createElement('i');l.className='luz';var r=Math.max(40,t[0]*2.2);l.style.cssText='left:'+(o[1]+t[0]/2-r/2)+'px;top:'+(o[2]+t[1]*.55-r/2)+'px;width:'+r+'px;height:'+r+'px';camada.appendChild(l);luzes.push(l);}});
+    C.objs.forEach(function(o){var t=D.tam[o[0]];if(t[2]>1&&/tocha|fogo|lava|maquina/.test(o[0])){var l=document.createElement('i');l.className='luz';var r=Math.max(40,t[0]*2.2);l.style.cssText='left:'+(o[1]+t[0]/2-r/2)+'px;top:'+(o[2]+t[1]*.55-r/2)+'px;width:'+r+'px;height:'+r+'px';camada.appendChild(l);luzes.push(l);}});
     C.lava.forEach(function(v){var l=document.createElement('i');l.className='luz';l.style.cssText='left:'+(v[0]-16)+'px;top:'+(v[1]-16)+'px;width:'+(v[2]+32)+'px;height:'+(v[3]+32)+'px';camada.appendChild(l);luzes.push(l);});
     function pinta(){var c=corDia(hora());if(tipo==='chuva'||tipo==='tempestade')c=c.map(function(v,k){return v*[.68,.72,.82][k];});else if(tipo==='areia')c=c.map(function(v,k){return v*[1,.86,.66][k];});else if(tipo==='neve')c=c.map(function(v,k){return v*[.8,.84,.94][k];});
       noite.style.backgroundColor='rgb('+c.map(Math.round).join(',')+')';var esc=1-(c[0]+c[1]+c[2])/765;luzes.forEach(function(l){l.style.opacity=Math.min(1,Math.max(0,(esc-.18)*2.2)).toFixed(2);});if(cv)cv.style.opacity=(1-esc*.55).toFixed(2);CEU&&(CEU.escuro=esc);}
