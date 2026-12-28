@@ -873,3 +873,8 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .reserva .rk .onda{top:auto;left:12%;right:12%}
 .reserva .rk .onda[hidden]{display:none!important}
 .reserva .rk:has(.onda) .onda{display:block}
+
+/* dia e noite + clima */
+.reserva .noite{position:absolute;inset:0;z-index:9000;pointer-events:none;mix-blend-mode:multiply;transition:background-color 2s}
+.reserva .luz{position:absolute;z-index:9010;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(255,196,110,.55),rgba(255,150,60,.18) 45%,rgba(255,120,40,0) 70%);mix-blend-mode:screen;opacity:0;transition:opacity 2s}
+.reserva .clima{position:absolute;left:0;top:0;z-index:9100;pointer-events:none;image-rendering:pixelated}
