@@ -94,7 +94,11 @@ add('palmeira', dz(5, 9, 3, 4)); add('palmeira_p', dz(2, 9, 3, 2)); add('cacto',
 add('pedrinha_d', dz(2, 11, 1, 1)); add('pedrinha_d2', dz(3, 11, 1, 1)); add('mesa', dz(8, 9, 4, 4)); add('arb_d', dz(3, 10, 1, 1))
 # cinzas
 az = lambda tx, ty, w, h: cut(ASH, tx, ty, w, h)
-add('arv_seca', az(35, 2, 4, 6)); add('arv_seca2', az(33, 3, 2, 5)); add('toco', az(31, 5, 1, 3)); add('toco2', az(32, 4, 1, 4))
+def junta(im):   # no tileset o tronco e as raízes vêm separados por uma faixa vazia: cola os dois
+    import numpy as _n
+    a = _n.array(im); cheia = a[..., 3].any(1); ys = _n.where(cheia)[0]; a = a[ys[0]:ys[-1] + 1]; cheia = cheia[ys[0]:ys[-1] + 1]
+    return Image.fromarray(a[cheia])
+add('arv_seca', az(35, 2, 4, 5)); add('arv_seca2', az(33, 3, 2, 4));   # a linha de baixo do tileset são raízes soltas, não o pé da árvore add('toco', az(31, 5, 1, 3)); add('toco2', az(32, 4, 1, 4))
 add('espinhos', az(23, 14, 2, 2)); add('espinhos2', az(26, 14, 2, 2)); add('espinho', az(20, 14, 1, 2)); add('rocha_c', az(26, 12, 2, 2)); add('rocha_c2', az(20, 12, 2, 1))
 add('osso', az(20, 16, 1, 1)); add('cranio', az(22, 16, 1, 1)); add('arb_c', az(20, 11, 2, 1)); add('tronco_c', az(31, 2, 2, 1)); add('lapide', az(24, 16, 1, 1)); add('lapide2', az(25, 16, 1, 1))
 from PIL import ImageDraw

@@ -109,6 +109,11 @@
   "esp": "Garchomp",
   "ape": "Kharkarias"
  },
+ "gimmighoul-roaming-s": {
+  "area": "escura",
+  "esp": "Gimmighoul",
+  "ape": "ElDorado"
+ },
  "glalie": {
   "area": "neve",
   "esp": "Glalie",
@@ -203,6 +208,11 @@
   "area": "usina",
   "esp": "Minun",
   "ape": ""
+ },
+ "miraidon": {
+  "area": "usina",
+  "esp": "Miraidon",
+  "ape": "Agias"
  },
  "mudsdale": {
   "area": "montanha",

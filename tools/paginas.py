@@ -459,6 +459,7 @@ VOO = {'swellow': ('img/pmd/float/swellow.png', 40, 24, 4)}   # o Float do Salam
 
 VOADORES = {'salamence', 'swellow', 'corvisquire', 'talonflame', 'togekiss'}
 NADADORES = {'carvanha', 'wishiwashi'}
+FORA = {'rillaboom', 'sirfetchd'}   # os do Champions são os mesmos de antes, já evoluídos (Bruno, 28/12); os do GO já moram pela região de origem
 AJUSTE_K = {'quaquaval': 1.4,   # a crista alta faz o corpo parecer pequeno
             'dratini': 1.1}     # 1,8 m de comprimento, mas é fino e fica enrolado
 
@@ -476,7 +477,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
     for w in walk:
         p = w.split('|'); nome = os.path.basename(p[0])[:-4]
         d = info_mons.get(nome); A = anim.get(nome)
-        if not d or not A:
+        if not d or not A or nome in FORA:
             continue
         # todas as folhas do Pokémon numa imagem só (atlas): trocar de animação não troca de imagem, então nada pisca
         fs = [('w', [p[0], int(p[1]), int(p[2]), int(p[3]), A['walk']['du'], A['walk']['o']]), ('i', A['idle'])]
