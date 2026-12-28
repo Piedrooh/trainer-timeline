@@ -454,7 +454,7 @@ def page_ranch(u, HEAD, walk, info_mons, credito):
 
 
 # ---------- Reserva do Professor Willow: um mapa só, com cada Pokémon no seu habitat ----------
-VOO = {'swellow': ('img/pmd/float/swellow.png', 40, 24, 4)}   # o Float do Salamence é ele deitado; no ar ele usa o andar (asas abertas)
+VOO = {}   # o Float do PMD do Salamence e do Swellow é deitado e olha sempre para o mesmo lado: no ar eles usam o andar, de asas abertas
 
 
 VOADORES = {'salamence', 'swellow', 'corvisquire', 'talonflame', 'togekiss'}
