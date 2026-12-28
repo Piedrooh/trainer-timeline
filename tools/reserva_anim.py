@@ -8,7 +8,7 @@ nomes = {}
 for l in open(B + '/credit_names.txt', encoding='utf-8').read().splitlines()[1:]:
     p = l.split('\t')
     if len(p) >= 2: nomes.setdefault(p[1], p[0])
-USADAS = {'Walk', 'Idle', 'Sleep', 'Eat', 'Pose', 'Hop'}
+USADAS = {'Walk', 'Idle', 'Sleep', 'Eat', 'Pose', 'Hop', 'Attack', 'Hurt'}
 
 def anims(d):
     s = open(f'{B}/{d}/AnimData.xml').read(); out = {}
@@ -42,7 +42,7 @@ for nome, d in caminhos.items():
     wp = walk[nome].split('|')
     wim = Image.open(R + '/' + wp[0]).convert('RGBA')
     e['walk'] = {'du': A['Walk'][2], 'o': pe(wim, int(wp[1]), int(wp[2]))}
-    for an in ('Idle', 'Sleep', 'Eat', 'Pose', 'Hop'):
+    for an in ('Idle', 'Sleep', 'Eat', 'Pose', 'Hop', 'Attack', 'Hurt'):
         p = f'{B}/{d}/{an}-Anim.png'
         if an not in A or not os.path.exists(p): continue
         fw, fh, du = A[an]; im = Image.open(p).convert('RGBA'); rows = im.height // fh
@@ -51,7 +51,7 @@ for nome, d in caminhos.items():
         else: st = faixa(im, fh, [0, 0])
         if st.getbbox() is None: continue
         fn = f'img/reserva/a/{nome}-{an.lower()}.png'; st.save(R + '/' + fn, optimize=True)
-        e[an.lower()] = [fn, fw, fh, len(du), du, pe(st, fw, fh, an == 'Hop')]
+        e[an.lower()] = [fn, fw, fh, len(du), du, pe(st, fw, fh, an in ('Hop', 'Attack', 'Hurt'))]
     dados[nome] = e
     cr = f'{B}/{d}/credits.txt'
     if not os.path.exists(cr): cr = f'{B}/{os.path.dirname(d)}/credits.txt'
