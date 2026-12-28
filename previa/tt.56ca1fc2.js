@@ -307,7 +307,8 @@ document.addEventListener('click',function(e){
   var CLIMA={centro:['chuva',.3],floresta:['chuva',.35],campo:['chuva',.3],jardim:['chuva',.3],dojo:['chuva',.3],usina:['tempestade',.35],escura:['chuva',.45],lago:['chuva',.35],vale:['chuva',.25],neve:['neve',.7],montanha:['areia',.35],vulcao:['areia',.4]};
   /* cor multiplicada sobre o mapa ao longo do dia: [hora, r, g, b] */
   var CORES_DIA=[[0,62,76,140],[4.5,62,76,140],[6,190,150,170],[7.5,255,255,255],[16.5,255,255,255],[18,255,188,140],[19.3,120,112,168],[20.5,62,76,140],[24,62,76,140]];
-  function hora(){var h=QS.get('hora');if(h!==null&&h!==''&&!isNaN(+h))return (+h)%24;var d=new Date();return d.getHours()+d.getMinutes()/60;}
+  function hora(){var h=QS.get('hora'),r=QS.get('rapido');if(r!==null&&h&&!isNaN(+h))return (+h+performance.now()/6e4)%24;   /* ?rapido: uma hora por minuto, para testar */
+    if(h!==null&&h!==''&&!isNaN(+h))return (+h)%24;var d=new Date();return d.getHours()+d.getMinutes()/60;}
   function corDia(h){for(var i=1;i<CORES_DIA.length;i++){var a=CORES_DIA[i-1],b=CORES_DIA[i];if(h<=b[0]){var t=(h-a[0])/(b[0]-a[0]);return [0,1,2].map(function(k){return a[k+1]+(b[k+1]-a[k+1])*t;});}}return [255,255,255];}
   function climaDe(nome){var q=QS.get('clima'),c=CLIMA[nome];if(!c)return null;
     /* ?clima= liga o clima, mas cada área só tem o seu (chuva não cai na lava); chuva e tempestade valem nas áreas verdes */
@@ -323,7 +324,7 @@ document.addEventListener('click',function(e){
     function pinta(){var c=corDia(hora());if(tipo==='chuva'||tipo==='tempestade')c=c.map(function(v,k){return v*[.68,.72,.82][k];});else if(tipo==='areia')c=c.map(function(v,k){return v*[1,.86,.66][k];});else if(tipo==='neve')c=c.map(function(v,k){return v*[.8,.84,.94][k];});
       noite.style.backgroundColor='rgb('+c.map(Math.round).join(',')+')';var esc=1-(c[0]+c[1]+c[2])/765;luzes.forEach(function(l){l.style.opacity=Math.min(1,Math.max(0,(esc-.18)*2.2)).toFixed(2);});if(cv)cv.style.opacity=(1-esc*.55).toFixed(2);CEU&&(CEU.escuro=esc);}
     pinta();
-    CEU={escuro:0,tipo:tipo,t:0,passo:function(dt){this.t+=dt;if(this.t>30){this.t=0;pinta();}if(g)anima(dt);}};pinta();
+    CEU={escuro:0,tipo:tipo,t:0,passo:function(dt){this.t+=dt;if(this.t>(QS.get('rapido')!==null?2:30)){this.t=0;pinta();}if(g)anima(dt);}};pinta();
     if(!tipo||calmo)return;
     cv=document.createElement('canvas');cv.className='clima';cv.width=D.w;cv.height=D.h;camada.appendChild(cv);g=cv.getContext('2d');pinta();
     var W_=D.w,H_=D.h,n=tipo==='neve'?220:tipo==='areia'?520:tipo==='tempestade'?380:300;
