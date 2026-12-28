@@ -478,13 +478,21 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
         d = info_mons.get(nome); A = anim.get(nome)
         if not d or not A:
             continue
-        fol = lambda f: [u + f[0], f[1], f[2], f[3], f[4], f[5]]
-        m = {'w': [u + p[0], int(p[1]), int(p[2]), int(p[3]), A['walk']['du'], A['walk']['o']], 'i': fol(A['idle']),
-             'a': d['area'], 'r': (d['ape'] + ' · ' + d['esp']) if d['ape'] else d['esp']}
-        if 'sleep' in A: m['z'] = fol(A['sleep'])
-        m['x'] = [fol(A[k]) for k in ('eat', 'pose', 'hop') if k in A]
+        # todas as folhas do Pokémon numa imagem só (atlas): trocar de animação não troca de imagem, então nada pisca
+        fs = [('w', [p[0], int(p[1]), int(p[2]), int(p[3]), A['walk']['du'], A['walk']['o']]), ('i', A['idle'])]
+        if 'sleep' in A: fs.append(('z', A['sleep']))
+        fs += [('x', A[k]) for k in ('eat', 'pose', 'hop') if k in A]
         if nome in VOO:
-            f = VOO[nome]; m['f'] = [u + f[0], f[1], f[2], f[3], [9, 18, 9, 14], _pe(f[0], f[1], f[2])]
+            f = VOO[nome]; fs.append(('f', [f[0], f[1], f[2], f[3], [9, 18, 9, 14], _pe(f[0], f[1], f[2])]))
+        ims = [_I.open(f[0]).convert('RGBA') for _, f in fs]
+        at = _I.new('RGBA', (max(i.width for i in ims), sum(i.height for i in ims))); y = 0
+        m = {'a': d['area'], 'r': (d['ape'] + ' · ' + d['esp']) if d['ape'] else d['esp'], 'x': []}
+        for (k, f), im in zip(fs, ims):
+            at.paste(im, (0, y)); e = [f[1], f[2], f[3], f[4], f[5], y]; y += im.height
+            if k == 'x': m['x'].append(e)
+            else: m[k] = e
+        os.makedirs('img/reserva/a/atlas', exist_ok=True); at.save(f'img/reserva/a/atlas/{nome}.png', optimize=True)
+        m['at'] = [u + f'img/reserva/a/atlas/{nome}.png', at.width, at.height]
         if nome in VOADORES: m['v'] = 1
         if nome in NADADORES: m['n'] = 1
         bb = _I.open(A['idle'][0]).convert('RGBA').crop((0, 0, A['idle'][1], A['idle'][2])).getbbox()
