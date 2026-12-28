@@ -25,18 +25,42 @@ for k, (row, area, nome) in enumerate(NPCS):
     def q(f):
         c = Image.new('RGBA', (FW, FH)); c.alpha_composite(f, ((FW - f.width) // 2, FH - f.height)); return c
     fr = [q(f) for f in fr]; esp = ImageOps.mirror
-    dirs = [fr[0], esp(fr[1]), esp(fr[2]), esp(fr[3]), fr[4], fr[3], fr[2], fr[1]]   # baixo, baixo-dir., dir., ..., baixo-esq.
-    walk = Image.new('RGBA', (FW * 2, FH * 8))
-    for r, f in enumerate(dirs):
-        walk.alpha_composite(f, (0, r * FH)); walk.alpha_composite(f, (FW, r * FH - 1))
+    # passos: quadros de andar da folha quando ela tem (pesquisador loiro); senão as pernas se alternam a partir do quadro parado
+    REAL = {6: {0: 8, 2: 10, 4: 12}}
+    def pernas(f, lado, dx):
+        a = np.array(f); H = a.shape[0]; bb = f.getbbox(); y0 = bb[1] + int((bb[3] - bb[1]) * .7); cx = (bb[0] + bb[2]) // 2
+        o = a.copy(); o[y0:] = 0; perna = a[y0:].copy()
+        if dx:   # de lado: passo para a frente e para trás
+            esq = perna.copy(); esq[:, cx:] = 0; dir_ = perna.copy(); dir_[:, :cx] = 0
+            o[y0:] = np.roll(esq, -dx, 1) | 0; m = dir_[..., 3] > 0; o[y0:][m] = np.roll(dir_, dx, 1)[m] if False else dir_[m]
+            o[y0:][np.roll(dir_, dx, 1)[..., 3] > 0] = np.roll(dir_, dx, 1)[np.roll(dir_, dx, 1)[..., 3] > 0]
+        else:    # de frente ou de costas: uma perna sobe 2 px
+            fica = perna.copy(); sobe = perna.copy()
+            if lado: fica[:, :cx] = 0; sobe[:, cx:] = 0
+            else: fica[:, cx:] = 0; sobe[:, :cx] = 0
+            o[y0:] = fica; up = np.zeros_like(a); up[y0 - 2:H - 2] = sobe
+            mk = up[..., 3] > 0; o[mk] = up[mk]
+        return Image.fromarray(o)
+    def ciclo(d):
+        st = fr[d]; real = REAL.get(row, {}).get(d)
+        if real is not None:
+            w = q(limpa(Q[row][real])); return [w, st, esp(w) if d in (0, 4) else w, st]
+        if d in (0, 4): return [pernas(st, 0, 0), st, pernas(st, 1, 0), st]
+        if d == 2: return [pernas(st, 0, 1), st, pernas(st, 0, -1), st]
+        return [pernas(st, 0, 0), st, pernas(st, 1, 0), st]
+    cic = {d: ciclo(d) for d in range(5)}
+    rows8 = [cic[0], [esp(f) for f in cic[1]], [esp(f) for f in cic[2]], [esp(f) for f in cic[3]], cic[4], cic[3], cic[2], cic[1]]
+    walk = Image.new('RGBA', (FW * 4, FH * 8))
+    for r, fs in enumerate(rows8):
+        for c, f in enumerate(fs): walk.alpha_composite(f, (c * FW, r * FH))
     idle = Image.new('RGBA', (FW * 2, FH * 2))
     for r in range(2):
         for c in range(2): idle.alpha_composite(fr[0], (c * FW, r * FH))
-    at = Image.new('RGBA', (FW * 2, FH * 10)); at.alpha_composite(walk, (0, 0)); at.alpha_composite(idle, (0, FH * 8))
+    at = Image.new('RGBA', (FW * 4, FH * 10)); at.alpha_composite(walk, (0, 0)); at.alpha_composite(idle, (0, FH * 8))
     fn = f'img/reserva/a/atlas/npc-{k}.png'; at.save(fn, optimize=True)
     bb = fr[0].getbbox()
     out.append({'a': area, 'r': nome, 'x': [], 'npc': 1, 'at': [fn, at.width, at.height],
-                'w': [FW, FH, 2, [12, 12], pe(walk, FH), 0], 'i': [FW, FH, 2, [90, 90], pe(idle, FH), FH * 8],
+                'w': [FW, FH, 4, [9, 9, 9, 9], pe(walk, FH), 0], 'i': [FW, FH, 2, [90, 90], pe(idle, FH), FH * 8],
                 'k': 1.15, 'lw': bb[2] - bb[0], 'ch': bb[3] - bb[1]})
 json.dump(out, open('tools/reserva_npc.json', 'w'), ensure_ascii=False, indent=0)
 print(len(out), [o['r'] for o in out])
