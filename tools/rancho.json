@@ -393,5 +393,15 @@
   "area": "vale",
   "esp": "Zygarde 10% Forme",
   "ape": ""
+ },
+ "sharpedo": {
+  "area": "lago",
+  "esp": "Sharpedo",
+  "ape": ""
+ },
+ "tauros": {
+  "area": "campo",
+  "esp": "Tauros",
+  "ape": ""
  }
 }

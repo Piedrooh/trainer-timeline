@@ -314,5 +314,13 @@
 "gimmighoul-roaming-s": {
 "h": 0.1,
 "k": 1.47
+},
+"sharpedo": {
+"h": 1.8,
+"k": 1.0
+},
+"tauros": {
+"h": 1.4,
+"k": 0.85
 }
 }

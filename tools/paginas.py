@@ -458,8 +458,8 @@ VOO = {}   # o Float do PMD do Salamence e do Swellow é deitado e olha sempre p
 
 
 VOADORES = {'salamence', 'swellow', 'corvisquire', 'talonflame', 'togekiss'}
-NADADORES = {'carvanha', 'wishiwashi'}
-FORA = {'rillaboom', 'sirfetchd'}   # os do Champions são os mesmos de antes, já evoluídos (Bruno, 28/12); os do GO já moram pela região de origem
+NADADORES = {'sharpedo', 'wishiwashi'}
+FORA = {'rillaboom', 'sirfetchd', 'carvanha'}   # Carvanha virou Sharpedo (Bruno, 28/12); os do Champions são os mesmos de antes, já evoluídos (Bruno, 28/12); os do GO já moram pela região de origem
 AJUSTE_K = {'quaquaval': 1.4, 'miraidon': 1.2, 'ampharos': 1.4,   # Bruno, 28/12: Miraidon bem menor, Ampharos um pouco
               # a crista alta faz o corpo parecer pequeno
             'dratini': 1.1}     # 1,8 m de comprimento, mas é fino e fica enrolado
@@ -475,13 +475,19 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
             ys = _np.where(a[y * fh:(y + 1) * fh].any(1))[0]; r.append(int(fh - ys[-1] - 1) if len(ys) else 0)
         return r
     mons = []
+    # PMD (walk da página inicial) e, depois, os que vêm das sprites de Pokémon Ranger (tools/reserva_ranger.py)
+    cands = []
     for w in walk:
-        p = w.split('|'); nome = os.path.basename(p[0])[:-4]
-        d = info_mons.get(nome); A = anim.get(nome)
-        if not d or not A or nome in FORA:
+        p = w.split('|'); nome = os.path.basename(p[0])[:-4]; A = anim.get(nome)
+        if A: cands.append((nome, [p[0], int(p[1]), int(p[2]), int(p[3]), A['walk']['du'], A['walk']['o']], A))
+    for nome, A in json.load(open('tools/reserva_ranger.json', encoding='utf-8')).items():
+        cands.append((nome, A['walk'], A))
+    for nome, wk, A in cands:
+        d = info_mons.get(nome)
+        if not d or nome in FORA:
             continue
         # todas as folhas do Pokémon numa imagem só (atlas): trocar de animação não troca de imagem, então nada pisca
-        fs = [('w', [p[0], int(p[1]), int(p[2]), int(p[3]), A['walk']['du'], A['walk']['o']]), ('i', A['idle'])]
+        fs = [('w', wk), ('i', A['idle'])]
         if 'sleep' in A: fs.append(('z', A['sleep']))
         fs += [('x', A[k]) for k in ('eat', 'pose', 'hop') if k in A]
         fs += [(k2, A[k]) for k, k2 in (('attack', 'at_'), ('hurt', 'hu')) if k in A]   # golpe e dor: batalhas e encontros
@@ -514,6 +520,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
     ordem = [('centro', 'Posto'), ('floresta', 'Floresta'), ('campo', 'Campo'), ('neve', 'Neve'), ('jardim', 'Jardim'), ('dojo', 'Dojo'), ('usina', 'Usina'),
              ('montanha', 'Montanha'), ('escura', 'Pântano'), ('lago', 'Lago'), ('vale', 'Vale dos Dragões'), ('vulcao', 'Vulcão')]
     chips = ''.join(f'<button type="button" class="ir" data-ir="{a}">{H.escape(n)}</button>' for a, n in ordem)
+    EUN = {k: ','.join(map(str, v)) for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reserva_treinador.json'))).items()}
     body = f'''<div class="pg th-3ds reserva" style="--rc:#3f9a4f">
 {fundo('#3f9a4f', '', u)}
 <header class="top"><a class="gbtn wide back" href="index.html">{SETA_E}<span>Trainer Timeline</span></a><span class="sp"></span></header>
@@ -523,7 +530,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
   <p class="hg">Os Pokémon do time vivem aqui, cada um no seu habitat. Escolha uma área e toque em um Pokémon para ver o apelido.</p>
 </section>
 <nav class="irs" aria-label="Áreas da reserva">{chips}<button type="button" class="zm" aria-pressed="false">Aproximar</button><button type="button" class="tela">Tela cheia</button></nav>
-<div class="eus"><span>Passear como</span><button type="button" class="eu-bt" data-eu="menino" aria-pressed="false">Menino</button><button type="button" class="eu-bt" data-eu="menina" aria-pressed="false">Menina</button><small>Setas ou WASD, ou toque no mapa</small></div>
+<div class="eus"><span>Passear como</span><button type="button" class="eu-bt" data-eu="lunick" data-n="{EUN['lunick']}" aria-pressed="false">Menino</button><button type="button" class="eu-bt" data-eu="solana" data-n="{EUN['solana']}" aria-pressed="false">Menina</button><small>Setas ou WASD, ou toque no mapa</small></div>
 <div class="mapa-box"><div class="mapa" style="width:{dados['w']}px;height:{dados['h']}px"><img class="chao" src="{u}img/reserva/centro.png" width="{dados['w']}" height="{dados['h']}" alt="Mapa da área da reserva"></div></div>
 <details class="creditos"><summary class="gbtn wide">Créditos</summary><p class="foot cred">{credito}</p></details>
 </main></div>
