@@ -205,6 +205,9 @@ class Cena:
             if any((x - a) ** 2 + (y - b) ** 2 < dist * dist for a, b in feitos): continue
             nome = s.rr.choice(nomes); fx = x + .5 + s.rr.uniform(-.25, .25)
             if not chao and solto and s.toca(s.caixa(nome, fx, y)): continue
+            if not chao:   # nada cortado pela borda: copa inteira dentro do mapa, no máximo um quarto para fora dos lados
+                bx = s.caixa(nome, fx, y); wd = bx[2] - bx[0]
+                if bx[1] < 0 or bx[0] < -wd * .25 or bx[2] > CW * T + wd * .25: continue
             feitos.append((x, y)); s.poe(nome, fx, y, pe, chao)
         return feitos
     def predio(s, nome, cx, cy, larg, prof=3):
