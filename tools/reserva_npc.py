@@ -6,7 +6,7 @@ from PIL import Image, ImageOps
 SRC = '/home/claude/ranger/npc5.gif'; Q = json.load(open('/home/claude/ranger/npc5q.json'))
 im = Image.open(SRC).convert('RGBA')
 # linha da folha, área, nome no balão
-NPCS = [(10, 'centro', 'Visitante'), (5, 'campo', 'Treinador'), (11, 'floresta', 'Guarda-florestal'), (11, 'escura', 'Guarda-florestal')]
+NPCS = [('menino', 'centro', 'Visitante'), (5, 'campo', 'Treinador'), (11, 'floresta', 'Guarda-florestal'), (11, 'escura', 'Guarda-florestal')]
 # Bruno, 28/12: só personagens genéricos (saíram Red, Leaf, May, Brock, Misty, Lance, Steven e os professores Carvalho e Birch)
 def limpa(b):
     f = im.crop(tuple(b)); a = np.array(f); cor = a[0, 0, :3].copy()
@@ -20,6 +20,24 @@ def pe(img, fh):
     return r
 out = []
 for k, (row, area, nome) in enumerate(NPCS):
+    if row == 'menino':
+        sh = Image.open('img/reserva/treinador/menino.png').convert('RGBA'); FW, FH = 24, 32
+        lin = lambda r: [sh.crop((c * FW, r * FH, (c + 1) * FW, (r + 1) * FH)) for c in range(4)]
+        dn, lf, rt, upw = lin(0), lin(1), lin(2), lin(3)
+        rows8 = [dn, rt, rt, rt, upw, lf, lf, lf]
+        walk = Image.new('RGBA', (FW * 4, FH * 8))
+        for r, fs in enumerate(rows8):
+            for c, f in enumerate(fs): walk.alpha_composite(f, (c * FW, r * FH))
+        idle = Image.new('RGBA', (FW * 2, FH * 2))
+        for r in range(2):
+            for c in range(2): idle.alpha_composite(dn[1], (c * FW, r * FH))
+        at = Image.new('RGBA', (FW * 4, FH * 10)); at.alpha_composite(walk, (0, 0)); at.alpha_composite(idle, (0, FH * 8))
+        import hashlib; hs = hashlib.md5(at.tobytes()).hexdigest()[:8]
+        fn = f'img/reserva/a/atlas/npc-{k}-{hs}.png'; at.save(fn, optimize=True); bb = dn[1].getbbox()
+        out.append({'a': area, 'r': nome, 'x': [], 'npc': 1, 'at': [fn, at.width, at.height],
+                    'w': [FW, FH, 4, [9, 9, 9, 9], pe(walk, FH), 0], 'i': [FW, FH, 2, [90, 90], pe(idle, FH), FH * 8],
+                    'k': 1.15, 'lw': bb[2] - bb[0], 'ch': bb[3] - bb[1]})
+        continue
     fr = [limpa(Q[row][i]) for i in range(5)]; FW, FH = 16, max(f.height for f in fr)
     def q(f):
         c = Image.new('RGBA', (FW, FH)); c.alpha_composite(f, ((FW - f.width) // 2, FH - f.height)); return c
@@ -56,7 +74,8 @@ for k, (row, area, nome) in enumerate(NPCS):
     for r in range(2):
         for c in range(2): idle.alpha_composite(fr[0], (c * FW, r * FH))
     at = Image.new('RGBA', (FW * 4, FH * 10)); at.alpha_composite(walk, (0, 0)); at.alpha_composite(idle, (0, FH * 8))
-    fn = f'img/reserva/a/atlas/npc-{k}.png'; at.save(fn, optimize=True)
+    import hashlib; hs = hashlib.md5(at.tobytes()).hexdigest()[:8]
+    fn = f'img/reserva/a/atlas/npc-{k}-{hs}.png'; at.save(fn, optimize=True)
     bb = fr[0].getbbox()
     out.append({'a': area, 'r': nome, 'x': [], 'npc': 1, 'at': [fn, at.width, at.height],
                 'w': [FW, FH, 4, [9, 9, 9, 9], pe(walk, FH), 0], 'i': [FW, FH, 2, [90, 90], pe(idle, FH), FH * 8],

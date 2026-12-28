@@ -495,8 +495,12 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
             if k == 'x': m['x'].append(e)
             elif k == 'at_': m['ba'] = e
             else: m[k] = e
-        os.makedirs('img/reserva/a/atlas', exist_ok=True); at.save(f'img/reserva/a/atlas/{nome}.png', optimize=True)
-        m['at'] = [u + f'img/reserva/a/atlas/{nome}.png', at.width, at.height]
+        os.makedirs('img/reserva/a/atlas', exist_ok=True)
+        import hashlib; hs = hashlib.md5(at.tobytes()).hexdigest()[:8]   # marca do conteúdo no nome: o navegador não mostra imagem velha
+        for velho in os.listdir('img/reserva/a/atlas'):
+            if velho.startswith(nome + '.') or (velho.startswith(nome + '-') and len(velho) == len(nome) + 13 and velho != f'{nome}-{hs}.png'): os.remove('img/reserva/a/atlas/' + velho)
+        if not os.path.exists(f'img/reserva/a/atlas/{nome}-{hs}.png'): at.save(f'img/reserva/a/atlas/{nome}-{hs}.png', optimize=True)
+        m['at'] = [u + f'img/reserva/a/atlas/{nome}-{hs}.png', at.width, at.height]
         if nome in VOADORES: m['v'] = 1
         if nome in NADADORES: m['n'] = 1
         bb = _I.open(A['idle'][0]).convert('RGBA').crop((0, 0, A['idle'][1], A['idle'][2])).getbbox()

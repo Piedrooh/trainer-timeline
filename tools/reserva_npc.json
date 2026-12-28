@@ -5,13 +5,13 @@
 "x": [],
 "npc": 1,
 "at": [
-"img/reserva/a/atlas/npc-0.png",
-64,
-400
+"img/reserva/a/atlas/npc-0-da943309.png",
+96,
+320
 ],
 "w": [
-16,
-40,
+24,
+32,
 4,
 [
 9,
@@ -32,8 +32,8 @@
 0
 ],
 "i": [
-16,
-40,
+24,
+32,
 2,
 [
 90,
@@ -43,11 +43,11 @@
 0,
 0
 ],
-320
+256
 ],
 "k": 1.15,
-"lw": 16,
-"ch": 34
+"lw": 15,
+"ch": 32
 },
 {
 "a": "campo",
@@ -55,7 +55,7 @@
 "x": [],
 "npc": 1,
 "at": [
-"img/reserva/a/atlas/npc-1.png",
+"img/reserva/a/atlas/npc-1-fc0a0f6d.png",
 64,
 320
 ],
@@ -105,7 +105,7 @@
 "x": [],
 "npc": 1,
 "at": [
-"img/reserva/a/atlas/npc-2.png",
+"img/reserva/a/atlas/npc-2-28e547ca.png",
 64,
 320
 ],
@@ -155,7 +155,7 @@
 "x": [],
 "npc": 1,
 "at": [
-"img/reserva/a/atlas/npc-3.png",
+"img/reserva/a/atlas/npc-3-28e547ca.png",
 64,
 320
 ],
