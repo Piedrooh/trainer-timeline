@@ -252,7 +252,7 @@ class Cena:
     def __init__(s, nome, seed=1, chao='normal'):
         s.nome = nome; s.rr = random.Random(seed); s.kind = chao
         s.gv = np.ones((CH + 1, CW + 1), int); s.rv = np.zeros((CH + 1, CW + 1), int); s.wv = np.zeros((CH + 1, CW + 1), int); s.gp = np.zeros((CH + 1, CW + 1), int)
-        s.bloq = np.zeros((CH, CW), np.uint8); s.OBJ = []; s.CHAO = []; s.LAVA = []; s.FIOS = []; s.DOCA = []; s.LIVRE = set()
+        s.bloq = np.zeros((CH, CW), np.uint8); s.OBJ = []; s.CHAO = []; s.LAVA = []; s.FIOS = []; s.DOCA = []; s.LIVRE = set(); s.BAIAS = []
     # ---------- colocação ----------
     def livre(s, x, y, agua_ok=False):
         if not (0 <= x < CW and 0 <= y < CH) or s.bloq[y, x]: return False
@@ -421,6 +421,8 @@ class Cena:
             elif nome == 'torre': tapa(cx - 19, by - 12, cx + 19, by + 4)
             elif nome == 'cerca': tapa(x, by - 8, x + w, by + 1)
             elif nome == 'cerca_v': tapa(x - 2, y, x + w + 2, by + 1)
+            elif nome.startswith('estab'): tapa(x + 3, y, x + w - 3, y + 34)   # telhado e parede do fundo; o chão das baias fica livre
+            elif nome == 'toca': tapa(x + 4, y + 8, x + w - 4, y + 80)
             else: tapa(cx - w * .5, by - min(im.height * .75, 24), cx + w * .5, by + 4)
             k = nome + ('-' + CORES[s.nome][0] if s.nome in CORES else '')
             objs.append([k, x, y, y + b])
@@ -439,7 +441,7 @@ class Cena:
                 x = xs[len(xs) // 2]; saidas[lado] = [dest, x * T + T // 2, 36 if lado == 'T' else CH * T - 4]
         return {'andar': andar, 'objs': objs, 'saidas': saidas, 'm': {'g': G4, 'mw': mw, 'mh': mh, 'b': base64.b64encode(np.packbits(mk.flatten()).tobytes()).decode()},
                 'fios': [[int(a[0] * T), int((a[1] + 1) * T - 112), int(b[0] * T), int((b[1] + 1) * T - 112)] for a, b in s.FIOS],
-                'lava': [[x0 * T, y0 * T, w * T, h * T] for x0, y0, w, h in s.LAVA]}
+                'lava': [[x0 * T, y0 * T, w * T, h * T] for x0, y0, w, h in s.LAVA], 'baias': s.BAIAS}
 
 def chapa(rr):
     t = Image.new('RGBA', (T, T)); d = ImageDraw.Draw(t); v = rr.randint(-6, 6)
@@ -633,13 +635,86 @@ def c_vulcao():
 
 CENAS = [c_centro, c_floresta, c_campo, c_neve, c_jardim, c_dojo, c_usina, c_montanha, c_escura, c_lago, c_vale, c_vulcao]
 
+import reserva_abrigos as AB
+TIRAVEIS = ('arv', 'arb', 'flor', 'ped', 'plant', 'cogu', 'tronco_obst', 'tronco_r', 'tronco_c', 'galho', 'mato', 'folhas', 'chopped', 'rocha_d', 'rocha_red', 'rocha_c', 'rochedo', 'espinhos', 'cacto', 'palmeira', 'haystack', 'sack', 'barrel', 'crate', 'caixa', 'sign')
+def acha_lugar(c, W_, H_, margem=1, livre=True):
+    """Canto livre do mapa (em px) para um bloco W_ x H_: sem estrada, água, lava, prédio nem área reservada.
+       Árvores, arbustos, flores e pedras no caminho podem sair. Devolve (x, y, objetos a tirar)."""
+    caixas = []
+    for i, (on, ox, oy) in enumerate(c.OBJ):
+        im = LIB[on][0]; caixas.append((i, on, ox, oy, ox + im.width, oy + im.height))
+    melhor = None
+    for py in range(2 * T, CH * T - H_ - margem * T, 8):
+        for px in range(margem * T, CW * T - W_ - margem * T, 8):
+            ok = True; tx0, ty0, tx1, ty1 = px // T, py // T, (px + W_ - 1) // T, (py + H_ - 1) // T
+            for ty in range(ty0, ty1 + 1):
+                for tx in range(tx0, tx1 + 1):
+                    if (livre and (tx, ty) in c.LIVRE) or any(corners(c.wv, tx, ty)) or (c.rv[ty, tx] or c.rv[ty + 1, tx + 1] or c.rv[ty, tx + 1] or c.rv[ty + 1, tx]): ok = False; break
+                if not ok: break
+            if not ok: continue
+            if any(lx * T - 12 < px + W_ and px < (lx + lw) * T + 12 and ly * T - 12 < py + H_ and py < (ly + lh) * T + 12 for lx, ly, lw, lh in c.LAVA): continue
+            tira = []
+            for i, on, x0, y0, x1, y1 in caixas:
+                if x0 < px + W_ and px < x1 and y0 < py + H_ and py < y1:
+                    if on.startswith(TIRAVEIS): tira.append(i)
+                    else: ok = False; break
+            if not ok: continue
+            # fora da área bloqueada por algo que não sai (bloq sem objeto removível em cima)
+            sc = len(tira) * 10 + abs(px + W_ / 2 - CW * T / 2) / 60 + abs(py + H_ / 2 - CH * T / 2) / 60
+            if melhor is None or sc < melhor[0]: melhor = (sc, px, py, tira)
+    return melhor
+def tira_objs(c, idx):
+    for i in sorted(idx, reverse=True):
+        on, ox, oy = c.OBJ[i]; im, b = LIB[on]; cy = int((oy + b) / T) - 1; cx = int((ox + im.width / 2) / T)
+        for k in (-1, 0, 1):
+            if 0 <= cy < CH and 0 <= cx + k < CW: c.bloq[cy, cx + k] = 0
+        del c.OBJ[i]
+def poe_abrigos(c, mor):
+    lista = mor.get(c.nome, []); grandes = mor.get('_grandes', {}).get(c.nome, [])
+    if lista:
+        est = AB.ESTILO_AREA.get(c.nome, 'madeira'); fila = [lista]; n = 0
+        while fila:   # cada fileira vai para o melhor canto livre; se não couber, divide em duas
+            f = fila.pop(0)
+            if sum(w for _, w in f) > 230 and len(f) > 1:
+                h = len(f) // 2; fila[0:0] = [f[:h], f[h:]]; continue
+            im, centros, pe = AB.estabulo([w for _, w in f], est, seed=n + 3)
+            m = acha_lugar(c, im.width, im.height + 6) or acha_lugar(c, im.width, im.height + 6, livre=False)
+            if not m:
+                if len(f) > 1: h = len(f) // 2; fila[0:0] = [f[:h], f[h:]]; continue
+                print('SEM LUGAR PARA A BAIA', c.nome, f[0][0]); continue
+            _, x, y, tira = m; tira_objs(c, tira)
+            nome = f'estab_{c.nome}_{n}'; n += 1; add(nome, im, 22); NATIVO.add(nome); c.OBJ.append((nome, x, y))
+            for ty in range(y // T, (y + 34) // T + 1):
+                for tx in range(x // T, (x + im.width - 1) // T + 1):
+                    if 0 <= ty < CH and 0 <= tx < CW: c.bloq[ty, tx] = 1
+            for ty in range((y + 34) // T, (y + im.height + 6) // T + 1):   # chão das baias: nada novo nasce ali
+                for tx in range(x // T, (x + im.width - 1) // T + 1): c.LIVRE.add((tx, ty))
+            for (r, _), cx in zip(f, centros): c.BAIAS.append([r, x + cx, y + pe, 'baia'])
+    for r, tipo in grandes:
+        im = AB.toca_img() if tipo == 'toca' else AB.buraco_img(); nome = tipo
+        add(nome, im, im.height - 4 if tipo == 'toca' else im.height); NATIVO.add(nome)
+        m = acha_lugar(c, im.width, im.height + 8) or acha_lugar(c, im.width, im.height + 8, livre=False)
+        if not m: print('SEM LUGAR', tipo, c.nome); continue
+        _, px, py, tira = m; tira_objs(c, tira)
+        if tipo == 'toca':
+            c.OBJ.append((nome, px, py)); c.BAIAS.append([r, px + 71, py + 86, 'toca'])
+            for ty in range(py // T, (py + 80) // T + 1):
+                for tx in range((px + 4) // T, (px + 136) // T + 1):
+                    if 0 <= ty < CH and 0 <= tx < CW: c.bloq[ty, tx] = 1
+        else:
+            c.CHAO.append((nome, px, py)); c.BAIAS.append([r, px + 35, py + 22, 'buraco'])
+            for ty in range((py + 8) // T, (py + 32) // T + 1):
+                for tx in range(px // T, (px + 70) // T + 1):
+                    if 0 <= ty < CH and 0 <= tx < CW: c.LIVRE.add((tx, ty))
+
 def exportar(prev=False):
     import glob
     os.makedirs('img/reserva/o', exist_ok=True)
     for f in glob.glob('img/reserva/*.png') + glob.glob('img/reserva/o/*.png'): os.remove(f)
     out = {'w': CW * T, 'h': CH * T, 't': T, 'cenas': {}, 'tam': {}}
+    global MOR; MOR = AB.moradores()
     for fn in CENAS:
-        c = fn(); base = c.montar(); base.save(f'img/reserva/{c.nome}.png', optimize=True)
+        c = fn(); poe_abrigos(c, MOR); base = c.montar(); base.save(f'img/reserva/{c.nome}.png', optimize=True)
         d = c.dados(); out['cenas'][c.nome] = d
         for nome, x, y in c.OBJ:
             k = nome + ('-' + CORES[c.nome][0] if c.nome in CORES else '')
