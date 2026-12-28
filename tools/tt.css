@@ -803,6 +803,8 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .reserva .mapa{position:relative;transform-origin:0 0;image-rendering:pixelated}
 .reserva .mapa .chao{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none;user-select:none}
 .reserva .ob{position:absolute;background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none}
+.reserva .ob.anim{animation-name:quadros;animation-iteration-count:infinite}
+@keyframes quadros{to{background-position:var(--tw) 0}}
 .reserva .fios{position:absolute;left:0;top:0;z-index:8000;pointer-events:none;overflow:visible}
 .reserva .fios path{fill:none;stroke:#2b2f3f;stroke-width:1}
 .reserva .placa{position:absolute;z-index:9500;transform:translate(-50%,-50%);white-space:nowrap;background:#7a4d2b;color:#fff3d6;font:800 11px/1 system-ui,sans-serif;letter-spacing:.3px;padding:5px 8px;border-radius:6px;border:2px solid #4a2c16;box-shadow:0 3px 0 #3a2210,0 4px 8px rgba(0,0,0,.35);pointer-events:none;text-transform:uppercase}

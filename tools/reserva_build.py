@@ -131,6 +131,67 @@ def gerador_img():
     return im
 add('torre', torre_img()); add('gerador', gerador_img())
 
+# ---------- Pokémon Ranger (casas da Ringtown, ripadas por Vice; objetos de Shadows of Almia, ripados por Lemon;
+#            obstáculos de Guardian Signs). Fundos sólidos viram transparentes. ----------
+from scipy import ndimage as _nd
+RG = os.path.join(root, 'tools', 'ranger')
+def _sem_fundo(a, cor):
+    """a: RGB uint8; tira a cor de fundo ligada à borda"""
+    m = (a[..., 0] == cor[0]) & (a[..., 1] == cor[1]) & (a[..., 2] == cor[2])
+    lab, n = _nd.label(m); borda = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    out = np.zeros(a.shape[:2] + (4,), np.uint8); out[..., :3] = a; out[..., 3] = np.where(np.isin(lab, list(borda)) | m, 0, 255)
+    return Image.fromarray(out)
+_OB = {}
+def rg(folha, box, cor=(255, 255, 255)):
+    if folha not in _OB: _OB[folha] = np.array(Image.open(os.path.join(RG, folha)).convert('RGB'))
+    x, y, w, h = box; im = _sem_fundo(_OB[folha][y:y + h, x:x + w], cor); return im.crop(im.getbbox())
+def pecas(im):
+    """separa um recorte com várias peças soltas (lado a lado ou em grade)"""
+    a = np.array(im)[..., 3] > 0; lab, n = _nd.label(a, np.ones((3, 3)))
+    sl = [s_ for s_ in _nd.find_objects(lab) if (s_[0].stop - s_[0].start) * (s_[1].stop - s_[1].start) > 120]
+    sl.sort(key=lambda s_: (s_[0].start // 20, s_[1].start))
+    return [im.crop((s_[1].start, s_[0].start, s_[1].stop, s_[0].stop)) for s_ in sl]
+O1 = json.load(open(os.path.join(RG, 'obj1.json'))); O2 = json.load(open(os.path.join(RG, 'obj2.json')))
+o1 = lambda i: rg('obj1.png', O1[i]); o2 = lambda i: rg('obj2.png', O2[i])
+ANIM = {}   # nome -> (quadros, ms por quadro): sai como tira e anima na página
+def add_anim(nome, quadros, ms, base=None):
+    W_ = max(q.width for q in quadros); H_ = max(q.height for q in quadros); fs = []
+    for q in quadros:
+        c = Image.new('RGBA', (W_, H_)); c.alpha_composite(q, ((W_ - q.width) // 2, H_ - q.height)); fs.append(c)
+    add(nome, fs[0], base); ANIM[nome] = (fs, ms)
+NATIVO = set()   # já desenhados para o bioma: não passam pelo ajuste de cor da área (ex.: pinheiros com neve)
+# casas e a base dos Rangers (laboratório do Professor Willow), recortadas do mapa da Ringtown
+_RT = np.array(Image.open(os.path.join(RG, 'ringtown.png')).convert('RGB')).astype(int)
+_CHAO = set()
+for x0, y0, x1, y1 in ((430, 200, 500, 320), (270, 470, 560, 510), (780, 160, 1000, 200), (150, 140, 200, 330), (820, 250, 860, 520), (390, 300, 560, 345)):
+    _CHAO.update(map(tuple, _RT[y0:y1, x0:x1].reshape(-1, 3)))
+def casa(x0, y0, x1, y1):
+    a = _RT[y0:y1, x0:x1]; m = np.array([[tuple(c) in _CHAO for c in row] for row in a])
+    lab, n = _nd.label(m); borda = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    sol = ~np.isin(lab, list(borda)); l2, n2 = _nd.label(sol)
+    if n2 > 1:
+        tam = _nd.sum(sol, l2, range(1, n2 + 1)); sol = np.isin(l2, [i + 1 for i, t in enumerate(tam) if t >= 60])
+    sol = _nd.binary_fill_holes(sol); out = np.zeros(a.shape[:2] + (4,), np.uint8); out[..., :3] = a; out[..., 3] = np.where(sol, 255, 0)
+    o = Image.fromarray(out); return o.crop(o.getbbox())
+add('house_azul', casa(240, 160, 412, 296)); add('house_vermelha', casa(510, 176, 700, 310)); add('house_laranja', casa(575, 350, 765, 486))
+add('house_base', casa(212, 318, 375, 462))
+for k, i in enumerate((61, 62, 63)): add(f'arv_r{k + 1}', o2(i))
+for k, i in enumerate((81, 82, 83)): add(f'arv_neve{k + 1}', o2(i)); NATIVO.add(f'arv_neve{k + 1}')
+for k, i in enumerate((108, 109, 110)): add(f'arv_outono{k + 1}', o2(i))
+add('pedra_r', o1(11)); add('pedra_verm', o1(44)); add('pedra_ard', o1(98)); add('pedra_gelo', o1(3)); NATIVO.add('pedra_gelo')
+add('gelo_r', o2(35)); NATIVO.add('gelo_r')
+add('cristal_gelo', rg('obj2.png', (634, 478, 64, 86))); NATIVO.add('cristal_gelo')
+add('cristal_teal', o2(73)); add('pedra_marrom', o2(123)); add('pedra_alta', o1(139));
+add('rocha_red', pecas(o1(90))[0]); add('rocha_red_v', pecas(o1(101))[0]); add('rocha_grande', o1(108)); add('rochedo_verm', pecas(o1(138))[0])
+add('caixa_r', pecas(o1(12))[0]); add('caixa_verde', o2(19)); add('placa_r', o2(74)); add('folhas_r', o2(168))
+add('cerca_r', o2(2)); _tr = pecas(o2(44)); add('tronco_r', _tr[0]); add('tronco_r2', _tr[1]); add('tronco_obst', pecas(rg('log.png', (0, 0, 280, 70), (0, 38, 255)))[0])
+add('pedra_obst', pecas(rg('rock.png', (0, 0, 310, 130), (0, 38, 255)))[0])
+add_anim('rocha_lava', pecas(o2(1)), 220)
+add_anim('tocha', [o2(i) for i in (15, 16, 17, 18)], 120)
+add_anim('maquina', [o2(i) for i in (42, 43, 65, 66)], 260)
+add_anim('fogo', [rg('obj2.png', (434 + 48 * k, 471, 48, 51)) for k in range(4)], 110)
+add_anim('tronco_fogo', [rg('obj2.png', (477 + 64 * k, 576, 62, 32)) for k in range(3)], 200)
+
 # ======================================================================
 # Cenas: um mapa por área
 # ======================================================================
@@ -361,7 +422,7 @@ def sprite(nome, cena):
     k = (nome, cena)
     if k not in _SPR:
         im = LIB[nome][0]
-        _SPR[k] = hsv_fn(im, CORES[cena][1]) if cena in CORES else im
+        _SPR[k] = hsv_fn(im, CORES[cena][1]) if cena in CORES and nome not in NATIVO else im
     return _SPR[k]
 
 def borda_arvores(c, nomes, n, faixa=3, dist=2.2, solto=False):
@@ -377,13 +438,13 @@ def c_centro():
     linha(c.rv, [(22, -1), (22, 27)], 1.8); linha(c.rv, [(-1, 16), (45, 16)], 1.8)
     blob(c.gv, 22, 16, 5, 2, .2); blob(c.gv, 8, 5, 2.5, 2, .5); blob(c.gv, 37, 22, 2.5, 2, .5)
     for _ in range(12): blob(c.gp, c.rr.randrange(CW), c.rr.randrange(CH), c.rr.uniform(1.2, 2.6), 1, .6)
-    c.predio('house_hay_2', 14, 12, 10, 3); c.predio('house_hay_1', 30.5, 12, 6, 3)
-    for n, x, y in [('well_hay_1', 27, 20), ('bulletinboard_1', 17, 19), ('bench_3', 14, 19), ('bench_3', 30, 19), ('caixa_correio', 25.5, 12),
-                    ('crate_large_empty', 7.5, 12), ('crate_medium_closed', 8.5, 12), ('barrel_small_empty', 7.6, 13), ('sack_3', 20, 11), ('canteiro', 19, 13),
+    c.predio('house_base', 12, 12, 10, 3); c.predio('house_vermelha', 32, 12, 11, 3)
+    for n, x, y in [('well_hay_1', 27, 20), ('bulletinboard_1', 17, 19), ('bench_3', 14, 19), ('bench_3', 30, 19), ('caixa_correio', 24.6, 12),
+                    ('caixa_r', 4.5, 12), ('barrel_small_empty', 4.6, 13), ('sack_3', 20, 11), ('canteiro', 19, 13), ('placa_r', 20.5, 15),
                     ('canteiro', 25, 13), ('table_medium_1', 33.5, 19), ('basket_empty', 34.6, 19), ('sign_1', 24, 23)]:
         c.poe(n, x, y, 1)
     c.reserva(15, 14, 30, 19)
-    terra_sob(c, borda_arvores(c, ['arv1', 'arv2', 'arv3', 'arv2'], 22, 3, 2.6))
+    terra_sob(c, borda_arvores(c, ['arv_r1', 'arv2', 'arv_r2', 'arv3', 'arv_r3'], 22, 3, 2.6))
     c.espalha(['arb1', 'arb3', 'arb2', 'arb4'], 10, 2.2, 1)
     c.espalha(FL_CHAO, 40, 1.1, chao=True)
     return c
@@ -393,11 +454,11 @@ def c_floresta():
     blob(c.wv, 33, 7, 3.2, 1, .25)
     linha(c.rv, [(-1, 15), (10, 14), (20, 17), (30, 15), (45, 18)], 1.4)
     for _ in range(16): blob(c.gp, c.rr.randrange(CW), c.rr.randrange(CH), c.rr.uniform(1.4, 3), 1, .6)
-    ar = borda_arvores(c, ['arv1', 'arv2', 'arv3', 'arv4', 'arv3'], 34, 4, 2.3, solto=False)
+    ar = borda_arvores(c, ['arv1', 'arv_r1', 'arv3', 'arv_r2', 'arv4', 'arv_r3'], 34, 4, 2.3, solto=False)
     for cx, cy in [(10, 6), (20, 7), (12, 21), (26, 22), (36, 13)]:
-        ar += c.espalha(['arv2', 'arv3', 'arv4', 'arv1'], 3, 2.2, 2, ret=(cx - 3, cy - 2, cx + 3, cy + 2), solto=False)
+        ar += c.espalha(['arv_r2', 'arv3', 'arv_r1', 'arv1', 'arv_r3'], 3, 2.2, 2, ret=(cx - 3, cy - 2, cx + 3, cy + 2), solto=False)
     terra_sob(c, ar, 1.4)
-    c.espalha(['chopped_tree_1', 'ped4', 'ped1', 'arb1', 'arb3', 'arb2', 'arb4'], 14, 2.2, 1)
+    c.espalha(['tronco_r', 'tronco_obst', 'pedra_r', 'chopped_tree_1', 'ped4', 'arb1', 'arb3', 'folhas_r', 'arb4'], 14, 2.2, 1)
     c.espalha(FL_CHAO + ['ped6', 'ped9'], 70, 1.0, chao=True)
     return c
 
@@ -409,21 +470,21 @@ def c_campo():
         for x in range(x0, x1, 3): c.poe('cerca', x + 1.5, y0, 3); c.poe('cerca', x + 1.5, y1, 3)
         for y in range(y0 + 1, y1 + 1, 2): c.poe('cerca_v', x0 + .2, y, 1); c.poe('cerca_v', x1 - .2 + 1, y, 1)
     curral(4, 3, 16, 11)
-    c.predio('house_hay_1', 34, 9, 6, 3)
-    for n, x, y in [('haystack_2', 7, 6), ('haystack_2', 13, 8), ('haystack_2', 37.5, 11), ('sack_3', 30, 10), ('barrel_small_empty', 29, 10), ('crate_medium_closed', 38.5, 12)]: c.poe(n, x, y, 2)
+    c.predio('house_laranja', 34, 9, 11, 3)
+    for n, x, y in [('haystack_2', 7, 6), ('haystack_2', 13, 8), ('haystack_2', 39, 11), ('sack_3', 29, 11), ('barrel_small_empty', 28, 11), ('caixa_r', 39.5, 13), ('tronco_r', 25, 6)]: c.poe(n, x, y, 2)
     for y in range(14, 19, 2):   # plantação
         for x in range(4, 16, 2): c.poe(c.rr.choice(['florv0', 'florv1', 'florb0', 'florb1']), x + .5, y, 1, chao=True); c.bloq[y, x] = 1
-    terra_sob(c, borda_arvores(c, ['arv2', 'arv1', 'arv3'], 12, 3, 3.5))
-    c.espalha(['arb1', 'arb3', 'arb2'], 8, 3, 1)
+    terra_sob(c, borda_arvores(c, ['arv_r2', 'arv1', 'arv_r1', 'arv3', 'arv_r3'], 12, 3, 3.5))
+    c.espalha(['arb1', 'arb3', 'arb2', 'tronco_obst'], 9, 3, 1)
     c.espalha(FL_CHAO, 50, 1.0, chao=True)
     return c
 
 def c_neve():
     c = Cena('neve', 9)
     blob(c.wv, 30, 9, 4.2, 1, .25); blob(c.wv, 11, 18, 2.6, 1, .3)
-    ar = borda_arvores(c, ['arv1', 'arv1', 'arv1', 'arv3'], 30, 4, 2.4, solto=False)
-    for cx, cy in [(18, 6), (38, 19), (24, 19)]: ar += c.espalha(['arv1', 'arv1', 'arv4'], 3, 2.2, 2, ret=(cx - 3, cy - 2, cx + 3, cy + 2), solto=False)
-    c.espalha(['ped4', 'ped1', 'ped2', 'arb3', 'arb1'], 12, 2.6, 1)
+    ar = borda_arvores(c, ['arv_neve1', 'arv_neve2', 'arv_neve3', 'arv1'], 30, 4, 2.4, solto=False)
+    for cx, cy in [(18, 6), (38, 19), (24, 19)]: ar += c.espalha(['arv_neve1', 'arv_neve3', 'arv_neve2'], 3, 2.2, 2, ret=(cx - 3, cy - 2, cx + 3, cy + 2), solto=False)
+    c.espalha(['pedra_gelo', 'gelo_r', 'cristal_gelo', 'pedra_gelo', 'ped4', 'arb3'], 13, 2.6, 1)
     c.espalha(['ped6', 'ped9', 'arb6', 'arb7'], 30, 1.3, chao=True)
     return c
 
@@ -436,8 +497,8 @@ def c_jardim():
     for x, y in [(18, 11), (26, 11), (18, 16), (26, 16), (14, 11), (30, 11), (14, 16), (30, 16)]: c.poe('canteiro', x, y, 2)
     for x, y in [(10, 11), (34, 15), (20, 21), (20, 5)]: c.poe('bench_1', x, y, 2)
     c.reserva(17, 10, 28, 17)
-    terra_sob(c, borda_arvores(c, ['arv2', 'arv3', 'arb3', 'arb1'], 18, 3, 2.6))
-    c.espalha(['arb1', 'arb3', 'arb4', 'arv2'], 8, 3, 1)
+    terra_sob(c, borda_arvores(c, ['arv_outono1', 'arv2', 'arv_outono2', 'arv3', 'arv_outono3', 'arb3'], 18, 3, 2.6))
+    c.espalha(['arb1', 'arb3', 'arb4', 'arv_r2'], 8, 3, 1)
     for _ in range(3): c.espalha(['florv0', 'florv1', 'florv2', 'florb0', 'florb1', 'florb2', 'flor_sv1', 'flor_sv2', 'flor_sv3'], 40, 1.05, chao=True)
     return c
 
@@ -445,9 +506,10 @@ def c_dojo():
     c = Cena('dojo', 13)
     blob(c.gv, 22, 14, 7.5, 2, .12)
     linha(c.rv, [(22, 27), (22, 22)], 1.6)
-    c.predio('house_hay_1', 22, 6, 6, 3)
+    c.predio('house_azul', 22, 6, 11, 3)
+    for x, y in [(15, 10), (29, 10), (15, 18), (29, 18)]: c.poe('tocha', x, y, 1)
     for x, y in [(17, 11), (27, 11), (17, 17), (27, 17)]: c.poe('chopped_tree_1', x, y, 2)
-    for n, x, y in [('fireplace_1', 22, 17), ('crate_water_1', 14, 8), ('barrel_small_empty', 29.5, 8), ('crate_medium_closed', 30.5, 8), ('table_medium_1', 13, 18)]: c.poe(n, x, y, 1)
+    for n, x, y in [('fireplace_1', 22, 17), ('crate_water_1', 13, 8), ('barrel_small_empty', 31.5, 8), ('caixa_r', 33, 9), ('table_medium_1', 12, 18)]: c.poe(n, x, y, 1)
     c.reserva(18, 12, 27, 16)
     terra_sob(c, borda_arvores(c, ['arv2', 'arv1', 'arv3'], 18, 3, 2.6))
     c.espalha(['arb1', 'arb3', 'ped4', 'ped1'], 8, 3, 1, perto=lambda x, y: math.hypot(x - 22, y - 14) > 8)
@@ -461,7 +523,7 @@ def c_usina():
         for y in range(4, 23): c.gv[y, x] = 2
     linha(c.rv, [(-1, 13), (6, 13)], 1.6)
     c.METAL = (7, 5, 38, 23)
-    c.predio('gerador', 22, 12, 3, 2)
+    c.predio('maquina', 20.5, 12, 3, 2); c.predio('maquina', 23.5, 12, 3, 2)
     TOR = [(10, 8), (34, 8), (10, 21), (34, 21)]
     for x, y in TOR: c.poe('torre', x, y, 2)
     c.FIOS = [((10, 8), (34, 8)), ((10, 21), (34, 21)), ((10, 8), (10, 21)), ((34, 8), (34, 21)), ((10, 8), (-1, 11)), ((34, 21), (45, 24))]
@@ -483,8 +545,9 @@ def c_montanha():
     linha(c.rv, [(-1, 9), (12, 11), (26, 9)], 1.4); linha(c.rv, [(33, 10), (40, 6), (45, 6)], 1.4); linha(c.rv, [(14, 11), (12, 20), (6, 27)], 1.2)
     c.TEXTURA = True
     c.DOCA = [(26 * T, 9 * T - 2, 33 * T, 10 * T + 6)]
+    c.reserva(24, 8, 35, 12)   # nada em cima da ponte nem na cabeceira
     c.espalha(['arv1'], 9, 4, 2)
-    c.espalha(['ped4', 'ped2', 'ped1', 'ped4', 'ped2'], 26, 2.4, 2)
+    c.espalha(['pedra_r', 'ped4', 'pedra_ard', 'rocha_grande', 'pedra_alta', 'pedra_obst', 'ped2', 'pedra_marrom'], 26, 2.4, 2)
     c.espalha(['ped6', 'ped9', 'ped6', 'pedrinha_d', 'pedrinha_d2', 'arb7'], 110, .9, chao=True)
     return c
 
@@ -494,7 +557,7 @@ def c_escura():
     for _ in range(18): blob(c.gp, c.rr.randrange(CW), c.rr.randrange(CH), c.rr.uniform(1.6, 3.4), 1, .6)
     c.espalha(['arv_seca', 'arv_seca2'], 8, 4.5, 2)
     borda_arvores(c, ['arv2', 'arv3', 'arv1'], 14, 3, 3)
-    c.espalha(['arb1', 'arb3', 'chopped_tree_1', 'ped4', 'tronco_c'], 10, 2.6, 1)
+    c.espalha(['arb1', 'tronco_r', 'chopped_tree_1', 'folhas_r', 'tronco_c', 'tronco_obst'], 10, 2.6, 1)
     c.espalha(['plant_2', 'plant_2', 'arb6', 'arb7', 'ped6'], 46, 1.0, chao=True)
     return c
 
@@ -505,7 +568,7 @@ def c_lago():
     c.reserva(20, 0, 24, 4)
     for n, x, y in [('crate_water_1', 24, 3), ('barrel_small_empty', 20, 3)]: c.poe(n, x, y, 1)
     terra_sob(c, borda_arvores(c, ['arv2', 'arv1', 'arv3'], 14, 2, 3))
-    c.espalha(['arb1', 'arb3', 'arb2', 'ped4', 'ped1', 'arb4'], 12, 2.6, 1)
+    c.espalha(['arb1', 'arb3', 'pedra_r', 'ped4', 'tronco_r', 'arb4', 'rocha_red'], 12, 2.6, 1)
     c.espalha(['plant_2', 'arb5', 'arb6', 'arb7', 'ped6', 'florb0'], 40, 1.1, chao=True)
     return c
 
@@ -519,9 +582,12 @@ def c_vale():
 
 def c_vulcao():
     c = Cena('vulcao', 25, 'cinza')
-    for r in [(6, 4, 5, 3), (30, 3, 6, 4), (16, 15, 4, 3), (33, 17, 5, 4), (5, 19, 3, 3)]: c.lava(*r)
+    LV = [(6, 4, 5, 3), (30, 3, 6, 4), (16, 15, 4, 3), (33, 17, 5, 4), (5, 19, 3, 3)]
+    for r in LV: c.lava(*r)
+    for x0, y0, w, h in LV:   # labaredas saindo da lava
+        c.OBJ.append(('fogo', int((x0 + w / 2) * T - LIB['fogo'][0].width / 2), int((y0 + h - .6) * T - LIB['fogo'][1])))
     c.espalha(['arv_seca', 'arv_seca2'], 6, 5, 2)
-    c.espalha(['espinhos', 'espinhos2', 'rocha_c', 'tronco_c', 'rocha_c'], 12, 3, 2)
+    c.espalha(['rocha_lava', 'pedra_verm', 'rochedo_verm', 'tronco_fogo', 'rocha_red_v', 'espinhos', 'rocha_c', 'rocha_lava'], 14, 3, 2)
     c.espalha(['espinho', 'rocha_c2', 'osso', 'cranio', 'arb_c'], 30, 1.4, chao=True)
     return c
 
@@ -538,7 +604,13 @@ def exportar(prev=False):
         for nome, x, y in c.OBJ:
             k = nome + ('-' + CORES[c.nome][0] if c.nome in CORES else '')
             if k not in out['tam']:
-                im = sprite(nome, c.nome); im.save(f'img/reserva/o/{k}.png', optimize=True); out['tam'][k] = [im.width, im.height]
+                im = sprite(nome, c.nome)
+                if nome in ANIM:
+                    fs, ms = ANIM[nome]; tira = Image.new('RGBA', (im.width * len(fs), im.height))
+                    for i_, q in enumerate(fs): tira.alpha_composite(q, (i_ * im.width, 0))
+                    tira.save(f'img/reserva/o/{k}.png', optimize=True); out['tam'][k] = [im.width, im.height, len(fs), ms]
+                else:
+                    im.save(f'img/reserva/o/{k}.png', optimize=True); out['tam'][k] = [im.width, im.height]
         if prev:
             p = base.copy()
             for nome, x, y in sorted(c.OBJ, key=lambda o: o[2] + LIB[o[0]][1]):
