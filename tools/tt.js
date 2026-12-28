@@ -38,16 +38,21 @@ document.addEventListener('click',function(e){
   var lv=document.createElement('div');lv.className='lava';lv.innerHTML='<i></i><i></i><i></i><i></i>';bg.insertBefore(lv,bg.firstChild);
 })();
 
-/* início: dois Pokémon do time frente a frente no topo, parados, só com a animação da própria sprite */
+/* início: dois Pokémon do time frente a frente no topo, parados, só com a animação da própria sprite;
+   de tempos em tempos um some aos poucos e outro do time aparece no lugar */
 (function(){
   var h=document.querySelector('.home .hero[data-duo]');if(!h)return;
-  var l=h.dataset.duo.split(',').filter(Boolean);if(l.length<2)return;
-  var a=Math.floor(Math.random()*l.length),b;do{b=Math.floor(Math.random()*l.length)}while(b===a);
-  var box=document.createElement('div');box.className='duo-bg';box.setAttribute('aria-hidden','true');
-  [l[a],l[b]].forEach(function(src,i){
-    var im=new Image();im.alt='';im.className=i?'dr':'dl';
-    im.onload=function(){im.style.width=Math.round(im.naturalWidth*1.6)+'px';im.style.height=Math.round(im.naturalHeight*1.6)+'px';box.appendChild(im);};
-    im.src=src;
-  });
-  h.insertBefore(box,h.firstChild);
+  var l=h.dataset.duo.split(',').filter(Boolean);if(l.length<3)return;
+  var box=document.createElement('div');box.className='duo-bg';box.setAttribute('aria-hidden','true');h.insertBefore(box,h.firstChild);
+  var lados=[new Image(),new Image()],agora=[-1,-1];
+  lados.forEach(function(im,i){im.alt='';im.className=i?'dr':'dl';box.appendChild(im);});
+  function sorteia(i){var n;do{n=Math.floor(Math.random()*l.length)}while(n===agora[0]||n===agora[1]);agora[i]=n;return l[n];}
+  function poe(i){
+    var im=lados[i],nv=new Image();
+    nv.onload=function(){im.style.opacity=0;setTimeout(function(){
+      im.src=nv.src;im.style.width=Math.round(nv.naturalWidth*1.6)+'px';im.style.height=Math.round(nv.naturalHeight*1.6)+'px';im.style.opacity='';},700);};
+    nv.src=sorteia(i);
+  }
+  poe(0);poe(1);
+  var vez=0;setInterval(function(){if(!document.hidden){poe(vez);vez=1-vez;}},9000);
 })();
