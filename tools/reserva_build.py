@@ -77,7 +77,7 @@ def linha(v, pts, larg, val=1):
                 for xx in range(int(x - larg / 2), int(x + larg / 2) + 1):
                     if 0 <= yy < v.shape[0] and 0 <= xx < v.shape[1]: v[yy, xx] = val
 
-rio = [(40.5, -1), (40.5, 6), (39.5, 11), (40.5, 17), (40.5, 25), (38, 31), (33, 37)]
+rio = [(40.8, -1), (40.8, 6), (41.2, 11), (41.2, 18), (40.8, 25), (38, 31), (33, 37)]
 linha(wv, rio, 2.6)
 blob(wv, 27, 42, 6.5, 1, .3); blob(wv, 21, 44, 3.5, 1, .3); blob(wv, 33, 43, 4, 1, .25)
 blob(wv, 7, 6, 2.6, 1, .2)    # nascente na floresta
@@ -251,7 +251,8 @@ def poe(nome, cx, cy, pe=1, chao=False, bloqueia=True):
         for k in range(-((pe - 1) // 2), pe // 2 + 1): 
             if 0 <= cy < MH and 0 <= int(cx) + k < MW: bloq[int(cy), int(cx) + k] = 1
 
-def espalha(area, nomes, n, dist=2.0, pe=1, chao=False, bloqueia=True, tent=4000, agua_ok=False, rr=None, borda=0):
+LAVA = []
+def espalha(area, nomes, n, dist=2.0, pe=1, chao=False, bloqueia=True, tent=4000, agua_ok=False, rr=None, borda=0, solto=False):
     rr = rr or random.Random(area + str(nomes))
     cel = [(x, y) for y in range(MH) for x in range(MW) if reg[y, x] == area]
     pts = [(o[1], o[2]) for o in []]
@@ -261,8 +262,17 @@ def espalha(area, nomes, n, dist=2.0, pe=1, chao=False, bloqueia=True, tent=4000
         x, y = rr.choice(cel)
         if not livre(x, y, 1, 1, agua_ok): continue
         if any((x - a) ** 2 + (y - b) ** 2 < dist * dist for a, b in feitos): continue
+        if not chao:
+            md = max(1.5, dist * .75)
+            if any((x + .5 - (ox + LIB[on][0].width / 2) / T) ** 2 + (y - ((oy + LIB[on][1]) / T - 1)) ** 2 < md * md for on, ox, oy in OBJ): continue
         if borda and not all(reg[min(MH - 1, max(0, y + dy)), min(MW - 1, max(0, x + dx))] == area for dx in (-borda, borda) for dy in (-borda, borda)): continue
-        feitos.append((x, y)); poe(rr.choice(nomes), x + .5 + rr.uniform(-.3, .3), y, pe, chao, bloqueia)
+        nome = rr.choice(nomes); fx = x + .5 + rr.uniform(-.3, .3)
+        if solto:
+            im_ = LIB[nome][0]; bx0 = fx * T - im_.width / 2 - 3; bx1 = bx0 + im_.width + 6; by1 = (y + 1) * T - LIB[nome][1] + im_.height + 3; by0 = (y + 1) * T - LIB[nome][1] - 3
+            def toca(ax0, ay0, ax1, ay1): return ax0 < bx1 and bx0 < ax1 and ay0 < by1 and by0 < ay1
+            if any(toca(lx * T, ly * T, (lx + lw) * T, (ly + lh) * T) for lx, ly, lw, lh in LAVA): continue
+            if any(toca(ox, oy, ox + LIB[on][0].width, oy + LIB[on][0].height) for on, ox, oy in OBJ): continue
+        feitos.append((x, y)); poe(nome, fx, y, pe, chao, bloqueia)
     return feitos
 
 # posto do Willow
@@ -271,7 +281,7 @@ def predio(nome, cx, cy, larg, prof=3):
     for yy in range(cy - prof + 1, cy + 1):
         for xx in range(int(cx - larg / 2), int(cx + larg / 2) + 1):
             if 0 <= yy < MH and 0 <= xx < MW: bloq[yy, xx] = 1
-predio('house_hay_3', 27, 17, 10, 4); predio('house_hay_1', 19.5, 17, 5, 3); predio('house_hay_2', 34.5, 17, 9, 3)
+predio('house_hay_3', 27, 17, 10, 4); predio('house_hay_1', 19.5, 17, 5, 3); predio('house_hay_2', 34, 17, 9, 3)
 predio('well_hay_1', 31, 25, 3, 2); predio('bulletinboard_1', 23, 24, 2, 1)
 for cx, cy in [(24.5, 19.6), (29.5, 19.6), (24.5, 23.6), (29.5, 23.6)]: poe('lamppost_3', cx, int(cy), 1)
 for cx, cy in [(22, 19), (32, 19)]: poe('banner_stick_1_purple', cx, cy, 1)
@@ -346,17 +356,17 @@ CHAO.append(('_des', 45 * T, 36 * T, 0, 0, 4, 4))
 for yy in range(36, 40):
     for xx in range(45, 49): bloq[yy, xx] = 1
 for cx, cy in [(44.5, 38), (49.5, 37), (48, 41)]: poe('palmeira', cx, cy, 1)
-espalha('vale', ['rocha_d', 'rocha_d', 'cacto', 'palmeira_p', 'rocha_d2', 'cacto', 'palmeira'], 20, 2.6, 2, borda=1)
+espalha('vale', ['rocha_d', 'rocha_d', 'cacto', 'palmeira_p', 'rocha_d2', 'cacto', 'palmeira'], 20, 2.6, 2, borda=1, solto=True)
 espalha('vale', ['pedrinha_d', 'pedrinha_d2', 'cacto_p', 'arb_d', 'osso'], 36, 1.3, chao=True)
 # vulcão: lagos de lava
-LAVA = []
 def lava(x0, y0, w, h):
     LAVA.append((x0, y0, w, h))
     for y in range(-1, h + 1):
         for x in range(-1, w + 1):
             if 0 <= y0 + y < MH and 0 <= x0 + x < MW: bloq[y0 + y, x0 + x] = 1
 for r_ in [(57, 36, 5, 3), (63, 38, 4, 4), (58, 42, 6, 3), (64, 44, 3, 3)]: lava(*r_)
-espalha('vulcao', ['arv_seca', 'arv_seca2', 'toco', 'espinhos', 'espinhos2', 'rocha_c', 'toco2', 'tronco_c'], 16, 2.2, 2)
+espalha('vulcao', ['arv_seca', 'arv_seca2'], 6, 3.0, 2, solto=True)
+espalha('vulcao', ['toco', 'espinhos', 'espinhos2', 'rocha_c', 'toco2', 'tronco_c'], 10, 2.0, 2, solto=True)
 espalha('vulcao', ['espinho', 'rocha_c2', 'osso', 'cranio', 'arb_c'], 26, 1.3, chao=True)
 # sombras embaixo de árvores, pedras e casas (do Fan-tasy)
 SH = {}
