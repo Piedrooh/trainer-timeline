@@ -170,7 +170,7 @@ document.addEventListener('click',function(e){
   D.fios.forEach(function(f){var p=document.createElementNS(NS,'path'),mx=(f[0]+f[2])/2,my=(f[1]+f[3])/2+10;p.setAttribute('d','M'+f[0]+' '+f[1]+' Q'+mx+' '+my+' '+f[2]+' '+f[3]);sv.appendChild(p);});
   mapa.appendChild(sv);
   // placas das áreas
-  D.placas.forEach(function(p){var d=document.createElement('div');d.className='placa'+(p[1]==='centro'?' grande':'');d.textContent=p[0];d.style.left=p[2]+'px';d.style.top=p[3]+'px';d.id='area-'+p[1];mapa.appendChild(d);});
+  D.placas.forEach(function(p){var d=document.createElement('div');d.className='alvo';d.setAttribute('aria-hidden','true');d.style.left=p[2]+'px';d.style.top=p[3]+'px';d.id='area-'+p[1];mapa.appendChild(d);});
   // lava que brilha
   D.lava.forEach(function(l){var d=document.createElement('div');d.className='brilho';d.style.cssText='left:'+l[0]+'px;top:'+l[1]+'px;width:'+l[2]+'px;height:'+l[3]+'px';mapa.appendChild(d);});
   var DIR=[[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]];

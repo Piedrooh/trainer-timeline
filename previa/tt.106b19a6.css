@@ -819,3 +819,5 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .reserva .rk.on .tag,.reserva .rk:focus-visible .tag{opacity:1;transform:translate(-50%,-4px) scale(var(--ik,1))}
 .reserva .rk.on{z-index:9800!important}
 @media (max-width:599px){.reserva .mapa-box{height:70vh;border-radius:14px}}
+
+.reserva .alvo{position:absolute;width:1px;height:1px;pointer-events:none}
