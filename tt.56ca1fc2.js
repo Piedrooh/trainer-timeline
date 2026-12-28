@@ -262,9 +262,17 @@ document.addEventListener('click',function(e){
         mg='linear-gradient('+dirG+',#000 60%,rgba(0,0,0,.72) 82%,rgba(0,0,0,.55))';}
       if(mg!==W.mg){W.mg=mg;e.style.webkitMaskImage=mg;e.style.maskImage=mg;if(W.on){W.on.hidden=!mg;W.on.style.bottom=(o+2)+'px';}}}
     if(W.sb){W.sb.style.transform='translate3d('+Math.round(W.x-12)+'px,'+Math.round(W.y-4)+'px,0)';W.sb.style.opacity=Math.min(.45,W.alt/60)+'';}}
+  function vaiCasa(W){var c=W.casa;W.indo=1;W.st='vai';W.chegou=0;W.vt=0;W.alt=0;W.tx=c[1];W.ty=c[2];W.lado0=0;W.rota=rota(W,c[1],c[2])||[];folha(W);}
+  function emCasa(W){W.emCasa=1;W.st=W.m.z?'dorme':'para';W.tt=1e9;W.alt=0;W.x=W.casa[1];W.y=W.casa[2];W.d=0;folha(W);if(W.casa[3]!=='baia')W.el.style.visibility='hidden';}
+  function acorda(W){W.emCasa=0;W.indo=0;W.el.style.visibility='';W.st='para';W.tt=1+Math.random()*4;W.rota=[];W.chegou=0;folha(W);}
   function passo(W,dt){if(W.eu)return;
     var s=W.s;W.ft+=dt;if(W.ft>=(s[3][W.f]||8)/60){W.ft=0;W.f++;if(W.f>=s[2]){W.f=0;W.volta++;}}
     W.tt-=dt;W.cd=(W.cd||0)-dt;
+    /* à noite cada um vai para a sua baia (ou toca/buraco) e dorme; de manhã sai */
+    if(W.casa&&!W.luta){var nt=CEU&&CEU.escuro>.45;
+      if(nt&&!W.emCasa&&!W.indo)vaiCasa(W);else if(!nt&&(W.emCasa||W.indo))acorda(W);
+      if(W.indo&&W.chegou){W.indo=0;emCasa(W);}
+      if(W.emCasa)return;}
     if(W.st==='fila'){if(W.tt<=0)proximo(W);return;}
     if(W.st==='vai'){if(W.chegou)return;var pt=W.rota[0]||[W.tx,W.ty],ex=pt[0]-W.x,ey=pt[1]-W.y,ed=Math.hypot(ex,ey);
       if(ed<2){if(W.rota.length){W.rota.shift();return;}W.chegou=1;W.d=W.lado0;folha(W);return;}
@@ -299,7 +307,8 @@ document.addEventListener('click',function(e){
   var CLIMA={centro:['chuva',.3],floresta:['chuva',.35],campo:['chuva',.3],jardim:['chuva',.3],dojo:['chuva',.3],usina:['tempestade',.35],escura:['chuva',.45],lago:['chuva',.35],vale:['chuva',.25],neve:['neve',.7],montanha:['areia',.35],vulcao:['areia',.4]};
   /* cor multiplicada sobre o mapa ao longo do dia: [hora, r, g, b] */
   var CORES_DIA=[[0,62,76,140],[4.5,62,76,140],[6,190,150,170],[7.5,255,255,255],[16.5,255,255,255],[18,255,188,140],[19.3,120,112,168],[20.5,62,76,140],[24,62,76,140]];
-  function hora(){var h=QS.get('hora');if(h!==null&&h!==''&&!isNaN(+h))return (+h)%24;var d=new Date();return d.getHours()+d.getMinutes()/60;}
+  function hora(){var h=QS.get('hora'),r=QS.get('rapido');if(r!==null&&h&&!isNaN(+h))return (+h+performance.now()/6e4)%24;   /* ?rapido: uma hora por minuto, para testar */
+    if(h!==null&&h!==''&&!isNaN(+h))return (+h)%24;var d=new Date();return d.getHours()+d.getMinutes()/60;}
   function corDia(h){for(var i=1;i<CORES_DIA.length;i++){var a=CORES_DIA[i-1],b=CORES_DIA[i];if(h<=b[0]){var t=(h-a[0])/(b[0]-a[0]);return [0,1,2].map(function(k){return a[k+1]+(b[k+1]-a[k+1])*t;});}}return [255,255,255];}
   function climaDe(nome){var q=QS.get('clima'),c=CLIMA[nome];if(!c)return null;
     /* ?clima= liga o clima, mas cada área só tem o seu (chuva não cai na lava); chuva e tempestade valem nas áreas verdes */
@@ -310,11 +319,12 @@ document.addEventListener('click',function(e){
     noite.className='noite';camada.appendChild(noite);
     /* luz das tochas, fogueiras e máquinas acesas à noite */
     C.objs.forEach(function(o){var t=D.tam[o[0]];if(t[2]>1&&/tocha|fogo|lava|maquina/.test(o[0])){var l=document.createElement('i');l.className='luz';var r=Math.max(40,t[0]*2.2);l.style.cssText='left:'+(o[1]+t[0]/2-r/2)+'px;top:'+(o[2]+t[1]*.55-r/2)+'px;width:'+r+'px;height:'+r+'px';camada.appendChild(l);luzes.push(l);}});
+    C.objs.forEach(function(o){if(o[0].indexOf('estab')!==0)return;var t=D.tam[o[0]],l=document.createElement('i');l.className='luz';l.style.cssText='left:'+(o[1]+t[0]-35)+'px;top:'+(o[2]-5)+'px;width:60px;height:60px';camada.appendChild(l);luzes.push(l);});   /* lampião do estábulo */
     C.lava.forEach(function(v){var l=document.createElement('i');l.className='luz';l.style.cssText='left:'+(v[0]-16)+'px;top:'+(v[1]-16)+'px;width:'+(v[2]+32)+'px;height:'+(v[3]+32)+'px';camada.appendChild(l);luzes.push(l);});
     function pinta(){var c=corDia(hora());if(tipo==='chuva'||tipo==='tempestade')c=c.map(function(v,k){return v*[.68,.72,.82][k];});else if(tipo==='areia')c=c.map(function(v,k){return v*[1,.86,.66][k];});else if(tipo==='neve')c=c.map(function(v,k){return v*[.8,.84,.94][k];});
       noite.style.backgroundColor='rgb('+c.map(Math.round).join(',')+')';var esc=1-(c[0]+c[1]+c[2])/765;luzes.forEach(function(l){l.style.opacity=Math.min(1,Math.max(0,(esc-.18)*2.2)).toFixed(2);});if(cv)cv.style.opacity=(1-esc*.55).toFixed(2);CEU&&(CEU.escuro=esc);}
     pinta();
-    CEU={escuro:0,tipo:tipo,t:0,passo:function(dt){this.t+=dt;if(this.t>30){this.t=0;pinta();}if(g)anima(dt);}};pinta();
+    CEU={escuro:0,tipo:tipo,t:0,passo:function(dt){this.t+=dt;if(this.t>(QS.get('rapido')!==null?2:30)){this.t=0;pinta();}if(g)anima(dt);}};pinta();
     if(!tipo||calmo)return;
     cv=document.createElement('canvas');cv.className='clima';cv.width=D.w;cv.height=D.h;camada.appendChild(cv);g=cv.getContext('2d');pinta();
     var W_=D.w,H_=D.h,n=tipo==='neve'?220:tipo==='areia'?520:tipo==='tempestade'?380:300;
@@ -370,12 +380,14 @@ document.addEventListener('click',function(e){
       var b=document.createElement('button');b.type='button';b.className='rk';b.setAttribute('aria-label',m.r);b.style.transformOrigin='50% 100%';b.style.setProperty('--ik',1/(m.k||1));b.style.backgroundImage='url('+m.at[0]+')';b.style.backgroundSize=m.at[1]+'px '+m.at[2]+'px';
       var tag=document.createElement('span');tag.className='tag';tag.textContent=m.r;b.appendChild(tag);camada.appendChild(b);
       var W={m:m,el:b,voa:!!m.v,nada:!!m.n,x:0,y:0,d:0,f:0,ft:0,st:'para',tt:1+Math.random()*3,alt:0};
+      (C.baias||[]).forEach(function(c){if(c[0]===m.r)W.casa=c;});
       W.r=Math.max(4,(m.lw||20)*(m.k||1)*.32);W.h=Math.max(22,(m.lw||20)*(m.k||1)*.95);
       if(W.voa){var sb=document.createElement('i');sb.className='sombra';camada.appendChild(sb);W.sb=sb;}
       if(m.meio){W.on=document.createElement('i');W.on.className='onda';var ow=Math.round((m.lw||20)*1.1);W.on.style.cssText='left:50%;right:auto;width:'+ow+'px;margin-left:'+(-ow/2)+'px';b.appendChild(W.on);}
       b.addEventListener('click',function(e){e.stopPropagation();camada.querySelectorAll('.rk.on').forEach(function(o){if(o!==b)o.classList.remove('on');});b.classList.toggle('on');clearTimeout(W.to);W.to=setTimeout(function(){b.classList.remove('on');},3500);});
       var p=lugar(W);if(!p)return;W.x=p[0];W.y=p[1];
       if(W.voa&&Math.random()<.5){W.st='voo';W.alt=46;W.tt=4+Math.random()*8;}
+      if(W.casa&&CEU&&CEU.escuro>.45)emCasa(W);   /* área aberta à noite: já começam dormindo nas baias */
       folha(W);if(W.st==='voo')alvo(W);desenha(W);ws.push(W);
     });
     EU=null;if(typeof criaEu==='function'&&GEN)criaEu();
