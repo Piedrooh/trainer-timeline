@@ -339,7 +339,7 @@ document.addEventListener('click',function(e){
     var d=document.createElement('div');d.className='eu';d.style.backgroundImage='url('+u+'img/reserva/treinador/'+GEN+'.png)';camada.appendChild(d);
     EU={eu:1,el:d,m:{k:EUK},x:0,y:0,r:6,h:30,d:0,lin:0,f:1,ft:0,alt:0,st:'para',rota:[],cd:0};
     for(var k=0;k<200;k++){var c=sorteia(terra),x=c[0]*T+T/2,y=c[1]*T+T-3;if(pode(EU,x,y)&&!perto(EU,x,y)){EU.x=x;EU.y=y;break;}}
-    ws.push(EU);desenhaEu();}
+    ws.push(EU);desenhaEu();if(box.style.overflow==='auto'){box.scrollLeft=EU.x*S-box.clientWidth/2;box.scrollTop=EU.y*S-box.clientHeight/2;ajusta();}}
   function desenhaEu(){var e=EU.el,row=[0,2,2,3,3,1,1,0][EU.d]||0;e.style.backgroundPosition=(-EU.f*EUF[0])+'px '+(-row*EUF[1])+'px';
     e.style.transform='translate3d('+Math.round(EU.x-EUF[0]/2)+'px,'+Math.round(EU.y-EUF[1]+1)+'px,0) scale('+EUK+')';e.style.zIndex=Math.round(EU.y);}
   function cutuca(O){if(!livreP(O))return;O.d=dirDe(EU.x-O.x,EU.y-O.y);fila(O,reacao(O,sorteia(['alegria','amor','emocao','musica','duvida','alegria']),0),10+Math.random()*10);}
@@ -352,7 +352,7 @@ document.addEventListener('click',function(e){
       for(var i=0;i<ws.length;i++){var O=ws[i];if(O===EU||O.voa&&O.alt>0)continue;var dn=Math.hypot(nx-O.x,ny-O.y);
         if(dn<(EU.r+O.r)*1.15&&dn<Math.hypot(EU.x-O.x,EU.y-O.y)){nx=EU.x;ny=EU.y;EU.rota=[];if((O.cd||0)<=0)cutuca(O);break;}}
       EU.x=nx;EU.y=ny;EU.ft+=dt;if(EU.ft>.15){EU.ft=0;EU.f=(EU.f+1)%4;}
-      if(Z===2){var bx=EU.x*S-box.scrollLeft,by=EU.y*S-box.scrollTop;if(bx<box.clientWidth*.25||bx>box.clientWidth*.75)box.scrollLeft=EU.x*S-box.clientWidth/2;if(by<box.clientHeight*.25||by>box.clientHeight*.75)box.scrollTop=EU.y*S-box.clientHeight/2;}}
+      if(box.style.overflow==='auto'){var bx=EU.x*S-box.scrollLeft,by=EU.y*S-box.scrollTop;if(bx<box.clientWidth*.25||bx>box.clientWidth*.75)box.scrollLeft=EU.x*S-box.clientWidth/2;if(by<box.clientHeight*.25||by>box.clientHeight*.75)box.scrollTop=EU.y*S-box.clientHeight/2;}}
     else EU.f=1;
     desenhaEu();}
   var KEYS={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d'};
