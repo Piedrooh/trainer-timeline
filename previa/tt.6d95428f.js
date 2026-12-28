@@ -50,7 +50,7 @@ document.addEventListener('click',function(e){
   function poe(i){
     var im=lados[i],nv=new Image();
     nv.onload=function(){im.style.opacity=0;setTimeout(function(){
-      im.src=nv.src;im.style.width=Math.round(nv.naturalWidth*1.6)+'px';im.style.height=Math.round(nv.naturalHeight*1.6)+'px';im.style.opacity='';},700);};
+      im.src=nv.src;var k=innerWidth<600?1.15:1.6;im.style.width=Math.round(nv.naturalWidth*k)+'px';im.style.height=Math.round(nv.naturalHeight*k)+'px';im.style.opacity='';},700);};
     nv.src=sorteia(i);
   }
   poe(0);poe(1);
