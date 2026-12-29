@@ -726,3 +726,11 @@ document.addEventListener('click',function(e){
   }
   carrega();
 })();
+
+/* tela inicial: botão de entrar com o Google para editar os times (Bruno, 29/12) */
+(function(){var r=document.querySelector('.hero .rch');if(!r||document.getElementById('time-dados'))return;
+  var b=document.createElement('button');b.type='button';b.className='gbtn wide go tt-login';b.textContent='Entrar';r.parentNode.insertBefore(b,r.nextSibling);
+  var on=false;function av(t){var a=document.createElement('div');a.className='tt-aviso';a.textContent=t;document.body.appendChild(a);setTimeout(function(){a.remove();},5000);}
+  ttFb().then(function(F){F.quem(function(u){on=!!u;b.textContent=on?'Sair ('+(u.displayName||'conta').split(' ')[0]+')':'Entrar';});}).catch(function(){});
+  b.addEventListener('click',function(){ttFb().then(function(F){if(on)return F.sair();return F.entrar().then(function(){av('Pronto. Agora o [+] e o lápis aparecem nos cards de cada região.');});}).catch(function(e){av('Não consegui entrar: '+((e&&e.code)||'erro'));});});
+})();
