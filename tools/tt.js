@@ -386,9 +386,6 @@ document.addEventListener('click',function(e){
       setTimeout(raio,600);}
     C.lava.forEach(function(l){var d=document.createElement('div');d.className='brilho';d.style.cssText='left:'+l[0]+'px;top:'+l[1]+'px;width:'+l[2]+'px;height:'+l[3]+'px';camada.appendChild(d);});
     ceu(nome);
-    if(C.faisca){var fz=document.createElement('div');fz.className='faiscas';fz.style.cssText='left:'+(C.faisca[0]-C.faisca[2]/2)+'px;top:'+(C.faisca[1]-14)+'px;width:'+C.faisca[2]+'px';   /* trio elétrico dormindo: faíscas */
-      for(var fi=0;fi<6;fi++){var sp=document.createElement('i');sp.style.left=(8+Math.random()*84)+'%';sp.style.top=(Math.random()*60)+'%';sp.style.animationDelay=(Math.random()*1.6).toFixed(2)+'s';fz.appendChild(sp);}
-      camada.appendChild(fz);var fzv=function(){fz.style.display=CEU&&CEU.escuro>.45?'':'none';};fzv();setInterval(fzv,2000);}
     terra=[];agua=[];for(var y=0;y<C.andar.length;y++)for(var x=0;x<C.andar[y].length;x++){var c=C.andar[y][x];if(c==='.')terra.push([x,y]);else if(c==='~')agua.push([x,y]);}
     var CAMA={};Object.keys(D.cenas).forEach(function(k){var cn=D.cenas[k];if(cn.dorme)(cn.baias||[]).forEach(function(b){CAMA[b[0]]=k;});});
     var lista=C.dorme?D.mons.filter(function(m){return CAMA[m.r]===nome;}):D.mons.filter(function(m){return m.a===nome;});
@@ -415,6 +412,11 @@ document.addEventListener('click',function(e){
       else if(W.est){W.fora=1;b.style.visibility='hidden';}   /* mapa de dormir de dia: vazio */
       folha(W);if(W.st==='voo')alvo(W);desenha(W);ws.push(W);
     });
+    if(C.faisca){var FZ=[];   /* Pikachu, Minun e Dynamot soltando faíscas enquanto dormem */
+      ws.forEach(function(W){if(!/Pikachu|Minun|Pawmi/.test(W.m.r))return;var fz=document.createElement('div');fz.className='faiscas';
+        for(var fi=0;fi<4;fi++){var sp=document.createElement('i');sp.style.left=(Math.random()*80)+'%';sp.style.top=(Math.random()*70)+'%';sp.style.animationDelay=(Math.random()*1.6).toFixed(2)+'s';fz.appendChild(sp);}
+        W.el.appendChild(fz);FZ.push([W,fz]);});
+      var fzv=function(){FZ.forEach(function(p){p[1].style.display=p[0].emCasa?'':'none';});};fzv();setInterval(fzv,1000);}
     EU=null;if(typeof criaEu==='function'&&GEN)criaEu();
     /* placas nas saídas: seguindo a trilha até a borda, o treinador vai para a área vizinha */
     Object.keys(C.saidas||{}).forEach(function(l){var p=C.saidas[l],pl=document.createElement('span');pl.className='saida s'+l;pl.textContent=NOMES[p[0]]||p[0];
