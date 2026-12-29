@@ -5,7 +5,7 @@ PixelWorlds Desert de GrayCat Games e Ashlands (Time Fantasy) de finalbossblues.
 Entrada em PACKS (padrão /home/claude/packs e /home/claude/serene). Saída em img/reserva/ e tools/reserva.json."""
 import os, re, json, math, random
 import numpy as np
-from PIL import Image
+from PIL import ImageEnhance, Image
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(root)
 P = os.environ.get('PACKS', '/home/claude/packs')
 FAN = P + '/fan11/x/The Fan-tasy Tileset (Free)'
@@ -250,12 +250,17 @@ SAIDAS = {'centro': {'L': 'campo', 'R': 'floresta', 'T': 'jardim', 'B': 'lago'},
           'celeiro': {'B': 'campo', 'R': 'ninhos'}, 'ninhos': {'L': 'celeiro', 'R': 'tocas'}, 'tocas': {'L': 'ninhos', 'R': 'caverna'},
           'caverna': {'L': 'tocas', 'R': 'beira'}, 'beira': {'L': 'caverna'}}
 
+_NMP = Image.open('/home/claude/packs2/nature/Nature_MP_Stumps.png').convert('RGBA')   # Nature MP: troncos e tocos
+for _n, _b in {'nmp_toco': (0, 1, 27, 27), 'nmp_toco2': (128, 1, 26, 30), 'nmp_tronco': (292, 1, 43, 30), 'nmp_tronco2': (246, 1, 35, 31), 'nmp_tronco_d': (198, 7, 41, 23)}.items():
+    add(_n, _NMP.crop((_b[0], _b[1], _b[0] + _b[2], _b[1] + _b[3])), _b[3] - 3)
 FOTO_DIR = '/home/claude/packs2/terrain/'   # texturas do Terrain Pack 2 (Pas7 Studio); só entram já montadas no mapa
 _FOTO = {}
+FOTO_AJUSTE = {'Snow': (1.42, .55)}   # (brilho, cor)
 def foto_chao(nome, size):
     """Chão com a textura do pack, reduzida e em pixels grandes para combinar com o resto do mapa."""
     if (nome, size) in _FOTO: return _FOTO[(nome, size)].copy()
     t = Image.open(FOTO_DIR + nome + '.png').convert('RGB')
+    if nome in FOTO_AJUSTE: t = ImageEnhance.Brightness(t).enhance(FOTO_AJUSTE[nome][0]); t = ImageEnhance.Color(t).enhance(FOTO_AJUSTE[nome][1])
     t = t.resize((256, 256), Image.LANCZOS).quantize(48, method=Image.Quantize.MEDIANCUT).convert('RGB').resize((512, 512), Image.NEAREST)
     g = Image.new('RGBA', size)
     for y in range(0, size[1], 512):
@@ -359,7 +364,7 @@ class Cena:
     def montar(s, frame=0):
         g = s.ground()
         if getattr(s, 'FOTO', None): g = foto_chao(s.FOTO, g.size)
-        if s.nome == 'neve': g = hsv_fn(g, neve_chao)
+        if s.nome == 'neve' and not getattr(s, 'FOTO', None): g = hsv_fn(g, neve_chao)
         if s.nome == 'escura': g = hsv_fn(g, pantano)
         for c in s.CHAO:
             if c[0] == '_ash': g.alpha_composite(cut(ASH, c[3], c[4], c[5], c[6]), (c[1], c[2]))
@@ -534,6 +539,7 @@ def c_campo():
 
 def c_neve():
     c = Cena('neve', 9)
+    c.FOTO = 'Snow'
     blob(c.wv, 30, 9, 4.2, 1, .25); blob(c.wv, 11, 18, 2.6, 1, .3)
     linha(c.rv, [(-1, 7), (10, 8), (18, 8)], 1.4)
     ar = borda_arvores(c, ['arv_neve1', 'arv_neve2', 'arv_neve3', 'arv_neve1'], 30, 4, 2.4, solto=False)
@@ -654,7 +660,7 @@ def c_dormir(nome):
     kind = {'caverna': 'pedra', 'tocas': 'deserto'}.get(nome, 'normal')
     c = Cena(nome, 41 + len(nome), kind)
     if nome == 'caverna': c.TEXTURA = True
-    c.FOTO = {'caverna': 'HardenedGrass', 'tocas': 'FineSand', 'ninhos': 'FloweryGrass', 'beira': 'FloweryGrass'}.get(nome)
+    c.FOTO = {'caverna': 'HardenedGrass', 'tocas': 'FineSand', 'ninhos': 'FloweryGrass', 'beira': 'FloweryGrass', 'celeiro': 'FloweryGrass'}.get(nome)
     if nome == 'celeiro': linha(c.rv, [(22, 27), (22, 24.5), (45, 24.5)], 1.4)
     elif nome == 'beira': linha(c.rv, [(-1, 24.5), (24, 24.5)], 1.4)
     else: linha(c.rv, [(-1, 24.5), (45, 24.5)], 1.4)
@@ -674,15 +680,15 @@ def c_dormir(nome):
             fil[-1].append(t)
         y = y0
         for i, f in enumerate(fil):
-            extra = max(0, max(t[2] for t in f) - 26)
-            im, centros, pe = AB.estabulo([t[1] for t in f], 'madeira', seed=i + 3, extra=extra)
+            extra = max(0, max(t[2] for t in f) - 26) + 12   # celeiro alto, com telhado de verdade
+            im, centros, pe = AB.estabulo([int(t[1] * 1.3) + 6 for t in f], 'madeira', seed=i + 3, extra=extra)
             nm = f'cel_{i}'; add(nm, im, 22); EXTRA_ESTAB['estab_' + nm] = extra
             x = (CW * T - im.width) // 2; c.OBJ.append(('estab_' + nm, x, y)); LIB['estab_' + nm] = LIB[nm]
             for ty in range(y // T, (y + 34 + extra) // T + 1):
                 for tx in range(x // T, (x + im.width) // T + 1): c.bloq[ty, tx] = 1
             for ty in range((y + 34 + extra) // T, (y + im.height + 4) // T + 1):
                 for tx in range(x // T, (x + im.width) // T + 1): c.LIVRE.add((tx, ty))
-            for t, cx in zip(f, centros): c.BAIAS.append([t[0], x + cx, y + pe, 'baia'])
+            for t, cx in zip(f, centros): c.BAIAS.append([t[0], x + cx, y + pe + (8 if 'Mamoswine' in t[0] else 0), 'baia'])
             y += im.height + 14
     else:   # camas por grupo (quem dorme perto de quem), cada grupo na sua região, com espaço entre elas
         zonas = AB.ZONAS.get(nome, {'_': (56, 36, 650, 368)}); grupos = {}
@@ -702,9 +708,11 @@ def c_dormir(nome):
                 for k, t in enumerate(itens): c.BAIAS.append([t[0], cx, yy + pe - (2 if k == 1 else 0), nome]); cx += passo[k]
                 c.FAISCA = [x + im.width // 2, yy + pe - h - 4, im.width]
                 continue
-            camas = [(t, AB.cama(nome, t[1], t[2])) for t in itens]
+            if nome == 'ninhos' and g == 'flores': camas = [(t, AB.cama_flor(t[1], t[2])) for t in itens]
+            elif nome == 'ninhos' and g in ('grama', 'insetos', 'macacos'): camas = [(t, AB.cama_grama(t[1], t[2])) for t in itens]
+            else: camas = [(t, AB.cama(nome, t[1], t[2])) for t in itens]
             # espalhadas ao acaso dentro da região do grupo, sem encostar uma na outra
-            rr = random.Random(hash((nome, g)) & 0xffff); feitos = []
+            rr = random.Random(sum(map(ord, nome + g)) * 7 + 3); feitos = []
             def cabe(x, y, im, m=16):
                 return all(x + im.width + m <= a or a2 + m <= x or y + im.height + m <= b or b2 + m <= y for a, b, a2, b2 in feitos)
             for t, (im, pe) in sorted(camas, key=lambda q: -q[1][0].width * q[1][0].height):
@@ -722,11 +730,23 @@ def c_dormir(nome):
                 for ty in range(yy // T, (yy + im.height) // T + 1):
                     for tx in range(x // T, (x + im.width) // T + 1): c.LIVRE.add((tx, ty))
                 c.BAIAS.append([t[0], x + im.width // 2, yy + pe, nome])
+                if nome == 'ninhos' and g in ('insetos', 'macacos'):   # tronco caído ou toco atrás de quem dorme
+                    tn = c.rr.choice(['nmp_tronco', 'nmp_tronco2', 'nmp_tronco_d'] if g == 'insetos' else ['nmp_toco', 'nmp_toco2'])
+                    ti, tb = LIB[tn]; tx = x + im.width // 2 - ti.width // 2 + c.rr.randint(-6, 6); ty = yy - ti.height + 10
+                    c.OBJ.append((tn, tx, ty)); NATIVO.add(tn)
     # enfeites em volta, sem cobrir as camas
-    if nome == 'ninhos': terra_sob(c, borda_arvores(c, ['arv_r1', 'arv_r2', 'arv_r3'], 26, 3, 2.6)); c.espalha(['arb1', 'arb2', 'arb3'], 8, 2.2, 1)
-    elif nome == 'celeiro':
+    if nome == 'ninhos':
+        terra_sob(c, borda_arvores(c, ['arv_r1', 'arv_r2', 'arv_r3'], 26, 3, 2.6))
+        c.espalha(['arb1', 'arb2', 'arb3', 'arb4'], 22, 1.8, 1); c.espalha(['nmp_toco', 'nmp_tronco_d'], 3, 3, 1)
+        c.espalha(['arv_r1', 'arv_r2'], 3, 4, 2, longe_borda=6)
+    elif nome == 'celeiro':   # pátio do celeiro: curral de terra na frente, feno, barris e lenha
+        for yy_ in range(12, 20):
+            for xx_ in range(12, 33): c.rv[yy_, xx_] = 1
+        for x in range(12, 33, 3): c.poe('cerca', x + 1.5, 12, 3); c.poe('cerca', x + 1.5, 19, 3)
+        for y in range(13, 20, 2): c.poe('cerca_v', 12 + .2, y, 1); c.poe('cerca_v', 33 - .2, y, 1)
+        for n, x, y in [('haystack_2', 15, 15), ('haystack_2', 29, 16), ('barrel_small_empty', 19, 17), ('sack_3', 26, 14), ('nmp_tronco', 22.5, 17.5)]: c.poe(n, x, y, 2)
+        for n, x, y in [('haystack_2', 8, 6), ('haystack_2', 9.5, 7.5), ('barrel_small_empty', 36, 6), ('barrel_small_empty', 37, 7), ('nmp_toco', 38, 10), ('sack_3', 7, 10)]: c.poe(n, x, y, 2)
         terra_sob(c, borda_arvores(c, ['arv_r2', 'arv_r3', 'arv_r1'], 14, 3, 3.2))
-        c.espalha(['haystack_2', 'barrel_small_empty', 'sack_3'], 5, 3, 1)
     elif nome == 'beira':
         longe = lambda x, y: y >= 20 or x < 2 or x > CW - 3
         c.espalha(['arb1', 'arb4', 'pedra_r'], 8, 2.5, 1, perto=longe); c.espalha(['arv_r1', 'arv_r2'], 5, 3, 2, perto=lambda x, y: x < 2 or x > CW - 3)
@@ -780,7 +800,7 @@ def poe_abrigos(c, mor):
             f = fila.pop(0)
             if sum(t[1] for t in f) > 230 and len(f) > 1:
                 h = len(f) // 2; fila[0:0] = [f[:h], f[h:]]; continue
-            extra = max(0, max(t[2] for t in f) - 26)
+            extra = max(0, max(t[2] for t in f) - 26) + 12   # celeiro alto, com telhado de verdade
             im, centros, pe = AB.estabulo([t[1] for t in f], est, seed=n + 3, extra=extra)
             m = acha_lugar(c, im.width, im.height + 6) or acha_lugar(c, im.width, im.height + 6, livre=False)
             if not m:
@@ -793,7 +813,7 @@ def poe_abrigos(c, mor):
                     if 0 <= ty < CH and 0 <= tx < CW: c.bloq[ty, tx] = 1
             for ty in range((y + 34 + extra) // T, (y + im.height + 6) // T + 1):   # chão das baias: nada novo nasce ali
                 for tx in range(x // T, (x + im.width - 1) // T + 1): c.LIVRE.add((tx, ty))
-            for t, cx in zip(f, centros): c.BAIAS.append([t[0], x + cx, y + pe, 'baia'])
+            for t, cx in zip(f, centros): c.BAIAS.append([t[0], x + cx, y + pe + (8 if 'Mamoswine' in t[0] else 0), 'baia'])
     for r, tipo in grandes:
         im = AB.toca_img() if tipo == 'toca' else AB.buraco_img(); nome = tipo
         add(nome, im, im.height - 4 if tipo == 'toca' else im.height); NATIVO.add(nome)

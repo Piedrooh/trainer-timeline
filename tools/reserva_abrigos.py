@@ -168,3 +168,23 @@ def grupo_de(lugar, esp):
     for g, lst in GRUPO.get(lugar, {}).items():
         if any(n in esp for n in lst): return g
     return '_'
+
+def cama_flor(w, h):
+    """Canteiro de flores amassado, onde dormem os Pokémon de flor."""
+    rr = random.Random(w * 17 + h); W_, H_ = w + 10, max(18, h // 3 + 14)
+    im = Image.new('RGBA', (W_, H_)); d = ImageDraw.Draw(im)
+    d.ellipse([0, 0, W_ - 1, H_ - 1], fill=(88, 140, 62)); d.ellipse([4, 3, W_ - 5, H_ - 4], fill=(108, 160, 74))
+    cores = [(236, 120, 150), (250, 220, 90), (240, 240, 250), (190, 140, 230), (250, 160, 80)]
+    for _ in range(W_ // 2):
+        x, y = rr.randint(2, W_ - 4), rr.randint(2, H_ - 4); c = rr.choice(cores)
+        d.point([(x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)], fill=c); d.point([x, y - 1], fill=(60, 110, 46))
+    return im, H_ - 4
+
+def cama_grama(w, h):
+    """Cama de capim alto amassado."""
+    rr = random.Random(w * 23 + h); W_, H_ = w + 8, max(18, h // 3 + 12)
+    im = Image.new('RGBA', (W_, H_)); d = ImageDraw.Draw(im)
+    d.ellipse([0, 0, W_ - 1, H_ - 1], fill=(70, 112, 50)); d.ellipse([4, 3, W_ - 5, H_ - 4], fill=(132, 150, 80))
+    for _ in range(W_):
+        x = rr.randint(1, W_ - 2); y = rr.randint(1, H_ - 2); d.line([x, y, x + rr.choice((-1, 0, 1)), y - rr.randint(2, 4)], fill=rr.choice([(60, 100, 44), (150, 170, 90), (96, 132, 60)]))
+    return im, H_ - 4
