@@ -412,11 +412,12 @@ document.addEventListener('click',function(e){
       else if(W.est){W.fora=1;b.style.visibility='hidden';}   /* mapa de dormir de dia: vazio */
       folha(W);if(W.st==='voo')alvo(W);desenha(W);ws.push(W);
     });
-    if(C.faisca){var FZ=[];   /* Pikachu, Minun e Dynamot soltando faíscas enquanto dormem */
+    if(C.faisca){var FZ=[];   /* Pikachu, Minun e Dynamot soltando faíscas enquanto dormem (acima da noite, para brilhar) */
       ws.forEach(function(W){if(!/Pikachu|Minun|Pawmi/.test(W.m.r))return;var fz=document.createElement('div');fz.className='faiscas';
         for(var fi=0;fi<4;fi++){var sp=document.createElement('i');sp.style.left=(Math.random()*80)+'%';sp.style.top=(Math.random()*70)+'%';sp.style.animationDelay=(Math.random()*1.6).toFixed(2)+'s';fz.appendChild(sp);}
-        W.el.appendChild(fz);FZ.push([W,fz]);});
-      var fzv=function(){FZ.forEach(function(p){p[1].style.display=p[0].emCasa?'':'none';});};fzv();setInterval(fzv,1000);}
+        camada.appendChild(fz);FZ.push([W,fz]);});
+      var fzv=function(){FZ.forEach(function(p){var W=p[0],h=((W.m.z||W.m.i||[24,32])[1])*(W.m.k||1);p[1].style.display=W.emCasa?'':'none';
+        p[1].style.left=(W.x-14)+'px';p[1].style.top=(W.y-h-2)+'px';p[1].style.width='28px';p[1].style.height=Math.max(16,h*.8)+'px';});};fzv();setInterval(fzv,1000);}
     EU=null;if(typeof criaEu==='function'&&GEN)criaEu();
     /* placas nas saídas: seguindo a trilha até a borda, o treinador vai para a área vizinha */
     Object.keys(C.saidas||{}).forEach(function(l){var p=C.saidas[l],pl=document.createElement('span');pl.className='saida s'+l;pl.textContent=NOMES[p[0]]||p[0];
