@@ -167,7 +167,11 @@
  "kirlia-s": {
   "area": "jardim",
   "esp": "Kirlia",
-  "ape": "Quixote e Elfya"
+  "ape": "Quixote",
+  "apes": [
+   "Quixote",
+   "Elfya"
+  ]
  },
  "krookodile-s": {
   "area": "montanha",

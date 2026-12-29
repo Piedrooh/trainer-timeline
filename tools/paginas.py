@@ -270,10 +270,14 @@ def _cv(n):
     return hashlib.md5(open(f'img/concept/{n}.webp','rb').read()).hexdigest()[:8]
 
 
+def _sl(t):
+    import unicodedata
+    return re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFD', t.lower()).encode('ascii', 'ignore').decode()).strip('-')
+
 def time_dados(slug):
     """dados do editor de time: região, se o Hall of Fame é 3D e a Nature de cada apelido que já está no card"""
     pers = json.load(open('tools/rancho_personalidade.json', encoding='utf-8')); ran = json.load(open('tools/rancho.json', encoding='utf-8'))
-    nat = {ran[k]['ape']: v['nature'] for k, v in pers.items() if v.get('eq') == slug and k in ran and ran[k].get('ape')}
+    nat = {a: v['nature'] for k, v in pers.items() if v.get('eq') == slug and k in ran and ran[k].get('ape') for a in (ran[k].get('apes') or [ran[k]['ape']])}
     return '<script type="application/json" id="time-dados">' + json.dumps({'r': slug, 'd3': slug in REG3D, 'nat': nat}, ensure_ascii=False).replace('</', '<\\/') + '</script>'
 
 def page_region(caps, i, u, HEAD, SRC):
@@ -531,6 +535,11 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
             m['id'] = nome; m['pe'] = pp['fam']; m['eq'] = pp['eq']
             if pp['am']: m['am'] = pp['am']
             if pp['ri']: m['ri'] = pp['ri']
+        if d.get('apes'):   # dois Pokémon da mesma espécie no time (Quixote e Elfya, Kirlia): um morador para cada, com a mesma folha
+            ids = [nome + '-' + _sl(a) for a in d['apes']]
+            for i, a in enumerate(d['apes']):
+                m2 = dict(m); m2['r'] = a + ' · ' + d['esp']; m2['id'] = ids[i]; m2['am'] = list(m.get('am', [])) + [x for x in ids if x != ids[i]]; mons.append(m2)
+            continue
         mons.append(m)
     for n in json.load(open('tools/reserva_npc.json', encoding='utf-8')):   # pesquisadores e treinadores (Pokémon Ranger)
         n = dict(n); n['at'] = [u + n['at'][0]] + n['at'][1:]; mons.append(n)
