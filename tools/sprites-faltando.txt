@@ -155,3 +155,7 @@ cetitan.gif gen5ani/cetitan.gif
 2d-silvally-rock_s.gif gen5ani-shiny/silvally-rock.gif,ani-shiny/silvally-rock.gif
 2d-silvally-steel_s.gif gen5ani-shiny/silvally-steel.gif,ani-shiny/silvally-steel.gif
 2d-silvally-water_s.gif gen5ani-shiny/silvally-water.gif,ani-shiny/silvally-water.gif
+
+# 29/12: Scarlet (Johto) e Wonyudo (Hisui)
+2d-gyarados_s.gif gen5ani-shiny/gyarados.gif,gen5-shiny/gyarados.png
+2d-sneasler.gif gen5ani/sneasler.gif,gen5/sneasler.png
