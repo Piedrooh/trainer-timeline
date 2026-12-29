@@ -640,9 +640,19 @@ document.addEventListener('click',function(e){
     if(CONT)CONT.textContent=n;}
   function ultimo(l){var u=-1;l.forEach(function(s,i){if(s._cheio)u=i;});return u;}
   function rotulo(s,t,cinza){var l=s.children[1];l.textContent=t;l.setAttribute('style',s._ls.replace(/;?color:#8098D0/,'')+(cinza?';color:#8098D0':';white-space:nowrap'));}
+  /* cards com menos de 12 quadradinhos: cria os que faltam (para o [+] e para os novos), copiando o último */
+  function extra(L,H,quer){
+    while(L.length<quer){var ref=L[L.length-1],row=ref.parentNode;
+      if(row.querySelectorAll(':scope > div').length>=6){var nr=row.cloneNode(false);nr.classList.add('tt-extra');row.parentNode.insertBefore(nr,row.nextSibling);row=nr;}
+      var n=ref.cloneNode(true);n.classList.add('tt-extra');n._w=VAZIO;n._l='???';n._ls=ref._ls;n._cheio=false;n.children[0].innerHTML=VAZIO;row.appendChild(n);L.push(n);}
+    while(H.length&&H.length<quer){var hr=H[H.length-1],hrow=hr.parentNode;
+      if(hrow.children.length>=6){var wrap=hrow.parentNode,nw=wrap.cloneNode(true);nw.classList.add('tt-extra');wrap.parentNode.insertBefore(nw,wrap.nextSibling);hrow=nw.querySelector('div[style*="justify-content:space-between;align-items:flex-end"]');hrow.innerHTML='';}
+      var hn=document.createElement('div');hn.className='tt-extra';hn._s='display:block';hn._h='';hn.setAttribute('style','display:block');hrow.appendChild(hn);H.push(hn);}
+  }
   function desenha(){secao();
+    [].slice.call(document.querySelectorAll('.tt-extra')).forEach(function(x){x.remove();});
     boards.forEach(function(b,bi){
-      var L=slots(b),H=hofs(b);
+      var L=slots(b),H=hofs(b),u0=ultimo(L);extra(L,H,Math.min(12,u0+1+ADD.length+(EDITOR&&bi===0?1:0)));
       L.forEach(function(s){s.style.visibility='';s.children[0].innerHTML=s._w;rotulo(s,s._l,!s._cheio);s.classList.remove('tt-mais','tt-ed');var x=s.querySelector('.tt-canto');if(x)x.remove();});
       H.forEach(function(h){h.innerHTML=h._h;h.setAttribute('style',h._s);h.style.visibility='';});
       L.forEach(function(s,i){if(!s._cheio)return;var e=ED[ttSlug(s._l)];if(!e)return;
