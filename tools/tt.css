@@ -885,3 +885,5 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 @keyframes faisca{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.2)}50%{opacity:.2;transform:scale(.7) translateY(-3px)}75%{opacity:.9;transform:scale(1) translateY(-6px)}100%{opacity:0;transform:scale(.4) translateY(-8px)}}
 /* no PC os botões das áreas quebram linha, para nenhum ficar escondido */
 @media (min-width:700px){.reserva .irs{flex-wrap:wrap;overflow:visible}}
+
+.estatica{position:absolute;width:40px;height:40px;pointer-events:none;z-index:9070;image-rendering:pixelated}

@@ -412,12 +412,15 @@ document.addEventListener('click',function(e){
       else if(W.est){W.fora=1;b.style.visibility='hidden';}   /* mapa de dormir de dia: vazio */
       folha(W);if(W.st==='voo')alvo(W);desenha(W);ws.push(W);
     });
-    if(C.faisca){var FZ=[];   /* Pikachu, Minun e Dynamot soltando faíscas enquanto dormem (acima da noite, para brilhar) */
-      ws.forEach(function(W){if(!/Pikachu|Minun|Pawmi/.test(W.m.r))return;var fz=document.createElement('div');fz.className='faiscas';
-        for(var fi=0;fi<4;fi++){var sp=document.createElement('i');sp.style.left=(Math.random()*80)+'%';sp.style.top=(Math.random()*70)+'%';sp.style.animationDelay=(Math.random()*1.6).toFixed(2)+'s';fz.appendChild(sp);}
-        camada.appendChild(fz);FZ.push([W,fz]);});
-      var fzv=function(){FZ.forEach(function(p){var W=p[0],h=((W.m.z||W.m.i||[24,32])[1])*(W.m.k||1);p[1].style.display=W.emCasa?'':'none';
-        p[1].style.left=(W.x-14)+'px';p[1].style.top=(W.y-h-2)+'px';p[1].style.width='28px';p[1].style.height=Math.max(16,h*.8)+'px';});};fzv();setInterval(fzv,1000);}
+    if(C.faisca){var FZ=[];   /* Pikachu, Minun e Dynamot dormindo: estática estalando em volta do corpo */
+      ws.forEach(function(W){if(!/Pikachu|Minun|Pawmi/.test(W.m.r))return;var cv=document.createElement('canvas');cv.className='estatica';cv.width=40;cv.height=40;camada.appendChild(cv);FZ.push([W,cv]);});
+      var fzt=setInterval(function(){if(!camada||!camada.contains(FZ[0]&&FZ[0][1])){clearInterval(fzt);return;}
+        FZ.forEach(function(p){var W=p[0],cv=p[1],g=cv.getContext('2d'),h=((W.m.z||W.m.i||[24,32])[1])*(W.m.k||1);
+          cv.style.display=W.emCasa?'':'none';cv.style.left=(W.x-20)+'px';cv.style.top=(W.y-h/2-22)+'px';g.clearRect(0,0,40,40);
+          if(!W.emCasa||Math.random()>.28)return;
+          var n=1+(Math.random()<.3?1:0);for(var a=0;a<n;a++){var an=Math.random()*6.28,r0=6+Math.random()*4,r1=12+Math.random()*6,x=20+Math.cos(an)*r0,y=22+Math.sin(an)*r0*.8;
+            g.beginPath();g.moveTo(x,y);for(var k=1;k<=4;k++){var rr=r0+(r1-r0)*k/4,aa=an+(Math.random()-.5)*.9;g.lineTo(20+Math.cos(aa)*rr,22+Math.sin(aa)*rr*.8);}
+            g.strokeStyle='rgba(255,246,170,.95)';g.lineWidth=1;g.shadowColor='#ffe94a';g.shadowBlur=4;g.stroke();}});},90);}
     EU=null;if(typeof criaEu==='function'&&GEN)criaEu();
     /* placas nas saídas: seguindo a trilha até a borda, o treinador vai para a área vizinha */
     Object.keys(C.saidas||{}).forEach(function(l){var p=C.saidas[l],pl=document.createElement('span');pl.className='saida s'+l;pl.textContent=NOMES[p[0]]||p[0];
