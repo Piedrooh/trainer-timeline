@@ -253,7 +253,7 @@ document.addEventListener('click',function(e){
   var SOM=false;try{SOM=!DESC&&localStorage.getItem('reserva-som')==='1';}catch(e){}var SOMT=0,GOLT=0;
   var AC=null,BUF={},TOCA={},AMBK='';
   function somAC(){if(!AC){if(!SOM)return null;try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}if(AC.state==='suspended')AC.resume();return AC;}
-  function somBuf(url){if(BUF[url])return BUF[url];BUF[url]=fetch(url).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(b){return new Promise(function(ok,no){AC.decodeAudioData(b,ok,no);});});BUF[url].catch(function(){delete BUF[url];});return BUF[url];}
+  function somBuf(url){if(BUF[url])return BUF[url];BUF[url]=fetch(/^https?:/.test(url)?url:url+'?v='+(D.somv||'')).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(b){return new Promise(function(ok,no){AC.decodeAudioData(b,ok,no);});});BUF[url].catch(function(){delete BUF[url];});return BUF[url];}
   /* toca um som curto: abafado (passa-baixa), mais grave e baixinho, como se viesse de longe (Bruno: gritos "mais profundos, mais baixos") */
   function somCurto(url,vol,corte,vel){var ac=somAC();if(!ac)return;somBuf(url).then(function(b){var src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;src.playbackRate.value=vel||1;f.type='lowpass';f.frequency.value=corte||1600;f.Q.value=.6;g.gain.value=vol;src.connect(f);f.connect(g);g.connect(ac.destination);src.start();}).catch(function(){});}
   /* humanos (pesquisadores, treinadores): um chamado curto do pacote Interface Sounds da Kenney (CC0), cada um num tom; nada gerado por código (Bruno, 29/12) */

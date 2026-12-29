@@ -553,6 +553,11 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
         if '/a' in _d: continue
         for _f in sorted(_fs): _h.update(_f.encode()); _h.update(open(os.path.join(_d, _f), 'rb').read())
     dados['v'] = _h.hexdigest()[:8]
+    # marca de versão dos sons (o nome não muda quando um som é trocado; sem ela o app tocava o arquivo velho do cache)
+    _h2 = _hl.md5()
+    for _d, _, _fs in sorted(os.walk('img/reserva/som')):
+        for _f in sorted(_fs): _h2.update(_f.encode()); _h2.update(open(os.path.join(_d, _f), 'rb').read())
+    dados['somv'] = _h2.hexdigest()[:8]
     js = json.dumps(dados, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     ordem = [('centro', 'Posto'), ('floresta', 'Floresta'), ('campo', 'Campo'), ('neve', 'Neve'), ('jardim', 'Jardim'), ('dojo', 'Dojo'), ('usina', 'Usina'),
              ('montanha', 'Montanha'), ('escura', 'Pântano'), ('lago', 'Lago'), ('vale', 'Vale dos Dragões'), ('vulcao', 'Vulcão'),
