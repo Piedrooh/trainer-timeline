@@ -658,7 +658,7 @@ document.addEventListener('click',function(e){
     [].slice.call(document.querySelectorAll('.tt-extra')).forEach(function(x){x.remove();});
     boards.forEach(function(b,bi){
       var L=slots(b),H=hofs(b),u0=ultimo(L),it=[];
-      L.forEach(function(s,i){if(i>u0)return;var e=s._cheio&&ED[ttSlug(s._l)];if(e&&e.oculto)return;
+      L.forEach(function(s,i){if(i>u0||!s._cheio)return;var e=ED[ttSlug(s._l)];if(e&&e.oculto)return;   /* quadradinho vazio (???) não entra: os seguintes sobem (Bruno, 29/12) */
         it.push({w:s._w,l:s._l,nome:e&&e.apelido||s._l,cheio:s._cheio,ls:s._ls,hh:H[i]?H[i]._h:'',hs:H[i]?H[i]._s:''});});
       ADD.forEach(function(p){it.push({add:p,nome:p.apelido||p.nome,cheio:true});});
       it=it.slice(0,12);var n=it.length,mais=EDITOR&&bi===0&&n<12;
