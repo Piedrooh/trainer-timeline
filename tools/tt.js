@@ -434,7 +434,7 @@ document.addEventListener('click',function(e){
       if(tipo==='areia'){im=fx('areia');if(pronta(im)){g.globalAlpha=.3;ladrilha(im,0,0,120,32,-t*160,Math.sin(t*.7)*8,2);g.globalAlpha=.22;ladrilha(im,120,0,120,32,-t*260,t*10,2);g.globalAlpha=1;}return;}
       if(tipo==='neblina'){im=fx('neblina');if(pronta(im)){g.globalAlpha=.55;ladrilha(im,0,0,336,120,-t*9,0,3);g.globalAlpha=.35;ladrilha(im,0,0,336,120,-t*16+150,90,2);g.globalAlpha=1;}return;}
       if(tipo==='sol'){im=fx('nuvens');if(pronta(im)){g.globalAlpha=.13;ladrilha(im,0,0,720,400,-t*12,-t*5,2);g.globalAlpha=1;}
-        im=fx('sol');if(pronta(im)){var k=Math.floor(t*6)%26;g.globalAlpha=.8;g.drawImage(im,240*(k<13?k:25-k),0,240,112,0,0,480,224);g.globalAlpha=1;}return;}
+        im=fx('sol');if(pronta(im)){var k=Math.floor(t*6)%26;g.globalAlpha=.5;g.drawImage(im,240*(k<13?k:25-k),0,240,112,0,0,240,112);g.globalAlpha=1;}return;}
       /* chuva: a gota do PMD cai inclinada até o chão e vira respingo (4 quadros) */
       im=fx('chuva');if(!pronta(im))return;
       for(i=0;i<ps.length;i++){p=ps[i];p.y+=p.v*dt;p.x+=p.v*.3*dt;if(p.y>=p.ch){if(pingos.length<90)pingos.push({x:p.x,y:p.y,t:0});ps[i]=novo();continue;}g.drawImage(im,0,0,12,16,(p.x-6)|0,(p.y-16)|0,12,16);}
