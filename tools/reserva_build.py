@@ -701,7 +701,7 @@ def c_dormir(nome):
     for n, x, y in [('haystack_2', 7, 12), ('haystack_2', 8.5, 13.5), ('barrel_small_empty', 36, 12), ('barrel_small_empty', 37, 13), ('nmp_toco', 37, 16), ('sack_3', 7, 16)]: c.poe(n, x, y, 2)
     terra_sob(c, borda_arvores(c, ['arv_r2', 'arv_r3', 'arv_r1'], 14, 3, 3.2))
     fg = []
-    for t, bx in zip(guardas, [(300, 336, 420, 354), (570, 210, 650, 300), (70, 210, 170, 300), (440, 336, 530, 354)]): cama_em(c, t, *acha_ponto(c, bx, t[1], fg, 60))
+    for t, bx in zip(guardas, [(290, 334, 430, 360), (560, 200, 660, 310), (60, 200, 180, 310), (440, 334, 540, 360)]): cama_em(c, t, *acha_ponto(c, bx, t[1], fg, 60))
     for t in outros:
         if t[3] == 'vigia':
             o = est[0]; c.BAIAS.append([t[0], o[1] + 18, o[2] + LIB[o[0]][0].height + 14, 'chao'])
@@ -745,6 +745,10 @@ def cama_em(c, t, px, py, tipo='chao', extra=()):
 def ok_pt(c, px, py, w):
     tx, ty = int(px) // T, int(py) // T
     if not (1 <= ty < CH - 1 and 0 <= tx < CW) or (tx, ty) in c.LIVRE or c.rv[ty, tx]: return False
+    for o in c.OBJ:   # nada escondido atrás da copa de uma árvore
+        if o[0].startswith(('arv', 'palmeira', 'nmp_tronco')):
+            im, b = LIB[o[0]]
+            if o[1] - w / 3 < px < o[1] + im.width + w / 3 and o[2] < py + 10 < o[2] + b + 14: return False
     return all(0 <= int(px + d) // T < CW and c.livre(int(px + d) // T, ty) and not c.rv[ty, int(px + d) // T] and not c.rv[ty - 1, int(px + d) // T] for d in (-w / 2, -w / 4, 0, w / 4, w / 2))
 def acha_ponto(c, box, w, feitos, dist=56, tent=1500, perto=None):
     x0, y0, x1, y1 = box
@@ -829,9 +833,9 @@ def camas_area(c):
                 for xx in range(int(cx - 96) // T, int(cx + 90) // T + 1):
                     if not (0 <= xx < CW and 0 <= yy < CH) or c.rv[yy, xx]: return False
             return all(c.livre(int(cx + dx) // T, int(cy + dy) // T) for _, dx, dy in PIL) and all(math.hypot(cx - a, cy - b) > 90 for a, b in feitos)
-        for _ in range(4000):
+        for k_ in range(8000):
             cx, cy = c.rr.randint(130, CW * T - 130), c.rr.randint(110, CH * T - 40)
-            if cabe_pil(cx, cy) and ok_pt(c, cx - 24, cy, 40) and ok_pt(c, cx + 26, cy + 6, 40): break
+            if cabe_pil(cx, cy) and (k_ > 4000 or (ok_pt(c, cx - 24, cy, 40) and ok_pt(c, cx + 26, cy + 6, 40))): break
         else: print('PILARES SEM LUGAR')
         feitos.append((cx, cy))
         for nm, dx, dy in PIL:
