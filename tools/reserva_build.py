@@ -745,8 +745,8 @@ def cama_em(c, t, px, py, tipo='chao', extra=()):
     for tx in range(int(px - t[1] / 2) // T, int(px + t[1] / 2) // T + 1): c.LIVRE.add((tx, int(py) // T))
 def ok_pt(c, px, py, w):
     tx, ty = int(px) // T, int(py) // T
-    if not (1 <= ty < CH - 1) or (tx, ty) in c.LIVRE or c.rv[ty, tx]: return False
-    return all(c.livre(int(px + d) // T, ty) for d in (-w / 2, 0, w / 2))
+    if not (1 <= ty < CH - 1 and 0 <= tx < CW) or (tx, ty) in c.LIVRE or c.rv[ty, tx]: return False
+    return all(0 <= int(px + d) // T < CW and c.livre(int(px + d) // T, ty) and not c.rv[ty, int(px + d) // T] and not c.rv[ty - 1, int(px + d) // T] for d in (-w / 2, -w / 4, 0, w / 4, w / 2))
 def acha_ponto(c, box, w, feitos, dist=56, tent=1500, perto=None):
     x0, y0, x1, y1 = box
     for k in range(tent):
@@ -775,7 +775,7 @@ def camas_area(c):
     # copas: aves e macacos na árvore, meio escondidos pelas folhas
     for tipo in ('arvore', 'pendurado'):
         for t in por.get(tipo, []):
-            arv = arvores(c, usadas)
+            arv = [o for o in arvores(c, usadas) if tipo == 'arvore' or 70 < o[1] + LIB[o[0]][0].width / 2 < CW * T - 70]
             if not arv: print('SEM ARVORE', c.nome, t[0]); continue
             o = arv[0]; usadas.append(o); im, b = LIB[o[0]]; cx = o[1] + im.width / 2
             if tipo == 'arvore': c.BAIAS.append([t[0], int(cx + c.rr.randint(-8, 8)), int(o[2] + im.height * .46), 'arvore', o[2] + b + 2])
