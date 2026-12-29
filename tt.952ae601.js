@@ -256,7 +256,9 @@ document.addEventListener('click',function(e){
   function somBuf(url){if(BUF[url])return BUF[url];BUF[url]=fetch(url).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(b){return new Promise(function(ok,no){AC.decodeAudioData(b,ok,no);});});BUF[url].catch(function(){delete BUF[url];});return BUF[url];}
   /* toca um som curto: abafado (passa-baixa), mais grave e baixinho, como se viesse de longe (Bruno: gritos "mais profundos, mais baixos") */
   function somCurto(url,vol,corte,vel){var ac=somAC();if(!ac)return;somBuf(url).then(function(b){var src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;src.playbackRate.value=vel||1;f.type='lowpass';f.frequency.value=corte||1600;f.Q.value=.6;g.gain.value=vol;src.connect(f);f.connect(g);g.connect(ac.destination);src.start();}).catch(function(){});}
-  function grito(W,atraso,forca){if(!SOM||!W||!W.m||!W.m.gr)return;setTimeout(function(){var t=performance.now();if(!forca&&t-SOMT<450)return;SOMT=t;somCurto(W.m.gr,.13,1500,.9);},atraso||0);}
+  /* humanos (pesquisadores, treinadores): um "Ei!" genérico pela voz do próprio aparelho, cada um num tom (Bruno, 29/12) */
+  function oi(W){if(!SOM||!window.speechSynthesis)return;try{var u=new SpeechSynthesisUtterance(['Ei!','Oi!','Olá!'][Math.floor(Math.random()*3)]);u.lang='pt-BR';u.volume=.3;u.rate=1.05;u.pitch=W.voz||(W.voz=.75+Math.random()*.7);speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+  function grito(W,atraso,forca){if(W&&W.m&&W.m.npc){if(atraso===0||atraso===undefined)oi(W);return;}if(!SOM||!W||!W.m||!W.m.gr)return;setTimeout(function(){var t=performance.now();if(!forca&&t-SOMT<450)return;SOMT=t;somCurto(W.m.gr,.13,1500,.9);},atraso||0);}
   /* golpe genérico (pedido do Bruno): um baque curto, feito na hora (ruído filtrado + tom grave caindo) */
   function somGolpe(){if(!SOM)return;var t=performance.now();if(t-GOLT<120)return;GOLT=t;var ac=somAC();if(!ac)return;var t0=ac.currentTime,n=Math.floor(ac.sampleRate*.14),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
     for(var k=0;k<n;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/n,3);
