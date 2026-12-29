@@ -10,7 +10,9 @@ var TT_AREA={fire:'vulcao',water:'lago',grass:'floresta',bug:'floresta',fairy:'j
 var TT_ANOME={vulcao:'Vulcão',lago:'Lago',floresta:'Floresta',jardim:'Jardim',usina:'Usina',neve:'Neve',vale:'Vale dos Dragões',dojo:'Dojo',montanha:'Montanha',escura:'Pântano',campo:'Campo'};
 var TT_TIPO={normal:'Normal',fire:'Fogo',water:'Água',grass:'Planta',electric:'Elétrico',ice:'Gelo',fighting:'Lutador',poison:'Venenoso',ground:'Terrestre',flying:'Voador',psychic:'Psíquico',bug:'Inseto',rock:'Pedra',ghost:'Fantasma',dragon:'Dragão',dark:'Sombrio',steel:'Aço',fairy:'Fada'};
 function ttDex(n){return ('000'+n).slice(-4);}
-function ttRetrato(p){return TT_SC+'portrait/'+ttDex(p.dex)+(p.shiny&&(p.f&8)?'/0000/0001':'')+'/Normal.png';}
+/* pasta do SpriteCollab: formas regionais ficam numa subpasta (Alolan Ninetales = 0038/0001), e o shiny vem depois dela */
+function ttPasta(dex,fm,sh){return ttDex(dex)+(fm?'/'+fm+(sh?'/0001':''):(sh?'/0000/0001':''));}
+function ttRetrato(p){return TT_SC+'portrait/'+ttPasta(p.dex,p.fm,p.shiny&&(p.f&8))+'/Normal.png';}
 /* leitura aberta pela API REST do Firestore (não precisa do login nem do pacote do Firebase) */
 function ttLe(col){
   var url='https://firestore.googleapis.com/v1/projects/'+TT_FB.projectId+'/databases/(default)/documents/'+col+'?pageSize=300&key='+TT_FB.apiKey;
@@ -579,7 +581,7 @@ document.addEventListener('click',function(e){
     function pes(cv,fh,fw){var g=cv.getContext('2d'),d=g.getImageData(0,0,cv.width,cv.height).data,r=[],xw=fw||cv.width;
       for(var row=0;row<cv.height/fh;row++){var b=-1;for(var y=row*fh+fh-1;y>=row*fh&&b<0;y--)for(var x=0;x<xw;x++)if(d[(y*cv.width+x)*4+3]){b=y-row*fh;break;}r.push(b<0?0:fh-b-1);}return r;}
     function faixa(im,fh,linhas){var c=document.createElement('canvas');c.width=im.width;c.height=fh*linhas.length;var g=c.getContext('2d');linhas.forEach(function(l,i){g.drawImage(im,0,l*fh,im.width,fh,0,i*fh,im.width,fh);});return c;}
-    function monta(p){var base=TT_SC+'sprite/'+ttDex(p.dex)+(p.shiny&&(p.f&4)?'/0000/0001':'')+'/';
+    function monta(p){var base=TT_SC+'sprite/'+ttPasta(p.dex,p.fm,p.shiny&&(p.f&4))+'/';
       return anims(base).then(function(A){if(!A.Walk||!A.Idle)throw 0;
         /* as mesmas animações dos moradores antigos: comer, pose e pulo (ações), golpe (batalha) e dor (encontros) */
         var EXT=[['Eat','x'],['Pose','x'],['Hop','x'],['Attack','ba'],['Hurt','hu']].filter(function(e){return A[e[0]];});
@@ -601,7 +603,7 @@ document.addEventListener('click',function(e){
     var TDX=(location.search.match(/[?&]tt-dex=(\d+)/)||[])[1];   /* teste: simula um Pokémon novo no rancho */
     Promise.all([ttLe('time'),ttLe('edicoes')]).then(function(r){var muda={};
       var TTP=(location.search.match(/[?&]tt-tipo=([a-z,]+)/)||[])[1];
-      if(TDX)r[0].push({_id:'teste',dex:+TDX,nome:'Teste',apelido:'Teste',area:TTP?(TT_AREA[TTP.split(',')[0]]||'campo'):ATUAL||'centro',tipos:TTP?TTP.split(','):[],fam:'ag',regiao:'kanto',f:15,k:1.2});
+      if(TDX)r[0].push({_id:'teste',fm:(location.search.match(/[?&]tt-fm=(\d+)/)||[])[1],dex:+TDX,nome:'Teste',apelido:'Teste',area:TTP?(TT_AREA[TTP.split(',')[0]]||'campo'):ATUAL||'centro',tipos:TTP?TTP.split(','):[],fam:'ag',regiao:'kanto',f:15,k:1.2});
       /* liga a edição do card ao morador do rancho: sem diferença de maiúsculas (ZYGARDE / Zygarde 10% Forme),
          dupla no mesmo lugar ("Quixote e Elfya") e quem evoluiu no rancho (Carvanha virou Sharpedo) */
       var ALIAS={carvanha:'sharpedo'};
@@ -614,7 +616,7 @@ document.addEventListener('click',function(e){
         muda[m.a]=1;});});
       D.mons=D.mons.filter(function(m){return !m.fora;});
       var evos=D.mons.filter(function(m){return m.evo;}).map(function(m){var e=m.evo;delete m.evo;
-        return monta({_id:'evo-'+(m.id||ttSlug(m.r)),dex:e.dex,nome:e.nome,apelido:e.apelido||m.r.split(' · ')[0],area:m.a,tipos:e.tipos,fam:e.fam||m.pe,regiao:m.eq,f:e.f,k:m.k||1.1,shiny:e.shiny})
+        return monta({_id:'evo-'+(m.id||ttSlug(m.r)),dex:e.dex,nome:e.nome,apelido:e.apelido||m.r.split(' · ')[0],area:m.a,tipos:e.tipos,fam:e.fam||m.pe,regiao:m.eq,f:e.f,fm:e.fm,k:m.k||1.1,shiny:e.shiny})
           .then(function(n){n.r=m.r;n.nm=(e.apelido||m.r.split(' · ')[0])+' · '+e.nome;['id','am','ri','v','n','meio'].forEach(function(c){if(m[c]!==undefined&&(c==='id'||c==='am'||c==='ri'))n[c]=m[c];});
             var i=D.mons.indexOf(m);if(i>=0)D.mons[i]=n;}).catch(function(){});});
       return Promise.all(evos.concat(r[0].filter(function(p){return p.f&1;}).map(function(p){return monta(p).then(function(m){D.mons.push(m);muda[m.a]=1;}).catch(function(){});}))).then(function(){
@@ -660,7 +662,7 @@ document.addEventListener('click',function(e){
     MONS.forEach(function(o){var e=ED[ttSlug(o.ape)],b=o.el.querySelector('.bar b'),y=o.el.querySelector('.say');o.el.style.display='';if(b)b.textContent=o.ape;if(y)y.textContent=o.say;
       var sp=o.el.querySelector('.spr'),es=o.el.querySelector('.bar span:not(.chips)');if(sp){if(o.sp===undefined){o.sp=sp.innerHTML;o.es=es?es.textContent:'';}sp.innerHTML=o.sp;if(es)es.textContent=o.es;}
       if(!e)return;if(e.oculto){o.el.style.display='none';n--;return;}if(b&&e.apelido)b.textContent=e.apelido;if(y&&e.ins)y.textContent=e.ins;
-      if(e.dex&&sp){var pe={dex:e.dex,sid:e.sid,f:e.f,shiny:e.shiny!==undefined?!!e.shiny:/alt="Shiny /.test(o.sp)},pa=(INFO.d3?'ani':'gen5ani')+(pe.shiny?'-shiny':'');
+      if(e.dex&&sp){var pe={dex:e.dex,sid:e.sid,f:e.f,fm:e.fm,shiny:e.shiny!==undefined?!!e.shiny:/alt="Shiny /.test(o.sp)},pa=(INFO.d3?'ani':'gen5ani')+(pe.shiny?'-shiny':'');
         sp.innerHTML='<img src="https://play.pokemonshowdown.com/sprites/'+pa+'/'+e.sid+'.gif" alt="'+esc((pe.shiny?'Shiny ':'')+e.nome)+'" loading="lazy" style="image-rendering:pixelated;max-width:130px;max-height:124px" onerror="this.src=\''+ttRetrato(pe)+'\';this.style.width=\'96px\'">';if(es)es.textContent=e.nome;}});
     ADD.forEach(function(p){var pasta=(INFO.d3?'ani':'gen5ani')+(p.shiny?'-shiny':''),d=document.createElement('div');d.className='mon reveal in tt-novo';
       d.innerHTML='<div class="spr"><img src="https://play.pokemonshowdown.com/sprites/'+pasta+'/'+p.sid+'.gif" alt="'+esc((p.shiny?'Shiny ':'')+p.nome)+'" loading="lazy" style="image-rendering:pixelated;max-width:130px;max-height:124px" onerror="this.src=\''+ttRetrato(p)+'\';this.style.width=\'96px\'"></div>'+
@@ -668,7 +670,7 @@ document.addEventListener('click',function(e){
       PARTY.appendChild(d);n++;});
     if(CONT)CONT.textContent=n;}
   function shinyOrig(s){return /<img class="pk"[^>]*alt="Shiny /.test(s._html||'');}
-  function evoP(e,s){return {dex:e.dex,nome:e.nome,sid:e.sid,f:e.f,shiny:e.shiny!==undefined?e.shiny:shinyOrig(s)};}
+  function evoP(e,s){return {dex:e.dex,nome:e.nome,sid:e.sid,f:e.f,fm:e.fm,shiny:e.shiny!==undefined?e.shiny:shinyOrig(s)};}
   function ultimo(l){var u=-1;l.forEach(function(s,i){if(s._cheio)u=i;});return u;}
   function rotulo(s,t,cinza){var l=lab(s);l.textContent=t;l.setAttribute('style',(s._ls||'').replace(/;?color:#8098D0/,'')+(cinza?';color:#8098D0':';white-space:nowrap'));}
   /* cria quadradinhos que faltam (até 12), copiando o último; no Hall of Fame entram na mesma fileira */
@@ -748,10 +750,11 @@ document.addEventListener('click',function(e){
   function abre(s){
     ttEspecies().then(function(ESP){
       var p=s&&s._add,fixo=s&&!p,orig=fixo?(s._orig||s._l):'',e=fixo?(ED[ttSlug(orig)]||{}):{},esp=null;
-      if(p)esp=ESP.filter(function(x){return x[0]===p.dex;})[0];
+      function acha(d,fm){return ESP.filter(function(x){return x[0]===d&&(x[6]||'')===(fm||'');})[0]||ESP.filter(function(x){return x[0]===d;})[0];}
+      if(p)esp=acha(p.dex,p.fm);
       var esp0=null,s0=fixo?(boards[0]._L.filter(function(x){return x._l===orig;})[0]||s):null;if(fixo){var alt=(s0._html.match(/<img class="pk"[^>]*alt="([^"]*)"/)||[])[1]||((s.querySelector('img.pk')||{}).alt||'');var nm=alt.replace(/^Shiny /,'').replace(/ animated sprite$/,'');
         esp0=ESP.filter(function(x){return x[1]===nm;})[0]||ESP.filter(function(x){return nm.indexOf(x[1])>=0;}).sort(function(a,b){return b[1].length-a[1].length;})[0]||null;
-        esp=e.dex?(ESP.filter(function(x){return x[0]===e.dex;})[0]||esp0):esp0;}
+        esp=e.dex?(acha(e.dex,e.fm)||esp0):esp0;}
       var nat=(p&&p.nature)||e.nature||(fixo&&INFO.nat[orig])||'Hardy',shiny=!!(p&&p.shiny)||(fixo&&(e.shiny!==undefined?!!e.shiny:shinyOrig(s0)));
       var fundo=document.createElement('div');fundo.className='tt-janela';
       fundo.innerHTML='<div class="tt-cx" role="dialog" aria-label="'+(s?'Editar Pokémon':'Adicionar Pokémon')+'"><div class="tt-tit">'+(s?'EDITAR POKéMON':'ADICIONAR POKéMON')+'</div>'+
@@ -768,8 +771,8 @@ document.addEventListener('click',function(e){
       iN.value=nat;iS.checked=shiny;var M0=fixo?MONS.filter(function(o){return o.ape===orig;})[0]:null;iI.value=p?(p.ins||''):(fixo?(e.ins||(M0?M0.say:'')):'');iA.value=p?(p.apelido||''):(fixo?(e.apelido||orig):'');if(esp)iE.value=esp[1];
       function atual(){
         if(!esp){img.removeAttribute('src');ran.textContent='Escolha o Pokémon para ver a área.';return;}
-        var sh=iS.checked;img.src=TT_SC+'portrait/'+ttDex(esp[0])+(sh&&(esp[5]&8)?'/0000/0001':'')+'/Normal.png';
-        if(fixo){ran.textContent=esp0&&esp[0]!==esp0[0]?'Evolui no card e no rancho, no mesmo lugar e com o mesmo apelido.':'Ele continua onde já mora no rancho.';return;}
+        var sh=iS.checked;img.src=TT_SC+'portrait/'+ttPasta(esp[0],esp[6],sh&&(esp[5]&8))+'/Normal.png';
+        if(fixo){ran.textContent=esp0&&esp!==esp0?'Evolui no card e no rancho, no mesmo lugar e com o mesmo apelido.':'Ele continua onde já mora no rancho.';return;}
         var t=esp[2][0],a=TT_AREA[t]||'campo';ran.textContent=TT_ANOME[a]+', pelo tipo '+(TT_TIPO[t]||t)+'.'+((esp[5]&1)?'':' Esse ainda não tem sprite do PMD, então aparece só no card.');}
       atual();
       iE.addEventListener('input',function(){var q=iE.value.trim().toLowerCase();esp=null;sug.innerHTML='';
@@ -787,11 +790,11 @@ document.addEventListener('click',function(e){
         var n=iN.value,ape=iA.value.trim();
         if(fixo){var d0={regiao:REG,original:orig,apelido:ape||orig,nature:n,fam:TT_FAM[n],ins:iI.value.trim(),oculto:false};
           if(!esp){iE.focus();aviso('Escolha o Pokémon da lista.');return;}
-          if(!esp0||esp[0]!==esp0[0]){d0.dex=esp[0];d0.nome=esp[1];d0.sid=esp[4];d0.tipos=esp[2];d0.f=esp[5];d0.shiny=iS.checked;}   /* trocou a espécie: evoluiu (Bruno, 29/12) */
+          if(!esp0||esp!==esp0){d0.dex=esp[0];d0.nome=esp[1];d0.sid=esp[4];d0.tipos=esp[2];d0.f=esp[5];d0.fm=esp[6]||'';d0.shiny=iS.checked;}   /* trocou a espécie: evoluiu (Bruno, 29/12) */
           return grava('edicoes',REG+'__'+ttSlug(orig),d0);}
         if(!esp){iE.focus();aviso('Escolha o Pokémon da lista.');return;}
         var t=esp[2][0],h=esp[3]/10,dados={regiao:REG,dex:esp[0],nome:esp[1],sid:esp[4],tipos:esp[2],area:TT_AREA[t]||'campo',k:Math.max(.9,Math.min(1.6,1+h*.15)),
-          shiny:iS.checked,f:esp[5],apelido:ape,nature:n,fam:TT_FAM[n],ins:iI.value.trim(),criado:p?p.criado:Date.now()};
+          shiny:iS.checked,f:esp[5],fm:esp[6]||'',apelido:ape,nature:n,fam:TT_FAM[n],ins:iI.value.trim(),criado:p?p.criado:Date.now()};
         grava('time',p?p._id:null,dados);});
       if(s)$('.tt-tira').addEventListener('click',function(){
         if(!confirm('Tirar '+(lab(s).textContent)+' do card e do rancho?'))return;
