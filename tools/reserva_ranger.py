@@ -16,7 +16,8 @@ MONS={
    'grupos':{'frente':[90,91,92],'diag':[74,75,76],'lado':[87,88,73],'diag_c':[80,81,82],'costas':[84,85,86],
              'parado':[74,75],'mergulho':[55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70],'morde':[99,100,101]},
    # sem as de costas: nadando, ele sempre mostra a cara (Bruno, 28/12)
-   'walk':{'g':['frente','diag','lado','diag','diag','diag','lado','diag'],'du':9},'idle':{'g':'parado','du':14},
+   # 29/12: os quadros 87/88/73 é que mostram a cara para a câmera, então vão para baixo; 90-92 nas diagonais de baixo; 74-76 de lado e para cima
+   'walk':{'g':['lado','frente','diag','diag','diag','diag','diag','frente'],'du':9},'idle':{'g':'parado','du':14},
    'extras':{'pose':('mergulho',5),'attack':('morde',8)}},
  # Tauros saiu daqui: agora usa a sprite do PMD (tools/reserva_formas.py)
 }

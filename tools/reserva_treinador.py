@@ -11,8 +11,8 @@ R=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(R)
 FW,FH=24,32
 # por personagem: parado e corrida nas 5 direções desenhadas (as viradas para a direita são espelho)
 TREINADORES={
- 'lunick':{'parado':{'b':160,'be':182,'e':192,'ce':187,'c':197},
-           'corre':{'b':[202,203],'be':[204,205,206,207],'e':[212,211,213,211],'ce':[216,217],'c':[218,219]}},
+ 'lunick':{'parado':{'b':160,'be':182,'e':193,'ce':187,'c':197},   # 29/12: de perfil de verdade (193 parado, 214-215 correndo); o 212/213 corria meio de frente
+           'corre':{'b':[202,203],'be':[204,205,206,207],'e':[214,215],'ce':[216,217],'c':[218,219]}},
  'solana':{'parado':{'b':113,'be':95,'e':98,'ce':102,'c':105},
            'corre':{'b':[115,116],'be':[117,118,119,120],'e':[121,122,123,124,125,126],'ce':[127,128,129],'c':[131,132]}},
 }

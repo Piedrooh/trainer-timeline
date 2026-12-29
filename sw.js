@@ -2,7 +2,7 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-f862add586',IMG='tt-img-1';
+var CACHE='tt-71d9aa2868',IMG='tt-img-1';
 var FILES=[
 "./",
 "app.js",

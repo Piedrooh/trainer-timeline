@@ -617,7 +617,7 @@ def c_escura():
     for _ in range(18): blob(c.gp, c.rr.randrange(CW), c.rr.randrange(CH), c.rr.uniform(1.6, 3.4), 1, .6)
     c.espalha(['arv_seca', 'arv_seca2'], 8, 4.5, 2)
     borda_arvores(c, ['arv_r1', 'arv_r2', 'arv_r3'], 14, 3, 3)
-    c.espalha(['arb1', 'tronco_r', 'chopped_tree_1', 'folhas_r', 'tronco_c'], 10, 2.6, 1)
+    c.espalha(['arb1', 'chopped_tree_1', 'folhas_r', 'tronco_c'], 10, 2.6, 1)
     c.espalha(['plant_2', 'plant_2', 'arb6', 'arb7', 'ped6'], 46, 1.0, chao=True)
     return c
 
