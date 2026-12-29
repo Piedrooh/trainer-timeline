@@ -225,7 +225,7 @@ document.addEventListener('click',function(e){
   function folha(W){var m=W.m,e=W.el,s,st=W.st,lin=2;
     W.lado=DIR[W.d][0]<0?1:0;
     if(st==='fila'){s=W.cur.s;lin=s===m.z?1:2;}
-    else if(st==='para'||st==='vai'&&W.chegou)s=m.i;
+    else if(st==='para'||st==='vai'&&W.chegou){if(m.sub){s=m.w;lin=8;}else s=m.i;}   /* nado submerso do Gemini (29/12): parado, continua nadando */
     else if(st==='dorme'){s=m.z;lin=1;}
     else if(st==='acao')s=W.ac;
     else if((st==='voo'||st==='plana'||st==='sobe'||st==='desce')&&m.f){s=m.f;lin=8;}   /* decolando, voando e pousando: bate as asas */
@@ -311,7 +311,7 @@ document.addEventListener('click',function(e){
     var pend=W.emCasa&&W.casa&&W.casa[3]==='pendurado',tr='translate3d('+px+'px,'+py+'px,0)'+(W.m.k!==1?' scale('+W.m.k+')':'')+(pend?' scaleY(-1)':'');if(tr!==W.tr){e.style.transform=tr;W.tr=tr;}
     var zi=W.emCasa&&W.casa&&W.casa[4]>0?W.casa[4]:W.voa&&W.alt>4?9000:Math.round(W.y);if(zi!==W.zi){e.style.zIndex=zi;W.zi=zi;}
     /* nadando: a cara fica fora d'água e o corpo, para o lado oposto, some aos poucos dentro d'água */
-    if(W.m.meio){var mg='';if(!(W.m.mx&&W.m.x.indexOf(s)>=0)){var lf=W.lin===8?(W.d>=5?1:W.d>=1&&W.d<=3?0:-1):(W.lin===2?W.lado:-1);
+    if(W.m.meio){var mg='';if(!(W.m.mx&&W.m.x.indexOf(s)>=0)&&!(W.m.sub&&s===W.m.w)){var lf=W.lin===8?(W.d>=5?1:W.d>=1&&W.d<=3?0:-1):(W.lin===2?W.lado:-1);
         var dirG=lf===1?'to right':lf===0?'to left':'to top';
         mg='linear-gradient('+dirG+',#000 60%,rgba(0,0,0,.72) 82%,rgba(0,0,0,.55))';}
       if(mg!==W.mg){W.mg=mg;e.style.webkitMaskImage=mg;e.style.maskImage=mg;if(W.on){W.on.hidden=!mg;W.on.style.bottom=(o+2)+'px';}}}
@@ -409,7 +409,7 @@ document.addEventListener('click',function(e){
   function ondas(nome){clearInterval(ONDA);if(calmo||nome==='neve')return;var cena=C,L=agua.filter(function(c){var r=C.andar[c[1]];return r[c[0]+1]==='~'&&(C.andar[c[1]+1]||'')[c[0]]==='~';});if(!L.length)return;
     ONDA=setInterval(function(){if(C!==cena){clearInterval(ONDA);return;}if(document.hidden)return;
       var k=CEU&&(CEU.tipo==='chuva'||CEU.tipo==='tempestade')?3:1;
-      for(var j=0;j<k;j++){var c=sorteia(L),o=document.createElement('i');o.className='onda';o.style.left=Math.round(c[0]*T+Math.random()*(2*T-24))+'px';o.style.top=Math.round(c[1]*T+Math.random()*(2*T-10))+'px';
+      for(var j=0;j<k;j++){var c=sorteia(L),o=document.createElement('i');o.className='ondinha';o.style.left=Math.round(c[0]*T+Math.random()*(2*T-24))+'px';o.style.top=Math.round(c[1]*T+Math.random()*(2*T-10))+'px';
         o.style.backgroundImage='url('+u+'img/reserva/fx/agua.png?v=1)';camada.appendChild(o);setTimeout(o.remove.bind(o),900);}},420);}
   function ceu(nome){
     var tipo=climaDe(nome),noite=document.createElement('div'),luzes=[],cv=null,g=null,ps=[],pingos=[],flash=0,prox=4+Math.random()*6;

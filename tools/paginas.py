@@ -524,6 +524,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
             if velho.startswith(nome + '.') or (velho.startswith(nome + '-') and len(velho) == len(nome) + 13 and velho != f'{nome}-{hs}.png'): os.remove('img/reserva/a/atlas/' + velho)
         if not os.path.exists(f'img/reserva/a/atlas/{nome}-{hs}.png'): at.save(f'img/reserva/a/atlas/{nome}-{hs}.png', optimize=True)
         m['at'] = [u + f'img/reserva/a/atlas/{nome}-{hs}.png', at.width, at.height]
+        if A.get('sub'): m['sub'] = 1   # nada com a folha submersa (Gemini, 29/12)
         if nome in VOADORES: m['v'] = 1
         if nome in NADADORES: m['n'] = 1
         if nome in MEIO: m['meio'] = MEIO[nome]   # parte do corpo que fica dentro d'água

@@ -51,16 +51,19 @@ for nome, d in FORMAS.items():
     A = anims(d); e = {}
     for an in ('Walk', 'Idle', 'Sleep', 'Hop', 'Attack', 'Hurt'):
         p = f'{B}/{d}/{an}-Anim.png'
+        sub = an == 'Walk' and os.path.exists(os.path.join(R, 'tools', 'submerso_src', nome + '.png'))
+        if sub: p = os.path.join(R, 'tools', 'submerso_src', nome + '.png')   # nado submerso feito no Gemini pelo Bruno (29/12)
         if an not in A or not os.path.exists(p): continue
         fw, fh, du = A[an]; im = Image.open(p).convert('RGBA'); rows = im.height // fh
         if an == 'Walk': st = im
         elif an == 'Sleep': st = faixa(im, fh, [0])
         elif rows >= 8: st = faixa(im, fh, [1, 7, 2, 6] if an in ('Idle', 'Attack', 'Hurt') else [1, 7])   # + direita e esquerda: batalha de perfil (29/12)
         else: st = faixa(im, fh, [0, 0])
-        if nome in CORTE and an != 'Sleep': st = corta(st, fw, fh, CORTE[nome])
+        if nome in CORTE and an != 'Sleep' and not sub: st = corta(st, fw, fh, CORTE[nome])
         fn = f'img/reserva/a/{nome}-forma-{an.lower()}.png'; st.save(os.path.join(R, fn), optimize=True)
         e[an.lower()] = [fn, fw, fh, len(du), du, pe(st, fw, fh)]
-    saida[nome] = e; print(nome, {k: v[3] for k, v in e.items()})
+        if sub: e['sub'] = 1
+    saida[nome] = e; print(nome, {k: v[3] for k, v in e.items() if isinstance(v, list)}, 'submerso' if e.get('sub') else '')
     cr = f'{B}/{d}/credits.txt'
     if not os.path.exists(cr): cr = f'{B}/{os.path.dirname(d)}/credits.txt'
     for l in open(cr, encoding='utf-8'):

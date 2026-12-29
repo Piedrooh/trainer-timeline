@@ -281,6 +281,7 @@
     62
    ]
   ],
+  "sub": 1,
   "idle": [
    "img/reserva/a/gyarados-s-forma-idle.png",
    72,
@@ -644,6 +645,7 @@
     24
    ]
   ],
+  "sub": 1,
   "idle": [
    "img/reserva/a/sharpedo-forma-idle.png",
    32,
