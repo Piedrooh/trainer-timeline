@@ -819,13 +819,23 @@ def camas_area(c):
             im, b = LIB[o[0]]
             for lado in (1, -1):
                 px, py = o[1] + im.width / 2 + lado * (im.width / 2 + t[1] / 2 + 2), o[2] + b + 2
-                if ok_pt(c, px, py, t[1]) and all(math.hypot(px - a, py - b2) > 60 for a, b2 in feitos): cama_em(c, t, px, py); feitos.append((px, py)); ok = 1; break
+                if ok_pt(c, px, py, t[1]) and 40 < px < CW * T - 60 and py > 50 and all(math.hypot(px - a, py - b2) > 60 for a, b2 in feitos): cama_em(c, t, px, py); feitos.append((px, py)); ok = 1; break
             if ok: break
         if not ok: cama_em(c, t, *acha_ponto(c, (60, 60, CW * T - 60, CH * T - 40), t[1], feitos, 70))
     ld = por.get('lider', [])
     if ld:   # pilares de pedra soltos, como na natureza
-        cx, cy = acha_ponto(c, (120, 120, CW * T - 160, CH * T - 70), 150, feitos, 120)
-        for nm, dx, dy in [('cav_pilar', -70, -46), ('cav_pilar_m', 54, -40), ('cav_pilar_p', -18, -58), ('cav_pilar_m', 80, 8), ('cav_pilar_p', -90, 6)]:
+        PIL = [('cav_pilar', -70, -46), ('cav_pilar_m', 54, -40), ('cav_pilar_p', -18, -58), ('cav_pilar_m', 80, 8), ('cav_pilar_p', -90, 6)]
+        def cabe_pil(cx, cy):
+            for yy in range(int(cy - 60) // T, int(cy + 16) // T + 1):
+                for xx in range(int(cx - 96) // T, int(cx + 90) // T + 1):
+                    if not (0 <= xx < CW and 0 <= yy < CH) or c.rv[yy, xx]: return False
+            return all(c.livre(int(cx + dx) // T, int(cy + dy) // T) for _, dx, dy in PIL) and all(math.hypot(cx - a, cy - b) > 90 for a, b in feitos)
+        for _ in range(4000):
+            cx, cy = c.rr.randint(130, CW * T - 130), c.rr.randint(110, CH * T - 40)
+            if cabe_pil(cx, cy) and ok_pt(c, cx - 24, cy, 40) and ok_pt(c, cx + 26, cy + 6, 40): break
+        else: print('PILARES SEM LUGAR')
+        feitos.append((cx, cy))
+        for nm, dx, dy in PIL:
             im, b = LIB[nm]; obj_em(c, nm, cx + dx - im.width // 2, cy + dy - b)
         for k_, t in enumerate(ld): cama_em(c, t, cx - 24 + k_ * 50, cy + 6 * k_)
     for t in por.get('margem', []):   # na beira d'água, entre plantas
