@@ -250,6 +250,18 @@ SAIDAS = {'centro': {'L': 'campo', 'R': 'floresta', 'T': 'jardim', 'B': 'lago'},
           'celeiro': {'B': 'campo', 'R': 'ninhos'}, 'ninhos': {'L': 'celeiro', 'R': 'tocas'}, 'tocas': {'L': 'ninhos', 'R': 'caverna'},
           'caverna': {'L': 'tocas', 'R': 'beira'}, 'beira': {'L': 'caverna'}}
 
+FOTO_DIR = '/home/claude/packs2/terrain/'   # texturas do Terrain Pack 2 (Pas7 Studio); só entram já montadas no mapa
+_FOTO = {}
+def foto_chao(nome, size):
+    """Chão com a textura do pack, reduzida e em pixels grandes para combinar com o resto do mapa."""
+    if (nome, size) in _FOTO: return _FOTO[(nome, size)].copy()
+    t = Image.open(FOTO_DIR + nome + '.png').convert('RGB')
+    t = t.resize((256, 256), Image.LANCZOS).quantize(48, method=Image.Quantize.MEDIANCUT).convert('RGB').resize((512, 512), Image.NEAREST)
+    g = Image.new('RGBA', size)
+    for y in range(0, size[1], 512):
+        for x in range(0, size[0], 512): g.paste(t, (x, y))
+    _FOTO[(nome, size)] = g; return g.copy()
+
 class Cena:
     def __init__(s, nome, seed=1, chao='normal'):
         s.nome = nome; s.rr = random.Random(seed); s.kind = chao
@@ -346,11 +358,12 @@ class Cena:
         return im
     def montar(s, frame=0):
         g = s.ground()
+        if getattr(s, 'FOTO', None): g = foto_chao(s.FOTO, g.size)
         if s.nome == 'neve': g = hsv_fn(g, neve_chao)
         if s.nome == 'escura': g = hsv_fn(g, pantano)
         for c in s.CHAO:
             if c[0] == '_ash': g.alpha_composite(cut(ASH, c[3], c[4], c[5], c[6]), (c[1], c[2]))
-        if getattr(s, 'TEXTURA', False):   # manchas de luz e sombra no chão, para não ficar liso
+        if getattr(s, 'TEXTURA', False) and not getattr(s, 'FOTO', None):   # manchas de luz e sombra no chão, para não ficar liso
             a = np.array(g).astype(np.float32); rr = random.Random(8)
             yy, xx = np.mgrid[0:CH * T, 0:CW * T]
             n = np.zeros((CH * T, CW * T), np.float32)
@@ -641,6 +654,7 @@ def c_dormir(nome):
     kind = {'caverna': 'pedra', 'tocas': 'deserto'}.get(nome, 'normal')
     c = Cena(nome, 41 + len(nome), kind)
     if nome == 'caverna': c.TEXTURA = True
+    c.FOTO = {'caverna': 'HardenedGrass', 'tocas': 'FineSand', 'ninhos': 'FloweryGrass', 'beira': 'FloweryGrass'}.get(nome)
     if nome == 'celeiro': linha(c.rv, [(22, 27), (22, 24.5), (45, 24.5)], 1.4)
     elif nome == 'beira': linha(c.rv, [(-1, 24.5), (24, 24.5)], 1.4)
     else: linha(c.rv, [(-1, 24.5), (45, 24.5)], 1.4)
