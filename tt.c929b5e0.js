@@ -609,10 +609,15 @@ document.addEventListener('click',function(e){
         var ps=m._ps||(m._ps=m.r.split(' · ')[0].split(' e ')),k=-1;
         ps.forEach(function(p,j){var t=ttSlug(p);if(t===o||t===o2||t.indexOf(o+'-')===0)k=j;});if(k<0)return;
         if(e.oculto){m._fora=(m._fora||0)+1;if(m._fora>=ps.length)m.fora=1;}
+        else if(e.dex&&ps.length===1&&(e.f&1)){m.evo=e;muda[m.a]=1;}   /* evoluiu (Bruno, 29/12): vira a nova espécie no mesmo lugar */
         else{if(e.apelido&&ttSlug(e.apelido)!==o)ps[k]=e.apelido;var resto=m.r.split(' · ').slice(1).join(' · ');m.nm=ps.join(' e ')+(resto?' · '+resto:'');if(e.fam)m.pe=e.fam;}
         muda[m.a]=1;});});
       D.mons=D.mons.filter(function(m){return !m.fora;});
-      return Promise.all(r[0].filter(function(p){return p.f&1;}).map(function(p){return monta(p).then(function(m){D.mons.push(m);muda[m.a]=1;}).catch(function(){});})).then(function(){
+      var evos=D.mons.filter(function(m){return m.evo;}).map(function(m){var e=m.evo;delete m.evo;
+        return monta({_id:'evo-'+(m.id||ttSlug(m.r)),dex:e.dex,nome:e.nome,apelido:e.apelido||m.r.split(' · ')[0],area:m.a,tipos:e.tipos,fam:e.fam||m.pe,regiao:m.eq,f:e.f,k:m.k||1.1,shiny:e.shiny})
+          .then(function(n){n.r=m.r;n.nm=(e.apelido||m.r.split(' · ')[0])+' · '+e.nome;['id','am','ri','v','n','meio'].forEach(function(c){if(m[c]!==undefined&&(c==='id'||c==='am'||c==='ri'))n[c]=m[c];});
+            var i=D.mons.indexOf(m);if(i>=0)D.mons[i]=n;}).catch(function(){});});
+      return Promise.all(evos.concat(r[0].filter(function(p){return p.f&1;}).map(function(p){return monta(p).then(function(m){D.mons.push(m);muda[m.a]=1;}).catch(function(){});}))).then(function(){
         if(ATUAL&&(muda[ATUAL]||ATUAL==='centro')&&Object.keys(muda).length)abre(ATUAL);});});
   })();
   if(DESC){var ORD=[].map.call(document.querySelectorAll('.reserva .ir'),function(b){return b.dataset.ir;}).filter(function(n){return n!=='celeiro'&&D.cenas[n];}),
@@ -653,12 +658,17 @@ document.addEventListener('click',function(e){
   function secao(){if(!PARTY)return;
     [].slice.call(PARTY.querySelectorAll('.mon.tt-novo')).forEach(function(m){m.remove();});var n=CONT0;
     MONS.forEach(function(o){var e=ED[ttSlug(o.ape)],b=o.el.querySelector('.bar b'),y=o.el.querySelector('.say');o.el.style.display='';if(b)b.textContent=o.ape;if(y)y.textContent=o.say;
-      if(!e)return;if(e.oculto){o.el.style.display='none';n--;return;}if(b&&e.apelido)b.textContent=e.apelido;if(y&&e.ins)y.textContent=e.ins;});
+      var sp=o.el.querySelector('.spr'),es=o.el.querySelector('.bar span:not(.chips)');if(sp){if(o.sp===undefined){o.sp=sp.innerHTML;o.es=es?es.textContent:'';}sp.innerHTML=o.sp;if(es)es.textContent=o.es;}
+      if(!e)return;if(e.oculto){o.el.style.display='none';n--;return;}if(b&&e.apelido)b.textContent=e.apelido;if(y&&e.ins)y.textContent=e.ins;
+      if(e.dex&&sp){var pe={dex:e.dex,sid:e.sid,f:e.f,shiny:e.shiny!==undefined?!!e.shiny:/alt="Shiny /.test(o.sp)},pa=(INFO.d3?'ani':'gen5ani')+(pe.shiny?'-shiny':'');
+        sp.innerHTML='<img src="https://play.pokemonshowdown.com/sprites/'+pa+'/'+e.sid+'.gif" alt="'+esc((pe.shiny?'Shiny ':'')+e.nome)+'" loading="lazy" style="image-rendering:pixelated;max-width:130px;max-height:124px" onerror="this.src=\''+ttRetrato(pe)+'\';this.style.width=\'96px\'">';if(es)es.textContent=e.nome;}});
     ADD.forEach(function(p){var pasta=(INFO.d3?'ani':'gen5ani')+(p.shiny?'-shiny':''),d=document.createElement('div');d.className='mon reveal in tt-novo';
       d.innerHTML='<div class="spr"><img src="https://play.pokemonshowdown.com/sprites/'+pasta+'/'+p.sid+'.gif" alt="'+esc((p.shiny?'Shiny ':'')+p.nome)+'" loading="lazy" style="image-rendering:pixelated;max-width:130px;max-height:124px" onerror="this.src=\''+ttRetrato(p)+'\';this.style.width=\'96px\'"></div>'+
         '<div class="bar">'+(p.shiny?'<span class=chips><i class="chip sh">Shiny</i></span>':'')+'<b>'+esc(p.apelido||p.nome)+'</b><span>'+esc(p.nome)+'</span></div>'+(p.ins?'<p class="say">'+esc(p.ins)+'</p>':'');
       PARTY.appendChild(d);n++;});
     if(CONT)CONT.textContent=n;}
+  function shinyOrig(s){return /<img class="pk"[^>]*alt="Shiny /.test(s._html||'');}
+  function evoP(e,s){return {dex:e.dex,nome:e.nome,sid:e.sid,f:e.f,shiny:e.shiny!==undefined?e.shiny:shinyOrig(s)};}
   function ultimo(l){var u=-1;l.forEach(function(s,i){if(s._cheio)u=i;});return u;}
   function rotulo(s,t,cinza){var l=lab(s);l.textContent=t;l.setAttribute('style',(s._ls||'').replace(/;?color:#8098D0/,'')+(cinza?';color:#8098D0':';white-space:nowrap'));}
   /* cria quadradinhos que faltam (até 12), copiando o último; no Hall of Fame entram na mesma fileira */
@@ -668,6 +678,16 @@ document.addEventListener('click',function(e){
       var n=ref.cloneNode(false);n.classList.add('tt-extra');n.setAttribute('style',ref._st);n.innerHTML=ref._win+ref._lab;n.firstElementChild.innerHTML=VAZIO;n._w=VAZIO;n._l='???';n._ls=ref._ls;n._st=ref._st;n._win=ref._win;n._lab=ref._lab;n._html=n.innerHTML;n._cheio=false;row.appendChild(n);L.push(n);}
     while(H.length&&H.length<quer){var hrow=H[H.length-1].parentNode,hn=document.createElement('div');hn.className='tt-extra';hn._s='display:block';hn._h='';hn.setAttribute('style','display:block');hrow.appendChild(hn);H.push(hn);}
   }
+  /* a placa (card ou Hall of Fame) encolhe quando sobram fileiras vazias, para não ficar mapa sobrando embaixo (Bruno, 29/12) */
+  function coluna(b){var f=b.querySelector('.fit');if(!f)return null;var root=f.firstElementChild&&f.firstElementChild.firstElementChild;if(!root)return null;
+    var c=[].filter.call(root.children,function(x){return x.style.flexDirection==='column';})[0];return c?{f:f,root:root,col:c}:null;}
+  function mede(c){var h0=c.col.style.height;c.col.style.height='auto';var v=c.col.offsetHeight;c.col.style.height=h0;return v;}
+  function encolhe(b){var c=coluna(b);if(!c||!b._h0)return;
+    [].forEach.call(c.col.querySelectorAll('.win'),function(w){if(w._hh===undefined)w._hh=w.style.height;var pisos=[].filter.call(w.children,function(x){return x.style.position==='relative';});
+      if(pisos.length>1)w.style.height=pisos.some(function(x){return x.style.display==='none';})?'auto':w._hh;});
+    var h=Math.round(Math.min(b._h0,mede(c)+b._sobra)),px=h+'px';c.col.style.height=px;c.root.style.height=px;c.f.firstElementChild.style.height=px;c.f.dataset.h=h;
+    var s=Math.min(1,c.f.clientWidth/(+c.f.dataset.w||960));c.f.style.height=(h*s)+'px';}
+  boards.forEach(function(b){var c=coluna(b);if(c){b._h0=+c.f.dataset.h;b._sobra=Math.max(0,b._h0-mede(c));}});
   /* Hall of Fame: se a fileira não couber, diminui todos por igual */
   function cabe(H){var rows=[];H.forEach(function(h){var r=h.parentNode;if(r&&rows.indexOf(r)<0)rows.push(r);});
     /* poucos Pokémon ficam juntos no centro, com o espaço de um time de 6, em vez de esticar a fileira (Bruno, 29/12) */
@@ -686,13 +706,14 @@ document.addEventListener('click',function(e){
       if(!b._L.length)return;   /* card sem quadradinhos de time (Piedro) */
       var L=b._L.slice(),H=b._H.slice(),u0=ultimo(L),it=[];
       L.forEach(function(s,i){if(i>u0||!s._cheio)return;var e=ED[ttSlug(s._l)];if(e&&e.oculto)return;   /* quadradinho vazio (???) não entra: os seguintes sobem (Bruno, 29/12) */
+        if(e&&e.dex){it.push({add:evoP(e,s),evo:1,l:s._l,nome:e.apelido||s._l,cheio:true});return;}   /* evoluiu: retrato e sprite da nova espécie, no mesmo lugar */
         it.push({html:s._html,st:s._st,l:s._l,nome:e&&e.apelido||s._l,cheio:s._cheio,ls:s._ls,hh:H[i]?H[i]._h:'',hs:H[i]?H[i]._s:''});});
       ADD.forEach(function(p){it.push({add:p,nome:p.apelido||p.nome,cheio:true});});
       it=it.slice(0,12);var n=it.length,mais=EDITOR&&bi===0&&n<12;
       extra(L,H,Math.min(12,n+(mais?1:0)));
       L.forEach(function(s,i){s.classList.remove('tt-mais');s._add=null;s._orig=null;
         var q=it[i],vis=q||(mais&&i===n);
-        if(!q||q.add){s.setAttribute('style',s._st);s.innerHTML=s._win+s._lab;s.firstElementChild.innerHTML=q?retratoAdd(q.add):VAZIO;if(q)s._add=q.add;}
+        if(!q||q.add){s.setAttribute('style',s._st);s.innerHTML=s._win+s._lab;s.firstElementChild.innerHTML=q?retratoAdd(q.add):VAZIO;if(q&&q.evo)s._orig=q.l;else if(q)s._add=q.add;}
         else{s.setAttribute('style',q.st);s.innerHTML=q.html;s._orig=q.l;}
         s.style.visibility=vis?'':'hidden';
         if(!q){rotulo(s,'???',true);return;}
@@ -704,8 +725,9 @@ document.addEventListener('click',function(e){
         h.style.visibility='';});
       /* fileira sem nada visível some de vez, para o card não ficar com buraco */
       [L,H].forEach(function(G){var rs=[];G.forEach(function(x){if(rs.indexOf(x.parentNode)<0)rs.push(x.parentNode);});
-        rs.forEach(function(r){var vis=[].some.call(r.children,function(c){return G.indexOf(c)>=0&&c.style.visibility!=='hidden';});if(r._d===undefined)r._d=r.style.display;r.style.display=vis?r._d:'none';});});
-      if(H.length)requestAnimationFrame(function(){cabe(H);});
+        rs.forEach(function(r){var vis=[].some.call(r.children,function(c){return G.indexOf(c)>=0&&c.style.visibility!=='hidden';});if(r._d===undefined)r._d=r.style.display;r.style.display=vis?r._d:'none';
+          if(G===H){var piso=r.parentNode;if(piso._d===undefined)piso._d=piso.style.display;piso.style.display=vis?piso._d:'none';}});});   /* no Hall of Fame some o piso inteiro da fileira vazia */
+      requestAnimationFrame(function(){if(H.length)cabe(H);encolhe(b);});
       if(!EDITOR||bi>0)return;
       L.forEach(function(s,i){var w=s.firstElementChild;w.style.position='relative';
         if(i<n&&it[i].cheio){var c=document.createElement('div');c.className='tt-canto';c.innerHTML='<button type="button" class="tt-lapis" aria-label="Editar '+esc(lab(s).textContent)+'"></button>';
@@ -727,12 +749,14 @@ document.addEventListener('click',function(e){
     ttEspecies().then(function(ESP){
       var p=s&&s._add,fixo=s&&!p,orig=fixo?(s._orig||s._l):'',e=fixo?(ED[ttSlug(orig)]||{}):{},esp=null;
       if(p)esp=ESP.filter(function(x){return x[0]===p.dex;})[0];
-      if(fixo){var alt=(s.querySelector('img.pk')||{}).alt||'';var nm=alt.replace(/^Shiny /,'');esp=ESP.filter(function(x){return x[1]===nm||nm.indexOf(x[1])>=0;})[0]||null;}
-      var nat=(p&&p.nature)||e.nature||(fixo&&INFO.nat[orig])||'Hardy',shiny=!!(p&&p.shiny)||(fixo&&/^Shiny /.test((s.querySelector('img.pk')||{}).alt||''));
+      var esp0=null,s0=fixo?(boards[0]._L.filter(function(x){return x._l===orig;})[0]||s):null;if(fixo){var alt=(s0._html.match(/<img class="pk"[^>]*alt="([^"]*)"/)||[])[1]||((s.querySelector('img.pk')||{}).alt||'');var nm=alt.replace(/^Shiny /,'').replace(/ animated sprite$/,'');
+        esp0=ESP.filter(function(x){return x[1]===nm;})[0]||ESP.filter(function(x){return nm.indexOf(x[1])>=0;}).sort(function(a,b){return b[1].length-a[1].length;})[0]||null;
+        esp=e.dex?(ESP.filter(function(x){return x[0]===e.dex;})[0]||esp0):esp0;}
+      var nat=(p&&p.nature)||e.nature||(fixo&&INFO.nat[orig])||'Hardy',shiny=!!(p&&p.shiny)||(fixo&&(e.shiny!==undefined?!!e.shiny:shinyOrig(s0)));
       var fundo=document.createElement('div');fundo.className='tt-janela';
       fundo.innerHTML='<div class="tt-cx" role="dialog" aria-label="'+(s?'Editar Pokémon':'Adicionar Pokémon')+'"><div class="tt-tit">'+(s?'EDITAR POKéMON':'ADICIONAR POKéMON')+'</div>'+
         '<div class="tt-corpo"><div class="tt-ret"><img alt=""><small>Retrato e sprite vêm sozinhos</small></div><div class="tt-campos">'+
-        '<label>POKéMON<input class="tt-esp" autocomplete="off" placeholder="Digite o nome em inglês"'+(fixo?' disabled':'')+'></label><div class="tt-sug" hidden></div>'+
+        '<label>POKéMON<input class="tt-esp" autocomplete="off" placeholder="Digite o nome em inglês"></label><div class="tt-sug" hidden></div>'+
         '<label>APELIDO<input class="tt-ape" maxlength="16" placeholder="Digite o apelido"></label>'+
         '<label>INSPIRAÇÃO DO APELIDO<textarea class="tt-ins" rows="2" maxlength="200" placeholder="De onde vem o nome (opcional)"></textarea></label>'+
         '<label>NATURE<select class="tt-nat">'+TT_NATURES.slice().sort().map(function(n){return '<option>'+n+'</option>';}).join('')+'</select></label>'+
@@ -745,7 +769,7 @@ document.addEventListener('click',function(e){
       function atual(){
         if(!esp){img.removeAttribute('src');ran.textContent='Escolha o Pokémon para ver a área.';return;}
         var sh=iS.checked;img.src=TT_SC+'portrait/'+ttDex(esp[0])+(sh&&(esp[5]&8)?'/0000/0001':'')+'/Normal.png';
-        if(fixo){ran.textContent='Ele continua onde já mora no rancho.';return;}
+        if(fixo){ran.textContent=esp0&&esp[0]!==esp0[0]?'Evolui no card e no rancho, no mesmo lugar e com o mesmo apelido.':'Ele continua onde já mora no rancho.';return;}
         var t=esp[2][0],a=TT_AREA[t]||'campo';ran.textContent=TT_ANOME[a]+', pelo tipo '+(TT_TIPO[t]||t)+'.'+((esp[5]&1)?'':' Esse ainda não tem sprite do PMD, então aparece só no card.');}
       atual();
       iE.addEventListener('input',function(){var q=iE.value.trim().toLowerCase();esp=null;sug.innerHTML='';
@@ -761,7 +785,10 @@ document.addEventListener('click',function(e){
           .catch(function(er){b.disabled=false;b.textContent='SALVAR';var c=(er&&er.code)||'erro';aviso(/permission/.test(c)?'O Firebase recusou a gravação para '+(QUEM||'esta conta')+'. Confira se as regras foram publicadas com esse e-mail.':'Não consegui salvar: '+c);});}
       $('.tt-sal').addEventListener('click',function(){
         var n=iN.value,ape=iA.value.trim();
-        if(fixo)return grava('edicoes',REG+'__'+ttSlug(orig),{regiao:REG,original:orig,apelido:ape||orig,nature:n,fam:TT_FAM[n],ins:iI.value.trim(),oculto:false});
+        if(fixo){var d0={regiao:REG,original:orig,apelido:ape||orig,nature:n,fam:TT_FAM[n],ins:iI.value.trim(),oculto:false};
+          if(!esp){iE.focus();aviso('Escolha o Pokémon da lista.');return;}
+          if(!esp0||esp[0]!==esp0[0]){d0.dex=esp[0];d0.nome=esp[1];d0.sid=esp[4];d0.tipos=esp[2];d0.f=esp[5];d0.shiny=iS.checked;}   /* trocou a espécie: evoluiu (Bruno, 29/12) */
+          return grava('edicoes',REG+'__'+ttSlug(orig),d0);}
         if(!esp){iE.focus();aviso('Escolha o Pokémon da lista.');return;}
         var t=esp[2][0],h=esp[3]/10,dados={regiao:REG,dex:esp[0],nome:esp[1],sid:esp[4],tipos:esp[2],area:TT_AREA[t]||'campo',k:Math.max(.9,Math.min(1.6,1+h*.15)),
           shiny:iS.checked,f:esp[5],apelido:ape,nature:n,fam:TT_FAM[n],ins:iI.value.trim(),criado:p?p.criado:Date.now()};
