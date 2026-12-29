@@ -134,6 +134,11 @@
   "esp": "Greninja",
   "ape": "Gekkoyuki"
  },
+ "gyarados-s": {
+  "area": "lago",
+  "esp": "Gyarados",
+  "ape": "Scarlet"
+ },
  "heracross": {
   "area": "floresta",
   "esp": "Heracross",
@@ -193,6 +198,11 @@
   "area": "usina",
   "esp": "Manectric",
   "ape": "Fulgurea"
+ },
+ "meganium-s": {
+  "area": "jardim",
+  "esp": "Meganium",
+  "ape": "Hanajisai"
  },
  "melmetal-s": {
   "area": "usina",
@@ -328,6 +338,11 @@
   "area": "escura",
   "esp": "Skuntank",
   "ape": "Rigby"
+ },
+ "sneasler": {
+  "area": "montanha",
+  "esp": "Sneasler",
+  "ape": "Wonyudo"
  },
  "snivy-s": {
   "area": "floresta",

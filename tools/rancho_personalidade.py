@@ -7,7 +7,7 @@ for f, ns in {'ag': 'Hasty Jolly Naive Rash', 'fi': 'Brave Adamant Bold', 'tr': 
               'ge': 'Gentle Mild Docile Hardy', 're': 'Timid Bashful Lonely', 'ar': 'Naughty Impish Sassy Quirky'}.items():
     for n in ns.split(): FAM[n] = f
 # chave: (jornada, Nature, jeito, gosta, não gosta, lugar favorito)
-REAIS = set(['aegislash', 'ambipom', 'ampharos', 'armarouge', 'cetitan', 'chesnaught', 'clawitzer', 'clodsire', 'corvisquire', 'empoleon', 'farfetchd-galar', 'floette-eternal', 'garchomp-s', 'goodra-hisui', 'greninja', 'heracross', 'hydrapple', 'incineroar', 'kingambit', 'lilligant-hisui', 'lucario-s', 'lycanroc-dusk', 'mamoswine-s', 'melmetal-s', 'meowstic-f', 'mudsdale', 'naganadel-s', 'ninetales-alola', 'politoed', 'porygonz', 'quaquaval', 'rapidash', 'roserade', 'salamence', 'samurott-hisui', 'scizor', 'silvally-s', 'skuntank', 'sunflora', 'talonflame', 'thwackey', 'togekiss', 'typhlosion-s', 'tyrantrum', 'umbreon', 'wishiwashi', 'wyrdeer'])   # Natures confirmadas pelo Bruno (29/12)
+REAIS = set(['gyarados-s', 'meganium-s', 'sneasler', 'aegislash', 'ambipom', 'ampharos', 'armarouge', 'cetitan', 'chesnaught', 'clawitzer', 'clodsire', 'corvisquire', 'empoleon', 'farfetchd-galar', 'floette-eternal', 'garchomp-s', 'goodra-hisui', 'greninja', 'heracross', 'hydrapple', 'incineroar', 'kingambit', 'lilligant-hisui', 'lucario-s', 'lycanroc-dusk', 'mamoswine-s', 'melmetal-s', 'meowstic-f', 'mudsdale', 'naganadel-s', 'ninetales-alola', 'politoed', 'porygonz', 'quaquaval', 'rapidash', 'roserade', 'salamence', 'samurott-hisui', 'scizor', 'silvally-s', 'skuntank', 'sunflora', 'talonflame', 'thwackey', 'togekiss', 'typhlosion-s', 'tyrantrum', 'umbreon', 'wishiwashi', 'wyrdeer'])   # Natures confirmadas pelo Bruno (29/12)
 P = {
  'empoleon': ('sinnoh', 'Hardy', 'o líder do grupo, sério e orgulhoso', 'nadar cedo', 'bagunça', 'a pedra no meio do Lago'),
  'typhlosion-s': ('sinnoh', 'Lax', 'não para num canto só e roda o Vulcão inteiro', 'trilhas', 'ficar preso', 'a borda da cratera'),
@@ -71,6 +71,8 @@ P = {
  'togekiss': ('johto', 'Lax', 'a mensageira, sempre perto de quem está triste', 'céu limpo', 'briga', 'a árvore do Jardim'),
  'ampharos': ('johto', 'Impish', 'o farol da Usina, acende à noite', 'luz', 'escuro total', 'o alto da Usina'),
  'heracross': ('johto', 'Naughty', 'forte e direto', 'seiva', 'ser tirado do tronco', 'o tronco da Floresta'),
+ 'gyarados-s': ('johto', 'Bashful', 'o Gyarados vermelho do Lago da Fúria, tímido apesar do tamanho', 'água funda', 'barulho na margem', 'o meio do Lago'),
+ 'meganium-s': ('johto', 'Timid', 'a inicial de Johto, cuida das flores em volta', 'cheiro de flor', 'pisarem no canteiro', 'o canteiro do Jardim'),
  'sunflora': ('johto', 'Quiet', 'segue o sol como o girassol', 'manhã', 'dia nublado', 'o canteiro ensolarado'),
  'ambipom': ('johto', 'Bashful', 'pega as coisas dos outros com a cauda', 'brincar', 'ficar parada', 'a copa do Campo'),
  'emboar': ('lumiose', 'Lax', 'guloso e preguiçoso, como o Zhu Bajie', 'comer', 'acordar cedo', 'a pedra quente do Vulcão'),
@@ -81,6 +83,7 @@ P = {
  'salamence': ('lumiose', 'Hasty', 'orgulhoso, voa só para se exibir', 'céu aberto', 'ficar no chão', 'a montanha do Vale'),
  'zygarde-10': ('lumiose', 'Jolly', 'fareja tudo pelo Vale', 'correr', 'ficar preso', 'o Vale'),
  'floette-eternal': ('lumiose', 'Modest', 'calma e antiga, ficou com o treinador depois do AZ', 'flores eternas', 'despedidas', 'o banco do Jardim'),
+ 'sneasler': ('hisui', 'Naive', 'escala qualquer pedra, curioso com tudo', 'subir nas rochas', 'ficar parado', 'as pedras altas da Montanha'),
  'samurott-hisui': ('hisui', 'Hardy', 'o samurai, segue o bushidō', 'disciplina', 'covardia', 'a margem do Lago'),
  'wyrdeer': ('hisui', 'Naughty', 'o cervo do destino, aparece onde ninguém espera', 'neblina', 'rotina', 'o Campo'),
  'goodra-hisui': ('hisui', 'Serious', 'se esconde na concha de metal', 'chuva', 'sol forte', 'o Vale'),

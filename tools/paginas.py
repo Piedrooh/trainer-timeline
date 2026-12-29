@@ -91,7 +91,7 @@ def animados(h, slug):
     return out
 
 
-REG3D = {'paldea-violet', 'paldea-scarlet', 'champions', 'kalos', 'lumiose'}  # algum Pokémon sem 2D animado: região toda em 3D
+REG3D = {'paldea-violet', 'paldea-scarlet', 'champions', 'kalos', 'lumiose', 'hisui'}  # algum Pokémon sem 2D animado: região toda em 3D
 
 
 def id2d(esp, pre='2d'):
@@ -119,18 +119,18 @@ def hof_2d(fit, pre='2d'):
         f = f'img/hof/{pre}-{k}.gif'
         if not os.path.exists(f):
             return m.group(0)
-        ini = m.group(1).replace('class="pk"', 'class="pk bob"') if Image.open(f).n_frames == 1 else m.group(1)
+        ini = re.sub(r'class="((?:aged )?)pk"', r'class="\1pk bob"', m.group(1)) if Image.open(f).n_frames == 1 else m.group(1)
         return f'{ini}../{f}{m.group(2)}'
-    fit = re.sub(r'(<img class="pk" src=")[^"]+(" alt="([^"]*) animated sprite")', tr, fit)
+    fit = re.sub(r'(<img class="(?:aged )?pk" src=")[^"]+(" alt="([^"]*) animated sprite")', tr, fit)   # Hisui usa "aged pk" (tom envelhecido)
     def tam(m):
         w, h = Image.open(m.group(2)).size
         k = min(1.4, 140 / h) if "/2d-" in m.group(2) else min(1.05, 130 / h)
         return f'{m.group(1)}width:{round(w * k)}px;height:{round(h * k)}px'
-    fit = re.sub(r'(<img class="pk(?: bob)?" src="\.\./(img/hof/[23]d-[^"]+)" alt="[^"]*" style="[^"]*?)width:\d+px;height:\d+px', tam, fit)
+    fit = re.sub(r'(<img class="(?:aged )?pk(?: bob)?" src="\.\./(img/hof/[23]d-[^"]+)" alt="[^"]*" style="[^"]*?)width:\d+px;height:\d+px', tam, fit)
     # a caixa de cada sprite acompanha o tamanho novo, para todas pisarem na mesma linha
     def caixa(m):
         return f'{m.group(1)}width:{m.group(4)}px;height:{m.group(5)}px{m.group(2)}{m.group(3)}width:{m.group(4)}px;height:{m.group(5)}px'
-    return re.sub(r'(<div style="position:relative;)width:\d+px;height:\d+px("><div style="position:absolute;left:50%;bottom:-5px[^>]*></div>)(<img class="pk(?: bob)?" src="\.\./img/hof/[23]d-[^"]+" alt="[^"]*" style="[^"]*?)width:(\d+)px;height:(\d+)px', caixa, fit)
+    return re.sub(r'(<div style="position:relative;)width:\d+px;height:\d+px("><div style="position:absolute;left:50%;bottom:-5px[^>]*></div>)(<img class="(?:aged )?pk(?: bob)?" src="\.\./img/hof/[23]d-[^"]+" alt="[^"]*" style="[^"]*?)width:(\d+)px;height:(\d+)px', caixa, fit)
 
 def tam_spr(path, mega=False):
     """Tamanho de exibição em px: escala inteira da sprite, sem achatar."""
@@ -458,8 +458,8 @@ VOO = {'swellow': ['img/reserva/a/swellow-voo.png', 32, 56, 2, [9, 9]]}   # Swel
 
 
 VOADORES = {'salamence', 'swellow', 'corvisquire', 'talonflame', 'togekiss'}
-NADADORES = {'sharpedo', 'wishiwashi'}
-MEIO = {'sharpedo': .28, 'wishiwashi': .42}
+NADADORES = {'sharpedo', 'wishiwashi', 'gyarados-s'}
+MEIO = {'sharpedo': .28, 'wishiwashi': .42, 'gyarados-s': .4}
 MEIO_SEM_ACAO = {'sharpedo'}
 FORA = {'rillaboom', 'sirfetchd', 'carvanha'}   # Carvanha virou Sharpedo (Bruno, 28/12); os do Champions são os mesmos de antes, já evoluídos (Bruno, 28/12); os do GO já moram pela região de origem
 AJUSTE_K = {'tauros': 1.2, 'salamence': 1.5, 'wishiwashi': .85, 'quaquaval': 1.4, 'miraidon': 1.2, 'ampharos': 1.4,   # Bruno, 28/12: Miraidon bem menor, Ampharos um pouco

@@ -786,6 +786,30 @@
   "am": [],
   "ri": []
  },
+ "gyarados-s": {
+  "eq": "johto",
+  "nature": "Bashful",
+  "real": true,
+  "fam": "re",
+  "jeito": "o Gyarados vermelho do Lago da Fúria, tímido apesar do tamanho",
+  "gosta": "água funda",
+  "nao": "barulho na margem",
+  "lugar": "o meio do Lago",
+  "am": [],
+  "ri": []
+ },
+ "meganium-s": {
+  "eq": "johto",
+  "nature": "Timid",
+  "real": true,
+  "fam": "re",
+  "jeito": "a inicial de Johto, cuida das flores em volta",
+  "gosta": "cheiro de flor",
+  "nao": "pisarem no canteiro",
+  "lugar": "o canteiro do Jardim",
+  "am": [],
+  "ri": []
+ },
  "sunflora": {
   "eq": "johto",
   "nature": "Quiet",
@@ -908,6 +932,18 @@
   "gosta": "flores eternas",
   "nao": "despedidas",
   "lugar": "o banco do Jardim",
+  "am": [],
+  "ri": []
+ },
+ "sneasler": {
+  "eq": "hisui",
+  "nature": "Naive",
+  "real": true,
+  "fam": "ag",
+  "jeito": "escala qualquer pedra, curioso com tudo",
+  "gosta": "subir nas rochas",
+  "nao": "ficar parado",
+  "lugar": "as pedras altas da Montanha",
   "am": [],
   "ri": []
  },

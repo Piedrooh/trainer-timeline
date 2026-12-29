@@ -514,7 +514,7 @@ def c_floresta():
     for cx, cy in [(10, 6), (20, 7), (12, 21), (26, 22), (36, 13)]:
         ar += c.espalha(['arv_r3', 'arv_r1', 'arv_r2', 'arv_r3', 'arv_r1'], 3, 2.2, 2, ret=(cx - 3, cy - 2, cx + 3, cy + 2), solto=False)
     terra_sob(c, ar, 1.4)
-    c.espalha(['tronco_r', 'tronco_obst', 'pedra_r', 'chopped_tree_1', 'ped4', 'arb1', 'arb3', 'folhas_r', 'arb4'], 14, 2.2, 1)
+    c.espalha(['tronco_r', 'pedra_r', 'chopped_tree_1', 'ped4', 'arb1', 'arb3', 'folhas_r', 'arb4'], 14, 2.2, 1)
     c.espalha(FL_CHAO + ['ped6', 'ped9'], 70, 1.0, chao=True)
     return c
 
@@ -532,7 +532,7 @@ def c_campo():
     for y in range(14, 19, 2):   # plantação
         for x in range(4, 16, 2): c.poe(c.rr.choice(['florv0', 'florv1', 'florb0', 'florb1']), x + .5, y, 1, chao=True); c.bloq[y, x] = 1
     terra_sob(c, borda_arvores(c, ['arv_r2', 'arv_r3', 'arv_r1', 'arv_r2', 'arv_r3'], 12, 3, 3.5))
-    c.espalha(['arb1', 'arb3', 'arb2', 'tronco_obst'], 9, 3, 1)
+    c.espalha(['arb1', 'arb3', 'arb2', 'tronco_r'], 9, 3, 1)
     c.espalha(FL_CHAO, 50, 1.0, chao=True)
     return c
 
@@ -617,7 +617,7 @@ def c_escura():
     for _ in range(18): blob(c.gp, c.rr.randrange(CW), c.rr.randrange(CH), c.rr.uniform(1.6, 3.4), 1, .6)
     c.espalha(['arv_seca', 'arv_seca2'], 8, 4.5, 2)
     borda_arvores(c, ['arv_r1', 'arv_r2', 'arv_r3'], 14, 3, 3)
-    c.espalha(['arb1', 'tronco_r', 'chopped_tree_1', 'folhas_r', 'tronco_c', 'tronco_obst'], 10, 2.6, 1)
+    c.espalha(['arb1', 'tronco_r', 'chopped_tree_1', 'folhas_r', 'tronco_c'], 10, 2.6, 1)
     c.espalha(['plant_2', 'plant_2', 'arb6', 'arb7', 'ped6'], 46, 1.0, chao=True)
     return c
 

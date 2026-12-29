@@ -7,7 +7,8 @@ import json, os, re
 import numpy as np
 from PIL import Image
 B = '/home/claude/pmdcollab/spritecollab'; R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FORMAS = {'wishiwashi': 'sprite/0746/0001', 'tauros': 'sprite/0128'}   # Tauros do PMD no lugar do de Pokémon Ranger (Bruno, 28/12)
+FORMAS = {'wishiwashi': 'sprite/0746/0001', 'tauros': 'sprite/0128',
+          'gyarados-s': 'sprite/0130/0000/0001', 'meganium-s': 'sprite/0154/0000/0001', 'sneasler': 'sprite/0903'}   # Scarlet e Hanajisai (Johto, shiny) e Wonyudo (Hisui), Bruno 29/12   # Tauros do PMD no lugar do de Pokémon Ranger (Bruno, 28/12)
 def anims(d):
     s = open(f'{B}/{d}/AnimData.xml').read(); out = {}
     for blk in re.findall(r'<Anim>(.*?)</Anim>', s, re.S):
