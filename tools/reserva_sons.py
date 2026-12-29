@@ -6,8 +6,8 @@ SRC = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/remvze/moodist/public/
 SONS = {'grilos': 'animals/crickets', 'sapos': 'animals/frog',
         'vento': 'nature/wind', 'vento-forte': 'nature/howling-wind', 'vento-arvores': 'nature/wind-in-trees',
         'rio': 'nature/river', 'fogueira': 'nature/campfire', 'gotas': 'nature/droplets',
-        'chuva': 'rain/light-rain', 'chuva-forte': 'rain/heavy-rain', 'trovao': 'rain/thunder',
-        'sinos': 'things/wind-chimes', 'zumbido': 'places/laboratory'}
+        'sinos': 'things/wind-chimes', 'chuva': 'rain/light-rain', 'chuva-forte': 'rain/heavy-rain', 'trovao': 'rain/thunder',
+        'zumbido': 'places/laboratory'}
 out = os.path.join(R, 'img/reserva/som/amb'); os.makedirs(out, exist_ok=True)
 # vento nas árvores: o original é chiado nos agudos e "estourava" (Bruno, 29/12): corta acima de 4,5 kHz, baixa 4 dB e grava em 128 kbps
 FILTRO = {'vento-arvores': (['-af', 'lowpass=f=4500,volume=-4dB'], '128k')}
