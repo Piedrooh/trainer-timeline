@@ -360,8 +360,9 @@ def page_index(caps, u, HEAD, SRC):
 <header class="top"><a class="gbtn wide back" href="index.html"><img class="logo" src="{u}icons/favicon-64.png" alt=""><span>Trainer Timeline</span></a><span class="sp"></span></header>
 <main>
 <section class="hero">
-  <h2 class="hn">Trainer Timeline</h2>
-  <p class="hg">A jornada do Piedro, região por região, dos 10 aos 30 anos.</p>
+  <h2 class="hn">Trainer Card Life</h2>
+  <p class="hg">Os trainer cards da sua jornada Pokémon, região por região, e um rancho onde os seus Pokémon vivem.</p>
+  <div class="tt-central-lugar"></div>
   <div class="stats"><span><b>{len(caps)}</b> capítulos</span><span><b>{len(set(c['name'] for c in caps))}</b> regiões</span><span><b>20</b> anos</span></div>
   <a class="gbtn wide go" href="regiao/{first['slug']}.html">Começar pelo capítulo 1 {SETA_D}</a>
 </section>
@@ -372,7 +373,7 @@ def page_index(caps, u, HEAD, SRC):
 <p class="foot">Trainer Timeline, a jornada do treinador</p>
 </main></div>
 <script src="tt.{V}.js"></script><script src="{u}app.js"></script></body></html>'''
-    return HEAD.format(title='Trainer Timeline', u=u, css=f'tt.{V}.css') + body
+    return HEAD.format(title='Trainer Card Life', u=u, css=f'tt.{V}.css') + body
 
 
 # ---------- Rancho: cada Pokémon do time solto na área do seu tipo ----------

@@ -526,7 +526,7 @@ document.addEventListener('click',function(e){
   /* folha do treinador: uma linha por direção (mesma ordem de DIR), coluna 0 parado, depois a corrida */
   var EUK=1.15,EUF=[24,32],EUN={};document.querySelectorAll('.reserva .eu-bt').forEach(function(b){EUN[b.dataset.eu]=(b.dataset.n||'').split(',').map(Number);});
   function criaEu(){if(EU){EU.el.remove();ws.splice(ws.indexOf(EU),1);EU=null;}if(!GEN||!C)return;
-    var d=document.createElement('div');d.className='eu';d.style.backgroundImage='url('+u+'img/reserva/treinador/'+GEN+'.png)';camada.appendChild(d);
+    var d=document.createElement('div');d.className='eu';d.style.backgroundImage='url('+u+'img/reserva/treinador/'+GEN+'.png?v=5)';camada.appendChild(d);
     EU={eu:1,el:d,m:{k:EUK},x:0,y:0,r:6,h:30,d:0,lin:0,f:0,ft:0,alt:0,st:'para',rota:[],cd:0,anda:0,n:EUN[GEN]||[2,4,6,4,2,4,6,4]};
     /* começa na ponta de uma trilha (como se tivesse acabado de chegar), senão num lugar livre */
     var sl=Object.keys(C.saidas||{}),ok=false;
@@ -808,7 +808,8 @@ document.addEventListener('click',function(e){
 /* tela inicial: central de login com o Google para editar os times (Bruno, 29/12) */
 (function(){var r=document.querySelector('.hero .rch');if(!r||document.getElementById('time-dados'))return;
   var w=document.createElement('div');w.className='tt-central';w.innerHTML='<button type="button" class="gbtn wide go tt-login">Entrar com Google</button><small class="tt-st">Para editar os times. Quem só visita não precisa entrar.</small>';
-  r.parentNode.insertBefore(w,r.nextSibling);var b=w.querySelector('button'),st=w.querySelector('.tt-st'),on=false;
+  /* ordem da tela inicial (Bruno, 29/12): título, texto, login, e só depois os cards e o PokeRanch */
+  var lugar=document.querySelector('.hero .tt-central-lugar');if(lugar)lugar.appendChild(w);else r.parentNode.insertBefore(w,r.nextSibling);var b=w.querySelector('button'),st=w.querySelector('.tt-st'),on=false;
   function av(t){var a=document.createElement('div');a.className='tt-aviso';a.textContent=t;document.body.appendChild(a);setTimeout(function(){a.remove();},6000);}
   ttFb().then(function(F){F.quem(function(u){on=!!u;b.textContent=on?'Sair':'Entrar com Google';st.textContent=on?'Conectado como '+(u.email||u.displayName||'você')+'. O [+] e o lápis já aparecem nos cards.':'Para editar os times. Quem só visita não precisa entrar.';});}).catch(function(){st.textContent='Não consegui carregar o login.';});
   function erro(e){var c=(e&&e.code)||'erro';av(c==='auth/popup-blocked'?'O navegador bloqueou a janela do Google. Libere pop-ups para piedrooh.github.io e tente de novo.':c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'A janela do Google foi fechada antes de terminar.':'Não consegui entrar: '+c);}
