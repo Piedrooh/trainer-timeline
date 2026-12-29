@@ -640,38 +640,48 @@ document.addEventListener('click',function(e){
     if(CONT)CONT.textContent=n;}
   function ultimo(l){var u=-1;l.forEach(function(s,i){if(s._cheio)u=i;});return u;}
   function rotulo(s,t,cinza){var l=s.children[1];l.textContent=t;l.setAttribute('style',s._ls.replace(/;?color:#8098D0/,'')+(cinza?';color:#8098D0':';white-space:nowrap'));}
-  /* cards com menos de 12 quadradinhos: cria os que faltam (para o [+] e para os novos), copiando o último */
+  /* cria quadradinhos que faltam (até 12), copiando o último; no Hall of Fame entram na mesma fileira */
   function extra(L,H,quer){
     while(L.length<quer){var ref=L[L.length-1],row=ref.parentNode;
       if(row.querySelectorAll(':scope > div').length>=6){var nr=row.cloneNode(false);nr.classList.add('tt-extra');row.parentNode.insertBefore(nr,row.nextSibling);row=nr;}
       var n=ref.cloneNode(true);n.classList.add('tt-extra');n._w=VAZIO;n._l='???';n._ls=ref._ls;n._cheio=false;n.children[0].innerHTML=VAZIO;row.appendChild(n);L.push(n);}
-    while(H.length&&H.length<quer){var hr=H[H.length-1],hrow=hr.parentNode;
-      if(hrow.children.length>=6){var wrap=hrow.parentNode,nw=wrap.cloneNode(true);nw.classList.add('tt-extra');wrap.parentNode.insertBefore(nw,wrap.nextSibling);hrow=nw.querySelector('div[style*="justify-content:space-between;align-items:flex-end"]');hrow.innerHTML='';}
-      var hn=document.createElement('div');hn.className='tt-extra';hn._s='display:block';hn._h='';hn.setAttribute('style','display:block');hrow.appendChild(hn);H.push(hn);}
+    while(H.length&&H.length<quer){var hrow=H[H.length-1].parentNode,hn=document.createElement('div');hn.className='tt-extra';hn._s='display:block';hn._h='';hn.setAttribute('style','display:block');hrow.appendChild(hn);H.push(hn);}
   }
+  /* Hall of Fame: se a fileira não couber, diminui todos por igual */
+  function cabe(H){var rows=[];H.forEach(function(h){if(rows.indexOf(h.parentNode)<0)rows.push(h.parentNode);});
+    rows.forEach(function(r){var k=[].slice.call(r.children);k.forEach(function(c){c.style.zoom='';});var w=0;k.forEach(function(c){if(c.style.visibility!=='hidden')w+=c.offsetWidth;});var f=w>r.clientWidth&&w?r.clientWidth/w*.97:1;if(f<1)k.forEach(function(c){c.style.zoom=f.toFixed(3);});});}
+  function retratoAdd(p){return '<img class="pk" src="'+ttRetrato(p)+'" alt="'+(p.shiny?'Shiny ':'')+p.nome+'" style="width:120px;height:120px;image-rendering:pixelated">';}
+  function spriteAdd(p){var a=(p.shiny?'-shiny':''),b='https://play.pokemonshowdown.com/sprites/',l=[b+(INFO.d3?'ani':'gen5ani')+a+'/'+p.sid+'.gif',b+'ani'+a+'/'+p.sid+'.gif',b+'dex'+a+'/'+p.sid+'.png',ttRetrato(p)];
+    return '<div style="position:relative;display:flex;align-items:flex-end;justify-content:center"><div style="position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);width:60px;height:10px;border-radius:50%;background:rgba(0,0,0,.38)"></div><img class="pk" src="'+l[0]+'" data-alt="'+l.slice(1).join(' ')+'" alt="'+p.sid+' animated sprite" style="position:relative;image-rendering:pixelated;max-height:118px;max-width:136px;transform:scale(1.25);transform-origin:50% 100%" onerror="var a=(this.dataset.alt||\'\').split(\' \').filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join(\' \');this.src=a[0];}else this.style.display=\'none\'"></div>';}
+  /* monta o card do zero: tira os removidos, puxa os seguintes para frente, põe os novos e o [+] logo depois do último (Bruno, 29/12) */
   function desenha(){secao();
     [].slice.call(document.querySelectorAll('.tt-extra')).forEach(function(x){x.remove();});
     boards.forEach(function(b,bi){
-      var L=slots(b),H=hofs(b),u0=ultimo(L);extra(L,H,Math.min(12,u0+1+ADD.length+(EDITOR&&bi===0?1:0)));
-      L.forEach(function(s){s.style.visibility='';s.children[0].innerHTML=s._w;rotulo(s,s._l,!s._cheio);s.classList.remove('tt-mais','tt-ed');var x=s.querySelector('.tt-canto');if(x)x.remove();});
-      H.forEach(function(h){h.innerHTML=h._h;h.setAttribute('style',h._s);h.style.visibility='';});
-      L.forEach(function(s,i){if(!s._cheio)return;var e=ED[ttSlug(s._l)];if(!e)return;
-        if(e.oculto){s.children[0].innerHTML=VAZIO;rotulo(s,'???',true);if(H[i]){H[i].setAttribute('style','width:136px;height:60px;display:flex;align-items:center;justify-content:center;font-size:40px;line-height:40px;color:rgba(255,255,255,.5);margin-bottom:6px');H[i].innerHTML='?';}}
-        else if(e.apelido)rotulo(s,e.apelido);});
-      var u=ultimo(L);
-      ADD.forEach(function(p,k){var s=L[u+1+k];if(!s)return;
-        s.children[0].innerHTML='<img class="pk" src="'+ttRetrato(p)+'" alt="'+(p.shiny?'Shiny ':'')+p.nome+'" style="width:120px;height:120px;image-rendering:pixelated">';
-        rotulo(s,p.apelido||p.nome);s._add=p;
-        var h=H[u+1+k];if(h){h.setAttribute('style','width:136px;display:flex;justify-content:center');var pasta=(INFO.d3?'ani':'gen5ani')+(p.shiny?'-shiny':'');h.innerHTML='<div style="position:relative;display:flex;align-items:flex-end;justify-content:center"><div style="position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);width:60px;height:10px;border-radius:50%;background:rgba(0,0,0,.38)"></div><img class="pk" src="https://play.pokemonshowdown.com/sprites/'+pasta+'/'+p.sid+'.gif" alt="'+p.sid+' animated sprite" style="position:relative;image-rendering:pixelated;max-height:118px;max-width:136px;transform:scale(1.25);transform-origin:50% 100%" onerror="this.style.display=\'none\'"></div>';}});
-      L.forEach(function(s,i){s._idx=i;if(i>u+ADD.length)s._add=null;});
-      /* os quadradinhos vazios depois do último Pokémon somem; no modo de edição fica só o [+] (Bruno, 29/12) */
-      var fim=u+ADD.length;L.forEach(function(s,i){if(i>fim&&!(EDITOR&&bi===0&&i===fim+1))s.style.visibility='hidden';});H.forEach(function(h,i){if(i>fim)h.style.visibility='hidden';});
+      var L=slots(b),H=hofs(b),u0=ultimo(L),it=[];
+      L.forEach(function(s,i){if(i>u0)return;var e=s._cheio&&ED[ttSlug(s._l)];if(e&&e.oculto)return;
+        it.push({w:s._w,l:s._l,nome:e&&e.apelido||s._l,cheio:s._cheio,ls:s._ls,hh:H[i]?H[i]._h:'',hs:H[i]?H[i]._s:''});});
+      ADD.forEach(function(p){it.push({add:p,nome:p.apelido||p.nome,cheio:true});});
+      it=it.slice(0,12);var n=it.length,mais=EDITOR&&bi===0&&n<12;
+      extra(L,H,Math.min(12,n+(mais?1:0)));
+      L.forEach(function(s,i){var x=s.querySelector('.tt-canto');if(x)x.remove();s.classList.remove('tt-mais');s._add=null;s._orig=null;s.children[0].style.position='';
+        var q=it[i];s.style.visibility=q||(mais&&i===n)?'':'hidden';
+        if(!q){s.children[0].innerHTML=s._w;rotulo(s,s._l,!s._cheio);return;}
+        if(q.add){s.children[0].innerHTML=retratoAdd(q.add);s._add=q.add;}else{s.children[0].innerHTML=q.w;s._orig=q.l;}
+        rotulo(s,q.nome,!q.cheio);});
+      H.forEach(function(h,i){var q=it[i];h.style.zoom='';
+        if(!q){h.innerHTML=h._h;h.setAttribute('style',h._s);h.style.visibility='hidden';return;}
+        if(q.add){h.setAttribute('style','width:136px;display:flex;justify-content:center');h.innerHTML=spriteAdd(q.add);}
+        else{h.setAttribute('style',q.hs);h.innerHTML=q.hh;}
+        h.style.visibility='';});
+      /* fileira sem nada visível some de vez, para o card não ficar com buraco */
+      [L,H].forEach(function(G){var rs=[];G.forEach(function(x){if(rs.indexOf(x.parentNode)<0)rs.push(x.parentNode);});
+        rs.forEach(function(r){var vis=[].some.call(r.children,function(c){return G.indexOf(c)>=0&&c.style.visibility!=='hidden';});r.style.display=vis?'':'none';});});
+      if(H.length)requestAnimationFrame(function(){cabe(H);});
       if(!EDITOR||bi>0)return;
-      L.forEach(function(s,i){
-        var w=s.children[0];w.style.position='relative';
-        if(i<=u+ADD.length&&(s._cheio||s._add)){var c=document.createElement('div');c.className='tt-canto';c.innerHTML='<button type="button" class="tt-lapis" aria-label="Editar '+(s.children[1].textContent)+'"></button>';
+      L.forEach(function(s,i){var w=s.children[0];w.style.position='relative';
+        if(i<n&&it[i].cheio){var c=document.createElement('div');c.className='tt-canto';c.innerHTML='<button type="button" class="tt-lapis" aria-label="Editar '+esc(s.children[1].textContent)+'"></button>';
           c.firstChild.addEventListener('click',function(ev){ev.stopPropagation();abre(s);});w.appendChild(c);}
-        else if(i===u+1+ADD.length){s.classList.add('tt-mais');w.innerHTML='<button type="button" class="tt-mais-bt" aria-label="Adicionar Pokémon"><span></span></button>';rotulo(s,'NOVO');s.children[1].style.color='#FFD84A';
+        else if(mais&&i===n){s.classList.add('tt-mais');w.innerHTML='<button type="button" class="tt-mais-bt" aria-label="Adicionar Pokémon"><span></span></button>';rotulo(s,'NOVO');s.children[1].style.color='#FFD84A';
           w.firstChild.addEventListener('click',function(){abre(null);});}});
     });
   }
@@ -686,7 +696,7 @@ document.addEventListener('click',function(e){
   /* janela de adicionar / editar */
   function abre(s){
     ttEspecies().then(function(ESP){
-      var p=s&&s._add,fixo=s&&!p,orig=fixo?s._l:'',e=fixo?(ED[ttSlug(orig)]||{}):{},esp=null;
+      var p=s&&s._add,fixo=s&&!p,orig=fixo?(s._orig||s._l):'',e=fixo?(ED[ttSlug(orig)]||{}):{},esp=null;
       if(p)esp=ESP.filter(function(x){return x[0]===p.dex;})[0];
       if(fixo){var alt=(s.querySelector('img.pk')||{}).alt||'';var nm=alt.replace(/^Shiny /,'');esp=ESP.filter(function(x){return x[1]===nm||nm.indexOf(x[1])>=0;})[0]||null;}
       var nat=(p&&p.nature)||e.nature||(fixo&&INFO.nat[orig])||'Hardy',shiny=!!(p&&p.shiny)||(fixo&&/^Shiny /.test((s.querySelector('img.pk')||{}).alt||''));
