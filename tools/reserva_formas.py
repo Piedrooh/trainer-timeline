@@ -9,6 +9,18 @@ from PIL import Image
 B = '/home/claude/pmdcollab/spritecollab'; R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FORMAS = {'wishiwashi': 'sprite/0746/0001', 'tauros': 'sprite/0128',
           'gyarados-s': 'sprite/0130/0000/0001', 'meganium-s': 'sprite/0154/0000/0001', 'sneasler': 'sprite/0903'}   # Scarlet e Hanajisai (Johto, shiny) e Wonyudo (Hisui), Bruno 29/12   # Tauros do PMD no lugar do de Pokémon Ranger (Bruno, 28/12)
+CORTE = {'gyarados-s': .66}   # Bruno, 29/12: o Gyarados nada com a cabeça e metade do pescoço fora d'água
+def corta(st, fw, fh, k):
+    """Em cada linha (direção), mantém só a parte de cima do corpo e desce até onde ficava o pé: o resto fica dentro d'água."""
+    a = np.array(st)[..., 3] > 0; out = Image.new('RGBA', st.size)
+    for r in range(st.height // fh):
+        ys = np.where(a[r * fh:(r + 1) * fh].any(1))[0]
+        if not len(ys): continue
+        top, bot = ys[0], ys[-1] + 1; cut = top + int(round(k * (bot - top)))
+        for c in range(st.width // fw):
+            cel = st.crop((c * fw, r * fh, (c + 1) * fw, r * fh + cut))
+            out.paste(cel, (c * fw, r * fh + (bot - cut)))
+    return out
 def anims(d):
     s = open(f'{B}/{d}/AnimData.xml').read(); out = {}
     for blk in re.findall(r'<Anim>(.*?)</Anim>', s, re.S):
@@ -44,6 +56,7 @@ for nome, d in FORMAS.items():
         elif an == 'Sleep': st = faixa(im, fh, [0])
         elif rows >= 8: st = faixa(im, fh, [1, 7])
         else: st = faixa(im, fh, [0, 0])
+        if nome in CORTE and an != 'Sleep': st = corta(st, fw, fh, CORTE[nome])
         fn = f'img/reserva/a/{nome}-forma-{an.lower()}.png'; st.save(os.path.join(R, fn), optimize=True)
         e[an.lower()] = [fn, fw, fh, len(du), du, pe(st, fw, fh)]
     saida[nome] = e; print(nome, {k: v[3] for k, v in e.items()})
