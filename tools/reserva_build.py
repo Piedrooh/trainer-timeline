@@ -738,7 +738,6 @@ def c_dormir(nome):
     if nome == 'ninhos':
         terra_sob(c, borda_arvores(c, ['arv_r1', 'arv_r2', 'arv_r3'], 26, 3, 2.6))
         c.espalha(['arb1', 'arb2', 'arb3', 'arb4'], 22, 1.8, 1); c.espalha(['nmp_toco', 'nmp_tronco_d'], 3, 3, 1)
-        c.espalha(['arv_r1', 'arv_r2'], 3, 4, 2, longe_borda=6)
     elif nome == 'celeiro':   # pátio do celeiro: curral de terra na frente, feno, barris e lenha
         for yy_ in range(12, 20):
             for xx_ in range(12, 33): c.rv[yy_, xx_] = 1
