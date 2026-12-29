@@ -249,7 +249,11 @@ document.addEventListener('click',function(e){
     W.cur=it;W.tt=it.t!=null?it.t:dur(it.s)*(it.n||1);folha(W);if(it.b)balao(W,it.b);else if(it.b===0)semBalao(W);if(it.fx)faisca(W);}
   function encara(A,B){A.d=dirDe(B.x-A.x,B.y-A.y);B.d=dirDe(A.x-B.x,A.y-B.y);}
   /* batalha (Bruno, 29/12): um de frente para o outro, de perfil (direita x esquerda), e não na diagonal */
-  function encaraLuta(A,B){A.d=B.x>=A.x?2:6;B.d=A.x>B.x?2:6;A.perfil=B.perfil=1;}
+  /* som (Bruno, 29/12): começa desligado, liga no botão; no descanso e no papel de parede fica mudo */
+  var SOM=false;try{SOM=!DESC&&localStorage.getItem('reserva-som')==='1';}catch(e){}var SOMT=0;
+  function grito(W,atraso,forca){if(!SOM||!W||!W.m||!W.m.gr)return;setTimeout(function(){var t=performance.now();if(!forca&&t-SOMT<450)return;SOMT=t;
+    try{var a=new Audio(W.m.gr);a.volume=.32;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}},atraso||0);}
+  function encaraLuta(A,B){A.d=B.x>=A.x?2:6;B.d=A.x>B.x?2:6;A.perfil=B.perfil=1;grito(A,0,1);grito(B,380,1);}
   function aoLado(A,B,pronto){var dx=B.x-A.x,sx=dx<0?-1:1,tx=A.x+sx*Math.max(Math.abs(dx),26),ty=A.y;
     if(Math.abs(B.y-A.y)<=4||!pode(B,tx,ty)){pronto();return;}
     fila(A,[{s:A.m.i,t:30,b:'batalha'}],0);A.luta=B.luta=1;
@@ -494,7 +498,7 @@ document.addEventListener('click',function(e){
       W.r=Math.max(4,(m.lw||20)*(m.k||1)*.32);W.h=Math.max(22,(m.lw||20)*(m.k||1)*.95);
       if(W.voa){var sb=document.createElement('i');sb.className='sombra';camada.appendChild(sb);W.sb=sb;}
       if(m.meio&&!m.sub){W.on=document.createElement('i');W.on.className='onda';var ow=Math.round((m.lw||20)*1.1);W.on.style.cssText='left:50%;right:auto;width:'+ow+'px;margin-left:'+(-ow/2)+'px';b.appendChild(W.on);}
-      b.addEventListener('click',function(e){e.stopPropagation();camada.querySelectorAll('.rk.on').forEach(function(o){if(o!==b)o.classList.remove('on');});b.classList.toggle('on');clearTimeout(W.to);W.to=setTimeout(function(){b.classList.remove('on');},3500);});
+      b.addEventListener('click',function(e){e.stopPropagation();camada.querySelectorAll('.rk.on').forEach(function(o){if(o!==b)o.classList.remove('on');});b.classList.toggle('on');if(b.classList.contains('on'))grito(W,0,1);clearTimeout(W.to);W.to=setTimeout(function(){b.classList.remove('on');},3500);});
       var p=lugar(W);if(!p)return;W.x=p[0];W.y=p[1];
       if(W.voa&&Math.random()<.5){W.st='voo';W.alt=46;W.tt=4+Math.random()*8;}
       if(W.casa&&CEU&&CEU.dormir){if(W.saiPor){var q0=W.saiPor();if(q0)W.casa=[m.r,q0[1],q0[2],'sai'];}emCasa(W);}   /* aberta à noite: já estão nas camas (ou foram embora) */
@@ -536,6 +540,8 @@ document.addEventListener('click',function(e){
   var tc=document.querySelector('.reserva .tela');
   if(tc){if(!box.requestFullscreen)tc.hidden=true;else{var sai=document.createElement('button');sai.type='button';sai.className='sai-tela';sai.textContent='Sair da tela cheia (Esc)';sai.addEventListener('click',function(e){e.stopPropagation();document.exitFullscreen();});box.appendChild(sai);tc.addEventListener('click',function(){if(document.fullscreenElement)document.exitFullscreen();else box.requestFullscreen().catch(function(){});});
     document.addEventListener('fullscreenchange',function(){var on=document.fullscreenElement===box;tc.textContent=on?'Sair da tela cheia':'Tela cheia';box.classList.toggle('cheia',on);setTimeout(escala,60);});}}
+  var sb=document.querySelector('.reserva .som');if(sb){if(DESC)sb.hidden=true;var marcaSom=function(){sb.setAttribute('aria-pressed',SOM);sb.textContent=SOM?'Som ligado':'Som desligado';};marcaSom();
+    sb.addEventListener('click',function(){SOM=!SOM;try{localStorage.setItem('reserva-som',SOM?'1':'0');}catch(e){}marcaSom();if(typeof ambiente==='function')ambiente();});}
   var z=document.querySelector('.reserva .zm');z.addEventListener('click',function(){var cx=(box.scrollLeft+box.clientWidth/2)/S,cy=(box.scrollTop+box.clientHeight/2)/S;Z=Z===1?2:1;escala();z.setAttribute('aria-pressed',Z===2);z.textContent=Z===2?'Afastar':'Aproximar';box.scrollLeft=cx*S-box.clientWidth/2;box.scrollTop=cy*S-box.clientHeight/2;ajusta();});
   mapa.addEventListener('click',function(e){mapa.querySelectorAll('.rk.on').forEach(function(o){o.classList.remove('on');});
     if(EU&&C){var r=mapa.getBoundingClientRect(),x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;EU.rota=rota(EU,x,y);EU.rota.push([x,y]);EU.alvoT=1;}});
@@ -630,6 +636,7 @@ document.addEventListener('click',function(e){
           var at=document.createElement('canvas');at.width=Math.max.apply(null,fs.map(function(f){return f[1].width;}));at.height=fs.reduce(function(t,f){return t+f[1].height;},0);
           var g=at.getContext('2d'),y=0,m={a:p.area,r:(p.apelido?p.apelido+' · ':'')+p.nome,x:[],id:'x-'+p._id,pe:p.fam,eq:p.regiao,k:p.k||1.1};
           /* pelo tipo (Bruno, 29/12): Água como tipo principal nada no Lago, com metade do corpo na água; quem é Voador voa */
+          if(p.dex)m.gr='https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/'+(+p.dex)+'.ogg';   /* grito pelo número (PokeAPI/cries) */
           var tp=p.tipos||[];if(tp[0]==='water'&&p.area==='lago'){m.n=1;m.meio=.35;}else if(tp.indexOf('flying')>=0)m.v=1;
           fs.forEach(function(f){g.drawImage(f[1],0,y);var e=[f[2][0],f[2][1],f[2][2].length,f[2][2],pes(f[1],f[2][1],f[3]?f[2][0]:0),y];if(f[0]==='x')m.x.push(e);else m[f[0]]=e;y+=f[1].height;});
           var d=ic.getContext('2d').getImageData(0,0,Id[0],Id[1]).data,x0=1e9,x1=-1,y0=1e9,y1=-1;

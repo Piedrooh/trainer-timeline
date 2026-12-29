@@ -525,6 +525,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
         if not os.path.exists(f'img/reserva/a/atlas/{nome}-{hs}.png'): at.save(f'img/reserva/a/atlas/{nome}-{hs}.png', optimize=True)
         m['at'] = [u + f'img/reserva/a/atlas/{nome}-{hs}.png', at.width, at.height]
         if A.get('sub'): m['sub'] = 1   # nada com a folha submersa (Gemini, 29/12)
+        if os.path.exists(f'img/reserva/som/gritos/{nome}.mp3'): m['gr'] = u + f'img/reserva/som/gritos/{nome}.mp3'   # grito (PokeAPI/cries)
         if nome in VOADORES: m['v'] = 1
         if nome in NADADORES: m['n'] = 1
         if nome in MEIO: m['meio'] = MEIO[nome]   # parte do corpo que fica dentro d'água
@@ -566,7 +567,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
   <h2 class="hn">PokeRanch</h2>
   <p class="hg">Os Pokémon do time vivem aqui, cada um no seu habitat. Escolha uma área e toque em um Pokémon para ver o apelido.</p>
 </section>
-<nav class="irs" aria-label="Áreas da reserva">{chips}<button type="button" class="zm" aria-pressed="false">Aproximar</button><button type="button" class="tela">Tela cheia</button></nav>
+<nav class="irs" aria-label="Áreas da reserva">{chips}<button type="button" class="zm" aria-pressed="false">Aproximar</button><button type="button" class="tela">Tela cheia</button><button type="button" class="som" aria-pressed="false">Som desligado</button></nav>
 <div class="eus"><span>Passear como</span><button type="button" class="eu-bt" data-eu="piedro" data-n="{EUN['piedro']}" aria-pressed="false">Menino</button><button type="button" class="eu-bt" data-eu="solana" data-n="{EUN['solana']}" aria-pressed="false">Menina</button><small>Setas ou WASD, ou toque no mapa</small></div>
 <div class="mapa-box"><div class="mapa" style="width:{dados['w']}px;height:{dados['h']}px"><img class="chao" src="{u}img/reserva/centro.png?v={dados['v']}" width="{dados['w']}" height="{dados['h']}" alt="Mapa da área da reserva"></div></div>
 <details class="creditos"><summary class="gbtn wide">Créditos</summary><p class="foot cred">{credito}</p></details>
