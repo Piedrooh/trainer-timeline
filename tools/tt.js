@@ -595,8 +595,15 @@ document.addEventListener('click',function(e){
     var TDX=(location.search.match(/[?&]tt-dex=(\d+)/)||[])[1];   /* teste: simula um Pokémon novo no rancho */
     Promise.all([ttLe('time'),ttLe('edicoes')]).then(function(r){var muda={};
       if(TDX)r[0].push({_id:'teste',dex:+TDX,nome:'Teste',apelido:'Teste',area:ATUAL||'centro',fam:'ag',regiao:'kanto',f:15,k:1.2});
-      r[1].forEach(function(e){D.mons.forEach(function(m,i){if(m.npc||m.eq!==e.regiao||(m.r.split(' · ')[0])!==e.original)return;
-        if(e.oculto){m.fora=1;}else{m.nm=(e.apelido||e.original)+' · '+m.r.split(' · ').slice(1).join(' · ');if(e.fam)m.pe=e.fam;}muda[m.a]=1;});});
+      /* liga a edição do card ao morador do rancho: sem diferença de maiúsculas (ZYGARDE / Zygarde 10% Forme),
+         dupla no mesmo lugar ("Quixote e Elfya") e quem evoluiu no rancho (Carvanha virou Sharpedo) */
+      var ALIAS={carvanha:'sharpedo'};
+      r[1].forEach(function(e){var o=ttSlug(e.original),o2=ALIAS[o]||o;D.mons.forEach(function(m){if(m.npc||m.eq!==e.regiao)return;
+        var ps=m._ps||(m._ps=m.r.split(' · ')[0].split(' e ')),k=-1;
+        ps.forEach(function(p,j){var t=ttSlug(p);if(t===o||t===o2||t.indexOf(o+'-')===0)k=j;});if(k<0)return;
+        if(e.oculto){m._fora=(m._fora||0)+1;if(m._fora>=ps.length)m.fora=1;}
+        else{if(e.apelido&&ttSlug(e.apelido)!==o)ps[k]=e.apelido;var resto=m.r.split(' · ').slice(1).join(' · ');m.nm=ps.join(' e ')+(resto?' · '+resto:'');if(e.fam)m.pe=e.fam;}
+        muda[m.a]=1;});});
       D.mons=D.mons.filter(function(m){return !m.fora;});
       return Promise.all(r[0].filter(function(p){return p.f&1;}).map(function(p){return monta(p).then(function(m){D.mons.push(m);muda[m.a]=1;}).catch(function(){});})).then(function(){
         if(ATUAL&&(muda[ATUAL]||ATUAL==='centro')&&Object.keys(muda).length)abre(ATUAL);});});
