@@ -760,7 +760,10 @@ def arvores(c, usadas):
     for o in c.OBJ:
         if o[0] in ('arv_r1', 'arv_r2', 'arv_r3') and o not in usadas:
             im, b = LIB[o[0]]
-            if o[2] >= -4 and 30 <= o[1] + im.width / 2 <= CW * T - 30: out.append(o)
+            if not (o[2] >= -4 and 30 <= o[1] + im.width / 2 <= CW * T - 30): continue
+            # nenhuma outra árvore na frente cobrindo a copa
+            if any(q is not o and q[0].startswith('arv') and abs(q[1] - o[1]) < 56 and 0 < q[2] - o[2] < 70 for q in c.OBJ): continue
+            out.append(o)
     c.rr.shuffle(out); return out
 def camas_area(c):
     """Quem dorme nesta área (moradores e quem vem de fora à noite): cada um no seu jeito."""
