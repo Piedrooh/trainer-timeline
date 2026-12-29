@@ -164,9 +164,9 @@
   "esp": "Kirlia",
   "ape": "Quixote e Elfya"
  },
- "krokorok-s": {
+ "krookodile-s": {
   "area": "montanha",
-  "esp": "Krokorok",
+  "esp": "Krookodile",
   "ape": "Gakudo"
  },
  "lilligant-hisui": {
@@ -304,6 +304,11 @@
   "esp": "Scizor",
   "ape": "Akaikenshi"
  },
+ "sharpedo": {
+  "area": "lago",
+  "esp": "Sharpedo",
+  "ape": ""
+ },
  "silvally-s": {
   "area": "campo",
   "esp": "Silvally",
@@ -349,6 +354,11 @@
   "esp": "Talonflame",
   "ape": "Peregrinus"
  },
+ "tauros": {
+  "area": "campo",
+  "esp": "Tauros",
+  "ape": ""
+ },
  "thwackey": {
   "area": "floresta",
   "esp": "Thwackey",
@@ -392,16 +402,6 @@
  "zygarde-10": {
   "area": "vale",
   "esp": "Zygarde 10% Forme",
-  "ape": ""
- },
- "sharpedo": {
-  "area": "lago",
-  "esp": "Sharpedo",
-  "ape": ""
- },
- "tauros": {
-  "area": "campo",
-  "esp": "Tauros",
   "ape": ""
  }
 }

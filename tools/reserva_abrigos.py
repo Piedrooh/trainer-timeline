@@ -95,7 +95,7 @@ LUGARES = {
  'celeiro': ['Tauros', 'Wyrdeer', 'Mudsdale', 'Rapidash', 'Mamoswine', 'Ampharos', 'Silvally', 'Porygon-Z'],
  'caverna': ['Salamence', 'Tyrantrum', 'Goodra', 'Axew', 'Deino', 'Zygarde', 'Lycanroc', 'Lucario', 'Cetitan', 'Glalie', 'Kingambit', 'Aegislash',
              'Manectric', 'Golett', 'Naganadel', 'Ninetales'],
- 'tocas': ['Garchomp', 'Krokorok', 'Clodsire', 'Skuntank', 'Umbreon', 'Pikachu', 'Minun', 'Pawmi', 'Gimmighoul'],
+ 'tocas': ['Garchomp', 'Krookodile', 'Clodsire', 'Skuntank', 'Umbreon', 'Pikachu', 'Minun', 'Pawmi', 'Gimmighoul'],
  'ninhos': ['Heracross', 'Scizor', 'Joltik', 'Ambipom', 'Simisage', 'Thwackey', 'Primeape', 'Sunflora', 'Roserade', 'Floette', 'Florges', 'Kirlia',
             'Lilligant', 'Snivy', 'Sprigatito', 'Chesnaught', 'Hydrapple', 'Meowstic', 'Munna', "Farfetch'd", 'Combusken', 'Rufflet', 'Unfezant',
             'Corvisquire', 'Swellow', 'Talonflame', 'Togekiss'],
