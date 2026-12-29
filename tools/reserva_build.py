@@ -778,15 +778,23 @@ def camas_area(c):
     # copas: aves e macacos na árvore, meio escondidos pelas folhas
     for tipo in ('arvore', 'pendurado'):
         for t in por.get(tipo, []):
-            arv = [o for o in arvores(c, usadas) if tipo == 'arvore' or 70 < o[1] + LIB[o[0]][0].width / 2 < CW * T - 70]
+            arv = arvores(c, usadas)
+            if tipo == 'pendurado':   # pendurado de cabeça para baixo: a árvore não pode estar na borda de baixo
+                arv = [o for o in arv if 30 < o[1] + LIB[o[0]][0].width / 2 < CW * T - 30 and o[2] < CH * T - 150] or \
+                      sorted([o for o in c.OBJ if o[0] in ('arv_r1', 'arv_r2', 'arv_r3') and 30 < o[1] + 37 < CW * T - 30 and o[2] < CH * T - 150], key=lambda o: -o[2])
             if not arv: print('SEM ARVORE', c.nome, t[0]); continue
             o = arv[0]; usadas.append(o); im, b = LIB[o[0]]; cx = o[1] + im.width / 2
             if tipo == 'arvore': c.BAIAS.append([t[0], int(cx + c.rr.randint(-8, 8)), int(o[2] + im.height * .46), 'arvore', o[2] + b + 2])
-            else: c.BAIAS.append([t[0], int(cx + 12), int(o[2] + im.height * .52), 'pendurado', o[2] + b + 2])
+            else: c.BAIAS.append([t[0], int(cx + (12 if cx < CW * T / 2 else -14)), int(o[2] + im.height * .52), 'pendurado', o[2] + b + 2])
     for t in por.get('pe', []):   # ao pé de uma árvore, como guerreiro descansando
         for o in arvores(c, usadas):
             im, b = LIB[o[0]]; px, py = o[1] + im.width / 2 + 20, o[2] + b + 3
             if ok_pt(c, px, py, t[1]) and o[2] + b < CH * T - 20: usadas.append(o); cama_em(c, t, px, py); break
+        else:
+            for o in c.OBJ:
+                if o[0] in ('arv_r1', 'arv_r2', 'arv_r3') and -20 < o[1] < CW * T - 40 and o[2] + LIB[o[0]][1] < CH * T - 20:
+                    im, b = LIB[o[0]]; cx_ = o[1] + im.width / 2; px, py = cx_ + (22 if cx_ < CW * T / 2 else -22), o[2] + b + 4
+                    if c.livre(int(px) // T, int(py) // T) and not c.rv[int(py) // T, int(px) // T]: cama_em(c, t, px, py); break
     for t in por.get('tronco', []):   # tronco oco: só os olhos lá dentro
         lw, lh = LIB['nmp_troncog'][0].size
         px, py = acha_ponto(c, (80, 90, CW * T - 120, CH * T - 40), lw, feitos, 90)
