@@ -264,12 +264,12 @@ document.addEventListener('click',function(e){
   /* ambiente por mapa, clima e hora (sons do Moodist, CC0/Pixabay), em loop sem emenda pela Web Audio; de dia, piados de Pidgey bem baixinhos */
   var AMB={centro:[['vento-arvores',.11]],floresta:[['vento-arvores',.17]],campo:[['vento-arvores',.12],['vento',.08]],jardim:[['vento-arvores',.12],['sinos',.015]],
     dojo:[['vento-arvores',.1]],usina:[['zumbido',.16],['vento',.08]],escura:[['sapos',.3],['gotas',.18],['vento-arvores',.07]],lago:[['rio',.28],['vento-arvores',.08]],
-    neve:[['vento-forte',.32]],montanha:[['vento',.3]],vale:[['vento',.3],['vento-forte',.1]],vulcao:[['fogueira',.34],['vento',.1]],celeiro:[]};
+    neve:[['vento-forte',.2]],montanha:[['vento',.3]],vale:[['vento',.3],['vento-forte',.1]],vulcao:[['fogueira',.34],['vento',.1]],celeiro:[]};
   var PIU={centro:1,floresta:1,campo:1,jardim:1,dojo:1,lago:1};
   function ambiente(){var quer={},noite=CEU&&CEU.dormir;
     if(SOM&&ATUAL){(AMB[ATUAL]||[]).forEach(function(c){quer[c[0]]=Math.max(quer[c[0]]||0,c[1]);});
       if(noite&&(PIU[ATUAL]||ATUAL==='celeiro'))quer.grilos=.2;
-      var t=CEU&&CEU.tipo;if(t==='chuva')quer.chuva=.4;else if(t==='tempestade'){quer['chuva-forte']=.42;quer.trovao=.3;}else if(t==='neve'||t==='granizo')quer['vento-forte']=Math.max(quer['vento-forte']||0,.18);else if(t==='areia')quer.vento=Math.max(quer.vento||0,.25);}
+      var t=CEU&&CEU.tipo;if(t==='chuva')quer.chuva=.4;else if(t==='tempestade'){quer['chuva-forte']=.42;quer.trovao=.3;}else if(t==='neve'||t==='granizo')quer['vento-forte']=Math.max(quer['vento-forte']||0,.14);else if(t==='areia')quer.vento=Math.max(quer.vento||0,.25);}
     var k=JSON.stringify(quer);if(k===AMBK)return;AMBK=k;var ac=somAC();if(!ac)return;var t0=ac.currentTime;
     Object.keys(TOCA).forEach(function(n){if(quer[n])return;var o=TOCA[n];delete TOCA[n];o.g.gain.cancelScheduledValues(t0);o.g.gain.setValueAtTime(o.g.gain.value,t0);o.g.gain.linearRampToValueAtTime(0,t0+1.5);setTimeout(function(){try{o.s&&o.s.stop();}catch(e){}},1700);});
     Object.keys(quer).forEach(function(n){var v=quer[n],o=TOCA[n];
@@ -282,13 +282,13 @@ document.addEventListener('click',function(e){
   function aveAnim(dex){if(AVEA[dex])return AVEA[dex];var base=TT_SC+'sprite/'+ttDex(dex)+'/';
     AVEA[dex]=fetch(base+'AnimData.xml').then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){var x=new DOMParser().parseFromString(t,'text/xml'),o={};
       [].forEach.call(x.getElementsByTagName('Anim'),function(a){var g=function(n){var e=a.getElementsByTagName(n)[0];return e?e.textContent:null;};o[g('Name')]=g('CopyOf')||{w:+g('FrameWidth'),h:+g('FrameHeight'),du:[].map.call(a.getElementsByTagName('Duration'),function(d){return +d.textContent;})};});
-      var nome='Walk',w=o.Walk,k=0;while(typeof w==='string'&&k++<9){nome=w;w=o[w];}if(!w||!w.w)throw 0;
+      var nome=['FlapAround','Hover','Float','Walk'].filter(function(n){return o[n];})[0],w=o[nome],k=0;while(typeof w==='string'&&k++<9){nome=w;w=o[w];}if(!w||!w.w)throw 0;   /* batendo as asas (FlapAround/Hover do PMD), não andando */
       return {url:base+nome+'-Anim.png',w:w.w,h:w.h,n:w.du.length,dt:w.du.reduce(function(a,b){return a+b;},0)/60};});
     AVEA[dex].catch(function(){delete AVEA[dex];});return AVEA[dex];}
   /* os bandos são uma variação leve do tempo (Bruno, 29/12): sorteada a cada hora, para a reserva toda; ?aves força */
   function temAves(){if(QS.get('aves')!==null)return true;var s=(Math.floor(Date.now()/36e5)*69621+7)%2147483647;s=(s*16807)%2147483647;s=(s*16807)%2147483647;return s/2147483647<.35;}
   function bando(){setTimeout(bando,15000+Math.random()*30000);if(!temAves()||!camada||!ATUAL||!PIU[ATUAL]||document.hidden||(CEU&&CEU.dormir))return;
-    var t=CEU&&CEU.tipo;if(t==='chuva'||t==='tempestade'||t==='neve'||t==='granizo')return;var cam=camada,esp=AVES[Math.floor(Math.random()*AVES.length)];
+    var cam=camada,esp=AVES[Math.floor(Math.random()*AVES.length)];
     aveAnim(esp[1]).then(function(A){if(camada!==cam)return;var dir=Math.random()<.5?1:-1,n=3+Math.floor(Math.random()*4),y0=20+Math.random()*D.h*.45,dy=(Math.random()-.5)*D.h*.25,
         b=document.createElement('div'),dur=(D.w+300)/(50+Math.random()*25),x0=dir>0?-150:D.w+150,x1=dir>0?D.w+150:-150;b.className='bando';
       for(var i=0;i<n;i++){var a=document.createElement('i'),lado=i%2?1:-1,fila=Math.ceil(i/2);a.className='ave';

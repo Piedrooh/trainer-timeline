@@ -958,6 +958,7 @@ html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
 @keyframes ondinha{from{background-position:0 0}to{background-position:-72px 0}}
 
 /* bandos de pássaros que atravessam o mapa (sprites do PMD) */
-.reserva .bando{position:absolute;left:0;top:0;z-index:9500;pointer-events:none;will-change:transform}
+.reserva .bando,.reserva .bando .ave{pointer-events:none;user-select:none;-webkit-user-select:none}
+.reserva .bando{position:absolute;left:0;top:0;z-index:9500;will-change:transform}
 .reserva .bando .ave{position:absolute;background-repeat:no-repeat;image-rendering:pixelated}
 @keyframes aveBate{to{background-position-x:var(--aw)}}
