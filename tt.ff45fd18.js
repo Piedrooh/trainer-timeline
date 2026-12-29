@@ -262,8 +262,8 @@ document.addEventListener('click',function(e){
   /* golpe (Bruno, 29/12): socos do pacote Impact Sounds da Kenney (CC0), sorteados */
   function somGolpe(){if(!SOM)return;var t=performance.now();if(t-GOLT<120)return;GOLT=t;somCurto('img/reserva/som/sfx/golpe-'+Math.floor(Math.random()*5)+'.mp3',.2,3200,.92+Math.random()*.12);}
   /* ambiente por mapa, clima e hora (sons do Moodist, CC0/Pixabay), em loop sem emenda pela Web Audio; de dia, piados de Pidgey bem baixinhos */
-  var AMB={centro:[['vento-arvores',.2]],floresta:[['vento-arvores',.34]],campo:[['vento-arvores',.24],['vento',.08]],jardim:[['vento-arvores',.24],['sinos',.07]],
-    dojo:[['vento-arvores',.2],['sinos',.1]],usina:[['zumbido',.16],['vento',.08]],escura:[['sapos',.3],['gotas',.18],['vento-arvores',.12]],lago:[['rio',.28],['vento-arvores',.15]],
+  var AMB={centro:[['vento-arvores',.11]],floresta:[['vento-arvores',.17]],campo:[['vento-arvores',.12],['vento',.08]],jardim:[['vento-arvores',.12],['sinos',.07]],
+    dojo:[['vento-arvores',.1],['sinos',.1]],usina:[['zumbido',.16],['vento',.08]],escura:[['sapos',.3],['gotas',.18],['vento-arvores',.07]],lago:[['rio',.28],['vento-arvores',.08]],
     neve:[['vento-forte',.32]],montanha:[['vento',.3]],vale:[['vento',.3],['vento-forte',.1]],vulcao:[['fogueira',.34],['vento',.1]],celeiro:[]};
   var PIU={centro:1,floresta:1,campo:1,jardim:1,dojo:1,lago:1};
   function ambiente(){var quer={},noite=CEU&&CEU.dormir;

@@ -9,6 +9,9 @@ SONS = {'grilos': 'animals/crickets', 'sapos': 'animals/frog',
         'chuva': 'rain/light-rain', 'chuva-forte': 'rain/heavy-rain', 'trovao': 'rain/thunder',
         'sinos': 'things/wind-chimes', 'zumbido': 'places/laboratory'}
 out = os.path.join(R, 'img/reserva/som/amb'); os.makedirs(out, exist_ok=True)
+# vento nas árvores: o original é chiado nos agudos e "estourava" (Bruno, 29/12): corta acima de 4,5 kHz, baixa 4 dB e grava em 128 kbps
+FILTRO = {'vento-arvores': (['-af', 'lowpass=f=4500,volume=-4dB'], '128k')}
 for k, v in SONS.items():
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(SRC, v + '.mp3'), '-ac', '1', '-ar', '44100', '-b:a', '64k', os.path.join(out, k + '.mp3')], check=True)
+    af, br = FILTRO.get(k, ([], '64k'))
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(SRC, v + '.mp3'), '-ac', '1', '-ar', '44100'] + af + ['-b:a', br, os.path.join(out, k + '.mp3')], check=True)
 print(len(SONS), 'sons')
