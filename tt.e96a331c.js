@@ -290,12 +290,14 @@ document.addEventListener('click',function(e){
   function bando(){setTimeout(bando,15000+Math.random()*30000);if(!temAves()||!camada||!ATUAL||!PIU[ATUAL]||document.hidden||(CEU&&CEU.dormir))return;
     var cam=camada,esp=AVES[Math.floor(Math.random()*AVES.length)];
     aveAnim(esp[1]).then(function(A){if(camada!==cam)return;var dir=Math.random()<.5?1:-1,n=3+Math.floor(Math.random()*4),y0=20+Math.random()*D.h*.45,dy=(Math.random()-.5)*D.h*.25,
-        b=document.createElement('div'),dur=(D.w+300)/(50+Math.random()*25),x0=dir>0?-150:D.w+150,x1=dir>0?D.w+150:-150;b.className='bando';
+        b=document.createElement('div'),sb=document.createElement('div'),alt=55+Math.random()*30,dur=(D.w+300)/(115+Math.random()*40),x0=dir>0?-150:D.w+150,x1=dir>0?D.w+150:-150;b.className='bando';
       for(var i=0;i<n;i++){var a=document.createElement('i'),lado=i%2?1:-1,fila=Math.ceil(i/2);a.className='ave';
         a.style.cssText='width:'+A.w+'px;height:'+A.h+'px;background-image:url('+A.url+');background-position:0 '+(-A.h*(dir>0?2:6))+'px;left:'+(-dir*fila*(16+Math.random()*8))+'px;top:'+(lado*fila*(9+Math.random()*6))+'px;--aw:'+(-A.w*A.n)+'px;animation:aveBate '+A.dt.toFixed(2)+'s steps('+A.n+') infinite;animation-delay:-'+(Math.random()*A.dt).toFixed(2)+'s';
-        b.appendChild(a);}
-      b.style.transform='translate('+x0+'px,'+y0+'px)';cam.appendChild(b);b.getBoundingClientRect();b.style.transition='transform '+dur.toFixed(1)+'s linear';b.style.transform='translate('+x1+'px,'+(y0+dy)+'px)';
-      setTimeout(function(){b.remove();},dur*1000+400);
+        b.appendChild(a);var so=document.createElement('i');so.className='ave-sombra';so.style.left=(parseFloat(a.style.left)+A.w/2-6)+'px';so.style.top=(parseFloat(a.style.top)+A.h*.8)+'px';sb.appendChild(so);}
+      sb.className='bando-sombra';   /* sombra no chão, como a dos voadores, um pouco abaixo do bando */
+      [[b,0],[sb,alt]].forEach(function(e){e[0].style.transform='translate('+x0+'px,'+(y0+e[1])+'px)';cam.appendChild(e[0]);});b.getBoundingClientRect();
+      [[b,0],[sb,alt]].forEach(function(e){e[0].style.transition='transform '+dur.toFixed(1)+'s linear';e[0].style.transform='translate('+x1+'px,'+(y0+dy+e[1])+'px)';});
+      setTimeout(function(){b.remove();sb.remove();},dur*1000+400);
       var url='img/reserva/som/gritos/_'+esp[0]+'.mp3',v=.05+Math.random()*.03,r=.95+Math.random()*.15,vezes=2+Math.floor(Math.random()*2);
       for(var q=0;q<vezes;q++)setTimeout(function(){if(b.isConnected)somCurto(url,v,2600,r*(.97+Math.random()*.06));},dur*1000*(.18+.64*(q+Math.random()*.6)/vezes));
     }).catch(function(){});}
