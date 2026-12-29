@@ -948,5 +948,5 @@ html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
 /* Hisui (papel washi): [+] no vermelho do selo, porque o amarelo some no papel claro */
 .washi .tt-mais-bt span::before,.washi .tt-mais-bt span::after{background:#A3301E;box-shadow:2px 2px 0 rgba(60,30,10,.35)}
 /* login logo abaixo do texto da tela inicial, antes dos números e dos botões (Bruno, 29/12) */
-.hero .tt-central-lugar{margin:14px 0 18px}
+.hero .tt-central-lugar{max-width:440px;margin:14px auto 18px}
 .hero .tt-central-lugar .tt-central{padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22)}
