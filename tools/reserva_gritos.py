@@ -9,11 +9,12 @@ TROCA = {'aegislash': 'aegislash-shield', 'darmanitan': 'darmanitan-standard', '
 mons = dict(json.load(open(os.path.join(R, 'tools/reserva_anim.json')))['mons'])
 for extra in ('tools/reserva_formas.json', 'tools/reserva_ranger.json'):   # formas e Ranger (Gyarados, Sharpedo...)
     mons.update(json.load(open(os.path.join(R, extra))))
-mons['_pidgey'] = 1   # piado de Pidgey no ambiente, no lugar dos passarinhos
+AVES = ['pidgey', 'spearow', 'natu', 'taillow', 'starly', 'pidove', 'fletchling', 'pikipek', 'rookidee']   # piados no ambiente, no lugar dos passarinhos
+for a in AVES: mons['_' + a] = 1
 out = os.path.join(R, 'img/reserva/som/gritos'); os.makedirs(out, exist_ok=True)
 mapa = {}
 for k in mons:
-    b = 'pidgey' if k == '_pidgey' else (k[:-2] if k.endswith('-s') else k)
+    b = k[1:] if k.startswith('_') else (k[:-2] if k.endswith('-s') else k)
     b = TROCA.get(b, b)
     if b not in ids: print('sem número:', k); continue
     n = ids[b]; mapa[k] = n

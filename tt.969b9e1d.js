@@ -259,8 +259,8 @@ document.addEventListener('click',function(e){
   /* humanos (pesquisadores, treinadores): um chamado curto do pacote Interface Sounds da Kenney (CC0), cada um num tom; nada gerado por código (Bruno, 29/12) */
   function oi(W){if(!SOM)return;W.voz=W.voz||(.85+Math.random()*.35);somCurto('img/reserva/som/sfx/oi-'+Math.floor(Math.random()*2)+'.mp3',.12,4000,W.voz);}
   function grito(W,atraso,forca){if(W&&W.m&&W.m.npc){if(atraso===0||atraso===undefined)oi(W);return;}if(!SOM||!W||!W.m||!W.m.gr)return;setTimeout(function(){var t=performance.now();if(!forca&&t-SOMT<450)return;SOMT=t;somCurto(W.m.gr,.13,1500,.9);},atraso||0);}
-  /* golpe (Bruno, 29/12): socos do pacote Impact Sounds da Kenney (CC0), sorteados */
-  function somGolpe(){if(!SOM)return;var t=performance.now();if(t-GOLT<120)return;GOLT=t;somCurto('img/reserva/som/sfx/golpe-'+Math.floor(Math.random()*5)+'.mp3',.2,3200,.92+Math.random()*.12);}
+  /* golpe (Bruno, 29/12): pancadas secas do pacote "37 hits/punches" (qubodup, CC0), sorteadas e sem abafar */
+  function somGolpe(){if(!SOM)return;var t=performance.now();if(t-GOLT<120)return;GOLT=t;somCurto('img/reserva/som/sfx/golpe-'+Math.floor(Math.random()*5)+'.mp3',.16,16000,.97+Math.random()*.08);}
   /* ambiente por mapa, clima e hora (sons do Moodist, CC0/Pixabay), em loop sem emenda pela Web Audio; de dia, piados de Pidgey bem baixinhos */
   var AMB={centro:[['vento-arvores',.11]],floresta:[['vento-arvores',.17]],campo:[['vento-arvores',.12],['vento',.08]],jardim:[['vento-arvores',.12],['sinos',.07]],
     dojo:[['vento-arvores',.1],['sinos',.1]],usina:[['zumbido',.16],['vento',.08]],escura:[['sapos',.3],['gotas',.18],['vento-arvores',.07]],lago:[['rio',.28],['vento-arvores',.08]],
@@ -276,8 +276,9 @@ document.addEventListener('click',function(e){
       if(o){o.g.gain.cancelScheduledValues(t0);o.g.gain.setValueAtTime(o.g.gain.value,t0);o.g.gain.linearRampToValueAtTime(v,t0+1.5);return;}
       o=TOCA[n]={g:ac.createGain()};o.g.gain.value=0;o.g.connect(ac.destination);
       somBuf('img/reserva/som/amb/'+n+'.mp3').then(function(b){if(TOCA[n]!==o)return;var src=ac.createBufferSource();src.buffer=b;src.loop=true;src.connect(o.g);src.start(0,Math.random()*b.duration);o.s=src;var t1=ac.currentTime;o.g.gain.setValueAtTime(0,t1);o.g.gain.linearRampToValueAtTime(v,t1+2);}).catch(function(){});});}
+  var AVES=['pidgey','spearow','natu','taillow','starly','pidove','fletchling','pikipek','rookidee'];   /* pássaros de primeiro estágio (Bruno, 29/12) */
   function piado(){setTimeout(piado,6000+Math.random()*12000);if(!SOM||!ATUAL||!PIU[ATUAL]||(CEU&&CEU.dormir)||document.hidden)return;var t=CEU&&CEU.tipo;if(t==='chuva'||t==='tempestade')return;
-    var v=.045+Math.random()*.03,r=.95+Math.random()*.15;somCurto('img/reserva/som/gritos/_pidgey.mp3',v,2600,r);if(Math.random()<.35)setTimeout(function(){somCurto('img/reserva/som/gritos/_pidgey.mp3',v*.8,2600,r*1.04);},420+Math.random()*300);}
+    var v=.045+Math.random()*.03,r=.95+Math.random()*.15;var ave='img/reserva/som/gritos/_'+AVES[Math.floor(Math.random()*AVES.length)]+'.mp3';somCurto(ave,v,2600,r);if(Math.random()<.35)setTimeout(function(){somCurto(ave,v*.8,2600,r*1.04);},420+Math.random()*300);}
   if(!DESC){setInterval(ambiente,4000);setTimeout(piado,5000);document.addEventListener('pointerdown',function(){if(AC&&AC.state==='suspended')AC.resume();},true);}   /* o navegador só deixa tocar depois de um toque */
   function encaraLuta(A,B){A.d=B.x>=A.x?2:6;B.d=A.x>B.x?2:6;A.perfil=B.perfil=1;grito(A,0,1);grito(B,380,1);}
   function aoLado(A,B,pronto){var dx=B.x-A.x,sx=dx<0?-1:1,tx=A.x+sx*Math.max(Math.abs(dx),26),ty=A.y;
