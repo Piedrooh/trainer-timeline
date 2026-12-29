@@ -669,10 +669,9 @@ document.addEventListener('click',function(e){
     ADD=r[0].filter(function(p){return p.regiao===REG;}).sort(function(a,b){return (a.criado||0)-(b.criado||0);});
     ED={};r[1].forEach(function(e){if(e.regiao===REG)ED[ttSlug(e.original)]=e;});desenha();});}
   /* botão de entrar no modo de edição, ao lado do título do Trainer Card */
-  var h2=boards[0].querySelector('h2'),bt=document.createElement('button');bt.type='button';bt.className='tt-entrar';bt.textContent='Editar time';
-  if(h2)h2.appendChild(bt);
-  bt.addEventListener('click',function(){ttFb().then(function(F){if(EDITOR){F.sair();return;}return F.entrar();}).catch(function(e){aviso('Não consegui entrar: '+((e&&e.code)||'erro'));});});
-  ttFb().then(function(F){F.quem(function(u){EDITOR=!!u||TESTE;bt.textContent=EDITOR?'Sair da edição':'Editar time';desenha();});}).catch(function(){});
+  /* o login fica na tela inicial (Bruno, 29/12); aqui só mostra quem está editando */
+  var h2=boards[0].querySelector('h2'),bt=document.createElement('span');bt.className='tt-entrar tt-quem';bt.hidden=true;if(h2)h2.appendChild(bt);
+  ttFb().then(function(F){F.quem(function(u){EDITOR=!!u||TESTE;bt.hidden=!u;if(u)bt.textContent='Editando como '+(u.displayName||'você').split(' ')[0];desenha();});}).catch(function(e){aviso('Não carreguei o login: '+((e&&e.message)||'erro'));});
   function aviso(t){var a=document.createElement('div');a.className='tt-aviso';a.textContent=t;document.body.appendChild(a);setTimeout(function(){a.remove();},4200);}
   /* janela de adicionar / editar */
   function abre(s){
@@ -727,10 +726,14 @@ document.addEventListener('click',function(e){
   carrega();
 })();
 
-/* tela inicial: botão de entrar com o Google para editar os times (Bruno, 29/12) */
+/* tela inicial: central de login com o Google para editar os times (Bruno, 29/12) */
 (function(){var r=document.querySelector('.hero .rch');if(!r||document.getElementById('time-dados'))return;
-  var b=document.createElement('button');b.type='button';b.className='gbtn wide go tt-login';b.textContent='Entrar';r.parentNode.insertBefore(b,r.nextSibling);
-  var on=false;function av(t){var a=document.createElement('div');a.className='tt-aviso';a.textContent=t;document.body.appendChild(a);setTimeout(function(){a.remove();},5000);}
-  ttFb().then(function(F){F.quem(function(u){on=!!u;b.textContent=on?'Sair ('+(u.displayName||'conta').split(' ')[0]+')':'Entrar';});}).catch(function(){});
-  b.addEventListener('click',function(){ttFb().then(function(F){if(on)return F.sair();return F.entrar().then(function(){av('Pronto. Agora o [+] e o lápis aparecem nos cards de cada região.');});}).catch(function(e){av('Não consegui entrar: '+((e&&e.code)||'erro'));});});
+  var w=document.createElement('div');w.className='tt-central';w.innerHTML='<button type="button" class="gbtn wide go tt-login">Entrar com Google</button><small class="tt-st">Para editar os times. Quem só visita não precisa entrar.</small>';
+  r.parentNode.insertBefore(w,r.nextSibling);var b=w.querySelector('button'),st=w.querySelector('.tt-st'),on=false;
+  function av(t){var a=document.createElement('div');a.className='tt-aviso';a.textContent=t;document.body.appendChild(a);setTimeout(function(){a.remove();},6000);}
+  ttFb().then(function(F){F.quem(function(u){on=!!u;b.textContent=on?'Sair':'Entrar com Google';st.textContent=on?'Conectado como '+(u.displayName||u.email||'você')+'. O [+] e o lápis já aparecem nos cards.':'Para editar os times. Quem só visita não precisa entrar.';});}).catch(function(){st.textContent='Não consegui carregar o login.';});
+  function erro(e){var c=(e&&e.code)||'erro';av(c==='auth/popup-blocked'?'O navegador bloqueou a janela do Google. Libere pop-ups para piedrooh.github.io e tente de novo.':c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'A janela do Google foi fechada antes de terminar.':'Não consegui entrar: '+c);}
+  b.addEventListener('click',function(){
+    if(window.TTFB){try{(on?TTFB.sair():TTFB.entrar()).catch(erro);}catch(e){erro(e);}return;}
+    ttFb().then(function(F){return on?F.sair():F.entrar();}).catch(erro);});
 })();
