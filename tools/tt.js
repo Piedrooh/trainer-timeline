@@ -576,18 +576,22 @@ document.addEventListener('click',function(e){
       [].forEach.call(x.getElementsByTagName('Anim'),function(a){var g=function(n){var e=a.getElementsByTagName(n)[0];return e?e.textContent:null;},n=g('Name');if(g('CopyOf')){o[n]=g('CopyOf');return;}
         o[n]=[+g('FrameWidth'),+g('FrameHeight'),[].map.call(a.getElementsByTagName('Duration'),function(d){return +d.textContent;})];});
       Object.keys(o).forEach(function(k){var v=o[k],i=0;while(typeof v==='string'&&i++<9)v=o[v];o[k]=v;});return o;});}
-    function pes(cv,fh){var g=cv.getContext('2d'),d=g.getImageData(0,0,cv.width,cv.height).data,r=[];
-      for(var row=0;row<cv.height/fh;row++){var b=-1;for(var y=row*fh+fh-1;y>=row*fh&&b<0;y--)for(var x=0;x<cv.width;x++)if(d[(y*cv.width+x)*4+3]){b=y-row*fh;break;}r.push(b<0?0:fh-b-1);}return r;}
+    function pes(cv,fh,fw){var g=cv.getContext('2d'),d=g.getImageData(0,0,cv.width,cv.height).data,r=[],xw=fw||cv.width;
+      for(var row=0;row<cv.height/fh;row++){var b=-1;for(var y=row*fh+fh-1;y>=row*fh&&b<0;y--)for(var x=0;x<xw;x++)if(d[(y*cv.width+x)*4+3]){b=y-row*fh;break;}r.push(b<0?0:fh-b-1);}return r;}
     function faixa(im,fh,linhas){var c=document.createElement('canvas');c.width=im.width;c.height=fh*linhas.length;var g=c.getContext('2d');linhas.forEach(function(l,i){g.drawImage(im,0,l*fh,im.width,fh,0,i*fh,im.width,fh);});return c;}
     function monta(p){var base=TT_SC+'sprite/'+ttDex(p.dex)+(p.shiny&&(p.f&4)?'/0000/0001':'')+'/';
       return anims(base).then(function(A){if(!A.Walk||!A.Idle)throw 0;
-        return Promise.all([img(base+'Walk-Anim.png'),img(base+'Idle-Anim.png'),A.Sleep?img(base+'Sleep-Anim.png').catch(function(){return null;}):null]).then(function(I){
+        /* as mesmas animações dos moradores antigos: comer, pose e pulo (ações), golpe (batalha) e dor (encontros) */
+        var EXT=[['Eat','x'],['Pose','x'],['Hop','x'],['Attack','ba'],['Hurt','hu']].filter(function(e){return A[e[0]];});
+        return Promise.all([img(base+'Walk-Anim.png'),img(base+'Idle-Anim.png'),A.Sleep?img(base+'Sleep-Anim.png').catch(function(){return null;}):null]
+          .concat(EXT.map(function(e){return img(base+e[0]+'-Anim.png').catch(function(){return null;});}))).then(function(I){
           var W=A.Walk,Id=A.Idle,wc=faixa(I[0],W[1],[0,1,2,3,4,5,6,7].slice(0,I[0].height/W[1])),
             ic=faixa(I[1],Id[1],I[1].height/Id[1]>=8?[1,7]:[0,0]),zc=I[2]?faixa(I[2],A.Sleep[1],[0]):null,
             fs=[['w',wc,W],['i',ic,Id]].concat(zc?[['z',zc,A.Sleep]]:[]);
+          EXT.forEach(function(e,j){var im=I[3+j],X=A[e[0]];if(!im)return;fs.push([e[1],faixa(im,X[1],im.height/X[1]>=8?[1,7]:[0,0]),X,e[0]!=='Eat'&&e[0]!=='Pose']);});
           var at=document.createElement('canvas');at.width=Math.max.apply(null,fs.map(function(f){return f[1].width;}));at.height=fs.reduce(function(t,f){return t+f[1].height;},0);
           var g=at.getContext('2d'),y=0,m={a:p.area,r:(p.apelido?p.apelido+' · ':'')+p.nome,x:[],id:'x-'+p._id,pe:p.fam,eq:p.regiao,k:p.k||1.1};
-          fs.forEach(function(f){g.drawImage(f[1],0,y);m[f[0]]=[f[2][0],f[2][1],f[2][2].length,f[2][2],pes(f[1],f[2][1]),y];y+=f[1].height;});
+          fs.forEach(function(f){g.drawImage(f[1],0,y);var e=[f[2][0],f[2][1],f[2][2].length,f[2][2],pes(f[1],f[2][1],f[3]?f[2][0]:0),y];if(f[0]==='x')m.x.push(e);else m[f[0]]=e;y+=f[1].height;});
           var d=ic.getContext('2d').getImageData(0,0,Id[0],Id[1]).data,x0=1e9,x1=-1,y0=1e9,y1=-1;
           for(var yy=0;yy<Id[1];yy++)for(var xx=0;xx<Id[0];xx++)if(d[(yy*Id[0]+xx)*4+3]){x0=Math.min(x0,xx);x1=Math.max(x1,xx);y0=Math.min(y0,yy);y1=Math.max(y1,yy);}
           m.ch=y1-y0+1;m.lw=x1-x0+1;
