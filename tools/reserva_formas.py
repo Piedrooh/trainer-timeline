@@ -8,7 +8,8 @@ import numpy as np
 from PIL import Image
 B = '/home/claude/pmdcollab/spritecollab'; R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FORMAS = {'wishiwashi': 'sprite/0746/0001', 'tauros': 'sprite/0128',
-          'gyarados-s': 'sprite/0130/0000/0001', 'meganium-s': 'sprite/0154/0000/0001', 'sneasler': 'sprite/0903'}   # Scarlet e Hanajisai (Johto, shiny) e Wonyudo (Hisui), Bruno 29/12   # Tauros do PMD no lugar do de Pokémon Ranger (Bruno, 28/12)
+          'gyarados-s': 'sprite/0130/0000/0001', 'meganium-s': 'sprite/0154/0000/0001', 'sneasler': 'sprite/0903', 'sharpedo': 'sprite/0319'}   # Sharpedo do PMD no lugar do de Pokémon Ranger (Bruno, 29/12)
+   # Scarlet e Hanajisai (Johto, shiny) e Wonyudo (Hisui), Bruno 29/12   # Tauros do PMD no lugar do de Pokémon Ranger (Bruno, 28/12)
 CORTE = {'gyarados-s': .66}   # Bruno, 29/12: o Gyarados nada com a cabeça e metade do pescoço fora d'água
 def corta(st, fw, fh, k):
     """Em cada linha (direção), mantém só a parte de cima do corpo e desce até onde ficava o pé: o resto fica dentro d'água."""
@@ -54,7 +55,7 @@ for nome, d in FORMAS.items():
         fw, fh, du = A[an]; im = Image.open(p).convert('RGBA'); rows = im.height // fh
         if an == 'Walk': st = im
         elif an == 'Sleep': st = faixa(im, fh, [0])
-        elif rows >= 8: st = faixa(im, fh, [1, 7])
+        elif rows >= 8: st = faixa(im, fh, [1, 7, 2, 6] if an in ('Idle', 'Attack', 'Hurt') else [1, 7])   # + direita e esquerda: batalha de perfil (29/12)
         else: st = faixa(im, fh, [0, 0])
         if nome in CORTE and an != 'Sleep': st = corta(st, fw, fh, CORTE[nome])
         fn = f'img/reserva/a/{nome}-forma-{an.lower()}.png'; st.save(os.path.join(R, fn), optimize=True)
