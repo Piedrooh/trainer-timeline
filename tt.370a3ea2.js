@@ -253,6 +253,26 @@ document.addEventListener('click',function(e){
   var SOM=false;try{SOM=!DESC&&localStorage.getItem('reserva-som')==='1';}catch(e){}var SOMT=0;
   function grito(W,atraso,forca){if(!SOM||!W||!W.m||!W.m.gr)return;setTimeout(function(){var t=performance.now();if(!forca&&t-SOMT<450)return;SOMT=t;
     try{var a=new Audio(W.m.gr);a.volume=.32;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}},atraso||0);}
+  /* ambiente por mapa, clima e hora (sons do Moodist, CC0/Pixabay), em loop sem emenda pela Web Audio */
+  var AMB={centro:[['passaros',.22]],floresta:[['passaros',.34],['vento-arvores',.2]],campo:[['passaros',.3],['vento',.1]],jardim:[['passaros',.3],['sinos',.07]],
+    dojo:[['passaros',.2],['sinos',.1]],usina:[['zumbido',.16],['vento',.08]],escura:[['sapos',.3],['gotas',.18]],lago:[['rio',.3],['passaros',.16]],
+    neve:[['vento-forte',.32]],montanha:[['vento',.3]],vale:[['vento',.3],['vento-forte',.1]],vulcao:[['fogueira',.34],['vento',.1]],celeiro:[]};
+  var AC=null,BUF={},TOCA={},AMBK='';
+  function somBuf(n){if(BUF[n])return BUF[n];BUF[n]=fetch('img/reserva/som/amb/'+n+'.mp3').then(function(r){return r.arrayBuffer();}).then(function(b){return new Promise(function(ok,no){AC.decodeAudioData(b,ok,no);});});BUF[n].catch(function(){delete BUF[n];});return BUF[n];}
+  function ambiente(){var quer={};
+    if(SOM&&ATUAL){var noite=CEU&&CEU.dormir;(AMB[ATUAL]||[]).forEach(function(c){var n=c[0];if(noite&&n==='passaros')n='grilos';quer[n]=Math.max(quer[n]||0,c[1]);});
+      if(noite&&ATUAL==='celeiro')quer.grilos=.18;
+      var t=CEU&&CEU.tipo;if(t==='chuva')quer.chuva=.4;else if(t==='tempestade'){quer['chuva-forte']=.42;quer.trovao=.3;}else if(t==='neve'||t==='granizo')quer['vento-forte']=Math.max(quer['vento-forte']||0,.18);else if(t==='areia')quer.vento=Math.max(quer.vento||0,.25);}
+    var k=JSON.stringify(quer);if(k===AMBK)return;AMBK=k;
+    if(!AC){if(!SOM)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}}
+    if(AC.state==='suspended')AC.resume();var t0=AC.currentTime;
+    Object.keys(TOCA).forEach(function(n){if(quer[n])return;var o=TOCA[n];delete TOCA[n];o.g.gain.cancelScheduledValues(t0);o.g.gain.setValueAtTime(o.g.gain.value,t0);o.g.gain.linearRampToValueAtTime(0,t0+1.5);setTimeout(function(){try{o.s&&o.s.stop();}catch(e){}},1700);});
+    Object.keys(quer).forEach(function(n){var v=quer[n],o=TOCA[n];
+      if(o){o.g.gain.cancelScheduledValues(t0);o.g.gain.setValueAtTime(o.g.gain.value,t0);o.g.gain.linearRampToValueAtTime(v,t0+1.5);return;}
+      o=TOCA[n]={g:AC.createGain()};o.g.gain.value=0;o.g.connect(AC.destination);
+      somBuf(n).then(function(b){if(TOCA[n]!==o)return;var src=AC.createBufferSource();src.buffer=b;src.loop=true;src.connect(o.g);src.start(0,Math.random()*b.duration);o.s=src;var t1=AC.currentTime;o.g.gain.setValueAtTime(0,t1);o.g.gain.linearRampToValueAtTime(TOCA[n]===o?v:0,t1+2);});});}
+  if(!DESC)setInterval(ambiente,4000);
+  if(!DESC)document.addEventListener('pointerdown',function(){if(AC&&AC.state==='suspended')AC.resume();},true);   /* o navegador só deixa tocar depois de um toque */
   function encaraLuta(A,B){A.d=B.x>=A.x?2:6;B.d=A.x>B.x?2:6;A.perfil=B.perfil=1;grito(A,0,1);grito(B,380,1);}
   function aoLado(A,B,pronto){var dx=B.x-A.x,sx=dx<0?-1:1,tx=A.x+sx*Math.max(Math.abs(dx),26),ty=A.y;
     if(Math.abs(B.y-A.y)<=4||!pode(B,tx,ty)){pronto();return;}
@@ -457,7 +477,7 @@ document.addEventListener('click',function(e){
   var NOMES={centro:'Posto',floresta:'Floresta',campo:'Campo',neve:'Neve',jardim:'Jardim',dojo:'Dojo',usina:'Usina',montanha:'Montanha',escura:'Pântano',lago:'Lago',vale:'Vale dos Dragões',vulcao:'Vulcão',celeiro:'Celeiro',ninhos:'Ninhos',tocas:'Tocas',caverna:'Caverna',beira:'Beira do Lago'};
   /* de: área de onde o treinador veio pela trilha (entra pela saída que leva de volta para lá) */
   var ATUAL=null;
-  function abre(nome,de){ATUAL=nome;
+  function abre(nome,de){ATUAL=nome;setTimeout(ambiente,60);
     C=D.cenas[nome];if(!C)return;
     document.querySelectorAll('.reserva .ir').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.ir===nome);});
     if(camada)camada.remove();camada=document.createElement('div');camada.className='cena';mapa.appendChild(camada);
