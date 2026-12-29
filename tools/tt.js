@@ -298,8 +298,9 @@ document.addEventListener('click',function(e){
       [[b,0],[sb,alt]].forEach(function(e){e[0].style.transform='translate('+x0+'px,'+(y0+e[1])+'px)';cam.appendChild(e[0]);});b.getBoundingClientRect();
       [[b,0],[sb,alt]].forEach(function(e){e[0].style.transition='transform '+dur.toFixed(1)+'s linear';e[0].style.transform='translate('+x1+'px,'+(y0+dy+e[1])+'px)';});
       setTimeout(function(){b.remove();sb.remove();},dur*1000+400);
-      var url='img/reserva/som/gritos/_'+esp[0]+'.mp3',v=.05+Math.random()*.03,r=.95+Math.random()*.15,vezes=2+Math.floor(Math.random()*2);
-      for(var q=0;q<vezes;q++)setTimeout(function(){if(b.isConnected)somCurto(url,v,2600,r*(.97+Math.random()*.06));},dur*1000*(.18+.64*(q+Math.random()*.6)/vezes));
+      /* piados encavalados, um puxando o outro (1 a 2 s entre eles), enquanto o bando atravessa (Bruno, 29/12) */
+      var url='img/reserva/som/gritos/_'+esp[0]+'.mp3',v=.05+Math.random()*.03,r=.95+Math.random()*.15,tq=dur*.12+Math.random()*.8,fim=dur*.88;
+      while(tq<fim){(function(tq){setTimeout(function(){if(b.isConnected)somCurto(url,v*(.75+Math.random()*.35),2600,r*(.94+Math.random()*.12));},tq*1000);})(tq);tq+=.6+Math.random()*1.6;}
     }).catch(function(){});}
   setTimeout(bando,8000+Math.random()*15000);
   if(!DESC){setInterval(ambiente,4000);document.addEventListener('pointerdown',function(){if(AC&&AC.state==='suspended')AC.resume();},true);}   /* o navegador só deixa tocar depois de um toque */
