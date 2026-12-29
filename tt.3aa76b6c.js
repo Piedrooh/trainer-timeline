@@ -618,29 +618,29 @@ document.addEventListener('click',function(e){
 })();
 (function(){
   var dd=document.getElementById('time-dados');if(!dd)return;
-  var INFO=JSON.parse(dd.textContent),REG=INFO.r,boards=[].slice.call(document.querySelectorAll('section.board'));if(!boards.length)return;
+  var INFO=JSON.parse(dd.textContent),REG=INFO.r,boards=[].slice.call(document.querySelectorAll('section#card,section#hof'));if(!boards.length)return;
   var TESTE=/[?&]tt-teste/.test(location.search),ADD=[],ED={},EDITOR=TESTE;
   function slots(b){return [].slice.call(b.querySelectorAll('div[style^="width:136px;display:flex;flex-direction:column"]'));}
-  function hofs(b){return [].slice.call(b.querySelectorAll('div[style^="width:136px;display:flex;justify-content:center"]'));}
+  function hofs(b){return [].slice.call(b.querySelectorAll('div[style*="justify-content:space-between;align-items:flex-end"] > div'));}
   var VAZIO='<div style="width:120px;height:120px;display:flex;align-items:center;justify-content:center;font-size:48px;color:#5878C0">?</div>';
   /* guarda o estado original de cada quadradinho, para refazer o card do zero a cada mudança */
   boards.forEach(function(b){slots(b).forEach(function(s){s._w=s.children[0].innerHTML;s._l=s.children[1].textContent;s._ls=s.children[1].getAttribute('style');s._cheio=!!s.querySelector('img.pk');});
-    hofs(b).forEach(function(h){h._h=h.innerHTML;});});
+    hofs(b).forEach(function(h){h._h=h.innerHTML;h._s=h.getAttribute('style');});});
   function ultimo(l){var u=-1;l.forEach(function(s,i){if(s._cheio)u=i;});return u;}
   function rotulo(s,t,cinza){var l=s.children[1];l.textContent=t;l.setAttribute('style',s._ls.replace(/;?color:#8098D0/,'')+(cinza?';color:#8098D0':';white-space:nowrap'));}
   function desenha(){
     boards.forEach(function(b,bi){
       var L=slots(b),H=hofs(b);
       L.forEach(function(s){s.children[0].innerHTML=s._w;rotulo(s,s._l,!s._cheio);s.classList.remove('tt-mais','tt-ed');var x=s.querySelector('.tt-canto');if(x)x.remove();});
-      H.forEach(function(h){h.innerHTML=h._h;});
+      H.forEach(function(h){h.innerHTML=h._h;h.setAttribute('style',h._s);});
       L.forEach(function(s,i){if(!s._cheio)return;var e=ED[ttSlug(s._l)];if(!e)return;
-        if(e.oculto){s.children[0].innerHTML=VAZIO;rotulo(s,'???',true);if(H[i])H[i].innerHTML='<div style="width:86px;height:70px;display:flex;align-items:center;justify-content:center;font-size:32px;color:#5878C0">?</div>';}
+        if(e.oculto){s.children[0].innerHTML=VAZIO;rotulo(s,'???',true);if(H[i]){H[i].setAttribute('style','width:136px;height:60px;display:flex;align-items:center;justify-content:center;font-size:40px;line-height:40px;color:rgba(255,255,255,.5);margin-bottom:6px');H[i].innerHTML='?';}}
         else if(e.apelido)rotulo(s,e.apelido);});
       var u=ultimo(L);
       ADD.forEach(function(p,k){var s=L[u+1+k];if(!s)return;
         s.children[0].innerHTML='<img class="pk" src="'+ttRetrato(p)+'" alt="'+(p.shiny?'Shiny ':'')+p.nome+'" style="width:120px;height:120px;image-rendering:pixelated">';
         rotulo(s,p.apelido||p.nome);s._add=p;
-        var h=H[u+1+k];if(h){var pasta=(INFO.d3?'ani':'gen5ani')+(p.shiny?'-shiny':'');h.innerHTML='<div style="position:relative;height:70px;display:flex;align-items:flex-end;justify-content:center"><img class="pk" src="https://play.pokemonshowdown.com/sprites/'+pasta+'/'+p.sid+'.gif" alt="'+p.sid+' animated sprite" style="image-rendering:pixelated;max-height:118px" onerror="this.style.display=\'none\'"></div>';}});
+        var h=H[u+1+k];if(h){h.setAttribute('style','width:136px;display:flex;justify-content:center');var pasta=(INFO.d3?'ani':'gen5ani')+(p.shiny?'-shiny':'');h.innerHTML='<div style="position:relative;display:flex;align-items:flex-end;justify-content:center"><div style="position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);width:60px;height:10px;border-radius:50%;background:rgba(0,0,0,.38)"></div><img class="pk" src="https://play.pokemonshowdown.com/sprites/'+pasta+'/'+p.sid+'.gif" alt="'+p.sid+' animated sprite" style="position:relative;image-rendering:pixelated;max-height:118px;max-width:136px;transform:scale(1.25);transform-origin:50% 100%" onerror="this.style.display=\'none\'"></div>';}});
       L.forEach(function(s,i){s._idx=i;if(i>u+ADD.length)s._add=null;});
       if(!EDITOR)return;
       L.forEach(function(s,i){
