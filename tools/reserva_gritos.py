@@ -6,11 +6,14 @@ CSV = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/sons/pokemon.csv'
 ids = {r['identifier']: int(r['id']) for r in csv.DictReader(open(CSV))}
 TROCA = {'aegislash': 'aegislash-shield', 'darmanitan': 'darmanitan-standard', 'meowstic-f': 'meowstic-female',
          'porygonz': 'porygon-z', 'wishiwashi': 'wishiwashi-school', 'gimmighoul-roaming': 'gimmighoul-roaming'}
-mons = json.load(open(os.path.join(R, 'tools/reserva_anim.json')))['mons']
+mons = dict(json.load(open(os.path.join(R, 'tools/reserva_anim.json')))['mons'])
+for extra in ('tools/reserva_formas.json', 'tools/reserva_ranger.json'):   # formas e Ranger (Gyarados, Sharpedo...)
+    mons.update(json.load(open(os.path.join(R, extra))))
+mons['_pidgey'] = 1   # piado de Pidgey no ambiente, no lugar dos passarinhos
 out = os.path.join(R, 'img/reserva/som/gritos'); os.makedirs(out, exist_ok=True)
 mapa = {}
 for k in mons:
-    b = k[:-2] if k.endswith('-s') else k
+    b = 'pidgey' if k == '_pidgey' else (k[:-2] if k.endswith('-s') else k)
     b = TROCA.get(b, b)
     if b not in ids: print('sem número:', k); continue
     n = ids[b]; mapa[k] = n

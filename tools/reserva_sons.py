@@ -3,7 +3,7 @@ Reencoda em mp3 mono 64 kbps para img/reserva/som/amb/. Precisa do clone em /hom
 import os, subprocess, sys
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/remvze/moodist/public/sounds'
-SONS = {'passaros': 'animals/birds', 'grilos': 'animals/crickets', 'sapos': 'animals/frog',
+SONS = {'grilos': 'animals/crickets', 'sapos': 'animals/frog',
         'vento': 'nature/wind', 'vento-forte': 'nature/howling-wind', 'vento-arvores': 'nature/wind-in-trees',
         'rio': 'nature/river', 'fogueira': 'nature/campfire', 'gotas': 'nature/droplets',
         'chuva': 'rain/light-rain', 'chuva-forte': 'rain/heavy-rain', 'trovao': 'rain/thunder',
