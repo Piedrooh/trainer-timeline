@@ -675,7 +675,7 @@ document.addEventListener('click',function(e){
         h.style.visibility='';});
       /* fileira sem nada visível some de vez, para o card não ficar com buraco */
       [L,H].forEach(function(G){var rs=[];G.forEach(function(x){if(rs.indexOf(x.parentNode)<0)rs.push(x.parentNode);});
-        rs.forEach(function(r){var vis=[].some.call(r.children,function(c){return G.indexOf(c)>=0&&c.style.visibility!=='hidden';});r.style.display=vis?'':'none';});});
+        rs.forEach(function(r){var vis=[].some.call(r.children,function(c){return G.indexOf(c)>=0&&c.style.visibility!=='hidden';});if(r._d===undefined)r._d=r.style.display;r.style.display=vis?r._d:'none';});});
       if(H.length)requestAnimationFrame(function(){cabe(H);});
       if(!EDITOR||bi>0)return;
       L.forEach(function(s,i){var w=s.children[0];w.style.position='relative';
