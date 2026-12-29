@@ -270,6 +270,12 @@ def _cv(n):
     return hashlib.md5(open(f'img/concept/{n}.webp','rb').read()).hexdigest()[:8]
 
 
+def time_dados(slug):
+    """dados do editor de time: região, se o Hall of Fame é 3D e a Nature de cada apelido que já está no card"""
+    pers = json.load(open('tools/rancho_personalidade.json', encoding='utf-8')); ran = json.load(open('tools/rancho.json', encoding='utf-8'))
+    nat = {ran[k]['ape']: v['nature'] for k, v in pers.items() if v.get('eq') == slug and k in ran and ran[k].get('ape')}
+    return '<script type="application/json" id="time-dados">' + json.dumps({'r': slug, 'd3': slug in REG3D, 'nat': nat}, ensure_ascii=False).replace('</', '<\\/') + '</script>'
+
 def page_region(caps, i, u, HEAD, SRC):
     c = caps[i]
     d, cor, mapa = info(c, SRC)
@@ -330,6 +336,7 @@ def page_region(caps, i, u, HEAD, SRC):
 {chr(10).join(secs)}
 <nav class="pn">{nb(prev, 'prev', 'Anterior')}{nb(nxt, 'next', 'Próximo')}</nav>
 </main></div>
+{time_dados(c['slug'])}
 <script src="{u}fit.js"></script><script src="../tt.{V}.js"></script><script src="{u}app.js"></script></body></html>'''
     return HEAD.format(title=f"{c['name']} — {c['game']} · Trainer Timeline", u=u, css=f'../tt.{V}.css') + body
 

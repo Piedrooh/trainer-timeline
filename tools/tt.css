@@ -901,3 +901,39 @@ html.descanso .reserva .top,html.descanso .reserva .hero,html.descanso .reserva 
 html.descanso .reserva main{padding:0!important;margin:0!important;max-width:none!important}
 html.descanso .reserva .mapa-box{position:fixed;inset:0;width:100vw!important;height:100vh!important;max-width:none;border-radius:0;border:0;box-shadow:none;overflow:hidden!important;background:#0d1a10;z-index:50}
 html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
+
+/* time editável: [+], lápis e janela (29/12) */
+.tt-entrar{margin-left:12px;vertical-align:middle;font:700 12px/1 Nunito,system-ui,sans-serif;letter-spacing:0;padding:6px 12px;border-radius:999px;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.28);color:#fff;cursor:pointer;text-transform:none}
+.tt-entrar:hover{background:rgba(0,0,0,.45)}
+.tt-canto{position:absolute;top:0;right:0;width:64px;height:64px;z-index:3;display:flex;align-items:flex-start;justify-content:flex-end;padding:4px}
+.tt-lapis{width:40px;height:40px;border-radius:50%;border:3px solid #fff;background:#FFCD3C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z' fill='%23181E38'/%3E%3C/svg%3E") center/22px no-repeat;cursor:pointer;opacity:0;transition:opacity .15s;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.tt-canto:hover .tt-lapis,.tt-lapis:focus-visible{opacity:1}
+@media (hover:none){.tt-lapis{opacity:1;width:32px;height:32px;background-size:18px}}
+.tt-mais-bt{width:120px;height:120px;border:3px dashed #FFD84A;background:rgba(48,70,120,.9);cursor:pointer;position:relative}
+.tt-mais-bt span::before,.tt-mais-bt span::after{content:"";position:absolute;left:50%;top:50%;background:#FFD84A;transform:translate(-50%,-50%)}
+.tt-mais-bt span::before{width:56px;height:12px}.tt-mais-bt span::after{width:12px;height:56px}
+.tt-mais-bt:hover{background:rgba(70,96,160,.95)}
+.tt-janela{position:fixed;inset:0;z-index:1000;background:rgba(8,6,20,.62);display:flex;align-items:center;justify-content:center;padding:16px}
+.tt-cx{width:min(620px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#1C284E;border:4px solid #F0F4FC;box-shadow:0 0 0 3px #101838,0 18px 40px rgba(0,0,0,.5);padding:18px;color:#F0F4FC;font-family:'Press Start 2P',monospace;font-size:11px}
+.tt-tit{display:inline-block;background:#3C8C46;border:3px solid #F0F4FC;padding:9px 14px;margin-bottom:16px}
+.tt-corpo{display:flex;gap:18px;flex-wrap:wrap}
+.tt-ret{width:120px;text-align:center;font-family:Nunito,system-ui,sans-serif;font-size:12px;color:#BEC8E6}
+.tt-ret img{display:block;width:120px;height:120px;background:#C4DEF6;border:3px solid #F0F4FC;image-rendering:pixelated;margin-bottom:6px}
+.tt-ret img:not([src]){visibility:hidden}
+.tt-campos{flex:1;min-width:220px;display:flex;flex-direction:column;gap:12px;position:relative}
+.tt-campos label{display:flex;flex-direction:column;gap:6px;color:#FFDC5A}
+.tt-campos input:not([type=checkbox]),.tt-campos select{font:inherit;font-size:11px;padding:10px;background:#F0F4FC;color:#181E38;border:3px solid #7890BE;border-radius:0}
+.tt-campos input:disabled{background:#C8D0E4}
+.tt-sh{flex-direction:row!important;align-items:center;gap:14px!important}
+.tt-sh input{width:20px;height:20px;accent-color:#FFCD3C}
+.tt-sug{position:absolute;top:58px;left:0;right:0;z-index:2;background:#F0F4FC;border:3px solid #7890BE;display:flex;flex-direction:column}
+.tt-sug button{font:inherit;font-size:10px;text-align:left;padding:9px 10px;border:0;background:none;color:#181E38;cursor:pointer}
+.tt-sug button:hover{background:#C8D8F4}
+.tt-ran{margin:16px 0;padding:12px 14px;background:#28396A;border:3px solid #5A6EA0}
+.tt-ran b{display:block;color:#FFDC5A;font-weight:400;margin-bottom:8px}
+.tt-ran-t{font:600 14px/1.4 Nunito,system-ui,sans-serif;color:#F0F4FC}
+.tt-bts{display:flex;gap:12px;flex-wrap:wrap}
+.tt-bts button{flex:1;min-width:120px;font:inherit;font-size:11px;padding:13px 10px;border:3px solid #F0F4FC;color:#fff;cursor:pointer}
+.tt-can{background:#46506E}.tt-sal{background:#DC463C}.tt-tira{background:#28396A;flex-basis:100%!important}
+.tt-sal:disabled{opacity:.7;cursor:wait}
+.tt-aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1100;background:#181E38;color:#fff;border:3px solid #F0F4FC;padding:12px 16px;font:600 14px Nunito,system-ui,sans-serif;max-width:90vw}
