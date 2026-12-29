@@ -285,7 +285,9 @@ document.addEventListener('click',function(e){
       var nome='Walk',w=o.Walk,k=0;while(typeof w==='string'&&k++<9){nome=w;w=o[w];}if(!w||!w.w)throw 0;
       return {url:base+nome+'-Anim.png',w:w.w,h:w.h,n:w.du.length,dt:w.du.reduce(function(a,b){return a+b;},0)/60};});
     AVEA[dex].catch(function(){delete AVEA[dex];});return AVEA[dex];}
-  function bando(){setTimeout(bando,25000+Math.random()*50000);if(!camada||!ATUAL||!PIU[ATUAL]||document.hidden||(CEU&&CEU.dormir))return;
+  /* os bandos são uma variação leve do tempo (Bruno, 29/12): sorteada a cada hora, para a reserva toda; ?aves força */
+  function temAves(){if(QS.get('aves')!==null)return true;var s=(Math.floor(Date.now()/36e5)*69621+7)%2147483647;s=(s*16807)%2147483647;s=(s*16807)%2147483647;return s/2147483647<.35;}
+  function bando(){setTimeout(bando,15000+Math.random()*30000);if(!temAves()||!camada||!ATUAL||!PIU[ATUAL]||document.hidden||(CEU&&CEU.dormir))return;
     var t=CEU&&CEU.tipo;if(t==='chuva'||t==='tempestade'||t==='neve'||t==='granizo')return;var cam=camada,esp=AVES[Math.floor(Math.random()*AVES.length)];
     aveAnim(esp[1]).then(function(A){if(camada!==cam)return;var dir=Math.random()<.5?1:-1,n=3+Math.floor(Math.random()*4),y0=20+Math.random()*D.h*.45,dy=(Math.random()-.5)*D.h*.25,
         b=document.createElement('div'),dur=(D.w+300)/(50+Math.random()*25),x0=dir>0?-150:D.w+150,x1=dir>0?D.w+150:-150;b.className='bando';
@@ -492,7 +494,7 @@ document.addEventListener('click',function(e){
       if(tipo==='brasas'){im=fx('brasas');if(pronta(im))ladrilha(im,488*(Math.floor(t*8)%14),0,488,328,0,t*6,2);return;}
       if(tipo==='areia'){im=fx('areia');if(pronta(im)){g.globalAlpha=.3;ladrilha(im,0,0,120,32,-t*160,Math.sin(t*.7)*8,2);g.globalAlpha=.22;ladrilha(im,120,0,120,32,-t*260,t*10,2);g.globalAlpha=1;}return;}
       if(tipo==='neblina'){im=fx('neblina');if(pronta(im)){g.globalAlpha=.55;ladrilha(im,0,0,336,120,-t*9,0,3);g.globalAlpha=.35;ladrilha(im,0,0,336,120,-t*16+150,90,2);g.globalAlpha=1;}return;}
-      if(tipo==='sol'||tipo==='nuvens'){im=fx('nuvens');if(pronta(im)){g.globalAlpha=Math.min(.42,.13+.3*(CEU?CEU.escuro:0));ladrilha(im,0,0,720,400,-t*12,-t*5,2);g.globalAlpha=1;}
+      if(tipo==='sol'||tipo==='nuvens'){im=fx('nuvens');if(pronta(im)){g.globalAlpha=Math.min(.62,.13+.55*(CEU?CEU.escuro:0));ladrilha(im,0,0,720,400,-t*12,-t*5,2);g.globalAlpha=1;}
         if(tipo==='sol'&&(!CEU||CEU.escuro<.3)){im=fx('sol');if(pronta(im)){var k=Math.floor(t*6)%26;g.globalAlpha=.5;g.drawImage(im,240*(k<13?k:25-k),0,240,112,0,0,240,112);g.globalAlpha=1;}}return;}
       /* chuva: a gota do PMD cai inclinada até o chão e vira respingo (4 quadros) */
       im=fx('chuva');if(!pronta(im))return;
