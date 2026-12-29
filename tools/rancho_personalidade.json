@@ -1,0 +1,911 @@
+{
+ "empoleon": {
+  "eq": "sinnoh",
+  "nature": "Bold",
+  "fam": "fi",
+  "jeito": "o líder do grupo, sério e orgulhoso",
+  "gosta": "nadar cedo",
+  "nao": "bagunça",
+  "lugar": "a pedra no meio do Lago",
+  "am": [],
+  "ri": []
+ },
+ "typhlosion-s": {
+  "eq": "sinnoh",
+  "nature": "Lax",
+  "fam": "tr",
+  "jeito": "não para num canto só e roda o Vulcão inteiro",
+  "gosta": "trilhas",
+  "nao": "ficar preso",
+  "lugar": "a borda da cratera",
+  "am": [],
+  "ri": []
+ },
+ "manectric-s": {
+  "eq": "sinnoh",
+  "nature": "Hasty",
+  "fam": "ag",
+  "jeito": "corre atrás dos raios da Usina",
+  "gosta": "tempestade",
+  "nao": "esperar",
+  "lugar": "perto das torres",
+  "am": [],
+  "ri": []
+ },
+ "lucario-s": {
+  "eq": "sinnoh",
+  "nature": "Serious",
+  "fam": "cu",
+  "jeito": "treina todo dia e respeita o Lancelot como rival",
+  "gosta": "meditar",
+  "nao": "luta desleal",
+  "lugar": "o centro do tatame",
+  "am": [],
+  "ri": [
+   "farfetchd-galar"
+  ]
+ },
+ "garchomp-s": {
+  "eq": "sinnoh",
+  "nature": "Brave",
+  "fam": "fi",
+  "jeito": "o dragão mais velho do Vale, cuida do Tusk e do Deino",
+  "gosta": "voar baixo",
+  "nao": "chuva fraca",
+  "lugar": "a toca na areia",
+  "am": [
+   "axew-s",
+   "deino-s"
+  ],
+  "ri": []
+ },
+ "roserade": {
+  "eq": "sinnoh",
+  "nature": "Gentle",
+  "fam": "ge",
+  "jeito": "carinhosa, como o apelido que inspira o nome",
+  "gosta": "flores novas",
+  "nao": "pisarem no canteiro",
+  "lugar": "o canteiro do meio",
+  "am": [],
+  "ri": []
+ },
+ "skuntank": {
+  "eq": "sinnoh",
+  "nature": "Relaxed",
+  "fam": "tr",
+  "jeito": "preguiçoso e bonachão",
+  "gosta": "sombra",
+  "nao": "barulho",
+  "lugar": "a beira d'água do Pântano",
+  "am": [],
+  "ri": []
+ },
+ "quaquaval": {
+  "eq": "paldea-violet",
+  "nature": "Jolly",
+  "fam": "ag",
+  "jeito": "dança quando está feliz",
+  "gosta": "música",
+  "nao": "ficar parado",
+  "lugar": "a margem do Lago",
+  "am": [],
+  "ri": []
+ },
+ "clodsire": {
+  "eq": "paldea-violet",
+  "nature": "Quiet",
+  "fam": "tr",
+  "jeito": "fica horas no mesmo lugar",
+  "gosta": "lama",
+  "nao": "sol forte",
+  "lugar": "a terra perto d'água",
+  "am": [],
+  "ri": []
+ },
+ "armarouge": {
+  "eq": "paldea-violet",
+  "nature": "Rash",
+  "fam": "ag",
+  "jeito": "cavaleiro impulsivo",
+  "gosta": "calor",
+  "nao": "frio",
+  "lugar": "as pedras quentes do Vulcão",
+  "am": [],
+  "ri": []
+ },
+ "kingambit": {
+  "eq": "paldea-violet",
+  "nature": "Adamant",
+  "fam": "fi",
+  "jeito": "o senhor do Pântano, todos abrem espaço",
+  "gosta": "ordem",
+  "nao": "ser desafiado",
+  "lugar": "o centro do Pântano",
+  "am": [],
+  "ri": [
+   "krookodile-s"
+  ]
+ },
+ "cetitan": {
+  "eq": "paldea-violet",
+  "nature": "Calm",
+  "fam": "tr",
+  "jeito": "enorme e tranquilo",
+  "gosta": "neve fresca",
+  "nao": "calor",
+  "lugar": "o lago congelado",
+  "am": [
+   "mamoswine-s",
+   "ninetales-alola"
+  ],
+  "ri": []
+ },
+ "hydrapple": {
+  "eq": "paldea-violet",
+  "nature": "Careful",
+  "fam": "cu",
+  "jeito": "guarda as frutas como o dragão do mito",
+  "gosta": "maçãs",
+  "nao": "mexerem nas árvores",
+  "lugar": "a sombra das árvores da Floresta",
+  "am": [],
+  "ri": []
+ },
+ "miraidon": {
+  "eq": "paldea-violet",
+  "nature": "Naive",
+  "fam": "ag",
+  "jeito": "curioso e leal, segue o treinador como um cachorro grande",
+  "gosta": "eletricidade",
+  "nao": "ficar sozinho",
+  "lugar": "o meio da Usina",
+  "am": [],
+  "ri": []
+ },
+ "sprigatito": {
+  "eq": "paldea-scarlet",
+  "nature": "Impish",
+  "fam": "ar",
+  "jeito": "o arlequim do rancho, vive aprontando",
+  "gosta": "se esconder no mato",
+  "nao": "banho",
+  "lugar": "o capim alto",
+  "am": [],
+  "ri": []
+ },
+ "gimmighoul-roaming-s": {
+  "eq": "paldea-scarlet",
+  "nature": "Timid",
+  "fam": "re",
+  "jeito": "some quando alguém chega perto",
+  "gosta": "coisas brilhantes",
+  "nao": "grupos",
+  "lugar": "atrás das pedras do Pântano",
+  "am": [],
+  "ri": []
+ },
+ "pawmi": {
+  "eq": "paldea-scarlet",
+  "nature": "Naughty",
+  "fam": "ar",
+  "jeito": "elétrico e travesso, inseparável da Himawari e do Minun",
+  "gosta": "faísca",
+  "nao": "dormir sozinho",
+  "lugar": "a Usina",
+  "am": [
+   "minun",
+   "pikachu"
+  ],
+  "ri": []
+ },
+ "thwackey": {
+  "eq": "galar",
+  "nature": "Jolly",
+  "fam": "ag",
+  "jeito": "bate o ritmo em qualquer tronco",
+  "gosta": "música",
+  "nao": "silêncio",
+  "lugar": "o tronco grande da Floresta",
+  "am": [],
+  "ri": []
+ },
+ "corvisquire": {
+  "eq": "galar",
+  "nature": "Careful",
+  "fam": "cu",
+  "jeito": "o corvo da memória, como o Muninn de Odin",
+  "gosta": "coisas que brilham",
+  "nao": "gatos",
+  "lugar": "o galho mais alto",
+  "am": [],
+  "ri": []
+ },
+ "farfetchd-galar": {
+  "eq": "galar",
+  "nature": "Brave",
+  "fam": "fi",
+  "jeito": "cavaleiro do Dojo, rival do Aurum",
+  "gosta": "duelo justo",
+  "nao": "perder",
+  "lugar": "o tatame",
+  "am": [],
+  "ri": [
+   "lucario-s"
+  ]
+ },
+ "melmetal-s": {
+  "eq": "galar",
+  "nature": "Docile",
+  "fam": "ge",
+  "jeito": "forte e calmo, quase não se mexe",
+  "gosta": "metal",
+  "nao": "ferrugem",
+  "lugar": "a Usina",
+  "am": [],
+  "ri": []
+ },
+ "charmeleon": {
+  "eq": "kanto",
+  "nature": "Naughty",
+  "fam": "ar",
+  "jeito": "adolescente que quer virar dragão logo",
+  "gosta": "fogo alto",
+  "nao": "chuva",
+  "lugar": "ao lado do Nomad",
+  "am": [],
+  "ri": []
+ },
+ "primeape": {
+  "eq": "kanto",
+  "nature": "Brave",
+  "fam": "fi",
+  "jeito": "boxeador do Dojo, rival do Sulfire",
+  "gosta": "treinar",
+  "nao": "provocação",
+  "lugar": "o canto de treino do Dojo",
+  "am": [],
+  "ri": [
+   "incineroar"
+  ]
+ },
+ "dratini": {
+  "eq": "kanto",
+  "nature": "Naive",
+  "fam": "ag",
+  "jeito": "pequeno e curioso",
+  "gosta": "água calma",
+  "nao": "correnteza",
+  "lugar": "a parte rasa do Lago",
+  "am": [],
+  "ri": []
+ },
+ "pikachu": {
+  "eq": "kanto",
+  "nature": "Jolly",
+  "fam": "ag",
+  "jeito": "amiga do Dynamot e do Minun",
+  "gosta": "girassóis",
+  "nao": "dormir longe dos amigos",
+  "lugar": "a Usina",
+  "am": [
+   "minun",
+   "pawmi",
+   "sunflora"
+  ],
+  "ri": []
+ },
+ "tauros": {
+  "eq": "kanto",
+  "nature": "Hasty",
+  "fam": "ag",
+  "jeito": "corre em volta do Campo",
+  "gosta": "campo aberto",
+  "nao": "cerca",
+  "lugar": "o Campo",
+  "am": [],
+  "ri": []
+ },
+ "chesnaught": {
+  "eq": "kalos",
+  "nature": "Bold",
+  "fam": "fi",
+  "jeito": "o escudo do grupo",
+  "gosta": "proteger os menores",
+  "nao": "fogo",
+  "lugar": "a beira da Floresta",
+  "am": [],
+  "ri": []
+ },
+ "tyrantrum": {
+  "eq": "kalos",
+  "nature": "Sassy",
+  "fam": "ar",
+  "jeito": "rei da Montanha, mandão",
+  "gosta": "rugir",
+  "nao": "dividir espaço",
+  "lugar": "o alto da Montanha",
+  "am": [],
+  "ri": []
+ },
+ "aegislash": {
+  "eq": "kalos",
+  "nature": "Quiet",
+  "fam": "tr",
+  "jeito": "espada guardada, observa tudo",
+  "gosta": "silêncio",
+  "nao": "ser tocado",
+  "lugar": "a rocha da Montanha",
+  "am": [],
+  "ri": [
+   "samurott-hisui",
+   "scizor"
+  ]
+ },
+ "meowstic-f": {
+  "eq": "kalos",
+  "nature": "Modest",
+  "fam": "cu",
+  "jeito": "concentrada, medita no Jardim",
+  "gosta": "calma",
+  "nao": "bagunça",
+  "lugar": "o banco do Jardim",
+  "am": [],
+  "ri": []
+ },
+ "clawitzer": {
+  "eq": "kalos",
+  "nature": "Brave",
+  "fam": "fi",
+  "jeito": "derruba tudo que vê",
+  "gosta": "água agitada",
+  "nao": "espaço pequeno",
+  "lugar": "o fundo do Lago",
+  "am": [],
+  "ri": []
+ },
+ "talonflame": {
+  "eq": "kalos",
+  "nature": "Hasty",
+  "fam": "ag",
+  "jeito": "o mais rápido do rancho",
+  "gosta": "mergulhar do alto",
+  "nao": "vento contra",
+  "lugar": "o céu do Vulcão",
+  "am": [],
+  "ri": []
+ },
+ "incineroar": {
+  "eq": "alola",
+  "nature": "Sassy",
+  "fam": "ar",
+  "jeito": "lutador de show, rival do Balboa",
+  "gosta": "plateia",
+  "nao": "ser ignorado",
+  "lugar": "o meio do Vulcão",
+  "am": [],
+  "ri": [
+   "primeape"
+  ]
+ },
+ "lycanroc-dusk": {
+  "eq": "alola",
+  "nature": "Lonely",
+  "fam": "re",
+  "jeito": "o lobo do entardecer, anda sozinho",
+  "gosta": "o pôr do sol",
+  "nao": "grupos",
+  "lugar": "a borda da Montanha",
+  "am": [],
+  "ri": []
+ },
+ "naganadel-s": {
+  "eq": "alola",
+  "nature": "Quirky",
+  "fam": "ar",
+  "jeito": "veio de outro mundo e tem hábitos estranhos",
+  "gosta": "veneno e altura",
+  "nao": "rotina",
+  "lugar": "o alto do Pântano",
+  "am": [],
+  "ri": []
+ },
+ "mudsdale": {
+  "eq": "alola",
+  "nature": "Hardy",
+  "fam": "ge",
+  "jeito": "cavalo de tração, aguenta tudo",
+  "gosta": "lama",
+  "nao": "pressa",
+  "lugar": "a encosta da Montanha",
+  "am": [],
+  "ri": []
+ },
+ "ninetales-alola": {
+  "eq": "alola",
+  "nature": "Calm",
+  "fam": "tr",
+  "jeito": "serena como a montanha sagrada",
+  "gosta": "neve caindo",
+  "nao": "calor",
+  "lugar": "o bosque nevado",
+  "am": [
+   "cetitan",
+   "mamoswine-s"
+  ],
+  "ri": []
+ },
+ "wishiwashi": {
+  "eq": "alola",
+  "nature": "Timid",
+  "fam": "re",
+  "jeito": "pequeno sozinho, valente em grupo",
+  "gosta": "companhia",
+  "nao": "ficar isolado",
+  "lugar": "o meio do Lago",
+  "am": [],
+  "ri": []
+ },
+ "silvally-s": {
+  "eq": "alola",
+  "nature": "Bashful",
+  "fam": "re",
+  "jeito": "desconfiado no começo, leal depois",
+  "gosta": "quem é paciente",
+  "nao": "barulho alto",
+  "lugar": "o Campo",
+  "am": [],
+  "ri": []
+ },
+ "combusken-s": {
+  "eq": "hoenn",
+  "nature": "Brave",
+  "fam": "fi",
+  "jeito": "a ave de fogo do mito",
+  "gosta": "treinar chutes",
+  "nao": "água",
+  "lugar": "o Vulcão",
+  "am": [],
+  "ri": []
+ },
+ "swellow": {
+  "eq": "hoenn",
+  "nature": "Jolly",
+  "fam": "ag",
+  "jeito": "volta sempre ao mesmo galho, como a andorinha",
+  "gosta": "céu aberto",
+  "nao": "gaiola",
+  "lugar": "a árvore do Campo",
+  "am": [],
+  "ri": []
+ },
+ "sharpedo": {
+  "eq": "hoenn",
+  "nature": "Rash",
+  "fam": "ag",
+  "jeito": "nada em círculos sem parar",
+  "gosta": "água funda",
+  "nao": "raso",
+  "lugar": "o fundo do Lago",
+  "am": [],
+  "ri": []
+ },
+ "minun": {
+  "eq": "hoenn",
+  "nature": "Mild",
+  "fam": "ge",
+  "jeito": "torce pelos amigos",
+  "gosta": "a Himawari e o Dynamot",
+  "nao": "briga",
+  "lugar": "a Usina",
+  "am": [
+   "pawmi",
+   "pikachu"
+  ],
+  "ri": []
+ },
+ "kirlia-s": {
+  "eq": "hoenn",
+  "nature": "Naive",
+  "fam": "ag",
+  "jeito": "os irmãos do Jardim: Quixote sonha em ser cavaleiro, Elfya é delicada",
+  "gosta": "dançar",
+  "nao": "ficar separados",
+  "lugar": "entre as flores",
+  "am": [],
+  "ri": []
+ },
+ "krookodile-s": {
+  "eq": "unova-white",
+  "nature": "Sassy",
+  "fam": "ar",
+  "jeito": "o chefe da Montanha, jeito de mafioso",
+  "gosta": "sol na areia",
+  "nao": "ser encarado",
+  "lugar": "a pedra quente",
+  "am": [],
+  "ri": [
+   "kingambit"
+  ]
+ },
+ "darmanitan": {
+  "eq": "unova-white",
+  "nature": "Calm",
+  "fam": "tr",
+  "jeito": "medita e entra no modo Zen",
+  "gosta": "silêncio",
+  "nao": "ser tirado da meditação",
+  "lugar": "o círculo de pedras do Vulcão",
+  "am": [],
+  "ri": []
+ },
+ "axew-s": {
+  "eq": "unova-white",
+  "nature": "Adamant",
+  "fam": "fi",
+  "jeito": "pequeno e teimoso, quer ser forte como o Kharkarias",
+  "gosta": "roer pedra",
+  "nao": "ser tratado como bebê",
+  "lugar": "o Vale",
+  "am": [
+   "deino-s",
+   "garchomp-s"
+  ],
+  "ri": []
+ },
+ "unfezant": {
+  "eq": "unova-white",
+  "nature": "Modest",
+  "fam": "cu",
+  "jeito": "elegante, cuida das penas",
+  "gosta": "se exibir",
+  "nao": "lama",
+  "lugar": "a árvore do Campo",
+  "am": [],
+  "ri": []
+ },
+ "simisage": {
+  "eq": "unova-white",
+  "nature": "Quiet",
+  "fam": "tr",
+  "jeito": "o macaco que não fala, só observa",
+  "gosta": "folhas frescas",
+  "nao": "gritaria",
+  "lugar": "o alto da copa",
+  "am": [],
+  "ri": []
+ },
+ "rufflet": {
+  "eq": "unova-white",
+  "nature": "Brave",
+  "fam": "fi",
+  "jeito": "desafia quem é maior",
+  "gosta": "voar alto",
+  "nao": "perder",
+  "lugar": "a árvore do Campo",
+  "am": [],
+  "ri": []
+ },
+ "samurott-s": {
+  "eq": "unova-white",
+  "nature": "Hardy",
+  "fam": "ge",
+  "jeito": "forte e firme",
+  "gosta": "nadar contra a corrente",
+  "nao": "água parada",
+  "lugar": "o Lago",
+  "am": [],
+  "ri": []
+ },
+ "deino-s": {
+  "eq": "unova-white-2",
+  "nature": "Naughty",
+  "fam": "ar",
+  "jeito": "não enxerga bem e morde o que aparece",
+  "gosta": "comer",
+  "nao": "lugares novos",
+  "lugar": "perto do Kharkarias",
+  "am": [
+   "axew-s",
+   "garchomp-s"
+  ],
+  "ri": []
+ },
+ "golett": {
+  "eq": "unova-white-2",
+  "nature": "Docile",
+  "fam": "ge",
+  "jeito": "anda devagar e repete o mesmo caminho",
+  "gosta": "pedra",
+  "nao": "chuva",
+  "lugar": "a Montanha",
+  "am": [],
+  "ri": []
+ },
+ "joltik-s": {
+  "eq": "unova-white-2",
+  "nature": "Timid",
+  "fam": "re",
+  "jeito": "fica no tronco oco, com a teia",
+  "gosta": "eletricidade",
+  "nao": "ser visto",
+  "lugar": "o tronco oco",
+  "am": [],
+  "ri": []
+ },
+ "munna": {
+  "eq": "unova-white-2",
+  "nature": "Relaxed",
+  "fam": "tr",
+  "jeito": "quase sempre sonolenta",
+  "gosta": "sonhos bons",
+  "nao": "barulho",
+  "lugar": "o mato alto do Jardim",
+  "am": [],
+  "ri": []
+ },
+ "snivy-s": {
+  "eq": "unova-white-2",
+  "nature": "Sassy",
+  "fam": "ar",
+  "jeito": "se acha superior a todo mundo",
+  "gosta": "sol",
+  "nao": "ser ignorado",
+  "lugar": "o capim alto",
+  "am": [],
+  "ri": []
+ },
+ "mamoswine-s": {
+  "eq": "johto",
+  "nature": "Relaxed",
+  "fam": "tr",
+  "jeito": "lento e inquebrável",
+  "gosta": "neve funda",
+  "nao": "pressa",
+  "lugar": "o campo de neve",
+  "am": [
+   "cetitan",
+   "ninetales-alola"
+  ],
+  "ri": []
+ },
+ "umbreon": {
+  "eq": "johto",
+  "nature": "Careful",
+  "fam": "cu",
+  "jeito": "acorda à noite e vigia o Pântano",
+  "gosta": "a lua",
+  "nao": "luz forte",
+  "lugar": "a sombra das árvores",
+  "am": [],
+  "ri": []
+ },
+ "politoed": {
+  "eq": "johto",
+  "nature": "Lax",
+  "fam": "tr",
+  "jeito": "o \"senhor sapo\", canta na chuva",
+  "gosta": "chuva",
+  "nao": "seca",
+  "lugar": "a margem do Lago",
+  "am": [],
+  "ri": []
+ },
+ "togekiss": {
+  "eq": "johto",
+  "nature": "Gentle",
+  "fam": "ge",
+  "jeito": "a mensageira, sempre perto de quem está triste",
+  "gosta": "céu limpo",
+  "nao": "briga",
+  "lugar": "a árvore do Jardim",
+  "am": [],
+  "ri": []
+ },
+ "ampharos": {
+  "eq": "johto",
+  "nature": "Docile",
+  "fam": "ge",
+  "jeito": "o farol da Usina, acende à noite",
+  "gosta": "luz",
+  "nao": "escuro total",
+  "lugar": "o alto da Usina",
+  "am": [],
+  "ri": []
+ },
+ "heracross": {
+  "eq": "johto",
+  "nature": "Adamant",
+  "fam": "fi",
+  "jeito": "forte e direto",
+  "gosta": "seiva",
+  "nao": "ser tirado do tronco",
+  "lugar": "o tronco da Floresta",
+  "am": [],
+  "ri": []
+ },
+ "sunflora": {
+  "eq": "johto",
+  "nature": "Mild",
+  "fam": "ge",
+  "jeito": "segue o sol como o girassol",
+  "gosta": "manhã",
+  "nao": "dia nublado",
+  "lugar": "o canteiro ensolarado",
+  "am": [
+   "pikachu"
+  ],
+  "ri": []
+ },
+ "ambipom": {
+  "eq": "johto",
+  "nature": "Impish",
+  "fam": "ar",
+  "jeito": "pega as coisas dos outros com a cauda",
+  "gosta": "brincar",
+  "nao": "ficar parada",
+  "lugar": "a copa do Campo",
+  "am": [],
+  "ri": []
+ },
+ "emboar": {
+  "eq": "lumiose",
+  "nature": "Lax",
+  "fam": "tr",
+  "jeito": "guloso e preguiçoso, como o Zhu Bajie",
+  "gosta": "comer",
+  "nao": "acordar cedo",
+  "lugar": "a pedra quente do Vulcão",
+  "am": [],
+  "ri": []
+ },
+ "florges": {
+  "eq": "lumiose",
+  "nature": "Calm",
+  "fam": "tr",
+  "jeito": "a ninfa do Jardim",
+  "gosta": "flores abertas",
+  "nao": "inverno",
+  "lugar": "o centro do Jardim",
+  "am": [],
+  "ri": []
+ },
+ "scizor": {
+  "eq": "lumiose",
+  "nature": "Serious",
+  "fam": "cu",
+  "jeito": "espadachim, rival educado do Excalibur e do Bushiro",
+  "gosta": "afiar as garras",
+  "nao": "fogo",
+  "lugar": "encostado no tronco",
+  "am": [],
+  "ri": [
+   "aegislash",
+   "samurott-hisui"
+  ]
+ },
+ "greninja": {
+  "eq": "lumiose",
+  "nature": "Careful",
+  "fam": "cu",
+  "jeito": "ninja do Lago, aparece e some",
+  "gosta": "noite de lua",
+  "nao": "ser observado",
+  "lugar": "as pedras da margem",
+  "am": [],
+  "ri": []
+ },
+ "glalie": {
+  "eq": "lumiose",
+  "nature": "Naughty",
+  "fam": "ar",
+  "jeito": "o demônio de gelo, assusta os outros por brincadeira",
+  "gosta": "vento frio",
+  "nao": "calor",
+  "lugar": "a Neve",
+  "am": [],
+  "ri": []
+ },
+ "salamence": {
+  "eq": "lumiose",
+  "nature": "Sassy",
+  "fam": "ar",
+  "jeito": "orgulhoso, voa só para se exibir",
+  "gosta": "céu aberto",
+  "nao": "ficar no chão",
+  "lugar": "a montanha do Vale",
+  "am": [],
+  "ri": []
+ },
+ "zygarde-10": {
+  "eq": "lumiose",
+  "nature": "Jolly",
+  "fam": "ag",
+  "jeito": "fareja tudo pelo Vale",
+  "gosta": "correr",
+  "nao": "ficar preso",
+  "lugar": "o Vale",
+  "am": [],
+  "ri": []
+ },
+ "floette-eternal": {
+  "eq": "lumiose",
+  "nature": "Gentle",
+  "fam": "ge",
+  "jeito": "calma e antiga, ficou com o treinador depois do AZ",
+  "gosta": "flores eternas",
+  "nao": "despedidas",
+  "lugar": "o banco do Jardim",
+  "am": [],
+  "ri": []
+ },
+ "samurott-hisui": {
+  "eq": "hisui",
+  "nature": "Serious",
+  "fam": "cu",
+  "jeito": "o samurai, segue o bushidō",
+  "gosta": "disciplina",
+  "nao": "covardia",
+  "lugar": "a margem do Lago",
+  "am": [],
+  "ri": [
+   "aegislash",
+   "scizor"
+  ]
+ },
+ "wyrdeer": {
+  "eq": "hisui",
+  "nature": "Quirky",
+  "fam": "ar",
+  "jeito": "o cervo do destino, aparece onde ninguém espera",
+  "gosta": "neblina",
+  "nao": "rotina",
+  "lugar": "o Campo",
+  "am": [],
+  "ri": []
+ },
+ "goodra-hisui": {
+  "eq": "hisui",
+  "nature": "Bashful",
+  "fam": "re",
+  "jeito": "se esconde na concha de metal",
+  "gosta": "chuva",
+  "nao": "sol forte",
+  "lugar": "o Vale",
+  "am": [],
+  "ri": []
+ },
+ "lilligant-hisui": {
+  "eq": "hisui",
+  "nature": "Brave",
+  "fam": "fi",
+  "jeito": "a erva de montanha que resiste ao frio",
+  "gosta": "dança de luta",
+  "nao": "fraqueza",
+  "lugar": "a Floresta",
+  "am": [],
+  "ri": []
+ },
+ "porygonz": {
+  "eq": "hisui",
+  "nature": "Rash",
+  "fam": "ag",
+  "jeito": "pensa em linha reta e muda de ideia de repente",
+  "gosta": "geometria",
+  "nao": "curva",
+  "lugar": "o Campo",
+  "am": [],
+  "ri": []
+ },
+ "rapidash": {
+  "eq": "hisui",
+  "nature": "Hasty",
+  "fam": "ag",
+  "jeito": "o cavalo do dia, corre ao nascer do sol",
+  "gosta": "manhã",
+  "nao": "noite",
+  "lugar": "o Vulcão",
+  "am": [],
+  "ri": []
+ }
+}

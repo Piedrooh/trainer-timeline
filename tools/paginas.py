@@ -471,6 +471,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
     from PIL import Image as _I
     anim = json.load(open('tools/reserva_anim.json', encoding='utf-8'))['mons']
     tam = json.load(open('tools/reserva_tamanhos.json'))
+    PERS = json.load(open('tools/rancho_personalidade.json', encoding='utf-8'))   # Nature, jornada e relações (conceito de 29/12)
     def _pe(path, fw, fh):
         a = _np.array(_I.open(path).convert('RGBA'))[..., 3] > 0; r = []
         for y in range(a.shape[0] // fh):
@@ -518,6 +519,11 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
         bb = _I.open(A['idle'][0]).convert('RGBA').crop((0, 0, A['idle'][1], A['idle'][2])).getbbox()
         m['ch'] = bb[3] - bb[1]   # altura do corpo, para pôr o balão em cima da cabeça
         m['k'] = max(.85, min(1.8, AJUSTE_K.get(nome, tam.get(nome, {}).get('k', 1)))); m['lw'] = bb[2] - bb[0]
+        pp = PERS.get(nome)
+        if pp:   # o jeito (família da Nature) muda o comportamento; a jornada e as relações mudam os encontros
+            m['id'] = nome; m['pe'] = pp['fam']; m['eq'] = pp['eq']
+            if pp['am']: m['am'] = pp['am']
+            if pp['ri']: m['ri'] = pp['ri']
         mons.append(m)
     for n in json.load(open('tools/reserva_npc.json', encoding='utf-8')):   # pesquisadores e treinadores (Pokémon Ranger)
         n = dict(n); n['at'] = [u + n['at'][0]] + n['at'][1:]; mons.append(n)
