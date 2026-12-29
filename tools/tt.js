@@ -669,7 +669,7 @@ document.addEventListener('click',function(e){
         if(q.add){s.children[0].innerHTML=retratoAdd(q.add);s._add=q.add;}else{s.children[0].innerHTML=q.w;s._orig=q.l;}
         rotulo(s,q.nome,!q.cheio);});
       H.forEach(function(h,i){var q=it[i];h.style.zoom='';
-        if(!q){h.innerHTML=h._h;h.setAttribute('style',h._s);h.style.visibility='hidden';return;}
+        if(!q){h.innerHTML=h._h;h.setAttribute('style',h._s);h.style.visibility='hidden';h.style.display='none';return;}
         if(q.add){h.setAttribute('style','width:136px;display:flex;justify-content:center');h.innerHTML=spriteAdd(q.add);}
         else{h.setAttribute('style',q.hs);h.innerHTML=q.hh;}
         h.style.visibility='';});
