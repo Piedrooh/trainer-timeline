@@ -180,7 +180,7 @@ def pokemon_html(h, u, slug):
                 mega_src, mkind = g, 'Gigantamax'
         nome = esp[6:] if shiny else esp
         sem = any(norm(p['ape']) == norm(w) for w in nome.split()) or norm(p['ape']) == norm(nome)
-        a = APE.get(p['ape'], {})
+        a = APE.get(p['ape']) or APE.get(p['ape'].title(), {})   # o card escreve alguns apelidos em maiúsculas (AZAMIE)
         if sem:
             fala = 'Ainda sem apelido.'
         elif a.get('texto'):
