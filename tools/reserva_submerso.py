@@ -3,7 +3,7 @@ Reduz cada uma para o tamanho original (amostra o centro de cada pixel), limpa a
 e grava tools/submerso_src/<nome>.png, que o reserva_formas.py usa como Walk."""
 import numpy as np
 from PIL import Image
-ALVO = {'gyarados-s': (352, 1024), 'sharpedo': (256, 448)}
+ALVO = {'gyarados-s': (352, 1024), 'sharpedo': (256, 448), 'wishiwashi': (1344, 1024)}
 for nome, (W, H) in ALVO.items():
     a = np.array(Image.open(f'tools/submerso_src/{nome}-gemini.png').convert('RGBA')).astype(float)
     sy = a.shape[0] / H; sx = a.shape[1] / W

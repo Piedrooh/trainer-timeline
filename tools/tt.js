@@ -230,6 +230,7 @@ document.addEventListener('click',function(e){
     else if(st==='acao')s=W.ac;
     else if((st==='voo'||st==='plana'||st==='sobe'||st==='desce')&&m.f){s=m.f;lin=8;}   /* decolando, voando e pousando: bate as asas */
     else{s=m.w;lin=8;}
+    if(m.sub){s=m.w;lin=8;}   /* Bruno, 29/12: quem tem a folha submersa do Gemini usa só ela na água (sem máscara nem anel) */
     W.lin=lin;e.style.width=s[0]+'px';e.style.height=s[1]+'px';W.s=s;W.f=0;W.ft=0;W.volta=0;
     if(W.bl)W.bl.style.bottom=((s[4][lin===2?W.lado+(W.perfil&&s[4].length>=4?2:0):0]||0)+(m.ch||24)+2)+'px';}
   /* balões de reação com os ícones do PMD que o Bruno subiu (29/12): linha da folha e número de quadros */
@@ -311,7 +312,7 @@ document.addEventListener('click',function(e){
     var pend=W.emCasa&&W.casa&&W.casa[3]==='pendurado',tr='translate3d('+px+'px,'+py+'px,0)'+(W.m.k!==1?' scale('+W.m.k+')':'')+(pend?' scaleY(-1)':'');if(tr!==W.tr){e.style.transform=tr;W.tr=tr;}
     var zi=W.emCasa&&W.casa&&W.casa[4]>0?W.casa[4]:W.voa&&W.alt>4?9000:Math.round(W.y);if(zi!==W.zi){e.style.zIndex=zi;W.zi=zi;}
     /* nadando: a cara fica fora d'água e o corpo, para o lado oposto, some aos poucos dentro d'água */
-    if(W.m.meio){var mg='';if(!(W.m.mx&&W.m.x.indexOf(s)>=0)&&!(W.m.sub&&s===W.m.w)){var lf=W.lin===8?(W.d>=5?1:W.d>=1&&W.d<=3?0:-1):(W.lin===2?W.lado:-1);
+    if(W.m.meio){var mg='';if(!(W.m.mx&&W.m.x.indexOf(s)>=0)&&!W.m.sub){var lf=W.lin===8?(W.d>=5?1:W.d>=1&&W.d<=3?0:-1):(W.lin===2?W.lado:-1);
         var dirG=lf===1?'to right':lf===0?'to left':'to top';
         mg='linear-gradient('+dirG+',#000 60%,rgba(0,0,0,.72) 82%,rgba(0,0,0,.55))';}
       if(mg!==W.mg){W.mg=mg;e.style.webkitMaskImage=mg;e.style.maskImage=mg;if(W.on){W.on.hidden=!mg;W.on.style.bottom=(o+2)+'px';}}}
@@ -491,7 +492,7 @@ document.addEventListener('click',function(e){
       if(m.id&&m.a===nome){var lf=m.n?agua:terra;if(lf.length)W.fav=lf[hashN(m.id+nome)%lf.length];}
       W.r=Math.max(4,(m.lw||20)*(m.k||1)*.32);W.h=Math.max(22,(m.lw||20)*(m.k||1)*.95);
       if(W.voa){var sb=document.createElement('i');sb.className='sombra';camada.appendChild(sb);W.sb=sb;}
-      if(m.meio){W.on=document.createElement('i');W.on.className='onda';var ow=Math.round((m.lw||20)*1.1);W.on.style.cssText='left:50%;right:auto;width:'+ow+'px;margin-left:'+(-ow/2)+'px';b.appendChild(W.on);}
+      if(m.meio&&!m.sub){W.on=document.createElement('i');W.on.className='onda';var ow=Math.round((m.lw||20)*1.1);W.on.style.cssText='left:50%;right:auto;width:'+ow+'px;margin-left:'+(-ow/2)+'px';b.appendChild(W.on);}
       b.addEventListener('click',function(e){e.stopPropagation();camada.querySelectorAll('.rk.on').forEach(function(o){if(o!==b)o.classList.remove('on');});b.classList.toggle('on');clearTimeout(W.to);W.to=setTimeout(function(){b.classList.remove('on');},3500);});
       var p=lugar(W);if(!p)return;W.x=p[0];W.y=p[1];
       if(W.voa&&Math.random()<.5){W.st='voo';W.alt=46;W.tt=4+Math.random()*8;}
