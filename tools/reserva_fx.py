@@ -83,3 +83,14 @@ img(np.concatenate(q, 1)).save(O + 'sol.png', optimize=True)
 fr = sorted(glob.glob(S + 'embers/*.png'), key=lambda f: int(f.split()[-1][:-4]))
 img(np.concatenate([np.array(Image.open(f).convert('RGBA')) for f in fr], 1)).save(O + 'brasas.png', optimize=True)
 for f in sorted(os.listdir(O)): print(f, Image.open(O + f).size, os.path.getsize(O + f))
+
+# água: as 3 ondinhas do Effects (24x10 cada), para os lagos e rios
+ag = np.concatenate([ef[9:19, x:x + 24] for x in (6, 32, 58)], 1)
+img(ag).save(O + 'agua.png', optimize=True); print('agua', ag.shape)
+
+# golpe acertando: o brilho amarelo do Effects (2 quadros, células 24x24)
+im_ = np.zeros((24, 48, 4), 'uint8')
+for i, (x0, y0, x1, y1) in enumerate([(23, 31, 39, 47), (41, 24, 64, 47)]):
+    p = ef[y0:y1, x0:x1]; oy = (24 - p.shape[0]) // 2; ox = (24 - p.shape[1]) // 2
+    im_[oy:oy + p.shape[0], 24 * i + ox:24 * i + ox + p.shape[1]] = p
+img(im_).save(O + 'impacto.png', optimize=True); print('impacto ok')
