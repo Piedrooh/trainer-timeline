@@ -92,7 +92,7 @@ def fileiras(mor, areas, cap=650, gap=6):
 
 # ---------- lugares de dormir por espécie (como na natureza) ----------
 LUGARES = {
- 'celeiro': ['Tauros', 'Wyrdeer', 'Mudsdale', 'Rapidash', 'Mamoswine', 'Ampharos'],
+ 'celeiro': ['Tauros', 'Wyrdeer', 'Mudsdale', 'Rapidash', 'Mamoswine', 'Ampharos', 'Silvally', 'Porygon-Z'],
  'caverna': ['Salamence', 'Tyrantrum', 'Goodra', 'Axew', 'Deino', 'Zygarde', 'Lycanroc', 'Lucario', 'Cetitan', 'Glalie', 'Kingambit', 'Aegislash',
              'Manectric', 'Golett', 'Naganadel', 'Ninetales'],
  'tocas': ['Garchomp', 'Krokorok', 'Clodsire', 'Skuntank', 'Umbreon', 'Pikachu', 'Minun', 'Pawmi', 'Gimmighoul'],

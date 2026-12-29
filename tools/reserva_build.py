@@ -676,7 +676,7 @@ def c_dormir(nome):
     if nome == 'celeiro':   # o abrigo de madeira com baias, em fileiras retas
         fil = [[]]
         for t in lista:
-            if fil[-1] and sum(x[1] for x in fil[-1]) + t[1] > 600: fil.append([])
+            if fil[-1] and sum(int(x[1] * 1.3) + 6 for x in fil[-1]) + int(t[1] * 1.3) + 6 > 620: fil.append([])
             fil[-1].append(t)
         y = y0
         for i, f in enumerate(fil):
@@ -745,7 +745,7 @@ def c_dormir(nome):
         for x in range(12, 33, 3): c.poe('cerca', x + 1.5, 12, 3); c.poe('cerca', x + 1.5, 19, 3)
         for y in range(13, 20, 2): c.poe('cerca_v', 12 + .2, y, 1); c.poe('cerca_v', 33 - .2, y, 1)
         for n, x, y in [('haystack_2', 15, 15), ('haystack_2', 29, 16), ('barrel_small_empty', 19, 17), ('sack_3', 26, 14), ('nmp_tronco', 22.5, 17.5)]: c.poe(n, x, y, 2)
-        for n, x, y in [('haystack_2', 8, 6), ('haystack_2', 9.5, 7.5), ('barrel_small_empty', 36, 6), ('barrel_small_empty', 37, 7), ('nmp_toco', 38, 10), ('sack_3', 7, 10)]: c.poe(n, x, y, 2)
+        for n, x, y in [('haystack_2', 7, 12), ('haystack_2', 8.5, 13.5), ('barrel_small_empty', 36, 12), ('barrel_small_empty', 37, 13), ('nmp_toco', 37, 16), ('sack_3', 7, 16)]: c.poe(n, x, y, 2)
         terra_sob(c, borda_arvores(c, ['arv_r2', 'arv_r3', 'arv_r1'], 14, 3, 3.2))
     elif nome == 'beira':
         longe = lambda x, y: y >= 20 or x < 2 or x > CW - 3
