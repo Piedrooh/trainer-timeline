@@ -631,8 +631,8 @@ document.addEventListener('click',function(e){
   function desenha(){
     boards.forEach(function(b,bi){
       var L=slots(b),H=hofs(b);
-      L.forEach(function(s){s.children[0].innerHTML=s._w;rotulo(s,s._l,!s._cheio);s.classList.remove('tt-mais','tt-ed');var x=s.querySelector('.tt-canto');if(x)x.remove();});
-      H.forEach(function(h){h.innerHTML=h._h;h.setAttribute('style',h._s);});
+      L.forEach(function(s){s.style.visibility='';s.children[0].innerHTML=s._w;rotulo(s,s._l,!s._cheio);s.classList.remove('tt-mais','tt-ed');var x=s.querySelector('.tt-canto');if(x)x.remove();});
+      H.forEach(function(h){h.innerHTML=h._h;h.setAttribute('style',h._s);h.style.visibility='';});
       L.forEach(function(s,i){if(!s._cheio)return;var e=ED[ttSlug(s._l)];if(!e)return;
         if(e.oculto){s.children[0].innerHTML=VAZIO;rotulo(s,'???',true);if(H[i]){H[i].setAttribute('style','width:136px;height:60px;display:flex;align-items:center;justify-content:center;font-size:40px;line-height:40px;color:rgba(255,255,255,.5);margin-bottom:6px');H[i].innerHTML='?';}}
         else if(e.apelido)rotulo(s,e.apelido);});
@@ -642,7 +642,9 @@ document.addEventListener('click',function(e){
         rotulo(s,p.apelido||p.nome);s._add=p;
         var h=H[u+1+k];if(h){h.setAttribute('style','width:136px;display:flex;justify-content:center');var pasta=(INFO.d3?'ani':'gen5ani')+(p.shiny?'-shiny':'');h.innerHTML='<div style="position:relative;display:flex;align-items:flex-end;justify-content:center"><div style="position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);width:60px;height:10px;border-radius:50%;background:rgba(0,0,0,.38)"></div><img class="pk" src="https://play.pokemonshowdown.com/sprites/'+pasta+'/'+p.sid+'.gif" alt="'+p.sid+' animated sprite" style="position:relative;image-rendering:pixelated;max-height:118px;max-width:136px;transform:scale(1.25);transform-origin:50% 100%" onerror="this.style.display=\'none\'"></div>';}});
       L.forEach(function(s,i){s._idx=i;if(i>u+ADD.length)s._add=null;});
-      if(!EDITOR)return;
+      /* os quadradinhos vazios depois do último Pokémon somem; no modo de edição fica só o [+] (Bruno, 29/12) */
+      var fim=u+ADD.length;L.forEach(function(s,i){if(i>fim&&!(EDITOR&&bi===0&&i===fim+1))s.style.visibility='hidden';});H.forEach(function(h,i){if(i>fim)h.style.visibility='hidden';});
+      if(!EDITOR||bi>0)return;
       L.forEach(function(s,i){
         var w=s.children[0];w.style.position='relative';
         if(i<=u+ADD.length&&(s._cheio||s._add)){var c=document.createElement('div');c.className='tt-canto';c.innerHTML='<button type="button" class="tt-lapis" aria-label="Editar '+(s.children[1].textContent)+'"></button>';
