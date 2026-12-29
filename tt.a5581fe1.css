@@ -944,3 +944,6 @@ html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
 .tt-quem{cursor:default;border-color:rgba(255,255,255,.45)}
 .tt-central{display:flex;flex-direction:column;align-items:center;gap:6px}
 .tt-st{font:600 12px Nunito,system-ui,sans-serif;color:rgba(255,255,255,.85);max-width:260px;text-align:center}
+
+/* Hisui (papel washi): [+] no vermelho do selo, porque o amarelo some no papel claro */
+.washi .tt-mais-bt span::before,.washi .tt-mais-bt span::after{background:#A3301E;box-shadow:2px 2px 0 rgba(60,30,10,.35)}

@@ -693,7 +693,7 @@ document.addEventListener('click',function(e){
       L.forEach(function(s,i){var w=s.firstElementChild;w.style.position='relative';
         if(i<n&&it[i].cheio){var c=document.createElement('div');c.className='tt-canto';c.innerHTML='<button type="button" class="tt-lapis" aria-label="Editar '+esc(lab(s).textContent)+'"></button>';
           c.firstChild.addEventListener('click',function(ev){ev.stopPropagation();abre(s);});w.appendChild(c);}
-        else if(mais&&i===n){s.classList.add('tt-mais');w.innerHTML='<button type="button" class="tt-mais-bt" aria-label="Adicionar Pokémon"><span></span></button>';rotulo(s,'NOVO');lab(s).style.color='#FFD84A';
+        else if(mais&&i===n){s.classList.add('tt-mais');w.innerHTML='<button type="button" class="tt-mais-bt" aria-label="Adicionar Pokémon"><span></span></button>';rotulo(s,'NOVO');lab(s).style.color=w.classList.contains('washi')?'#A3301E':'#FFD84A';   /* Hisui: papel claro, então o [+] vai no vermelho do selo */
           w.firstChild.addEventListener('click',function(){abre(null);});}});
     });
   }
