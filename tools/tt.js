@@ -256,14 +256,11 @@ document.addEventListener('click',function(e){
   function somBuf(url){if(BUF[url])return BUF[url];BUF[url]=fetch(url).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(b){return new Promise(function(ok,no){AC.decodeAudioData(b,ok,no);});});BUF[url].catch(function(){delete BUF[url];});return BUF[url];}
   /* toca um som curto: abafado (passa-baixa), mais grave e baixinho, como se viesse de longe (Bruno: gritos "mais profundos, mais baixos") */
   function somCurto(url,vol,corte,vel){var ac=somAC();if(!ac)return;somBuf(url).then(function(b){var src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;src.playbackRate.value=vel||1;f.type='lowpass';f.frequency.value=corte||1600;f.Q.value=.6;g.gain.value=vol;src.connect(f);f.connect(g);g.connect(ac.destination);src.start();}).catch(function(){});}
-  /* humanos (pesquisadores, treinadores): um "Ei!" genérico pela voz do próprio aparelho, cada um num tom (Bruno, 29/12) */
-  function oi(W){if(!SOM||!window.speechSynthesis)return;try{var u=new SpeechSynthesisUtterance(['Ei!','Oi!','Olá!'][Math.floor(Math.random()*3)]);u.lang='pt-BR';u.volume=.3;u.rate=1.05;u.pitch=W.voz||(W.voz=.75+Math.random()*.7);speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+  /* humanos (pesquisadores, treinadores): um chamado curto do pacote Interface Sounds da Kenney (CC0), cada um num tom; nada gerado por código (Bruno, 29/12) */
+  function oi(W){if(!SOM)return;W.voz=W.voz||(.85+Math.random()*.35);somCurto('img/reserva/som/sfx/oi-'+Math.floor(Math.random()*2)+'.mp3',.12,4000,W.voz);}
   function grito(W,atraso,forca){if(W&&W.m&&W.m.npc){if(atraso===0||atraso===undefined)oi(W);return;}if(!SOM||!W||!W.m||!W.m.gr)return;setTimeout(function(){var t=performance.now();if(!forca&&t-SOMT<450)return;SOMT=t;somCurto(W.m.gr,.13,1500,.9);},atraso||0);}
-  /* golpe genérico (pedido do Bruno): um baque curto, feito na hora (ruído filtrado + tom grave caindo) */
-  function somGolpe(){if(!SOM)return;var t=performance.now();if(t-GOLT<120)return;GOLT=t;var ac=somAC();if(!ac)return;var t0=ac.currentTime,n=Math.floor(ac.sampleRate*.14),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
-    for(var k=0;k<n;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/n,3);
-    var src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;f.type='bandpass';f.frequency.value=700+Math.random()*500;f.Q.value=.9;g.gain.value=.22;src.connect(f);f.connect(g);g.connect(ac.destination);src.start(t0);
-    var o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.setValueAtTime(150,t0);o.frequency.exponentialRampToValueAtTime(55,t0+.12);og.gain.setValueAtTime(.25,t0);og.gain.exponentialRampToValueAtTime(.001,t0+.16);o.connect(og);og.connect(ac.destination);o.start(t0);o.stop(t0+.18);}
+  /* golpe (Bruno, 29/12): socos do pacote Impact Sounds da Kenney (CC0), sorteados */
+  function somGolpe(){if(!SOM)return;var t=performance.now();if(t-GOLT<120)return;GOLT=t;somCurto('img/reserva/som/sfx/golpe-'+Math.floor(Math.random()*5)+'.mp3',.2,3200,.92+Math.random()*.12);}
   /* ambiente por mapa, clima e hora (sons do Moodist, CC0/Pixabay), em loop sem emenda pela Web Audio; de dia, piados de Pidgey bem baixinhos */
   var AMB={centro:[['vento-arvores',.2]],floresta:[['vento-arvores',.34]],campo:[['vento-arvores',.24],['vento',.08]],jardim:[['vento-arvores',.24],['sinos',.07]],
     dojo:[['vento-arvores',.2],['sinos',.1]],usina:[['zumbido',.16],['vento',.08]],escura:[['sapos',.3],['gotas',.18],['vento-arvores',.12]],lago:[['rio',.28],['vento-arvores',.15]],

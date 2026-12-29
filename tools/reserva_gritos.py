@@ -1,6 +1,6 @@
 """Baixa o grito de cada morador do rancho (PokeAPI/cries no GitHub, os mesmos do Showdown).
 Saída: img/reserva/som/gritos/<nome>.mp3 e tools/reserva_gritos.json (nome -> número na PokeAPI)."""
-import json, csv, os, time, urllib.request, sys
+import json, csv, os, time, urllib.request, sys, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CSV = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/sons/pokemon.csv'
 ids = {r['identifier']: int(r['id']) for r in csv.DictReader(open(CSV))}
@@ -22,7 +22,8 @@ for k in mons:
     for t in range(5):
         try:
             d = urllib.request.urlopen('https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/%d.ogg' % n, timeout=30).read()
-            open(dst, 'wb').write(d); break
+            tmp = dst + '.src'; open(tmp, 'wb').write(d)
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-ac', '1', '-b:a', '96k', '-f', 'mp3', dst], check=True); os.remove(tmp); break   # vem em Ogg com nome .ogg: vira mp3 de verdade
         except Exception as e:
             print('tentando de novo', k, e); time.sleep(3 + 3 * t)
 json.dump(mapa, open(os.path.join(R, 'tools/reserva_gritos.json'), 'w'), indent=0, sort_keys=True)
