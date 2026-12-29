@@ -186,8 +186,8 @@ document.addEventListener('click',function(e){
   var S=1,Z=1,C=null,ws=[],camada=null,MB=null,MK=null,terra=[],agua=[],TD=null;
   var DESC=new URLSearchParams(location.search).get('descanso')!==null;   /* descanso de tela: mapa na tela toda, sem botões nem treinador, trocando de área sozinho (Bruno, 29/12) */
   if(DESC)document.documentElement.classList.add('descanso');
-  function escala(){var fs=document.fullscreenElement===box||DESC,pw=fs?innerWidth:box.parentNode.clientWidth-6,wS=pw/D.w,top=box.getBoundingClientRect().top+scrollY,hS=fs?innerHeight/D.h:(innerHeight-Math.min(top,innerHeight*.45)-16)/D.h,base=Math.min(wS,hS);if(base<1)base=1;
-    box.style.width=Math.min(pw,Math.round(D.w*base))+6+'px';box.style.overflow=Z===1&&wS>=base?'hidden':'auto';S=base*Z;var ox=fs?Math.max(0,(innerWidth-D.w*S)/2):0,oy=fs?Math.max(0,(innerHeight-D.h*S)/2):0;mapa.style.transform='translate('+ox+'px,'+oy+'px) scale('+S+')';box.style.height=(Math.round(D.h*base)+(box.style.overflow==='auto'&&Z===1?12:0))+'px';ajusta();}
+  function escala(){var fs=document.fullscreenElement===box||DESC,pw=fs?innerWidth:box.parentNode.clientWidth-6,wS=pw/D.w,top=box.getBoundingClientRect().top+scrollY,hS=fs?innerHeight/D.h:(innerHeight-Math.min(top,innerHeight*.45)-16)/D.h,base=DESC?Math.max(wS,hS):Math.min(wS,hS);if(base<1)base=1;   /* descanso: o mapa cobre a tela toda, sem faixas pretas */
+    box.style.width=Math.min(pw,Math.round(D.w*base))+6+'px';box.style.overflow=Z===1&&wS>=base?'hidden':'auto';S=base*Z;var ox=fs?(innerWidth-D.w*S)/2:0,oy=fs?(innerHeight-D.h*S)/2:0;if(!DESC){ox=Math.max(0,ox);oy=Math.max(0,oy);}mapa.style.transform='translate('+ox+'px,'+oy+'px) scale('+S+')';box.style.height=(Math.round(D.h*base)+(box.style.overflow==='auto'&&Z===1?12:0))+'px';ajusta();}
   var vx0=0,vy0=0,vw=0,vh=0;function ajusta(){vx0=box.scrollLeft/S;vy0=box.scrollTop/S;vw=box.clientWidth/S;vh=box.clientHeight/S;}
   box.addEventListener('scroll',ajusta,{passive:true});addEventListener('resize',escala);
   function chao(cx,cy){var r=C.andar[cy];return r?r[cx]:'#';}
