@@ -620,7 +620,10 @@ document.addEventListener('click',function(e){
     if(II!==null&&ORD.length){ia=(+II||0)%ORD.length;abre(ORD[ia]);escala();}   /* uma tela de cada vez com outro mapa (descanso em 2 monitores) */
    
     addEventListener('resize',escala);
-    setInterval(function(){mapa.style.opacity='0';setTimeout(function(){ia=(ia+1)%ORD.length;abre(ORD[ia]);escala();mapa.style.opacity='1';},900);},SEG*1000);}
+    /* à noite o Celeiro aparece uma troca sim, outra não, e cada monitor na sua vez, para os dois não mostrarem o Celeiro juntos (Bruno, 29/12) */
+    var vez=0,par=(+II||0)%2;
+    setInterval(function(){mapa.style.opacity='0';setTimeout(function(){vez++;var noite=CEU&&CEU.escuro>.45&&D.cenas.celeiro;
+      if(noite&&vez%2===par&&ATUAL!=='celeiro')abre('celeiro');else{ia=(ia+1)%ORD.length;abre(ORD[ia]);}escala();mapa.style.opacity='1';},900);},SEG*1000);}
   if(calmo)return;
   var t0=performance.now();
   (function loop(t){requestAnimationFrame(loop);var dt=Math.min(.1,(t-t0)/1000);t0=t;if(document.hidden)return;
