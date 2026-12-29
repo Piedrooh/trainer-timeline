@@ -69,7 +69,7 @@ for i, c in enumerate(caps):
     open(os.path.join(out, 'regiao', c['slug'] + '.html'), 'w', encoding='utf-8').write(paginas.page_region(caps, i, up + '../', HEAD, SRC))
 css = open('tools/tt.css', encoding='utf-8').read()
 if out in ('.', ''):
-    css = css.replace('url(../fonts/', 'url(fonts/')
+    css = css.replace('url(../fonts/', 'url(fonts/').replace('url(../img/', 'url(img/')
 import glob
 for old in glob.glob(os.path.join(out, 'tt.*.css')) + glob.glob(os.path.join(out, 'tt.*.js')):
     os.remove(old)

@@ -891,6 +891,6 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .olhos i{width:4px;height:4px;border-radius:50%;background:var(--c,#5ac8ff);box-shadow:0 0 4px var(--c,#5ac8ff),0 0 1px #fff inset}
 @keyframes pisca{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 .teia{position:absolute;width:34px;height:34px;pointer-events:none;opacity:.85;image-rendering:pixelated;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34' fill='none' stroke='%23ffe14a' stroke-width='.8'%3E%3Cpath d='M17 1V33M1 17H33M5 5L29 29M29 5L5 29'/%3E%3Cpath d='M17 7L24 10L27 17L24 24L17 27L10 24L7 17L10 10Z'/%3E%3Cpath d='M17 12L21 13L22 17L21 21L17 22L13 21L12 17L13 13Z'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 0 1px #fff3a0)}
-.zen{position:absolute;width:32px;height:40px;pointer-events:none;transform-origin:50% 85%;image-rendering:pixelated;background:url(../img/reserva-zen.png) 0 0/128px 40px no-repeat;animation:zen 1.22s infinite steps(1,end)}
+.zen{position:absolute;width:32px;height:40px;pointer-events:none;transform-origin:50% 85%;image-rendering:pixelated;background:url(img/reserva-zen.png) 0 0/128px 40px no-repeat;animation:zen 1.22s infinite steps(1,end)}
 @keyframes zen{0%{background-position:0 0}41%{background-position:-32px 0}46.5%{background-position:-64px 0}94.5%{background-position:-96px 0}100%{background-position:0 0}}
 .olhos[hidden],.teia[hidden],.zen[hidden]{display:none}
