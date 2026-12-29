@@ -657,10 +657,10 @@ def c_vulcao():
 
 def c_dormir(nome):
     """Mapa de dormir: uma cama para cada Pokémon que dorme nesse tipo de lugar, em fileiras arrumadas."""
-    kind = {'caverna': 'pedra', 'tocas': 'deserto'}.get(nome, 'normal')
+    kind = {'caverna': 'pedra'}.get(nome, 'normal')
     c = Cena(nome, 41 + len(nome), kind)
     if nome == 'caverna': c.TEXTURA = True
-    c.FOTO = {'caverna': 'HardenedGrass', 'tocas': 'FineSand', 'ninhos': 'FloweryGrass', 'beira': 'FloweryGrass', 'celeiro': 'FloweryGrass'}.get(nome)
+    c.FOTO = {'ninhos': 'FloweryGrass', 'beira': 'FloweryGrass', 'celeiro': 'FloweryGrass', 'tocas': 'FloweryGrass'}.get(nome)
     if nome == 'celeiro': linha(c.rv, [(22, 27), (22, 24.5), (45, 24.5)], 1.4)
     elif nome == 'beira': linha(c.rv, [(-1, 24.5), (24, 24.5)], 1.4)
     else: linha(c.rv, [(-1, 24.5), (45, 24.5)], 1.4)
@@ -675,7 +675,7 @@ def c_dormir(nome):
     lista = sorted(QD.get(nome, []), key=lambda t: t[2])
     if nome == 'celeiro':   # o abrigo de madeira com baias, em fileiras retas
         fil = [[]]
-        for t in lista:
+        for t in [t for t in lista if t[3] == 'baia']:
             if fil[-1] and sum(int(x[1] * 1.3) + 6 for x in fil[-1]) + int(t[1] * 1.3) + 6 > 620: fil.append([])
             fil[-1].append(t)
         y = y0
@@ -690,71 +690,171 @@ def c_dormir(nome):
                 for tx in range(x // T, (x + im.width) // T + 1): c.LIVRE.add((tx, ty))
             for t, cx in zip(f, centros): c.BAIAS.append([t[0], x + cx, y + pe + (8 if 'Mamoswine' in t[0] else 0), 'baia'])
             y += im.height + 14
-    else:   # camas por grupo (quem dorme perto de quem), cada grupo na sua região, com espaço entre elas
-        zonas = AB.ZONAS.get(nome, {'_': (56, 36, 650, 368)}); grupos = {}
-        for t in lista:
-            g = AB.grupo_de(nome, t[0].split(' · ')[-1])
-            if g not in zonas: g = '_' if '_' in zonas else list(zonas)[-1]
-            grupos.setdefault(g, []).append(t)
-        n_ = 0
-        for g, itens in grupos.items():
-            zx0, zy0, zx1, zy1 = zonas[g]
-            if g == 'amigos':   # dormem juntos e grudados numa toca só
-                passo = [max(14, int(t[1] * .45)) for t in itens]
-                w = sum(passo[:-1]) + itens[-1][1] + 10; h = max(t[2] for t in itens)
-                im, pe = AB.cama(nome, w, h); nm = f'cama_{nome}_{n_}'; n_ += 1; add(nm, im, 2); NATIVO.add(nm)
-                x = (zx0 + zx1 - im.width) // 2; yy = (zy0 + zy1 - im.height) // 2; c.CHAO.append((nm, x, yy))
-                cx = x + 5 + itens[0][1] // 2
-                for k, t in enumerate(itens): c.BAIAS.append([t[0], cx, yy + pe - (2 if k == 1 else 0), nome]); cx += passo[k]
-                c.FAISCA = [x + im.width // 2, yy + pe - h - 4, im.width]
-                continue
-            if nome == 'ninhos' and g == 'flores': camas = [(t, AB.cama_flor(t[1], t[2])) for t in itens]
-            elif nome == 'ninhos' and g in ('grama', 'insetos', 'macacos'): camas = [(t, AB.cama_grama(t[1], t[2])) for t in itens]
-            else: camas = [(t, AB.cama(nome, t[1], t[2])) for t in itens]
-            # espalhadas ao acaso dentro da região do grupo, sem encostar uma na outra
-            rr = random.Random(sum(map(ord, nome + g)) * 7 + 3); feitos = []
-            def cabe(x, y, im, m=16):
-                return all(x + im.width + m <= a or a2 + m <= x or y + im.height + m <= b or b2 + m <= y for a, b, a2, b2 in feitos)
-            for t, (im, pe) in sorted(camas, key=lambda q: -q[1][0].width * q[1][0].height):
-                pos = None
-                for m in (26, 18, 10, 4):
-                    for _ in range(400):
-                        x = rr.randint(zx0, max(zx0, zx1 - im.width)); y = rr.randint(zy0, max(zy0, zy1 - im.height))
-                        if cabe(x, y, im, m): pos = (x, y); break
-                    if pos: break
-                if not pos: pos = (rr.randint(zx0, max(zx0, zx1 - im.width)), rr.randint(zy0, max(zy0, zy1 - im.height)))
-                x, yy = pos; feitos.append((x, yy, x + im.width, yy + im.height))
-                nm = f'cama_{nome}_{n_}'; n_ += 1; add(nm, im, im.height - 8 if nome == 'caverna' else 2); NATIVO.add(nm)
-                if nome == 'caverna': c.OBJ.append((nm, x, yy))
-                else: c.CHAO.append((nm, x, yy))
-                for ty in range(yy // T, (yy + im.height) // T + 1):
-                    for tx in range(x // T, (x + im.width) // T + 1): c.LIVRE.add((tx, ty))
-                c.BAIAS.append([t[0], x + im.width // 2, yy + pe, nome])
-                if nome == 'ninhos' and g in ('insetos', 'macacos'):   # tronco caído ou toco atrás de quem dorme
-                    tn = c.rr.choice(['nmp_tronco', 'nmp_tronco2', 'nmp_tronco_d'] if g == 'insetos' else ['nmp_toco', 'nmp_toco2'])
-                    ti, tb = LIB[tn]; tx = x + im.width // 2 - ti.width // 2 + c.rr.randint(-6, 6); ty = yy - ti.height + 10
-                    c.OBJ.append((tn, tx, ty)); NATIVO.add(tn)
-    # enfeites em volta, sem cobrir as camas
-    if nome == 'ninhos':
-        terra_sob(c, borda_arvores(c, ['arv_r1', 'arv_r2', 'arv_r3'], 26, 3, 2.6))
-        c.espalha(['arb1', 'arb2', 'arb3', 'arb4'], 22, 1.8, 1); c.espalha(['nmp_toco', 'nmp_tronco_d'], 3, 3, 1)
-    elif nome == 'celeiro':   # pátio do celeiro: curral de terra na frente, feno, barris e lenha
-        for yy_ in range(12, 20):
-            for xx_ in range(12, 33): c.rv[yy_, xx_] = 1
-        for x in range(12, 33, 3): c.poe('cerca', x + 1.5, 12, 3); c.poe('cerca', x + 1.5, 19, 3)
-        for y in range(13, 20, 2): c.poe('cerca_v', 12 + .2, y, 1); c.poe('cerca_v', 33 - .2, y, 1)
-        for n, x, y in [('haystack_2', 15, 15), ('haystack_2', 29, 16), ('barrel_small_empty', 19, 17), ('sack_3', 26, 14), ('nmp_tronco', 22.5, 17.5)]: c.poe(n, x, y, 2)
-        for n, x, y in [('haystack_2', 7, 12), ('haystack_2', 8.5, 13.5), ('barrel_small_empty', 36, 12), ('barrel_small_empty', 37, 13), ('nmp_toco', 37, 16), ('sack_3', 7, 16)]: c.poe(n, x, y, 2)
-        terra_sob(c, borda_arvores(c, ['arv_r2', 'arv_r3', 'arv_r1'], 14, 3, 3.2))
-    elif nome == 'beira':
-        longe = lambda x, y: y >= 20 or x < 2 or x > CW - 3
-        c.espalha(['arb1', 'arb4', 'pedra_r'], 8, 2.5, 1, perto=longe); c.espalha(['arv_r1', 'arv_r2'], 5, 3, 2, perto=lambda x, y: x < 2 or x > CW - 3)
-    elif nome == 'tocas': c.espalha(['cacto', 'rocha_d', 'rocha_d2', 'palmeira_p'], 10, 2.5, 1)
-    elif nome == 'caverna': c.espalha(['rocha_d', 'rocha_d2', 'pedra_verm'], 10, 2.5, 1)
-    c.espalha(FL_CHAO if kind == 'normal' else [], 30 if kind == 'normal' else 0, 1.1, chao=True)
+    # ---- celeiro: guardas no chão e o Aegislash de vigia ----
+    outros = [t for t in lista if t[3] != 'baia']
+    guardas = [t for t in outros if t[3] == 'guarda']
+    est = [o for o in c.OBJ if o[0].startswith('estab_')]
+    for yy_ in range(12, 20):
+        for xx_ in range(12, 33): c.rv[yy_, xx_] = 1
+    for x in range(12, 33, 3): c.poe('cerca', x + 1.5, 12, 3); c.poe('cerca', x + 1.5, 19, 3)
+    for y in range(13, 20, 2): c.poe('cerca_v', 12 + .2, y, 1); c.poe('cerca_v', 33 - .2, y, 1)
+    for n, x, y in [('haystack_2', 15, 15), ('haystack_2', 29, 16), ('barrel_small_empty', 19, 17), ('sack_3', 26, 14), ('nmp_tronco', 22.5, 17.5)]: c.poe(n, x, y, 2)
+    for n, x, y in [('haystack_2', 7, 12), ('haystack_2', 8.5, 13.5), ('barrel_small_empty', 36, 12), ('barrel_small_empty', 37, 13), ('nmp_toco', 37, 16), ('sack_3', 7, 16)]: c.poe(n, x, y, 2)
+    terra_sob(c, borda_arvores(c, ['arv_r2', 'arv_r3', 'arv_r1'], 14, 3, 3.2))
+    fg = []
+    for t, bx in zip(guardas, [(60, 330, 200, 380), (480, 330, 640, 380), (40, 190, 170, 300), (560, 190, 670, 300)]): cama_em(c, t, *acha_ponto(c, bx, t[1], fg, 60))
+    for t in outros:
+        if t[3] == 'vigia':
+            o = est[0]; c.BAIAS.append([t[0], o[1] - 22, o[2] + LIB[o[0]][0].height - 8, 'chao'])
+    if kind == 'normal': c.espalha(FL_CHAO, 26, 1.1, chao=True)
     return c
+
+# ---------- peças do Drive para os lugares de dormir ----------
+_NMP = '/home/claude/packs2/nature/'
+def _corte(path, box, esc=1):
+    im = Image.open(path).convert('RGBA').crop((box[0], box[1], box[0] + box[2], box[1] + box[3]))
+    return im.resize((im.width * esc, im.height * esc), Image.NEAREST) if esc != 1 else im
+def _cav(nome, w):   # pack de cavernas reduzido para o pixel dos mapas
+    import glob
+    im = Image.open(glob.glob('/home/claude/packs2/cave/*/Tiles/')[0] + nome).convert('RGBA'); h = round(im.height * w / im.width)
+    sm = im.resize((w, h), Image.LANCZOS); a = sm.getchannel('A').point(lambda v: 255 if v > 110 else 0)
+    out = sm.convert('RGB').quantize(24, method=Image.Quantize.MEDIANCUT).convert('RGB').convert('RGBA'); out.putalpha(a); return out
+for _n, _b in {'nmp_fern0': (70, 88, 22, 22), 'nmp_fern1': (96, 90, 27, 21), 'nmp_fern2': (38, 85, 17, 20), 'nmp_fern3': (160, 80, 31, 31)}.items():
+    _im = _corte(_NMP + 'Nature_MP_Smaller_Plants.png', _b, 2); add(_n, _im, _im.height - 3); NATIVO.add(_n)
+for _i, _b in enumerate([(1, 86, 11, 8), (21, 81, 10, 9), (1, 96, 31, 15), (38, 85, 17, 20)]):
+    _im = _corte(_NMP + 'Nature_MP_Smaller_Plants.png', _b); add(f'nmp_tufo{_i}', _im, _im.height - 1); NATIVO.add(f'nmp_tufo{_i}')
+for _i, _b in enumerate([(97, 65, 14, 15), (114, 65, 11, 15), (130, 65, 14, 15), (146, 65, 12, 15), (162, 65, 14, 15)]):
+    _im = _corte(_NMP + 'Nature_MP_Smaller_Plants.png', _b); add(f'nmp_flor{_i}', _im, _im.height - 1); NATIVO.add(f'nmp_flor{_i}')
+for _i, _b in enumerate([(18, 18, 20, 11), (1, 32, 44, 15), (48, 17, 32, 27)]):
+    _im = _corte(_NMP + 'Nature_MP_Rocks.png', _b); add(f'nmp_pedra{_i}', _im, _im.height - 3); NATIVO.add(f'nmp_pedra{_i}')
+_im = _corte(_NMP + 'Nature_MP_Stumps.png', (292, 1, 43, 30), 2); add('nmp_troncog', _im, _im.height - 9); NATIVO.add('nmp_troncog')
+_im = _corte(_NMP + 'Nature_MP_Stumps.png', (246, 1, 35, 31), 2); add('nmp_troncog2', _im, _im.height - 9); NATIVO.add('nmp_troncog2')
+for _n, _f, _w in [('cav_talus', 'Greyrock_Formations/talus_fan.png', 110), ('cav_talus_p', 'Greyrock_Formations/talus_fan.png', 70), ('cav_espinho', 'Greyrock_Formations/stalagmite_spire.png', 52),
+                   ('cav_pilar', 'Greyrock_Formations/limestone_pillar.png', 44), ('cav_pilar_m', 'Greyrock_Formations/limestone_pillar.png', 32), ('cav_pilar_p', 'Greyrock_Formations/limestone_pillar.png', 24)]:
+    _im = _cav(_f, _w); add(_n, _im, _im.height - 6); NATIVO.add(_n)
+
+def bloqueia(c, nome, x, y):
+    im, b = LIB[nome]; ty = (y + b) // T
+    for tx in range((x + im.width // 5) // T, (x + im.width * 4 // 5) // T + 1):
+        if 0 <= ty < CH and 0 <= tx < CW: c.bloq[ty, tx] = 1
+def obj_em(c, nome, x, y, bloq=True):
+    c.OBJ.append((nome, int(x), int(y)))
+    if bloq: bloqueia(c, nome, int(x), int(y))
+def cama_em(c, t, px, py, tipo='chao', extra=()):
+    c.BAIAS.append([t[0], int(px), int(py), tipo] + list(extra))
+    for tx in range(int(px - t[1] / 2) // T, int(px + t[1] / 2) // T + 1): c.LIVRE.add((tx, int(py) // T))
+def ok_pt(c, px, py, w):
+    tx, ty = int(px) // T, int(py) // T
+    if not (1 <= ty < CH - 1) or (tx, ty) in c.LIVRE or c.rv[ty, tx]: return False
+    return all(c.livre(int(px + d) // T, ty) for d in (-w / 2, 0, w / 2))
+def acha_ponto(c, box, w, feitos, dist=56, tent=1500, perto=None):
+    x0, y0, x1, y1 = box
+    for k in range(tent):
+        px, py = c.rr.randint(int(x0), int(x1)), c.rr.randint(int(y0), int(y1))
+        if not ok_pt(c, px, py, w) or (perto and not perto(px, py)): continue
+        if any(math.hypot(px - a, (py - b) * 1.3) < dist * (1 - k / tent / 2) for a, b in feitos): continue
+        feitos.append((px, py)); return px, py
+    print('SEM LUGAR', c.nome, w); feitos.append((x0, y0)); return x0, y0
+def arvores(c, usadas):
+    out = []
+    for o in c.OBJ:
+        if o[0] in ('arv_r1', 'arv_r2', 'arv_r3') and o not in usadas:
+            im, b = LIB[o[0]]
+            if o[2] >= -4 and 30 <= o[1] + im.width / 2 <= CW * T - 30: out.append(o)
+    c.rr.shuffle(out); return out
+def camas_area(c):
+    """Quem dorme nesta área (moradores e quem vem de fora à noite): cada um no seu jeito."""
+    lista = QD.get(c.nome, [])
+    if not lista: return
+    por = {}
+    for t in lista: por.setdefault(t[3], []).append(t)
+    feitos = [(b[1], b[2]) for b in c.BAIAS]; usadas = []
+    # copas: aves e macacos na árvore, meio escondidos pelas folhas
+    for tipo in ('arvore', 'pendurado'):
+        for t in por.get(tipo, []):
+            arv = arvores(c, usadas)
+            if not arv: print('SEM ARVORE', c.nome, t[0]); continue
+            o = arv[0]; usadas.append(o); im, b = LIB[o[0]]; cx = o[1] + im.width / 2
+            if tipo == 'arvore': c.BAIAS.append([t[0], int(cx + c.rr.randint(-8, 8)), int(o[2] + im.height * .46), 'arvore', o[2] + b + 2])
+            else: c.BAIAS.append([t[0], int(cx + 12), int(o[2] + im.height * .52), 'pendurado', o[2] + b + 2])
+    for t in por.get('pe', []):   # ao pé de uma árvore, como guerreiro descansando
+        for o in arvores(c, usadas):
+            im, b = LIB[o[0]]; px, py = o[1] + im.width / 2 + 20, o[2] + b + 3
+            if ok_pt(c, px, py, t[1]) and o[2] + b < CH * T - 20: usadas.append(o); cama_em(c, t, px, py); break
+    for t in por.get('tronco', []):   # tronco oco: só os olhos lá dentro
+        lw, lh = LIB['nmp_troncog'][0].size
+        px, py = acha_ponto(c, (80, 90, CW * T - 120, CH * T - 40), lw, feitos, 90)
+        x, y = int(px - lw / 2), int(py - LIB['nmp_troncog'][1]); obj_em(c, 'nmp_troncog', x, y)
+        jo = 'Joltik' in t[0]; c.FAISCA = getattr(c, 'FAISCA', None) or (1 if jo else None); c.BAIAS.append([t[0], x + 16, y + 42, 'tronco', y + LIB['nmp_troncog'][1] + 1, '#5ac8ff' if jo else '#7ef0de', 1 if jo else 0])
+    enc = por.get('encosto', [])
+    if enc:   # encostados num tronco caído
+        lw = LIB['nmp_troncog2'][0].width + 40
+        px, py = acha_ponto(c, (80, 90, CW * T - 120, CH * T - 40), lw, feitos, 90)
+        x, y = int(px - lw / 2 + 20), int(py - LIB['nmp_troncog2'][1]); obj_em(c, 'nmp_troncog2', x, y)
+        for k_, t in enumerate(enc): cama_em(c, t, x + 14 + k_ * 44, y + LIB['nmp_troncog2'][1] + 6)
+    fl = por.get('flor', [])
+    if fl:   # um jardinzinho só de flores
+        cx, cy = acha_ponto(c, (140, 120, CW * T - 140, CH * T - 90), 60, [], 0); f2 = []
+        for t in fl: cama_em(c, t, *acha_ponto(c, (cx - 120, cy - 60, cx + 120, cy + 60), t[1], f2 + feitos, 46))
+        feitos += f2
+        for k_ in range(90):
+            x, y = cx + c.rr.randint(-150, 150), cy + c.rr.randint(-80, 80)
+            if c.livre(x // T, y // T) and not c.rv[y // T, x // T]: c.CHAO.append((f'nmp_flor{k_ % 5}', x, y))
+    mt = por.get('mato', [])
+    if mt:   # matagalzinho: mato alto e graminhas em volta
+        cx, cy = acha_ponto(c, (140, 120, CW * T - 140, CH * T - 90), 60, feitos, 160); f2 = []
+        for t in mt:
+            px, py = acha_ponto(c, (cx - 100, cy - 50, cx + 100, cy + 50), t[1], f2 + feitos, 54); cama_em(c, t, px, py)
+            for dx, dy in [(-30, -6), (26, -4)]: obj_em(c, f'nmp_fern{c.rr.randrange(4)}', px + dx - 22, py + dy - 40, bloq=False)
+        feitos += f2
+        for k_ in range(40):
+            x, y = cx + c.rr.randint(-130, 130), cy + c.rr.randint(-70, 70)
+            if c.livre(x // T, y // T) and not c.rv[y // T, x // T]: c.CHAO.append((f'nmp_tufo{k_ % 4}', x, y))
+    for t in por.get('pedra', []):   # dragões ao lado das rochas
+        rochas = [o for o in c.OBJ if o[0] in ('pedra_alta', 'rocha_grande', 'pedra_obst', 'rocha_d', 'rocha_d2')]; c.rr.shuffle(rochas); ok = 0
+        for o in rochas:
+            im, b = LIB[o[0]]
+            for lado in (1, -1):
+                px, py = o[1] + im.width / 2 + lado * (im.width / 2 + t[1] / 2 + 2), o[2] + b + 2
+                if ok_pt(c, px, py, t[1]) and all(math.hypot(px - a, py - b2) > 60 for a, b2 in feitos): cama_em(c, t, px, py); feitos.append((px, py)); ok = 1; break
+            if ok: break
+        if not ok: cama_em(c, t, *acha_ponto(c, (60, 60, CW * T - 60, CH * T - 40), t[1], feitos, 70))
+    ld = por.get('lider', [])
+    if ld:   # pilares de pedra soltos, como na natureza
+        cx, cy = acha_ponto(c, (120, 120, CW * T - 160, CH * T - 70), 150, feitos, 120)
+        for nm, dx, dy in [('cav_pilar', -70, -46), ('cav_pilar_m', 54, -40), ('cav_pilar_p', -18, -58), ('cav_pilar_m', 80, 8), ('cav_pilar_p', -90, 6)]:
+            im, b = LIB[nm]; obj_em(c, nm, cx + dx - im.width // 2, cy + dy - b)
+        for k_, t in enumerate(ld): cama_em(c, t, cx - 24 + k_ * 50, cy + 6 * k_)
+    for t in por.get('margem', []):   # na beira d'água, entre plantas
+        def perto_agua(px, py):
+            tx, ty = int(px) // T, int(py) // T
+            return any(any(corners(c.wv, tx + dx, ty + dy)) for dx in (-1, 0, 1) for dy in (-2, -1, 1, 2) if 0 <= tx + dx < CW and 0 <= ty + dy < CH)
+        px, py = acha_ponto(c, (30, 50, CW * T - 30, CH * T - 30), t[1], feitos, 74, 4000, perto_agua); cama_em(c, t, px, py)
+        for dx in (-34, 30): obj_em(c, f'nmp_fern{c.rr.randrange(4)}', px + dx - 20, py - 42 + c.rr.randint(-4, 4), bloq=False)
+    g = por.get('gerador', [])
+    if g:   # juntinhos ao lado do gerador
+        o = [o for o in c.OBJ if o[0] == 'maquina'][0]; im, b = LIB[o[0]]
+        x, y = o[1] + im.width + 14, o[2] + b - 2
+        if not ok_pt(c, x + 20, y, 60): x, y = o[1] - 70, o[2] + b - 2
+        for t in g: cama_em(c, t, x, y); x += max(14, int(t[1] * .45))
+        c.FAISCA = 1
+    for k_, t in enumerate(por.get('torre', [])):
+        o = sorted([o for o in c.OBJ if o[0] == 'torre'], key=lambda o: o[1])[k_ % 4]; im, b = LIB[o[0]]
+        px, py = o[1] + im.width / 2 + 34, o[2] + b + 6
+        if not ok_pt(c, px, py, t[1]): px, py = acha_ponto(c, (o[1] - 80, o[2] + b - 20, o[1] + 120, o[2] + b + 60), t[1], feitos, 60)
+        cama_em(c, t, px, py); c.FAISCA = 1
+    for t in por.get('isolada', []): cama_em(c, t, *acha_ponto(c, (60, 60, CW * T - 60, CH * T - 40), t[1], feitos, 140))
+    for t in por.get('pedras', []):   # Garchomp na sombra das pedras
+        px, py = acha_ponto(c, (100, 120, CW * T - 140, CH * T - 40), 120, feitos, 160)
+        obj_em(c, 'rocha_d', px - 62, py - LIB['rocha_d'][1] - 4); obj_em(c, 'rocha_d2', px + 26, py - LIB['rocha_d2'][1] - 2); cama_em(c, t, px, py)
+    for t in por.get('palmeira', []):   # Krookodile na sombra da palmeira
+        px, py = acha_ponto(c, (100, 120, CW * T - 140, CH * T - 40), 100, feitos, 160)
+        im, b = LIB['palmeira']; obj_em(c, 'palmeira', px - im.width // 2 - 18, py - b - 2); cama_em(c, t, px + 10, py + 4)
+    for t in por.get('zen', []) + por.get('areia', []) + por.get('chao', []):
+        cama_em(c, t, *acha_ponto(c, (60, 80, CW * T - 60, CH * T - 40), t[1], feitos, 100), 'zen' if t[3] == 'zen' else 'chao')
+
 CENAS = [c_centro, c_floresta, c_campo, c_neve, c_jardim, c_dojo, c_usina, c_montanha, c_escura, c_lago, c_vale, c_vulcao]
-CENAS += [lambda n=n: c_dormir(n) for n in ('celeiro', 'ninhos', 'tocas', 'caverna', 'beira')]
+CENAS += [lambda: c_dormir('celeiro')]
 
 import reserva_abrigos as AB
 TIRAVEIS = ('arv', 'arb', 'flor', 'ped', 'plant', 'cogu', 'tronco_obst', 'tronco_r', 'tronco_c', 'galho', 'mato', 'folhas', 'chopped', 'rocha_d', 'rocha_red', 'rocha_c', 'rochedo', 'espinhos', 'cacto', 'palmeira', 'haystack', 'sack', 'barrel', 'crate', 'caixa', 'sign')
@@ -837,7 +937,9 @@ def exportar(prev=False):
     out = {'w': CW * T, 'h': CH * T, 't': T, 'cenas': {}, 'tam': {}}
     global MOR, QD; MOR = AB.moradores(); QD = AB.quem_dorme()
     for fn in CENAS:
-        c = fn(); base = c.montar(); base.save(f'img/reserva/{c.nome}.png', optimize=True)
+        c = fn()
+        if c.nome not in AB.NOMES_DORME: camas_area(c)
+        base = c.montar(); base.save(f'img/reserva/{c.nome}.png', optimize=True)
         d = c.dados(); out['cenas'][c.nome] = d
         for nome, x, y in c.OBJ:
             k = nome + ('-' + CORES[c.nome][0] if c.nome in CORES else '')

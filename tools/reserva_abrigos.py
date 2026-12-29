@@ -90,35 +90,52 @@ def fileiras(mor, areas, cap=650, gap=6):
             rows[-1][-1][1].append(t); usado += t[1]
     return rows
 
-# ---------- lugares de dormir por espécie (como na natureza) ----------
-LUGARES = {
- 'celeiro': ['Tauros', 'Wyrdeer', 'Mudsdale', 'Rapidash', 'Mamoswine', 'Ampharos', 'Silvally', 'Porygon-Z'],
- 'caverna': ['Salamence', 'Tyrantrum', 'Goodra', 'Axew', 'Deino', 'Zygarde', 'Lycanroc', 'Lucario', 'Cetitan', 'Glalie', 'Kingambit', 'Aegislash',
-             'Manectric', 'Golett', 'Naganadel', 'Ninetales'],
- 'tocas': ['Garchomp', 'Krookodile', 'Clodsire', 'Skuntank', 'Umbreon', 'Pikachu', 'Minun', 'Pawmi', 'Gimmighoul'],
- 'ninhos': ['Heracross', 'Scizor', 'Joltik', 'Ambipom', 'Simisage', 'Thwackey', 'Primeape', 'Sunflora', 'Roserade', 'Floette', 'Florges', 'Kirlia',
-            'Lilligant', 'Snivy', 'Sprigatito', 'Chesnaught', 'Hydrapple', 'Meowstic', 'Munna', "Farfetch'd", 'Combusken', 'Rufflet', 'Unfezant',
-            'Corvisquire', 'Swellow', 'Talonflame', 'Togekiss'],
- 'beira': ['Politoed', 'Greninja', 'Empoleon', 'Samurott', 'Quaquaval', 'Clawitzer', 'Dratini'],
-}
-NOMES_DORME = {'celeiro': 'Celeiro', 'ninhos': 'Ninhos', 'tocas': 'Tocas', 'caverna': 'Caverna', 'beira': 'Beira do Lago'}
-def lugar_de(esp):
-    for l, lst in LUGARES.items():
-        if any(n in esp for n in lst): return l
-    return None
+# ---------- onde cada um dorme (direcional do Bruno, 29/12) ----------
+# espécie -> (área ou mapa de dormir, jeito de dormir)
+DORME = [   # '*' = na própria área
+ (['Tauros', 'Wyrdeer', 'Mudsdale', 'Rapidash', 'Mamoswine', 'Ampharos', 'Silvally', 'Porygon-Z'], 'celeiro', 'baia'),
+ (['Umbreon', 'Manectric', 'Lycanroc', 'Zygarde'], 'celeiro', 'guarda'),
+ (['Aegislash'], 'celeiro', 'vigia'),
+ (['Corvisquire', 'Swellow', 'Togekiss', 'Unfezant', 'Rufflet', 'Ambipom', 'Simisage', 'Thwackey', 'Primeape'], '*', 'arvore'),
+ (['Naganadel'], 'escura', 'pendurado'),
+ (['Joltik'], 'floresta', 'tronco'), (['Gimmighoul'], 'escura', 'tronco'),
+ (['Heracross', 'Scizor'], 'floresta', 'encosto'),
+ (["Farfetch'd"], 'dojo', 'pe'),
+ (['Sunflora', 'Roserade', 'Floette', 'Florges', 'Kirlia', 'Lilligant', 'Hydrapple', 'Chesnaught'], 'jardim', 'flor'),
+ (['Snivy', 'Sprigatito', 'Munna', 'Meowstic'], 'jardim', 'mato'),
+ (['Salamence', 'Tyrantrum', 'Goodra', 'Axew', 'Deino'], 'montanha', 'pedra'),
+ (['Lucario', 'Kingambit'], 'montanha', 'lider'),
+ (['Politoed', 'Greninja', 'Empoleon', 'Samurott', 'Quaquaval', 'Clawitzer', 'Dratini'], 'lago', 'margem'),
+ (['Pikachu', 'Minun', 'Pawmi'], 'usina', 'gerador'),
+ (['Melmetal', 'Miraidon'], 'usina', 'torre'),
+ (['Ninetales'], 'neve', 'isolada'),
+ (['Clodsire', 'Skuntank'], 'escura', 'margem'),
+ (['Golett'], 'vale', 'areia'),
+ (['Darmanitan'], 'vale', 'zen'),
+ (['Garchomp'], 'vale', 'pedras'),
+ (['Krookodile'], 'vale', 'palmeira'),
+]
+NOMES_DORME = {'celeiro': 'Celeiro'}
+def dorme_de(esp):
+    for lst, lugar, tipo in DORME:
+        if any(n in esp for n in lst): return lugar, tipo
+    return None, None
+def lugar_de(esp): return dorme_de(esp)[0]
 def quem_dorme():
-    """lugar -> [(rótulo, largura da cama, altura do Pokémon)] na ordem da página. Nadadores e máquinas ficam de fora."""
-    if not os.path.exists('rancho.html'): return {}
-    s = open('rancho.html').read(); m = re.search(r'id="reserva-dados">(.*?)</script>', s, re.S)
+    """lugar -> [(rótulo, largura da cama, altura, jeito)] na ordem da página."""
+    f = 'previa/rancho.html' if os.path.exists('previa/rancho.html') else 'rancho.html'
+    if not os.path.exists(f): return {}
+    s = open(f).read(); m = re.search(r'id="reserva-dados">(.*?)</script>', s, re.S)
     if not m: return {}
     out = {}
     for mo in json.loads(m.group(1))['mons']:
-        if mo.get('npc') or mo.get('n') or mo['a'] == 'vulcao': continue   # os do Vulcão dormem perto do fogo
-        l = lugar_de(mo['r'].split(' · ')[-1])
+        if mo.get('npc') or mo.get('n'): continue
+        l, tipo = dorme_de(mo['r'].split(' · ')[-1])
         if not l: continue
+        if l == '*': l = mo['a']
         k = mo.get('k') or 1; z = mo.get('z') or mo.get('i') or [24, 32]
-        w = max(44, round(max((mo.get('lw') or 20) * k * 1.25, z[0] * k * .9)) + 10); h = round(z[1] * k) + 6
-        out.setdefault(l, []).append((mo['r'], w, h))
+        w = max(36, round(max((mo.get('lw') or 20) * k * 1.25, z[0] * k * .9)) + 6); h = round(z[1] * k) + 6
+        out.setdefault(l, []).append((mo['r'], w, h, tipo))
     return out
 
 def cama(tipo, w, h):
