@@ -247,8 +247,7 @@ SAIDAS = {'centro': {'L': 'campo', 'R': 'floresta', 'T': 'jardim', 'B': 'lago'},
           'floresta': {'L': 'centro', 'R': 'dojo'}, 'dojo': {'L': 'floresta'}, 'jardim': {'B': 'centro', 'T': 'escura'}, 'escura': {'B': 'jardim'},
           'lago': {'T': 'centro', 'R': 'montanha'}, 'montanha': {'L': 'lago', 'R': 'neve', 'B': 'vale'}, 'neve': {'L': 'montanha'},
           'vale': {'T': 'montanha', 'R': 'vulcao'}, 'vulcao': {'L': 'vale'},
-          'celeiro': {'B': 'campo', 'R': 'ninhos'}, 'ninhos': {'L': 'celeiro', 'R': 'tocas'}, 'tocas': {'L': 'ninhos', 'R': 'caverna'},
-          'caverna': {'L': 'tocas', 'R': 'beira'}, 'beira': {'L': 'caverna'}}
+          'celeiro': {'B': 'campo'}}
 
 _NMP = Image.open('/home/claude/packs2/nature/Nature_MP_Stumps.png').convert('RGBA')   # Nature MP: troncos e tocos
 for _n, _b in {'nmp_toco': (0, 1, 27, 27), 'nmp_toco2': (128, 1, 26, 30), 'nmp_tronco': (292, 1, 43, 30), 'nmp_tronco2': (246, 1, 35, 31), 'nmp_tronco_d': (198, 7, 41, 23)}.items():
@@ -661,7 +660,7 @@ def c_dormir(nome):
     c = Cena(nome, 41 + len(nome), kind)
     if nome == 'caverna': c.TEXTURA = True
     c.FOTO = {'ninhos': 'FloweryGrass', 'beira': 'FloweryGrass', 'celeiro': 'FloweryGrass', 'tocas': 'FloweryGrass'}.get(nome)
-    if nome == 'celeiro': linha(c.rv, [(22, 27), (22, 24.5), (45, 24.5)], 1.4)
+    if nome == 'celeiro': linha(c.rv, [(22, 27), (22, 24.5)], 1.4)
     elif nome == 'beira': linha(c.rv, [(-1, 24.5), (24, 24.5)], 1.4)
     else: linha(c.rv, [(-1, 24.5), (45, 24.5)], 1.4)
     if kind == 'normal':
@@ -702,10 +701,10 @@ def c_dormir(nome):
     for n, x, y in [('haystack_2', 7, 12), ('haystack_2', 8.5, 13.5), ('barrel_small_empty', 36, 12), ('barrel_small_empty', 37, 13), ('nmp_toco', 37, 16), ('sack_3', 7, 16)]: c.poe(n, x, y, 2)
     terra_sob(c, borda_arvores(c, ['arv_r2', 'arv_r3', 'arv_r1'], 14, 3, 3.2))
     fg = []
-    for t, bx in zip(guardas, [(60, 330, 200, 380), (480, 330, 640, 380), (40, 190, 170, 300), (560, 190, 670, 300)]): cama_em(c, t, *acha_ponto(c, bx, t[1], fg, 60))
+    for t, bx in zip(guardas, [(300, 336, 420, 354), (570, 210, 650, 300), (70, 210, 170, 300), (440, 336, 530, 354)]): cama_em(c, t, *acha_ponto(c, bx, t[1], fg, 60))
     for t in outros:
         if t[3] == 'vigia':
-            o = est[0]; c.BAIAS.append([t[0], o[1] - 22, o[2] + LIB[o[0]][0].height - 8, 'chao'])
+            o = est[0]; c.BAIAS.append([t[0], o[1] + 18, o[2] + LIB[o[0]][0].height + 14, 'chao'])
     if kind == 'normal': c.espalha(FL_CHAO, 26, 1.1, chao=True)
     return c
 
@@ -848,7 +847,7 @@ def camas_area(c):
     if g:   # juntinhos ao lado do gerador
         o = [o for o in c.OBJ if o[0] == 'maquina'][0]; im, b = LIB[o[0]]
         x, y = o[1] + im.width + 14, o[2] + b - 2
-        if not ok_pt(c, x + 20, y, 60): x, y = o[1] - 70, o[2] + b - 2
+        if not ok_pt(c, x + 20, y, 60): x, y = o[1] - 38, o[2] + b - 2
         for t in g: cama_em(c, t, x, y); x += max(14, int(t[1] * .45))
         c.FAISCA = 1
     for k_, t in enumerate(por.get('torre', [])):
