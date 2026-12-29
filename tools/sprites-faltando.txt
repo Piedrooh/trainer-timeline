@@ -159,3 +159,12 @@ cetitan.gif gen5ani/cetitan.gif
 # 29/12: Scarlet (Johto) e Wonyudo (Hisui)
 2d-gyarados_s.gif gen5ani-shiny/gyarados.gif,gen5-shiny/gyarados.png
 2d-sneasler.gif gen5ani/sneasler.gif,gen5/sneasler.png
+
+# 29/12: Hisui toda em 3D (o Sneasler não tem 2D animada)
+3d-samurott-hisui.gif ani/samurott-hisui.gif,ani/samurotthisui.gif
+3d-wyrdeer.gif ani/wyrdeer.gif
+3d-goodra-hisui.gif ani/goodra-hisui.gif,ani/goodrahisui.gif
+3d-lilligant-hisui.gif ani/lilligant-hisui.gif,ani/lilliganthisui.gif
+3d-porygonz.gif ani/porygonz.gif,ani/porygon-z.gif
+3d-rapidash.gif ani/rapidash.gif
+3d-sneasler.gif ani/sneasler.gif
