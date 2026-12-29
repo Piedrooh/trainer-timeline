@@ -544,7 +544,9 @@ document.addEventListener('click',function(e){
   marcaEu();
   escala();var h=location.hash.slice(1);abre(D.cenas[h]?h:'centro');
   if(DESC){var ORD=[].map.call(document.querySelectorAll('.reserva .ir'),function(b){return b.dataset.ir;}).filter(function(n){return n!=='celeiro'&&D.cenas[n];}),
-      SEG=Math.max(10,+(new URLSearchParams(location.search).get('t'))||45),ia=Math.max(0,ORD.indexOf(location.hash.slice(1)));
+      SEG=Math.max(10,+(new URLSearchParams(location.search).get('t'))||45),ia=Math.max(0,ORD.indexOf(location.hash.slice(1))),II=new URLSearchParams(location.search).get('i');
+    if(II!==null&&ORD.length){ia=(+II||0)%ORD.length;abre(ORD[ia]);escala();}   /* uma tela de cada vez com outro mapa (descanso em 2 monitores) */
+   
     addEventListener('resize',escala);
     setInterval(function(){mapa.style.opacity='0';setTimeout(function(){ia=(ia+1)%ORD.length;abre(ORD[ia]);escala();mapa.style.opacity='1';},900);},SEG*1000);}
   if(calmo)return;
