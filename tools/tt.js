@@ -591,6 +591,8 @@ document.addEventListener('click',function(e){
           EXT.forEach(function(e,j){var im=I[3+j],X=A[e[0]];if(!im)return;fs.push([e[1],faixa(im,X[1],im.height/X[1]>=8?[1,7]:[0,0]),X,e[0]!=='Eat'&&e[0]!=='Pose']);});
           var at=document.createElement('canvas');at.width=Math.max.apply(null,fs.map(function(f){return f[1].width;}));at.height=fs.reduce(function(t,f){return t+f[1].height;},0);
           var g=at.getContext('2d'),y=0,m={a:p.area,r:(p.apelido?p.apelido+' · ':'')+p.nome,x:[],id:'x-'+p._id,pe:p.fam,eq:p.regiao,k:p.k||1.1};
+          /* pelo tipo (Bruno, 29/12): Água como tipo principal nada no Lago, com metade do corpo na água; quem é Voador voa */
+          var tp=p.tipos||[];if(tp[0]==='water'&&p.area==='lago'){m.n=1;m.meio=.35;}else if(tp.indexOf('flying')>=0)m.v=1;
           fs.forEach(function(f){g.drawImage(f[1],0,y);var e=[f[2][0],f[2][1],f[2][2].length,f[2][2],pes(f[1],f[2][1],f[3]?f[2][0]:0),y];if(f[0]==='x')m.x.push(e);else m[f[0]]=e;y+=f[1].height;});
           var d=ic.getContext('2d').getImageData(0,0,Id[0],Id[1]).data,x0=1e9,x1=-1,y0=1e9,y1=-1;
           for(var yy=0;yy<Id[1];yy++)for(var xx=0;xx<Id[0];xx++)if(d[(yy*Id[0]+xx)*4+3]){x0=Math.min(x0,xx);x1=Math.max(x1,xx);y0=Math.min(y0,yy);y1=Math.max(y1,yy);}
@@ -598,7 +600,8 @@ document.addEventListener('click',function(e){
           return new Promise(function(ok){at.toBlob(function(bl){m.at=[URL.createObjectURL(bl),at.width,at.height];ok(m);});});});});}
     var TDX=(location.search.match(/[?&]tt-dex=(\d+)/)||[])[1];   /* teste: simula um Pokémon novo no rancho */
     Promise.all([ttLe('time'),ttLe('edicoes')]).then(function(r){var muda={};
-      if(TDX)r[0].push({_id:'teste',dex:+TDX,nome:'Teste',apelido:'Teste',area:ATUAL||'centro',fam:'ag',regiao:'kanto',f:15,k:1.2});
+      var TTP=(location.search.match(/[?&]tt-tipo=([a-z,]+)/)||[])[1];
+      if(TDX)r[0].push({_id:'teste',dex:+TDX,nome:'Teste',apelido:'Teste',area:TTP?(TT_AREA[TTP.split(',')[0]]||'campo'):ATUAL||'centro',tipos:TTP?TTP.split(','):[],fam:'ag',regiao:'kanto',f:15,k:1.2});
       /* liga a edição do card ao morador do rancho: sem diferença de maiúsculas (ZYGARDE / Zygarde 10% Forme),
          dupla no mesmo lugar ("Quixote e Elfya") e quem evoluiu no rancho (Carvanha virou Sharpedo) */
       var ALIAS={carvanha:'sharpedo'};
