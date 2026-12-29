@@ -922,7 +922,7 @@ html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
 .tt-ret img:not([src]){visibility:hidden}
 .tt-campos{flex:1;min-width:220px;display:flex;flex-direction:column;gap:12px;position:relative}
 .tt-campos label{display:flex;flex-direction:column;gap:6px;color:#FFDC5A}
-.tt-campos input:not([type=checkbox]),.tt-campos select{font:inherit;font-size:11px;padding:10px;background:#F0F4FC;color:#181E38;border:3px solid #7890BE;border-radius:0}
+.tt-campos input:not([type=checkbox]),.tt-campos select,.tt-campos textarea{font:inherit;font-size:11px;padding:10px;background:#F0F4FC;color:#181E38;border:3px solid #7890BE;border-radius:0}
 .tt-campos input:disabled{background:#C8D0E4}
 .tt-sh{flex-direction:row!important;align-items:center;gap:14px!important}
 .tt-sh input{width:20px;height:20px;accent-color:#FFCD3C}
@@ -938,3 +938,5 @@ html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
 .tt-sal:disabled{opacity:.7;cursor:wait}
 .tt-aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1100;background:#181E38;color:#fff;border:3px solid #F0F4FC;padding:12px 16px;font:600 14px Nunito,system-ui,sans-serif;max-width:90vw}
 .tt-sug[hidden]{display:none}
+
+.tt-campos textarea{font-family:Nunito,system-ui,sans-serif;font-size:14px;resize:vertical}

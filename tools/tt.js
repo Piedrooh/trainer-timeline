@@ -626,9 +626,21 @@ document.addEventListener('click',function(e){
   /* guarda o estado original de cada quadradinho, para refazer o card do zero a cada mudança */
   boards.forEach(function(b){slots(b).forEach(function(s){s._w=s.children[0].innerHTML;s._l=s.children[1].textContent;s._ls=s.children[1].getAttribute('style');s._cheio=!!s.querySelector('img.pk');});
     hofs(b).forEach(function(h){h._h=h.innerHTML;h._s=h.getAttribute('style');});});
+  var PARTY=document.querySelector('#pokemon .party'),CONT=document.querySelector('#pokemon h2 b');
+  var MONS=PARTY?[].slice.call(PARTY.querySelectorAll('.mon')).map(function(m){var b=m.querySelector('.bar b'),y=m.querySelector('.say');return {el:m,ape:b?b.textContent:'',say:y?y.textContent:''};}):[],CONT0=CONT?+CONT.textContent:0;
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function secao(){if(!PARTY)return;
+    [].slice.call(PARTY.querySelectorAll('.mon.tt-novo')).forEach(function(m){m.remove();});var n=CONT0;
+    MONS.forEach(function(o){var e=ED[ttSlug(o.ape)],b=o.el.querySelector('.bar b'),y=o.el.querySelector('.say');o.el.style.display='';if(b)b.textContent=o.ape;if(y)y.textContent=o.say;
+      if(!e)return;if(e.oculto){o.el.style.display='none';n--;return;}if(b&&e.apelido)b.textContent=e.apelido;if(y&&e.ins)y.textContent=e.ins;});
+    ADD.forEach(function(p){var pasta=(INFO.d3?'ani':'gen5ani')+(p.shiny?'-shiny':''),d=document.createElement('div');d.className='mon reveal in tt-novo';
+      d.innerHTML='<div class="spr"><img src="https://play.pokemonshowdown.com/sprites/'+pasta+'/'+p.sid+'.gif" alt="'+esc((p.shiny?'Shiny ':'')+p.nome)+'" loading="lazy" style="image-rendering:pixelated;max-width:130px;max-height:124px" onerror="this.src=\''+ttRetrato(p)+'\';this.style.width=\'96px\'"></div>'+
+        '<div class="bar">'+(p.shiny?'<span class=chips><i class="chip sh">Shiny</i></span>':'')+'<b>'+esc(p.apelido||p.nome)+'</b><span>'+esc(p.nome)+'</span></div>'+(p.ins?'<p class="say">'+esc(p.ins)+'</p>':'');
+      PARTY.appendChild(d);n++;});
+    if(CONT)CONT.textContent=n;}
   function ultimo(l){var u=-1;l.forEach(function(s,i){if(s._cheio)u=i;});return u;}
   function rotulo(s,t,cinza){var l=s.children[1];l.textContent=t;l.setAttribute('style',s._ls.replace(/;?color:#8098D0/,'')+(cinza?';color:#8098D0':';white-space:nowrap'));}
-  function desenha(){
+  function desenha(){secao();
     boards.forEach(function(b,bi){
       var L=slots(b),H=hofs(b);
       L.forEach(function(s){s.style.visibility='';s.children[0].innerHTML=s._w;rotulo(s,s._l,!s._cheio);s.classList.remove('tt-mais','tt-ed');var x=s.querySelector('.tt-canto');if(x)x.remove();});
@@ -674,13 +686,14 @@ document.addEventListener('click',function(e){
         '<div class="tt-corpo"><div class="tt-ret"><img alt=""><small>Retrato e sprite vêm sozinhos</small></div><div class="tt-campos">'+
         '<label>POKéMON<input class="tt-esp" autocomplete="off" placeholder="Digite o nome em inglês"'+(fixo?' disabled':'')+'></label><div class="tt-sug" hidden></div>'+
         '<label>APELIDO<input class="tt-ape" maxlength="16" placeholder="Digite o apelido"></label>'+
+        '<label>INSPIRAÇÃO DO APELIDO<textarea class="tt-ins" rows="2" maxlength="200" placeholder="De onde vem o nome (opcional)"></textarea></label>'+
         '<label>NATURE<select class="tt-nat">'+TT_NATURES.slice().sort().map(function(n){return '<option>'+n+'</option>';}).join('')+'</select></label>'+
         '<label class="tt-sh">SHINY<input type="checkbox" class="tt-shi"'+(fixo?' disabled':'')+'></label></div></div>'+
         '<div class="tt-ran"><b>VAI PARA O RANCHO</b><span class="tt-ran-t"></span></div>'+
         '<div class="tt-bts">'+(s?'<button type="button" class="tt-tira">TIRAR DO CARD</button>':'')+'<button type="button" class="tt-can">CANCELAR</button><button type="button" class="tt-sal">SALVAR</button></div></div>';
       document.body.appendChild(fundo);
-      var $=function(c){return fundo.querySelector(c);},iE=$('.tt-esp'),iA=$('.tt-ape'),iN=$('.tt-nat'),iS=$('.tt-shi'),sug=$('.tt-sug'),img=$('.tt-ret img'),ran=$('.tt-ran-t');
-      iN.value=nat;iS.checked=shiny;iA.value=p?(p.apelido||''):(fixo?(e.apelido||orig):'');if(esp)iE.value=esp[1];
+      var $=function(c){return fundo.querySelector(c);},iE=$('.tt-esp'),iA=$('.tt-ape'),iN=$('.tt-nat'),iI=$('.tt-ins'),iS=$('.tt-shi'),sug=$('.tt-sug'),img=$('.tt-ret img'),ran=$('.tt-ran-t');
+      iN.value=nat;iS.checked=shiny;var M0=fixo?MONS.filter(function(o){return o.ape===orig;})[0]:null;iI.value=p?(p.ins||''):(fixo?(e.ins||(M0?M0.say:'')):'');iA.value=p?(p.apelido||''):(fixo?(e.apelido||orig):'');if(esp)iE.value=esp[1];
       function atual(){
         if(!esp){img.removeAttribute('src');ran.textContent='Escolha o Pokémon para ver a área.';return;}
         var sh=iS.checked;img.src=TT_SC+'portrait/'+ttDex(esp[0])+(sh&&(esp[5]&8)?'/0000/0001':'')+'/Normal.png';
@@ -700,10 +713,10 @@ document.addEventListener('click',function(e){
           .catch(function(er){b.disabled=false;b.textContent='SALVAR';aviso('Não consegui salvar: '+((er&&er.code)||'erro'));});}
       $('.tt-sal').addEventListener('click',function(){
         var n=iN.value,ape=iA.value.trim();
-        if(fixo)return grava('edicoes',REG+'__'+ttSlug(orig),{regiao:REG,original:orig,apelido:ape||orig,nature:n,fam:TT_FAM[n],oculto:false});
+        if(fixo)return grava('edicoes',REG+'__'+ttSlug(orig),{regiao:REG,original:orig,apelido:ape||orig,nature:n,fam:TT_FAM[n],ins:iI.value.trim(),oculto:false});
         if(!esp){iE.focus();aviso('Escolha o Pokémon da lista.');return;}
         var t=esp[2][0],h=esp[3]/10,dados={regiao:REG,dex:esp[0],nome:esp[1],sid:esp[4],tipos:esp[2],area:TT_AREA[t]||'campo',k:Math.max(.9,Math.min(1.6,1+h*.15)),
-          shiny:iS.checked,f:esp[5],apelido:ape,nature:n,fam:TT_FAM[n],criado:p?p.criado:Date.now()};
+          shiny:iS.checked,f:esp[5],apelido:ape,nature:n,fam:TT_FAM[n],ins:iI.value.trim(),criado:p?p.criado:Date.now()};
         grava('time',p?p._id:null,dados);});
       if(s)$('.tt-tira').addEventListener('click',function(){
         if(!confirm('Tirar '+(s.children[1].textContent)+' do card e do rancho?'))return;
