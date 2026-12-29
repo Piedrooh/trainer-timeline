@@ -11,9 +11,11 @@ R=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(R)
 FW,FH=24,32
 # por personagem: parado e corrida nas 5 direções desenhadas (as viradas para a direita são espelho)
 TREINADORES={
- 'lunick':{'parado':{'b':160,'be':182,'e':193,'ce':187,'c':197},   # 29/12: de perfil de verdade (193 parado, 214-215 correndo); o 212/213 corria meio de frente
-           'corre':{'b':[202,203],'be':[204,205,206,207],'e':[214,215],'ce':[216,217],'c':[218,219]}},
- 'solana':{'parado':{'b':113,'be':95,'e':98,'ce':102,'c':105},
+ # 29/12 (Bruno: "fica meio na diagonal em todas"): cada direção parada estava com o quadro da direção vizinha.
+ # Agora: de frente reto, 3/4 de frente, perfil, 3/4 de costas e de costas reto.
+ 'lunick':{'parado':{'b':159,'be':173,'e':182,'ce':190,'c':158},
+           'corre':{'b':[202,203],'be':[204,205,206,207],'e':[214,215],'ce':[216,190],'c':[218,219]}},
+ 'solana':{'parado':{'b':114,'be':116,'e':92,'ce':103,'c':106},
            'corre':{'b':[115,116],'be':[117,118,119,120],'e':[121,122,123,124,125,126],'ce':[127,128,129],'c':[131,132]}},
 }
 # linha -> (direção desenhada, espelhar)
