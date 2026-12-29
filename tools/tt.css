@@ -937,3 +937,4 @@ html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
 .tt-can{background:#46506E}.tt-sal{background:#DC463C}.tt-tira{background:#28396A;flex-basis:100%!important}
 .tt-sal:disabled{opacity:.7;cursor:wait}
 .tt-aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1100;background:#181E38;color:#fff;border:3px solid #F0F4FC;padding:12px 16px;font:600 14px Nunito,system-ui,sans-serif;max-width:90vw}
+.tt-sug[hidden]{display:none}
