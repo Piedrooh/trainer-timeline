@@ -878,3 +878,8 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .reserva .noite{position:absolute;inset:0;z-index:9050;pointer-events:none;mix-blend-mode:multiply;transition:background-color 2s}
 .reserva .luz{position:absolute;z-index:9060;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(255,196,110,.55),rgba(255,150,60,.18) 45%,rgba(255,120,40,0) 70%);mix-blend-mode:screen;opacity:0;transition:opacity 2s}
 .reserva .clima{position:absolute;left:0;top:0;z-index:9100;pointer-events:none;image-rendering:pixelated}
+
+/* faíscas em cima do Pikachu, do Minun e do Dynamot dormindo */
+.faiscas{position:absolute;height:28px;pointer-events:none;z-index:9070}
+.faiscas i{position:absolute;width:6px;height:6px;background:#ffe14a;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:faisca 1.6s steps(4) infinite;filter:drop-shadow(0 0 3px #fff38a)}
+@keyframes faisca{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.2)}50%{opacity:.2;transform:scale(.7) translateY(-3px)}75%{opacity:.9;transform:scale(1) translateY(-6px)}100%{opacity:0;transform:scale(.4) translateY(-8px)}}

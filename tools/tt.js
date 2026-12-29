@@ -386,6 +386,9 @@ document.addEventListener('click',function(e){
       setTimeout(raio,600);}
     C.lava.forEach(function(l){var d=document.createElement('div');d.className='brilho';d.style.cssText='left:'+l[0]+'px;top:'+l[1]+'px;width:'+l[2]+'px;height:'+l[3]+'px';camada.appendChild(d);});
     ceu(nome);
+    if(C.faisca){var fz=document.createElement('div');fz.className='faiscas';fz.style.cssText='left:'+(C.faisca[0]-C.faisca[2]/2)+'px;top:'+(C.faisca[1]-14)+'px;width:'+C.faisca[2]+'px';   /* trio elétrico dormindo: faíscas */
+      for(var fi=0;fi<6;fi++){var sp=document.createElement('i');sp.style.left=(8+Math.random()*84)+'%';sp.style.top=(Math.random()*60)+'%';sp.style.animationDelay=(Math.random()*1.6).toFixed(2)+'s';fz.appendChild(sp);}
+      camada.appendChild(fz);var fzv=function(){fz.style.display=CEU&&CEU.escuro>.45?'':'none';};fzv();setInterval(fzv,2000);}
     terra=[];agua=[];for(var y=0;y<C.andar.length;y++)for(var x=0;x<C.andar[y].length;x++){var c=C.andar[y][x];if(c==='.')terra.push([x,y]);else if(c==='~')agua.push([x,y]);}
     var CAMA={};Object.keys(D.cenas).forEach(function(k){var cn=D.cenas[k];if(cn.dorme)(cn.baias||[]).forEach(function(b){CAMA[b[0]]=k;});});
     var lista=C.dorme?D.mons.filter(function(m){return CAMA[m.r]===nome;}):D.mons.filter(function(m){return m.a===nome;});
@@ -399,7 +402,7 @@ document.addEventListener('click',function(e){
       if(C.dorme){(C.baias||[]).forEach(function(c){if(c[0]===m.r)W.casa=c;});W.est=1;W.entrada=ENTRADA;}
       else if(nome==='vulcao'&&!m.npc){var fg=C.objs.filter(function(o){return o[0].indexOf('fogo')===0;});   /* dormem em volta das fogueiras */
         if(fg.length){var k=ws.length,o=fg[k%fg.length],t=D.tam[o[0]],an=(Math.floor(k/fg.length)*2.1+k)*1.3;W.casa=[m.r,Math.round(o[1]+t[0]/2+Math.cos(an)*(t[0]/2+16)),Math.round(o[2]+t[1]+6+Math.sin(an)*10),'fogo'];}}
-      else if(CAMA[m.r]){var sx=null,sd=1e9;Object.keys(C.saidas||{}).forEach(function(l){var q=C.saidas[l];sx=sx||q;});   /* à noite sai pela trilha mais perto */
+      else if(CAMA[m.r]||m.a!==nome){var sx=null,sd=1e9;Object.keys(C.saidas||{}).forEach(function(l){var q=C.saidas[l];sx=sx||q;});   /* à noite sai pela trilha mais perto */
         W.saiPor=function(){var best=null,bd=1e9;Object.keys(C.saidas||{}).forEach(function(l){var q=C.saidas[l],dd=Math.hypot(q[1]-W.x,q[2]-W.y);if(dd<bd){bd=dd;best=q;}});return best;};
         if(sx)W.casa=[m.r,sx[1],sx[2],'sai'];}
       W.r=Math.max(4,(m.lw||20)*(m.k||1)*.32);W.h=Math.max(22,(m.lw||20)*(m.k||1)*.95);

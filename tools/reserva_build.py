@@ -456,7 +456,7 @@ class Cena:
                 x = xs[len(xs) // 2]; saidas[lado] = [dest, x * T + T // 2, 36 if lado == 'T' else CH * T - 4]
         return {'andar': andar, 'objs': objs, 'saidas': saidas, 'm': {'g': G4, 'mw': mw, 'mh': mh, 'b': base64.b64encode(np.packbits(mk.flatten()).tobytes()).decode()},
                 'fios': [[int(a[0] * T), int((a[1] + 1) * T - 112), int(b[0] * T), int((b[1] + 1) * T - 112)] for a, b in s.FIOS],
-                'lava': [[x0 * T, y0 * T, w * T, h * T] for x0, y0, w, h in s.LAVA], 'baias': s.BAIAS, 'dorme': s.nome in AB.NOMES_DORME}
+                'lava': [[x0 * T, y0 * T, w * T, h * T] for x0, y0, w, h in s.LAVA], 'baias': s.BAIAS, 'dorme': s.nome in AB.NOMES_DORME, 'faisca': getattr(s, 'FAISCA', None)}
 
 def chapa(rr):
     t = Image.new('RGBA', (T, T)); d = ImageDraw.Draw(t); v = rr.randint(-6, 6)
@@ -693,33 +693,35 @@ def c_dormir(nome):
         n_ = 0
         for g, itens in grupos.items():
             zx0, zy0, zx1, zy1 = zonas[g]
-            if g == 'amigos':   # dormem juntos numa toca só
-                w = sum(t[1] for t in itens) + 8; h = max(t[2] for t in itens)
+            if g == 'amigos':   # dormem juntos e grudados numa toca só
+                passo = [max(14, int(t[1] * .45)) for t in itens]
+                w = sum(passo[:-1]) + itens[-1][1] + 10; h = max(t[2] for t in itens)
                 im, pe = AB.cama(nome, w, h); nm = f'cama_{nome}_{n_}'; n_ += 1; add(nm, im, 2); NATIVO.add(nm)
                 x = (zx0 + zx1 - im.width) // 2; yy = (zy0 + zy1 - im.height) // 2; c.CHAO.append((nm, x, yy))
-                cx = x + 8
-                for t in itens: c.BAIAS.append([t[0], cx + t[1] // 2, yy + pe, nome]); cx += t[1]
+                cx = x + 5 + itens[0][1] // 2
+                for k, t in enumerate(itens): c.BAIAS.append([t[0], cx, yy + pe - (2 if k == 1 else 0), nome]); cx += passo[k]
+                c.FAISCA = [x + im.width // 2, yy + pe - h - 4, im.width]
                 continue
             camas = [(t, AB.cama(nome, t[1], t[2])) for t in itens]
-            gap = 22; fil = [[]]; larg = 0
-            for item in camas:
-                w = item[1][0].width + gap
-                if fil[-1] and larg + w > zx1 - zx0: fil.append([]); larg = 0
-                fil[-1].append(item); larg += w
-            alts = [max(im.height for _, (im, _) in f) for f in fil]
-            sobra = (zy1 - zy0) - sum(alts); gy = max(10, min(40, sobra // (len(fil) + 1)))
-            y = zy0 + max(0, (sobra - gy * (len(fil) - 1)) // 2)
-            for f, alt in zip(fil, alts):
-                tot = sum(im.width + gap for _, (im, _) in f) - gap; x = (zx0 + zx1 - tot) // 2
-                for t, (im, pe) in f:
-                    nm = f'cama_{nome}_{n_}'; n_ += 1; add(nm, im, im.height - 8 if nome == 'caverna' else 2); NATIVO.add(nm)
-                    yy = y + alt - im.height + c.rr.randint(-4, 4)
-                    if nome == 'caverna': c.OBJ.append((nm, x, yy))
-                    else: c.CHAO.append((nm, x, yy))
-                    for ty in range(yy // T, (yy + im.height) // T + 1):
-                        for tx in range(x // T, (x + im.width) // T + 1): c.LIVRE.add((tx, ty))
-                    c.BAIAS.append([t[0], x + im.width // 2, yy + pe, nome]); x += im.width + gap
-                y += alt + gy
+            # espalhadas ao acaso dentro da região do grupo, sem encostar uma na outra
+            rr = random.Random(hash((nome, g)) & 0xffff); feitos = []
+            def cabe(x, y, im, m=16):
+                return all(x + im.width + m <= a or a2 + m <= x or y + im.height + m <= b or b2 + m <= y for a, b, a2, b2 in feitos)
+            for t, (im, pe) in sorted(camas, key=lambda q: -q[1][0].width * q[1][0].height):
+                pos = None
+                for m in (26, 18, 10, 4):
+                    for _ in range(400):
+                        x = rr.randint(zx0, max(zx0, zx1 - im.width)); y = rr.randint(zy0, max(zy0, zy1 - im.height))
+                        if cabe(x, y, im, m): pos = (x, y); break
+                    if pos: break
+                if not pos: pos = (rr.randint(zx0, max(zx0, zx1 - im.width)), rr.randint(zy0, max(zy0, zy1 - im.height)))
+                x, yy = pos; feitos.append((x, yy, x + im.width, yy + im.height))
+                nm = f'cama_{nome}_{n_}'; n_ += 1; add(nm, im, im.height - 8 if nome == 'caverna' else 2); NATIVO.add(nm)
+                if nome == 'caverna': c.OBJ.append((nm, x, yy))
+                else: c.CHAO.append((nm, x, yy))
+                for ty in range(yy // T, (yy + im.height) // T + 1):
+                    for tx in range(x // T, (x + im.width) // T + 1): c.LIVRE.add((tx, ty))
+                c.BAIAS.append([t[0], x + im.width // 2, yy + pe, nome])
     # enfeites em volta, sem cobrir as camas
     if nome == 'ninhos': terra_sob(c, borda_arvores(c, ['arv_r1', 'arv_r2', 'arv_r3'], 26, 3, 2.6)); c.espalha(['arb1', 'arb2', 'arb3'], 8, 2.2, 1)
     elif nome == 'celeiro':
