@@ -1,6 +1,6 @@
 """Paredes invisíveis do PokeRanch no contorno exato de cada item (Bruno, 30/12: "tudo tem que contornar exatamente o item que está ali").
 Refaz, em tools/reserva.json, a máscara fina (4 px) pelo contorno da imagem de cada objeto e libera os quadrados de 16 px
-que só estavam bloqueados por baixo de objetos. Água, borda de água e lava continuam como estavam.
+que só estavam bloqueados por baixo de objetos. Lava pelo desenho do chão (pixels vermelhos); água numa máscara própria (m.a) pela cor da água, que o site usa no lugar dos quadrados de 16 px.
 Árvores, palmeiras, cactos e torres: só o pé (tronco/base) bloqueia, para dar para passar por trás da copa, como nos jogos."""
 import json, base64, os, numpy as np
 from PIL import Image
@@ -32,6 +32,8 @@ def aplica(d, raiz='.'):
             t = d['tam'][o[0]]; x, y = o[1], o[2]
             fica[max(0, y // g):min(mh, (y + t[1] + 6) // g + 1), max(0, (x - 2) // g):min(mw, (x + t[0] + 2) // g + 1)] = True
         novo[ret & ~fica] = 0
+        for lx, ly, lw, lh in C['lava']:   # tira a margem larga que o reserva_build punha em volta da lava
+            novo[max(0, (ly - 6) // g):min(mh, -(-(ly + lh + 18) // g)), max(0, (lx - 8) // g):min(mw, -(-(lx + lw + 8) // g))] = 0
         # 2) carimba o contorno de cada objeto
         for o in objs:
             if o[0].startswith(MANTEM): continue
@@ -46,22 +48,39 @@ def aplica(d, raiz='.'):
                 for gx in range(max(0, x // g), min(mw, (x + w) // g + 1)):
                     x0, x1 = max(0, gx * g - x), max(0, min(w, gx * g + g - x))
                     if x1 > x0 and linha[:, x0:x1].any(): novo[gy, gx] = 1
-        # 2b) lava continua bloqueada inteira, com a mesma margem do reserva_build
-        for lx, ly, lw, lh in C['lava']:
-            novo[max(0, (ly - 6) // g):min(mh, -(-(ly + lh + 18) // g)), max(0, (lx - 8) // g):min(mw, -(-(lx + lw + 8) // g))] = 1
+        # 2b) lava e água pelo desenho do chão (Bruno, 30/12: contorno exato também na lava e na margem da água)
+        chao = np.array(Image.open(os.path.join(raiz, 'img/reserva', nome + '.png')).convert('RGB')).astype(int)
+        Hp, Wp = chao.shape[:2]
+        def celulas(px):   # px: matriz bool do tamanho do chão → células de 4 px com ao menos metade marcada
+            q = px[:mh * g, :mw * g].reshape(mh, g, mw, g).mean(axis=(1, 3)); return q >= .5
+        if C['lava']:
+            r, gg, bb = chao[..., 0], chao[..., 1], chao[..., 2]; vermelho = (r > 95) & (gg < 80) & (bb < 60) & (r > 1.8 * gg)
+            perto = np.zeros((Hp, Wp), bool)
+            for lx, ly, lw, lh in C['lava']: perto[max(0, ly - 12):ly + lh + 12, max(0, lx - 12):lx + lw + 12] = True
+            novo[celulas(vermelho & perto)] = 1
+        A0 = C['andar']; cores = {}
+        for ty, row in enumerate(A0):
+            for tx, ch in enumerate(row):
+                if ch == '~':
+                    for c in map(tuple, chao[ty * T:(ty + 1) * T, tx * T:(tx + 1) * T].reshape(-1, 3)): cores[c] = cores.get(c, 0) + 1
+        if cores:
+            cor = np.array(max(cores, key=cores.get)); molhado = np.abs(chao - cor).sum(2) <= 12
+            m['a'] = base64.b64encode(np.packbits(celulas(molhado).astype(np.uint8).flatten()).tobytes()).decode()
+        else: m.pop('a', None)
         # 3) quadrados de 16 px: libera os '#' que estão debaixo de objetos, longe de água e de lava
         A = [list(r) for r in C['andar']]; H, W = len(A), len(A[0])
         lava = set()
         for lx, ly, lw, lh in C['lava']:
             for ty in range(ly // T - 1, (ly + lh) // T + 2):
                 for tx in range(lx // T - 1, (lx + lw) // T + 2): lava.add((tx, ty))
-        sob = set()
+        sob = set(q for q in lava if 0 <= q[0] < W and 0 <= q[1] < H)
         for o in objs:
             t = d['tam'][o[0]]; x, y = o[1], o[2]
             for ty in range(max(0, y // T), min(H, (y + t[1] + 6) // T + 2)):   # +1 quadrado em volta: o prédio marcava um a mais
                 for tx in range(max(0, x // T - 1), min(W, (x + t[0] - 1) // T + 2)): sob.add((tx, ty))
         for tx, ty in sob:
-            if A[ty][tx] != '#' or (tx, ty) in lava: continue
+            if A[ty][tx] != '#': continue
+            if (tx, ty) in lava: A[ty][tx] = '.'; continue
             if any(0 <= ty + j < H and 0 <= tx + i < W and A[ty + j][tx + i] == '~' for j in (-1, 0, 1) for i in (-1, 0, 1)): continue
             A[ty][tx] = '.'
         C['andar'] = [''.join(r) for r in A]
