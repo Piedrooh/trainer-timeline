@@ -585,21 +585,37 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
     ordem = [('centro', 'Posto'), ('floresta', 'Floresta'), ('campo', 'Campo'), ('neve', 'Neve'), ('jardim', 'Jardim'), ('dojo', 'Dojo'), ('usina', 'Usina'),
              ('montanha', 'Montanha'), ('escura', 'Pântano'), ('lago', 'Lago'), ('vale', 'Vale dos Dragões'), ('vulcao', 'Vulcão'),
              ('celeiro', 'Celeiro')]
-    chips = ''.join(f'<button type="button" class="ir" data-ir="{a}">{H.escape(n)}</button>' for a, n in ordem)
+    chips = ''.join(f'<button type="button" class="ir" data-ir="{a}"><img alt="" src="{u}img/reserva/{a}.png?v={dados["v"]}">{H.escape(n)}</button>' for a, n in ordem)
     EUN = {k: ','.join(map(str, v)) for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reserva_treinador.json'))).items()}
     body = f'''<div class="pg th-3ds reserva" style="--rc:#3f9a4f">
 {fundo('#3f9a4f', '', u)}
-<header class="top"><a class="gbtn wide back" href="index.html">{SETA_E}<span>Trainer Timeline</span></a><span class="sp"></span></header>
+<header class="top">
+  <a class="voltar" href="index.html">{SETA_E}<span>Trainer Timeline</span></a>
+  <img class="marca" src="{u}img/ranch-logo.webp" alt="Pokémon Ranch">
+  <span class="sp"></span><span class="perfil">Piedro<img src="{u}img/retrato-piedro-2.png" alt=""></span>
+</header>
 <main>
-<section class="hero rh">
-  <h2 class="hn">PokeRanch</h2>
-  <p class="hg">Os Pokémon do time vivem aqui, cada um no seu habitat. Escolha uma área e toque em um Pokémon para ver o apelido.</p>
-</section>
-<nav class="irs" aria-label="Áreas da reserva">{chips}<button type="button" class="zm" aria-pressed="false">Aproximar</button><button type="button" class="tela">Tela cheia</button><button type="button" class="som" aria-pressed="false">Som desligado</button></nav>
-<div class="eus"><span>Passear como</span><button type="button" class="eu-bt" data-eu="piedro" data-n="{EUN['piedro']}" aria-pressed="false">Menino</button><button type="button" class="eu-bt" data-eu="solana" data-n="{EUN['solana']}" aria-pressed="false">Menina</button><small>Setas ou WASD, ou toque no mapa</small></div>
-<div class="mapa-box"><div class="mapa" style="width:{dados['w']}px;height:{dados['h']}px"><img class="chao" src="{u}img/reserva/centro.png?v={dados['v']}" width="{dados['w']}" height="{dados['h']}" alt="Mapa da área da reserva"></div></div>
+<div class="painel">
+  <nav aria-label="Áreas do rancho" class="areas">
+    <div class="titulo-areas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Áreas <small></small></div>
+    <div class="irs" id="lista-areas">{chips}</div>
+    <button class="mais" type="button" aria-controls="lista-areas">Mais áreas</button>
+  </nav>
+  <section class="visor" aria-label="Mapa do rancho">
+    <div class="comandos">
+      <h1 aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22Q-3 7 8 3Q12 1 16 3Q27 7 12 22M15 10a3 3 0 1 0-6 0 3 3 0 1 0 6 0"/></svg><span>Posto</span></h1>
+      <button type="button" class="som" aria-pressed="false">Som desligado</button>
+      <button type="button" class="zm" aria-pressed="false">Aproximar</button>
+      <button type="button" class="tela">Tela cheia</button>
+    </div>
+    <div class="mapa-box"><div class="mapa" style="width:{dados['w']}px;height:{dados['h']}px"><img class="chao" src="{u}img/reserva/centro.png?v={dados['v']}" width="{dados['w']}" height="{dados['h']}" alt="Mapa da área da reserva"></div></div>
+  </section>
+</div>
+<div class="eus"><span>Passear como</span><button type="button" class="eu-bt" data-eu="piedro" data-n="{EUN['piedro']}" aria-pressed="false">Menino</button><button type="button" class="eu-bt" data-eu="solana" data-n="{EUN['solana']}" aria-pressed="false">Menina</button><small>Use as setas, WASD ou toque no mapa.</small><span class="dica">Toque em um Pokémon para ver o apelido.</span></div>
 <details class="creditos"><summary class="gbtn wide">Créditos</summary><p class="foot cred">{credito}</p></details>
 </main></div>
 <script type="application/json" id="reserva-dados">{js}</script>
 <script src="tt.{V}.js"></script><script src="{u}app.js"></script></body></html>'''
-    return HEAD.format(title='PokeRanch · Trainer Timeline', u=u, css=f'tt.{V}.css') + body
+    head = HEAD.format(title='PokeRanch · Trainer Timeline', u=u, css=f'tt.{V}.css')
+    ui = f'<link rel="stylesheet" href="{u}rancho-ui.css">\n<script defer src="{u}rancho-ui.js"></script>\n'
+    return head.replace('</head>', ui + '</head>') + body
