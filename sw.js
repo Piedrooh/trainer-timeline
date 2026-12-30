@@ -2,7 +2,7 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-ce45633534',IMG='tt-img-1';
+var CACHE='tt-01032a83b8',IMG='tt-img-1';
 var FILES=[
 "./",
 "app.js",
@@ -47,7 +47,9 @@ var FILES=[
 "tt.01b96952.js"
 ];
 self.addEventListener('install',function(e){
-  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES);}).then(function(){return self.skipWaiting();}));
+  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES);}).then(function(){
+    // Atualiza apenas o treinador, sem apagar os mapas já baixados.
+    return caches.open(IMG).then(function(c){return c.add(new Request('img/reserva/treinador/piedro.png?v=5',{cache:'reload'}));});}).then(function(){return self.skipWaiting();}));
 });
 self.addEventListener('activate',function(e){
   e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('tt-')===0&&k!==CACHE&&k!==IMG;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));
