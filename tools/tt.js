@@ -710,7 +710,15 @@ function RanchV3(profiles, options) {
     }
     return saida;
   }
+  /* centro do Dojo é da luta (Bruno, 30/12): quem não está lutando não para, não dorme e não passeia ali, e sai quando começa uma batalha */
+  function naArena(x,y){return C===D.cenas.dojo&&x>292&&x<428&&y>192&&y<276;}
+  function saiDaArena(W){var p=null;for(var k=0;k<20&&!p;k++){var q=lugar(W);if(q&&!naArena(q[0],q[1]))p=q;}
+    if(!p){var bx=W.x<360?284:436;p=[bx,Math.min(Math.max(W.y,200),268)];}
+    if(W.st==='fila'){W.q=[];W.cur=null;semBalao(W);}W.dormindo=0;W.saiArena=1;W.st='vai';W.chegou=0;W.vt=0;W.tx=p[0];W.ty=p[1];W.lado0=W.d||0;W.rota=rota(W,p[0],p[1])||[];folha(W);}
+  function limpaArena(exc){ws.forEach(function(O){if(exc.indexOf(O)>=0||O.luta||O.treinando||O.emCasa||O.indo||O.fora||O.viagem||O.segue||O.vem||O.brinca||O.eu||O.m.npc||(O.voa&&O.alt>0)||O.saiArena)return;
+      if(naArena(O.x,O.y))saiDaArena(O);});}
   function iniciarPasseio(W,tx,ty,desvio){
+    if(!W.luta&&naArena(tx,ty))return false;
     var caminho=trajeto(W,tx,ty,false,desvio);
     if(!caminho.length)return false;
     var p=caminho.shift();
@@ -942,7 +950,7 @@ function RanchV3(profiles, options) {
     if(!explorar&&W.fav&&Math.random()<J.fv&&(q=perto3(W,W.fav[0],W.fav[1],2)))return q;   /* volta ao lugar favorito */
     if(!explorar&&Math.random()<.3){var am=ws.filter(function(O){return O!==W&&amigo(W,O)&&O.nada===W.nada&&!O.emCasa&&!O.fora;});
       if(am.length){var O=sorteia(am);if(q=perto3(W,Math.floor(O.x/T),Math.floor(O.y/T),2))return q;}}   /* anda perto dos amigos */
-    for(var k=0;k<80;k++){var c=sorteia(l),x=c[0]*T+T/2,y=c[1]*T+T-3;if(W.voa&&W.alt>0||pode(W,x,y)&&(k>60||!perto(W,x,y)))return [x,y];}return null;}
+    for(var k=0;k<80;k++){var c=sorteia(l),x=c[0]*T+T/2,y=c[1]*T+T-3;if(!W.luta&&naArena(x,y))continue;if(W.voa&&W.alt>0||pode(W,x,y)&&(k>60||!perto(W,x,y)))return [x,y];}return null;}
   function alvo(W,explorar){var tentativas=0;for(var k=0;k<30;k++){var p=lugar(W,explorar);if(!p)return false;var dx=p[0]-W.x,dy=p[1]-W.y,dd=Math.hypot(dx,dy);if(dd<8)continue;
       var tx=p[0],ty=p[1];if(!(W.voa&&W.alt>0)&&dd>T*8){tx=W.x+dx/dd*T*8;ty=W.y+dy/dd*T*8;if(!pode(W,tx,ty))continue;}
       if(W.voa&&W.alt>0){W.tx=tx;W.ty=ty;return true;}
@@ -978,6 +986,7 @@ function RanchV3(profiles, options) {
     if(W.segue||W.vem||W.brinca){passoJunto(W,dt);return;}   /* com o treinador (Fase 4) */
     /* à noite cada um vai para a sua baia (ou toca/buraco) e dorme; de manhã sai */
     if(!W.viagem&&!W.casa&&!W.luta&&!W.m.npc){var nt0=CEU&&CEU.dormir;   /* sem cama: à noite deita onde está e dorme até de manhã */
+      if(nt0&&!W.dormindo&&W.st!=='vai'&&!(W.voa&&W.alt>0)&&naArena(W.x,W.y)){saiDaArena(W);return;}
       if(nt0&&!W.dormindo&&W.st!=='vai'&&!(W.voa&&W.alt>0)){W.dormindo=1;W.st=W.m.z?'dorme':'para';W.tt=1e9;folha(W);}
       else if(!nt0&&W.dormindo){W.dormindo=0;W.st='para';W.tt=1+Math.random()*3;folha(W);}
       if(W.dormindo)return;}
@@ -997,11 +1006,12 @@ function RanchV3(profiles, options) {
         if(W.emCasa)return;}}
     if(W.st==='fila'){if(W.tt<=0)proximo(W);return;}
     if(W.st==='vai'){if(W.chegou)return;var pt=W.rota[0]||[W.tx,W.ty],ex=pt[0]-W.x,ey=pt[1]-W.y,ed=Math.hypot(ex,ey);
-      if(ed<2){if(W.rota.length){W.rota.shift();return;}W.chegou=1;W.d=W.lado0;folha(W);return;}
+      if(ed<2){if(W.rota.length){W.rota.shift();return;}W.chegou=1;W.d=W.lado0;if(W.saiArena){W.saiArena=0;W.st='para';W.tt=1+Math.random()*2;}folha(W);return;}
       var st=Math.min(ed,26*dt);W.d=dirDe(ex,ey);W.x+=ex/ed*st;W.y+=ey/ed*st;W.vt=(W.vt||0)+dt;if(W.vt>20){W.x=W.tx;W.y=W.ty;W.rota=[];}return;}
     procura(W,dt);
     if(W.st==='acao'){if(W.volta>=W.vezes){W.st='para';folha(W);W.tt=1+Math.random()*3;}return;}
     if(W.st==='dorme'){if(W.tt<=0){W.st='para';folha(W);W.tt=2+Math.random()*3;}return;}
+    if(W.st==='para'&&W.tt<=0&&!W.luta&&!W.treinando&&naArena(W.x,W.y)){saiDaArena(W);return;}
     if(W.st==='para'){if(W.tt<=0){var r=Math.random(),m=W.m,mem=V3.state(m);
         if(mem&&livreP(W)&&!m.npc&&!W.alt){
           if(V3ready&&!DESC&&V3.pilot(m)&&mem.area===ATUAL&&!(CEU&&CEU.dormir)){
@@ -1221,10 +1231,10 @@ function RanchV3(profiles, options) {
     clearTimeout(TD);if(nome==='dojo'&&!calmo){var serial=sceneSerial,arena=function(){if(C!==D.cenas.dojo||serial!==sceneSerial)return;
         var l=ws.filter(function(W){var r=V3.state(W.m);return r&&r.energy>=28&&W.m.ba&&W.m.hu&&livreP(W);});
         if(l.length>=2){var nov=l.filter(function(W){return !W.lutouDojo;}),A=nov.length?nov[Math.floor(Math.random()*nov.length)]:l[Math.floor(Math.random()*l.length)];l.splice(l.indexOf(A),1);var B=sorteia(l.filter(function(w){return !V3.recentPair(A.m,w.m);}).length?l.filter(function(w){return !V3.recentPair(A.m,w.m);}):l),cx=22*T+T/2,cy=14*T+8;
-          A.lutouDojo=B.lutouDojo=1;   /* regra do Dojo (Bruno, 30/12): quem entra, visitante ou morador, luta; quem ainda não lutou vai primeiro */
+          A.lutouDojo=B.lutouDojo=1;limpaArena([A,B]);   /* regra do Dojo (Bruno, 30/12): quem entra, visitante ou morador, luta; quem ainda não lutou vai primeiro */
           if(A.x>B.x){var tmp=A;A=B;B=tmp;}
           [[A,cx-38,2],[B,cx+38,6]].forEach(function(z){var W=z[0];W.luta=1;W.st='vai';W.chegou=0;W.vt=0;W.tx=z[1];W.ty=cy;W.lado0=z[2];W.rota=rota(W,z[1],cy);folha(W);});
-          var espera=function(){if(C!==D.cenas.dojo||serial!==sceneSerial)return;if(!(A.chegou&&B.chegou)){TD=setTimeout(espera,300);return;}
+          var espera=function(){if(C!==D.cenas.dojo||serial!==sceneSerial)return;limpaArena([A,B]);if(!(A.chegou&&B.chegou)){TD=setTimeout(espera,300);return;}
             encaraLuta(A,B);var rounds=4+Math.floor(Math.random()*3),g=golpes(A,B,rounds),vence=V3.chooseWinner(A.m,B.m)===A.m?A:B,perde=vence===A?B:A;
             A.finalCombate=B.finalCombate={pending:2,winner:vence,loser:perde,rounds:rounds,scope:V3scope};
             var fimV=[{s:vence.m.i,t:.5},{s:vence.m.x[vence.m.x.length-1]||vence.m.i,n:2,b:'alegria'}],fimP=[{s:perde.m.hu,n:1,b:'suor'},{s:perde.m.i,t:1.6}];
@@ -1232,7 +1242,7 @@ function RanchV3(profiles, options) {
             fila(B,[{s:B.m.i,t:1.4,b:'batalha'},{s:B.m.i,t:.1,b:0}].concat(g[1],B===vence?fimV:fimP),40);
             perde.treinar=1;TD=setTimeout(arena,9000+Math.random()*7000);};   /* mais batalhas (Bruno, 30/12); quem perde vai treinar */
           espera();}
-        else TD=setTimeout(arena,4000);};
+        else{limpaArena([]);TD=setTimeout(arena,4000);}};
       TD=setTimeout(arena,2500);}
     if(location.hash.slice(1)!==nome)history.replaceState(null,'','#'+nome);
     box.scrollTo(0,0);ajusta();if(EU&&de&&box.style.overflow==='auto'){box.scrollLeft=EU.x*S-box.clientWidth/2;box.scrollTop=EU.y*S-box.clientHeight/2;ajusta();}
