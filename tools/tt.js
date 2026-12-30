@@ -38,7 +38,7 @@ function ttLe(col){
 function ttSlug(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 var TT_FBP=null;function ttFb(){if(!TT_FBP)TT_FBP=new Promise(function(ok,no){if(window.TTFB){TTFB.init(TT_FB);return ok(TTFB);}var s=document.createElement('script');s.src=TT_BASE+'fb.js';s.onload=function(){TTFB.init(TT_FB);ok(TTFB);};s.onerror=no;document.head.appendChild(s);});return TT_FBP;}
 /* régua fiel do rancho (Bruno, 30/12): altura na Pokédex (m) -> altura do corpo na tela (px); igual a regua_px em tools/paginas.py */
-function ttTamK(h,ch){var px=Math.max(14,Math.min(80,22*Math.pow(h/.4,.75)));return Math.max(.5,Math.min(3.2,Math.round(px/Math.max(1,ch)*100)/100));}
+function ttTamK(h,ch){var px=Math.max(14,Math.min(110,22*Math.pow(h/.4,.8)));return Math.max(.5,Math.min(3.2,Math.round(px/Math.max(1,ch)*100)/100));}
 var TT_ESP=null;function ttEspecies(){if(!TT_ESP)TT_ESP=fetch(TT_BASE+'especies.json').then(function(r){return r.json();});return TT_ESP;}
 
 /* medidor de quadros por segundo, só com ?fps no endereço (para conferir a velocidade) */
