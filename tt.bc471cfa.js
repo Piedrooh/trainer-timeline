@@ -1305,7 +1305,7 @@ function RanchV3(profiles, options) {
           m.ch=y1-y0+1;m.lw=x1-x0+1;
           /* tamanho pela altura da Pokédex, a mesma régua dos moradores antigos (Bruno, 30/12: o Raichu estava pequeno) */
           var tam=ttEspecies().then(function(L){var e=null;(L||[]).forEach(function(v){if(v[0]===+p.dex&&(!e||(p.fm?v[6]&&String(v[6]).split('/').pop()===String(p.fm).split('/').pop().padStart(4,'0'):!v[6])))e=v;});
-            if(e&&e[3]&&!({149:1})[+p.dex])m.k=ttTamK(e[3]/10,m.ch);}).catch(function(){});
+            if(e&&e[3]&&!({149:1})[+p.dex])m.k=Math.max(m.k,ttTamK(e[3]/10,m.ch));}).catch(function(){});
           return tam.then(function(){return new Promise(function(ok){at.toBlob(function(bl){m.at=[URL.createObjectURL(bl),at.width,at.height];ok(m);});});});});});}
     var TDX=(location.search.match(/[?&]tt-dex=(\d+)/)||[])[1];   /* teste: simula um Pokémon novo no rancho */
     Promise.all([ttLe('time'),ttLe('edicoes')]).then(function(r){var muda={};
