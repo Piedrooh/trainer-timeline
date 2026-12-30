@@ -28,6 +28,15 @@ assert.equal(e.home,'vale');assert.equal(e.area,'vale');assert.equal(e.wins,1);a
 assert.equal(copy.trip({id:'water',a:'lago',n:1,nature:'Hardy'},false,9),null);
 assert.equal(copy.pilot({id:'bird',a:'floresta',v:1}),true);
 for(const nature of Object.keys(c.PERFIS)){const n={id:nature,a:'campo',nature};const r=copy.state(n);t+=60e3;copy.tick(n,{activity:'rest',hour:12});assert(r.energy>=78);for(let h of [2,7,12,16,19,23])assert(['idle','walk','rest','sleep','return'].includes(copy.routine(n,h)));}
+// Companion (phase 4): outside the population count, no trips while following, free entry, normal way home.
+{let t2=1e9,s=c.RanchV3(c.PERFIS,{world:graph,now:()=>t2,random:()=>0.4}),k={id:'comp',a:'campo',nature:'Jolly'},w={id:'fish',a:'lago',n:1,nature:'Hardy'};
+ let q=s.state(k);s.state(w);const before=s.pop('campo');assert.equal(s.follow(w),false);assert(s.follow(k));assert(s.following(k));assert.equal(s.pop('campo'),before-1);
+ q.energy=q.curiosity=100;q.nextTrip=1;t2+=1e6;assert.equal(s.trip(k,false,9,'limpo'),null);
+ assert(s.accompany(k,'neve'));assert.equal(q.area,'neve');assert.equal(q.home,'campo');assert.equal(s.trip(k,true,22),null);
+ let again=c.RanchV3(c.PERFIS,{world:graph,now:()=>t2,initial:s.snapshot()});assert(again.following(k));assert.equal(again.state(k).area,'neve');
+ assert(s.release(k));assert(!s.following(k));assert.equal(q.target,'campo');t2+=6000;assert.equal(s.trip(k,false,9,'limpo'),s.route(k,'neve','campo')[0]);
+ s.follow(k);assert(s.follow({id:'other',a:'jardim',nature:'Calm'}));assert(!s.following(k));s.sendHome(k);assert.equal(q.area,'campo');
+ const a0=q.affinity;let gains=[],last=a0;for(let i=0;i<9;i++){s.play(k);gains.push(q.affinity-last);last=q.affinity;}assert.deepEqual(gains.slice(0,5),[4,3,2,1,1]);assert.equal(s.play(k),'sono');t2+=700000;s.play(k);assert.equal(q.affinity-last>=1,true);}
 for(const count of [30,100,300,500]){
  let sim=c.RanchV3(c.PERFIS,opts),homes=Object.keys(graph),arr=Array.from({length:count},(_,i)=>({id:'m'+i,a:homes[i%homes.length],nature:Object.keys(c.PERFIS)[i%25]}));
  arr.forEach(m=>sim.state(m));let start=performance.now(),moves=0;

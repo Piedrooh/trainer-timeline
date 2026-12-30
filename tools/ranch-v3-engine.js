@@ -13,7 +13,7 @@ function RanchV3(profiles, options) {
   var cap=options.cap||8, closed=options.closed||['celeiro'];
   var cnt=null,cntAt=0;
   function pop(a,me){
-    if(!cnt||now()!==cntAt){cnt=Object.create(null);cntAt=now();for(var id in data.residents){var x=data.residents[id];cnt[x.area]=(cnt[x.area]||0)+1;if(x.target&&x.target!==x.area)cnt[x.target]=(cnt[x.target]||0)+1;}}
+    if(!cnt||now()!==cntAt){cnt=Object.create(null);cntAt=now();for(var id in data.residents){if(id===data.follow)continue;var x=data.residents[id];cnt[x.area]=(cnt[x.area]||0)+1;if(x.target&&x.target!==x.area)cnt[x.target]=(cnt[x.target]||0)+1;}}
     // Counts who is there plus who is on the way, so a hub full of passers-by takes no new visitors.
     var y=me&&data.residents[me],n=cnt[a]||0;return y&&(y.area===a||y.target===a)?n-1:n;}
   function limit(){var n=0;for(var id in data.residents)n++;var open=Object.keys(edges).filter(function(a){return closed.indexOf(a)<0;}).length||1;return Math.max(cap,Math.ceil(n/open)+1);}
@@ -45,11 +45,11 @@ function RanchV3(profiles, options) {
   var fields=['energy','social','curiosity','comfort','affinity'];
   var moods=['calm','happy','curious','tired','lonely','uncomfortable','excited','frustrated'];
   function clamp(v,min,max,def){return typeof v==='number'&&Number.isFinite(v)?Math.max(min,Math.min(max,v)):def;}
-  function blank(){return {version:3,residents:Object.create(null),bonds:Object.create(null),dojo:[]};}
+  function blank(){return {version:3,residents:Object.create(null),bonds:Object.create(null),dojo:[],follow:''};}
   function validId(id){return typeof id==='string'&&id.length>0&&id.length<=160&&!/^(?:__proto__|constructor|prototype)$/.test(id);}
   function profile(m){return Object.prototype.hasOwnProperty.call(profiles,m.nature)?profiles[m.nature]:[50,55,50,50,22];}
   function pilot(m){return !!(m.id&&!m.npc&&!m.n&&known(m.a));}
-  function fresh(m){var p=profile(m);return {home:m.a,area:m.a,energy:78,social:72,curiosity:45+p[3]*.3,comfort:82,affinity:20,mood:'calm',last:now(),nextTrip:now()+60000+random()*180000,target:null,visitUntil:0,legReady:0,routine:'idle',xp:0,wins:0,losses:0,lastTouch:0,lastEmotion:0,lastEvent:'',position:null};}
+  function fresh(m){var p=profile(m);return {home:m.a,area:m.a,energy:78,social:72,curiosity:45+p[3]*.3,comfort:82,affinity:20,mood:'calm',last:now(),nextTrip:now()+60000+random()*180000,target:null,visitUntil:0,legReady:0,routine:'idle',xp:0,wins:0,losses:0,lastTouch:0,lastEmotion:0,plays:0,lastPlay:0,lastEvent:'',position:null};}
   function load(raw){
     data=blank();cnt=null;
     if(!raw||raw.version!==3)return;
@@ -64,14 +64,15 @@ function RanchV3(profiles, options) {
       r.legReady=clamp(x.legReady,0,now()+600000,0);
       r.routine=['idle','walk','rest','sleep','return'].indexOf(x.routine)>=0?x.routine:'idle';
       r.mood=moods.indexOf(x.mood)>=0?x.mood:'calm';
-      ['last','nextTrip','lastTouch','lastEmotion'].forEach(function(k){r[k]=clamp(x[k],0,now()+600000,r[k]);});
-      ['xp','wins','losses'].forEach(function(k){r[k]=Math.floor(clamp(x[k],0,1000000,0));});
+      ['last','nextTrip','lastTouch','lastEmotion','lastPlay'].forEach(function(k){r[k]=clamp(x[k],0,now()+600000,r[k]);});
+      ['xp','wins','losses','plays'].forEach(function(k){r[k]=Math.floor(clamp(x[k],0,1000000,0));});
       r.lastEvent=typeof x.lastEvent==='string'?x.lastEvent.slice(0,80):'';
       if(x.position&&typeof x.position.area==='string'&&Number.isFinite(x.position.x)&&Number.isFinite(x.position.y))r.position={area:x.position.area,x:x.position.x,y:x.position.y,d:Math.floor(clamp(x.position.d,0,7,0))};
       data.residents[id]=r;
     });
     Object.keys(raw.bonds||{}).forEach(function(k){var b=raw.bonds[k];if(!b||!validId(b.a)||!validId(b.b)||b.a===b.b)return;
       var pair=key(b.a,b.b);data.bonds[pair]={a:b.a,b:b.b,value:clamp(b.value,-100,100,0),last:clamp(b.last,0,now(),0),meetings:Math.floor(clamp(b.meetings,0,1000000,0))};});
+    if(validId(raw.follow)&&data.residents[raw.follow])data.follow=raw.follow;
     if(Array.isArray(raw.dojo))data.dojo=raw.dojo.filter(function(e){return e&&validId(e.winner)&&validId(e.loser)&&e.winner!==e.loser&&Number.isFinite(e.time);}).slice(-100).map(function(e){return {winner:e.winner,loser:e.loser,time:e.time,rounds:Math.floor(clamp(e.rounds,2,8,4))};});
   }
   function state(m){
@@ -79,6 +80,7 @@ function RanchV3(profiles, options) {
     var r=data.residents[m.id];
     if(!r){r=data.residents[m.id]=fresh(m);cnt=null;}
     if(r.home!==m.a||!pilot(m)&&r.area!==m.a||!known(r.area)&&r.area!==m.a){
+      if(data.follow===m.id)data.follow='';
       r.home=r.area=m.a;r.position=null;r.nextTrip=now()+120000;r.target=null;r.visitUntil=0;r.legReady=0;
     }
     if(r.target&&!known(r.target))r.target=null;
@@ -132,6 +134,32 @@ function RanchV3(profiles, options) {
     r.lastTouch=now();adjust(r,'affinity',3);adjust(r,'social',7);adjust(r,'comfort',2);
     r.mood=r.affinity>50?'excited':'happy';r.lastEmotion=now();r.lastEvent='trainer';return r.affinity>50?'amor':'alegria';
   }
+  // Companion: one resident walks with the trainer. It leaves the population count, takes no trips
+  // and may enter any map the trainer enters; released, it goes home through the normal travel rules.
+  function following(m){return !!m&&!!data.follow&&data.follow===m.id;}
+  function follow(m){
+    if(!m){data.follow='';cnt=null;return true;}
+    var r=state(m);if(!r||!pilot(m))return false;
+    data.follow=m.id;r.target=null;r.visitUntil=0;r.legReady=0;r.lastEvent='follow';cnt=null;return true;
+  }
+  function accompany(m,area){var r=state(m);if(!r||!following(m)||!known(area))return false;r.area=area;r.position=null;cnt=null;return true;}
+  // Returns false when there is no walkable way home: the caller sends the resident straight home.
+  function release(m){
+    var r=state(m);if(!r||!following(m))return true;
+    data.follow='';cnt=null;r.lastEvent='release';
+    if(r.area===r.home){r.nextTrip=now()+130000+random()*200000;return true;}
+    if(!route(m,r.area,r.home))return false;
+    r.target=r.home;r.legReady=now()+5000;return true;
+  }
+  function sendHome(m){var r=state(m);if(!r)return;if(following(m))data.follow='';r.area=r.home;r.target=null;r.position=null;r.nextTrip=now()+130000+random()*200000;cnt=null;}
+  // Playing: a varied routine is worth more than repeating it, so each throw in a row gives a little less.
+  function play(m){
+    var r=state(m);if(!r)return null;
+    if(now()-r.lastPlay>600000)r.plays=0;
+    adjust(r,'affinity',[4,3,2,1][Math.min(3,r.plays)]);adjust(r,'social',10);adjust(r,'curiosity',-3);adjust(r,'comfort',2);adjust(r,'energy',-4);
+    r.plays++;r.lastPlay=r.lastEmotion=now();r.mood=r.affinity>50?'excited':'happy';r.lastEvent='play';
+    return r.energy<24||r.plays>=8?'sono':r.affinity>50?'coracao':'alegria';
+  }
   function weight(m,name){var r=state(m);if(!r)return 0;
     return name==='recanto'?(100-r.energy)*.55+(100-r.comfort)*.32:
       name==='amigo'?(100-r.social)*.50:
@@ -155,7 +183,7 @@ function RanchV3(profiles, options) {
   // A resident moves one adjacent leg at a time; home never changes through travel.
   function trip(m,night,hour,weather){var r=state(m),k=r&&r.area+'>'+r.target,out=trip0(m,night,hour,weather);if(r&&r.area+'>'+r.target!==k)cnt=null;return out;}
   function trip0(m,night,hour,weather){
-    var r=state(m);if(!r||!pilot(m))return null;
+    var r=state(m);if(!r||!pilot(m)||following(m))return null;
     var t=now(),period=night?'night':phase(Number.isFinite(hour)?hour:12);
     var returning=period==='evening'&&!crowded(m)||period==='night'||m.a==='dojo'&&period==='afternoon'||r.energy<35||r.comfort<25;
     if(returning){if(r.area===r.home){r.target=null;return null;}r.target=r.home;}
@@ -199,5 +227,5 @@ function RanchV3(profiles, options) {
   function defer(m,ms){var r=state(m);if(r)r.legReady=now()+ms;}
   function position(m,area,x,y,d){var r=state(m);if(r&&r.area===area&&Number.isFinite(x)&&Number.isFinite(y))r.position={area:area,x:x,y:y,d:Math.floor(clamp(d,0,7,0))};}
   load(options.initial);
-  return {load:load,state:state,pilot:pilot,pop:pop,crowded:crowded,tick:tick,bond:bond,encounter:encounter,touch:touch,weight:weight,winProbability:winProbability,chooseWinner:chooseWinner,finishDojo:finishDojo,recentPair:recentPair,trip:trip,arrive:arrive,route:route,routine:routine,defer:defer,position:position,snapshot:function(){return JSON.parse(JSON.stringify(data));}};
+  return {load:load,state:state,pilot:pilot,pop:pop,crowded:crowded,tick:tick,bond:bond,encounter:encounter,touch:touch,weight:weight,winProbability:winProbability,chooseWinner:chooseWinner,finishDojo:finishDojo,recentPair:recentPair,trip:trip,arrive:arrive,route:route,routine:routine,defer:defer,position:position,following:following,follow:follow,accompany:accompany,release:release,sendHome:sendHome,play:play,snapshot:function(){return JSON.parse(JSON.stringify(data));}};
 }
