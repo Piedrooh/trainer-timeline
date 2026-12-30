@@ -849,6 +849,9 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 @keyframes icoB{to{background-position-x:calc(var(--n)*-16px)}}
 .reserva .rk .balao.on{opacity:1;animation:balao .32s steps(4) both}
 @keyframes balao{0%{transform:scale(calc(var(--ik,1)*.2)) translateY(4px)}70%{transform:scale(calc(var(--ik,1)*1.15))}100%{transform:scale(var(--ik,1))}}
+.reserva .alvo{position:absolute;background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none;transition:opacity .4s}
+.reserva .alvo.treme{animation:alvotreme .18s steps(2)}
+@keyframes alvotreme{0%{translate:2px 0}50%{translate:-2px 0}100%{translate:0 0}}
 .reserva .faisca{position:absolute;left:0;top:0;width:24px;height:24px;z-index:9500;pointer-events:none;background:url(img/reserva/fx/impacto.png?v=1) no-repeat;image-rendering:pixelated;animation:impacto .36s steps(2) forwards}
 @keyframes impacto{from{background-position:0 0}to{background-position:-48px 0}}
 @keyframes faisca{0%{opacity:1;scale:.4}50%{opacity:1;scale:1.25}100%{opacity:0;scale:1.5}}
