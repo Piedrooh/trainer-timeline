@@ -304,6 +304,11 @@ document.addEventListener('click',function(e){
       while(tq<fim){(function(tq){setTimeout(function(){if(b.isConnected)somCurto(url,v*(.75+Math.random()*.35),2600,r*(.94+Math.random()*.12));},tq*1000);})(tq);tq+=.6+Math.random()*1.6;}
     }).catch(function(){});}
   setTimeout(bando,8000+Math.random()*15000);
+  /* papel de parede e descanso (Bruno, 30/12: um monitor ficou parado na noite de manhã): quando o Windows ou o Lively pausam a página,
+     a animação para e a cor do dia não anda; ao voltar, repinta o céu na hora, e a cada 3 horas a página recarrega para pegar a versão nova */
+  setInterval(function(){if(CEU&&CEU.pinta)CEU.pinta();},60000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){if(CEU&&CEU.pinta)CEU.pinta();ambiente();}});
+  if(DESC){var T0=Date.now(),VIU=Date.now();setInterval(function(){var a=Date.now();if(a-T0>3*36e5||a-VIU>15*6e4)location.reload();VIU=a;},30000);}
   if(!DESC){setInterval(ambiente,4000);document.addEventListener('pointerdown',function(){if(AC&&AC.state==='suspended')AC.resume();},true);}   /* o navegador só deixa tocar depois de um toque */
   function encaraLuta(A,B){A.d=B.x>=A.x?2:6;B.d=A.x>B.x?2:6;A.perfil=B.perfil=1;grito(A,0,1);grito(B,380,1);}
   function aoLado(A,B,pronto){var dx=B.x-A.x,sx=dx<0?-1:1,tx=A.x+sx*Math.max(Math.abs(dx),26),ty=A.y;
@@ -479,7 +484,7 @@ document.addEventListener('click',function(e){
     function pinta(){var c=corDia(hora());if(tipo==='chuva'||tipo==='tempestade'||tipo==='granizo')c=c.map(function(v,k){return v*[.68,.72,.82][k];});else if(tipo==='areia')c=c.map(function(v,k){return v*[1,.86,.66][k];});else if(tipo==='neve')c=c.map(function(v,k){return v*[.8,.84,.94][k];});else if(tipo==='neblina')c=c.map(function(v,k){return v*[.9,.92,.95][k];});
       noite.style.backgroundColor='rgb('+c.map(Math.round).join(',')+')';var esc=1-(c[0]+c[1]+c[2])/765;var hh=hora();CEU&&(CEU.dormir=hh>=20.5||hh<5.5);   /* hora de dormir pelo relógio (Bruno, 29/12: às 18h com chuva já dormiam) */luzes.forEach(function(l){l.style.opacity=Math.min(1,Math.max(0,(esc-.18)*2.2)).toFixed(2);});if(cv)cv.style.opacity=(1-esc*.55).toFixed(2);CEU&&(CEU.escuro=esc);}
     pinta();
-    CEU={escuro:0,tipo:tipo,t:0,passo:function(dt){this.t+=dt;if(this.t>(QS.get('rapido')!==null?2:30)){this.t=0;pinta();}if(g)anima(dt);}};pinta();
+    CEU={escuro:0,tipo:tipo,t:0,pinta:pinta,passo:function(dt){this.t+=dt;if(this.t>(QS.get('rapido')!==null?2:30)){this.t=0;pinta();}if(g)anima(dt);}};pinta();
     if(!tipo||calmo)return;
     /* o clima é feito só com as peças do PMD que o Bruno subiu (29/12): gota e respingo, neve, granizo, areia, brasas, neblina, sol e sombra de nuvens */
     cv=document.createElement('canvas');cv.className='clima';cv.width=D.w;cv.height=D.h;camada.appendChild(cv);g=cv.getContext('2d');g.imageSmoothingEnabled=false;pinta();
