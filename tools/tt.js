@@ -219,6 +219,14 @@ function RanchV3(profiles, options) {
   Object.keys(graph).forEach(function(a){if(!Array.isArray(graph[a]))return;
     edges[a]=graph[a].filter(function(b){return Array.isArray(graph[b])&&graph[b].indexOf(a)>=0;});});
   var restricted=['neve','vulcao','usina','escura'], allowed=options.canTravel||function(){return true;};
+  // Population cap per map: visitors go where there is room, and crowded homes send residents out by day.
+  var cap=options.cap||8, closed=options.closed||['celeiro'];
+  var cnt=null,cntAt=0;
+  function pop(a,me){
+    if(!cnt||now()!==cntAt){cnt=Object.create(null);cntAt=now();for(var id in data.residents){var x=data.residents[id],k=x.target||x.area;cnt[k]=(cnt[k]||0)+1;}}
+    var y=me&&data.residents[me],n=cnt[a]||0;return y&&(y.target||y.area)===a?n-1:n;}
+  function limit(){var n=0;for(var id in data.residents)n++;var open=Object.keys(edges).filter(function(a){return closed.indexOf(a)<0;}).length||1;return Math.max(cap,Math.ceil(n/open)+1);}
+  function crowded(m){var r=state(m);return !!r&&pop(r.home,m.id)>=limit();}
   function known(a){return Object.prototype.hasOwnProperty.call(edges,a);}
   function route(m,from,to){
     if(!known(from)||!known(to))return null;
@@ -252,7 +260,7 @@ function RanchV3(profiles, options) {
   function pilot(m){return !!(m.id&&!m.npc&&!m.n&&known(m.a));}
   function fresh(m){var p=profile(m);return {home:m.a,area:m.a,energy:78,social:72,curiosity:45+p[3]*.3,comfort:82,affinity:20,mood:'calm',last:now(),nextTrip:now()+45000+random()*150000,target:null,visitUntil:0,legReady:0,routine:'idle',xp:0,wins:0,losses:0,lastTouch:0,lastEmotion:0,lastEvent:'',position:null};}
   function load(raw){
-    data=blank();
+    data=blank();cnt=null;
     if(!raw||raw.version!==3)return;
     Object.keys(raw.residents||{}).forEach(function(id){
       if(!validId(id))return;
@@ -278,7 +286,7 @@ function RanchV3(profiles, options) {
   function state(m){
     if(!m||m.npc||!validId(m.id))return null;
     var r=data.residents[m.id];
-    if(!r)r=data.residents[m.id]=fresh(m);
+    if(!r){r=data.residents[m.id]=fresh(m);cnt=null;}
     if(r.home!==m.a||!pilot(m)&&r.area!==m.a||!known(r.area)&&r.area!==m.a){
       r.home=r.area=m.a;r.position=null;r.nextTrip=now()+120000;r.target=null;r.visitUntil=0;r.legReady=0;
     }
@@ -354,26 +362,30 @@ function RanchV3(profiles, options) {
   }
   function recentPair(a,b){return data.dojo.slice(-3).some(function(e){return e.winner===a.id&&e.loser===b.id||e.winner===b.id&&e.loser===a.id;});}
   // A resident moves one adjacent leg at a time; home never changes through travel.
-  function trip(m,night,hour,weather){
+  function trip(m,night,hour,weather){var r=state(m),k=r&&(r.target||r.area),out=trip0(m,night,hour,weather);if(r&&(r.target||r.area)!==k)cnt=null;return out;}
+  function trip0(m,night,hour,weather){
     var r=state(m);if(!r||!pilot(m))return null;
     var t=now(),period=night?'night':phase(Number.isFinite(hour)?hour:12);
-    var returning=period==='evening'||period==='night'||m.a==='dojo'&&period==='afternoon'||r.energy<35||r.comfort<25;
+    var returning=period==='evening'&&!crowded(m)||period==='night'||m.a==='dojo'&&period==='afternoon'||r.energy<35||r.comfort<25;
     if(returning){if(r.area===r.home){r.target=null;return null;}r.target=r.home;}
     if(t<r.legReady)return null;
+    var full=!returning&&crowded(m);
     if(r.area!==r.home&&!r.target){
       if(t<Math.max(r.visitUntil,r.nextTrip))return null;
-      r.target=r.home;
+      if(!full)r.target=r.home;
     }
     if(!r.target){
-      if(returning||t<r.nextTrip)return null;
-      if(r.energy<42||r.comfort<35||r.curiosity<38||['tempestade','granizo','areia'].indexOf(weather)>=0||
-        (period==='midday'&&profile(m)[0]>=65)){r.nextTrip=t+45000;return null;}
-      var candidates=Object.keys(edges).map(function(a){return {a:a,path:route(m,r.area,a)};}).filter(function(v){
-        return v.a!==m.a&&v.path&&v.path.length>0&&v.path.length<=(profile(m)[3]>=65?2:1);});
-      if(!candidates.length){r.nextTrip=t+90000;return null;}
-      // Favour an adjacent destination; more exploratory natures may choose two legs.
-      candidates.sort(function(a,b){return a.path.length-b.path.length;});
-      r.target=candidates[Math.min(candidates.length-1,Math.floor(random()*candidates.length))].a;
+      if(returning||t<r.nextTrip&&!full)return null;
+      if(!full&&(r.energy<42||r.comfort<35||r.curiosity<38||(period==='midday'&&profile(m)[0]>=65))||['tempestade','granizo','areia'].indexOf(weather)>=0){r.nextTrip=t+45000;return null;}
+      var lim=limit(),reach=full?3:profile(m)[3]>=65?2:1;
+      var candidates=Object.keys(edges).map(function(a){return {a:a,path:route(m,r.area,a),n:pop(a,m.id)};}).filter(function(v){
+        return v.a!==m.a&&v.a!==r.area&&closed.indexOf(v.a)<0&&v.n<lim&&v.path&&v.path.length>0&&v.path.length<=reach;});
+      if(!candidates.length){if(r.area!==r.home)r.target=r.home;else{r.nextTrip=t+90000;return null;}}
+      else{
+        // Emptiest map first, then the closest; a little chance between the two best.
+        candidates.sort(function(a,b){return a.n-b.n||a.path.length-b.path.length;});
+        r.target=candidates[Math.min(candidates.length-1,Math.floor(random()*2))].a;
+      }
     }
     if(r.target===r.area){r.target=null;return null;}
     var path=route(m,r.area,r.target);
@@ -387,12 +399,12 @@ function RanchV3(profiles, options) {
     if(entry&&Number.isFinite(entry[0])&&Number.isFinite(entry[1]))r.position={area:area,x:entry[0],y:entry[1],d:0};
     if(area===r.home){r.target=null;r.visitUntil=0;r.nextTrip=now()+90000+random()*150000;}
     else if(area===r.target||!r.target){r.target=null;r.visitUntil=r.nextTrip=now()+90000+random()*90000;}
-    adjust(r,'curiosity',-9);adjust(r,'energy',-4);r.lastEvent='travel';return true;
+    adjust(r,'curiosity',-9);adjust(r,'energy',-4);r.lastEvent='travel';cnt=null;return true;
   }
   function defer(m,ms){var r=state(m);if(r)r.legReady=now()+ms;}
   function position(m,area,x,y,d){var r=state(m);if(r&&r.area===area&&Number.isFinite(x)&&Number.isFinite(y))r.position={area:area,x:x,y:y,d:Math.floor(clamp(d,0,7,0))};}
   load(options.initial);
-  return {load:load,state:state,pilot:pilot,tick:tick,bond:bond,encounter:encounter,touch:touch,weight:weight,winProbability:winProbability,chooseWinner:chooseWinner,finishDojo:finishDojo,recentPair:recentPair,trip:trip,arrive:arrive,route:route,routine:routine,defer:defer,position:position,snapshot:function(){return JSON.parse(JSON.stringify(data));}};
+  return {load:load,state:state,pilot:pilot,pop:pop,crowded:crowded,tick:tick,bond:bond,encounter:encounter,touch:touch,weight:weight,winProbability:winProbability,chooseWinner:chooseWinner,finishDojo:finishDojo,recentPair:recentPair,trip:trip,arrive:arrive,route:route,routine:routine,defer:defer,position:position,snapshot:function(){return JSON.parse(JSON.stringify(data));}};
 }
 
   var D=JSON.parse(el.textContent),box=document.querySelector('.reserva .mapa-box'),mapa=box.querySelector('.mapa'),chaoImg=mapa.querySelector('img.chao'),T=D.t,u=D.u;
