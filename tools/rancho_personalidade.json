@@ -20,7 +20,9 @@
   "gosta": "trilhas",
   "nao": "ficar preso",
   "lugar": "a borda da cratera",
-  "am": [],
+  "am": [
+   "charmeleon"
+  ],
   "ri": []
  },
  "manectric-s": {
@@ -33,7 +35,9 @@
   "nao": "esperar",
   "lugar": "perto das torres",
   "am": [],
-  "ri": []
+  "ri": [
+   "zebstrika"
+  ]
  },
  "lucario-s": {
   "eq": "sinnoh",
@@ -60,9 +64,12 @@
   "lugar": "a toca na areia",
   "am": [
    "axew-s",
-   "deino-s"
+   "deino-s",
+   "dratini"
   ],
-  "ri": []
+  "ri": [
+   "salamence"
+  ]
  },
  "roserade": {
   "eq": "sinnoh",
@@ -73,7 +80,10 @@
   "gosta": "flores novas",
   "nao": "pisarem no canteiro",
   "lugar": "o canteiro do meio",
-  "am": [],
+  "am": [
+   "lilligant-hisui",
+   "sunflora"
+  ],
   "ri": []
  },
  "skuntank": {
@@ -85,7 +95,9 @@
   "gosta": "sombra",
   "nao": "barulho",
   "lugar": "a beira d'água do Pântano",
-  "am": [],
+  "am": [
+   "clodsire"
+  ],
   "ri": []
  },
  "quaquaval": {
@@ -97,7 +109,9 @@
   "gosta": "música",
   "nao": "ficar parado",
   "lugar": "a margem do Lago",
-  "am": [],
+  "am": [
+   "politoed"
+  ],
   "ri": []
  },
  "clodsire": {
@@ -109,7 +123,9 @@
   "gosta": "lama",
   "nao": "sol forte",
   "lugar": "a terra perto d'água",
-  "am": [],
+  "am": [
+   "skuntank"
+  ],
   "ri": []
  },
  "armarouge": {
@@ -121,7 +137,9 @@
   "gosta": "calor",
   "nao": "frio",
   "lugar": "as pedras quentes do Vulcão",
-  "am": [],
+  "am": [
+   "rapidash"
+  ],
   "ri": []
  },
  "kingambit": {
@@ -162,7 +180,9 @@
   "gosta": "maçãs",
   "nao": "mexerem nas árvores",
   "lugar": "a sombra das árvores da Floresta",
-  "am": [],
+  "am": [
+   "chesnaught"
+  ],
   "ri": []
  },
  "miraidon": {
@@ -174,7 +194,9 @@
   "gosta": "eletricidade",
   "nao": "ficar sozinho",
   "lugar": "o meio da Usina",
-  "am": [],
+  "am": [
+   "ampharos"
+  ],
   "ri": []
  },
  "sprigatito": {
@@ -187,7 +209,9 @@
   "nao": "banho",
   "lugar": "o capim alto",
   "am": [],
-  "ri": []
+  "ri": [
+   "corvisquire"
+  ]
  },
  "gimmighoul-roaming-s": {
   "eq": "paldea-scarlet",
@@ -225,7 +249,9 @@
   "gosta": "música",
   "nao": "silêncio",
   "lugar": "o tronco grande da Floresta",
-  "am": [],
+  "am": [
+   "simisage"
+  ],
   "ri": []
  },
  "corvisquire": {
@@ -238,7 +264,9 @@
   "nao": "gatos",
   "lugar": "o galho mais alto",
   "am": [],
-  "ri": []
+  "ri": [
+   "sprigatito"
+  ]
  },
  "farfetchd-galar": {
   "eq": "galar",
@@ -275,7 +303,9 @@
   "gosta": "fogo alto",
   "nao": "chuva",
   "lugar": "ao lado do Nomad",
-  "am": [],
+  "am": [
+   "typhlosion-s"
+  ],
   "ri": []
  },
  "primeape": {
@@ -301,7 +331,9 @@
   "gosta": "água calma",
   "nao": "correnteza",
   "lugar": "a parte rasa do Lago",
-  "am": [],
+  "am": [
+   "garchomp-s"
+  ],
   "ri": []
  },
  "pikachu": {
@@ -341,7 +373,9 @@
   "gosta": "proteger os menores",
   "nao": "fogo",
   "lugar": "a beira da Floresta",
-  "am": [],
+  "am": [
+   "hydrapple"
+  ],
   "ri": []
  },
  "tyrantrum": {
@@ -354,7 +388,9 @@
   "nao": "dividir espaço",
   "lugar": "o alto da Montanha",
   "am": [],
-  "ri": []
+  "ri": [
+   "krookodile-s"
+  ]
  },
  "aegislash": {
   "eq": "kalos",
@@ -380,7 +416,9 @@
   "gosta": "calma",
   "nao": "bagunça",
   "lugar": "o banco do Jardim",
-  "am": [],
+  "am": [
+   "munna"
+  ],
   "ri": []
  },
  "clawitzer": {
@@ -404,7 +442,9 @@
   "gosta": "mergulhar do alto",
   "nao": "vento contra",
   "lugar": "o céu do Vulcão",
-  "am": [],
+  "am": [
+   "combusken-s"
+  ],
   "ri": []
  },
  "incineroar": {
@@ -454,7 +494,9 @@
   "gosta": "lama",
   "nao": "pressa",
   "lugar": "a encosta da Montanha",
-  "am": [],
+  "am": [
+   "golett"
+  ],
   "ri": []
  },
  "ninetales-alola": {
@@ -470,7 +512,9 @@
    "cetitan",
    "mamoswine-s"
   ],
-  "ri": []
+  "ri": [
+   "glalie"
+  ]
  },
  "wishiwashi": {
   "eq": "alola",
@@ -481,7 +525,9 @@
   "gosta": "companhia",
   "nao": "ficar isolado",
   "lugar": "o meio do Lago",
-  "am": [],
+  "am": [
+   "gyarados-s"
+  ],
   "ri": []
  },
  "silvally-s": {
@@ -493,7 +539,9 @@
   "gosta": "quem é paciente",
   "nao": "barulho alto",
   "lugar": "o Campo",
-  "am": [],
+  "am": [
+   "porygonz"
+  ],
   "ri": []
  },
  "combusken-s": {
@@ -505,7 +553,9 @@
   "gosta": "treinar chutes",
   "nao": "água",
   "lugar": "o Vulcão",
-  "am": [],
+  "am": [
+   "talonflame"
+  ],
   "ri": []
  },
  "swellow": {
@@ -517,7 +567,9 @@
   "gosta": "céu aberto",
   "nao": "gaiola",
   "lugar": "a árvore do Campo",
-  "am": [],
+  "am": [
+   "unfezant"
+  ],
   "ri": []
  },
  "sharpedo": {
@@ -556,7 +608,9 @@
   "gosta": "dançar",
   "nao": "ficar separados",
   "lugar": "entre as flores",
-  "am": [],
+  "am": [
+   "togekiss"
+  ],
   "ri": []
  },
  "krookodile-s": {
@@ -570,7 +624,8 @@
   "lugar": "a pedra quente",
   "am": [],
   "ri": [
-   "kingambit"
+   "kingambit",
+   "tyrantrum"
   ]
  },
  "darmanitan": {
@@ -582,7 +637,9 @@
   "gosta": "silêncio",
   "nao": "ser tirado da meditação",
   "lugar": "o círculo de pedras do Vulcão",
-  "am": [],
+  "am": [
+   "emboar"
+  ],
   "ri": []
  },
  "axew-s": {
@@ -609,7 +666,9 @@
   "gosta": "se exibir",
   "nao": "lama",
   "lugar": "a árvore do Campo",
-  "am": [],
+  "am": [
+   "swellow"
+  ],
   "ri": []
  },
  "simisage": {
@@ -621,7 +680,9 @@
   "gosta": "folhas frescas",
   "nao": "gritaria",
   "lugar": "o alto da copa",
-  "am": [],
+  "am": [
+   "thwackey"
+  ],
   "ri": []
  },
  "rufflet": {
@@ -646,7 +707,9 @@
   "nao": "silêncio",
   "lugar": "o centro do Pântano",
   "am": [],
-  "ri": []
+  "ri": [
+   "umbreon"
+  ]
  },
  "carracosta": {
   "eq": "unova-white-2",
@@ -670,7 +733,9 @@
   "nao": "ficar parado",
   "lugar": "as torres da Usina",
   "am": [],
-  "ri": []
+  "ri": [
+   "manectric-s"
+  ]
  },
  "samurott-s": {
   "eq": "unova-white",
@@ -681,7 +746,9 @@
   "gosta": "nadar contra a corrente",
   "nao": "água parada",
   "lugar": "o Lago",
-  "am": [],
+  "am": [
+   "samurott-hisui"
+  ],
   "ri": []
  },
  "deino-s": {
@@ -708,7 +775,9 @@
   "gosta": "pedra",
   "nao": "chuva",
   "lugar": "a Montanha",
-  "am": [],
+  "am": [
+   "mudsdale"
+  ],
   "ri": []
  },
  "joltik-s": {
@@ -732,7 +801,9 @@
   "gosta": "sonhos bons",
   "nao": "barulho",
   "lugar": "o mato alto do Jardim",
-  "am": [],
+  "am": [
+   "meowstic-f"
+  ],
   "ri": []
  },
  "snivy-s": {
@@ -772,7 +843,9 @@
   "nao": "luz forte",
   "lugar": "a sombra das árvores",
   "am": [],
-  "ri": []
+  "ri": [
+   "mabosstiff"
+  ]
  },
  "politoed": {
   "eq": "johto",
@@ -783,7 +856,9 @@
   "gosta": "chuva",
   "nao": "seca",
   "lugar": "a margem do Lago",
-  "am": [],
+  "am": [
+   "quaquaval"
+  ],
   "ri": []
  },
  "togekiss": {
@@ -795,7 +870,10 @@
   "gosta": "céu limpo",
   "nao": "briga",
   "lugar": "a árvore do Jardim",
-  "am": [],
+  "am": [
+   "kirlia-s-elfya",
+   "kirlia-s-quixote"
+  ],
   "ri": []
  },
  "ampharos": {
@@ -807,7 +885,9 @@
   "gosta": "luz",
   "nao": "escuro total",
   "lugar": "o alto da Usina",
-  "am": [],
+  "am": [
+   "miraidon"
+  ],
   "ri": []
  },
  "heracross": {
@@ -820,7 +900,9 @@
   "nao": "ser tirado do tronco",
   "lugar": "o tronco da Floresta",
   "am": [],
-  "ri": []
+  "ri": [
+   "scizor"
+  ]
  },
  "gyarados-s": {
   "eq": "johto",
@@ -831,7 +913,9 @@
   "gosta": "água funda",
   "nao": "barulho na margem",
   "lugar": "o meio do Lago",
-  "am": [],
+  "am": [
+   "wishiwashi"
+  ],
   "ri": []
  },
  "meganium-s": {
@@ -843,7 +927,10 @@
   "gosta": "cheiro de flor",
   "nao": "pisarem no canteiro",
   "lugar": "o canteiro do Jardim",
-  "am": [],
+  "am": [
+   "floette-eternal",
+   "florges"
+  ],
   "ri": []
  },
  "sunflora": {
@@ -856,7 +943,9 @@
   "nao": "dia nublado",
   "lugar": "o canteiro ensolarado",
   "am": [
-   "pikachu"
+   "lilligant-hisui",
+   "pikachu",
+   "roserade"
   ],
   "ri": []
  },
@@ -881,7 +970,9 @@
   "gosta": "comer",
   "nao": "acordar cedo",
   "lugar": "a pedra quente do Vulcão",
-  "am": [],
+  "am": [
+   "darmanitan"
+  ],
   "ri": []
  },
  "florges": {
@@ -893,7 +984,10 @@
   "gosta": "flores abertas",
   "nao": "inverno",
   "lugar": "o centro do Jardim",
-  "am": [],
+  "am": [
+   "floette-eternal",
+   "meganium-s"
+  ],
   "ri": []
  },
  "scizor": {
@@ -908,6 +1002,7 @@
   "am": [],
   "ri": [
    "aegislash",
+   "heracross",
    "samurott-hisui"
   ]
  },
@@ -933,7 +1028,9 @@
   "nao": "calor",
   "lugar": "a Neve",
   "am": [],
-  "ri": []
+  "ri": [
+   "ninetales-alola"
+  ]
  },
  "salamence": {
   "eq": "lumiose",
@@ -945,7 +1042,9 @@
   "nao": "ficar no chão",
   "lugar": "a montanha do Vale",
   "am": [],
-  "ri": []
+  "ri": [
+   "garchomp-s"
+  ]
  },
  "zygarde-10": {
   "eq": "lumiose",
@@ -968,7 +1067,10 @@
   "gosta": "flores eternas",
   "nao": "despedidas",
   "lugar": "o banco do Jardim",
-  "am": [],
+  "am": [
+   "florges",
+   "meganium-s"
+  ],
   "ri": []
  },
  "sneasler": {
@@ -992,7 +1094,9 @@
   "gosta": "disciplina",
   "nao": "covardia",
   "lugar": "a margem do Lago",
-  "am": [],
+  "am": [
+   "samurott-s"
+  ],
   "ri": [
    "aegislash",
    "scizor"
@@ -1031,7 +1135,10 @@
   "gosta": "dança de luta",
   "nao": "fraqueza",
   "lugar": "a Floresta",
-  "am": [],
+  "am": [
+   "roserade",
+   "sunflora"
+  ],
   "ri": []
  },
  "porygonz": {
@@ -1043,7 +1150,9 @@
   "gosta": "geometria",
   "nao": "curva",
   "lugar": "o Campo",
-  "am": [],
+  "am": [
+   "silvally-s"
+  ],
   "ri": []
  },
  "rapidash": {
@@ -1055,7 +1164,9 @@
   "gosta": "manhã",
   "nao": "noite",
   "lugar": "o Vulcão",
-  "am": [],
+  "am": [
+   "armarouge"
+  ],
   "ri": []
  }
 }

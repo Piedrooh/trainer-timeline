@@ -265,7 +265,7 @@ function RanchV3(profiles, options) {
   var fields=['energy','social','curiosity','comfort','affinity'];
   var moods=['calm','happy','curious','tired','lonely','uncomfortable','excited','frustrated'];
   function clamp(v,min,max,def){return typeof v==='number'&&Number.isFinite(v)?Math.max(min,Math.min(max,v)):def;}
-  function blank(){return {version:3,residents:Object.create(null),bonds:Object.create(null),dojo:[],follow:''};}
+  function blank(){return {version:3,calm:1,residents:Object.create(null),bonds:Object.create(null),dojo:[],follow:''};}
   function validId(id){return typeof id==='string'&&id.length>0&&id.length<=160&&!/^(?:__proto__|constructor|prototype)$/.test(id);}
   function profile(m){return Object.prototype.hasOwnProperty.call(profiles,m.nature)?profiles[m.nature]:[50,55,50,50,22];}
   function pilot(m){return !!(m.id&&!m.npc&&!m.n&&known(m.a));}
@@ -291,7 +291,7 @@ function RanchV3(profiles, options) {
       data.residents[id]=r;
     });
     Object.keys(raw.bonds||{}).forEach(function(k){var b=raw.bonds[k];if(!b||!validId(b.a)||!validId(b.b)||b.a===b.b)return;
-      var pair=key(b.a,b.b);data.bonds[pair]={a:b.a,b:b.b,value:clamp(b.value,-100,100,0),last:clamp(b.last,0,now(),0),meetings:Math.floor(clamp(b.meetings,0,1000000,0))};});
+      var pair=key(b.a,b.b);data.bonds[pair]={a:b.a,b:b.b,value:raw.calm?clamp(b.value,-100,100,0):Math.max(-15,clamp(b.value,-100,100,0)),last:clamp(b.last,0,now(),0),meetings:Math.floor(clamp(b.meetings,0,1000000,0))};});
     if(validId(raw.follow)&&data.residents[raw.follow])data.follow=raw.follow;
     if(Array.isArray(raw.dojo))data.dojo=raw.dojo.filter(function(e){return e&&validId(e.winner)&&validId(e.loser)&&e.winner!==e.loser&&Number.isFinite(e.time);}).slice(-100).map(function(e){return {winner:e.winner,loser:e.loser,time:e.time,rounds:Math.floor(clamp(e.rounds,2,8,4))};});
   }
@@ -339,8 +339,10 @@ function RanchV3(profiles, options) {
   }
   function encounter(a,b,ta,tb){
     var A=state(a),B=state(b);if(!A||!B||a.id===b.id)return;
-    var positive=['amor','alegria','musica','emocao'],bad=['raiva','suor'],delta=ta==='batalha'&&tb==='batalha'?-1:
-      bad.indexOf(ta)>=0||bad.indexOf(tb)>=0?-5:positive.indexOf(ta)>=0&&positive.indexOf(tb)>=0?6:1;
+    var positive=['amor','alegria','musica','emocao'],delta=ta==='batalha'&&tb==='batalha'?-1:
+      ta==='raiva'||tb==='raiva'?-2:positive.indexOf(ta)>=0&&positive.indexOf(tb)>=0?6:1;
+    // Shyness and pranks only cool things down: rivalry comes from the approved list or from many Dojo bouts.
+    var old=bond(a,b);if(delta<0&&old&&old.value+delta<-15)delta=Math.min(0,-15-old.value);
     relate(a,b,delta,45000);
     [[A,ta],[B,tb]].forEach(function(v){var r=v[0],x=v[1];adjust(r,'social',delta>0?12:3);adjust(r,'curiosity',-5);
       if(x==='raiva'||x==='suor'){adjust(r,'comfort',-7);r.mood='frustrated';}

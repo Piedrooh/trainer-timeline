@@ -96,11 +96,42 @@ P = {
 }
 # amizades (andam perto e se alegram ao se encontrar) e rivalidades (encontro vira desafio)
 AMIGOS = [['pikachu', 'minun', 'pawmi'], ['pikachu', 'sunflora'], ['garchomp-s', 'axew-s', 'deino-s'],
-          ['cetitan', 'mamoswine-s', 'ninetales-alola']]
-RIVAIS = [['incineroar', 'primeape'], ['aegislash', 'scizor', 'samurott-hisui'], ['lucario-s', 'farfetchd-galar'], ['krookodile-s', 'kingambit']]
+          ['cetitan', 'mamoswine-s', 'ninetales-alola'],
+          # revisão de 30/12: pelos apelidos e pelo jeito de cada um, sempre entre vizinhos
+          ['typhlosion-s', 'charmeleon'],          # o Aegon vive ao lado do Nomad
+          ['garchomp-s', 'dratini'],               # o Kharkarias cuida também do Spyro, que foi para o Vale
+          ['samurott-s', 'samurott-hisui'],        # Lontrean e Bushiro, o novo e o antigo
+          ['quaquaval', 'politoed'],               # um dança, o outro canta
+          ['gyarados-s', 'wishiwashi'],            # o gigante tímido e o cardume
+          ['combusken-s', 'talonflame'],           # as duas aves de fogo
+          ['armarouge', 'rapidash'],               # o cavaleiro e o cavalo
+          ['darmanitan', 'emboar'],                # Dharma e Zhu Bajie, das histórias budistas
+          ['thwackey', 'simisage'],                # o macaco do tambor e o macaco que não fala
+          ['roserade', 'sunflora', 'lilligant-hisui'],   # as flores da Floresta
+          ['hydrapple', 'chesnaught'],             # os dois guardiões da Floresta
+          ['skuntank', 'clodsire'],                # os dois sossegados do Pântano
+          ['mudsdale', 'golett'],                  # os dois sem pressa da Montanha
+          ['swellow', 'unfezant'],                 # as aves do Campo
+          ['silvally-s', 'porygonz'],              # os dois feitos em laboratório
+          ['florges', 'floette-eternal', 'meganium-s'],  # as flores do Jardim
+          ['meowstic-f', 'munna'],                 # a meditação e o sonho
+          ['kirlia-s', 'togekiss'],                # a mensageira cuida dos irmãos Quixote e Elfya
+          ['miraidon', 'ampharos']]                # quem não gosta de ficar sozinho e o farol da Usina
+RIVAIS = [['incineroar', 'primeape'], ['aegislash', 'scizor', 'samurott-hisui'], ['lucario-s', 'farfetchd-galar'], ['krookodile-s', 'kingambit'],
+          ['manectric-s', 'zebstrika'],            # os dois relâmpagos da Usina apostam corrida
+          ['tyrantrum', 'krookodile-s'],           # o rei e o chefão da Montanha
+          ['heracross', 'scizor'],                 # os dois besouros querem o mesmo tronco
+          ['corvisquire', 'sprigatito'],           # o corvo não gosta de gatos
+          ['garchomp-s', 'salamence'],             # os dois grandes do Vale
+          ['glalie', 'ninetales-alola'],           # o que assusta por brincadeira e a serena da Neve
+          ['mabosstiff', 'umbreon']]               # o bagunceiro e o vigia do Pântano
+DOIS = {'kirlia-s': ['kirlia-s-quixote', 'kirlia-s-elfya']}   # uma ficha, dois moradores: quem é amigo de um é amigo dos dois
+def rel(L, k): return sorted({x for g in L if k in g for o in g if o != k for x in DOIS.get(o, [o])})
+assert all(k in P for g in AMIGOS + RIVAIS for k in g)
 out = {}
 for k, (eq, nat, jeito, gosta, nao, lugar) in P.items():
     out[k] = {'eq': eq, 'nature': nat, 'real': k in REAIS, 'fam': FAM[nat], 'jeito': jeito, 'gosta': gosta, 'nao': nao, 'lugar': lugar,
-              'am': sorted({o for g in AMIGOS if k in g for o in g if o != k}), 'ri': sorted({o for g in RIVAIS if k in g for o in g if o != k})}
+              'am': rel(AMIGOS, k), 'ri': rel(RIVAIS, k)}
+    assert not set(out[k]['am']) & set(out[k]['ri']), k
 json.dump(out, open('tools/rancho_personalidade.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(len(out))
