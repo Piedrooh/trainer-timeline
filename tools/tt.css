@@ -970,13 +970,18 @@ html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
 
 /* Reserva, Fase 4 (30/12): chamar, seguir e brincar */
 .reserva .rk .balao .ico.it{background:url(img/reserva/fx/itens.png?v=1) no-repeat}
-.reserva .acoes{position:absolute;left:0;top:0;z-index:9950;display:flex;align-items:center;gap:8px;width:max-content;will-change:transform}
-.reserva .acoes button{display:flex;align-items:center;gap:6px;min-height:40px;border:3px solid #ffb32d;border-radius:24px;background:#fff;color:#214e4b;font:800 15px/1 Round,Nunito,system-ui,sans-serif;padding:5px 14px 6px 9px;box-shadow:0 3px 0 #20332544,0 5px 12px #0003;cursor:pointer;white-space:nowrap;touch-action:manipulation}
-.reserva .acoes button:hover{background:#fff7e6}
-.reserva .acoes i{width:20px;height:20px;flex:none;background:url(img/reserva/fx/itens.png?v=1) 0 0/80px 20px no-repeat;image-rendering:pixelated}
-.reserva .dica-jogo{background:#fff;color:#214e4b;border:3px solid #ffb32d;border-radius:26px;padding:4px 6px 4px 12px;min-height:42px;font:800 14px/1.15 Round,Nunito,system-ui,sans-serif;box-shadow:0 3px 0 #20332544,0 5px 12px #0003;max-width:calc(100vw - 48px)}
-.reserva .dica-jogo span{padding-right:8px}
-.reserva .dica-jogo button{min-height:32px;border:0;background:#128477;color:#fff;font-size:14px;padding:4px 13px 5px;box-shadow:none}
-.reserva .dica-jogo button:hover{background:#0d6b60}
+.reserva .acoes{position:absolute;left:0;top:0;z-index:9950;width:max-content;will-change:transform;background:#fff;color:#1d1d2b;border-radius:9px;box-shadow:0 3px 8px rgba(0,0,0,.3);font:700 12px/1.2 system-ui,sans-serif;overflow:hidden}
+.reserva .rk.com-menu .tag{opacity:0!important}
+.reserva .acoes .nm{display:block;padding:4px 8px 3px;text-align:center;white-space:nowrap}
+.reserva .acoes .ops{display:flex;border-top:1px solid #1d1d2b1f}
+.reserva .acoes button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:7px;min-height:24px;border:0;border-radius:0;background:none;color:#0d6b60;font:inherit;padding:2px 9px 3px 10px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.reserva .acoes button+button{border-left:1px solid #1d1d2b1f}
+.reserva .acoes button:hover{background:#e7f4f1}
+.reserva .acoes button:focus-visible{outline:2px solid #128477;outline-offset:-2px}
+.reserva .acoes i{width:20px;height:20px;margin:-3px;flex:none;background:url(img/reserva/fx/itens.png?v=1) 0 0/80px 20px no-repeat;image-rendering:pixelated}
+.reserva .dica-jogo{display:flex;align-items:center;gap:8px;padding-left:10px;max-width:calc(100vw - 48px)}
+.reserva .dica-jogo span{padding:6px 10px 6px 0}
+.reserva .dica-jogo button{flex:none;align-self:stretch;border-left:1px solid #1d1d2b1f;padding:2px 10px 3px}
+@media (pointer:coarse){.reserva .acoes button{min-height:36px;padding:3px 11px 4px 12px}.reserva .acoes .nm{padding:5px 9px 4px}}
 .reserva .bolinha{position:absolute;left:0;top:0;width:16px;height:16px;background:url(img/reserva/fx/itens.png?v=1) 0 0 no-repeat;image-rendering:pixelated;pointer-events:none;will-change:transform}
 html.descanso .reserva .acoes{display:none!important}
