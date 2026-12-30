@@ -209,6 +209,10 @@ document.addEventListener('click',function(e){
   function rival(A,B){return !!(A.m.ri&&B.m.id&&A.m.ri.indexOf(B.m.id)>=0);}
   function hashN(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return Math.abs(h);}
   var PRE=[];D.mons.forEach(function(m){var im=new Image();im.src=m.at[0];PRE.push(im);});
+  /* chão e objetos de todos os mapas carregados de saída (Bruno, 30/12: no descanso, ao trocar de mapa, os prédios e objetos demoravam a aparecer) */
+  var PREC={};function carrega(src){if(!PREC[src])PREC[src]=new Promise(function(ok){var i=new Image();i.onload=i.onerror=function(){ok();};i.src=src;PRE.push(i);});return PREC[src];}
+  function precarrega(nome){var C2=D.cenas[nome];if(!C2)return Promise.resolve();var l=[carrega(u+'img/reserva/'+nome+'.png?v='+D.v)];(C2.objs||[]).forEach(function(o){l.push(carrega(u+'img/reserva/o/'+o[0]+'.png?v='+D.v));});return Promise.all(l);}
+  Object.keys(D.cenas).forEach(precarrega);
   var S=1,Z=1,C=null,ws=[],camada=null,MB=null,MK=null,terra=[],agua=[],TD=null;
   var DESC=new URLSearchParams(location.search).get('descanso')!==null;   /* descanso de tela: mapa na tela toda, sem botões nem treinador, trocando de área sozinho (Bruno, 29/12) */
   if(DESC)document.documentElement.classList.add('descanso');
@@ -736,8 +740,10 @@ document.addEventListener('click',function(e){
     addEventListener('resize',escala);var lw0=0,lh0=0;setInterval(function(){if(VW()!==lw0||VH()!==lh0){lw0=VW();lh0=VH();escala();}},500);   /* no Lively a janela muda de tamanho sem avisar */
     /* à noite o Celeiro aparece uma troca sim, outra não, e cada monitor na sua vez, para os dois não mostrarem o Celeiro juntos (Bruno, 29/12) */
     var vez=0,par=(+II||0)%2;
-    setInterval(function(){mapa.style.opacity='0';setTimeout(function(){vez++;var noite=CEU&&CEU.dormir&&D.cenas.celeiro;
-      if(noite&&vez%2===par&&ATUAL!=='celeiro')abre('celeiro');else{ia=(ia+1)%ORD.length;abre(ORD[ia]);}escala();mapa.style.opacity='1';},900);},SEG*1000);}
+    /* o próximo mapa só entra depois que o chão e os objetos dele carregaram (ou depois de 8 s) */
+    setInterval(function(){vez++;var noite=CEU&&CEU.dormir&&D.cenas.celeiro,prox;if(noite&&vez%2===par&&ATUAL!=='celeiro')prox='celeiro';else{ia=(ia+1)%ORD.length;prox=ORD[ia];}
+      var ja=false,vai=function(){if(ja)return;ja=true;mapa.style.opacity='0';setTimeout(function(){abre(prox);escala();mapa.style.opacity='1';},900);};
+      precarrega(prox).then(vai);setTimeout(vai,8000);},SEG*1000);}
   if(calmo)return;
   var t0=performance.now();
   (function loop(t){requestAnimationFrame(loop);var dt=Math.min(.1,(t-t0)/1000);t0=t;if(document.hidden)return;
