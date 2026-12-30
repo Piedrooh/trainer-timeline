@@ -2,13 +2,17 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-8ff94d2f5a',IMG='tt-img-1';
+var CACHE='tt-f02eb0030b',IMG='tt-img-1';
 var FILES=[
 "./",
 "app.js",
 "especies.json",
 "fb.js",
 "fit.js",
+"fonts/MPLUS-OFL.txt",
+"fonts/m-plus-rounded-1c-latin-500-normal.woff2",
+"fonts/m-plus-rounded-1c-latin-700-normal.woff2",
+"fonts/m-plus-rounded-1c-latin-800-normal.woff2",
 "fonts/nunito-latin-400-normal.woff2",
 "fonts/nunito-latin-700-normal.woff2",
 "fonts/nunito-latin-800-normal.woff2",
@@ -24,6 +28,7 @@ var FILES=[
 "icons/icon-512.png",
 "icons/maskable-512.png",
 "index.html",
+"jornada.css",
 "manifest.webmanifest",
 "rancho.html",
 "regiao/alola.html",

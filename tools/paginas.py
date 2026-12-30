@@ -345,6 +345,32 @@ def page_region(caps, i, u, HEAD, SRC):
     return HEAD.format(title=f"{c['name']} — {c['game']} · Trainer Timeline", u=u, css=f'../tt.{V}.css') + body
 
 
+def home_menu(u, first):
+    return f'''<section class="hero">
+  <header id="inicio">
+    <h1>Trainer Card Life</h1>
+    <details class="conta">
+      <summary aria-label="Conta e login">Piedro <img src="{u}img/retrato-piedro-2.png" alt=""></summary>
+      <div class="tt-central-lugar"><div class="top"></div></div>
+    </details>
+  </header>
+  <div class="prompt">Escolha um capítulo da sua jornada</div>
+  <nav aria-label="Rancho">
+    <a class="rch" href="rancho.html"><img src="{u}img/ranch-logo.webp" alt=""><span>Entrar no rancho</span><i aria-hidden="true"></i></a>
+  </nav>
+</section>
+<main>
+<div class="actions"><h2>Capítulos</h2><a href="regiao/{first['slug']}.html">Começar pelo capítulo 1 <b aria-hidden="true">›</b></a></div>'''
+
+
+HOME_FOOT = '''<footer class="rodape">
+  <details><summary><b aria-hidden="true">?</b> Ajuda</summary>
+    <div>Toque em um capítulo para ver o Trainer Card. Para editar os times, abra o menu do avatar e entre com o Google. No rancho, toque no mapa ou use as setas para andar.</div>
+  </details>
+  <a href="#inicio"><b aria-hidden="true">↑</b> Voltar ao topo</a>
+</footer>'''
+
+
 def page_index(caps, u, HEAD, SRC):
     rows = []
     for c in caps:
@@ -362,23 +388,15 @@ def page_index(caps, u, HEAD, SRC):
     last = [c for c in caps if c['img']][-1]
     body = f'''<div class="pg th-3ds home" style="--rc:#7a4fd6">
 {fundo('#7a4fd6', '', u)}
-<header class="top"><a class="gbtn wide back" href="index.html"><img class="logo" src="{u}icons/favicon-64.png" alt=""><span>Trainer Timeline</span></a><span class="sp"></span></header>
-<main>
-<section class="hero">
-  <h2 class="hn">Trainer Card Life</h2>
-  <p class="hg">Os trainer cards da sua jornada Pokémon, região por região, e um rancho onde os seus Pokémon vivem.</p>
-  <div class="tt-central-lugar"></div>
-  <div class="stats"><span><b>{len(caps)}</b> capítulos</span><span><b>{len(set(c['name'] for c in caps))}</b> regiões</span><span><b>20</b> anos</span></div>
-  <a class="gbtn wide go" href="regiao/{first['slug']}.html">Começar pelo capítulo 1 {SETA_D}</a>
-</section>
-<h2 class="sec"><b>{len(caps)}</b>Capítulos</h2>
+{home_menu(u, first)}
 <div class="chapters">
 {chr(10).join(rows)}
 </div>
 <p class="foot">Trainer Timeline, a jornada do treinador</p>
 </main></div>
+{HOME_FOOT}
 <script src="tt.{V}.js"></script><script src="{u}app.js"></script></body></html>'''
-    return HEAD.format(title='Trainer Card Life', u=u, css=f'tt.{V}.css') + body
+    return HEAD.format(title='Trainer Card Life', u=u, css=f'tt.{V}.css').replace('</head>', f'<link rel="stylesheet" href="{u}jornada.css">\n</head>') + body
 
 
 # ---------- Rancho: cada Pokémon do time solto na área do seu tipo ----------

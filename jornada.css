@@ -1,0 +1,78 @@
+@font-face{font-family:Round;font-weight:500;font-display:swap;src:url(fonts/m-plus-rounded-1c-latin-500-normal.woff2)}
+
+@font-face{font-family:Round;font-weight:700;font-display:swap;src:url(fonts/m-plus-rounded-1c-latin-700-normal.woff2)}
+
+@font-face{font-family:Round;font-weight:800;font-display:swap;src:url(fonts/m-plus-rounded-1c-latin-800-normal.woff2)}
+
+html{background:#a4eac7}
+.home{isolation:isolate}
+.home .bg{position:fixed;inset:0;z-index:-2;background:linear-gradient(175deg,#f2ffbe 0%,#bcf2a9 22%,#83e2bf 63%,#83dbd1 100%);overflow:hidden}
+.home .bg:before,.home .bg:after{content:'';position:absolute;inset:-35%;background:radial-gradient(ellipse at 28% 48%,#63dcbc 0%,transparent 40%),radial-gradient(ellipse at 78% 63%,#c7ffac 0%,transparent 42%);animation:flow 15s ease-in-out infinite alternate;opacity:.8;filter:none;mix-blend-mode:normal}
+.home .bg:after{animation-delay:-8s;opacity:.45;transform:rotate(95deg)}
+@keyframes flow{from{translate:-12% -18%}
+to{translate:15% 21%}
+}
+
+header,nav,.prompt,.actions,footer{font:500 16px/1.25 Round,sans-serif;color:#374e4c}
+header{display:flex;height:52px;align-items:center;background:linear-gradient(110deg,#75e2cd,#d6fa93);position:relative;justify-content:space-between;padding-right:13px}
+
+header h1{background:#fff;height:100%;padding:0 35px 0 14px;display:flex;align-items:center;gap:7px;clip-path:polygon(0 0,calc(100% - 40px) 0,100% 100%,0 100%);color:#aa772b;font-weight:800;letter-spacing:.35px;font-size:15px}
+header h1:before{content:'';background:linear-gradient(#eab74e 0 44%,white 44% 57%,#eab74e 57%);width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 2px white,0 0 0 3px #e8bd67}
+header h1:after{content:'';position:absolute;left:20px;width:7px;height:7px;background:white;border:2px solid #dfab47;border-radius:50%}
+
+.conta summary{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.conta summary img{width:33px;border-radius:6px;border:2px solid #fff}
+
+.prompt{background:linear-gradient(#fffffff0,#f3ffdae6);text-align:center;padding:11px 0;box-shadow:0 4px 9px #659f6933;font-size:15px}
+
+nav a,.actions a{position:relative;text-decoration:none;background:#fff;border-radius:50px;box-shadow:0 4px 3px #46866536;display:flex;align-items:center;justify-content:center;gap:6px}
+
+.actions{display:flex;justify-content:space-between;align-items:center;margin:0 0 15px}
+.actions h2{font-size:21px;color:#235a50;font-weight:800}
+.actions a{padding:8px 17px;color:#30605b;font-weight:700;font-size:14px}
+.actions b{font:700 22px/1 Round;color:#18a697}
+main{padding-bottom:100px}
+
+nav{max-width:500px;margin:24px auto 0;padding:0 22px}
+nav a:first-child{width:min(100%,344px);height:69px;flex:none;background:linear-gradient(white 55%,#f1fff9);outline:none;border:4px solid #ffb314;box-shadow:0 3px 0 #e18e12,0 7px 9px #39785536;transition:transform .12s,box-shadow .12s;justify-content:space-between;padding:0 13px 0 16px;gap:3px;font-size:clamp(14px,4.42vw,18px);color:#304c48;letter-spacing:-.025em}
+nav img{width:24%;filter:drop-shadow(0 2px 1px #65441133);pointer-events:none}
+nav span{white-space:nowrap}
+nav i{width:31px;height:31px;border-radius:100%;background:linear-gradient(145deg,#42d4ba,#12a99f);display:grid;place-items:center;box-shadow:0 2px 0 #108c86}
+nav i:before{content:'';width:9px;height:9px;border:solid white;border-width:3px 3px 0 0;transform:translateX(-2px) rotate(45deg);border-radius:1px}
+nav a:first-child:before,nav a:first-child:after{display:none}
+nav a:first-child:active{transform:translateY(3px) scale(.98);box-shadow:0 1px 2px #39785536}
+nav a:first-child:focus-visible{outline:3px solid #007668;outline-offset:5px}
+@media(max-width:350px){nav{padding:0 12px}
+nav i{width:25px;height:25px}
+}
+.home .hero{padding:0 0 66px}
+.home .hero header#inicio{z-index:22}
+header h1{margin:0;position:relative}
+header summary,footer summary{list-style:none;cursor:pointer;min-height:44px}
+summary::-webkit-details-marker{display:none}
+.conta[open]{position:relative}
+.home .conta .tt-central-lugar{position:absolute;right:0;top:100%;width:min(280px,92vw);margin:0}
+.home .conta .tt-central{background:white;box-shadow:0 4px 15px #13423144}
+.home .conta .tt-st{color:#284e45;overflow-wrap:anywhere}
+.conta .top{display:contents}
+.conta .install{margin-top:8px;background:#166954;color:white}
+.home nav{display:flex;justify-content:center}
+.home .hero .duo-bg{bottom:1px;max-width:760px;margin:auto}
+.home .duo-bg .pk{transform:scale(.7);transform-origin:center bottom}
+.home .lava i{background:radial-gradient(closest-side,#33ceaa66,transparent)}
+.home .lava i:nth-child(even){background:radial-gradient(closest-side,#e6ff9177,transparent)}
+.home .bg:after{inset:0;transform:none;mask-image:none;opacity:1;animation:none;background:conic-gradient(#ffffff30 25%,transparent 0 50%,#ffffff14 0 75%,#3cd58414 0) 0 0/clamp(118px,40vw,292px) clamp(118px,40vw,292px)}
+.actions h2{margin:0}
+.actions a{min-height:44px;padding:6px 13px;font-size:13px}
+.home .foot,.home .foot.cred{color:#254743;opacity:1}
+.rodape{position:fixed;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(98deg,#fff 0 28%,#e5fff5fa 28.3%,#baf6e3fa);padding:0 14px env(safe-area-inset-bottom);z-index:10;box-shadow:0 -2px 6px #448c8630}
+.rodape a,.rodape summary{display:flex;align-items:center;gap:7px;min-height:44px;text-decoration:none;font-size:13px}
+.rodape b{border-radius:50%;background:#364c49;color:white;width:19px;height:19px;display:grid;place-items:center}
+.rodape details div{position:absolute;bottom:100%;left:8px;width:min(360px,95vw);padding:18px;background:white;border-radius:16px;box-shadow:0 4px 18px #13423144;font-size:15px;line-height:1.5}
+.home :focus-visible,.rodape :focus-visible{outline:3px solid #17685d}
+@media(max-width:350px){.actions a{font-size:11px}.actions h2{font-size:18px}header h1{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.home .bg::before,.home .lava i{animation:none}}
+.home .conta .tt-central-lugar{background:white;border-radius:16px;box-shadow:0 5px 18px #13423144}
+.home .conta .tt-central{box-shadow:none}
+.home .conta .tt-login{margin:0;background:#176b61;color:white;box-shadow:none;text-shadow:none}
+.home .conta .tt-login::after{display:none}
