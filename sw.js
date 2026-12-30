@@ -2,7 +2,7 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-29ce087368',IMG='tt-img-1';
+var CACHE='tt-a50e065020',IMG='tt-img-1';
 var FILES=[
 "./",
 "app.js",
@@ -55,7 +55,9 @@ var FILES=[
 "tests/open-world/browser.cjs",
 "tests/open-world/engine.cjs",
 "tt.ef733c05.css",
-"tt.ef733c05.js"
+"tt.ef733c05.js",
+"tt.2b97c2c3.js",
+"docs/ranch-footsteps.md"
 ];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES);}).then(function(){
