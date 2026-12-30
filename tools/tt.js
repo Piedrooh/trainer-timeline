@@ -12,7 +12,7 @@ function ttAreaValida(a){return typeof a==='string'&&Object.prototype.hasOwnProp
 function ttAreaTipo(tipos){var a=TT_AREA[(tipos||[])[0]];return ttAreaValida(a)?a:'campo';}
 function ttAreaEscolhida(value,esp,fixo){return ttAreaValida(value)?value:value==='auto'||!fixo?ttAreaTipo(esp&&esp[2]):'';}
 function ttAreaOriginal(hab,orig){
-  var o=ttSlug(orig),a=o==='carvanha'?'sharpedo':o,h=hab||{};
+  var o=ttSlug(orig),a=({carvanha:'sharpedo',tirtouga:'carracosta'})[o]||o,h=hab||{};
   if(Object.prototype.hasOwnProperty.call(h,o))return h[o];
   if(Object.prototype.hasOwnProperty.call(h,a))return h[a];
   var k=Object.keys(h).filter(function(x){return x.indexOf(o+'-')===0||x.indexOf(a+'-')===0;});
@@ -25,7 +25,13 @@ var TT_TIPO={normal:'Normal',fire:'Fogo',water:'Água',grass:'Planta',electric:'
 function ttDex(n){return ('000'+n).slice(-4);}
 /* pasta do SpriteCollab: formas regionais ficam numa subpasta (Alolan Ninetales = 0038/0001), e o shiny vem depois dela */
 function ttPasta(dex,fm,sh){return ttDex(dex)+(fm?'/'+fm+(sh?'/0001':''):(sh?'/0000/0001':''));}
-function ttRetrato(p){return TT_SC+'portrait/'+ttPasta(p.dex,p.fm,p.shiny&&(p.f&8))+'/Normal.png';}
+/* folhas avulsas (Bruno, 30/12): Pokémon sem folha no SpriteCollab e formas extras, recortados em tools/avulsas_folhas.py; a forma extra tem nome no lugar do número da pasta */
+var TT_AV=null;function ttAvulsas(){if(!TT_AV)TT_AV=fetch(TT_BASE+'avulsas.json').then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){TT_AV=null;return {};});return TT_AV;}
+function ttChave(p){return +p.dex+(p.fm?'/'+p.fm:'');}
+function ttParado(p){return TT_BASE+'img/avulsas/parado-'+(+p.dex)+'-'+p.fm+'.gif';}
+function ttSprite3(p,pasta){return ttFormaNossa(p.fm)&&p.sid==='mewtwo'?ttParado(p):'https://play.pokemonshowdown.com/sprites/'+pasta+'/'+p.sid+'.gif';}
+function ttFormaNossa(fm){return /^[a-z]/.test(fm||'');}
+function ttRetrato(p){if(ttFormaNossa(p.fm))return TT_BASE+'img/avulsas/ret-'+(+p.dex)+'-'+p.fm+'.png';return TT_SC+'portrait/'+ttPasta(p.dex,p.fm,p.shiny&&(p.f&8))+'/Normal.png';}
 /* leitura aberta pela API REST do Firestore (não precisa do login nem do pacote do Firebase) */
 function ttLe(col){
   var url='https://firestore.googleapis.com/v1/projects/'+TT_FB.projectId+'/databases/(default)/documents/'+col+'?pageSize=300&key='+TT_FB.apiKey;
@@ -1570,7 +1576,15 @@ function RanchV3(profiles, options) {
     function pes(cv,fh,fw){var g=cv.getContext('2d'),d=g.getImageData(0,0,cv.width,cv.height).data,r=[],xw=fw||cv.width;
       for(var row=0;row<cv.height/fh;row++){var b=-1;for(var y=row*fh+fh-1;y>=row*fh&&b<0;y--)for(var x=0;x<xw;x++)if(d[(y*cv.width+x)*4+3]){b=y-row*fh;break;}r.push(b<0?0:fh-b-1);}return r;}
     function faixa(im,fh,linhas){var c=document.createElement('canvas');c.width=im.width;c.height=fh*linhas.length;var g=c.getContext('2d');linhas.forEach(function(l,i){g.drawImage(im,0,l*fh,im.width,fh,0,i*fh,im.width,fh);});return c;}
-    function monta(p){p=Object.assign({},p,{area:ttAreaValida(p.area)?p.area:ttAreaTipo(p.tipos)});var base=TT_SC+'sprite/'+ttPasta(p.dex,p.fm,p.shiny&&(p.f&4))+'/';
+    /* folha avulsa: já vem pronta numa imagem só, no mesmo formato dos moradores antigos */
+    function montaAvulsa(p,A){var tp=p.tipos||[],m=Object.assign(JSON.parse(JSON.stringify(A)),{a:p.area,r:(p.apelido?p.apelido+' · ':'')+p.nome,id:'x-'+p._id,nature:p.nature,pe:TT_FAM[p.nature]||p.fam,eq:p.regiao,
+        at:[TT_BASE+A.at[0],A.at[1],A.at[2]],gr:'https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/'+(+p.dex)+'.ogg'});
+      ['nome','sid','ret'].forEach(function(c){delete m[c];});
+      if(tp[0]==='water'&&p.area==='lago'){m.n=1;m.meio=.35;}else if(tp.indexOf('flying')>=0&&m.f)m.v=1;
+      return img(m.at[0]).then(function(){return m;});}
+    function monta(p){p=Object.assign({},p,{area:ttAreaValida(p.area)?p.area:ttAreaTipo(p.tipos)});
+      return ttAvulsas().then(function(L){var A=L[ttChave(p)];return A?montaAvulsa(p,A):montaPMD(p);});}
+    function montaPMD(p){var base=TT_SC+'sprite/'+ttPasta(p.dex,p.fm,p.shiny&&(p.f&4))+'/';
       return anims(base).then(function(A){if(!A.Walk||!A.Idle)throw 0;
         /* as mesmas animações dos moradores antigos: comer, pose e pulo (ações), golpe (batalha) e dor (encontros) */
         var EXT=[['Eat','x'],['Pose','x'],['Hop','x'],['Attack','ba'],['Hurt','hu']].filter(function(e){return A[e[0]];});
@@ -1601,16 +1615,17 @@ function RanchV3(profiles, options) {
             if(e&&e[3]&&!({149:1})[+p.dex])m.k=Math.max(m.k,ttTamK(e[3]/10,m.ch));}).catch(function(){});
           return tam.then(function(){return new Promise(function(ok){at.toBlob(function(bl){m.at=[URL.createObjectURL(bl),at.width,at.height];ok(m);});});});});});}
     var TDX=(location.search.match(/[?&]tt-dex=(\d+)/)||[])[1];   /* teste: simula um Pokémon novo no rancho */
-    Promise.all([ttLe('time'),ttLe('edicoes')]).then(function(r){var muda={};
+    Promise.all([ttLe('time'),ttLe('edicoes'),ttAvulsas()]).then(function(r){var muda={};
       function marcaHabitat(m,destino){muda[m.a]=1;if(ttAreaValida(destino))muda[destino]=1;
         Object.keys(D.cenas).forEach(function(k){if((D.cenas[k].baias||[]).some(function(b){return b[0]===m.r;}))muda[k]=1;});}
       function mudaHabitat(m,destino){if(!ttPodeMudarHabitat(m,destino)||destino===m.a)return;
         marcaHabitat(m,destino);m.a=destino;m._habMoved=true;}
       var TTP=(location.search.match(/[?&]tt-tipo=([a-z,]+)/)||[])[1];
-      if(TDX)r[0].push({_id:'teste',fm:(location.search.match(/[?&]tt-fm=(\d+)/)||[])[1],dex:+TDX,nome:'Teste',apelido:'Teste',area:TTP?(TT_AREA[TTP.split(',')[0]]||'campo'):ATUAL||'centro',tipos:TTP?TTP.split(','):[],fam:'ag',regiao:'kanto',f:15,k:1.2});
+      if(TDX)r[0].push({_id:'teste',fm:(location.search.match(/[?&]tt-fm=([a-z0-9]+)/)||[])[1],dex:+TDX,nome:'Teste',apelido:'Teste',area:TTP?(TT_AREA[TTP.split(',')[0]]||'campo'):ATUAL||'centro',tipos:TTP?TTP.split(','):[],fam:'ag',regiao:'kanto',f:15,k:1.2});
       /* liga a edição do card ao morador do rancho: sem diferença de maiúsculas (ZYGARDE / Zygarde 10% Forme),
-         dupla no mesmo lugar ("Quixote e Elfya") e quem evoluiu no rancho (Carvanha virou Sharpedo) */
-      var ALIAS={carvanha:'sharpedo'};
+         dupla no mesmo lugar ("Quixote e Elfya") e quem evoluiu no rancho (Carvanha virou Sharpedo, Tirtouga virou Carracosta) */
+      r[0].concat(r[1]).forEach(function(e){if(e.dex&&r[2][ttChave(e)])e.f=(+e.f||0)|1;});   /* salvo antes de a folha existir */
+      var ALIAS={carvanha:'sharpedo',tirtouga:'carracosta'};
       r[1].forEach(function(e){var o=ttSlug(e.original),o2=ALIAS[o]||o;D.mons.forEach(function(m){if(m.npc||m.eq!==e.regiao)return;
         var ps=m._ps||(m._ps=m.r.split(' · ')[0].split(' e ')),k=-1;
         ps.forEach(function(p,j){var t=ttSlug(p);if(t===o||t===o2||t.indexOf(o+'-')===0)k=j;});if(k<0)return;
@@ -1676,9 +1691,9 @@ function RanchV3(profiles, options) {
       var sp=o.el.querySelector('.spr'),es=o.el.querySelector('.bar span:not(.chips)');if(sp){if(o.sp===undefined){o.sp=sp.innerHTML;o.es=es?es.textContent:'';}sp.innerHTML=o.sp;if(es)es.textContent=o.es;}
       if(!e)return;if(e.oculto){o.el.style.display='none';n--;return;}if(b&&e.apelido)b.textContent=e.apelido;if(y&&e.ins)y.textContent=e.ins;
       if(e.dex&&sp){var pe={dex:e.dex,sid:e.sid,f:e.f,fm:e.fm,shiny:e.shiny!==undefined?!!e.shiny:/alt="Shiny /.test(o.sp)},pa=(INFO.d3?'ani':'gen5ani')+(pe.shiny?'-shiny':'');
-        sp.innerHTML='<img src="https://play.pokemonshowdown.com/sprites/'+pa+'/'+e.sid+'.gif" alt="'+esc((pe.shiny?'Shiny ':'')+e.nome)+'" loading="lazy" style="image-rendering:pixelated;max-width:130px;max-height:124px" onerror="this.src=\''+ttRetrato(pe)+'\';this.style.width=\'96px\'">';if(es)es.textContent=e.nome;}});
+        sp.innerHTML='<img src="'+ttSprite3(pe,pa)+'" alt="'+esc((pe.shiny?'Shiny ':'')+e.nome)+'" loading="lazy" style="image-rendering:pixelated;max-width:130px;max-height:124px" onerror="this.src=\''+ttRetrato(pe)+'\';this.style.width=\'96px\'">';if(es)es.textContent=e.nome;}});
     ADD.forEach(function(p){var pasta=(INFO.d3?'ani':'gen5ani')+(p.shiny?'-shiny':''),d=document.createElement('div');d.className='mon reveal in tt-novo';
-      d.innerHTML='<div class="spr"><img src="https://play.pokemonshowdown.com/sprites/'+pasta+'/'+p.sid+'.gif" alt="'+esc((p.shiny?'Shiny ':'')+p.nome)+'" loading="lazy" style="image-rendering:pixelated;max-width:130px;max-height:124px" onerror="this.src=\''+ttRetrato(p)+'\';this.style.width=\'96px\'"></div>'+
+      d.innerHTML='<div class="spr"><img src="'+ttSprite3(p,pasta)+'" alt="'+esc((p.shiny?'Shiny ':'')+p.nome)+'" loading="lazy" style="image-rendering:pixelated;max-width:130px;max-height:124px" onerror="this.src=\''+ttRetrato(p)+'\';this.style.width=\'96px\'"></div>'+
         '<div class="bar">'+(p.shiny?'<span class=chips><i class="chip sh">Shiny</i></span>':'')+'<b>'+esc(p.apelido||p.nome)+'</b><span>'+esc(p.nome)+'</span></div>'+(p.ins?'<p class="say">'+esc(p.ins)+'</p>':'');
       PARTY.appendChild(d);n++;});
     if(CONT)CONT.textContent=n;}
@@ -1712,7 +1727,7 @@ function RanchV3(profiles, options) {
       r.style.justifyContent='center';r.style.columnGap=Math.round(gap)+'px';
       var tot=w+gap*Math.max(0,v.length-1),f=tot>r.clientWidth&&tot?r.clientWidth/tot*.97:1;if(f<1){r.style.columnGap='0px';f=w>r.clientWidth?r.clientWidth/w*.97:1;if(f<1)k.forEach(function(c){c.style.zoom=f.toFixed(3);});}});}
   function retratoAdd(p){return '<img class="pk" src="'+ttRetrato(p)+'" alt="'+(p.shiny?'Shiny ':'')+p.nome+'" style="width:120px;height:120px;image-rendering:pixelated">';}
-  function spriteAdd(p){var a=(p.shiny?'-shiny':''),b='https://play.pokemonshowdown.com/sprites/',l=[b+(INFO.d3?'ani':'gen5ani')+a+'/'+p.sid+'.gif',b+'ani'+a+'/'+p.sid+'.gif',b+'dex'+a+'/'+p.sid+'.png',ttRetrato(p)];
+  function spriteAdd(p){var ns=ttFormaNossa(p.fm)&&p.sid==='mewtwo',a=(p.shiny?'-shiny':''),b='https://play.pokemonshowdown.com/sprites/',l=[b+(INFO.d3?'ani':'gen5ani')+a+'/'+p.sid+'.gif',b+'ani'+a+'/'+p.sid+'.gif',b+'dex'+a+'/'+p.sid+'.png',ttRetrato(p)];if(ns)l=[ttParado(p),ttRetrato(p)];   /* Mewtwo de armadura e de capa não existem no Showdown */
     return '<div style="position:relative;display:flex;align-items:flex-end;justify-content:center"><div style="position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);width:60px;height:10px;border-radius:50%;background:rgba(0,0,0,.38)"></div><img class="pk" src="'+l[0]+'" data-alt="'+l.slice(1).join(' ')+'" alt="'+p.sid+' animated sprite" style="position:relative;image-rendering:pixelated;max-height:118px;max-width:136px;transform:scale(1.25);transform-origin:50% 100%" onerror="var a=(this.dataset.alt||\'\').split(\' \').filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join(\' \');this.src=a[0];}else this.style.display=\'none\'"></div>';}
   /* monta o card do zero: tira os removidos, puxa os seguintes para frente, põe os novos e o [+] logo depois do último (Bruno, 29/12) */
   function desenha(){secao();
@@ -1790,7 +1805,7 @@ function RanchV3(profiles, options) {
         [].forEach.call(iH.options,function(o){o.disabled=sub&&o.value!=='keep'&&o.value!=='lago';});
         if(sub&&iH.value!=='keep'&&iH.value!=='lago')iH.value='keep';
         if(!esp){img.removeAttribute('src');ran.textContent='Escolha o Pokémon para ver a área.';return;}
-        var sh=iS.checked;img.src=TT_SC+'portrait/'+ttPasta(esp[0],esp[6],sh&&(esp[5]&8))+'/Normal.png';
+        var sh=iS.checked;img.src=ttRetrato({dex:esp[0],fm:esp[6],f:esp[5],shiny:sh});
         var a=ttAreaEscolhida(iH.value,esp,fixo),sugestao=ttAreaTipo(esp[2]),
           nome=a?TT_ANOME[a]:(habNome||'habitat original');
         ran.textContent='Destino: '+nome+'. '+(sub?'A sprite submersa atual precisa do Lago.':'Sugestão pelo tipo: '+TT_ANOME[sugestao]+'.')+

@@ -427,5 +427,10 @@
   "area": "escura",
   "esp": "Mabosstiff",
   "ape": "Ruckus"
+ },
+ "carracosta": {
+  "area": "lago",
+  "esp": "Carracosta",
+  "ape": ""
  }
 }

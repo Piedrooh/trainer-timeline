@@ -60,6 +60,7 @@ P = {
  'simisage': ('unova-white', 'Quiet', 'o macaco que não fala, só observa', 'folhas frescas', 'gritaria', 'o alto da copa'),
  'rufflet': ('unova-white', 'Brave', 'desafia quem é maior', 'voar alto', 'perder', 'a árvore do Campo'),
  'mabosstiff': ('paldea-violet', 'Naughty', 'faz bagunça por onde passa, como diz o apelido', 'roubar o lugar dos outros', 'silêncio', 'o centro do Pântano'),   # 30/12: o Bruno manteve a Nature proposta
+ 'carracosta': ('unova-white-2', 'Bold', 'antigo e firme, não sai do caminho de ninguém', 'tomar sol na beira do Lago', 'ser apressado', 'a margem do Lago'),   # 30/12: entrou evoluído no lugar do Tirtouga; Nature proposta
  'zebstrika': ('unova-white', 'Hasty', 'rápido como o relâmpago do apelido', 'disparar pela Usina', 'ficar parado', 'as torres da Usina'),   # 30/12: o Bruno manteve a Nature proposta
  'samurott-s': ('unova-white', 'Hardy', 'forte e firme', 'nadar contra a corrente', 'água parada', 'o Lago'),
  'deino-s': ('unova-white-2', 'Naughty', 'não enxerga bem e morde o que aparece', 'comer', 'lugares novos', 'perto do Kharkarias'),

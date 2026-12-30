@@ -182,5 +182,106 @@
     7
    ]
   ]
+ },
+ "carracosta": {
+  "walk": [
+   "img/reserva/a/carracosta-avulsa-walk.png",
+   48,
+   48,
+   4,
+   [
+    8,
+    7,
+    8,
+    7
+   ],
+   [
+    5,
+    6,
+    7,
+    7,
+    7,
+    7,
+    7,
+    6
+   ]
+  ],
+  "idle": [
+   "img/reserva/a/carracosta-avulsa-idle.png",
+   48,
+   48,
+   2,
+   [
+    60,
+    60
+   ],
+   [
+    7,
+    7,
+    7,
+    7
+   ]
+  ],
+  "attack": [
+   "img/reserva/a/carracosta-avulsa-attack.png",
+   48,
+   48,
+   3,
+   [
+    5,
+    12,
+    5
+   ],
+   [
+    6,
+    6,
+    7,
+    7
+   ]
+  ],
+  "pose": [
+   "img/reserva/a/carracosta-avulsa-pose.png",
+   48,
+   48,
+   3,
+   [
+    10,
+    26,
+    8
+   ],
+   [
+    7,
+    7
+   ]
+  ],
+  "hurt": [
+   "img/reserva/a/carracosta-avulsa-hurt.png",
+   48,
+   48,
+   2,
+   [
+    2,
+    8
+   ],
+   [
+    7,
+    7,
+    8,
+    8
+   ]
+  ],
+  "sleep": [
+   "img/reserva/a/carracosta-avulsa-sleep.png",
+   48,
+   48,
+   2,
+   [
+    34,
+    34
+   ],
+   [
+    7
+   ]
+  ]
  }
 }

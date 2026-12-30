@@ -648,6 +648,18 @@
   "am": [],
   "ri": []
  },
+ "carracosta": {
+  "eq": "unova-white-2",
+  "nature": "Bold",
+  "real": false,
+  "fam": "fi",
+  "jeito": "antigo e firme, não sai do caminho de ninguém",
+  "gosta": "tomar sol na beira do Lago",
+  "nao": "ser apressado",
+  "lugar": "a margem do Lago",
+  "am": [],
+  "ri": []
+ },
  "zebstrika": {
   "eq": "unova-white",
   "nature": "Hasty",
