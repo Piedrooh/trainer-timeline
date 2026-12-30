@@ -277,7 +277,7 @@ def _sl(t):
 def time_dados(slug):
     """dados do editor de time: região, se o Hall of Fame é 3D e a Nature de cada apelido que já está no card"""
     pers = json.load(open('tools/rancho_personalidade.json', encoding='utf-8')); ran = json.load(open('tools/rancho.json', encoding='utf-8'))
-    nat = {a: v['nature'] for k, v in pers.items() if v.get('eq') == slug and k in ran and ran[k].get('ape') for a in (ran[k].get('apes') or [ran[k]['ape']])}
+    nat = {a: v['nature'] for k, v in pers.items() if v.get('eq') == slug and k in ran for a in (ran[k].get('apes') or [ran[k].get('ape') or ran[k]['esp']])}   # sem apelido, o card usa o nome da espécie
     hab = {_sl(a): [ran[k]['area'], k in ('sharpedo', 'wishiwashi', 'gyarados-s')] for k, v in pers.items() if v.get('eq') == slug and k in ran for a in (ran[k].get('apes') or [ran[k].get('ape') or ran[k]['esp']])}
     return '<script type="application/json" id="time-dados">' + json.dumps({'r': slug, 'd3': slug in REG3D, 'nat': nat, 'hab': hab}, ensure_ascii=False).replace('</', '<\\/') + '</script>'
 
