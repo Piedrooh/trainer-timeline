@@ -651,7 +651,7 @@
  "carracosta": {
   "eq": "unova-white-2",
   "nature": "Bold",
-  "real": false,
+  "real": true,
   "fam": "fi",
   "jeito": "antigo e firme, não sai do caminho de ninguém",
   "gosta": "tomar sol na beira do Lago",
