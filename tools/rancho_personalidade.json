@@ -639,7 +639,7 @@
  "mabosstiff": {
   "eq": "paldea-violet",
   "nature": "Naughty",
-  "real": false,
+  "real": true,
   "fam": "ar",
   "jeito": "faz bagunça por onde passa, como diz o apelido",
   "gosta": "roubar o lugar dos outros",
@@ -651,7 +651,7 @@
  "zebstrika": {
   "eq": "unova-white",
   "nature": "Hasty",
-  "real": false,
+  "real": true,
   "fam": "ag",
   "jeito": "rápido como o relâmpago do apelido",
   "gosta": "disparar pela Usina",
