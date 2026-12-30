@@ -558,7 +558,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
         m['k'] = max(.85, min(1.8, AJUSTE_K.get(nome, tam.get(nome, {}).get('k', 1)))); m['lw'] = bb[2] - bb[0]
         pp = PERS.get(nome)
         if pp:   # o jeito (família da Nature) muda o comportamento; a jornada e as relações mudam os encontros
-            m['id'] = nome; m['pe'] = pp['fam']; m['eq'] = pp['eq']
+            m['id'] = nome; m['nature'] = pp.get('nature'); m['pe'] = pp['fam']; m['eq'] = pp['eq']
             if pp['am']: m['am'] = pp['am']
             if pp['ri']: m['ri'] = pp['ri']
         if d.get('apes'):   # dois Pokémon da mesma espécie no time (Quixote e Elfya, Kirlia): um morador para cada, com a mesma folha
