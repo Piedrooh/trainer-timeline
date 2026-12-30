@@ -30,7 +30,7 @@ P = {
  'corvisquire': ('galar', 'Hardy', 'o corvo da memória, como o Muninn de Odin', 'coisas que brilham', 'gatos', 'o galho mais alto'),
  'farfetchd-galar': ('galar', 'Impish', 'cavaleiro do Dojo, rival do Aurum', 'duelo justo', 'perder', 'o tatame'),
  'melmetal-s': ('galar', 'Lonely', 'forte e calmo, quase não se mexe', 'metal', 'ferrugem', 'a Usina'),
- 'charmeleon': ('kanto', 'Naughty', 'adolescente que quer virar dragão logo', 'fogo alto', 'chuva', 'ao lado do Nomad'),
+ 'charmeleon': ('kanto', 'Naughty', 'adolescente que quer virar dragão logo', 'fogo alto', 'chuva', 'a borda da cratera'),
  'primeape': ('kanto', 'Brave', 'boxeador do Dojo, rival do Sulfire', 'treinar', 'provocação', 'o canto de treino do Dojo'),
  'dratini': ('kanto', 'Naive', 'pequeno e curioso', 'água calma', 'correnteza', 'a parte rasa do Lago'),
  'pikachu': ('kanto', 'Jolly', 'amiga do Dynamot e do Minun', 'girassóis', 'dormir longe dos amigos', 'a Usina'),
@@ -97,8 +97,8 @@ P = {
 # amizades (andam perto e se alegram ao se encontrar) e rivalidades (encontro vira desafio)
 AMIGOS = [['pikachu', 'minun', 'pawmi'], ['pikachu', 'sunflora'], ['garchomp-s', 'axew-s', 'deino-s'],
           ['cetitan', 'mamoswine-s', 'ninetales-alola'],
-          # revisão de 30/12: pelos apelidos e pelo jeito de cada um, sempre entre vizinhos
-          ['typhlosion-s', 'charmeleon'],          # o Aegon vive ao lado do Nomad
+          # só amizade ou rivalidade, nada além disso (Bruno, 30/12). Revisão de 30/12: pelos apelidos e pelo jeito de cada um, sempre entre vizinhos
+          ['typhlosion-s', 'charmeleon'],          # os dois de fogo mais antigos
           ['garchomp-s', 'dratini'],               # o Kharkarias cuida também do Spyro, que foi para o Vale
           ['samurott-s', 'samurott-hisui'],        # Lontrean e Bushiro, o novo e o antigo
           ['quaquaval', 'politoed'],               # um dança, o outro canta

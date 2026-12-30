@@ -615,7 +615,7 @@ function RanchV3(profiles, options) {
     fila(A,[{s:A.m.i,t:30,b:'batalha'}],0);A.luta=B.luta=1;
     B.st='vai';B.chegou=0;B.vt=0;B.tx=tx;B.ty=ty;B.lado0=sx>0?6:2;B.rota=[[tx,ty]];folha(B);
     var t0=performance.now(),esp=function(){if(serial!==sceneSerial)return;if(!B.chegou&&performance.now()-t0<4000){setTimeout(esp,150);return;}if(!B.chegou){B.x=tx;B.y=ty;B.chegou=1;}pronto();};esp();}
-  var PARES={alegria:['alegria','musica','alegria'],amor:['amor','alegria','duvida'],emocao:['emocao','alegria'],raiva:['raiva','suor','raiva'],
+  var PARES={alegria:['alegria','musica','alegria'],emocao:['emocao','alegria'],raiva:['raiva','suor','raiva'],
     batalha:['batalha'],sono:['sono','duvida'],musica:['musica','alegria'],duvida:['duvida','emocao']};
   function reacao(W,t,dt0){var m=W.m,i={s:m.i,t:1.6+dt0,b:t},l=[i];
     if(t==='alegria'||t==='emocao'||t==='musica'||t==='nota'||t==='coracao'){var h=m.x[m.x.length-1];if(h)l.push({s:h,n:2});}
@@ -632,7 +632,7 @@ function RanchV3(profiles, options) {
     return [la,lb];}
   function tipoEncontro(A,B){var r=Math.random(),pa=A.m.pe,pb=B.m.pe;
     if(rival(A,B))return r<.7?['batalha','batalha']:['raiva','raiva'];
-    if(A.m.eq&&A.m.eq===B.m.eq)return r<.75?['amor','amor']:['alegria','musica'];   /* reencontro: os dois são da mesma jornada */
+    if(A.m.eq&&A.m.eq===B.m.eq)return r<.6?['alegria','alegria']:r<.8?['musica','alegria']:['alegria','musica'];   /* reencontro da mesma jornada; entre Pokémon só amizade ou rivalidade, o coração é só para o treinador (Bruno, 30/12) */
     if(amigo(A,B))return r<.5?['alegria','alegria']:['musica','alegria'];
     if(pa==='ar')return [sorteia(['alegria','musica']),sorteia(['duvida','raiva','suor'])];   /* o arteiro apronta, o outro estranha */
     if(pb==='ar')return [sorteia(['duvida','raiva','suor']),sorteia(['alegria','musica'])];
