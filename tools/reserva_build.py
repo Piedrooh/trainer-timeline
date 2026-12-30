@@ -435,7 +435,13 @@ class Cena:
             elif nome.startswith('arv') and not nome.startswith('arv_seca'): tapa(cx - w * .34, by - 18, cx + w * .34, by + 6)
             elif nome in ('palmeira', 'palmeira_p'): tapa(cx - 7, by - 9, cx + 7, by + 1)
             elif nome.startswith('arv_seca'): tapa(cx - w * .3, by - 14, cx + w * .3, by + 5)
-            elif nome in ('house_azul', 'house_vermelha', 'house_laranja', 'house_base'): tapa(x + 1, y + 8, x + w - 1, by + 5)   # visto de cima: o telhado também é o prédio
+            elif nome == 'house_base':   # prédio octogonal: colisão pelo contorno da imagem (Bruno, 30/12: paredes invisíveis grandes demais)
+                al = np.array(im.convert('RGBA'))[..., 3] > 40
+                for gy in range(max(0, y // G4), min(mh, (y + im.height + 3) // G4 + 1)):
+                    for gx in range(max(0, x // G4), min(mw, (x + w) // G4 + 1)):
+                        y0, y1, x0, x1 = gy * G4 - y, gy * G4 + G4 - y, gx * G4 - x, gx * G4 + G4 - x
+                        if y1 > 8 and al[max(0, min(im.height, y0 - 3)):max(0, min(im.height, y1)), max(0, min(w, x0)):max(0, min(w, x1))].any(): mk[gy, gx] = 1
+            elif nome in ('house_azul', 'house_vermelha', 'house_laranja'): tapa(x + 1, y + 8, x + w - 1, by + 5)   # visto de cima: o telhado também é o prédio
             elif nome.startswith('house') or nome == 'gerador': tapa(x + 1, by - 46, x + w - 1, by + 5)
             elif nome == 'torre': tapa(cx - 19, by - 12, cx + 19, by + 4)
             elif nome == 'cerca': tapa(x, by - 8, x + w, by + 1)
