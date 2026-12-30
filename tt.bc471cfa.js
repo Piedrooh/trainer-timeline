@@ -37,8 +37,10 @@ function ttLe(col){
 }
 function ttSlug(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 var TT_FBP=null;function ttFb(){if(!TT_FBP)TT_FBP=new Promise(function(ok,no){if(window.TTFB){TTFB.init(TT_FB);return ok(TTFB);}var s=document.createElement('script');s.src=TT_BASE+'fb.js';s.onload=function(){TTFB.init(TT_FB);ok(TTFB);};s.onerror=no;document.head.appendChild(s);});return TT_FBP;}
-/* régua fiel do rancho (Bruno, 30/12): altura na Pokédex (m) -> altura do corpo na tela (px); igual a regua_px em tools/paginas.py */
-function ttTamK(h,ch){var px=Math.max(14,Math.min(110,22*Math.pow(h/.4,.8)));return Math.max(.5,Math.min(3.2,Math.round(px/Math.max(1,ch)*100)/100));}
+/* régua de tamanho do rancho: altura na Pokédex (m) -> altura do corpo na tela (px), a mesma dos moradores antigos */
+function ttTamK(h,ch){var T=[[0,22],[.4,23.2],[.6,25.7],[.8,28.4],[1,31],[1.5,37.5],[2,44],[2.5,47],[3.5,53],[4.5,59.2],[9,80]],px=T[T.length-1][1];
+  for(var i=1;i<T.length;i++)if(h<=T[i][0]){var a=T[i-1],b=T[i];px=a[1]+(b[1]-a[1])*(h-a[0])/(b[0]-a[0]);break;}
+  return Math.max(.85,Math.min(1.8,Math.round(px/Math.max(1,ch)*100)/100));}
 var TT_ESP=null;function ttEspecies(){if(!TT_ESP)TT_ESP=fetch(TT_BASE+'especies.json').then(function(r){return r.json();});return TT_ESP;}
 
 /* medidor de quadros por segundo, só com ?fps no endereço (para conferir a velocidade) */
@@ -1303,7 +1305,7 @@ function RanchV3(profiles, options) {
           m.ch=y1-y0+1;m.lw=x1-x0+1;
           /* tamanho pela altura da Pokédex, a mesma régua dos moradores antigos (Bruno, 30/12: o Raichu estava pequeno) */
           var tam=ttEspecies().then(function(L){var e=null;(L||[]).forEach(function(v){if(v[0]===+p.dex&&(!e||(p.fm?v[6]&&String(v[6]).split('/').pop()===String(p.fm).split('/').pop().padStart(4,'0'):!v[6])))e=v;});
-            if(e&&e[3])m.k=ttTamK(e[3]/10,m.ch);}).catch(function(){});
+            if(e&&e[3]&&!({149:1})[+p.dex])m.k=Math.max(m.k,ttTamK(e[3]/10,m.ch));}).catch(function(){});
           return tam.then(function(){return new Promise(function(ok){at.toBlob(function(bl){m.at=[URL.createObjectURL(bl),at.width,at.height];ok(m);});});});});});}
     var TDX=(location.search.match(/[?&]tt-dex=(\d+)/)||[])[1];   /* teste: simula um Pokémon novo no rancho */
     Promise.all([ttLe('time'),ttLe('edicoes')]).then(function(r){var muda={};

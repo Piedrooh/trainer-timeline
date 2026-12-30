@@ -502,12 +502,6 @@ AJUSTE_K = {'tauros': 1.2, 'meganium-s': 1.5, 'sneasler': 1.2, 'salamence': 1.5,
               # a crista alta faz o corpo parecer pequeno
             'dratini': 1.1}     # 1,8 m de comprimento, mas é fino e fica enrolado
 
-FORA_REGUA = {'wishiwashi'}   # folha do cardume (Gemini): fica no tamanho que o Bruno aprovou
-def regua_px(h):   # mesma conta de ttTamK em tools/tt.js
-    return max(14, min(110, 22 * (h / .4) ** .8))
-def regua_k(h, ch):
-    return max(.5, min(3.2, regua_px(h) / max(1, ch)))
-
 def page_reserva(u, HEAD, walk, info_mons, credito, dados):
     import numpy as _np
     from PIL import Image as _I
@@ -562,10 +556,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
         if nome in MEIO_SEM_ACAO: m['mx'] = 1   # nas ações (mergulho) a folha já mostra só a barbatana
         bb = _I.open(A['idle'][0]).convert('RGBA').crop((0, 0, A['idle'][1], A['idle'][2])).getbbox()
         m['ch'] = bb[3] - bb[1]   # altura do corpo, para pôr o balão em cima da cabeça
-        # régua fiel (Bruno, 30/12: "régua toda mais fiel"): altura do corpo na tela pela altura da Pokédex, 22 px a 0,4 m, expoente 0,8;
-        # os ajustes à mão de antes viram proporção sobre a régua velha (Miraidon menor, Salamence maior etc.)
-        t0 = tam.get(nome, {}); k0 = t0.get('k', 1); fator = (AJUSTE_K[nome] / k0) ** .5 if nome in AJUSTE_K else 1   # pela metade: a régua nova já separa grandes e pequenos
-        m['k'] = round(regua_k(t0['h'], m['ch']) * fator, 2) if t0.get('h') and nome not in FORA_REGUA else max(.85, min(1.8, AJUSTE_K.get(nome, k0))); m['lw'] = bb[2] - bb[0]
+        m['k'] = max(.85, min(1.8, AJUSTE_K.get(nome, tam.get(nome, {}).get('k', 1)))); m['lw'] = bb[2] - bb[0]
         pp = PERS.get(nome)
         if pp:   # o jeito (família da Nature) muda o comportamento; a jornada e as relações mudam os encontros
             m['id'] = nome; m['nature'] = pp.get('nature'); m['pe'] = pp['fam']; m['eq'] = pp['eq']
