@@ -370,6 +370,9 @@ function RanchV3(profiles, options) {
     if(returning){if(r.area===r.home){r.target=null;return null;}r.target=r.home;}
     if(t<r.legReady)return null;
     var full=!returning&&crowded(m);
+    // Over the cap (old saves or a rush of arrivals): visitors heading to or staying in a full map pick again.
+    if(!returning&&r.target&&r.target!==r.home&&pop(r.target,m.id)>=limit())r.target=null;
+    if(!returning&&!r.target&&r.area!==r.home&&pop(r.area,m.id)>=limit()){r.visitUntil=0;r.nextTrip=0;}
     if(r.area!==r.home&&!r.target){
       if(t<Math.max(r.visitUntil,r.nextTrip))return null;
       if(!full)r.target=r.home;
