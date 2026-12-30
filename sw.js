@@ -2,7 +2,7 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-030fa86c4f',IMG='tt-img-1';
+var CACHE='tt-a0cb934977',IMG='tt-img-1';
 var FILES=[
 "./",
 "app.js",
@@ -12,7 +12,10 @@ var FILES=[
 "especies.json",
 "fb.js",
 "fit.js",
+"fonts/Lora-OFL.txt",
 "fonts/MPLUS-OFL.txt",
+"fonts/lora-latin-600-italic.woff2",
+"fonts/lora-latin-700-normal.woff2",
 "fonts/m-plus-rounded-1c-latin-500-normal.woff2",
 "fonts/m-plus-rounded-1c-latin-700-normal.woff2",
 "fonts/m-plus-rounded-1c-latin-800-normal.woff2",
@@ -55,8 +58,8 @@ var FILES=[
 "regiao/unova-white.html",
 "tests/open-world/browser.cjs",
 "tests/open-world/engine.cjs",
-"tt.48efd3d8.css",
-"tt.48efd3d8.js"
+"tt.fbf1698a.css",
+"tt.fbf1698a.js"
 ];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES);}).then(function(){

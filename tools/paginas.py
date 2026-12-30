@@ -376,11 +376,8 @@ def page_index(caps, u, HEAD, SRC):
     rows = []
     for c in caps:
         d, cor, mapa = info(c, SRC)
-        if c['slug'] == 'hisui':
-            rows.append(f'''<a class="chap reveal g-hisui" href="regiao/hisui.html" style="display:block;min-height:0;align-self:center;--rc:#B23A2B">
-  <img src="{u}img/hisui-capitulo.webp" width="1236" height="458" style="display:block;width:100%;height:auto" alt="Capítulo 0 — Hisui · Legends: Arceus · Ancestral">
-</a>''')
-            continue
+        if c['slug'] == 'hisui':  # mesma estrutura dos outros; o retrato é colorido e sem fundo, e o papel entra pelo CSS
+            c = dict(c, img='img/hisui/retrato.png', gray=False)
         rows.append(f'''<a class="mon chap reveal th-{tema(c['slug'])}" href="regiao/{c['slug']}.html" style="--rc:{cor}">
   <div class="spr">{mini(c, u)}<span class="num">{c['num']}</span></div>
   <div class="bar"><b>{H.escape(c['name'])}</b><span>{H.escape(c['game'])}</span><i class="age">{H.escape(age_label(c['age']))}</i></div>

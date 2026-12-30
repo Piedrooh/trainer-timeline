@@ -6,6 +6,8 @@
 @font-face{font-family:Nunito;src:url(../fonts/nunito-latin-ext-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
 @font-face{font-family:Nunito;src:url(../fonts/nunito-latin-ext-700-normal.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
 @font-face{font-family:Nunito;src:url(../fonts/nunito-latin-ext-800-normal.woff2) format('woff2');font-weight:800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:Lora;src:url(../fonts/lora-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Lora;src:url(../fonts/lora-latin-600-italic.woff2) format('woff2');font-weight:600;font-style:italic;font-display:swap}
 @font-face{font-family:PS;src:url(../fonts/press-start-2p-latin.woff2) format('woff2');font-display:swap}
 @font-face{font-family:PS;src:url(../fonts/press-start-2p-latin-ext.woff2) format('woff2');font-display:swap;unicode-range:U+0100-024F}
 @font-face{font-family:'Press Start 2P';src:url(../fonts/press-start-2p-latin.woff2) format('woff2');font-display:swap}
@@ -986,3 +988,27 @@ html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
 @media (pointer:coarse){.reserva .acoes button{min-height:36px;padding:3px 11px 4px 12px}.reserva .acoes .nm{padding:5px 9px 4px}}
 .reserva .bolinha{position:absolute;left:0;top:0;width:16px;height:16px;background:url(img/reserva/fx/itens.png?v=1) 0 0 no-repeat;image-rendering:pixelated;pointer-events:none;will-change:transform}
 html.descanso .reserva .acoes{display:none!important}
+
+/* Cartão de Hisui na tela inicial (30/12): mesmas peças e mesmo tamanho dos outros cartões (retrato fora do quadro, número, nome,
+   jogo, idade); papel, faixa, moldura, aro, monte, mata, pinheiro, sol e pincelada em camadas separadas (img/hisui/, ver LICENCAS.md) */
+.home .chap.g-hisui{--az:#1f2f56;--ou:#b98a2f;--pa:#f6ecd4;container-type:inline-size}
+.home .chap.g-hisui .mini{z-index:3;width:84px;height:84px;margin-top:-6px;border:0;border-radius:0 0 42px 42px/0 0 46px 46px;background:none;box-shadow:none;filter:none}
+.home .chap.g-hisui .spr::before,.home .chap.g-hisui .spr::after{content:"";display:block;position:absolute;left:50%;top:50%;bottom:auto}
+.home .chap.g-hisui .spr::before{z-index:1;width:98px;height:98px;margin:-49px 0 0 -49px;border-radius:0;background:url(img/hisui/aro.svg) 50%/100% 100% no-repeat;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3))}
+.home .chap.g-hisui .spr::after{z-index:2;width:87px;height:87px;margin:-43.5px 0 0 -43.5px;box-sizing:border-box;border:2px solid var(--ou);border-radius:50%;background:var(--pa);box-shadow:none}
+.home .chap.g-hisui .num{z-index:4;top:0;width:29px;min-width:29px;height:29px;padding:0;border:0;border-radius:0;background:url(img/hisui/sol.svg) 50%/100% 100% no-repeat;color:#fbf4e2;font:700 16px/1 Lora,Georgia,'Noto Serif',serif}
+.home .chap.g-hisui .bar{isolation:isolate;overflow:hidden;padding:12px 10px 12px 42px;border:0;border-radius:4px;box-shadow:0 5px 12px rgba(40,30,10,.28);
+  background:url(img/hisui/pinheiro.svg) calc(100% - 9px) calc(100% - 9px)/50px auto no-repeat,url(img/hisui/mata.svg) calc(100% - 6px) calc(100% - 7px)/80px auto no-repeat,url(img/hisui/fuji.svg) calc(100% - 7px) 20px/136px auto no-repeat,url(img/hisui/sol.svg) calc(100% - 23px) 15px/27px auto no-repeat,url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.12 .5' numOctaves='4' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .40  0 0 0 0 .18  0 0 0 .42 -.13'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>") 0 0/240px auto repeat,var(--pa)}
+.home .chap.g-hisui .bar::before{z-index:0;left:0;top:0;bottom:0;width:14px;border-radius:0;box-shadow:none;background:var(--az) url(img/hisui/faixa.svg) 50% 0/27px auto}
+.home .chap.g-hisui .bar::after{content:"";position:absolute;z-index:1;inset:5px 5px 5px 19px;border:14px solid transparent;border-image:url(img/hisui/moldura.svg) 618/14px stretch;pointer-events:none}
+.home .chap.g-hisui .bar>*{position:relative;z-index:2}
+.home .chap.g-hisui .bar b{font:700 29px/1 Lora,Georgia,'Noto Serif',serif;letter-spacing:-.01em;color:#17140f}
+.home .chap.g-hisui .bar span{margin-top:2px;font:700 12.5px/1.2 Lora,Georgia,'Noto Serif',serif;color:#a3261a}
+.home .chap.g-hisui .bar .age{inset:auto;height:27px;margin:4px 0 0 -8px;padding:0 16px 1px;border-radius:0;background:url(img/hisui/pincelada.svg) 50%/100% 100% no-repeat;font:italic 600 13.5px/1 Lora,Georgia,'Noto Serif',serif;color:#fbf4e2}
+@container (max-width:345px){.home .chap.g-hisui .bar{background-size:44px auto,68px auto,112px auto,25px auto,240px auto;background-position:calc(100% - 9px) calc(100% - 9px),calc(100% - 6px) calc(100% - 7px),calc(100% - 6px) 26px,calc(100% - 20px) 16px,0 0}}
+@container (max-width:310px){
+  .home .chap.g-hisui .bar{padding-left:38px;background-size:38px auto,60px auto,80px auto,20px auto,240px auto;background-position:calc(100% - 9px) calc(100% - 9px),calc(100% - 6px) calc(100% - 7px),calc(100% - 5px) 36px,calc(100% - 20px) 14px,0 0}
+  .home .chap.g-hisui .bar b{font-size:27px}
+  .home .chap.g-hisui .bar span{font-size:12px}
+  .home .chap.g-hisui .bar .age{height:25px;padding:0 13px 1px;font-size:13px}
+}
