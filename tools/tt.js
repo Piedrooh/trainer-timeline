@@ -805,7 +805,8 @@ function RanchV3(profiles, options) {
       var destino=V3.trip(m,no,h,W?CEU.tipo:climaDe(r.area));
       if(!destino)return;
       if(r.area===ATUAL){
-        if(W&&!W.viagem&&!W.dormindo&&!no)iniciaViagemV3(W,destino);
+        var naFila=W&&ATUAL==='dojo'&&!W.lutouDojo&&W.m.ba&&W.m.hu&&performance.now()-(W.nasceu||(W.nasceu=performance.now()))<150000;   /* no Dojo, só sai depois de lutar (até 2,5 min) */
+        if(W&&!W.viagem&&!W.dormindo&&!no&&!naFila)iniciaViagemV3(W,destino);
       }else if(destino===ATUAL){
         var proj=presentes.get(m.id);
         // A hidden daytime bed projection must not block the real visitor.
@@ -1160,7 +1161,8 @@ function RanchV3(profiles, options) {
     if(EU&&de)for(var l in C.saidas){var p=C.saidas[l];if(p[0]===de){var ix=l==='L'?26:l==='R'?-26:0,iy=l==='T'?16:l==='B'?-22:0;var entrada=[p[1]+ix,p[2]+iy];if(!pode(EU,entrada[0],entrada[1])||perto(EU,entrada[0],entrada[1]))entrada=portalCandidates({lw:20,k:1},nome,de).find(function(q){return pode(EU,q[0],q[1])&&!perto(EU,q[0],q[1]);});if(entrada){EU.x=entrada[0];EU.y=entrada[1];}EU.d={L:2,R:6,T:0,B:4}[l];EU.rota=[];EU.saiu=performance.now();desenhaEu();break;}}
     clearTimeout(TD);if(nome==='dojo'&&!calmo){var serial=sceneSerial,arena=function(){if(C!==D.cenas.dojo||serial!==sceneSerial)return;
         var l=ws.filter(function(W){var r=V3.state(W.m);return r&&r.energy>=28&&W.m.ba&&W.m.hu&&livreP(W);});
-        if(l.length>=2){var A=l.splice(Math.floor(Math.random()*l.length),1)[0],B=sorteia(l.filter(function(w){return !V3.recentPair(A.m,w.m);}).length?l.filter(function(w){return !V3.recentPair(A.m,w.m);}):l),cx=22*T+T/2,cy=14*T+8;
+        if(l.length>=2){var nov=l.filter(function(W){return !W.lutouDojo;}),A=nov.length?nov[Math.floor(Math.random()*nov.length)]:l[Math.floor(Math.random()*l.length)];l.splice(l.indexOf(A),1);var B=sorteia(l.filter(function(w){return !V3.recentPair(A.m,w.m);}).length?l.filter(function(w){return !V3.recentPair(A.m,w.m);}):l),cx=22*T+T/2,cy=14*T+8;
+          A.lutouDojo=B.lutouDojo=1;   /* regra do Dojo (Bruno, 30/12): quem entra, visitante ou morador, luta; quem ainda não lutou vai primeiro */
           if(A.x>B.x){var tmp=A;A=B;B=tmp;}
           [[A,cx-38,2],[B,cx+38,6]].forEach(function(z){var W=z[0];W.luta=1;W.st='vai';W.chegou=0;W.vt=0;W.tx=z[1];W.ty=cy;W.lado0=z[2];W.rota=rota(W,z[1],cy);folha(W);});
           var espera=function(){if(C!==D.cenas.dojo||serial!==sceneSerial)return;if(!(A.chegou&&B.chegou)){TD=setTimeout(espera,300);return;}
