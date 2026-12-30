@@ -521,8 +521,8 @@ function RanchV3(profiles, options) {
       else setTimeout(function(){if(!d.isConnected)return;d.style.opacity=0;setTimeout(function(){if(!d.isConnected)return;poeAlvo(A,sorteia(A.tipos));d.style.opacity=0;void d.offsetWidth;d.style.opacity=1;},500);},9000+Math.random()*6000);};
     setTimeout(passo,60);}
   function treino(W){if(C!==D.cenas.dojo||!W.m.ba||W.fora)return;var serial=sceneSerial,melhor=null,md=1e9;
-    ALVOS_Q.forEach(function(A){if(A.quebrado||A.ocupado||!A.d||!A.d.isConnected)return;var q=QUEBRA[A.tipo],cx=A.x,cy=A.y-q[1]*.45;
-      [-1,1].forEach(function(lado){var x=cx+lado*(q[0]*.38+10+(W.m.lw||20)*(W.m.k||1)/2),y=A.y;if(!pode(W,x,y))return;var dd=Math.hypot(x-W.x,y-W.y);if(dd<md){md=dd;melhor=[x,y,cx,cy,lado,A];}});});
+    ALVOS_Q.forEach(function(A){if(A.quebrado||A.ocupado||!A.d||!A.d.isConnected)return;var q=QUEBRA[A.tipo],cx=A.x,cy=A.y-q[1]*.45,sorte=Math.random()*400;
+      [-1,1].forEach(function(lado){var x=cx+lado*(q[0]*.38+10+(W.m.lw||20)*(W.m.k||1)/2),y=A.y;if(!pode(W,x,y))return;var dd=Math.hypot(x-W.x,y-W.y)+sorte;if(dd<md){md=dd;melhor=[x,y,cx,cy,lado,A];}});});
     if(!melhor)    C.objs.forEach(function(o){if(!ALVOS_TREINO.test(o[0]))return;var t=D.tam[o[0]];if(!t)return;var cx=o[1]+t[0]/2,cy=o[2]+t[1]*.8;
       [-1,1].forEach(function(lado){var x=cx+lado*(t[0]/2+12+(W.m.lw||20)*(W.m.k||1)/2),y=o[2]+t[1]-2;if(!pode(W,x,y))return;var dd=Math.hypot(x-W.x,y-W.y);
         if(ws.some(function(O){return O!==W&&O.treinando&&Math.hypot(O.x-x,O.y-y)<20;}))return;if(dd<md){md=dd;melhor=[x,y,cx,cy,lado];}});});
