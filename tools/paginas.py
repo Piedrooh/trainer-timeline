@@ -518,6 +518,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
     # e as formas alternativas (tools/reserva_formas.py), que tomam o lugar da forma normal
     cands = []; EXTRA = json.load(open('tools/reserva_ranger.json', encoding='utf-8'))
     EXTRA.update(json.load(open('tools/reserva_formas.json', encoding='utf-8')))
+    EXTRA.update(json.load(open('tools/reserva_avulsas.json', encoding='utf-8')))   # folhas mandadas pelo Bruno: Zebstrika (tools/reserva_avulsas.py)
     for w in walk:
         p = w.split('|'); nome = os.path.basename(p[0])[:-4]; A = anim.get(nome)
         if A and nome not in EXTRA: cands.append((nome, [p[0], int(p[1]), int(p[2]), int(p[3]), A['walk']['du'], A['walk']['o']], A))

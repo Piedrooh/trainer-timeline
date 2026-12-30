@@ -12,7 +12,7 @@ ids = {r['identifier']: int(r['id']) for r in csv.DictReader(open(CSV))}
 TROCA = {'aegislash': 'aegislash-shield', 'darmanitan': 'darmanitan-standard', 'meowstic-f': 'meowstic-female',
          'porygonz': 'porygon-z', 'wishiwashi': 'wishiwashi-school', 'gimmighoul-roaming': 'gimmighoul-roaming'}
 mons = dict(json.load(open(os.path.join(R, 'tools/reserva_anim.json')))['mons'])
-for extra in ('tools/reserva_formas.json', 'tools/reserva_ranger.json'):   # formas e Ranger (Gyarados, Sharpedo...)
+for extra in ('tools/reserva_formas.json', 'tools/reserva_ranger.json', 'tools/reserva_avulsas.json'):   # formas e Ranger (Gyarados, Sharpedo...)
     mons.update(json.load(open(os.path.join(R, extra))))
 AVES = ['pidgey', 'spearow', 'natu', 'taillow', 'starly', 'pidove', 'fletchling', 'pikipek', 'rookidee']   # piados no ambiente, no lugar dos passarinhos
 for a in AVES: mons['_' + a] = 1

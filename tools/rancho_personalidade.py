@@ -59,6 +59,8 @@ P = {
  'unfezant': ('unova-white', 'Modest', 'elegante, cuida das penas', 'se exibir', 'lama', 'a árvore do Campo'),
  'simisage': ('unova-white', 'Quiet', 'o macaco que não fala, só observa', 'folhas frescas', 'gritaria', 'o alto da copa'),
  'rufflet': ('unova-white', 'Brave', 'desafia quem é maior', 'voar alto', 'perder', 'a árvore do Campo'),
+ 'mabosstiff': ('paldea-violet', 'Naughty', 'faz bagunça por onde passa, como diz o apelido', 'roubar o lugar dos outros', 'silêncio', 'o centro do Pântano'),   # 30/12: Nature proposta pelo apelido
+ 'zebstrika': ('unova-white', 'Hasty', 'rápido como o relâmpago do apelido', 'disparar pela Usina', 'ficar parado', 'as torres da Usina'),   # 30/12: Nature proposta pelo apelido
  'samurott-s': ('unova-white', 'Hardy', 'forte e firme', 'nadar contra a corrente', 'água parada', 'o Lago'),
  'deino-s': ('unova-white-2', 'Naughty', 'não enxerga bem e morde o que aparece', 'comer', 'lugares novos', 'perto do Kharkarias'),
  'golett': ('unova-white-2', 'Docile', 'anda devagar e repete o mesmo caminho', 'pedra', 'chuva', 'a Montanha'),

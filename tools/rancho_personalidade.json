@@ -636,6 +636,30 @@
   "am": [],
   "ri": []
  },
+ "mabosstiff": {
+  "eq": "paldea-violet",
+  "nature": "Naughty",
+  "real": false,
+  "fam": "ar",
+  "jeito": "faz bagunça por onde passa, como diz o apelido",
+  "gosta": "roubar o lugar dos outros",
+  "nao": "silêncio",
+  "lugar": "o centro do Pântano",
+  "am": [],
+  "ri": []
+ },
+ "zebstrika": {
+  "eq": "unova-white",
+  "nature": "Hasty",
+  "real": false,
+  "fam": "ag",
+  "jeito": "rápido como o relâmpago do apelido",
+  "gosta": "disparar pela Usina",
+  "nao": "ficar parado",
+  "lugar": "as torres da Usina",
+  "am": [],
+  "ri": []
+ },
  "samurott-s": {
   "eq": "unova-white",
   "nature": "Hardy",

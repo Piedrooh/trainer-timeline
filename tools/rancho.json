@@ -413,9 +413,19 @@
   "esp": "Wyrdeer",
   "ape": "Wurdiz"
  },
+ "zebstrika": {
+  "area": "usina",
+  "esp": "Zebstrika",
+  "ape": "Sterope"
+ },
  "zygarde-10": {
   "area": "vale",
   "esp": "Zygarde 10% Forme",
   "ape": ""
+ },
+ "mabosstiff": {
+  "area": "escura",
+  "esp": "Mabosstiff",
+  "ape": "Ruckus"
  }
 }
