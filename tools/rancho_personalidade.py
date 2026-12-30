@@ -13,7 +13,7 @@ P = {
  'typhlosion-s': ('sinnoh', 'Lax', 'não para num canto só e roda o Vulcão inteiro', 'trilhas', 'ficar preso', 'a borda da cratera'),
  'manectric-s': ('sinnoh', 'Hasty', 'corre atrás dos raios da Usina', 'tempestade', 'esperar', 'perto das torres'),
  'lucario-s': ('sinnoh', 'Lax', 'treina todo dia e respeita o Lancelot como rival', 'meditar', 'luta desleal', 'o centro do tatame'),
- 'garchomp-s': ('sinnoh', 'Relaxed', 'o dragão mais velho do Vale, cuida do Tusk e do Deino', 'voar baixo', 'chuva fraca', 'a toca na areia'),
+ 'garchomp-s': ('sinnoh', 'Relaxed', 'o dragão mais velho do Vale, rival dos outros dragões', 'voar baixo', 'chuva fraca', 'a toca na areia'),
  'roserade': ('sinnoh', 'Modest', 'carinhosa, como o apelido que inspira o nome', 'flores novas', 'pisarem no canteiro', 'o canteiro do meio'),
  'skuntank': ('sinnoh', 'Hardy', 'preguiçoso e bonachão', 'sombra', 'barulho', 'a beira d\'água do Pântano'),
  'quaquaval': ('paldea-violet', 'Quiet', 'dança quando está feliz', 'música', 'ficar parado', 'a margem do Lago'),
@@ -63,7 +63,7 @@ P = {
  'carracosta': ('unova-white-2', 'Bold', 'antigo e firme, não sai do caminho de ninguém', 'tomar sol na beira do Lago', 'ser apressado', 'a margem do Lago'),   # 30/12: entrou evoluído no lugar do Tirtouga; o Bruno manteve a Nature proposta
  'zebstrika': ('unova-white', 'Hasty', 'rápido como o relâmpago do apelido', 'disparar pela Usina', 'ficar parado', 'as torres da Usina'),   # 30/12: o Bruno manteve a Nature proposta
  'samurott-s': ('unova-white', 'Hardy', 'forte e firme', 'nadar contra a corrente', 'água parada', 'o Lago'),
- 'deino-s': ('unova-white-2', 'Naughty', 'não enxerga bem e morde o que aparece', 'comer', 'lugares novos', 'perto do Kharkarias'),
+ 'deino-s': ('unova-white-2', 'Naughty', 'não enxerga bem e morde o que aparece', 'comer', 'lugares novos', 'a toca na areia do Vale'),
  'golett': ('unova-white-2', 'Docile', 'anda devagar e repete o mesmo caminho', 'pedra', 'chuva', 'a Montanha'),
  'joltik-s': ('unova-white-2', 'Timid', 'fica no tronco oco, com a teia', 'eletricidade', 'ser visto', 'o tronco oco'),
  'munna': ('unova-white-2', 'Relaxed', 'quase sempre sonolenta', 'sonhos bons', 'barulho', 'o mato alto do Jardim'),
@@ -95,11 +95,9 @@ P = {
  'rapidash': ('hisui', 'Hasty', 'o cavalo do dia, corre ao nascer do sol', 'manhã', 'noite', 'o Vulcão'),
 }
 # amizades (andam perto e se alegram ao se encontrar) e rivalidades (encontro vira desafio)
-AMIGOS = [['pikachu', 'minun', 'pawmi'], ['pikachu', 'sunflora'], ['garchomp-s', 'axew-s', 'deino-s'],
+AMIGOS = [['pikachu', 'minun', 'pawmi'], ['pikachu', 'sunflora'],
           ['cetitan', 'mamoswine-s', 'ninetales-alola'],
           # só amizade ou rivalidade, nada além disso (Bruno, 30/12). Revisão de 30/12: pelos apelidos e pelo jeito de cada um, sempre entre vizinhos
-          ['typhlosion-s', 'charmeleon'],          # os dois de fogo mais antigos
-          ['garchomp-s', 'dratini'],               # o Kharkarias cuida também do Spyro, que foi para o Vale
           ['samurott-s', 'samurott-hisui'],        # Lontrean e Bushiro, o novo e o antigo
           ['quaquaval', 'politoed'],               # um dança, o outro canta
           ['gyarados-s', 'wishiwashi'],            # o gigante tímido e o cardume
@@ -122,16 +120,19 @@ RIVAIS = [['incineroar', 'primeape'], ['aegislash', 'scizor', 'samurott-hisui'],
           ['tyrantrum', 'krookodile-s'],           # o rei e o chefão da Montanha
           ['heracross', 'scizor'],                 # os dois besouros querem o mesmo tronco
           ['corvisquire', 'sprigatito'],           # o corvo não gosta de gatos
-          ['garchomp-s', 'salamence'],             # os dois grandes do Vale
+          ['typhlosion-s', 'charmeleon'],          # Nomad e Aegon (Bruno, 30/12)
           ['glalie', 'ninetales-alola'],           # o que assusta por brincadeira e a serena da Neve
           ['mabosstiff', 'umbreon']]               # o bagunceiro e o vigia do Pântano
+# todos os dragões são rivais entre si (Bruno, 30/12); os que entram pelo card contam pelo tipo, em tt.js
+DRAGOES = ['garchomp-s', 'axew-s', 'deino-s', 'dratini', 'salamence', 'zygarde-10', 'goodra-hisui', 'hydrapple', 'miraidon', 'naganadel-s', 'tyrantrum']
+RIVAIS.append(DRAGOES)
 DOIS = {'kirlia-s': ['kirlia-s-quixote', 'kirlia-s-elfya']}   # uma ficha, dois moradores: quem é amigo de um é amigo dos dois
 def rel(L, k): return sorted({x for g in L if k in g for o in g if o != k for x in DOIS.get(o, [o])})
 assert all(k in P for g in AMIGOS + RIVAIS for k in g)
 out = {}
 for k, (eq, nat, jeito, gosta, nao, lugar) in P.items():
     out[k] = {'eq': eq, 'nature': nat, 'real': k in REAIS, 'fam': FAM[nat], 'jeito': jeito, 'gosta': gosta, 'nao': nao, 'lugar': lugar,
-              'am': rel(AMIGOS, k), 'ri': rel(RIVAIS, k)}
+              'dr': k in DRAGOES, 'am': rel(AMIGOS, k), 'ri': rel(RIVAIS, k)}
     assert not set(out[k]['am']) & set(out[k]['ri']), k
 json.dump(out, open('tools/rancho_personalidade.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(len(out))

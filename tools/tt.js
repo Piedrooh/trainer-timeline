@@ -464,8 +464,9 @@ function RanchV3(profiles, options) {
     cu:{v:.9,p:1.3,z:.12,d:1.2,eu:.1,fv:.35},ge:{v:.9,p:1,z:.14,d:.9,eu:.3,fv:.3},re:{v:.85,p:1.4,z:.14,d:1.8,eu:-.4,fv:.5},ar:{v:1.15,p:.8,z:.1,d:1,eu:.15,fv:.15}};
   var JE0={v:1,p:1,z:.14,d:1,eu:0,fv:0};
   function je(W){return JE[W.m.pe]||JE0;}
-  function amigo(A,B){var b=V3&&V3.bond(A.m,B.m);return !!(b&&b.value>=24||A.m.am&&B.m.id&&A.m.am.indexOf(B.m.id)>=0);}
-  function rival(A,B){var b=V3&&V3.bond(A.m,B.m);return !!(b&&b.value<=-30||A.m.ri&&B.m.id&&A.m.ri.indexOf(B.m.id)>=0);}
+  function amigo(A,B){if(A.m.dr&&B.m.dr)return false;var b=V3&&V3.bond(A.m,B.m);return !!(b&&b.value>=24||A.m.am&&B.m.id&&A.m.am.indexOf(B.m.id)>=0);}
+  /* todos os dragões são rivais entre si (Bruno, 30/12), também os que entram ou evoluem pelo card */
+  function rival(A,B){if(A.m.dr&&B.m.dr)return true;var b=V3&&V3.bond(A.m,B.m);return !!(b&&b.value<=-30||A.m.ri&&B.m.id&&A.m.ri.indexOf(B.m.id)>=0);}
   function hashN(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return Math.abs(h);}
   var PRE=[],ATLAS=new Set();D.mons.forEach(function(m){if(ATLAS.has(m.at[0]))return;ATLAS.add(m.at[0]);var im=new Image();im.src=m.at[0];PRE.push(im);});
   /* chão e objetos de todos os mapas carregados de saída (Bruno, 30/12: no descanso, ao trocar de mapa, os prédios e objetos demoravam a aparecer) */
@@ -714,7 +715,7 @@ function RanchV3(profiles, options) {
     if(pa==='re'||pb==='re')return [pa==='re'?'suor':'duvida',pb==='re'?'suor':'duvida'];
     if(pa==='fi'&&pb==='fi'&&r<.4)return ['batalha','batalha'];
     var t=sorteia(Object.keys(PARES));return [t,sorteia(PARES[t])];}
-  function encontro(A,B){var tt=tipoEncontro(A,B),t=tt[0],tb=tt[1];if((t==='batalha'||tb==='batalha')&&!(A.m.ba&&A.m.hu&&B.m.ba&&B.m.hu))t=tb='alegria';
+  function encontro(A,B){var tt=tipoEncontro(A,B),t=tt[0],tb=tt[1];if((t==='batalha'||tb==='batalha')&&!(A.m.ba&&A.m.hu&&B.m.ba&&B.m.hu))t=tb=rival(A,B)?'raiva':'alegria';
     if(t==='batalha'&&tb!=='batalha')t=tb;if(tb==='batalha'&&t!=='batalha')tb=t;
     var cd=25+Math.random()*25;
     V3.encounter(A.m,B.m,t,tb);
@@ -1640,7 +1641,7 @@ function RanchV3(profiles, options) {
   addEventListener('pagehide',function(){posicoesV3();salvaV3();});
   document.addEventListener('visibilitychange',function(){if(document.hidden){posicoesV3();salvaV3();}else if(V3ready){D.mons.forEach(function(m){V3.tick(m,{offline:true,activity:'rest'});});}});
   // Read-only QA, only explicit local preview flag and test host.
-  if(QS.has('rancho-teste')&&/^(localhost|127\.0\.0\.1|test\.local)$/.test(location.hostname))window.ranchoV3Teste={snapshot:function(){return V3.snapshot();},scope:function(){return V3scope;},steps:function(){return stepAudio.stats();},graph:function(){return JSON.parse(JSON.stringify(worldGraph));},visible:function(){return ws.map(function(W){return {id:W.m.id,hidden:!!(W.fora||W.el.style.visibility==='hidden'),x:W.x,y:W.y,state:W.st,trip:W.viagem,follow:!!W.segue,play:!!W.brinca,call:!!W.vem};});},trainer:function(){return EU&&{x:EU.x,y:EU.y};},game:function(){return JOGO&&{w:JOGO.w,n:JOGO.n,bx:JOGO.bx,by:JOGO.by};}};
+  if(QS.has('rancho-teste')&&/^(localhost|127\.0\.0\.1|test\.local)$/.test(location.hostname))window.ranchoV3Teste={relacao:function(a,b){var f=function(i){return {m:D.mons.filter(function(m){return m.id===i;})[0]};},A=f(a),B=f(b);return A.m&&B.m?[A.m.nm||A.m.r,B.m.nm||B.m.r,rival(A,B)?'rival':amigo(A,B)?'amigo':'nada']:null;},snapshot:function(){return V3.snapshot();},scope:function(){return V3scope;},steps:function(){return stepAudio.stats();},graph:function(){return JSON.parse(JSON.stringify(worldGraph));},visible:function(){return ws.map(function(W){return {id:W.m.id,hidden:!!(W.fora||W.el.style.visibility==='hidden'),x:W.x,y:W.y,state:W.st,trip:W.viagem,follow:!!W.segue,play:!!W.brinca,call:!!W.vem};});},trainer:function(){return EU&&{x:EU.x,y:EU.y};},game:function(){return JOGO&&{w:JOGO.w,n:JOGO.n,bx:JOGO.bx,by:JOGO.by};}};
   /* Pokémon do time editável (Firebase): os novos ganham folhas montadas aqui mesmo com as sprites do PMD SpriteCollab,
      e as edições trocam apelido e Nature dos que já moram no rancho */
   (function(){if(typeof ttLe!=='function')return;
@@ -1655,7 +1656,7 @@ function RanchV3(profiles, options) {
     /* folha avulsa: já vem pronta numa imagem só, no mesmo formato dos moradores antigos */
     function montaAvulsa(p,A){var tp=p.tipos||[],m=Object.assign(JSON.parse(JSON.stringify(A)),{a:p.area,r:(p.apelido?p.apelido+' · ':'')+p.nome,id:'x-'+p._id,nature:p.nature,pe:TT_FAM[p.nature]||p.fam,eq:p.regiao,
         at:[TT_BASE+A.at[0],A.at[1],A.at[2]],gr:'https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/'+(+p.dex)+'.ogg'});
-      ['nome','sid','ret'].forEach(function(c){delete m[c];});
+      ['nome','sid','ret'].forEach(function(c){delete m[c];});if(tp.indexOf('dragon')>=0)m.dr=1;
       if(tp[0]==='water'&&p.area==='lago'){m.n=1;m.meio=.35;}else if(tp.indexOf('flying')>=0&&m.f)m.v=1;
       return img(m.at[0]).then(function(){return m;});}
     function monta(p){p=Object.assign({},p,{area:ttAreaValida(p.area)?p.area:ttAreaTipo(p.tipos)});
@@ -1681,7 +1682,7 @@ function RanchV3(profiles, options) {
           var g=at.getContext('2d'),y=0,m={a:p.area,r:(p.apelido?p.apelido+' · ':'')+p.nome,x:[],id:'x-'+p._id,nature:p.nature,pe:TT_FAM[p.nature]||p.fam,eq:p.regiao,k:({149:1.5})[+p.dex]||p.k||1.1};
           /* pelo tipo (Bruno, 29/12): Água como tipo principal nada no Lago, com metade do corpo na água; quem é Voador voa */
           if(p.dex)m.gr='https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/'+(+p.dex)+'.ogg';   /* grito pelo número (PokeAPI/cries) */
-          var tp=p.tipos||[];if(tp[0]==='water'&&p.area==='lago'){m.n=1;m.meio=.35;}else if(tp.indexOf('flying')>=0&&!NAOVOA[+p.dex])m.v=1;
+          var tp=p.tipos||[];if(tp.indexOf('dragon')>=0)m.dr=1;if(tp[0]==='water'&&p.area==='lago'){m.n=1;m.meio=.35;}else if(tp.indexOf('flying')>=0&&!NAOVOA[+p.dex])m.v=1;
           fs.forEach(function(f){g.drawImage(f[1],0,y);var e=[f[2][0],f[2][1],f[2][2].length,f[2][2],pes(f[1],f[2][1],f[3]?f[2][0]:0),y];if(f[0]==='x')m.x.push(e);else m[f[0]]=e;y+=f[1].height;});
           var d=ic.getContext('2d').getImageData(0,0,Id[0],Id[1]).data,x0=1e9,x1=-1,y0=1e9,y1=-1;
           for(var yy=0;yy<Id[1];yy++)for(var xx=0;xx<Id[0];xx++)if(d[(yy*Id[0]+xx)*4+3]){x0=Math.min(x0,xx);x1=Math.max(x1,xx);y0=Math.min(y0,yy);y1=Math.max(y1,yy);}
@@ -1713,7 +1714,7 @@ function RanchV3(profiles, options) {
       var evos=D.mons.filter(function(m){return m.evo;}).map(function(m){var e=m.evo;delete m.evo;
         var destino=ttAreaValida(e.area)?e.area:m.a;
         return monta({_id:'evo-'+(m.id||ttSlug(m.r)),dex:e.dex,nome:e.nome,apelido:e.apelido||m.r.split(' · ')[0],area:destino,tipos:e.tipos,nature:e.nature||(e.fam&&e.fam!==m.pe?undefined:m.nature),fam:e.fam||m.pe,regiao:m.eq,f:e.f,fm:e.fm,k:m.k||1.1,shiny:e.shiny})
-          .then(function(n){n.r=m.r;n.nm=(e.apelido||m.r.split(' · ')[0])+' · '+e.nome;['id','am','ri'].forEach(function(c){if(m[c]!==undefined)n[c]=m[c];});
+          .then(function(n){n.r=m.r;n.nm=(e.apelido||m.r.split(' · ')[0])+' · '+e.nome;['id','am','ri','dr'].forEach(function(c){if(m[c]!==undefined)n[c]=m[c];});   /* quem evolui continua o mesmo morador: mesmas amizades, rivalidades e vínculos (Bruno, 30/12) */
             if(destino!==m.a||m._habMoved)n._habMoved=true;
             var i=D.mons.indexOf(m);if(i>=0)D.mons[i]=n;}).catch(function(){});});
       return Promise.all(evos.concat(r[0].filter(function(p){return p.f&1;}).map(function(p){return monta(p).then(function(m){D.mons.push(m);muda[m.a]=1;}).catch(function(){});}))).then(function(){
