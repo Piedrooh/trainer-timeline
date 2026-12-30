@@ -988,6 +988,7 @@ def exportar(prev=False):
                 im = sprite(nome, c.nome); p.alpha_composite(im, (x, y)) if x >= 0 and y >= 0 else p.paste(im, (x, y), im)
             p.save(f'/tmp/cena_{c.nome}.png')
         print(c.nome, len(c.OBJ), 'objetos')
+    import reserva_colisao; reserva_colisao.aplica(out)   # paredes invisíveis no contorno exato de cada item (Bruno, 30/12)
     json.dump(out, open('tools/reserva.json', 'w'), separators=(',', ':'))
 
 if __name__ == '__main__':
