@@ -686,7 +686,7 @@ document.addEventListener('click',function(e){
         var EXT=[['Eat','x'],['Pose','x'],['Hop','x'],['Attack','ba'],['Hurt','hu']].filter(function(e){return A[e[0]];});
         /* voadores novos (Bruno, 30/12: o Charizard voava com a folha de andar): a pose de voo do PMD; Hover inteiro, ou só asa fechada/aberta do FlapAround;
            quem não tem nenhuma das duas voa com a folha de andar */
-        var NAOVOA={6:1};   /* Charizard só anda (Bruno, 30/12: voando com o Charge ficou engraçado) */
+        var NAOVOA={6:1,149:1};   /* Charizard e Dragonite só andam: o PMD não tem pose de voo para eles (Bruno, 30/12) */
         var VNOME=NAOVOA[+p.dex]?null:(A.Hover?'Hover':A.FlapAround?'FlapAround':null);
         if((p.tipos||[]).indexOf('flying')>=0&&VNOME&&A[VNOME])EXT.push([VNOME,'f']);
         return Promise.all([img(base+'Walk-Anim.png'),img(base+'Idle-Anim.png'),A.Sleep?img(base+'Sleep-Anim.png').catch(function(){return null;}):null]
@@ -698,7 +698,7 @@ document.addEventListener('click',function(e){
             if(e[1]==='f'){var fa=e[0]==='FlapAround',cf=document.createElement('canvas');cf.width=fa?X[0]*2:im.width;cf.height=im.height;cf.getContext('2d').drawImage(im,0,0);
               fs.push(['f',faixa(cf,X[1],im.height/X[1]>=8?[0,1,2,3,4,5,6,7]:[0,0,0,0,0,0,0,0]),fa?[X[0],X[1],[9,9]]:X,true]);return;}fs.push([e[1],faixa(im,X[1],im.height/X[1]>=8?(e[0]==='Attack'||e[0]==='Hurt'?[1,7,2,6]:[1,7]):[0,0]),X,e[0]!=='Eat'&&e[0]!=='Pose']);});
           var at=document.createElement('canvas');at.width=Math.max.apply(null,fs.map(function(f){return f[1].width;}));at.height=fs.reduce(function(t,f){return t+f[1].height;},0);
-          var g=at.getContext('2d'),y=0,m={a:p.area,r:(p.apelido?p.apelido+' · ':'')+p.nome,x:[],id:'x-'+p._id,pe:p.fam,eq:p.regiao,k:p.k||1.1};
+          var g=at.getContext('2d'),y=0,m={a:p.area,r:(p.apelido?p.apelido+' · ':'')+p.nome,x:[],id:'x-'+p._id,pe:p.fam,eq:p.regiao,k:({149:1.5})[+p.dex]||p.k||1.1};
           /* pelo tipo (Bruno, 29/12): Água como tipo principal nada no Lago, com metade do corpo na água; quem é Voador voa */
           if(p.dex)m.gr='https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/'+(+p.dex)+'.ogg';   /* grito pelo número (PokeAPI/cries) */
           var tp=p.tipos||[];if(tp[0]==='water'&&p.area==='lago'){m.n=1;m.meio=.35;}else if(tp.indexOf('flying')>=0&&!NAOVOA[+p.dex])m.v=1;
