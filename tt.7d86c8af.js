@@ -263,7 +263,7 @@ function RanchV3(profiles, options) {
   function validId(id){return typeof id==='string'&&id.length>0&&id.length<=160&&!/^(?:__proto__|constructor|prototype)$/.test(id);}
   function profile(m){return Object.prototype.hasOwnProperty.call(profiles,m.nature)?profiles[m.nature]:[50,55,50,50,22];}
   function pilot(m){return !!(m.id&&!m.npc&&!m.n&&known(m.a));}
-  function fresh(m){var p=profile(m);return {home:m.a,area:m.a,energy:78,social:72,curiosity:45+p[3]*.3,comfort:82,affinity:20,mood:'calm',last:now(),nextTrip:now()+45000+random()*150000,target:null,visitUntil:0,legReady:0,routine:'idle',xp:0,wins:0,losses:0,lastTouch:0,lastEmotion:0,lastEvent:'',position:null};}
+  function fresh(m){var p=profile(m);return {home:m.a,area:m.a,energy:78,social:72,curiosity:45+p[3]*.3,comfort:82,affinity:20,mood:'calm',last:now(),nextTrip:now()+60000+random()*180000,target:null,visitUntil:0,legReady:0,routine:'idle',xp:0,wins:0,losses:0,lastTouch:0,lastEmotion:0,lastEvent:'',position:null};}
   function load(raw){
     data=blank();cnt=null;
     if(!raw||raw.version!==3)return;
@@ -406,7 +406,7 @@ function RanchV3(profiles, options) {
       (area!==m.a&&restricted.indexOf(area)>=0)||!allowed(m,r.area,area))return false;
     r.area=area;r.position=null;r.legReady=now()+15000+random()*15000;
     if(entry&&Number.isFinite(entry[0])&&Number.isFinite(entry[1]))r.position={area:area,x:entry[0],y:entry[1],d:0};
-    if(area===r.home){r.target=null;r.visitUntil=0;r.nextTrip=now()+90000+random()*150000;}
+    if(area===r.home){r.target=null;r.visitUntil=0;r.nextTrip=now()+130000+random()*200000;}   // passeios um pouco mais raros (Bruno, 30/12)
     else if(area===r.target||!r.target){r.target=null;r.visitUntil=r.nextTrip=now()+90000+random()*90000;}
     adjust(r,'curiosity',-9);adjust(r,'energy',-4);r.lastEvent='travel';cnt=null;return true;
   }
@@ -473,8 +473,23 @@ function RanchV3(profiles, options) {
   /* fila de passos: encontros e batalhas. Passo = {s: folha, n: voltas, t: segundos, b: balão, hit: quem leva o golpe} */
   function dur(s){var t=0;for(var i=0;i<s[3].length;i++)t+=s[3][i];return t/60;}
   function fila(W,l,cd){W.q=l;W.cdFim=cd;W.st='fila';proximo(W);}
-  function proximo(W){var it=W.q.shift();if(!it){W.st='para';W.cur=null;semBalao(W);folha(W);W.tt=1+Math.random()*2;W.cd=W.cdFim||30;W.luta=0;W.perfil=0;if(W.finalCombate){var f=W.finalCombate;W.finalCombate=null;if(f.scope===V3scope&&--f.pending===0){V3.finishDojo(f.winner.m,f.loser.m,f.rounds);salvaV3();}}return;}
-    W.cur=it;W.tt=it.t!=null?it.t:dur(it.s)*(it.n||1);folha(W);if(it.b)balao(W,it.b);else if(it.b===0)semBalao(W);if(it.fx)faisca(W);}
+  function proximo(W){var it=W.q.shift();if(!it){W.st='para';W.cur=null;semBalao(W);folha(W);W.tt=1+Math.random()*2;W.cd=W.cdFim||30;W.luta=0;W.perfil=0;if(W.finalCombate){var f=W.finalCombate;W.finalCombate=null;if(f.scope===V3scope&&--f.pending===0){V3.finishDojo(f.winner.m,f.loser.m,f.rounds);salvaV3();}}if(W.treinoFim){W.treinoFim=0;W.treinando=0;}if(W.treinar){W.treinar=0;treino(W);}return;}
+    W.cur=it;W.tt=it.t!=null?it.t:dur(it.s)*(it.n||1);folha(W);if(it.b)balao(W,it.b);else if(it.b===0)semBalao(W);if(it.fx)faisca(W);
+    if(it.alvo)setTimeout(function(){if(W.cur===it)faiscaEm(it.alvo[0],it.alvo[1]);},dur(it.s)*450);}
+  function faiscaEm(x,y){somGolpe();var f=document.createElement('i');f.className='faisca';f.style.transform='translate3d('+Math.round(x-12)+'px,'+Math.round(y-12)+'px,0)';f.style.zIndex=9500;camada.appendChild(f);setTimeout(function(){f.remove();},380);}
+  /* frustração (Bruno, 30/12): quem perde no Dojo vai bater num toco, pedra ou caixote para treinar */
+  var ALVOS_TREINO=/^(chopped_tree|ped\d|crate|caixa|barrel)/;
+  function treino(W){if(C!==D.cenas.dojo||!W.m.ba||W.fora)return;var serial=sceneSerial,melhor=null,md=1e9;
+    C.objs.forEach(function(o){if(!ALVOS_TREINO.test(o[0]))return;var t=D.tam[o[0]];if(!t)return;var cx=o[1]+t[0]/2,cy=o[2]+t[1]*.8;
+      [-1,1].forEach(function(lado){var x=cx+lado*(t[0]/2+12+(W.m.lw||20)*(W.m.k||1)/2),y=o[2]+t[1]-2;if(!pode(W,x,y))return;var dd=Math.hypot(x-W.x,y-W.y);
+        if(ws.some(function(O){return O!==W&&O.treinando&&Math.hypot(O.x-x,O.y-y)<20;}))return;if(dd<md){md=dd;melhor=[x,y,cx,cy,lado];}});});
+    if(!melhor)return;W.treinando=1;W.luta=1;W.st='vai';W.chegou=0;W.vt=0;W.tx=melhor[0];W.ty=melhor[1];W.lado0=melhor[4]<0?2:6;W.rota=rota(W,melhor[0],melhor[1]);folha(W);
+    var t0=performance.now(),espera=function(){if(serial!==sceneSerial||W.fora){W.treinando=0;return;}
+      if(!W.chegou&&performance.now()-t0<12000){setTimeout(espera,250);return;}if(!W.chegou){W.treinando=0;W.luta=0;W.st='para';folha(W);return;}
+      W.perfil=1;var l=[{s:W.m.i,t:.5,b:'suor'},{s:W.m.i,t:.1,b:0}],n=5+Math.floor(Math.random()*4);
+      for(var k=0;k<n;k++){l.push({s:W.m.ba,n:1,alvo:[melhor[2],melhor[3]]});l.push({s:W.m.i,t:.25+Math.random()*.3});}
+      l.push({s:W.m.i,t:1});fila(W,l,25);W.treinoFim=1;};
+    espera();}
   function encara(A,B){A.d=dirDe(B.x-A.x,B.y-A.y);B.d=dirDe(A.x-B.x,A.y-B.y);}
   /* batalha (Bruno, 29/12): um de frente para o outro, de perfil (direita x esquerda), e não na diagonal */
   /* som (Bruno, 29/12): começa desligado, liga no botão; no descanso e no papel de parede fica mudo */
@@ -1154,10 +1169,10 @@ function RanchV3(profiles, options) {
             var fimV=[{s:vence.m.i,t:.5},{s:vence.m.x[vence.m.x.length-1]||vence.m.i,n:2,b:'alegria'}],fimP=[{s:perde.m.hu,n:1,b:'suor'},{s:perde.m.i,t:1.6}];
             fila(A,[{s:A.m.i,t:1.4,b:'batalha'},{s:A.m.i,t:.1,b:0}].concat(g[0],A===vence?fimV:fimP),40);
             fila(B,[{s:B.m.i,t:1.4,b:'batalha'},{s:B.m.i,t:.1,b:0}].concat(g[1],B===vence?fimV:fimP),40);
-            TD=setTimeout(arena,26000+Math.random()*14000);};
+            perde.treinar=1;TD=setTimeout(arena,9000+Math.random()*7000);};   /* mais batalhas (Bruno, 30/12); quem perde vai treinar */
           espera();}
-        else TD=setTimeout(arena,5000);};
-      TD=setTimeout(arena,4000);}
+        else TD=setTimeout(arena,4000);};
+      TD=setTimeout(arena,2500);}
     if(location.hash.slice(1)!==nome)history.replaceState(null,'','#'+nome);
     box.scrollTo(0,0);ajusta();if(EU&&de&&box.style.overflow==='auto'){box.scrollLeft=EU.x*S-box.clientWidth/2;box.scrollTop=EU.y*S-box.clientHeight/2;ajusta();}
   }

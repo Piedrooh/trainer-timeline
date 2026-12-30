@@ -49,7 +49,7 @@ function RanchV3(profiles, options) {
   function validId(id){return typeof id==='string'&&id.length>0&&id.length<=160&&!/^(?:__proto__|constructor|prototype)$/.test(id);}
   function profile(m){return Object.prototype.hasOwnProperty.call(profiles,m.nature)?profiles[m.nature]:[50,55,50,50,22];}
   function pilot(m){return !!(m.id&&!m.npc&&!m.n&&known(m.a));}
-  function fresh(m){var p=profile(m);return {home:m.a,area:m.a,energy:78,social:72,curiosity:45+p[3]*.3,comfort:82,affinity:20,mood:'calm',last:now(),nextTrip:now()+45000+random()*150000,target:null,visitUntil:0,legReady:0,routine:'idle',xp:0,wins:0,losses:0,lastTouch:0,lastEmotion:0,lastEvent:'',position:null};}
+  function fresh(m){var p=profile(m);return {home:m.a,area:m.a,energy:78,social:72,curiosity:45+p[3]*.3,comfort:82,affinity:20,mood:'calm',last:now(),nextTrip:now()+60000+random()*180000,target:null,visitUntil:0,legReady:0,routine:'idle',xp:0,wins:0,losses:0,lastTouch:0,lastEmotion:0,lastEvent:'',position:null};}
   function load(raw){
     data=blank();cnt=null;
     if(!raw||raw.version!==3)return;
@@ -192,7 +192,7 @@ function RanchV3(profiles, options) {
       (area!==m.a&&restricted.indexOf(area)>=0)||!allowed(m,r.area,area))return false;
     r.area=area;r.position=null;r.legReady=now()+15000+random()*15000;
     if(entry&&Number.isFinite(entry[0])&&Number.isFinite(entry[1]))r.position={area:area,x:entry[0],y:entry[1],d:0};
-    if(area===r.home){r.target=null;r.visitUntil=0;r.nextTrip=now()+90000+random()*150000;}
+    if(area===r.home){r.target=null;r.visitUntil=0;r.nextTrip=now()+130000+random()*200000;}   // passeios um pouco mais raros (Bruno, 30/12)
     else if(area===r.target||!r.target){r.target=null;r.visitUntil=r.nextTrip=now()+90000+random()*90000;}
     adjust(r,'curiosity',-9);adjust(r,'energy',-4);r.lastEvent='travel';cnt=null;return true;
   }
