@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [em-pe, deitado, pequeno, resto, node, navegador, rancho, quadros, teste-em-pe, teste-deitado]
+        parte: [em-pe, deitado, pequeno, resto, joy-em-pe, joy-deitado, joy-pequeno, node, navegador, rancho, quadros, teste-em-pe, teste-deitado]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -47,6 +47,7 @@ jobs:
           roda(){ echo "== $*"; "$@" || { echo "FALHOU $*"; falhas=1; }; }
           case '${{ matrix.parte }}' in
             em-pe|deitado|pequeno|resto) SO='${{ matrix.parte }}' roda node tests/open-world/modo-jogo-browser.cjs;;
+            joy-*) SO="$(echo '${{ matrix.parte }}' | cut -c5-)" roda node tests/open-world/modo-jogo-joystick.cjs;;
             # a página de teste à parte, com o medidor ligado
             teste-*) SO="$(echo '${{ matrix.parte }}' | cut -c7-)" RAIZ="$PWD/teste" PAG=previa/modo-jogo/index.html Q='&medir' FOTO="$FOTO/teste" roda node tests/open-world/modo-jogo-browser.cjs;;
             node)
@@ -61,7 +62,7 @@ jobs:
               python3 -m http.server 8140 >/dev/null 2>&1 & sleep 1
               SITE=http://localhost:8140/ roda node tools/test-ranch-mapa-navegador.mjs
               CHROMIUM=$(node -p "require('playwright').chromium.executablePath()") PLAYWRIGHT=$MODULOS/playwright-core/index.mjs roda node tools/test-ranch-quadro-navegador.mjs
-              for t in celular deitado pc; do roda node tools/test-ranch-expedicoes-navegador.mjs "" $t; done;;
+              for t in celular deitado pequeno pc; do roda node tools/test-ranch-expedicoes-navegador.mjs "$FOTO" $t; done;;
             quadros) ROSTER=100 roda node tests/open-world/performance-browser.cjs;;
           esac
           exit $falhas

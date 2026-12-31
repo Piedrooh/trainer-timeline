@@ -12,7 +12,9 @@ CSSREF=re.compile(r'(?P<prefix>href="(?:\.\./)?)tt\.[0-9a-f]{8}\.css"')
 IMG=re.compile(r'<img\b[^>]*>',re.I)
 # Trechos do rancho.html que mudaram em tools/paginas.py depois que os mapas novos entraram à mão na página
 RANCH_HTML=[('<small>Use as setas, WASD ou toque no mapa.</small>',
-  '<small><span class="dica-pc">Use as setas, WASD ou toque no mapa.</span><span class="dica-toque">Toque no mapa para andar.</span></small>')]
+  '<small><span class="dica-pc">Use as setas, WASD ou toque no mapa.</span><span class="dica-toque">Toque no mapa para andar.</span></small>'),
+ ('<span class="dica-toque">Toque no mapa para andar.</span></small>','<span class="dica-toque">Toque no mapa para andar.</span><span class="dica-mj">Ande com o joystick. Dois dedos movem a câmera.</span></small>'),
+ ('redblueyellow. Quique da bolinha: Impact Sounds, de Kenney (CC0)','redblueyellow. Joystick do celular: Onscreen Controls, de Kenney (CC0). Quique da bolinha: Impact Sounds, de Kenney (CC0)')]
 # Modo jogo (PR-010): decide antes do primeiro desenho, para o celular não mostrar a tela antiga e depois trocar
 MODO_JOGO='<script>if((matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<700||/[?&]modo-jogo\\b/.test(location.search))&&!/[?&]descanso\\b/.test(location.search))document.documentElement.classList.add("modo-jogo")</script>\n'
 UIJS=re.compile(r'(?:<script>if\(\(matchMedia[^\n]*classList\.add\("modo-jogo"\)</script>\n)?<script defer src="((?:\.\./)?)rancho-ui(?:\.[0-9a-f]{8})?\.js"></script>')

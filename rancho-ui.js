@@ -36,7 +36,7 @@
 })();
 
 /* Modo jogo (PR-010, a partir do protótipo do Bruno): no celular o mapa cobre a tela e as peças que já existem flutuam por cima.
-   Só muda peças de lugar; não conhece o motor. A classe modo-jogo é posta no <head> do rancho.html (tools/page_bundles.py). */
+   Só muda peças de lugar e põe o joystick; não conhece o motor. A classe modo-jogo é posta no <head> do rancho.html (tools/page_bundles.py). */
 (() => {
   if (!document.documentElement.classList.contains('modo-jogo')) return;
   const $ = s => document.querySelector('.reserva ' + s), cria = (t, c) => Object.assign(document.createElement(t), {className: c});
@@ -67,4 +67,54 @@
     const r = folha.getBoundingClientRect(), fora = e.target === folha && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
     if (fora || e.target.closest('.ir')) folha.close();
   });
+
+  /* Joystick (Bruno, 31/12): aperta as setas do teclado, em 8 direções. Velocidade, colisão, trilhas e lancha são as mesmas do jogo. */
+  const RAIO = 34, MORTO = 9, SETA = {l: 'ArrowLeft', r: 'ArrowRight', u: 'ArrowUp', d: 'ArrowDown'}, RUMO = ['r', 'rd', 'd', 'ld', 'l', 'lu', 'u', 'ru'];
+  let andando = false;
+  function joystick(pai) {
+    const el = cria('div', 'mj-joy'), botao = cria('i', '');
+    let dedo = null, passa = null, x0 = 0, y0 = 0, rumo = '', relogio = 0;
+    el.setAttribute('aria-hidden', 'true'); el.append(botao); pai.append(el);
+    const tecla = (tipo, k, repeat) => el.dispatchEvent(new KeyboardEvent(tipo, {code: SETA[k], key: SETA[k], repeat, bubbles: true, cancelable: true}));
+    const vira = novo => {
+      for (const k of rumo) if (!novo.includes(k)) tecla('keyup', k, false);
+      for (const k of novo) if (!rumo.includes(k)) tecla('keydown', k, false);
+      rumo = novo;
+    };
+    const solta = () => { clearInterval(relogio); vira(''); dedo = passa = null; andando = false; botao.style.transform = ''; el.classList.remove('on'); };
+    /* como a tecla segurada, repete: trocar de mapa ou fechar um painel não larga quem ainda está com o dedo */
+    const repete = () => { if (!el.isConnected || !el.getClientRects().length || document.hidden) solta(); else for (const k of rumo) tecla('keydown', k, true); };
+    const move = (x, y) => {
+      const r = el.getBoundingClientRect(), dx = x - r.left - r.width / 2, dy = y - r.top - r.height / 2, d = Math.hypot(dx, dy), f = d > RAIO ? RAIO / d : 1;
+      botao.style.transform = `translate(${(dx * f).toFixed(1)}px,${(dy * f).toFixed(1)}px)`;
+      vira(d < MORTO ? '' : RUMO[Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8 & 7]);
+    };
+    const pega = (id, x, y) => {
+      dedo = id; x0 = x; y0 = y;
+      /* uma plaquinha aberta ali ganha o toque */
+      passa = pai === hud && [...box.querySelectorAll('.acoes button,.acoes [role=button]')].find(b => { const r = b.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }) || null;
+      if (passa) return;
+      andando = true; box.camLivre = false; el.classList.add('on'); relogio = setInterval(repete, 100); move(x, y);
+    };
+    const larga = (x, y) => { const b = passa; solta(); if (b && b.isConnected && Math.hypot(x - x0, y - y0) < 12) b.click(); };
+    const meu = e => [...e.changedTouches].find(t => t.identifier === dedo);
+    el.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; if (dedo === null) pega(t.identifier, t.clientX, t.clientY); }, {passive: false});
+    el.addEventListener('touchmove', e => { e.preventDefault(); const t = meu(e); if (t && !passa) move(t.clientX, t.clientY); }, {passive: false});
+    el.addEventListener('touchend', e => { e.preventDefault(); const t = meu(e); if (t) larga(t.clientX, t.clientY); }, {passive: false});
+    el.addEventListener('touchcancel', e => { if (meu(e)) solta(); });
+    /* mouse, para ver no computador com ?modo-jogo */
+    el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0 && dedo === null) { el.setPointerCapture(e.pointerId); pega('mouse', e.clientX, e.clientY); } });
+    el.addEventListener('pointermove', e => { if (dedo === 'mouse' && !passa) move(e.clientX, e.clientY); });
+    el.addEventListener('pointerup', e => { if (dedo === 'mouse') larga(e.clientX, e.clientY); });
+    el.addEventListener('pointercancel', () => { if (dedo === 'mouse') solta(); });
+    el.addEventListener('contextmenu', e => e.preventDefault());
+    addEventListener('blur', solta);
+  }
+  joystick(hud);
+  /* a expedição é uma tela por cima de tudo: ganha o seu */
+  new MutationObserver(l => { for (const m of l) for (const n of m.addedNodes) if (n.classList && n.classList.contains('explora')) joystick(n); }).observe(document.body, {childList: true});
+
+  /* Câmera livre: quem arrasta é o próprio navegador (touch-action no estilo). Aqui só avisa o motor para não puxar o mapa enquanto o dedo está nele. */
+  box.addEventListener('touchmove', e => { if (!andando && !e.target.closest('.mj-joy,.mj-folha')) box.camLivre = true; }, {passive: true});
+  for (const fim of ['touchend', 'touchcancel']) box.addEventListener(fim, e => { if (!e.touches.length) box.camLivre = false; }, {passive: true});
 })();

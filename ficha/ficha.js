@@ -9,7 +9,7 @@ var FICHA_NOME={Normal:'Normal',Happy:'Feliz',Joyous:'Alegre',Inspired:'Inspirad
 function fichaRosto(r){
   var h=r.mood,e=r.lastEvent;
   if(h==='happy')return ['Happy','Joyous'];
-  if(h==='curious')return r.area!==r.home?['Surprised','Inspired']:['Inspired','Surprised'];
+  if(h==='curious')return ['Inspired','Surprised'];
   if(h==='excited')return ['Joyous','Happy'];   /* brincou, encontrou um amigo ou venceu */
   if(h==='tired')return r.energy<12?['Dizzy','Sigh']:['Sigh','Dizzy'];
   if(h==='lonely')return ['Worried'];
@@ -52,6 +52,19 @@ function fichaDia(dia,hoje){
 }
 /* retratos nos balões (Bruno, 31/12: "ao invés dos pokémon se comunicarem por balões com emojis, vamos usar esses portraits").
    Uma folha por morador, a mesma da ficha, baixada uma vez. agora(m,lista) responde na hora: {css, nome} se o retrato já chegou; senão null, e avisa em depois(). */
+/* O retrato tem 40 pixels e no painel nem sempre cai num múltiplo exato da tela (Windows a 125%): no modo pixelado os pixels saem desiguais.
+   Aqui cada pixel vira 3x3 e o navegador reduz a partir daí, então todos ficam do mesmo tamanho. depois(ok, endereço) */
+var RETR_LISO={};
+function retratoLiso(u,depois){
+  var g=RETR_LISO[u];if(g){if(g.fim)depois(g.ok,g.v);else g.l.push(depois);return;}
+  g=RETR_LISO[u]={l:[depois],fim:0,ok:0,v:u};
+  function acaba(ok,v){g.fim=1;g.ok=ok;g.v=v||u;var l=g.l;g.l=[];l.forEach(function(f){f(ok,g.v);});}
+  (function tenta(cors){
+    var i=new Image();if(cors&&/^https?:/.test(u))i.crossOrigin='anonymous';
+    i.onload=function(){try{var c=document.createElement('canvas'),x;c.width=i.naturalWidth*3;c.height=i.naturalHeight*3;x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(i,0,0,c.width,c.height);
+      c.toBlob(function(b){acaba(1,b&&URL.createObjectURL(b));});}catch(e){acaba(1);}};
+    i.onerror=function(){if(i.crossOrigin)tenta(0);else acaba(0);};i.src=u;})(1);
+}
 function criaRetratos(base){
   var RET=null,DADOS=null,IMG={};
   function indice(){if(!RET)RET=fetch(base+'ficha/retratos.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(t){DADOS=t;return t;}).catch(function(){RET=null;return {};});return RET;}
@@ -81,10 +94,10 @@ function criaFicha(o){
     function cru(){c.replaceChildren(o.retratoCru(m));c.classList.add('cru');if(diz)diz('');}
     if(m.ret){   /* entrou pelo [+] ou evoluiu no card: retrato direto do PMD SpriteCollab, com a expressão quando ela existe */
       var l=/\/Normal\.png$/.test(m.ret)?rosto.map(function(e){return m.ret.replace(/Normal\.png$/,e+'.png');}):[];if(l.indexOf(m.ret)<0)l.push(m.ret);
-      var im=el('img');im.alt='';im.onerror=function(){l.length?im.src=l.shift():cru();};im.onload=function(){if(diz)diz((im.src.match(/\/([A-Za-z-]+)\.png$/)||[])[1]);};im.src=l.shift();c.appendChild(im);return c;}
+      (function vai(){if(!l.length){cru();return;}var u=l.shift();retratoLiso(u,function(ok,v){if(!ok){vai();return;}var im=el('img');im.alt='';im.src=v;c.replaceChildren(im);if(diz)diz((u.match(/\/([A-Za-z-]+)\.png$/)||[])[1]);});})();return c;}
     retratos().then(function(t){var q=Object.prototype.hasOwnProperty.call(t,m.id)&&t[m.id];if(!q){cru();return;}
       var k=FICHA_EMO.indexOf(fichaTem(rosto,q[1]));if(diz)diz(FICHA_EMO[k]);
-      var i=el('i');i.style.backgroundImage='url('+o.base+'img/ficha/'+q[0]+')';i.style.backgroundPosition=(k%4)*100/3+'% '+Math.floor(k/4)*100/3+'%';i.dataset.rosto=FICHA_EMO[k];c.replaceChildren(i);});
+      var i=el('i'),u=o.base+'img/ficha/'+q[0];retratoLiso(u,function(ok,v){i.style.backgroundImage='url('+v+')';});i.style.backgroundPosition=(k%4)*100/3+'% '+Math.floor(k/4)*100/3+'%';i.dataset.rosto=FICHA_EMO[k];c.replaceChildren(i);});
     return c;
   }
   function lugar(rotulo,a,cls){var q=el('div',cls),mini=document.querySelector('.reserva [data-ir="'+a+'"] img');
