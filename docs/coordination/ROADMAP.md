@@ -6,11 +6,18 @@ Plano incremental, sujeito à validação do mantenedor. Algumas funcionalidades
 | --- | --- | --- |
 | 0 | Baseline, save, performance e testes | Inventário dos sistemas, testes reproduzíveis, escopo de regressão |
 | 1 | IA, navegação, Natures, aptidões | Atividades genéricas, rotas robustas, comportamento natural e leve |
-| 2 | Exploração e coleções | Descobertas opcionais por habitat, IDs estáveis, sem duplicar coleta |
-| 3 | Diário e interações | Eventos reais, histórico por Pokémon e Trainer Card, sem tarefas compulsórias |
-| 4 | Dojo | Validar e polir treino e torneios existentes antes de novos modos |
+| 2 | Expedições e coleções | Aba Expedições, mapas independentes com acesso por habilidade, descobertas únicas |
+| 3 | Compêndio e interações | Descobertas, troféus e medalhas reais; histórico por Pokémon, sem tarefas compulsórias |
+| 4 | Dojo | Turnos ativos comandados, balanceamento conforme os jogos e medalha individual do campeão |
 | 5 | Arte e UX | Pipeline de assets 2D, áudio, efeitos e acessibilidade, sem redesign desnecessário |
 | 6 (opcional) | Progresso limitado entre sessões | Avaliar cálculo de tempo ausente, sem grind ou economia clicker |
+
+## Atualização de design — 31/12/2026
+
+- **Expedições:** aba própria de consulta de locais, pistas, habilidades exigidas e descobertas. As áreas são mapas de exploração separados dos 13 habitats normais; não podem ser alcançadas por teleporte na aba. Entrar somente pelo ponto físico de acesso, com o companheiro seguindo o jogador e apto à habilidade específica, validada pelos dados. Primeiro piloto: Dive no Lago → Gruta da Nascente (água doce, formações rochosas, correntes, caminhos alternativos e descoberta única); retorno seguro à superfície a qualquer momento. Sem cronômetro de oxigênio, manutenção, naufrágios, tarefas obrigatórias ou habitats de origem adicionais. Não incluir os conceitos rejeitados de Pântano/Montanha.
+- **Compêndio:** recompensa por exploração significativa e torneios comandados, não por clicar em habitats ou cumprir checklists. Persistir cada descoberta sem duplicação.
+- **Dojo:** modo comandado de turnos ativos aprovado em conceito. Jogador escolhe até quatro golpes reais, defesa/esquiva/reposicionamento; resolução animada na arena 2D. Preservar IA/torneios autônomos. Balancear espécie/forma, atributos, Nature, nível de torneio, STAB, tipos e imunidades, categorias, potência, precisão, prioridade, golpes aprendidos e estados; recarga e alcance são adaptações do PokéRanch identificadas como tais. Campeão comandado ganha medalha vinculada à identidade estável do Pokémon, preservada após evolução. Refinar/testar o duelo antes de integrar à chave.
+- **Escopo:** concept e validação em branches isoladas antes de autorização para publicação. Interface atual, Trainer Cards e Android preservados.
 
 ## Referências curadas
 
