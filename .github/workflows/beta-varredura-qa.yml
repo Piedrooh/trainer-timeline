@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [testes, vinculada-pc, vinculada-cel, cards-cel, cards-pc, casos-cel, abertura-deit, passeio-pc, app-cel, mascotes-celp, mascotes-pc]
+        parte: [testes, vinculada-cel, cards-cel, abertura-pc, abertura-cel, abertura-celp, abertura-tab, abertura-deit, app-cel, app-pc]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:

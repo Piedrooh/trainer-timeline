@@ -253,12 +253,7 @@ dialog::backdrop{background:#184d3c77;backdrop-filter:blur(2px)}
 #login-screen .title-actors{position:absolute;inset:0}
 #login-screen .title-actor{position:absolute;opacity:0;transition:opacity .25s linear}
 #login-screen .title-actor.ready{opacity:1}
-#login-screen .title-creature{position:absolute;display:block;transform:translate(-50%,calc(-100% + var(--title-pad,0px)));background-repeat:no-repeat;image-rendering:pixelated;animation:title-frames var(--title-time,1300ms) steps(var(--title-count,1),end) infinite}
-@keyframes title-frames{from{background-position-x:0}to{background-position-x:var(--title-end,0px)}}
-#login-screen .title-walking{animation:title-stroll 8s linear infinite}
-#login-screen .title-walking .title-creature{animation:title-frames var(--title-time,800ms) steps(var(--title-count,1),end) infinite,title-turn 8s step-end infinite}
-@keyframes title-stroll{0%,100%{translate:0 0}50%{translate:28px 0}}
-@keyframes title-turn{0%{background-position-y:0}50%{background-position-y:var(--title-row)}100%{background-position-y:0}}
+#login-screen .title-creature{position:absolute;display:block;transform:translate(-50%,calc(-100% + var(--title-pad,0px)));background-repeat:no-repeat;image-rendering:pixelated;animation:none}
 #login-screen .title-light,#login-screen .title-shade{position:absolute;inset:0;pointer-events:none}
 #login-screen .title-light{background:radial-gradient(ellipse at 76% 22%,#ffe7a12c 0%,transparent 50%),linear-gradient(90deg,#0b2a20cc 0%,#153d27b0 25%,#153b2860 44%,#285f1f00 70%),linear-gradient(0deg,#06190e88 0%,transparent 28%,transparent 83%,#17381843 100%)}
 #login-screen .title-shade{background:radial-gradient(ellipse at 60% 42%,transparent 54%,#06190d2d 83%,#07170d6e 100%)}
