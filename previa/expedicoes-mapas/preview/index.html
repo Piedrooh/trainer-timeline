@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Gruta da Nascente</title>
+<style>
+@font-face{font-family:Round;font-weight:700;src:url(../../../fonts/m-plus-rounded-1c-latin-700-normal.woff2)}
+@font-face{font-family:Round;font-weight:800;src:url(../../../fonts/m-plus-rounded-1c-latin-800-normal.woff2)}
+:root{--ink:#214e4b;--verde:#137f76;--papel:#fffef5}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#04101f;overflow:hidden;font:700 14px/1.35 Round,Nunito,system-ui,sans-serif;color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none}
+#tela{position:fixed;left:0;top:0;image-rendering:pixelated;display:block}
+button{font:800 14px/1 Round,Nunito,system-ui,sans-serif;color:var(--verde);background:var(--papel);border:2px solid #cfe5da;border-radius:14px;min-height:44px;padding:0 14px;cursor:pointer}
+button:focus-visible{outline:3px solid #ffd86b;outline-offset:2px}button[aria-pressed=true]{background:var(--verde);color:#fff;border-color:var(--verde)}
+.topo{position:fixed;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}.topo>*{pointer-events:auto}
+#lugar{background:rgba(4,16,31,.72);color:#fff;border-radius:14px;padding:0 14px;min-height:44px;display:flex;align-items:center;font-weight:800}.vao{flex:1;pointer-events:none!important}
+#acao{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--verde);color:#fff;border-color:#fff;font-size:16px;min-height:48px;padding:0 20px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#fala{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(142px + env(safe-area-inset-bottom));width:max-content;max-width:min(430px,calc(100vw - 28px));background:var(--papel);border:2px solid #cfe5da;border-radius:16px;padding:11px 15px;font-size:15px;text-align:center}
+.pe{position:fixed;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:6px;overflow:auto;align-items:center}.pe span{color:#fff;white-space:nowrap;text-shadow:0 1px 3px #000}.pe button{white-space:nowrap;flex:none}.rev{display:flex;gap:8px}
+@media(max-width:600px){.rev{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom))}body.lago .rev{display:none}}
+@media(max-height:480px){#fala{bottom:14px}body.lago #fala{bottom:62px}}
+[hidden]{display:none!important}
+</style></head><body>
+<canvas id="tela" aria-label="Mapa da expedição. Ande com as setas ou tocando no lugar."></canvas>
+<div class="topo"><div id="lugar" role="status"></div><div class="vao"></div><button id="subir" hidden>Voltar à superfície</button><div class="rev"><button id="revisao" aria-pressed="false">Ver colisão</button><button id="zero">Recomeçar</button></div></div>
+<div id="fala" role="status" hidden></div><button id="acao" hidden></button>
+<div class="pe" id="comp"><span>Companheiro:</span></div>
+<script src="../motor/expedicao.js"></script><script src="../motor/desenho.js"></script>
+<script>
+(function(){'use strict';
+var EMB=window.EXPEDICAO_EMBUTIDA,B='../dados/',$=function(i){return document.getElementById(i);},cv=$('tela'),ctx=cv.getContext('2d'),I={},J,A,M,vw=480,vh=300,S=2,rev=false,COMP='greninja',tec={};
+function json(n){return EMB?Promise.resolve(EMB.json[n]):fetch(B+n+'.json').then(function(r){return r.json();});}
+function img(n){return new Promise(function(ok,no){var i=new Image();i.onload=function(){I[n]=i;ok();};i.onerror=function(){no(new Error(n));};i.src=EMB?EMB.img[n]:B+n;});}
+function tam(){var w=innerWidth,h=innerHeight,d=Math.min(3,devicePixelRatio||1);S=Math.max(1,Math.round(Math.max(1,Math.min(w/360,h/320))*d)/d);vw=Math.ceil(w/S);vh=Math.ceil(h/S);cv.width=vw;cv.height=vh;cv.style.width=vw*S+'px';cv.style.height=vh*S+'px';window.ESCALA=S;}   /* desenha em 1:1 e amplia por inteiro: pixel certo e leve no celular */
+function comp(n){return Object.assign({id:n},A.atores[n]);}
+function comeca(){J=new Expedicao.Jogo(M,{companheiro:comp(COMP),semente:Date.now()&65535});window.JOGO=J;}
+function hud(){document.body.classList.toggle('lago',J.nome==='lago');var o=J.opcao(),b=$('acao');b.hidden=!o||!!(J.fala&&o.tipo!=='superficie');if(o&&b.textContent!==o.titulo)b.textContent=o.titulo;$('fala').hidden=!J.fala;if(J.fala&&$('fala').textContent!==J.fala.t)$('fala').textContent=J.fala.t;
+ var l=J.m.d.props.nome+(Object.keys(J.descobertas).length?' · pérola encontrada':'');if($('lugar').textContent!==l)$('lugar').textContent=l;$('subir').hidden=J.nome==='lago';$('comp').hidden=J.nome!=='lago';}
+var MASC={};function mascara(){var m=J.m,g=m.g,k=J.nome;if(MASC[k])return MASC[k];var W=Math.ceil(m.w/g),H=Math.ceil(m.h/g),q=document.createElement('canvas');q.width=W;q.height=H;var z=q.getContext('2d'),D=z.createImageData(W,H);   /* uma vez por mapa: 1 pixel por célula de 4 px */
+ for(var y=0;y<H;y++)for(var x=0;x<W;x++){var f=m.fechado(x*g+1,y*g+1),r=!f&&m.corrente(x*g+1,y*g+1);if(f||r)D.data.set(f?[255,60,60,97]:[255,240,90,66],(y*W+x)*4);}z.putImageData(D,0,0);return MASC[k]=q;}
+function colisao(){var m=J.m,c=DesenhoExpedicao.camera(J,vw,vh),g=m.g,q=mascara();ctx.imageSmoothingEnabled=false;ctx.drawImage(q,-c[0],-c[1],q.width*g,q.height*g);
+ ctx.fillStyle='#fff';ctx.font='700 7px Round,sans-serif';m.d.interacoes.forEach(function(i){ctx.fillRect(i.x-c[0]-1,i.y-c[1]-1,3,3);ctx.fillText(i.id,i.x-c[0]+4,i.y-c[1]+2);});}
+var u=0;function quadro(t){var dt=Math.min(.1,(t-u)/1000||0);u=t;var x=(tec.ArrowRight||tec.d?1:0)-(tec.ArrowLeft||tec.a?1:0),y=(tec.ArrowDown||tec.s?1:0)-(tec.ArrowUp||tec.w?1:0);J.avanca(dt,{dx:x,dy:y});ctx.fillStyle='#04101f';ctx.fillRect(0,0,vw,vh);DesenhoExpedicao.pinta(ctx,DesenhoExpedicao.quadro(J,A,vw,vh),I);if(rev)colisao();hud();requestAnimationFrame(quadro);}
+function foco(e){var c=DesenhoExpedicao.camera(J,vw,vh);J.toque(e.clientX/S+c[0],e.clientY/S+c[1]);}
+var seg=0;cv.addEventListener('pointerdown',function(e){seg=1;foco(e);});cv.addEventListener('pointermove',function(e){if(seg)foco(e);});['pointerup','pointercancel'].forEach(function(n){addEventListener(n,function(){seg=0;});});
+addEventListener('keydown',function(e){var k=e.key.length===1?e.key.toLowerCase():e.key;if(/^Arrow/.test(k))e.preventDefault();tec[k]=1;if(e.repeat)return;if(k==='e'||(k==='Enter'||k===' ')&&e.target.tagName!=='BUTTON'){e.preventDefault();J.age();}if(k==='Escape'||k==='v')J.volta();});
+addEventListener('keyup',function(e){tec[e.key.length===1?e.key.toLowerCase():e.key]=0;});addEventListener('blur',function(){tec={};seg=0;});addEventListener('resize',tam);
+$('acao').onclick=function(){J.age();this.blur();};$('subir').onclick=function(){J.volta();this.blur();};$('zero').onclick=function(){comeca();this.blur();};$('revisao').onclick=function(){rev=!rev;this.setAttribute('aria-pressed',rev);this.blur();};
+Promise.all(['atores','lago','gruta','nascente'].map(json)).then(function(r){A=r[0];M={lago:r[1],gruta:r[2],nascente:r[3]};var n=[];Object.keys(A.fx).concat('luz').forEach(function(k){n.push('fx-'+k+'.png');});Object.keys(A.atores).forEach(function(k){n.push('ator-'+k+'.png','ator-'+k+'-agua.png');});
+ for(var k in M){var d=M[k];n.push(d.chao);if(d.luz)n.push(d.luz);if(d.fl[0])n.push(d.fl[0][0]);(d.coberturas||[]).forEach(function(c){n.push(c.img);});}
+ Object.keys(A.atores).forEach(function(k){var a=A.atores[k];if(a.eu)return;var b=document.createElement('button');b.textContent=a.rotulo;b.setAttribute('aria-pressed',k===COMP);b.onclick=function(){COMP=k;J.escolhe(comp(k));Array.prototype.forEach.call(document.querySelectorAll('#comp button'),function(q){q.setAttribute('aria-pressed',q===b);});b.blur();};$('comp').appendChild(b);});
+ return Promise.all(n.map(img));}).then(function(){tam();comeca();requestAnimationFrame(quadro);}).catch(function(e){$('lugar').textContent='Não carregou: '+e.message;});
+})();
+</script></body></html>

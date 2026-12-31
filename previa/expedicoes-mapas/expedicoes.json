@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "observacao": "Metadados dos mapas. Nada aqui entra em cenas do rancho. A tela e o texto da aba ficam em previa/expedicoes, da branch duet/expeditions-concept.",
+  "expedicoes": [
+    {
+      "id": "gruta-da-nascente",
+      "estado": "em-revisao",
+      "nome": "Gruta da Nascente",
+      "habilidade": {
+        "id": "dive",
+        "golpe": 291
+      },
+      "entrada": {
+        "area": "lago",
+        "x": 1176,
+        "y": 238,
+        "raio": 24,
+        "acao": "Mergulhar"
+      },
+      "retorno": {
+        "area": "lago",
+        "x": 1176,
+        "y": 200,
+        "quando": "sempre"
+      },
+      "mapa": "gruta",
+      "chegada": [
+        1306,
+        223
+      ],
+      "mapas": {
+        "gruta": {
+          "fonte": "mapas/gruta-da-nascente/gruta.tmx",
+          "dados": "dados/gruta.json"
+        },
+        "nascente": {
+          "fonte": "mapas/gruta-da-nascente/nascente.tmx",
+          "dados": "dados/nascente.json"
+        }
+      },
+      "passagens": [
+        {
+          "de": "gruta",
+          "ponto": "passagem-nascente",
+          "para": "nascente"
+        },
+        {
+          "de": "nascente",
+          "ponto": "volta-para-gruta",
+          "para": "gruta"
+        }
+      ],
+      "desafio": "Ler as pistas para achar qual das três cortinas de plantas esconde a passagem. O rio fecha o caminho direto e há duas voltas possíveis.",
+      "pistas": [
+        {
+          "id": "pista-corrente",
+          "mapa": "gruta",
+          "em": [
+            1205,
+            394
+          ]
+        },
+        {
+          "id": "pista-bolhas",
+          "mapa": "gruta",
+          "em": [
+            1382,
+            662
+          ]
+        },
+        {
+          "id": "pista-plantas",
+          "mapa": "gruta",
+          "em": [
+            758,
+            182
+          ]
+        },
+        {
+          "id": "pista-frio",
+          "mapa": "gruta",
+          "em": [
+            326,
+            802
+          ]
+        }
+      ],
+      "descoberta": {
+        "id": "perola-de-agua-doce",
+        "mapa": "nascente",
+        "ponto": "nascente",
+        "repete": false
+      }
+    },
+    {
+      "id": "galerias-dos-fosseis",
+      "estado": "concept",
+      "nome": "Galerias dos Fósseis",
+      "habilidade": {
+        "id": "dig",
+        "golpe": 91
+      },
+      "entrada": {
+        "area": "vale",
+        "x": 250,
+        "y": 88,
+        "acao": "Cavar"
+      },
+      "retorno": {
+        "area": "vale",
+        "quando": "sempre"
+      },
+      "mapa": null,
+      "fonte": "conceitos/galerias-dos-fosseis/galerias.tmx",
+      "desafio": "As galerias não se ligam. A terra de outra cor mostra onde há outra galeria embaixo, e na camada antiga a trilha de ossos aponta o último ponto.",
+      "descoberta": {
+        "id": "amonite"
+      }
+    },
+    {
+      "id": "bosque-escondido",
+      "estado": "concept",
+      "nome": "Bosque Escondido",
+      "habilidade": {
+        "id": "cut",
+        "golpe": 15
+      },
+      "entrada": {
+        "area": "floresta",
+        "x": 306,
+        "y": 66,
+        "acao": "Cortar"
+      },
+      "retorno": {
+        "area": "floresta",
+        "quando": "sempre"
+      },
+      "mapa": null,
+      "fonte": "conceitos/bosque-escondido/bosque.tmx",
+      "desafio": "Três moitas cortáveis abrem três trilhas. Duas dão a volta, e as folhas de outono mostram a certa.",
+      "descoberta": {
+        "id": "folha-dourada"
+      }
+    }
+  ]
+}
