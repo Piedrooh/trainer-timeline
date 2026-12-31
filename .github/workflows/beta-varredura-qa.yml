@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [cards, ranchonovo, vinculada-pc, vinculada-cel, vinculada-celp, vinculada-tab, fora, testes]
+        parte: [paginas-pc, paginas-cel, vinculada-cel, vinculada-celp, testes]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -24,6 +24,7 @@ jobs:
       - name: Varredura
         env:
           PARTE: ${{ matrix.parte }}
+          SEMTUDO: ${{ matrix.parte == 'vinculada-celp' && '1' || '' }}
         run: |
           export FOTO="$RUNNER_TEMP/telas"; mkdir -p "$FOTO"
           if [ "$PARTE" = testes ]; then node tests/beta/data.cjs && FOTO= node tests/beta/vinculada-browser.cjs && node tests/beta/nuvem-browser.cjs; else node tests/beta/varredura.cjs; fi

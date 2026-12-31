@@ -85,8 +85,8 @@ const TELAS={pc:{viewport:{width:1366,height:768}},pcg:{viewport:{width:1920,hei
   await p.goto(origin+'/rancho.html?beta=1&'+T);await p.waitForTimeout(700);await tira('carregando');await pronto(p,'pokeranch-v3:beta:C');log.add('moradores '+(await p.evaluate(()=>Object.keys(ranchoV3Teste.snapshot().residents).length)));await rancho(p,tira,log,t);});
  for(const t of ['pc','cel'])await cena('ranchovazio',t,C,banco(),async(p,tira,log)=>{await p.goto(origin+'/rancho.html?beta=1&'+T);await pronto(p,'pokeranch-v3:beta:C');await rancho(p,tira,log,t);});
  for(const t of ['pc','cel','celp','tab'])await cena('vinculada',t,D,cheiaR(),async(p,tira,log)=>{
-  await p.goto(origin+'/index.html');await p.waitForTimeout(2500);await tira('inicio-de-sempre',{full:true});
-  await p.goto(origin+'/beta/');await p.waitForSelector('#chapters a.chap');await p.waitForTimeout(1800);await tira('meus');await tira('meus-inteiro',{full:true});
+  await p.goto(origin+'/index.html');await p.waitForTimeout(2500);await tira('inicio-de-sempre',{full:!process.env.SEMTUDO});
+  await p.goto(origin+'/beta/');await p.waitForSelector('#chapters a.chap');await p.waitForTimeout(1800);await tira('meus');if(!process.env.SEMTUDO)await tira('meus-inteiro',{full:true});
   const n=()=>p.evaluate(()=>[...document.querySelector('#chapters').shadowRoot.querySelectorAll('a.chap')].filter(a=>a.offsetWidth).length+'+'+document.querySelectorAll('#games-grid .tile').length+' '+document.querySelector('#catalog-total').textContent);
   log.add('cards: '+await n());await p.fill('#game-search','johto');log.add('busca johto: '+await n());await p.fill('#game-search','');await p.click('#show-games');log.add('jogos: '+await n());await tira('jogos');await p.click('#show-mine');log.add('de volta: '+await n());
   log.add('fontes: '+await p.evaluate(()=>document.fonts.ready.then(()=>[...new Set([...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family))].join(', '))));
@@ -94,6 +94,9 @@ const TELAS={pc:{viewport:{width:1366,height:768}},pcg:{viewport:{width:1920,hei
   log.add('fontes no card: '+await p.evaluate(()=>[...new Set([...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family))].join(', ')));
   await p.click('header .gbtn >> nth=1');await p.waitForTimeout(1500);log.add('capítulo anterior '+p.url());await tira('card-lumiose');
   await p.click('header .back');await p.waitForSelector('#chapters a.chap');await p.waitForTimeout(1200);log.add('seta '+p.url()+' cards '+await n());await tira('seta-voltou');
-  await p.click('#ranch-link');await pronto2(p,'pokeranch-v3:D');log.add('rancho '+p.url());await p.waitForTimeout(2500);await tira('posto');});
+  const modo=()=>p.evaluate(()=>[matchMedia('(pointer:coarse)').matches,screen.width,screen.height,document.documentElement.className].join(' '));log.add('modo no beta '+await modo());
+  await p.click('#ranch-link');await pronto2(p,'pokeranch-v3:D');log.add('modo no rancho '+await modo());log.add('rancho '+p.url());await p.waitForTimeout(2500);await tira('posto');});
+ for(const t of ['pc','cel'])await cena('paginas',t,{sem:1},banco(),async(p,tira,log)=>{for(const r of ['johto','kanto','hisui','galar','unova-white','lumiose','sinnoh','alola']){await p.goto(origin+'/regiao/'+r+'.html');await p.waitForTimeout(1300);await tira(r);
+  await p.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';document.querySelector('#card').scrollIntoView();});await p.waitForTimeout(900);await tira(r+'-card');}});
  await cena('fora','pc',D,cheiaR(),async(p,tira,log)=>{await p.goto(origin+'/regiao/piedro.html');await p.waitForTimeout(800);await p.click('header .back');await p.waitForTimeout(800);log.add('sem o beta a seta vai para '+p.url());});
  await browser.close();})().catch(e=>{console.error(e);process.exitCode=1;});
