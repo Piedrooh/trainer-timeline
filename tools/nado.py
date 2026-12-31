@@ -124,32 +124,27 @@ for dex, (nome, ids, onde, k) in QUEM.items():
     for i in ids: saida['id'][i] = dex
     print(nome, fw, fh, n, len(b.getvalue()), arq)
 # efeito de surfe (SurfEffect, da mesma folha; Bruno, 31/12): a ondinha dos outros Pokémon de Água, que nadam com a folha do PMD.
-# Quarta linha da folha: a onda abraça o corpo pelos lados e fica aberta atrás (Bruno, 31/12: com o anel fechado "parece que ele tá num portal").
-# Uma versão por largura de corpo, no tamanho de pixel original: só o miolo da curva estica, então a espuma não engrossa nos grandes.
-# Folha: 4 quadros de 88x28 por linha, meio em x=44 e base em y=22; por largura, uma linha com a frente (na frente do corpo) e outra com os braços (atrás dele).
+# Só a curva da frente da quarta linha da folha, encostada no corpo. O anel fechado parecia "um portal" e os braços soltos deixavam uma fresta de água do lado (Bruno, 31/12), então saíram.
+# Uma versão por largura de corpo, no tamanho de pixel original: só o miolo da curva estica, então a espuma não engrossa nos grandes. Folha: 4 quadros de 88x16 por linha, meio em x=44 e base em y=10.
 E = np.array(Image.open('tools/nado_src/surf-ranger2.png').convert('RGBA')); E[(E[..., :3] == [111, 159, 191]).all(-1)] = 0
-VAOS = [(0, 32), (32, 63), (63, 95), (95, 128)]; y0, y1 = 60, 80; CW, CH, CX, CY = 88, 28, 44, 22; LARG = list(range(10, 65, 2)); FR = 7
-def eixo(n, m, a, b):   # destino -> origem: a pixels de um lado e b do outro ficam iguais, o miolo estica ou encolhe
-    a, b = min(a, n // 2), min(b, n - n // 2 - 1)
-    return [t if t < a else m - (n - t) if t >= n - b else a + int((t - a + .5) * (m - a - b) / (n - a - b)) for t in range(n)]
+VAOS = [(0, 32), (32, 63), (63, 95), (95, 128)]; y0, y1 = 60, 80; CW, CH, CX, CY = 88, 16, 44, 10; LARG = list(range(8, 71)); FR = 6
+def eixo(n, m, a):   # destino -> origem: as pontas ficam iguais, o miolo estica ou encolhe
+    a = min(a, n // 2); return [t if t < a else m - (n - t) if t >= n - a else a + int((t - a + .5) * (m - 2 * a) / (n - 2 * a)) for t in range(n)]
 linhas = []
 for w in LARG:
-    alt = max(8, min(14, round(w * .2 + 5))); fr, tr = [], []
+    fr = []; alt = 4 if w < 18 else 5 if w < 28 else FR; ly = eixo(alt, FR, 1)   # nos pequenos a espuma é mais baixa, para não cobrir o corpo
     for x0, x1 in VAOS:
         f = E[y0:y1, x0:x1]; m = f[..., 3] > 0; vis = np.zeros_like(m); pil = [(int(np.where(m[:, 15])[0][0]), 15)]   # o traço principal; o resto são as gotas
         while pil:
             y, x = pil.pop()
             if 0 <= y < m.shape[0] and 0 <= x < m.shape[1] and m[y, x] and not vis[y, x]: vis[y, x] = 1; pil += [(y + a, x + b) for a in (-1, 0, 1) for b in (-1, 0, 1)]
-        ys, xs = np.where(vis); a0, a1, c0, c1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; lw = w + 4
-        cx = eixo(lw, c1 - c0, 4, 4); cy = eixo(alt, a1 - a0, 2, 6); q = np.zeros((CH, CW, 4), np.uint8); X = CX - lw // 2; Y = CY - alt
-        for ty, sy in enumerate(cy):
-            for tx, sx in enumerate(cx):
-                if vis[a0 + sy, c0 + sx]: q[Y + ty, X + tx] = (248, 248, 248, 255)
-        for y, x in zip(*np.where(m & ~vis)):   # gotas: guardam a distância até a borda do traço
-            tx = X + (x - c0 if x < c0 else lw + x - c1 if x >= c1 else round((x - c0) * (lw - 1) / (c1 - c0 - 1))); ty = CY + y - a1 if y - a0 > 8 else Y + round((y - a0) * alt / (a1 - a0))
-            if 0 <= tx < CW and 0 <= ty < CH: q[ty, tx] = (248, 248, 248, 255)
-        t = q.copy(); q[:CY - FR] = 0; t[CY - FR:] = 0; fr.append(q); tr.append(t)
-    linhas += [np.concatenate(fr, 1), np.concatenate(tr, 1)]
+        a1 = np.where(vis.any(1))[0].max() + 1; v = vis[a1 - FR:a1]; xs = np.where(v.any(0))[0]; c0, c1 = xs.min(), xs.max() + 1; q = np.zeros((CH, CW, 4), np.uint8); X = CX - w // 2
+        for tx, sx in enumerate(eixo(w, c1 - c0, 4)):
+            q[CY - alt:CY, X + tx][v[ly, c0 + sx]] = (248, 248, 248, 255)
+            for y in range(a1, m.shape[0]):   # gotas: só as que ficam embaixo da onda
+                if m[y, c0 + sx] and CY + y - a1 < CH: q[CY + y - a1, X + tx] = (248, 248, 248, 255)
+        fr.append(q)
+    linhas.append(np.concatenate(fr, 1))
 b = io.BytesIO(); Image.fromarray(np.concatenate(linhas, 0)).save(b, 'WEBP', lossless=True, quality=100, method=6); h = hashlib.sha256(b.getvalue()).hexdigest()[:8]
 for v in glob.glob('img/reserva/nado/surfe-*.webp'): os.remove(v)
 arq = f'img/reserva/nado/surfe-{h}.webp'; open(arq, 'wb').write(b.getvalue())

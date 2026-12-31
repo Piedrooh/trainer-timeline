@@ -829,6 +829,7 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 
 .reserva .cena{position:absolute;inset:0}
 /* cenário numa tela só (31/12) e o recorte que passa na frente de quem está atrás de algo */
+.reserva .agua-viva{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated}
 .reserva .cenario{position:absolute;left:0;top:0;z-index:1;pointer-events:none;image-rendering:pixelated}
 .reserva .frente{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated}
 .leve .reserva .luz,.leve .reserva .brilho{mix-blend-mode:normal}
@@ -1089,7 +1090,7 @@ html.descanso .reserva .acoes{display:none!important}
   .home .chap.g-hisui .bar .age{height:25px;padding:0 13px 1px;font-size:13px}
 }
 .medidor{position:fixed;left:8px;bottom:8px;max-width:calc(100vw - 16px);word-break:break-all;z-index:99;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.75);color:#fff;font:12px/1.4 system-ui,sans-serif;pointer-events:none}
-.reserva .surfe{position:absolute;left:0;top:0;width:88px;height:28px;transform-origin:44px 22px;pointer-events:none;image-rendering:pixelated;background-repeat:no-repeat;animation:surfe .94s steps(4) infinite}
+.reserva .surfe{position:absolute;left:0;top:0;width:88px;height:16px;transform-origin:44px 10px;pointer-events:none;image-rendering:pixelated;background-repeat:no-repeat;animation:surfe .94s steps(4) infinite}
 @keyframes surfe{from{background-position-x:0}to{background-position-x:-352px}}
 @media (prefers-reduced-motion:reduce){.reserva .surfe{animation:none;background-position-x:-88px}}
 .reserva .vau{position:absolute;left:0;top:0;z-index:0;pointer-events:none;image-rendering:pixelated}
