@@ -687,8 +687,12 @@ function RanchV3(profiles, options) {
   /* som (Bruno, 29/12): começa desligado, liga no botão; no descanso e no papel de parede fica mudo */
   var SOM=false;try{SOM=!DESC&&localStorage.getItem('reserva-som')==='1';}catch(e){}var SOMT=0,GOLT=0;
   var AC=null,BUF={},TOCA={},AMBK='';
-  function somAC(){if(!AC){if(!SOM)return null;try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}if(AC.state==='suspended')AC.resume();return AC;}
+  function somAC(){if(!AC){if(!SOM)return null;try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}if(AC.state==='suspended'&&!document.hidden)AC.resume();return AC;}
   function somBuf(url){if(BUF[url])return BUF[url];BUF[url]=fetch(/^https?:/.test(url)?url:url+'?v='+(D.somv||'')).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(b){return new Promise(function(ok,no){AC.decodeAudioData(b,ok,no);});});BUF[url].catch(function(){delete BUF[url];});return BUF[url];}
+  /* loop de ambiente que parou: solta o som decodificado. O arquivo segue no cache do navegador, então voltar à área não baixa de novo. */
+  function soltaBuf(url){delete BUF[url];}
+  /* aba escondida: o áudio inteiro dorme. Ao voltar, acorda */
+  document.addEventListener('visibilitychange',function(){if(!AC||AC.state==='closed')return;var q=document.hidden?AC.suspend():SOM?AC.resume():null;if(q&&q.catch)q.catch(function(){});});
   /* Passos ambientais: somente deslocamento real, sem alterar a IA ou a animação.
      12 amostras de foley em uma única faixa de 35 KB; o orçamento limita vozes, nunca moradores. */
   var stepAudio=(function(){
@@ -773,7 +777,7 @@ function RanchV3(profiles, options) {
   /* Água espacial V1: reutiliza o rio do rancho, num único loop leve junto às células de água. */
   var waterAudio=(function(){
     var url='img/reserva/som/amb/rio-espacial-v1.mp3',buffer=null,loading=false,voice=null;
-    var last=-Infinity,retry=0,silentAt=null,gain=0,pan=0,distance=null;
+    var last=-Infinity,retry=0,silentAt=null,seco=null,gain=0,pan=0,distance=null;
     var range=180;
     function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
     function enabled(){return SOM&&!DESC&&!document.hidden&&ATUAL&&agua&&agua.length>0;}
@@ -795,8 +799,11 @@ function RanchV3(profiles, options) {
     }
     function reset(){release();last=-Infinity;silentAt=null;gain=0;pan=0;distance=null;}
     function update(t){
-      if(!enabled()){if(voice||gain||distance!==null)reset();return;}
-      if(t-last<200)return;last=t;
+      if(!enabled()){if(voice||gain||distance!==null)reset();
+        // Mapa sem água ou som desligado por 5 s: o loop decodificado sai da memória.
+        if(buffer&&!(SOM&&agua&&agua.length)){if(seco===null)seco=t;else if(t-seco>5000){buffer=null;seco=null;soltaBuf(url);}}else seco=null;
+        return;}
+      seco=null;if(t-last<200)return;last=t;
       var x=EU?EU.x:clamp(vx0+vw/2,0,D.w),y=EU?EU.y:clamp(vy0+vh/2,0,D.h);
       var p=spatial(x,y,agua,T);gain=p.gain;pan=p.pan;distance=p.distance;
       if(gain<.002){
@@ -855,17 +862,18 @@ function RanchV3(profiles, options) {
     neve:[['vento-forte',.2]],montanha:[['vento',.3]],vale:[['vento',.3],['vento-forte',.1]],vulcao:[['fogueira',.34],['vento',.1]],celeiro:[]};
   var PIU={centro:1,floresta:1,campo:1,jardim:1,dojo:1,lago:1};
   var AMB_EXP={'gruta-da-nascente':[['gotas',.2],['rio',.1]],'galerias-dos-fosseis':[['gotas',.12],['vento',.06]],'bosque-escondido':[['vento-arvores',.17]]};   /* nas expedições, só o som do lugar */
+  function ambUrl(n){return 'img/reserva/som/amb/'+n+'.mp3';}
   function ambiente(){var quer={},noite=CEU&&CEU.dormir;
     if(DOJO_MANUAL){}else if(SOM&&EXPL&&EXPL.dentro)(EXPL.som||[]).forEach(function(c){quer[c[0]]=c[1];});
     else if(SOM&&ATUAL){(AMB[ATUAL]||[]).forEach(function(c){quer[c[0]]=Math.max(quer[c[0]]||0,c[1]);});
       if(noite&&(PIU[ATUAL]||ATUAL==='celeiro'))quer.grilos=.2;
       var t=CEU&&CEU.tipo;if(t==='chuva')quer.chuva=.4;else if(t==='tempestade'){quer['chuva-forte']=.42;quer.trovao=.3;}else if(t==='neve'||t==='granizo')quer['vento-forte']=Math.max(quer['vento-forte']||0,.14);else if(t==='areia')quer.vento=Math.max(quer.vento||0,.25);}
     var k=JSON.stringify(quer);if(k===AMBK)return;AMBK=k;var ac=somAC();if(!ac)return;var t0=ac.currentTime;
-    Object.keys(TOCA).forEach(function(n){if(quer[n])return;var o=TOCA[n];delete TOCA[n];o.g.gain.cancelScheduledValues(t0);o.g.gain.setValueAtTime(o.g.gain.value,t0);o.g.gain.linearRampToValueAtTime(0,t0+1.5);setTimeout(function(){try{o.s&&o.s.stop();}catch(e){}},1700);});
+    Object.keys(TOCA).forEach(function(n){if(quer[n])return;var o=TOCA[n];delete TOCA[n];o.g.gain.cancelScheduledValues(t0);o.g.gain.setValueAtTime(o.g.gain.value,t0);o.g.gain.linearRampToValueAtTime(0,t0+1.5);setTimeout(function(){try{if(o.s){o.s.stop();o.s.disconnect();o.s.buffer=null;}o.g.disconnect();}catch(e){}o.s=null;if(!TOCA[n])soltaBuf(ambUrl(n));},1700);});
     Object.keys(quer).forEach(function(n){var v=quer[n],o=TOCA[n];
       if(o){o.g.gain.cancelScheduledValues(t0);o.g.gain.setValueAtTime(o.g.gain.value,t0);o.g.gain.linearRampToValueAtTime(v,t0+1.5);return;}
       o=TOCA[n]={g:ac.createGain()};o.g.gain.value=0;o.g.connect(ac.destination);
-      somBuf('img/reserva/som/amb/'+n+'.mp3').then(function(b){if(TOCA[n]!==o)return;var src=ac.createBufferSource();src.buffer=b;src.loop=true;src.connect(o.g);src.start(0,Math.random()*b.duration);o.s=src;var t1=ac.currentTime;o.g.gain.setValueAtTime(0,t1);o.g.gain.linearRampToValueAtTime(v,t1+2);}).catch(function(){});});}
+      somBuf(ambUrl(n)).then(function(b){if(TOCA[n]!==o){if(!TOCA[n])soltaBuf(ambUrl(n));return;}var src=ac.createBufferSource();src.buffer=b;src.loop=true;src.connect(o.g);src.start(0,Math.random()*b.duration);o.s=src;var t1=ac.currentTime;o.g.gain.setValueAtTime(0,t1);o.g.gain.linearRampToValueAtTime(v,t1+2);}).catch(function(){});});}
   /* bandos de pássaros de primeiro estágio (Bruno, 29/12): passam voando de vez em quando, com as sprites do PMD SpriteCollab,
      e o piado só toca enquanto eles atravessam o mapa (mais baixinho) */
   var AVES=[['pidgey',16],['spearow',21],['taillow',276],['starly',396],['pidove',519],['fletchling',661],['pikipek',731],['rookidee',821]],AVEA={};
