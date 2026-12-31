@@ -12,6 +12,8 @@
 .legacy-card-frame{position:relative;width:100%;overflow:hidden;border-radius:12px;background:transparent;box-shadow:0 2px 0 #1b403d33;min-height:0}
 .legacy-card{position:absolute;left:0;top:0;transform-origin:0 0;font:400 16px/1.6 Nunito,system-ui,sans-serif;color:white}
 .legacy-card [data-legacy="nickname"]{overflow:hidden;text-overflow:ellipsis}
+.legacy-card .legacy-name{display:block;min-width:0;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.legacy-card[data-template="hisui"] .legacy-name{max-width:124px}
 .legacy-card [data-legacy="name"]{overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .legacy-card [data-legacy="portrait"],.legacy-card [data-legacy="pokemon"]{object-fit:contain}
 .legacy-card .legacy-empty{display:flex;align-items:center;justify-content:center;font:400 48px "Press Start 2P",monospace;color:#5878C0}

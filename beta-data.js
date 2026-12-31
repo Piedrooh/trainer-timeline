@@ -219,6 +219,8 @@
       const id=card&&card.id||unique(),rel=path(s,id);
       const previous=await request(s,uri(s,rel),{},true);
       const old=previous?readCard(previous):null;
+      // Aberto aqui e já salvo em outro aparelho depois disso: não escreve por cima.
+      if(card&&card.id&&card.updatedAt&&(!old||old.updatedAt!==card.updatedAt))throw err('Este Trainer Card mudou em outro dispositivo. Reabra o card antes de salvar.','conflict');
       const normalized=await normalize({...card,id},old);assertSession(s);
       const revision=unique(),pbase=pokemonPath(s,id,revision);
       const rows=normalized.pokemon.map((row,i)=>({update:{name:full(s,pbase+'/'+row.id),fields:fields(payloadPokemon(null,row,i))},currentDocument:{exists:false}}));
