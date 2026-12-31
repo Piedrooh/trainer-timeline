@@ -34,3 +34,11 @@ Ligadas em 31/12/2026, com o "Ligar no PokeRanch" do Bruno. Código em `tools/tt
 - `expedicoes/explorar.js`, `explorar.css` e `img/expedicoes/mapas/` são gerados de `previa/expedicoes-mapas` por `ferramentas/publica.py`. Os mapas se editam lá, no Tiled. Só são baixados quando o treinador chega perto da entrada com um companheiro.
 
 Testes: `node tools/test-ranch-expedicoes.cjs` (regras, catálogo, cópias em dia) e `tools/test-ranch-expedicoes-navegador.mjs` (entra, anda, acha, volta e confere a aba, num navegador).
+
+### Proteção de gravação e retorno (revisão da integração)
+
+O registro é validado antes da entrada e relido antes de gravar: JSON corrompido, versões desconhecidas e quota que falha não sobrescrevem os dados anteriores; a conta anterior nunca grava dados da próxima. Uma alteração de conta/habitat encerra a visita e invalida callbacks pendentes. O ID do morador é preservado integralmente (até 160 caracteres, igual ao motor V3). Descobertas já existentes não são regravadas.
+
+O botão Voltar fica visível também durante o carregamento; se estiver no meio de uma ação, a saída ocorre assim que a animação acaba. O quadro do painel e o da visita são cancelados no fechamento. Nenhum mapa, learnset, animação de entrada, áudio, V3 ou layout dos cards foi substituído.
+
+QA dirigido: `CHROMIUM=/caminho/chromium node tests/open-world/expeditions-save-browser.cjs` e com `PWA=1`. Na base `45222be1cace32f5d1cea8ecc64ee8852effaaf2`, reproduziu a sobrescrita do save sintético de versão 2; após a correção: bytes de saves futuro/corrompido preservados, entrada válida, conta trocada sem gravação cruzada, cancelamento durante carregamento e contagem de RAF (1 após quatro reaberturas síncronas, 0 ao fechar), PWA real em cache aquecido com reload offline, reentrada e retorno com mesmo seguidor e home. Testes do Duet em Chromium: Lago desktop (baseline), Lago e Floresta por toque, Vale desktop (corrigido), 61 FPS, descoberta, retorno, segunda visita e card. Os testes do Duet usam um fixture de posição para o ponto de descoberta; os percursos completos por toque são cobertos nos testes de motor originais. Android físico e primeira visita offline sem cache não foram verificados.

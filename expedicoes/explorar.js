@@ -198,34 +198,35 @@ window.EXPLORAR_DADOS={"v":"00bc5d47","expedicoes":{"gruta-da-nascente":{"id":"g
   }
 
   function abre(op) {
-    if (dentro) return dentro; var J = null, A, I, vw = 480, vh = 300, S = 2, tec = {}, seg = 0, ant = 0, fim = false, rodando = false, X = EXP.expedicoes[op.id], textoVelho = {};
+    if (dentro) return dentro; var J = null, A, I, vw = 480, vh = 300, S = 2, tec = {}, seg = 0, ant = 0, fim = false, rodando = false, saindo = false, X = EXP.expedicoes[op.id], textoVelho = {};
     var D = document.createElement('dialog'); D.className = 'explora'; D.setAttribute('aria-label', X.nome);
-    D.innerHTML = '<canvas aria-label="Ande com as setas ou tocando no lugar" role="img"></canvas><div class="ex-topo"><div class="ex-lugar" role="status"></div><button type="button" class="ex-sai" hidden></button></div><div class="ex-fala" role="status" hidden></div><button type="button" class="ex-acao" hidden></button>';
+    D.innerHTML = '<canvas aria-label="Ande com as setas ou tocando no lugar" role="img"></canvas><div class="ex-topo"><div class="ex-lugar" role="status"></div><button type="button" class="ex-sai"></button></div><div class="ex-fala" role="status" hidden></div><button type="button" class="ex-acao" hidden></button>';
     var q = function (s) { return D.querySelector(s); }, cv = q('canvas'), g = cv.getContext('2d'), acao = q('.ex-acao'), sai = q('.ex-sai'), fala = q('.ex-fala'), lugar = q('.ex-lugar'); sai.textContent = X.textos.voltar;
     function poe(e, t) { if (textoVelho[e.className] !== t) { textoVelho[e.className] = t; e.textContent = t; } }
     function tam() { var w = innerWidth, h = innerHeight, d = Math.min(3, devicePixelRatio || 1); S = Math.max(1, Math.round(Math.max(1, Math.min(w / 360, h / 320)) * d) / d); vw = Math.ceil(w / S); vh = Math.ceil(h / S); cv.width = vw; cv.height = vh; cv.style.width = vw * S + 'px'; cv.style.height = vh * S + 'px'; }
-    function hud() { var o = J.opcao(); acao.hidden = !o || !!(J.fala && o.tipo !== 'superficie'); if (o) poe(acao, o.titulo); fala.hidden = !J.fala; if (J.fala) poe(fala, J.fala.t); poe(lugar, J.m.d.props.nome); sai.hidden = J.fase === 'fora'; }
-    function quadro(t) {
-      if (!rodando) return; requestAnimationFrame(quadro); if (t - ant < 14) return; var dt = Math.min(.1, (t - ant) / 1000 || 0); ant = t;
-      try { J.avanca(dt, { dx: (tec.r ? 1 : 0) - (tec.l ? 1 : 0), dy: (tec.d ? 1 : 0) - (tec.u ? 1 : 0) }); if (J.fase === 'fora') { termina(); return; } g.fillStyle = '#04101f'; g.fillRect(0, 0, vw, vh); raiz.DesenhoExpedicao.pinta(g, raiz.DesenhoExpedicao.quadro(J, A, vw, vh), I); hud(); } catch (e) { console.error(e); termina(); }
+    function hud() { var o = J.opcao(); acao.hidden = saindo || !o || !!(J.fala && o.tipo !== 'superficie'); if (o) poe(acao, o.titulo); fala.hidden = !J.fala; if (J.fala) poe(fala, J.fala.t); poe(lugar, J.m.d.props.nome); sai.hidden = J.fase === 'fora'; }
+    var raf=0;function quadro(t) {
+      if (!rodando) return; raf=requestAnimationFrame(quadro); if (t - ant < 14) return; var dt = Math.min(.1, (t - ant) / 1000 || 0); ant = t;
+      try { if(op.valido&&!op.valido()){termina();return;} if(saindo&&J.fase==='livre')J.volta(); J.avanca(dt, { dx: (tec.r ? 1 : 0) - (tec.l ? 1 : 0), dy: (tec.d ? 1 : 0) - (tec.u ? 1 : 0) }); if (J.fase === 'fora') { termina(); return; } g.fillStyle = '#04101f'; g.fillRect(0, 0, vw, vh); raiz.DesenhoExpedicao.pinta(g, raiz.DesenhoExpedicao.quadro(J, A, vw, vh), I); hud(); } catch (e) { console.error(e); termina(); }
     }
     /* sempre dá para sair, e nada se perde: a descoberta já foi guardada na hora */
-    function termina(erro) { if (fim) return; fim = true; rodando = false; removeEventListener('resize', tam); removeEventListener('blur', para); if (op.aoSair) op.aoSair(!!erro); D.classList.remove('pronta', 'escura'); setTimeout(function () { if (D.open) D.close(); D.remove(); dentro = null; if (op.aoFechar) op.aoFechar(); }, erro ? 250 : 450); if (erro && op.falhou) op.falhou(); }
+    function termina(erro) { if (fim) return; fim = true; rodando = false;sai.disabled=true;if(raf)cancelAnimationFrame(raf);raf=0; removeEventListener('resize', tam); removeEventListener('blur', para); if (op.aoSair) op.aoSair(!!erro); D.classList.remove('pronta', 'escura'); setTimeout(function () { if (D.open) D.close(); D.remove(); dentro = null; if (op.aoFechar) op.aoFechar(); }, erro ? 250 : 450); if (erro && op.falhou) op.falhou(); }
     function para() { tec = {}; seg = 0; }
+    function pedeSaida(){if(fim)return;saindo=true;para();if(!J){termina();return;}if(J.fase==='livre')J.volta();}
     function foco(e) { if (!J) return; var c = raiz.DesenhoExpedicao.camera(J, vw, vh); J.toque(e.clientX / S + c[0], e.clientY / S + c[1]); }
     cv.addEventListener('pointerdown', function (e) { seg = 1; foco(e); }); cv.addEventListener('pointermove', function (e) { if (seg) foco(e); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { cv.addEventListener(n, function () { seg = 0; }); });
     var K = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
     D.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.ctrlKey || e.metaKey || e.altKey) return; var k = K[e.code]; if (k) { tec[k] = 1; e.preventDefault(); return; } if (e.repeat || !J) return; if (e.code === 'KeyE' || (e.code === 'Enter' || e.code === 'Space') && e.target.tagName !== 'BUTTON') { e.preventDefault(); J.age(); } });
     D.addEventListener('keyup', function (e) { e.stopPropagation(); if (K[e.code]) tec[K[e.code]] = 0; });
-    D.addEventListener('cancel', function (e) { e.preventDefault(); if (J) J.volta(); }); addEventListener('blur', para); addEventListener('resize', tam);
-    acao.onclick = function () { if (J) J.age(); D.focus(); }; sai.onclick = function () { if (J) J.volta(); D.focus(); }; D.tabIndex = -1;
+    D.addEventListener('cancel', function (e) { e.preventDefault(); pedeSaida(); }); addEventListener('blur', para); addEventListener('resize', tam);
+    acao.onclick = function () { if (J) J.age(); D.focus(); }; sai.onclick = function () { pedeSaida(); D.focus(); }; D.tabIndex = -1;
     document.body.appendChild(D); D.showModal(); D.focus(); tam(); void D.offsetWidth;
     var escura = new Promise(function (ok) { setTimeout(function () { if (!fim) D.classList.add('escura'); setTimeout(ok, 520); }, op.espera || 0); });
     Promise.all([prepara(op.base, op.id), atores(op, X.meio === 'agua'), escura]).then(function (r) {
-      if (fim) return; A = r[1].A; I = Object.assign({}, r[0].I, r[1].I); var C = op.companheiro, comp = Object.assign({ id: 'comp', rotulo: C.nome }, A.atores.comp); comp[X.habilidade.id] = true;
-      if (op.aoEntrar) op.aoEntrar();
-      J = new raiz.Expedicao.Jogo(r[0].M, { expedicao: X, companheiro: comp, descobertas: op.achadas || [], direto: true, semente: Date.now() & 65535, evento: function (n, v) { if (n === 'descoberta' && op.aoAchar) op.aoAchar(v); if (n === 'mudou' && op.som) op.som(X.habilidade.id); } });
-      api.jogo = J; D.classList.add('pronta'); rodando = true; ant = performance.now(); requestAnimationFrame(quadro);
+      if (fim) return;if(op.valido&&!op.valido()){termina();return;} A = r[1].A; I = Object.assign({}, r[0].I, r[1].I); var C = op.companheiro, comp = Object.assign({ id: 'comp', rotulo: C.nome }, A.atores.comp); comp[X.habilidade.id] = true;
+      if (op.aoEntrar && op.aoEntrar()===false) {termina();return;}
+      J = new raiz.Expedicao.Jogo(r[0].M, { expedicao: X, companheiro: comp, descobertas: op.achadas || [], direto: true, semente: Date.now() & 65535, evento: function (n, v) { if (n === 'descoberta' && op.aoAchar && op.aoAchar(v)===false) {J.diz('Não foi possível guardar a descoberta. Volte e tente novamente.',5);pedeSaida();} if (n === 'mudou' && op.som) op.som(X.habilidade.id); } });
+      api.jogo = J; D.classList.add('pronta'); rodando = true; ant = performance.now(); raf=requestAnimationFrame(quadro);
     }).catch(function (e) { console.warn('Expedição não abriu', e); termina(true); });
     var api = dentro = { fecha: function () { termina(); }, jogo: null, tela: function () { return { S: S, vw: vw, vh: vh }; } };
     return api;

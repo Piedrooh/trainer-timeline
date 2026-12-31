@@ -6,6 +6,9 @@
 .explora canvas{position:absolute;left:0;top:0;display:block;image-rendering:pixelated;visibility:hidden}
 .explora.pronta canvas{visibility:visible}
 .explora:not(.pronta)>div,.explora:not(.pronta)>button{visibility:hidden}
+/* Mesmo carregando, o jogador pode cancelar pelo botão Voltar. */
+.explora:not(.pronta)>.ex-topo{visibility:visible;justify-content:flex-end}
+.explora:not(.pronta)>.ex-topo .ex-lugar{display:none}
 .explora button{font:800 14px/1 Round,Nunito,system-ui,sans-serif;color:#137f76;background:#fffef5;border:2px solid #cfe5da;border-radius:14px;min-height:44px;padding:0 14px;cursor:pointer;touch-action:manipulation}
 .explora button:focus-visible{outline:3px solid #ffd86b;outline-offset:2px}
 .ex-topo{position:absolute;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;justify-content:space-between;align-items:center;pointer-events:none}
