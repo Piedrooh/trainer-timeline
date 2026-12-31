@@ -37,3 +37,13 @@ Estresse sintético: 300 moradores simultâneos visíveis num Campo com colisão
 - Tentativas de encontrar caminho voltam mais cedo quando bloqueadas, com espera crescente nas próximas falhas e a mesma janela global que limita buscas caras.
 - O teste do motor inclui regressão da viagem reservada para um habitat cheio, troca de mapa e reabertura do save.
 - Segurança: a configuração web Firebase e os padrões de chaves existentes foram comparados byte a byte; nenhum valor novo foi introduzido. Não se alterou autenticação, escrita, coleções, regras do Firestore ou dados de produção. Não há arquivo de regras de produção disponível nesta revisão; a separação multiusuário existente em ambiente de testes ainda não está ligada ao frontend público. Antes de abrir a outros jogadores, verificar as regras implantadas, as restrições da chave e o isolamento por UID no console, sem presumir que chave pública signifique autorização.
+
+## 31/12, tarde: desenho e caminhos (pedido do Bruno: "trabalha na otimização")
+
+Nada muda na aparência nem no comportamento. Medido em Chromium com tela de celular e processador 6x mais lento; não foi medido em Android real.
+
+- **Água do Lago:** percorre só os trechos de água, com tabelas prontas. Metade do tempo por passo (1,47 ms para 0,77 ms), pixels idênticos em 400 quadros. O mapa da água é lido em faixas ao entrar.
+- **Cenário:** quando uma flor ou fogueira troca de quadro, só o retângulo dela é refeito, com tudo que passa por ali. O recorte da frente dos Pokémon só é refeito se o cenário mudou perto dele.
+- **Cenário e clima:** as telas têm o tamanho da vista mais uma folga, e não o do mapa.
+- **Caminhos:** a busca reaproveita a memória, para na casa mais próxima quando o destino não tem acesso (o mesmo caminho de antes) e só um Pokémon por vez escolhe passeio. As grades são aquecidas por tempo e quem precisa de uma passa na frente.
+- **Travadas acima de 25 ms** ao trocar de mapa e ficar 11 s, somando Lago, Montanha, Jardim, Pântano, Usina e Floresta: de 27 para 11. No Lago, de 11 para 3.
