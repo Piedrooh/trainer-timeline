@@ -52,6 +52,8 @@ O grupo de Follow Me não é uma segunda coleção, não muda o habitat de orige
 - Os conceitos de Pântano e Montanha foram rejeitados e retirados; não construir esses mapas ou incluir placeholders fictícios. Novas expedições devem ter desafios e requisitos próprios, a definir.
 - **Briefing Duet:** concept e protótipo navegável da aba em branch isolada `duet/expeditions-concept`, com dados sintéticos e somente primeiro card. Estados compatível/incompatível (motivo), detalhes e pista da entrada, descoberta após completada. Preservar UI, Trainer Cards, Android e trabalho de golpes úteis. Sem implementar o mapa/motor, alterar Firebase, publicar/merge; devolver vídeo ou imagem, branch/SHA, arquivos e testes para revisão. O mantenedor enviará o briefing; esta anotação não autoriza disparar a tarefa automaticamente.
 
+- **Briefing separado de mapas (Duet):** branch `duet/expeditions-maps`, produzir Gruta da Nascente editável, preview navegável isolado e vídeo/GIF; metadados, colisão, retorno e assets separados. Desenvolver concepts (não implementação aprovada) de pelo menos duas outras regiões, ex.: túneis por Dig e bosque escondido por Cut, com desafios próprios, pistas e recompensas coerentes. Não retomar Pântano/Montanha, não interferir na aba, Dojo ou golpes úteis, sem main/Firebase/Android/deploy. Revisar antes de integrar.
+
 ### Dojo
 
 - **Concept de turnos ativos aprovado:** treinador dá comandos sem cronômetro na fase de escolha, resolve a ação em animação na arena; até quatro movimentos do repertório real, com esquiva/defesa/reposicionamento. Intenção e alcance de ataque legíveis; contra-ataques e recuperação. Inspirado em Legends Z-A, não uma réplica dos turnos dos jogos.
