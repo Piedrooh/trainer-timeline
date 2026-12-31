@@ -21,5 +21,5 @@ assert.equal((src.match(/balao\(W,'raiva',1\)/g)||[]).length,2);
 /* nitidez: cada pixel do retrato (40) ocupa um número inteiro de pixels da tela em qualquer PC ou celular (Bruno, 31/12: "quebrados é no PC mesmo") */
 {const corpo=src.match(/function ladoRosto\(z\)\{.*\}/)[0];
  for(const dpr of [1,1.25,1.5,1.75,2,2.625,3])for(let z=.6;z<4;z+=.05){const [f,liso]=new Function('window',corpo+';return ladoRosto('+z+');')({devicePixelRatio:dpr});
-  if(!liso){const n=f*z*dpr/40;assert.ok(Math.abs(n-Math.round(n))<1e-9&&n>=1);}assert.ok(f>17&&f<=40.0001,'lado '+f);if(z*dpr>=1)assert.equal(liso,0);}}
+  if(!liso){const n=f*z*dpr/40;assert.ok(Math.abs(n-Math.round(n))<1e-9&&n>.999);}assert.ok(f>17&&f<=40.02,'lado '+f);if(z*dpr>=.9999)assert.equal(liso,0);}}
 console.log('ok nitidez');

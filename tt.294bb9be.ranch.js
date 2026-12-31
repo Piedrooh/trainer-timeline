@@ -562,7 +562,7 @@ function RanchV3(profiles, options) {
   /* o retrato é maior que o ícone: não sai do mapa e não cobre o do vizinho */
   /* o retrato tem 40 pixels: ampliado ou reduzido pela metade do caminho, os olhos somem (Bruno, 31/12: "quebrados" no PC). Cada pixel dele ocupa
      um número inteiro de pixels da tela, o mais perto de 28 do mapa; se o mapa estiver pequeno demais para isso, reduz liso */
-  function ladoRosto(z){var d=z*(window.devicePixelRatio||1),f=40*Math.max(1,Math.round(28*d/40))/d;return f>40?[40,1]:[f,0];}
+  function ladoRosto(z){var d=z*(window.devicePixelRatio||1),f=40*Math.max(1,Math.round(28*d/40))/d;return f>40.01?[40,1]:[f,0];}
   function cabeRosto(W){var b=W.bl;b.style.margin='';var M=mapa.getBoundingClientRect(),z=M.width/D.w||1,L=ladoRosto(z),RT=L[0]+2;b.style.setProperty('--rt',RT+'px');b.classList.toggle('liso',!!L[1]);
     var r=b.getBoundingClientRect(),x=(r.left+r.width/2-M.left)/z,y=(r.top-M.top)/z,dx=0;
     ws.forEach(function(O){var c=O.bl;if(O===W||!c||O.fora||!c.classList.contains('on')||!c.classList.contains('rt'))return;var q=c.getBoundingClientRect(),d=x+dx-(q.left+q.width/2-M.left)/z;
