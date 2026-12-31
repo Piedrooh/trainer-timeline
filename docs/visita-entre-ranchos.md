@@ -133,10 +133,13 @@ visit_blocks_v1/{uid}                                            só pelo consol
 | Conjunto | Cobre | Situação em 31/12/2026 |
 |---|---|---|
 | `public-beta/test/unit.test.mjs` | Fundação, sem mudança | 8 de 8 passaram |
+| `public-beta/test/emulator.test.mjs` | Fundação, sem mudança | 6 de 6 passaram no emulador local |
 | `proposals/visits/test/unit.test.mjs` | Cinco campos, 325 combinações de Nature e habitat, 24 em grupos de 8, apelidos, códigos, encaixe das regras | 7 de 7 passaram |
-| `proposals/visits/test/emulator.test.mjs` | Visitante só lê, anônimo recusado, nada listável, dono oculto, código alheio, fechar, trocar, bloquear, limites | **6 escritos e não executados.** O emulador não está instalado neste ambiente |
+| `proposals/visits/test/emulator.test.mjs` | Visitante só lê, anônimo recusado, nada listável, dono oculto, código alheio, fechar, trocar, bloquear, limites | 6 de 6 passaram no emulador local |
 
-As regras propostas, portanto, ainda não foram compiladas nem exercitadas. Elas não estão prontas antes de os seis testes do emulador passarem.
+Para conferir os próprios testes, 14 proteções foram retiradas das regras, uma por vez, numa cópia temporária. Em todos os casos algum teste acusou.
+
+O emulador (Firebase CLI 14.26.0, Java 21) não mostra custo nem demora de produção, e as regras não foram testadas num projeto Firebase real.
 
 ```bash
 cd public-beta
@@ -182,7 +185,7 @@ O estado de cada morador no motor atual tem seis campos que a fundação não co
 ## 8. Ordem sugerida, quando houver aprovação
 
 1. Corrigir os achados da seção 7 e ligar os cards por conta (Trainer Card Life).
-2. Rodar os testes do emulador e revisar as regras.
+2. Rodar de novo os testes do emulador sobre a fundação corrigida e revisar as regras.
 3. Conceito em imagem do painel do dono e da visita, antes de qualquer prévia.
 4. Visita com uma vitrine de mentira, sem rede, para validar os figurantes.
 5. Projeto Firebase de teste, com contas sintéticas.
