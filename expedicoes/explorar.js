@@ -142,7 +142,14 @@ window.EXPLORAR_DADOS={"v":"00bc5d47","expedicoes":{"gruta-da-nascente":{"id":"g
     var L = []; d.objs.forEach(function (b) { var s = d.sp[b[0]]; L.push([b[3], function () { p(d.fl[0][0], s[0], s[1], s[2], s[3], b[1], b[2], s[2], s[3], 1, b[4]); }]); });
     /* o que muda: terra que vira buraco, moita que some, fóssil que sai da pedra */
     (d.mudaveis || []).forEach(function (b) { var n = J.m.livre[b.id] || b.item && (J.descobertas[b.item] || J.fase === 'descobre' && J.item.item === b.item) ? b.depois : b.peca; if (!n) return; var s = d.sp[n], c = b.x, z = b.depois && J.m.livre[b.id] ? b.y - 30 : b.y; L.push([z, function () { p(d.fl[0][0], s[0], s[1], s[2], s[3], Math.round(c - s[2] / 2), b.y - s[3], s[2], s[3], 1, b.esp); }]); });
-    var boia = agua ? Math.sin(t * 2.6) * 1.2 : 0, ator = function (W, nome, por) { var a = A.atores[nome]; if (!a) return; var n = a.eu ? a.n[W.d] : 4, f = W.anda ? (a.eu ? 1 + Math.floor(W.f) % n : Math.floor(W.f * (a.ritmo || 1)) % a.n[0]) : 0, w = a.fw * a.k, h = a.fh * a.k, sobe = J.fase === 'sobe' ? J.ft * J.ft * 46 : J.fase === 'mergulha' ? -Math.min(1, J.ft / .4) * 22 : 0, al = J.fase === 'sobe' ? 1 - J.ft * .7 : J.fase === 'mergulha' ? 1 - Math.max(0, J.ft - .2) / .25 : 1;
+    var boia = agua ? Math.sin(t * 2.6) * 1.2 : 0, ator = function (W, nome, por) { var a = A.atores[nome]; if (!a) return; if(a.novo&&typeof TrainerSprites!=='undefined'){
+      var f;if(agua){f=TrainerSprites.dive(W.d,!!W.anda||J.fase==='sobe',J.t*1000);}else{var c=W.spriteClock||(W.spriteClock=TrainerSprites.clock());f=TrainerSprites.step(c,J.t*1000,{dir:W.d,moving:!!W.anda,phase:W.f/(7*.57),blocked:J.fase!=='livre'||!!J.fala,noIdle2:!!J.noIdle2});}
+      var ax=f.ax*a.k,ay=f.ay*a.k,ct=!agua&&m.raso(W.x,W.y)?5:0,ra=Math.round(ct*a.k*.6),h=f.h-ct-(ct?f.h-f.ay:0);
+      var sobe=J.fase==='sobe'?J.ft*J.ft*46:J.fase==='mergulha'?-Math.min(1,J.ft/.4)*22:0,al=J.fase==='sobe'?1-J.ft*.7:J.fase==='mergulha'?1-Math.max(0,J.ft-.2)/.25:1;
+      p(agua?'ator-treinador-dive.png':'ator-treinador-land.png',f.col*f.w,f.row*f.h,f.w,h,Math.round(W.x-ax),Math.round(W.y-ay+2+boia*por-sobe+ra),f.w*a.k,h*a.k,Math.max(0,al));
+      if(ct)p('fx-agua.png',Math.floor(t/.4)%3*24,0,24,10,Math.round(W.x-12),Math.round(W.y-ct*a.k+ra-4),24,10,1);
+      return;
+    } var n = a.eu ? a.n[W.d] : 4, f = W.anda ? (a.eu ? 1 + Math.floor(W.f) % n : Math.floor(W.f * (a.ritmo || 1)) % a.n[0]) : 0, w = a.fw * a.k, h = a.fh * a.k, sobe = J.fase === 'sobe' ? J.ft * J.ft * 46 : J.fase === 'mergulha' ? -Math.min(1, J.ft / .4) * 22 : 0, al = J.fase === 'sobe' ? 1 - J.ft * .7 : J.fase === 'mergulha' ? 1 - Math.max(0, J.ft - .2) / .25 : 1;
       var pe = a.pes ? a.pes[W.d] : a.pe || 0, v = m.raso(W.x, W.y) && J.fase !== 'sobe', ct = v ? (a.eu ? 5 : Math.max(2, Math.min(9, Math.round(a.alt * .17)))) : 0, ra = Math.round(ct * a.k * .6), hh = a.fh - pe - ct, X = Math.round(W.x - w / 2), Y = Math.round(W.y - (a.fh - pe) * a.k + 2 + boia * por - sobe + ra);
       p('ator-' + nome + seco + '.png', f * a.fw, W.d * a.fh, a.fw, v ? hh : a.fh, X, Y, w, v ? hh * a.k : h, Math.max(0, al));
       if (v && J.fase !== 'mergulha') { var lar = a.eu ? 24 : Math.max(24, Math.round(a.larg * a.k * .95) + 6); if (lar < 36) lar = 24; for (var q = 0; q <= lar - 24; q += Math.max(1, lar - 24)) p('fx-agua.png', Math.floor(t / .4) % 3 * 24, 0, 24, 10, Math.round(W.x - lar / 2) + q, Math.round(W.y - ct * a.k + ra - 4), 24, 10, 1); } };
@@ -189,11 +196,14 @@ window.EXPLORAR_DADOS={"v":"00bc5d47","expedicoes":{"gruta-da-nascente":{"id":"g
     try { var D = g.getImageData(0, 0, o.width, o.height), a = D.data; for (var i = 0; i < a.length; i += 4) { if (!a[i + 3]) continue; var m = (a[i] + a[i + 1] + a[i + 2]) / 3; a[i] = m + (a[i] - m) * 1.12 + 6; a[i + 1] = (m + (a[i + 1] - m) * 1.12) * 1.12 + 12; a[i + 2] = (m + (a[i + 2] - m) * 1.12) * 1.2 + 18; } g.putImageData(D, 0, 0); } catch (e) { } return o; }
   function atores(op, agua) {
     var C = op.companheiro, w = C.w, soma = w[3].reduce(function (a, b) { return a + b; }, 0) / 60 || 1, A = { eu: 'treinador', atores: {} };
-    return Promise.all([solta(C.src), solta(op.eu.src)]).then(function (r) {
+    var novo=op.eu.novo?Promise.all([solta(op.eu.novo.land),solta(op.eu.novo.dive)]).catch(function(){return null;}):Promise.resolve(null);
+    return Promise.all([solta(C.src), solta(op.eu.src),novo]).then(function (r) {
       var c = folha(r[0], w[0], w[1], w[2], w[4].length, w[5] || 0), e = folha(r[1], 24, 32, Math.floor(r[1].naturalWidth / 24), 8, 0), I = { 'ator-comp.png': c, 'ator-treinador.png': e };
       if (agua) { I['ator-comp-agua.png'] = azul(c); I['ator-treinador-agua.png'] = azul(e); }
       A.atores.comp = { fw: w[0], fh: w[1], n: [w[2]], k: C.k || 1, pes: [0, 1, 2, 3, 4, 5, 6, 7].map(function (d) { return w[4][d < w[4].length ? d : 0] || 0; }), alt: C.alto, larg: C.largo, ritmo: w[2] / soma / 6 };
-      A.atores.treinador = { fw: 24, fh: 32, n: op.eu.n, k: op.eu.k, eu: 1 }; return { A: A, I: I };
+      A.atores.treinador = { fw: 24, fh: 32, n: op.eu.n, k: op.eu.k, eu: 1 };
+      if(r[2]){A.atores.treinador.novo=1;I['ator-treinador-land.png']=r[2][0];I['ator-treinador-dive.png']=azul(r[2][1]);}
+      return { A: A, I: I };
     });
   }
 
@@ -211,22 +221,22 @@ window.EXPLORAR_DADOS={"v":"00bc5d47","expedicoes":{"gruta-da-nascente":{"id":"g
     }
     /* sempre dá para sair, e nada se perde: a descoberta já foi guardada na hora */
     function termina(erro) { if (fim) return; fim = true; rodando = false;sai.disabled=true;if(raf)cancelAnimationFrame(raf);raf=0; removeEventListener('resize', tam); removeEventListener('blur', para); if (op.aoSair) op.aoSair(!!erro); D.classList.remove('pronta', 'escura'); setTimeout(function () { if (D.open) D.close(); D.remove(); dentro = null; if (op.aoFechar) op.aoFechar(); }, erro ? 250 : 450); if (erro && op.falhou) op.falhou(); }
-    function para() { tec = {}; seg = 0; }
+    function para() { tec = {}; seg = 0; if(J)J.eu.spriteClock=null; }
     function pedeSaida(){if(fim)return;saindo=true;para();if(!J){termina();return;}if(J.fase==='livre')J.volta();}
     function foco(e) { if (!J) return; var c = raiz.DesenhoExpedicao.camera(J, vw, vh); J.toque(e.clientX / S + c[0], e.clientY / S + c[1]); }
-    cv.addEventListener('pointerdown', function (e) { seg = 1; foco(e); }); cv.addEventListener('pointermove', function (e) { if (seg) foco(e); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { cv.addEventListener(n, function () { seg = 0; }); });
+    cv.addEventListener('pointerdown', function (e) { if(J)J.eu.spriteClock=null;seg = 1; foco(e); }); cv.addEventListener('pointermove', function (e) { if (seg) foco(e); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { cv.addEventListener(n, function () { seg = 0; }); });
     var K = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
-    D.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.ctrlKey || e.metaKey || e.altKey) return; var k = K[e.code]; if (k) { tec[k] = 1; e.preventDefault(); return; } if (e.repeat || !J) return; if (e.code === 'KeyE' || (e.code === 'Enter' || e.code === 'Space') && e.target.tagName !== 'BUTTON') { e.preventDefault(); J.age(); } });
+    D.addEventListener('keydown', function (e) { if(J)J.eu.spriteClock=null;e.stopPropagation(); if (e.ctrlKey || e.metaKey || e.altKey) return; var k = K[e.code]; if (k) { tec[k] = 1; e.preventDefault(); return; } if (e.repeat || !J) return; if (e.code === 'KeyE' || (e.code === 'Enter' || e.code === 'Space') && e.target.tagName !== 'BUTTON') { e.preventDefault(); J.age(); } });
     D.addEventListener('keyup', function (e) { e.stopPropagation(); if (K[e.code]) tec[K[e.code]] = 0; });
     D.addEventListener('cancel', function (e) { e.preventDefault(); pedeSaida(); }); addEventListener('blur', para); addEventListener('resize', tam);
-    acao.onclick = function () { if (J) J.age(); D.focus(); }; sai.onclick = function () { pedeSaida(); D.focus(); }; D.tabIndex = -1;
+    acao.onclick = function () { if (J){J.eu.spriteClock=null;J.age();} D.focus(); }; sai.onclick = function () { pedeSaida(); D.focus(); }; D.tabIndex = -1;
     document.body.appendChild(D); D.showModal(); D.focus(); tam(); void D.offsetWidth;
     var escura = new Promise(function (ok) { setTimeout(function () { if (!fim) D.classList.add('escura'); setTimeout(ok, 520); }, op.espera || 0); });
     Promise.all([prepara(op.base, op.id), atores(op, X.meio === 'agua'), escura]).then(function (r) {
       if (fim) return;if(op.valido&&!op.valido()){termina();return;} A = r[1].A; I = Object.assign({}, r[0].I, r[1].I); var C = op.companheiro, comp = Object.assign({ id: 'comp', rotulo: C.nome }, A.atores.comp); comp[X.habilidade.id] = true;
       if (op.aoEntrar && op.aoEntrar()===false) {termina();return;}
       J = new raiz.Expedicao.Jogo(r[0].M, { expedicao: X, companheiro: comp, descobertas: op.achadas || [], direto: true, semente: Date.now() & 65535, evento: function (n, v) { if (n === 'descoberta' && op.aoAchar && op.aoAchar(v)===false) {J.diz('Não foi possível guardar a descoberta. Volte e tente novamente.',5);pedeSaida();} if (n === 'mudou' && op.som) op.som(X.habilidade.id); } });
-      api.jogo = J; D.classList.add('pronta'); rodando = true; ant = performance.now(); raf=requestAnimationFrame(quadro);
+      J.noIdle2=matchMedia('(prefers-reduced-motion: reduce)').matches;api.jogo = J; D.classList.add('pronta'); rodando = true; ant = performance.now(); raf=requestAnimationFrame(quadro);
     }).catch(function (e) { console.warn('Expedição não abriu', e); termina(true); });
     var api = dentro = { fecha: function () { termina(); }, jogo: null, tela: function () { return { S: S, vw: vw, vh: vh }; } };
     return api;

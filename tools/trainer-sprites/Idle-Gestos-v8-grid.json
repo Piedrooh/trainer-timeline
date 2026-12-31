@@ -1,0 +1,591 @@
+{
+  "atlas": "Idle-Gestos-v8-grid.png",
+  "size": {
+    "w": 288,
+    "h": 120
+  },
+  "cell": {
+    "w": 32,
+    "h": 40
+  },
+  "count": 26,
+  "order": "row-major; last cell is empty; optional runtime atlas, source is Idle-Gestos-v8.aseprite",
+  "pivot": {
+    "x": 16,
+    "y": 35
+  },
+  "poses": [
+    {
+      "id": "gesto_01",
+      "facing": "S",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 9,
+        "y": 3,
+        "w": 15,
+        "h": 33
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_02",
+      "facing": "SW",
+      "rect": {
+        "x": 32,
+        "y": 0,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 42,
+        "y": 3,
+        "w": 14,
+        "h": 33
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_03",
+      "facing": "W",
+      "rect": {
+        "x": 64,
+        "y": 0,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 75,
+        "y": 4,
+        "w": 14,
+        "h": 32
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_04",
+      "facing": "NW",
+      "rect": {
+        "x": 96,
+        "y": 0,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 106,
+        "y": 4,
+        "w": 13,
+        "h": 32
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_05",
+      "facing": "N",
+      "rect": {
+        "x": 128,
+        "y": 0,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 136,
+        "y": 4,
+        "w": 15,
+        "h": 32
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_06",
+      "facing": "S",
+      "rect": {
+        "x": 160,
+        "y": 0,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 168,
+        "y": 3,
+        "w": 16,
+        "h": 33
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_07",
+      "facing": "S",
+      "rect": {
+        "x": 192,
+        "y": 0,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 199,
+        "y": 3,
+        "w": 16,
+        "h": 33
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_08",
+      "facing": "S",
+      "rect": {
+        "x": 224,
+        "y": 0,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 231,
+        "y": 3,
+        "w": 16,
+        "h": 33
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_09",
+      "facing": "S",
+      "rect": {
+        "x": 256,
+        "y": 0,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 264,
+        "y": 3,
+        "w": 15,
+        "h": 33
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_10",
+      "facing": "NW",
+      "rect": {
+        "x": 0,
+        "y": 40,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 10,
+        "y": 44,
+        "w": 14,
+        "h": 32
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_11",
+      "facing": "NW",
+      "rect": {
+        "x": 32,
+        "y": 40,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 40,
+        "y": 44,
+        "w": 16,
+        "h": 32
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_12",
+      "facing": "NW",
+      "rect": {
+        "x": 64,
+        "y": 40,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 74,
+        "y": 44,
+        "w": 13,
+        "h": 32
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_13",
+      "facing": "NW",
+      "rect": {
+        "x": 96,
+        "y": 40,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 106,
+        "y": 44,
+        "w": 13,
+        "h": 32
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_14",
+      "facing": "SW",
+      "rect": {
+        "x": 128,
+        "y": 40,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 137,
+        "y": 43,
+        "w": 15,
+        "h": 33
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_15",
+      "facing": "SW",
+      "rect": {
+        "x": 160,
+        "y": 40,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 167,
+        "y": 43,
+        "w": 17,
+        "h": 33
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_16",
+      "facing": "SW",
+      "rect": {
+        "x": 192,
+        "y": 40,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 200,
+        "y": 44,
+        "w": 16,
+        "h": 32
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_17",
+      "facing": "SW",
+      "rect": {
+        "x": 224,
+        "y": 40,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 233,
+        "y": 43,
+        "w": 15,
+        "h": 33
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_18",
+      "facing": "SW",
+      "rect": {
+        "x": 256,
+        "y": 40,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 261,
+        "y": 43,
+        "w": 19,
+        "h": 33
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_19",
+      "facing": "NW",
+      "rect": {
+        "x": 0,
+        "y": 80,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 10,
+        "y": 84,
+        "w": 13,
+        "h": 32
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_20",
+      "facing": "NW",
+      "rect": {
+        "x": 32,
+        "y": 80,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 42,
+        "y": 84,
+        "w": 13,
+        "h": 32
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_21",
+      "facing": "N",
+      "rect": {
+        "x": 64,
+        "y": 80,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 74,
+        "y": 84,
+        "w": 15,
+        "h": 32
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_22",
+      "facing": "N",
+      "rect": {
+        "x": 96,
+        "y": 80,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 106,
+        "y": 84,
+        "w": 16,
+        "h": 32
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_23",
+      "facing": "N",
+      "rect": {
+        "x": 128,
+        "y": 80,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 138,
+        "y": 84,
+        "w": 16,
+        "h": 32
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_24",
+      "facing": "N",
+      "rect": {
+        "x": 160,
+        "y": 80,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 170,
+        "y": 84,
+        "w": 15,
+        "h": 32
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_25",
+      "facing": "N",
+      "rect": {
+        "x": 192,
+        "y": 80,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 202,
+        "y": 84,
+        "w": 17,
+        "h": 32
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    },
+    {
+      "id": "gesto_26",
+      "facing": "N",
+      "rect": {
+        "x": 224,
+        "y": 80,
+        "w": 32,
+        "h": 40
+      },
+      "art_rect": {
+        "x": 234,
+        "y": 84,
+        "w": 17,
+        "h": 32
+      },
+      "pivot": {
+        "x": 16,
+        "y": 35
+      },
+      "kind": "static",
+      "duration_ms": null
+    }
+  ]
+}

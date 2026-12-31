@@ -1,0 +1,93 @@
+{
+  "paths": {
+    "land": "img/reserva/treinador/piedro-land-c3592fd5.png",
+    "dive": "img/reserva/treinador/piedro-dive-f962f58b.png",
+    "portrait": "img/reserva/treinador/piedro-portrait-312290c6.png",
+    "gestures": "img/reserva/treinador/piedro-gestures-c62608dc.png"
+  },
+  "clips": {
+    "0": {
+      "start": 0,
+      "durations": [
+        330,
+        110,
+        125,
+        135,
+        440,
+        125,
+        105,
+        105,
+        290
+      ]
+    },
+    "7": {
+      "start": 9,
+      "durations": [
+        330,
+        105,
+        125,
+        105,
+        115,
+        480,
+        110,
+        95,
+        100,
+        100,
+        290
+      ]
+    },
+    "5": {
+      "start": 20,
+      "durations": [
+        330,
+        105,
+        125,
+        110,
+        140,
+        370,
+        135,
+        120,
+        290
+      ]
+    },
+    "4": {
+      "start": 29,
+      "durations": [
+        330,
+        105,
+        120,
+        110,
+        115,
+        110,
+        430,
+        105,
+        110,
+        105,
+        100,
+        290
+      ]
+    }
+  },
+  "idleDurations": [
+    900,
+    650,
+    100,
+    300,
+    850,
+    600
+  ],
+  "runFrameMs": 95,
+  "diveFrameMs": 180,
+  "idle2FirstMs": 12000,
+  "idle2RepeatMs": 24000,
+  "directionOrder": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ]
+}

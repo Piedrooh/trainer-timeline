@@ -16,7 +16,7 @@ self.addEventListener('install',function(e){
     return batch();
   }).then(function(){
     // Atualiza apenas o treinador, sem apagar os mapas já baixados.
-    return caches.open(IMG).then(function(c){return c.add(new Request('img/reserva/treinador/piedro.png?v=5',{cache:'reload'}));});}).then(function(){return self.skipWaiting();}));
+    return caches.open(IMG).then(function(c){return c.addAll(["img/reserva/treinador/piedro.png?v=5", "img/reserva/treinador/piedro-land-c3592fd5.png", "img/reserva/treinador/piedro-dive-f962f58b.png", "img/reserva/treinador/piedro-portrait-312290c6.png"].map(function(n){return new Request(n,{cache:'reload'});}));});}).then(function(){return self.skipWaiting();}));
 });
 self.addEventListener('activate',function(e){
   e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('tt-')===0&&k!==CACHE&&k!==IMG&&k!==PMD;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));
@@ -42,7 +42,7 @@ self.addEventListener('fetch',function(e){
   if(/^img\//.test(rel)){
     // Content-addressed atlas files and versioned ranch scenery are immutable per URL.
     // Other images still use stale-while-revalidate, so edits without version changes arrive.
-    var immutable=/^img\/reserva\/(?:thumbs|cena)\/[^/]+-[0-9a-f]{8}\.webp$/.test(rel)||/^img\/reserva\/a\/atlas\/[^/]+-[0-9a-f]{8}\.png$/.test(rel)||/^img\/reserva\/som\/amb\/trechos\/[^/]+-[0-9a-f]{6}-\d+\.mp3$/.test(rel)||
+    var immutable=/^img\/reserva\/treinador\/[^/]+-[0-9a-f]{8}\.png$/.test(rel)||/^img\/reserva\/(?:thumbs|cena)\/[^/]+-[0-9a-f]{8}\.webp$/.test(rel)||/^img\/reserva\/a\/atlas\/[^/]+-[0-9a-f]{8}\.png$/.test(rel)||/^img\/reserva\/som\/amb\/trechos\/[^/]+-[0-9a-f]{6}-\d+\.mp3$/.test(rel)||
       /^img\/reserva\/(?:o\/[^/]+|[^/]+)\.png$/.test(rel)&&/^[0-9a-f]{8}$/.test(u.searchParams.get('v')||'');
     if(immutable){e.respondWith(caches.open(IMG).then(function(c){return c.match(e.request).then(function(r){return r||rede(e.request,IMG);});}));return;}
 
