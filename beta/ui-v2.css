@@ -201,3 +201,6 @@ dialog::backdrop{background:#184d3c77;backdrop-filter:blur(2px)}
 @media(max-width:900px){.card-scroll{max-height:none}}
 
 @media(prefers-reduced-motion:reduce){.home .alpha-bg:after{animation:none!important}}
+
+/* Cards de sempre da conta vinculada: vêm prontos da página inicial (beta/app.js, loadChapters). */
+.chapters-host{display:block;margin-bottom:18px}

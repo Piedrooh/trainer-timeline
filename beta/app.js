@@ -8,9 +8,10 @@
   const HABITATS = {auto:'Automático (tipo do Pokémon)', centro:'Posto', floresta:'Floresta', campo:'Campo', neve:'Neve', jardim:'Jardim', dojo:'Dojo', usina:'Usina', montanha:'Montanha', escura:'Pântano', lago:'Lago', vale:'Vale dos Dragões', vulcao:'Vulcão', celeiro:'Celeiro'};
   const TYPES = {normal:'Normal',fire:'Fogo',water:'Água',grass:'Planta',electric:'Elétrico',ice:'Gelo',fighting:'Lutador',poison:'Venenoso',ground:'Terrestre',flying:'Voador',psychic:'Psíquico',bug:'Inseto',rock:'Pedra',ghost:'Fantasma',dragon:'Dragão',dark:'Sombrio',steel:'Aço',fairy:'Fada'};
   const AUTO = {fire:'vulcao',water:'lago',grass:'floresta',bug:'floresta',fairy:'jardim',psychic:'jardim',electric:'usina',ice:'neve',dragon:'vale',fighting:'dojo',rock:'montanha',ground:'montanha',steel:'montanha',poison:'escura',ghost:'escura',dark:'escura',normal:'campo',flying:'campo'};
-  const state = {user:null, authFailure:false, epoch:0, games:[], species:[], speciesByKey:new Map(), cards:[], legacy:[], linkedShown:false, cardsLoaded:false, tab:'games', draft:null, game:null, original:'', dirty:false, busy:false, editingPokemon:-1, picked:null, speciesLimit:24, toastTimer:0};
+  const state = {user:null, authFailure:false, epoch:0, games:[], species:[], speciesByKey:new Map(), cards:[], legacy:[], linkedShown:false, cardsLoaded:false, tab:'games', draft:null, game:null, original:'', dirty:false, busy:false, editingPokemon:-1, picked:null, speciesLimit:24, toastTimer:0, chapters:null, spare:false};
   /* Conta vinculada (Bruno, 31/12): os Trainer Cards que já existiam no site aparecem em "Meus cards" e abrem a página de sempre,
-     onde o [+] e o lápis continuam valendo. Nada é copiado: é o mesmo card. [página, capa, nome, região] */
+     onde o [+] e o lápis continuam valendo. Nada é copiado: é o mesmo card, com a mesma cara da página inicial (loadChapters).
+     Esta lista diz a que jogo cada um pertence e serve de reserva se a página inicial não carregar. [página, capa, nome, região] */
   const LEGACY = [['hisui','legends-arceus','Legends: Arceus','Hisui'],['sinnoh','brilliant-diamond','Brilliant Diamond','Sinnoh'],['paldea-violet','violet','Violet','Paldea'],['paldea-scarlet','scarlet','Scarlet','Paldea'],['galar','sword','Sword / Shield','Galar'],['champions','champions','Champions','Champions'],['kanto','firered',"FireRed + Let's Go",'Kanto'],['kalos','x','X / Y','Kalos'],['alola','ultra-sun','Ultra Sun','Alola'],['hoenn','omega-ruby','Omega Ruby','Hoenn'],['unova-white','white','White','Unova'],['johto','heartgold','HeartGold','Johto'],['unova-white-2','white-2','White 2','Unova'],['lumiose','legends-za','Legends: Z-A','Lumiose'],['piedro','champions','Piedro','Champions'],['go','go','Pokémon GO','Mundo'],['go-30','go','Aos 30','Mundo']];
   const clean = v => String(v == null ? '' : v).trim();
   const text = (id,v) => { $(id).textContent = v; };
@@ -131,7 +132,7 @@
   }
   function legacyTile(c) {
     const g=gameFor(c.gameId), a=make('a','tile mine');
-    a.href='../regiao/'+c.id+'.html#card'; a.dataset.legacyId=c.id;
+    a.href='../regiao/'+c.id+'.html?beta=1#card'; a.dataset.legacyId=c.id;
     a.style.setProperty('--c',safeHex(g.theme?.accent,'#63a783'));
     a.setAttribute('aria-label','Abrir Trainer Card de '+c.title+', '+c.region);
     a.append(make('span','plus','›'));
@@ -140,13 +141,43 @@
     name.append(make('span','card-meta',[c.region===c.title?'':c.region,c.count?c.count+' Pokémon':''].filter(Boolean).join(' · ')));
     a.append(img,name); return a;
   }
+  /* Os capítulos da página inicial, com o retrato, a idade e o estilo de cada jogo, sem cópia: lê o index.html e a folha de estilo dele.
+     Ficam num shadow DOM porque a folha do site e a do beta usam os mesmos nomes de classe. */
+  async function loadChapters() {
+    if(state.chapters) return;
+    const read=async url=>{const r=await fetch(url,{credentials:'same-origin'});if(!r.ok)throw new Error('Página inicial indisponível');return r.text();};
+    const page=new URL('../index.html',location.href), doc=new DOMParser().parseFromString(await read(page),'text/html');
+    const list=doc.querySelector('.chapters'), sheet=doc.querySelector('link[rel="stylesheet"][href^="tt."]');
+    if(!list||!sheet||!list.querySelector('a.chap')) throw new Error('Capítulos indisponíveis');
+    const source=new URL(sheet.getAttribute('href'),page), fonts=[];
+    const css=(await read(source)).replace(/url\((['"]?)(?!data:|%23|#)([^'")]+)\1\)/g,(_,q,file)=>'url("'+new URL(file,source)+'")')
+      .replace(/@font-face\s*\{[^}]*\}/g,f=>{fonts.push(f);return '';}).replace(/:root\b/g,':host');
+    if(state.chapters) return;
+    // Fonte declarada dentro do shadow DOM não vale; vai para a página.
+    const face=make('style',null,fonts.join('\n'));document.head.append(face);
+    list.querySelectorAll('img').forEach(i=>{i.src=new URL(i.getAttribute('src'),page).href;});
+    list.querySelectorAll('a.chap').forEach(a=>{
+      const url=new URL(a.getAttribute('href'),page);
+      a.dataset.legacyId=url.pathname.split('/').pop().replace(/\.html$/,'');
+      url.searchParams.set('beta','1');url.hash='card';a.href=url.href;a.classList.remove('reveal');
+    });
+    const home=make('div','home');home.style.cssText='font:400 16px/1.6 Nunito,system-ui,sans-serif;color:#fff';home.append(document.importNode(list,true));
+    $('chapters').attachShadow({mode:'open'}).append(make('style',null,css),home);
+    state.chapters=home;
+  }
+  function renderChapters(shown) {
+    const ids=new Set(shown.map(c=>c.id)), on=!!state.chapters&&!!shown.length;
+    $('chapters').hidden=!on;
+    if(on) state.chapters.querySelectorAll('a.chap').forEach(a=>{a.style.display=ids.has(a.dataset.legacyId)?'':'none';});
+    return on;
+  }
   function statusWithRetry(message, retry) {
     const s=$('catalog-status'); s.replaceChildren(document.createTextNode(message+' '));
     if(retry) { const b=make('button','text-button','Tentar novamente'); b.type='button'; b.addEventListener('click',retry); s.append(b); }
   }
   function renderCatalog() {
     if(!state.user) return;
-    const grid=$('games-grid'); grid.replaceChildren();
+    const grid=$('games-grid'); grid.replaceChildren(); $('chapters').hidden=true;
     text('catalog-total','');
     if(!state.games.length) { text('catalog-status','Carregando catálogo…'); return; }
     if(!state.cardsLoaded) { statusWithRetry('Ainda não foi possível carregar seus Trainer Cards.',()=>reloadCards(true)); return; }
@@ -155,7 +186,7 @@
       state.cards.filter(c=>{const g=gameFor(c.gameId); return g&&norm(g.title+' '+g.region+' '+c.trainerName+' Pokémon').includes(q);});
     const old=state.tab==='games' ? [] : state.legacy.filter(c=>norm(c.title+' '+c.region+' Pokémon').includes(q));
     const frag=document.createDocumentFragment();
-    old.forEach(c=>frag.append(legacyTile(c)));
+    if(!renderChapters(old)) old.forEach(c=>frag.append(legacyTile(c)));
     if(state.tab==='games') found.forEach(g=>frag.append(tile(g,null)));
     else found.forEach(c=>frag.append(tile(gameFor(c.gameId),c)));
     grid.append(frag);
@@ -173,7 +204,7 @@
       if(current!==state.epoch||!state.user) return;
       if(!Array.isArray(list)) throw new Error('Resposta de cards inválida');
       const linked=typeof api.linked==='function'&&await api.linked().catch(()=>false);
-      const legacy=linked?await loadLegacy():[];
+      const [legacy]=linked?await Promise.all([loadLegacy(),loadChapters().catch(()=>{})]):[[]];
       if(current!==state.epoch||!state.user) return;
       state.cards=list; state.legacy=legacy;
       ['ranch-link','ranch-mini'].forEach(id=>{$(id).href=linked?'../rancho.html?conta=beta':'../rancho.html?beta=1';});
@@ -188,7 +219,7 @@
     } catch(e) {
       if(current!==state.epoch||!state.user) return;
       state.cards=[]; state.legacy=[]; state.cardsLoaded=false;
-      $('games-grid').replaceChildren();
+      $('games-grid').replaceChildren();$('chapters').hidden=true;
       statusWithRetry(errorText(e,'Não foi possível carregar o catálogo e seus cards.'),()=>reloadCards(deepLink));
     }
   }
@@ -206,7 +237,7 @@
     ['selected-game-name','picked-name','picked-types'].forEach(id=>text(id,''));
     errorBox('editor-error','');errorBox('pokemon-error','');
     state.picked=null;state.editingPokemon=-1;
-    $('games-grid').replaceChildren();
+    $('games-grid').replaceChildren();$('chapters').hidden=true;
     $('signed-in').hidden=!state.user;
     $('login-screen').hidden=!!state.user;
     $('google-login').disabled=false;text('login-button-text',error?'Atualizar página':'Entrar com Google');
@@ -232,7 +263,7 @@
   }
   function showCatalog() {
     $('editor-screen').hidden=true; $('catalog-screen').hidden=false; $('app-main').classList.remove('is-editor');
-    if(state.draft){state.draft=null;state.game=null;state.dirty=false;state.original='';}
+    if(state.draft){state.draft=null;state.game=null;state.dirty=false;state.original='';if(history.state?.editor){history.replaceState(null,'');state.spare=true;}}
     window.scrollTo(0,0);
   }
   function leaveEditor() {
@@ -263,7 +294,17 @@
     renderPortraitGallery();state.original=JSON.stringify(state.draft);
     $('delete-card').hidden=!saved; setSaveBusy(false);errorBox('editor-error','');
     applyTheme(game);renderRoster();renderPreview();
+    // O voltar do aparelho fecha o card em vez de sair do beta.
+    if(state.spare) history.replaceState({editor:1},''); else history.pushState({editor:1},'');
+    state.spare=false;
     window.scrollTo(0,0);
+  }
+  function onBack(event) {
+    state.spare=false;
+    if(!state.draft) { if(event.state?.editor) history.replaceState(null,''); return; }
+    const stay=()=>history.pushState({editor:1},'');
+    if($('pokemon-dialog').open) { closePokemon(); stay(); }
+    else if(!leaveEditor()) stay();
   }
   function syncFields() {
     if(!state.draft) return;
@@ -505,6 +546,7 @@
     if(!window.confirm('Remover este Pokémon da jornada?'))return;
     state.draft.pokemon.splice(state.editingPokemon,1);syncFields();closePokemon();renderRoster();renderPreview();
   });
+  window.addEventListener('popstate',onBack);
   window.addEventListener('beforeunload',e=>{if(state.dirty||state.busy){e.preventDefault();e.returnValue='';}});
   NATURES.forEach(n=>{const o=make('option',null,n);o.value=n;$('nature').append(o);});
   Object.entries(HABITATS).forEach(([id,name])=>{const o=make('option',null,name);o.value=id;$('habitat').append(o);});

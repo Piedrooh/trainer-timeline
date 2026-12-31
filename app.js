@@ -1,5 +1,18 @@
 (function(){
   var base=document.currentScript.src.replace(/app\.js(\?.*)?$/,'');
+  // Quem entrou pelo beta continua nele: nos Trainer Cards abertos com ?beta=1 a seta volta para o beta e os outros capítulos levam a marca;
+  // no rancho aberto pelo beta, o link de um card também (Bruno, 31/12).
+  if(/[?&](?:beta=1|conta=beta)(?:&|$)/.test(location.search)){
+    var noBeta=function(a){
+      var h=a&&a.getAttribute('href')?new URL(a.href):null;if(!h||h.href.indexOf(base)!==0)return;
+      var rel=h.href.slice(base.length).split(/[?#]/)[0];
+      if(rel===''||rel==='index.html'){a.href=base+'beta/';a.setAttribute('aria-label','Voltar aos Trainer Cards');var t=a.querySelector('span');if(t)t.textContent='Trainer Cards';}
+      else if(rel==='rancho.html'){if(!/[?&](?:beta=1|conta=beta)(?:&|$)/.test(h.search)){h.searchParams.set('conta','beta');a.href=h.href;}}
+      else if(/^regiao\/[a-z0-9-]+\.html$/.test(rel)){h.searchParams.set('beta','1');a.href=h.href;}
+    };
+    document.querySelectorAll('a[href]').forEach(noBeta);
+    ['click','auxclick'].forEach(function(e){document.addEventListener(e,function(v){noBeta(v.target.closest&&v.target.closest('a[href]'));},true);});
+  }
   if('serviceWorker' in navigator){
     // quando sai versão nova do site, recarrega uma vez para não misturar página nova com estilo antigo.
     // No rancho isso cortava o jogo no meio (várias publicações por dia): lá aparece um aviso, e quem joga escolhe a hora.
