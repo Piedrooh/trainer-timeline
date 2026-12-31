@@ -38,12 +38,15 @@ function RanchV3(profiles, options) {
     return null;
   }
   function phase(hour){return hour<5.5||hour>=20.5?'night':hour<10?'morning':hour<14?'midday':hour<18?'afternoon':'evening';}
+  // Homebodies pause and head home a little earlier; the shared night window never shifts.
+  function phaseOf(m,h){if(phase(h)==='night')return 'night';var p=profile(m);return phase(Math.min(20.49,h+clamp((p[0]-p[3])/70,0,.5,0)));}
   function routine(m,h){
     var r=state(m);if(!r)return 'idle';
-    var p=phase(h),n=profile(m);
+    var p=phaseOf(m,h),n=profile(m);
     if(p==='night')return 'sleep';
-    if(r.area!==r.home&&(p==='evening'||r.energy<35))return 'return';
-    if(r.energy<38||r.comfort<30)return 'rest';
+    if(r.area!==r.home&&(p==='evening'||r.energy<35||r.comfort<25))return p==='evening'||!crowded(m)?'return':'rest';
+    // Once tired, recover beyond the travel threshold instead of oscillating at 38.
+    if(r.energy<(r.routine==='rest'?60:38)||r.comfort<30)return 'rest';
     if(p==='midday'&&n[0]>=45)return 'rest';
     if(p==='evening')return 'rest';
     return n[3]>=50||p==='morning'?'walk':'idle';
@@ -80,7 +83,9 @@ function RanchV3(profiles, options) {
       r.legReady=clamp(x.legReady,0,now()+600000,0);
       r.routine=['idle','walk','rest','sleep','return'].indexOf(x.routine)>=0?x.routine:'idle';
       r.mood=moods.indexOf(x.mood)>=0?x.mood:'calm';
-      ['last','nextTrip','lastTouch','lastEmotion','lastPlay'].forEach(function(k){r[k]=clamp(x[k],0,now()+600000,r[k]);});
+      ['last','lastTouch','lastEmotion','lastPlay'].forEach(function(k){r[k]=clamp(x[k],0,now()+600000,r[k]);});
+      // A legitimate long home cooldown must survive reloads; still bound malformed future values.
+      r.nextTrip=clamp(x.nextTrip,0,now()+1500000,r.nextTrip);
       ['xp','wins','losses','plays'].forEach(function(k){r[k]=Math.floor(clamp(x[k],0,1000000,0));});
       r.lastEvent=typeof x.lastEvent==='string'?x.lastEvent.slice(0,80):'';
       if(x.position&&typeof x.position.area==='string'&&Number.isFinite(x.position.x)&&Number.isFinite(x.position.y))r.position={area:x.position.area,x:x.position.x,y:x.position.y,d:Math.floor(clamp(x.position.d,0,7,0))};
@@ -98,9 +103,9 @@ function RanchV3(profiles, options) {
     if(r.home!==m.a||!pilot(m)&&!following(m)&&!held[m.id]&&r.area!==m.a||!known(r.area)&&r.area!==m.a){
       if(data.follow===m.id)data.follow='';
       delete held[m.id];
-      r.home=r.area=m.a;r.position=null;r.nextTrip=now()+120000;r.target=null;r.visitUntil=0;r.legReady=0;
+      r.home=r.area=m.a;r.position=null;r.nextTrip=now()+120000;r.target=null;r.visitUntil=0;r.legReady=0;cnt=null;
     }
-    if(r.target&&!known(r.target))r.target=null;
+    if(r.target&&!known(r.target)){r.target=null;cnt=null;}
     return r;
   }
   function adjust(r,k,d){r[k]=clamp(r[k]+d,0,100,50);}
@@ -120,7 +125,9 @@ function RanchV3(profiles, options) {
     var p=profile(m),activity=ctx.activity||'idle',rest=activity==='sleep'||activity==='rest',active=activity==='walk'||activity==='fight';
     adjust(r,'energy',dt*(rest?.20:activity==='fight'?-.23:active?-.055:.022));
     adjust(r,'social',dt*(ctx.offline?0:activity==='social'?.14:rest?-.008:-(.014+p[1]*.00045)));
-    adjust(r,'curiosity',dt*(activity==='walk'?-.08:rest?-.008:.025+p[3]*.0004));
+    // Home walks and offline rest replenish curiosity toward a Nature-specific equilibrium.
+    if(ctx.offline||r.area===r.home)r.curiosity=clamp(r.curiosity+(48+p[3]*.35-r.curiosity)*(1-Math.exp(-dt/600)),0,100,50);
+    else adjust(r,'curiosity',dt*(activity==='walk'?-.08:rest?-.008:.025+p[3]*.0004));
     // Weather discomfort is modest; recovery is automatic. No irreversible penalties.
     var bad=['chuva','tempestade','granizo','neve','areia'].indexOf(ctx.weather)>=0;
     adjust(r,'comfort',dt*(rest?.16:bad?-(.012+p[4]*.002):.065));
@@ -203,32 +210,47 @@ function RanchV3(profiles, options) {
   function trip(m,night,hour,weather){var r=state(m),k=r&&r.area+'>'+r.target,out=trip0(m,night,hour,weather);if(r&&r.area+'>'+r.target!==k)cnt=null;return out;}
   function trip0(m,night,hour,weather){
     var r=state(m);if(!r||!pilot(m)||following(m)||held[m.id])return null;
-    var t=now(),period=night?'night':phase(Number.isFinite(hour)?hour:12);
-    var returning=period==='evening'&&!crowded(m)||period==='night'||m.a==='dojo'&&period==='afternoon'||r.energy<35||r.comfort<25;
+    var t=now(),period=night?'night':phaseOf(m,Number.isFinite(hour)?hour:12);
+    var endDay=period==='evening'||period==='night'||m.a==='dojo'&&period==='afternoon',
+      tired=r.energy<35||r.comfort<25,full=!endDay&&crowded(m),
+      returning=endDay||tired&&(r.area===r.home||!full),
+      badWeather=['tempestade','granizo','areia'].indexOf(weather)>=0;
     if(returning){if(r.area===r.home){r.target=null;return null;}r.target=r.home;}
     if(t<r.legReady)return null;
-    var full=!returning&&crowded(m);
-    // A selected destination already reserves a place in pop(). Keep that commitment across
-    // adjacent legs even if density changes; limit() only guides new destination selection.
-    // Health, evening/night and unavailable routes can still send the resident home.
-    if(!returning&&!r.target&&r.area!==r.home&&pop(r.area,m.id)>=limit()){r.visitUntil=0;r.nextTrip=0;}
+    // A committed route survives changing density. But tired visitors with crowded
+    // homes may rest in an open habitat instead of immediately bouncing home.
+    if(!returning&&tired&&full&&r.area!==r.home&&r.target!==r.home&&closed.indexOf(r.area)<0){
+      r.target=null;r.nextTrip=Math.max(r.nextTrip,t+90000);return null;
+    }
+    if(!returning&&badWeather&&r.target&&r.target!==r.home&&(r.area===r.home||closed.indexOf(r.area)<0)){
+      if(r.area===r.home){r.target=null;r.nextTrip=Math.max(r.nextTrip,t+45000);}
+      else r.legReady=t+45000;
+      return null;
+    }
     if(r.area!==r.home&&!r.target){
       if(t<Math.max(r.visitUntil,r.nextTrip))return null;
-      if(!full)r.target=r.home;
+      if(!full||closed.indexOf(r.area)>=0)r.target=r.home;
+      else if(pop(r.area,m.id)<limit()){
+        // If home is still crowded and this habitat has room, stay for a while.
+        r.nextTrip=t+120000;return null;
+      }
     }
     if(!r.target){
-      if(returning||t<r.nextTrip&&!full)return null;
-      if(!full&&(r.energy<42||r.comfort<35||r.curiosity<38||(period==='midday'&&profile(m)[0]>=65))||['tempestade','granizo','areia'].indexOf(weather)>=0){r.nextTrip=t+45000;return null;}
-      var lim=limit(),reach=full?3:profile(m)[3]>=65?2:1;
+      // Full homes no longer bypass the timer or health; congestion is not a command to travel.
+      if(returning||t<r.nextTrip)return null;
+      if(r.energy<58||r.comfort<40||r.curiosity<38||(period==='midday'&&profile(m)[0]>=65)||badWeather){
+        r.nextTrip=t+45000;return null;
+      }
+      var lim=limit(),drive=profile(m)[3],reach=full||drive>=80?3:drive>=65?2:1;
       var candidates=Object.keys(edges).map(function(a){return {a:a,path:route(m,r.area,a),n:pop(a,m.id)};}).filter(function(v){
         return v.a!==m.a&&v.a!==r.area&&closed.indexOf(v.a)<0&&v.n<lim&&v.path&&v.path.length>0&&v.path.length<=reach&&
           v.path.slice(0,-1).every(function(p){return pop(p,m.id)<lim;});});
-      if(!candidates.length){if(r.area!==r.home)r.target=r.home;else{r.nextTrip=t+90000;return null;}}
-      else{
-        // Closest map with room first, the emptier one on a tie; a little chance between the two best.
-        candidates.sort(function(a,b){return a.path.length-b.path.length||a.n-b.n;});
-        r.target=candidates[Math.min(candidates.length-1,Math.floor(random()*2))].a;
-      }
+      if(!candidates.length){r.nextTrip=t+120000;return null;}
+      // Keep nearby places as the default; explorers sometimes choose an eligible farther place.
+      var far=candidates.filter(function(v){return v.path.length>1;});
+      if(!full&&drive>=65&&far.length&&random()<Math.min(.28,(drive-50)/140))candidates=far;
+      candidates.sort(function(a,b){return a.path.length-b.path.length||a.n-b.n;});
+      r.target=candidates[Math.min(candidates.length-1,Math.floor(random()*2))].a;
     }
     if(r.target===r.area){r.target=null;return null;}
     var path=route(m,r.area,r.target);
@@ -239,10 +261,12 @@ function RanchV3(profiles, options) {
   function arrive(m,area,entry){
     var r=state(m);if(!r||!pilot(m)||!known(r.area)||edges[r.area].indexOf(area)<0||
       (area!==m.a&&restricted.indexOf(area)>=0)||!allowed(m,r.area,area))return false;
-    r.area=area;r.position=null;r.legReady=now()+15000+random()*15000;
+    r.area=area;r.position=null;r.legReady=now()+15000+random()*15000;cnt=null;
     if(entry&&Number.isFinite(entry[0])&&Number.isFinite(entry[1]))r.position={area:area,x:entry[0],y:entry[1],d:0};
-    if(area===r.home){r.target=null;r.visitUntil=0;r.nextTrip=now()+130000+random()*200000;}   // passeios um pouco mais raros (Bruno, 30/12)
-    else if(area===r.target||!r.target){r.target=null;r.visitUntil=r.nextTrip=now()+90000+random()*90000;}
+    // Keep voyages occasional: first trip may be soon, but after returning home wait
+    // roughly 10–20 minutes, depending modestly on Nature. A fuller home gets a longer visit.
+    if(area===r.home){r.target=null;r.visitUntil=0;r.nextTrip=now()+600000+random()*300000+(90-profile(m)[3])*5000;}
+    else if(area===r.target||!r.target){r.target=null;cnt=null;r.visitUntil=r.nextTrip=now()+(crowded(m)?420000:210000)+random()*180000;}
     adjust(r,'curiosity',-9);adjust(r,'energy',-4);r.lastEvent='travel';cnt=null;return true;
   }
   function defer(m,ms){var r=state(m);if(r)r.legReady=now()+ms;}

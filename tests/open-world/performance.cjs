@@ -2,7 +2,10 @@
  * The SHA256 goldens record the original 558fea3784fab9e54f8c1268527f7bb0f687b616
  * engine's exact ordered journey trace and persisted snapshot (also verified unchanged against
  * PR-002 d14a67bc3b24d5c599fafc6d4f9cd09d6ceafa1f before integrating). The active-roster
- * reference is from PR-002 itself. No FPS claim is made.
+ * reference is from PR-002 itself. Preserved for --baseline historical verification.
+ * Navigation PR-008 intentionally changes journeys. The live regression compares
+ * the SAME new motor with the original slow cardinality scan, so occupancy, RNG,
+ * trace and saves must still be exactly equivalent. No FPS claim is made.
  */
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),assert=require('node:assert/strict'),{performance}=require('perf_hooks');
 const base=path.resolve(__dirname,'../..'),src=fs.readFileSync(path.join(base,'tools/tt.js'),'utf8');
@@ -40,16 +43,18 @@ const goldens=[
   [true,300,7070,'b66c875e0e4529e0759e17cf012537576e04c74185371441aac9f8fa32bc1443','d604c2f0d0734a7d25ab02059b051c96d015c784543df88c836a5597843b9ee4'],
   [true,500,11818,'4f0dc94e352e294bc47767ef6c291be85ef6b3c1479273a19d365440a6be6308','b5c28d85fdcff4ae5f075eee9e980e3d1cc9580eea8903467db428b46356d643']
 ];
-const i=process.argv.indexOf('--baseline'),baseline=i<0?null:new Function(fs.readFileSync(process.argv[i+1],'utf8')+';return RanchV3')();
-const trials=baseline?3:1;
+const i=process.argv.indexOf('--baseline'),historical=i<0?null:new Function(fs.readFileSync(process.argv[i+1],'utf8')+';return RanchV3')();
+// Replace only the O(1) cardinality limit with its old logically equivalent scan.
+// This keeps every new navigation rule, threshold and random draw in the reference.
+const marker="function limit(){var open=Object.keys(edges).filter(function(a){return closed.indexOf(a)<0;}).length||1;return Math.max(cap,Math.ceil(activeCount/open)+1);}";
+const slowMarker="function limit(){var n=0;for(var id in data.residents)if(active(id))n++;var open=Object.keys(edges).filter(function(a){return closed.indexOf(a)<0;}).length||1;return Math.max(cap,Math.ceil(n/open)+1);}";
+assert.equal(engine.split(marker).length,2,'reference substitution must match exactly one limit()');
+const slow=new Function(engine.replace(marker,slowMarker)+';return RanchV3')();
 for(const [dense,n,moves,trace,snapshot] of goldens){
-  const times=[],before=[];
-  for(let j=0;j<trials;j++){
-    if(baseline){const r=run(baseline,n,dense);assert.deepEqual([r.moves,r.trace,r.snapshot],[moves,trace,snapshot]);before.push(r.ms);}
-    const r=run(make,n,dense);assert.deepEqual([r.moves,r.trace,r.snapshot],[moves,trace,snapshot]);times.push(r.ms);
-  }
-  times.sort((a,b)=>a-b);before.sort((a,b)=>a-b);
-  console.log(dense?'dense':'distributed',n,'residents,',moves,'legs,',Math.round(times[times.length>>1]),'ms'+(baseline?', baseline '+Math.round(before[before.length>>1])+'ms':''));
+  if(historical){const r=run(historical,n,dense);assert.deepEqual([r.moves,r.trace,r.snapshot],[moves,trace,snapshot]);}
+  const reference=run(slow,n,dense),r=run(make,n,dense);
+  assert.deepEqual([r.moves,r.trace,r.snapshot],[reference.moves,reference.trace,reference.snapshot]);
+  console.log(dense?'dense':'distributed',n,'residents,',r.moves,'legs,',Math.round(r.ms),'ms, slow reference',Math.round(reference.ms),'ms');
 }
 // Cardinality must reset on every load, count accepted IDs only, and not increment on
 // repeated state() calls or permanent habitat migration.
@@ -105,10 +110,10 @@ function runActiveRoster(build){
   return {ms:performance.now()-start,moves,trace:trace.digest('hex'),snapshot:crypto.createHash('sha256').update(JSON.stringify(snap)).digest('hex')};
 }
 const rosterGolden=[1847,'6310711f995511e5ab15f4d7b68daae1da05f9e5ae680bd3f58fe15759ccb73c','ebdfa3ecea9f1b7d02cf12dabd55ebd33d63db4ba19b8bfdc2ee2dfa558a96a8'];
-const activeGolden=runActiveRoster(make);
-assert.deepEqual([activeGolden.moves,activeGolden.trace,activeGolden.snapshot],rosterGolden);
-if(baseline){const r=runActiveRoster(baseline);assert.deepEqual([r.moves,r.trace,r.snapshot],rosterGolden);console.log('active roster / account switches:',Math.round(activeGolden.ms),'ms, baseline',Math.round(r.ms),'ms');}
-else console.log('active roster / account switches:',Math.round(activeGolden.ms),'ms');
+if(historical){const r=runActiveRoster(historical);assert.deepEqual([r.moves,r.trace,r.snapshot],rosterGolden);console.log('OK: historical pre-navigation goldens unchanged');}
+const activeGolden=runActiveRoster(make),activeReference=runActiveRoster(slow);
+assert.deepEqual([activeGolden.moves,activeGolden.trace,activeGolden.snapshot],[activeReference.moves,activeReference.trace,activeReference.snapshot]);
+console.log('active roster / account switches:',Math.round(activeGolden.ms),'ms, slow reference',Math.round(activeReference.ms),'ms');
 
 // Roster size may include unregistered IDs and the save may contain inactive
 // history. Count only their intersection. Exclude the companion from pop(),
