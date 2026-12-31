@@ -66,6 +66,10 @@ Não igualar artificialmente os atributos. Proposta de divisões por soma dos ba
 - Verificar área e reposicionamento sem acerto fora do alcance; defesa não vira imunidade universal; derrotas/empates sem medalha. Campeão ganha medalha única por ID estável e categoria; preservada em save/reabertura/evolução; partidas IA continuam.
 - Rodar simulação de partidas variadas com resultados e duração, calibrar intervalos e adversários sem mexer nos atributos oficiais. Só depois integrar torneio/bracket existente. Validar navegador, custo de renderização e persistência com dados sintéticos. Nenhum deploy antes de aprovação.
 
+## Validação do recorte conceitual (31/12)
+
+Uma simulação JavaScript independente em memória verificou legalidade dos oito golpes SV, PP, prioridade/velocidade, cooldown/recuperação, imunidades Ground/Ghost/Fairy, fraqueza dupla Electric contra Water/Flying e os HP de turno `[[135,183],[135,183],[27,61],[27,61],[27,0]]`. PP finais Minun: Protect 8, Nasty Plot 19, Alluring Voice 8, Quick Attack 30; Garchomp: Earthquake 8, Dragon Claw 14, Rock Tomb 15, Swords Dance 20. Teste da sequência proposta, não motor final implementado ou playtest. Próxima tarefa: protótipo jogável isolado, testes de integração e validação do mantenedor antes de qualquer publicação.
+
 ## Referências verificáveis
 
 - [Guia de batalha oficial Pokémon Brilliant Diamond/Shining Pearl](https://diamondpearl.pokemon.com/en-us/trainersguide/fundamentals/battling/) e [glossário oficial Play! Pokémon](https://www.pokemon.com/us/play-pokemon/about/video-game-glossary).
