@@ -515,6 +515,13 @@ function RanchV3(profiles, options) {
   function livre(W,px,py){var r=W.r;if(px<r||py<W.h||px>D.w-r||py>D.h-2)return false;return !tapado(px,py)&&!tapado(px-r,py)&&!tapado(px+r,py)&&!tapado(px,py-r*.6)&&!tapado(px-r*.7,py-r*.5)&&!tapado(px+r*.7,py-r*.5);}
   function pode(W,px,py){if(!Number.isFinite(px)||!Number.isFinite(py))return false;var cx=Math.floor(px/T),cy=Math.floor(py/T);if(cx<0||cy<0||cx>=C.andar[0].length||cy>=C.andar.length)return false;
     if(W.voa&&W.alt>0)return true;var c=chao(cx,cy);if(MA){if(W.nada)return molha(px,py)&&!tapado(px,py);if(molhado(W,px,py))return false;return livre(W,px,py);}if(c==='#')return false;if(W.nada)return c==='~'&&!tapado(px,py);if(c==='~')return false;return livre(W,px,py);}
+  /* presos (Bruno, 31/12: o Charizard ficou na lava): o chão de pouso é conferido como se já estivesse no chão, e quem estiver parado em cima de obstáculo, lava ou água funda vai para um lugar livre */
+  function podeChao(W,px,py){var a=W.alt;W.alt=0;var ok=pode(W,px,py);W.alt=a;return ok;}
+  function presoAqui(W){var x=W.x,y=W.y;if(!Number.isFinite(x)||!Number.isFinite(y))return false;if(W.nada)return MA?!molha(x,y):false;return tapado(x,y)||!!MF&&noMapa(MF,x,y);}
+  function soltaPreso(W){if(W.eu||W.fora||W.emCasa||W.indo||W.saindo||W.viagem||W.luta||W.treinando||W.segue||W.vem||W.brinca||W.pulo||W.st==='vai'||W.st==='fila'||(W.voa&&W.alt>0)||W.m.npc||!presoAqui(W))return false;
+    var p=null;for(var k=0;k<6&&!p;k++){var q=lugar(W,true);if(q&&podeChao(W,q[0],q[1]))p=q;}if(!p)return false;
+    if(W.voa){W.st='sobe';W.dormindo=0;folha(W);return true;}
+    W.x=p[0];W.y=p[1];W.rota=[];W.trilha=null;W.dormindo=0;W.st='para';W.tt=1+Math.random()*2;folha(W);return true;}
   /* ciclo do PMD: parado (Idle), andando (Walk), dormindo (Sleep), comendo, pose ou pulinho (Eat, Pose, Hop) e, nos voadores, voando */
   function folha(W){var m=W.m,e=W.el,s,st=W.st,lin=2;
     if(!Number.isInteger(W.d)||W.d<0||W.d>7)W.d=0;
@@ -1137,7 +1144,7 @@ function RanchV3(profiles, options) {
     if(!explorar&&W.fav&&Math.random()<J.fv&&(q=perto3(W,W.fav[0],W.fav[1],2)))return q;   /* volta ao lugar favorito */
     if(!explorar&&Math.random()<.3){var am=ws.filter(function(O){return O!==W&&amigo(W,O)&&O.nada===W.nada&&!O.emCasa&&!O.fora;});
       if(am.length){var O=sorteia(am);if(q=perto3(W,Math.floor(O.x/T),Math.floor(O.y/T),2))return q;}}   /* anda perto dos amigos */
-    for(var k=0;k<80;k++){var c=sorteia(l),x=c[0]*T+T/2,y=c[1]*T+T-3;if(!W.luta&&naArena(x,y))continue;if(W.voa&&W.alt>0||pode(W,x,y)&&(k>60||!perto(W,x,y)))return [x,y];}return null;}
+    for(var k=0;k<80;k++){var c=sorteia(l),x=c[0]*T+T/2,y=c[1]*T+T-3;if(!W.luta&&naArena(x,y))continue;if(podeChao(W,x,y)&&(k>60||!perto(W,x,y)))return [x,y];}return null;}
   function alvo(W,explorar){var tentativas=0;for(var k=0;k<30;k++){var p=lugar(W,explorar);if(!p)return false;var dx=p[0]-W.x,dy=p[1]-W.y,dd=Math.hypot(dx,dy);if(dd<8)continue;
       var tx=p[0],ty=p[1];if(!(W.voa&&W.alt>0)&&dd>T*8){tx=W.x+dx/dd*T*8;ty=W.y+dy/dd*T*8;if(!pode(W,tx,ty))continue;}
       if(W.voa&&W.alt>0){W.tx=tx;W.ty=ty;return true;}
@@ -1175,6 +1182,7 @@ function RanchV3(profiles, options) {
     var s=W.s;W.ft+=dt*(W.st==='anda'&&W.vel||1);var nframes=0,frameDur;
     while(W.ft>=(frameDur=Math.max(1,s[3][W.f]||8)/60)&&nframes++<24){W.ft-=frameDur;W.f++;if(W.f>=s[2]){W.f=0;W.volta++;}}
     W.tt-=dt;W.cd=(W.cd||0)-dt;
+    W.chkP=(W.chkP||Math.random()*1.5)-dt;if(W.chkP<=0){W.chkP=1.5;if(soltaPreso(W))return;}
     if(W.segue||W.vem||W.brinca){passoJunto(W,dt);return;}   /* com o treinador (Fase 4) */
     /* à noite cada um vai para a sua baia (ou toca/buraco) e dorme; de manhã sai */
     if(!W.viagem&&!W.casa&&!W.luta&&!W.m.npc){var nt0=CEU&&CEU.dormir;   /* sem cama: à noite deita onde está e dorme até de manhã */
@@ -1224,7 +1232,7 @@ function RanchV3(profiles, options) {
           if(J.eu<0&&ed>0&&ed<90){var fx=W.x-ex/ed*70,fy=W.y-ey/ed*70;if(pode(W,fx,fy)&&iniciarPasseio(W,fx,fy)){W.st='anda';folha(W);W.tt=6;return;}}}
         if(passeioContextual(W)){W.st='anda';folha(W);W.tt=6+Math.random()*6;}else W.tt=2;}return;}
     if(W.st==='sobe'){W.alt=Math.min(46,W.alt+dt*30);if(W.alt>=46){W.st='voo';folha(W);W.tt=6+Math.random()*10;alvo(W);}return;}
-    if(W.st==='desce'){W.alt=Math.max(0,W.alt-dt*30);if(W.alt<=0){W.st='para';folha(W);W.tt=3+Math.random()*5;W.pousos=1;}return;}
+    if(W.st==='desce'){if(!podeChao(W,W.x,W.y)&&W.alt<12){W.st='voo';W.alt=46;W.tt=0;return;}W.alt=Math.max(0,W.alt-dt*30);if(W.alt<=0){W.st='para';folha(W);W.tt=3+Math.random()*5;W.pousos=1;}return;}
     var dx=W.tx-W.x,dy=W.ty-W.y,dd=Math.hypot(dx,dy),v=W.st==='anda'?(W.nada?18:24)*je(W).v:46;
     if(!Number.isFinite(dd)){
       if(W.viagem)V3.defer(W.m,12000);
