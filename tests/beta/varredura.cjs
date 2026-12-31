@@ -1,6 +1,6 @@
 // Percorre o beta inteiro com contas de mentira e um Firestore em memória; tira telas e mede o que está quebrado. Só para a branch de QA.
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto');
-const dir=path.resolve(__dirname,'../..'),origin='https://test.local',foto=process.env.FOTO,parte=process.env.PARTE||'';
+const dir=path.resolve(__dirname,'../..'),SITE='https://test.local',origin=SITE+'/trainer-timeline',foto=process.env.FOTO,parte=process.env.PARTE||'';
 const val=x=>typeof x==='boolean'?{booleanValue:x}:typeof x==='number'?{integerValue:String(x)}:{stringValue:String(x)};
 const F=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,val(v)]));
 const R='projects/pokeranch-521a1/databases/(default)/documents/';
@@ -21,21 +21,22 @@ const C={uid:'C',email:'nova@example.com',nome:'Conta Nova da Silva'},D={uid:'D'
 const TELAS={pc:{viewport:{width:1366,height:768}},pcg:{viewport:{width:1920,height:1080}},cel:{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2,userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36'},celp:{viewport:{width:360,height:640},isMobile:true,hasTouch:true,deviceScaleFactor:2},deit:{viewport:{width:844,height:390},isMobile:true,hasTouch:true},tab:{viewport:{width:820,height:1180},isMobile:true,hasTouch:true}};
 (async()=>{const browser=await chromium.launch();
  async function cena(nome,tela,who,b,fn){
-  if(parte&&!nome.startsWith(parte))return;
+  if(parte&&nome!==parte&&nome+'-'+tela!==parte)return;
   const ctx=await browser.newContext({...TELAS[tela],serviceWorkers:'block'}),log=new Set(),tag=nome+'-'+tela;let k=0;
   await ctx.route('**/*',r=>{const u=new URL(r.request().url());
    if(u.hostname==='firestore.googleapis.com')return b.trata(r);
    if(/googleapis|firebaseapp|google\.com$/.test(u.hostname))return r.abort();
-   if(u.origin!==origin)return r.continue();
-   let f=path.join(dir,decodeURIComponent(u.pathname));if(f.endsWith('/'))f+='index.html';
+   if(u.origin!==SITE)return r.continue();
+   if(!u.pathname.startsWith('/trainer-timeline/')){log.add('FORA DO SITE '+u.pathname);return r.fulfill({status:404,body:''});}
+   let f=path.join(dir,decodeURIComponent(u.pathname.slice(17)));if(f.endsWith('/'))f+='index.html';
    if(!fs.existsSync(f)||!fs.statSync(f).isFile()){log.add('404 '+u.pathname);return r.fulfill({status:404,body:''});}
    if(f.endsWith('beta-data.js'))return r.fulfill({contentType:'application/javascript',body:fs.readFileSync(f,'utf8').replace(/new Set\(\['[0-9a-f]{64}'\]\)/,"new Set(['"+sum+"'])")});
    return r.fulfill({path:f});});
   const p=await ctx.newPage();p.on('pageerror',e=>log.add('ERRO '+(e.stack||e.message).slice(0,400)));p.on('console',m=>{if(['error','warning'].includes(m.type()))log.add(m.type()+' '+m.text().slice(0,250));});
-  p.on('requestfailed',q=>{if(!/google|firebase/.test(q.url()))log.add('falhou '+q.url().slice(0,160)+' '+q.failure()?.errorText);});p.on('response',q=>{if(q.status()>=400&&!/firestore/.test(q.url())&&!q.url().startsWith(origin))log.add(q.status()+' '+q.url().slice(0,160));});
+  p.on('requestfailed',q=>{if(!/google|firebase/.test(q.url()))log.add('falhou '+q.url().slice(0,160)+' '+q.failure()?.errorText);});p.on('response',q=>{if(q.status()>=400&&!/firestore/.test(q.url())&&!q.url().startsWith(SITE))log.add(q.status()+' '+q.url().slice(0,160));});
   p.on('dialog',d=>{log.add('caixa: '+d.message());d.accept().catch(()=>{});});
   await p.addInitScript(w=>{const l=[];let at=w.sem?null:{uid:w.uid,email:w.email,emailVerified:true,displayName:w.nome,getIdToken:async()=>'t-'+w.uid};
-   if(sessionStorage.saiu)at=null;
+   try{if(sessionStorage.saiu)at=null;}catch(e){}
    window.TTFB={init(){},quem(cb){l.push(cb);setTimeout(()=>cb(at),0);},pronto:async()=>at,entrar:async()=>{},sair:async()=>{at=null;sessionStorage.saiu=1;l.forEach(f=>f(null));}};},who);
   const tira=async(n,o={})=>{await p.screenshot({path:`${foto}/${tag}-${String(++k).padStart(2,'0')}-${n}.jpg`,type:'jpeg',quality:o.q||62,scale:'css',fullPage:!!o.full}).catch(e=>log.add('foto '+e.message));
    const m=await p.evaluate(()=>{const r=[],vw=document.documentElement.clientWidth;if(document.documentElement.scrollWidth>vw+1)r.push('rolagem lateral '+document.documentElement.scrollWidth+'>'+vw);
@@ -60,7 +61,9 @@ const TELAS={pc:{viewport:{width:1366,height:768}},pcg:{viewport:{width:1920,hei
   await p.click('#add-pokemon');await p.waitForTimeout(400);await tira('adicionar');await p.fill('#species-search','pikachu');await p.click('.species-result >> nth=0');await p.click('#commit-pokemon');await p.waitForTimeout(1200);await tira('editado');
   await p.click('#save-card');await p.waitForTimeout(1500);await tira('salvo');
   await p.click('#show-games');await p.click('button.tile >> nth=0');await p.waitForTimeout(1200);await tira('novo');await p.click('#save-card');await p.waitForTimeout(400);await tira('novo-sem-nome');
-  await p.goBack().catch(()=>{});await p.waitForTimeout(1200);log.add('voltar do navegador no editor -> '+p.url());await tira('depois-do-voltar');});
+  await p.fill('#trainer-name','Voltar');await p.click('#add-pokemon');await p.goBack().catch(()=>{});await p.waitForTimeout(400);
+  log.add('voltar com a caixa aberta: '+JSON.stringify(await p.evaluate(()=>[location.pathname,document.querySelector('#pokemon-dialog').open,!document.querySelector('#editor-screen').hidden])));
+  await p.goBack().catch(()=>{});await p.waitForTimeout(400);log.add('voltar no editor: '+JSON.stringify(await p.evaluate(()=>[location.pathname,!document.querySelector('#editor-screen').hidden,!document.querySelector('#catalog-screen').hidden])));await tira('depois-do-voltar');});
  await cena('modelos','pc',C,cheiaR(),async(p,tira,log)=>{await p.goto(origin+'/beta/');await p.waitForSelector('button.tile');
   const ids=await p.$$eval('button.tile',l=>l.map(x=>x.dataset.gameId));const vistos=new Set();
   const map=JSON.parse(fs.readFileSync(dir+'/beta/trainer-card-templates.json')).mapping;
@@ -69,6 +72,7 @@ const TELAS={pc:{viewport:{width:1366,height:768}},pcg:{viewport:{width:1920,hei
    await p.click('#back-to-catalog');await p.waitForTimeout(80);}});
  const T='hora=10&clima=limpo&rancho-teste';
  const pronto=(p,s)=>p.waitForFunction(x=>window.ranchoV3Teste&&ranchoV3Teste.scope()===x,s,{timeout:60000});
+ const pronto2=(p)=>p.waitForFunction(()=>/conta=beta/.test(location.href)&&document.querySelectorAll('.reserva .rk').length>0,undefined,{timeout:60000});
  async function rancho(p,tira,log,t){
   await p.waitForTimeout(3500);await tira('posto');
   for(const a of (t==='pc'?['lago','vulcao','floresta','campo','dojo','jardim','celeiro']:['lago','vulcao','campo'])){await p.evaluate(x=>{document.querySelector('.ir[data-ir='+x+']').click();},a);await p.waitForTimeout(2600);await tira(a);}
@@ -80,6 +84,16 @@ const TELAS={pc:{viewport:{width:1366,height:768}},pcg:{viewport:{width:1920,hei
  for(const t of ['pc','pcg','cel','deit','tab'])await cena('ranchonovo',t,C,cheiaR(),async(p,tira,log)=>{
   await p.goto(origin+'/rancho.html?beta=1&'+T);await p.waitForTimeout(700);await tira('carregando');await pronto(p,'pokeranch-v3:beta:C');log.add('moradores '+(await p.evaluate(()=>Object.keys(ranchoV3Teste.snapshot().residents).length)));await rancho(p,tira,log,t);});
  for(const t of ['pc','cel'])await cena('ranchovazio',t,C,banco(),async(p,tira,log)=>{await p.goto(origin+'/rancho.html?beta=1&'+T);await pronto(p,'pokeranch-v3:beta:C');await rancho(p,tira,log,t);});
- for(const t of ['pc','cel'])await cena('vinculada',t,D,cheiaR(),async(p,tira,log)=>{await p.goto(origin+'/beta/');await p.waitForSelector('a.tile[data-legacy-id]');await p.waitForTimeout(1500);await tira('meus');await p.click('a.tile[data-legacy-id=johto]');await p.waitForTimeout(3000);await tira('card-johto');
-  await p.goBack();await p.waitForTimeout(2500);await tira('voltou');await p.goto(origin+'/rancho.html?conta=beta&'+T);await pronto(p,'pokeranch-v3:D');await rancho(p,tira,log,t);});
+ for(const t of ['pc','cel','celp','tab'])await cena('vinculada',t,D,cheiaR(),async(p,tira,log)=>{
+  await p.goto(origin+'/index.html');await p.waitForTimeout(2500);await tira('inicio-de-sempre',{full:true});
+  await p.goto(origin+'/beta/');await p.waitForSelector('#chapters a.chap');await p.waitForTimeout(1800);await tira('meus');await tira('meus-inteiro',{full:true});
+  const n=()=>p.evaluate(()=>[...document.querySelector('#chapters').shadowRoot.querySelectorAll('a.chap')].filter(a=>a.offsetWidth).length+'+'+document.querySelectorAll('#games-grid .tile').length+' '+document.querySelector('#catalog-total').textContent);
+  log.add('cards: '+await n());await p.fill('#game-search','johto');log.add('busca johto: '+await n());await p.fill('#game-search','');await p.click('#show-games');log.add('jogos: '+await n());await tira('jogos');await p.click('#show-mine');log.add('de volta: '+await n());
+  log.add('fontes: '+await p.evaluate(()=>document.fonts.ready.then(()=>[...new Set([...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family))].join(', '))));
+  await p.click('a.chap[data-legacy-id=piedro]');await p.waitForTimeout(2000);log.add('abriu '+p.url());await tira('card-piedro');
+  log.add('fontes no card: '+await p.evaluate(()=>[...new Set([...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family))].join(', ')));
+  await p.click('header .gbtn >> nth=1');await p.waitForTimeout(1500);log.add('capítulo anterior '+p.url());await tira('card-lumiose');
+  await p.click('header .back');await p.waitForSelector('#chapters a.chap');await p.waitForTimeout(1200);log.add('seta '+p.url()+' cards '+await n());await tira('seta-voltou');
+  await p.click('#ranch-link');await pronto2(p,'pokeranch-v3:D');log.add('rancho '+p.url());await p.waitForTimeout(2500);await tira('posto');});
+ await cena('fora','pc',D,cheiaR(),async(p,tira,log)=>{await p.goto(origin+'/regiao/piedro.html');await p.waitForTimeout(800);await p.click('header .back');await p.waitForTimeout(800);log.add('sem o beta a seta vai para '+p.url());});
  await browser.close();})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -32,13 +32,20 @@ const novo=doc('time/new',{regiao:'kanto',dex:25,nome:'Pikachu',sid:'pikachu',ti
  const T='hora=9&clima=limpo&rancho-teste',scope=(p,s)=>p.waitForFunction(x=>window.ranchoV3Teste&&ranchoV3Teste.scope()===x,s,{timeout:40000}),ids=p=>p.evaluate(()=>Object.keys(ranchoV3Teste.snapshot().residents));
  const tira=async(p,n)=>{if(foto)await p.screenshot({path:foto+'/'+n+'.jpg',type:'jpeg',quality:70});};
  for(const celular of [true,false])await cena('vinculada: cards e rancho de sempre, '+(celular?'celular':'computador'),D,{celular},async p=>{
-  await p.goto(origin+'/beta/');await p.waitForSelector('a.tile[data-legacy-id]');
-  assert.equal(await p.locator('a.tile[data-legacy-id]').count(),17);assert.equal(await p.locator('button.tile[data-card-id="novo1"]').count(),1);
+  await p.goto(origin+'/beta/');await p.waitForSelector('a.chap[data-legacy-id]');
+  assert.equal(await p.locator('a.chap[data-legacy-id]').count(),17);assert.equal(await p.locator('button.tile[data-card-id="novo1"]').count(),1);
   assert.equal(await p.getAttribute('#show-mine','aria-pressed'),'true');
-  assert.match(await p.textContent('a.tile[data-legacy-id=johto]'),/HeartGold.*10 Pokémon/);assert.match(await p.textContent('a.tile[data-legacy-id=kanto]'),/5 Pokémon/);
+  // com a mesma cara da página inicial: retrato do treinador, região, jogo e idade
+  assert.match(await p.textContent('a.chap[data-legacy-id=johto]'),/Johto.*HeartGold.*18–20 anos/s);assert(await p.evaluate(()=>{const i=document.querySelector('#chapters').shadowRoot.querySelector('[data-legacy-id=johto] img');return i.naturalWidth>0&&!/covers/.test(i.src);}));
   await p.waitForTimeout(500);await tira(p,'beta-'+(celular?'celular':'computador'));
-  for(const h of await p.locator('a.tile[data-legacy-id]').evaluateAll(l=>l.map(a=>a.href)))assert(fs.existsSync(path.join(dir,new URL(h).pathname)),h);
+  for(const h of await p.locator('a.chap[data-legacy-id]').evaluateAll(l=>l.map(a=>a.href)))assert(fs.existsSync(path.join(dir,new URL(h).pathname)),h);
   assert.equal(await p.getAttribute('#ranch-link','href'),'../rancho.html?conta=beta');
+  // o card abre sem sair do beta: a seta e os outros capítulos continuam nele; fora do beta, a seta segue para a página inicial
+  await p.click('a.chap[data-legacy-id=piedro]');await p.waitForURL(/regiao\/piedro\.html\?beta=1#card$/);await p.click('header a[aria-label^="Capítulo anterior"]');await p.waitForURL(/regiao\/lumiose\.html\?beta=1$/);
+  await p.click('header .back');await p.waitForURL(/\/beta\/$/);await p.waitForSelector('a.chap[data-legacy-id]');
+  await p.goto(origin+'/regiao/piedro.html');assert.match(await p.evaluate(()=>document.querySelector('header .back').href),/\/index\.html$/);
+  // o voltar do aparelho fecha o card que está sendo editado e fica no beta
+  await p.goto(origin+'/beta/');await p.click('button.tile[data-card-id="novo1"]');await p.goBack();await p.waitForSelector('#catalog-screen:not([hidden])');assert.match(p.url(),/\/beta\/$/);assert(await p.isHidden('#editor-screen'));
   await p.goto(origin+'/rancho.html?beta=1&'+T+'#jardim');await p.waitForURL(/conta=beta/);assert(!/beta=1/.test(p.url())&&p.url().endsWith('#jardim'));
   await scope(p,'pokeranch-v3:D');const r=await ids(p);assert(r.length>60,'só '+r.length);assert(r.includes('x-new')&&r.includes('x-novo1:p1')&&r.includes('umbreon'));
   assert.match(await p.getAttribute('.reserva .voltar','href'),/beta\/$/);await p.waitForTimeout(1500);await tira(p,'rancho-'+(celular?'celular':'computador'));

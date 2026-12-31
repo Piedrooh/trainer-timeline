@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [login, cards, modelos, ranchonovo, ranchovazio, vinculada]
+        parte: [cards, ranchonovo, vinculada-pc, vinculada-cel, vinculada-celp, vinculada-tab, fora, testes]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -24,7 +24,9 @@ jobs:
       - name: Varredura
         env:
           PARTE: ${{ matrix.parte }}
-        run: export FOTO="$RUNNER_TEMP/telas"; mkdir -p "$FOTO"; node tests/beta/varredura.cjs
+        run: |
+          export FOTO="$RUNNER_TEMP/telas"; mkdir -p "$FOTO"
+          if [ "$PARTE" = testes ]; then node tests/beta/data.cjs && FOTO= node tests/beta/vinculada-browser.cjs && node tests/beta/nuvem-browser.cjs; else node tests/beta/varredura.cjs; fi
       - name: Telas no registro
         if: ${{ !cancelled() }}
         run: shopt -s nullglob; for f in "$RUNNER_TEMP"/telas/*.*; do echo "TELA>> $(basename "$f")"; base64 -w 3000 "$f"; echo "TELA<<"; done
