@@ -105,21 +105,29 @@
     function quadro(x, n, w, h, q, cx, cy, k) { var i = img(n); if (i) x.drawImage(i, q * w, 0, w, h, Math.round(cx - w * k / 2), Math.round(cy - h * k / 2), w * k, h * k); }
     function bolhas(x, t, cx, cy, n, alto, a) { for (var k = 0; k < n; k++) { var u = (t * .42 + k / n) % 1; x.globalAlpha = a * (1 - u * .7); quadro(x, 'img/expedicoes/fx-bolha.png', 24, 24, 2 + k % 5, cx + Math.sin(k * 2.4 + t * 2) * 9, cy - u * alto, 1); } x.globalAlpha = 1; }
     function cena(e, c, s) {
-      var q = e.cena, W = q.w, H = q.h;
-      return tela(W, H, s.ok ? c.nome + ' mergulha no ' + e.entrada.nome + ' e nada até a ' + e.nome : (c ? c.nome + ' e o treinador param' : 'O treinador para') + ' na entrada, e o lugar embaixo fica escuro', function (x, t) {
+      var q = e.cena, W = q.w, H = q.h, dive = !q.modo, m = e.entrada.marca, faz = {cava: ' cava no ', corta: ' corta a moita da '}[q.modo] || ' mergulha no ', vai = dive ? ' e nada até a ' : ' e chega em ', COR = {cava: ['58,32,14', '26,15,8'], corta: ['14,56,28', '7,26,14']}[q.modo] || ['9,52,122', '6,30,74'];
+      return tela(W, H, s.ok ? c.nome + faz + e.entrada.nome + vai + e.nome : (c ? c.nome + ' e o treinador param' : 'O treinador para') + ' na entrada, e o lugar embaixo fica escuro', function (x, t) {
         var T = calmo ? 4.6 : t % 8.5, a = img(q.cima), b = img(q.baixo);
         if (a) x.drawImage(a, 0, 0);
         x.save(); x.beginPath(); x.rect(0, q.corte + 40, W, H); x.clip(); if (b) x.drawImage(b, 0, H - b.height); x.restore();
         if (!s.ok) { x.globalAlpha = .74; x.fillStyle = '#061226'; x.fillRect(0, q.corte + 40, W, H); x.globalAlpha = 1; }
-        /* da água do Lago para o fundo: a emenda fica no trecho todo coberto */
-        var g = x.createLinearGradient(0, q.corte, 0, q.corte + 92), cor = s.ok ? '9,52,122' : '6,30,74'; g.addColorStop(0, 'rgba(' + cor + ',0)'); g.addColorStop(.4, 'rgb(' + cor + ')'); g.addColorStop(.5, 'rgb(' + cor + ')'); g.addColorStop(1, 'rgba(' + cor + ',0)');
+        /* do rancho para o lugar escondido (água, terra ou mata): a emenda fica no trecho todo coberto */
+        var g = x.createLinearGradient(0, q.corte, 0, q.corte + 92), cor = COR[s.ok ? 0 : 1]; g.addColorStop(0, 'rgba(' + cor + ',0)'); g.addColorStop(.4, 'rgb(' + cor + ')'); g.addColorStop(.5, 'rgb(' + cor + ')'); g.addColorStop(1, 'rgba(' + cor + ',0)');
         x.fillStyle = g; x.fillRect(0, q.corte, W, 92);
-        if (s.ok) { x.globalCompositeOperation = 'screen'; var l = x.createLinearGradient(0, q.corte, 0, H); l.addColorStop(0, 'rgba(120,200,255,.34)'); l.addColorStop(1, 'rgba(120,200,255,0)'); x.fillStyle = l; x.beginPath(); x.moveTo(q.salto[0] - 20, q.corte + 10); x.lineTo(q.salto[0] + 20, q.corte + 10); x.lineTo(q.salto[0] + 92, H); x.lineTo(q.salto[0] - 78, H); x.fill(); x.globalCompositeOperation = 'source-over'; }
-        bolhas(x, t, q.salto[0], q.salto[1] + 10, s.ok ? 4 : 2, 22, s.ok ? .95 : .55);
+        if (s.ok && dive) { x.globalCompositeOperation = 'screen'; var l = x.createLinearGradient(0, q.corte, 0, H); l.addColorStop(0, 'rgba(120,200,255,.34)'); l.addColorStop(1, 'rgba(120,200,255,0)'); x.fillStyle = l; x.beginPath(); x.moveTo(q.salto[0] - 20, q.corte + 10); x.lineTo(q.salto[0] + 20, q.corte + 10); x.lineTo(q.salto[0] + 92, H); x.lineTo(q.salto[0] - 78, H); x.fill(); x.globalCompositeOperation = 'source-over'; }
+        if (dive) bolhas(x, t, q.salto[0], q.salto[1] + 10, s.ok ? 4 : 2, 22, s.ok ? .95 : .55);
+        else { var p = s.ok && T > 1.95 ? m.depois : m, pi = p && img(p.img); if (pi) x.drawImage(pi, Math.round(q.salto[0] - p.w / 2), q.salto[1] - p.h); }
         op.desenhaEu(x, q.treinador[0], q.treinador[1], q.raso ? t + 1 : 0);
         if (!c) return;
         var X0 = Math.max(q.companheiro[0] + 5, q.treinador[0] + 9 + c.largo / 2);   /* os grandes ficam mais para o lado, sem cobrir o treinador */
         if (!s.ok) { op.desenha(x, c, X0, q.companheiro[1], {dir: 6, t: 0, raso: q.raso ? t + 1 : 0}); var ba = op.balao; if (ba && img(ba.img)) x.drawImage(img(ba.img), Math.floor(t * 8) % ba.quadros * 16, ba.linha * 16, 16, 16, X0 - 8, Math.max(2, q.companheiro[1] - c.alto - 20), 16, 16); return; }
+        if (!dive) {   /* chega perto, usa o golpe e aparece do outro lado */
+          var perto = Math.max(X0, q.salto[0] - m.w / 2 - c.largo / 2 - 4), a1 = Math.max(0, Math.min(1, (T - .5) / .9)); x.globalAlpha = T < 2.4 ? 1 : Math.max(0, 1 - (T - 2.4) / .4);
+          op.desenha(x, c, X0 + (perto - X0) * a1, q.companheiro[1] + (q.salto[1] + 2 - q.companheiro[1]) * a1, {dir: a1 && a1 < 1 ? 2 : T < .5 ? 0 : 2, t: t, anda: a1 > 0 && a1 < 1}); x.globalAlpha = 1;
+          if (T >= 1.6 && T < 2.3 && !calmo) { if (q.modo === 'cava') quadro(x, 'img/expedicoes/mapas/fx-cava.png', 56, 56, Math.min(8, Math.floor((T - 1.6) * 13)), q.salto[0], q.salto[1] - 16, 1); else { quadro(x, 'img/expedicoes/mapas/fx-corte.png', 72, 72, Math.min(8, Math.floor((T - 1.6) * 20)), q.salto[0], q.salto[1] - 14, 1); quadro(x, 'img/expedicoes/mapas/fx-folhas.png', 48, 48, Math.min(9, Math.floor((T - 1.6) * 14)), q.salto[0], q.salto[1] - 18, 1); } }
+          if (T >= 2.8) { var o = q.nado, w = Math.min(1, (T - 2.8) / 3.4), X1 = o[0] + (o[2] - o[0]) * w, Y1 = o[1] + (o[3] - o[1]) * w; x.globalAlpha = Math.min(1, (T - 2.8) / .5); op.desenha(x, c, X1, Y1, {dir: w < 1 ? 2 : 0, t: t, anda: w < 1}); x.globalAlpha = 1; }
+          return;
+        }
         if (T < 1.3) op.desenha(x, c, X0, q.companheiro[1], {dir: 0, t: 0, raso: q.raso ? t + 1 : 0});
         else if (T < 1.75) { var u = (T - 1.3) / .45; op.desenha(x, c, X0 + (q.salto[0] - X0) * u, q.companheiro[1] + (q.salto[1] - q.companheiro[1]) * u - Math.sin(u * Math.PI) * 24, {dir: 0, t: t, anda: 1}); }
         if (T >= 1.7 && T < 2.35 && !calmo) quadro(x, 'img/expedicoes/fx-mergulho.png', 56, 56, Math.min(7, Math.floor((T - 1.7) * 12.5)), q.salto[0], q.salto[1] - 14, 1);

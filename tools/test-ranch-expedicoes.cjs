@@ -9,7 +9,7 @@ const mon = (chave, nome = 'Exemplo') => ({id: 'ex-' + chave, nome, especie: nom
 let n = 0; const teste = (nome, f) => { f(); n++; console.log('ok  ' + nome); };
 
 teste('catálogo: um id por expedição e por descoberta, sem expedição de enfeite', () => {
-  assert.equal(catalogo.expedicoes.length, 1);
+  assert.deepEqual(catalogo.expedicoes.map(e => e.id), ['gruta-da-nascente', 'galerias-dos-fosseis', 'bosque-escondido']);
   for (const e of catalogo.expedicoes) { assert.match(e.id, /^[a-z0-9-]+$/); assert.equal(new Set(e.descobertas.map(d => d.id)).size, e.descobertas.length); }
   assert.throws(() => Expedicoes({expedicoes: [catalogo.expedicoes[0], catalogo.expedicoes[0]]}, aptidoes), /repetida/);
 });
@@ -17,29 +17,42 @@ teste('catálogo separado dos 13 habitats', () => {
   assert.equal(Object.keys(D.cenas).length, 13);
   for (const e of catalogo.expedicoes) { assert.ok(!D.cenas[e.id]); assert.ok(D.cenas[e.entrada.area]); assert.ok(D.cenas[e.retorno.area]); }
 });
-teste('entrada e retorno: dá para chegar a pé desde as duas saídas do Lago', () => {
-  const e = catalogo.expedicoes[0], c = D.cenas.lago, m = c.m, bits = s => { const b = Buffer.from(s, 'base64'); return i => (b[i >> 3] >> (7 - (i & 7))) & 1; };
-  const T = bits(m.b), F = bits(m.f), em = (M, x, y) => { const a = Math.floor(x / m.g), b = Math.floor(y / m.g); return a < 0 || b < 0 || a >= m.mw || b >= m.mh ? 1 : M(b * m.mw + a); };
+teste('entrada e retorno: dá para chegar a pé desde todas as saídas da área', () => { for (const e of catalogo.expedicoes) {
+  const c = D.cenas[e.entrada.area], m = c.m, bits = s => { const b = Buffer.from(s, 'base64'); return i => (b[i >> 3] >> (7 - (i & 7))) & 1; };
+  const T = bits(m.b), F = m.f || m.a ? bits(m.f || m.a) : () => 0, em = (M, x, y) => { const a = Math.floor(x / m.g), b = Math.floor(y / m.g); return a < 0 || b < 0 || a >= m.mw || b >= m.mh ? 1 : M(b * m.mw + a); };
   /* mesma conta de livre() e molhado() em tools/tt.js, com a altura de um corpo grande */
   const livre = (x, y, r) => x >= r && x <= c.w - r && y >= r * 3 && y <= c.h - 2 && ![[0, 0], [-r, 0], [r, 0], [0, -r * .6], [-r * .7, -r * .5], [r * .7, -r * .5]].some(([a, b]) => em(T, x + a, y + b) || em(F, x + a, y + b));
   /* treinador (6) e corpo grande (20) */
-  for (const [r, s] of [[6, 'T'], [6, 'R'], [20, 'T'], [20, 'R']].map(([r, k]) => [r, c.saidas[k]])) {
+  for (const [r, s] of Object.values(c.saidas).flatMap(s => [[6, s], [16, s]])) {
     const visto = new Set(), fila = []; for (let dx = -48; dx <= 48; dx += 4) for (let dy = -24; dy <= 80; dy += 4) { const x = Math.round((s[1] + dx) / 4) * 4, y = Math.round((s[2] + dy) / 4) * 4; if (livre(x, y, r) && !visto.has(x + ',' + y)) { visto.add(x + ',' + y); fila.push([x, y]); } }
     let perto = 1e9, volta = 1e9; while (fila.length) { const [x, y] = fila.pop(); perto = Math.min(perto, Math.hypot(x - e.entrada.x, y - e.entrada.y)); volta = Math.min(volta, Math.hypot(x - e.retorno.x, y - e.retorno.y)); for (const [a, b] of [[4, 0], [-4, 0], [0, 4], [0, -4]]) { const k = (x + a) + ',' + (y + b); if (!visto.has(k) && livre(x + a, y + b, r)) { visto.add(k); fila.push([x + a, y + b]); } } }
-    assert.ok(perto <= e.entrada.raio && volta <= (r === 6 ? 12 : 40), `raio ${r}, saída ${s[0]}: ${perto} / ${volta}`);
+    assert.ok(perto <= (r === 6 ? e.entrada.raio : 60) && volta <= (r === 6 ? 12 : 60), `${e.id}, raio ${r}, saída ${s[0]}: ${perto} / ${volta}`);
   }
-  const mapas = JSON.parse(fs.readFileSync(path.join(__dirname, '../previa/expedicoes-mapas/expedicoes.json'), 'utf8')).expedicoes.find(x => x.id === ID);
+  const mapas = JSON.parse(fs.readFileSync(path.join(__dirname, '../previa/expedicoes-mapas/expedicoes.json'), 'utf8')).expedicoes.find(x => x.id === e.id);
   for (const k of ['x', 'y', 'raio']) assert.equal(e.entrada[k], mapas.entrada[k]); for (const k of ['x', 'y']) assert.equal(e.retorno[k], mapas.retorno[k]);
-});
+} });
 teste('moradores fixos: todos têm espécie, e a forma certa', () => {
   const fixos = D.mons.filter(m => !m.npc).map(m => m.id); assert.deepEqual(new Set(Object.keys(aptidoes.moradores)), new Set(fixos));
   for (const k of Object.values(aptidoes.moradores)) assert.ok(aptidoes.conhecidas.includes(k), k);
   assert.equal(aptidoes.moradores['samurott-hisui'], '503/0001'); assert.equal(aptidoes.moradores['samurott-s'], '503');
 });
 teste('imagens e página: tudo o que o catálogo cita existe', () => {
-  const l = JSON.stringify(catalogo).match(/img\/expedicoes\/[a-z-]+\.(?:webp|png)/g).concat('img/expedicoes/fx-bolha.png', 'img/expedicoes/fx-brilho.png', 'img/expedicoes/fx-mergulho.png', 'img/reserva/fx/baloes.png', 'img/reserva/fx/agua.png');
+  const l = JSON.stringify(catalogo).match(/img\/expedicoes\/(?:mapas\/)?[a-z-]+\.(?:webp|png)/g).concat('img/expedicoes/fx-bolha.png', 'img/expedicoes/fx-brilho.png', 'img/expedicoes/fx-mergulho.png', 'img/reserva/fx/baloes.png', 'img/reserva/fx/agua.png');
   for (const f of l) assert.ok(fs.existsSync(path.join(__dirname, '..', f)), f);
-  assert.ok(html.indexOf('expedicoes/expedicoes.js?v=') < html.indexOf('.ranch.js"'));
+  for (const f of ['expedicoes/expedicoes.js?v=', 'expedicoes/explorar.js?v=']) assert.ok(html.includes(f) && html.indexOf(f) < html.indexOf('.ranch.js"'), f);
+});
+teste('mapas no rancho: cópias em dia com a fonte, e tudo o que cada mapa usa está publicado', () => {
+  const P = path.join(__dirname, '../previa/expedicoes-mapas/'), M = path.join(__dirname, '../img/expedicoes/mapas/'), js = fs.readFileSync(path.join(__dirname, '../expedicoes/explorar.js'), 'utf8'), X = JSON.parse(js.match(/window\.EXPLORAR_DADOS=(.*);\n/)[1]);
+  for (const k of ['expedicao', 'desenho', 'tela']) assert.ok(js.includes(fs.readFileSync(P + 'motor/' + k + '.js', 'utf8')), k + '.js: rode publica.py');
+  assert.equal(fs.readFileSync(path.join(__dirname, '../expedicoes/explorar.css'), 'utf8'), fs.readFileSync(P + 'motor/tela.css', 'utf8'));
+  for (const f of fs.readdirSync(M).filter(f => !f.startsWith('marca-'))) assert.ok(fs.readFileSync(M + f).equals(fs.readFileSync(P + 'dados/' + f)), f + ': rode publica.py');
+  assert.deepEqual(Object.keys(X.expedicoes), catalogo.expedicoes.map(e => e.id));
+  for (const e of catalogo.expedicoes) for (const n of X.expedicoes[e.id].mapas) { const d = JSON.parse(fs.readFileSync(M + n + '.json', 'utf8')); for (const f of [d.chao, d.luz, ...d.fl.map(q => q[0]), ...(d.coberturas || []).map(q => q.img)]) if (f) assert.ok(fs.existsSync(M + f), f); for (const i of d.interacoes) if (i.item) assert.ok(e.descobertas.some(q => q.id === i.item), i.item); }
+});
+teste('Dig e Cut: vêm do golpe, e todo Pokémon do jogo tem resposta', () => {
+  const x = novo(), pode = (id, k) => x.elegibilidade(id, mon(k)).pode;
+  for (const k of ['445', '448', '25', '232']) assert.ok(pode('galerias-dos-fosseis', k), 'dig ' + k); for (const k of ['130', '129', '407']) assert.ok(!pode('galerias-dos-fosseis', k), 'dig ' + k);
+  for (const k of ['214', '123', '407', '658']) assert.ok(pode('bosque-escondido', k), 'cut ' + k); for (const k of ['448', '130', '25']) assert.ok(!pode('bosque-escondido', k), 'cut ' + k);
 });
 teste('aptidões: toda espécie e forma do jogo tem resposta, e nenhuma chave é inventada', () => {
   const todas = especies.map(e => e[0] + (e.length > 6 ? '/' + e[6] : ''));

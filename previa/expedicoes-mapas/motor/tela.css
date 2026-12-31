@@ -1,0 +1,27 @@
+/* Tela das expedições dentro do PokeRanch */
+.explora{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:transparent;color:#214e4b;font:700 14px/1.35 Round,Nunito,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;outline:0}
+.explora::backdrop{background:transparent}
+.explora:before{content:"";position:absolute;inset:0;background:#04101f;opacity:0;transition:opacity .45s}
+.explora.escura:before{opacity:1}
+.explora canvas{position:absolute;left:0;top:0;display:block;image-rendering:pixelated;visibility:hidden}
+.explora.pronta canvas{visibility:visible}
+.explora:not(.pronta)>div,.explora:not(.pronta)>button{visibility:hidden}
+.explora button{font:800 14px/1 Round,Nunito,system-ui,sans-serif;color:#137f76;background:#fffef5;border:2px solid #cfe5da;border-radius:14px;min-height:44px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+.explora button:focus-visible{outline:3px solid #ffd86b;outline-offset:2px}
+.ex-topo{position:absolute;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;justify-content:space-between;align-items:center;pointer-events:none}
+.ex-topo button{pointer-events:auto}
+.ex-lugar{background:rgba(4,16,31,.72);color:#fff;border-radius:14px;padding:0 14px;min-height:44px;display:flex;align-items:center;font-weight:800}
+.explora .ex-acao{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom));background:#137f76;color:#fff;border-color:#fff;font-size:16px;min-height:48px;padding:0 20px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.ex-fala{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(30px + env(safe-area-inset-bottom));width:max-content;max-width:min(430px,calc(100vw - 28px));background:#fffef5;border:2px solid #cfe5da;border-radius:16px;padding:11px 15px;font-size:15px;text-align:center}
+.explora [hidden]{display:none!important}
+/* as entradas, no próprio rancho: só mostram o lugar; quem anda até lá vê a plaquinha */
+.reserva .exped-marca{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated;background-repeat:no-repeat}
+.reserva .exped-marca i{position:absolute;left:0;top:0;width:24px;height:24px;background:url(../img/expedicoes/fx-bolha.png) 0 0 no-repeat;opacity:0;animation:expedSobe 2.7s linear infinite}
+.reserva .exped-marca i+i{animation-delay:-.9s;margin-left:9px}
+.reserva .exped-marca i+i+i{animation-delay:-1.8s;margin-left:-6px}
+@keyframes expedSobe{0%{opacity:.95;transform:none;background-position:-72px 0;animation-timing-function:steps(1)}10%{background-position:-96px 0}20%{background-position:-120px 0;animation-timing-function:steps(1)}30%{background-position:-144px 0}42%{opacity:.95;transform:translateY(-26px);background-position:-264px 0;animation-timing-function:steps(1)}46%{background-position:-288px 0;transform:translateY(-27px)}50%,100%{opacity:0;transform:translateY(-27px);background-position:-288px 0}}
+.reserva .exped-golpe{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated;background-repeat:no-repeat;animation:expedGolpe var(--t) steps(var(--n)) both}
+@keyframes expedGolpe{to{background-position:var(--fim) 0}}
+.reserva .menu-exped button{color:#0d6b60}
+.reserva .eu.exped-foi{opacity:0;transition:opacity .35s .25s}
+html.descanso .exped-marca{display:none}

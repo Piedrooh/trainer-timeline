@@ -2,7 +2,7 @@
 
 As três expedições dão para andar numa página à parte. Bruno aprovou os três mapas em 31/12/2026 e pediu para subir todos, com a entrada da Gruta na outra ponta do Lago e sem mapa na tela.
 
-O rancho publicado ainda não entra nas expedições: isso depende da aba, em `duet/expeditions-concept`. Nenhum arquivo que já existia mudou.
+Desde 31/12/2026 as três entradas estão ligadas no PokeRanch ("Ligar no PokeRanch", Bruno). Como funciona: `docs/expedicoes-aba.md`.
 
 - **Branch:** `duet/expeditions-maps`. A primeira versão saiu da `main` em `58033a3`.
 - **Arquivos:** só em `previa/expedicoes-mapas/`, mais este relatório. O [README](../../../previa/expedicoes-mapas/README.md) diz como abrir, editar no Tiled, exportar e usar o motor.

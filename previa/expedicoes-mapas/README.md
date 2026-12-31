@@ -56,3 +56,7 @@ J.registro();              // { expedicao, descobertas }
 ```
 
 `mapas` leva o habitat da entrada e os mapas da expedição, lidos de `dados/`. `item` vem de `expedicoes.json`. Uma expedição nova é um item ali e um mapa do Tiled.
+
+## Levar para o PokeRanch
+
+`python3 ferramentas/publica.py` copia os mapas e junta o motor em `expedicoes/explorar.js` (com `motor/tela.js` e `motor/tela.css`, a tela usada no rancho). `--aba` refaz também as figuras da aba. Depois, `python3 tools/pwa.py` na raiz. Aqui o jogo roda com `direto: true`: a entrada e a volta são do rancho.

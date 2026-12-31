@@ -5,25 +5,248 @@
       "id": "gruta-da-nascente",
       "nome": "Gruta da Nascente",
       "lugar": "Embaixo do Lago",
-      "requisito": {"companheiro": true, "habilidade": {"id": "dive", "golpe": 291, "nome": "Dive"}},
-      "entrada": {
-        "area": "lago", "nome": "Lago", "x": 100, "y": 236, "raio": 24, "acao": "Mergulhar",
-        "onde": "ponta esquerda do Lago"
+      "requisito": {
+        "companheiro": true,
+        "habilidade": {
+          "id": "dive",
+          "golpe": 291,
+          "nome": "Dive"
+        }
       },
-      "retorno": {"area": "lago", "x": 84, "y": 236, "quando": "sempre"},
+      "entrada": {
+        "area": "lago",
+        "nome": "Lago",
+        "x": 100,
+        "y": 236,
+        "raio": 24,
+        "acao": "Mergulhar",
+        "onde": "ponta esquerda do Lago",
+        "falta": "Venha com um Pokémon que mergulhe.",
+        "marca": {
+          "tipo": "bolhas",
+          "x": 128,
+          "y": 238
+        }
+      },
+      "retorno": {
+        "area": "lago",
+        "x": 84,
+        "y": 236,
+        "quando": "sempre",
+        "olha": 2
+      },
       "mapa": "gruta",
-      "chegada": [1306, 223],
+      "chegada": [
+        1306,
+        223
+      ],
       "cena": {
-        "cima": "img/expedicoes/lago-entrada.webp", "baixo": "img/expedicoes/gruta-chegada.webp", "w": 400, "h": 330, "corte": 128,
+        "cima": "img/expedicoes/lago-entrada.webp",
+        "baixo": "img/expedicoes/gruta-chegada.webp",
+        "w": 400,
+        "h": 330,
+        "corte": 128,
         "raso": true,
-        "treinador": [86, 106], "companheiro": [100, 116], "salto": [172, 152], "nado": [120, 262, 300, 250]
+        "treinador": [
+          86,
+          106
+        ],
+        "companheiro": [
+          100,
+          116
+        ],
+        "salto": [
+          172,
+          152
+        ],
+        "nado": [
+          120,
+          262,
+          300,
+          250
+        ]
       },
       "descobertas": [
         {
           "id": "perola-de-agua-doce",
           "nome": "Pérola de água doce",
           "texto": "Rosada e lisa, criada devagar pela água da nascente.",
-          "sprite": {"img": "img/expedicoes/perola.png", "w": 16, "h": 16, "quadros": 3}
+          "sprite": {
+            "img": "img/expedicoes/perola.png",
+            "w": 16,
+            "h": 16,
+            "quadros": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "galerias-dos-fosseis",
+      "nome": "Galerias dos Fósseis",
+      "lugar": "Embaixo do Vale",
+      "requisito": {
+        "companheiro": true,
+        "habilidade": {
+          "id": "dig",
+          "golpe": 91,
+          "nome": "Dig"
+        }
+      },
+      "entrada": {
+        "area": "vale",
+        "x": 268,
+        "y": 88,
+        "raio": 24,
+        "acao": "Cavar",
+        "nome": "Vale",
+        "onde": "monte de terra vermelha perto do osso, no alto do Vale",
+        "falta": "Venha com um Pokémon que cave.",
+        "marca": {
+          "tipo": "peca",
+          "x": 268,
+          "y": 90,
+          "img": "img/expedicoes/mapas/marca-monte-barro.png",
+          "w": 28,
+          "h": 13,
+          "depois": {
+            "img": "img/expedicoes/mapas/marca-buraco.png",
+            "w": 21,
+            "h": 20
+          }
+        }
+      },
+      "retorno": {
+        "area": "vale",
+        "x": 268,
+        "y": 108,
+        "quando": "sempre",
+        "olha": 4
+      },
+      "mapa": "galerias",
+      "chegada": [
+        720,
+        190
+      ],
+      "cena": {
+        "modo": "cava",
+        "cima": "img/expedicoes/vale-entrada.webp",
+        "baixo": "img/expedicoes/galerias-chegada.webp",
+        "w": 400,
+        "h": 330,
+        "corte": 128,
+        "treinador": [
+          108,
+          96
+        ],
+        "companheiro": [
+          124,
+          98
+        ],
+        "salto": [
+          196,
+          90
+        ],
+        "nado": [
+          200,
+          254,
+          300,
+          266
+        ]
+      },
+      "descobertas": [
+        {
+          "id": "amonite",
+          "nome": "Amonite",
+          "texto": "Uma concha que virou pedra há muito, muito tempo.",
+          "sprite": {
+            "img": "img/expedicoes/amonite.png",
+            "w": 16,
+            "h": 16,
+            "quadros": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "bosque-escondido",
+      "nome": "Bosque Escondido",
+      "lugar": "Atrás da Floresta",
+      "requisito": {
+        "companheiro": true,
+        "habilidade": {
+          "id": "cut",
+          "golpe": 15,
+          "nome": "Cut"
+        }
+      },
+      "entrada": {
+        "area": "floresta",
+        "x": 312,
+        "y": 66,
+        "raio": 24,
+        "acao": "Cortar",
+        "nome": "Floresta",
+        "onde": "moita fechada entre as árvores, no alto da Floresta",
+        "falta": "Venha com um Pokémon que corte o mato.",
+        "marca": {
+          "tipo": "peca",
+          "x": 312,
+          "y": 64,
+          "img": "img/expedicoes/mapas/marca-cerca-viva.png",
+          "w": 41,
+          "h": 31,
+          "depois": null
+        }
+      },
+      "retorno": {
+        "area": "floresta",
+        "x": 312,
+        "y": 80,
+        "quando": "sempre",
+        "olha": 6
+      },
+      "mapa": "bosque",
+      "chegada": [
+        130,
+        854
+      ],
+      "cena": {
+        "modo": "corta",
+        "cima": "img/expedicoes/floresta-entrada.webp",
+        "baixo": "img/expedicoes/bosque-chegada.webp",
+        "w": 400,
+        "h": 330,
+        "corte": 128,
+        "treinador": [
+          104,
+          72
+        ],
+        "companheiro": [
+          120,
+          74
+        ],
+        "salto": [
+          196,
+          64
+        ],
+        "nado": [
+          70,
+          280,
+          200,
+          256
+        ]
+      },
+      "descobertas": [
+        {
+          "id": "folha-dourada",
+          "nome": "Folha dourada",
+          "texto": "Caiu da árvore mais antiga do bosque.",
+          "sprite": {
+            "img": "img/expedicoes/folha.png",
+            "w": 16,
+            "h": 16,
+            "quadros": 1
+          }
         }
       ]
     }
