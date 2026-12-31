@@ -1460,7 +1460,7 @@ function RanchV3(profiles, options) {
     function pega(src){var i=FO[src];if(!i){i=FO[src]=new Image();i.src=src;}return i.complete&&i.naturalWidth?i:null;}
     /* a mesma água rasa do rancho: metade da perna coberta e a ondinha do PMD */
     function onda(g,x,y,larg,t){var i=pega(u+'img/reserva/fx/agua.png?v=1');if(!i)return;for(var a=0,L=Math.max(24,Math.round(larg));a<=L-24;a+=Math.max(1,L-24))g.drawImage(i,Math.floor(t/.4)%3*24,0,24,10,Math.round(x-L/2+a),Math.round(y),24,10);}
-    return criaExpedicoes({base:u,comandos:com,antes:com.querySelector('button'),mapa:box,neblina:'img/reserva/fx/neblina.png',balao:{img:'img/reserva/fx/baloes.png',linha:BAL.duvida[0],quadros:BAL.duvida[1]},
+    return criaExpedicoes({base:u,comandos:com,antes:com.querySelector('button'),mapa:box,balao:{img:'img/reserva/fx/baloes.png',linha:BAL.duvida[0],quadros:BAL.duvida[1]},
       carrega:function(){return Promise.all([json('catalogo'),json('aptidoes')]).then(function(r){IDS=r[1].moradores||{};return Expedicoes(r[0],r[1]);});},
       falhou:function(){avisoJogo('Não deu para abrir as Expedições agora.',1);},
       guardado:function(){try{return JSON.parse(localStorage.getItem('pokeranch-expedicoes-v1:'+V3scope));}catch(e){return null;}},

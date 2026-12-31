@@ -18,31 +18,12 @@
         "raso": true,
         "treinador": [86, 106], "companheiro": [100, 116], "salto": [172, 152], "nado": [120, 262, 300, 250]
       },
-      "carta": {
-        "img": "img/expedicoes/gruta-carta.webp", "aberta": "img/expedicoes/gruta-carta-aberta.webp", "w": 745, "h": 470, "entrada": [633, 66],
-        "trechos": [
-          {"id": "chegada", "x": 640, "y": 80, "r": 112},
-          {"id": "bosque", "x": 655, "y": 250, "r": 118},
-          {"id": "campina", "x": 510, "y": 385, "r": 120},
-          {"id": "rio", "x": 440, "y": 210, "r": 100},
-          {"id": "jardim", "x": 330, "y": 80, "r": 120},
-          {"id": "travessia", "x": 200, "y": 390, "r": 125},
-          {"id": "fundo", "x": 100, "y": 190, "r": 130}
-        ]
-      },
-      "anotacoes": [
-        {"id": "pista-corrente", "trecho": "chegada", "texto": "A água corre para fora da gruta. Ela nasce em algum lugar lá no fundo."},
-        {"id": "pista-bolhas", "trecho": "bosque", "texto": "Aqui as bolhas não sobem do chão. Onde a água nasce, elas escapam da parede."},
-        {"id": "pista-plantas", "trecho": "jardim", "texto": "Estas plantas são escuras. Perto da água nova elas crescem bem mais claras."},
-        {"id": "pista-frio", "trecho": "travessia", "texto": "A corrente cruza daqui para baixo e perde a força. A nascente fica acima."}
-      ],
       "descobertas": [
         {
           "id": "perola-de-agua-doce",
           "nome": "Pérola de água doce",
           "texto": "Rosada e lisa, criada devagar pela água da nascente.",
-          "sprite": {"img": "img/expedicoes/perola.png", "w": 16, "h": 16, "quadros": 3},
-          "carta": [46, 34]
+          "sprite": {"img": "img/expedicoes/perola.png", "w": 16, "h": 16, "quadros": 3}
         }
       ]
     }

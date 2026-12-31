@@ -4,7 +4,8 @@ Botão ao lado do nome da área, no painel do mesmo molde do Diário. Aprovada p
 
 - **Só consulta:** nenhum botão leva ao mapa. A entrada é física, com o companheiro que saiba a habilidade.
 - **Card:** o companheiro mergulha e a Gruta acende, ou fica em dúvida e ela continua no escuro. Selo "Dive" ou "Precisa de Dive".
-- **Detalhe:** mapa coberto de névoa e quem no rancho aprende, com a área de cada um. A descoberta só ganha nome e figura depois de achada.
+- **Ao tocar no card:** quem no rancho aprende, com a área de cada um, e o que já foi descoberto. A descoberta só ganha nome e figura depois de achada.
+- **Sem mapa:** o Bruno pediu para tirar em 31/12, porque a graça é explorar.
 
 | Arquivo | O que é |
 | --- | --- |

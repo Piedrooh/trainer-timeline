@@ -37,7 +37,7 @@ teste('moradores fixos: todos têm espécie, e a forma certa', () => {
   assert.equal(aptidoes.moradores['samurott-hisui'], '503/0001'); assert.equal(aptidoes.moradores['samurott-s'], '503');
 });
 teste('imagens e página: tudo o que o catálogo cita existe', () => {
-  const l = JSON.stringify(catalogo).match(/img\/expedicoes\/[a-z-]+\.(?:webp|png)/g).concat('img/expedicoes/fx-bolha.png', 'img/expedicoes/fx-brilho.png', 'img/expedicoes/fx-mergulho.png', 'img/reserva/fx/baloes.png', 'img/reserva/fx/neblina.png', 'img/reserva/fx/agua.png');
+  const l = JSON.stringify(catalogo).match(/img\/expedicoes\/[a-z-]+\.(?:webp|png)/g).concat('img/expedicoes/fx-bolha.png', 'img/expedicoes/fx-brilho.png', 'img/expedicoes/fx-mergulho.png', 'img/reserva/fx/baloes.png', 'img/reserva/fx/agua.png');
   for (const f of l) assert.ok(fs.existsSync(path.join(__dirname, '..', f)), f);
   assert.ok(html.indexOf('expedicoes/expedicoes.js?v=') < html.indexOf('.ranch.js"'));
 });
@@ -69,15 +69,8 @@ teste('todas as 1.083 entradas: apelido e id não mudam o resultado', () => {
   const x = novo(), s = new Set(aptidoes.habilidades.dive);
   for (const k of aptidoes.conhecidas) for (const nome of ['A', 'Dive']) assert.equal(x.elegibilidade(ID, {id: nome + Math.random(), nome, especie: nome, chave: k}).pode, s.has(k));
 });
-teste('carta: cada trecho aparece uma vez, com a anotação dele, e o segredo fica fora', () => {
-  const x = novo(), z = x.progresso(ID); assert.deepEqual(z.descobertas, [{achada: false}]); assert.equal(z.trechos.length + z.anotacoes.length, 0);
-  assert.ok(x.viu(ID, 'chegada', 5)); assert.ok(!x.viu(ID, 'chegada', 9)); assert.ok(!x.viu(ID, 'inventado', 9));
-  const p = x.progresso(ID); assert.ok(p.visitou && !p.completa); assert.deepEqual(p.trechos.map(t => t.id), ['chegada']); assert.equal(p.anotacoes.length, 1);
-  for (const t of x.uma(ID).carta.trechos) x.viu(ID, t.id, 6); assert.equal(x.progresso(ID).anotacoes.length, 4); assert.ok(!x.progresso(ID).completa);
-  assert.doesNotMatch(JSON.stringify(x.progresso(ID)), /p[ée]rola/i);
-});
-teste('carta e anotações: ids únicos, e todo ponto dentro do desenho', () => {
-  for (const e of catalogo.expedicoes) { const t = e.carta.trechos.map(t => t.id); assert.equal(new Set(t).size, t.length); for (const n of e.anotacoes) assert.ok(t.includes(n.trecho)); for (const q of [...e.carta.trechos.map(t => [t.x, t.y]), e.carta.entrada, ...e.descobertas.map(d => d.carta)]) assert.ok(q[0] >= 0 && q[1] >= 0 && q[0] <= e.carta.w && q[1] <= e.carta.h); }
+teste('segredo guardado: antes de achar, não sai nome nem figura', () => {
+  const x = novo(); x.visita(ID, 5); const p = x.progresso(ID); assert.ok(p.visitou && !p.completa); assert.deepEqual(p.descobertas, [{achada: false}]); assert.doesNotMatch(JSON.stringify(p), /p[ée]rola/i);
 });
 teste('descoberta: uma vez só, com quem estava junto, e guarda e volta igual', () => {
   const x = novo(), a = mon('658', 'Neblina'); assert.ok(x.descobre(ID, PEROLA, a, 100)); assert.ok(!x.descobre(ID, PEROLA, mon('186', 'Coral'), 200));
@@ -86,7 +79,7 @@ teste('descoberta: uma vez só, com quem estava junto, e guarda e volta igual', 
   assert.ok(!x.descobre(ID, 'outra', a, 1)); assert.ok(!x.descobre('outra', PEROLA, a, 1));
 });
 teste('registro estragado ou de versão futura não quebra nem vira conquista', () => {
-  for (const g of [null, 7, {}, {version: 2, expedicoes: {[ID]: {visitou: 1}}}, {version: 1, expedicoes: {[ID]: {visitou: 'x', trechos: ['nada'], descobertas: {[PEROLA]: {em: 'ontem'}}}}}, {version: 1, expedicoes: {[ID]: null}}])
+  for (const g of [null, 7, {}, {version: 2, expedicoes: {[ID]: {visitou: 1}}}, {version: 1, expedicoes: {[ID]: {visitou: 'x', descobertas: {[PEROLA]: {em: 'ontem'}}}}}, {version: 1, expedicoes: {[ID]: null}}])
     assert.deepEqual(novo(g).copia(), {version: 1, expedicoes: {}});
 });
 teste('uma segunda expedição entra só pelo catálogo', () => {

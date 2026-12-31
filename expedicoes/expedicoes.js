@@ -41,7 +41,7 @@
       if (!g || g.version !== 1 || !g.expedicoes || typeof g.expedicoes !== 'object') return;
       lista.forEach(function (e) {
         var r = g.expedicoes[e.id]; if (!r || typeof r !== 'object') return;
-        var tr = e.carta.trechos.map(function (t) { return t.id; }), n = {visitou: Number.isFinite(r.visitou) ? r.visitou : 0, trechos: Array.isArray(r.trechos) ? tr.filter(function (t) { return r.trechos.indexOf(t) >= 0; }) : [], descobertas: {}};
+        var n = {visitou: Number.isFinite(r.visitou) ? r.visitou : 0, descobertas: {}};
         e.descobertas.forEach(function (d) {
           var x = r.descobertas && r.descobertas[d.id];
           if (x && Number.isFinite(x.em)) n.descobertas[d.id] = {em: x.em, com: x.com ? {id: texto(x.com.id, 120), nome: texto(x.com.nome, 80), especie: texto(x.com.especie, 80)} : null};
@@ -51,16 +51,9 @@
     }
     function visita(id, quando) {
       if (!por[id]) return false;
-      var r = feito[id] || (feito[id] = {visitou: 0, trechos: [], descobertas: {}});
+      var r = feito[id] || (feito[id] = {visitou: 0, descobertas: {}});
       if (r.visitou) return false;
       r.visitou = quando; return true;
-    }
-    /* cada pedaço do mapa por onde vocês passaram fica desenhado na carta */
-    function viu(id, trecho, quando) {
-      if (!por[id] || !por[id].carta.trechos.some(function (t) { return t.id === trecho; })) return false;
-      visita(id, quando);
-      if (feito[id].trechos.indexOf(trecho) >= 0) return false;
-      feito[id].trechos.push(trecho); return true;
     }
     function descobre(id, descoberta, companheiro, quando) {
       if (!por[id] || !por[id].descobertas.some(function (d) { return d.id === descoberta; })) return false;
@@ -72,14 +65,12 @@
     function progresso(id) {
       var e = por[id], r = feito[id], achadas = e.descobertas.filter(function (d) { return r && r.descobertas[d.id]; });
       return {visitou: !!(r && r.visitou), total: e.descobertas.length, achadas: achadas.length, completa: achadas.length === e.descobertas.length,
-        trechos: e.carta.trechos.filter(function (t) { return r && r.trechos.indexOf(t.id) >= 0; }),
-        anotacoes: e.anotacoes.filter(function (n) { return r && r.trechos.indexOf(n.trecho) >= 0; }).map(function (n) { return n.texto; }),
         /* o que ainda não foi achado sai sem nome, sem texto e sem figura */
-        descobertas: e.descobertas.map(function (d) { var x = r && r.descobertas[d.id]; return x ? {achada: true, id: d.id, nome: d.nome, texto: d.texto, sprite: d.sprite, carta: d.carta, em: x.em, com: x.com} : {achada: false}; })};
+        descobertas: e.descobertas.map(function (d) { var x = r && r.descobertas[d.id]; return x ? {achada: true, id: d.id, nome: d.nome, texto: d.texto, sprite: d.sprite, em: x.em, com: x.com} : {achada: false}; })};
     }
     carrega(guardado);
     return {lista: function () { return lista.slice(); }, uma: function (id) { return por[id] || null; }, aprende: aprende, elegibilidade: elegibilidade,
-      quemPode: quemPode, visita: visita, viu: viu, descobre: descobre, progresso: progresso, carrega: carrega,
+      quemPode: quemPode, visita: visita, descobre: descobre, progresso: progresso, carrega: carrega,
       copia: function () { return JSON.parse(JSON.stringify({version: 1, expedicoes: feito})); }};
   }
 
@@ -92,8 +83,8 @@
     op.comandos.insertBefore(botao, op.antes || null);
     var painel = document.createElement('dialog');
     painel.id = 'rancho-exped'; painel.className = 'rancho-diario rancho-exped'; painel.setAttribute('aria-labelledby', 'exped-titulo');
-    painel.innerHTML = '<div class="diario-head"><button type="button" class="diario-x exped-volta" aria-label="Voltar às expedições" hidden>‹</button><div class="diario-emblema exped-emblema" aria-hidden="true"></div><div class="diario-titles"><h2 id="exped-titulo"></h2><p></p></div><button type="button" class="diario-x exped-x" aria-label="Fechar expedições">×</button></div><div class="exped-corpo" tabindex="-1"></div>';
-    var corpo = painel.querySelector('.exped-corpo'), volta = painel.querySelector('.exped-volta');
+    painel.innerHTML = '<div class="diario-head"><div class="diario-emblema exped-emblema" aria-hidden="true"></div><div class="diario-titles"><h2 id="exped-titulo">Expedições</h2><p>Explore e descubra</p></div><button type="button" class="diario-x exped-x" aria-label="Fechar expedições">×</button></div><div class="exped-corpo" tabindex="-1"></div>';
+    var corpo = painel.querySelector('.exped-corpo');
 
     function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
     function junta(pai) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) pai.appendChild(arguments[i]); return pai; }
@@ -140,54 +131,40 @@
       });
     }
 
-    /* ---- a carta: só aparece o que vocês já exploraram ---- */
-    function carta(e, p) {
-      var m = e.carta, w = m.w, h = m.h, fumo = document.createElement('canvas'), pronto = '';
-      function nevoa() {
-        var nb = op.neblina && img(op.neblina), k = nb ? 'n' : 's'; if (k === pronto) return; pronto = k; fumo.width = w; fumo.height = h; var f = fumo.getContext('2d');
-        f.fillStyle = '#0b1c3a'; f.fillRect(0, 0, w, h);
-        if (nb) { f.globalAlpha = .2; f.imageSmoothingEnabled = true; f.drawImage(nb, -40, -20, w + 120, h + 60); f.drawImage(nb, -320, -260, w + 700, h + 420); f.globalAlpha = 1; }
-        f.globalCompositeOperation = 'destination-out';
-        (p.trechos.length ? p.trechos : [{x: m.entrada[0], y: m.entrada[1] + 6, r: 62}]).forEach(function (t) { var g = f.createRadialGradient(t.x, t.y, t.r * .5, t.x, t.y, t.r); g.addColorStop(0, '#000'); g.addColorStop(1, 'transparent'); f.fillStyle = g; f.fillRect(t.x - t.r, t.y - t.r, t.r * 2, t.r * 2); });
-      }
-      return tela(w, h, p.completa ? 'Carta da ' + e.nome + ' completa' : p.visitou ? 'Carta da ' + e.nome + ' com os trechos já explorados' : 'Carta da ' + e.nome + ' ainda coberta', function (x, t) {
-        var i = img(p.completa ? m.aberta : m.img); x.fillStyle = '#0b1c3a'; x.fillRect(0, 0, w, h); if (i) { x.imageSmoothingEnabled = true; x.drawImage(i, 0, 0, w, h); x.imageSmoothingEnabled = false; }
-        if (!p.completa) { nevoa(); x.drawImage(fumo, 0, 0); }
-        bolhas(x, t, m.entrada[0], m.entrada[1] + 12, 3, 34, 1);
-        p.descobertas.forEach(function (d) { if (!d.achada) return; var c = d.carta, s = img(d.sprite.img); quadro(x, 'img/expedicoes/fx-brilho.png', 40, 40, Math.floor(t * 8) % 10, c[0], c[1], 1.6); if (s) x.drawImage(s, Math.floor(t * 3) % d.sprite.quadros * 16, 0, 16, 16, c[0] - 16, c[1] - 18, 32, 32); });
-      });
-    }
     function figura(sp) {
       var i = el('i', 'exped-achado'), k = 2; i.setAttribute('aria-hidden', 'true');
       i.style.cssText = 'width:' + sp.w * k + 'px;height:' + sp.h * k + 'px;background-size:' + sp.w * sp.quadros * k + 'px ' + sp.h * k + 'px;--fim:-' + sp.w * sp.quadros * k + 'px;--n:' + sp.quadros;
       i.style.backgroundImage = 'url(' + JSON.stringify(base + sp.img) + ')'; if (calmo) i.style.animation = 'none'; return i;
     }
     function selo(s, c) { return el('span', 'exped-selo ' + (s.ok ? 'ok' : c ? 'nao' : 'vazio'), s.selo); }
-    function cabeca(t, p, dentro) { painel.querySelector('h2').textContent = t; painel.querySelector('.diario-titles p').textContent = p; volta.hidden = !dentro; painel.querySelector('.exped-emblema').hidden = dentro; }
     function desenhaLista(c) {
-      cabeca('Expedições', 'Explore e descubra', false);
       regras.lista().forEach(function (e) {
-        var s = estado(e, c), p = regras.progresso(e.id), b = el('button', 'exped-card' + (s.ok ? ' ok' : '')), f = el('div', 'exped-cena'); b.type = 'button'; b.dataset.expedicao = e.id;
+        var s = estado(e, c), p = regras.progresso(e.id), sim = aberta === e.id, item = el('div', 'exped-item-lista' + (s.ok ? ' ok' : '')), b = el('button', 'exped-card'), f = el('div', 'exped-cena'), mais = el('div', 'exped-mais');
+        b.type = 'button'; b.dataset.expedicao = e.id; mais.id = 'exped-' + e.id; mais.hidden = !sim; b.setAttribute('aria-expanded', String(sim)); b.setAttribute('aria-controls', mais.id);
+        b.setAttribute('aria-label', e.nome + ', ' + e.lugar.toLowerCase() + '. ' + s.frase + '.');
         junta(f, cena(e, c, s), selo(s, c), junta(el('div', 'exped-nome'), el('strong', '', e.nome), el('span', '', e.lugar)));
-        if (p.completa) p.descobertas.forEach(function (d) { f.appendChild(figura(d.sprite)); });
-        b.setAttribute('aria-label', e.nome + ', ' + e.lugar.toLowerCase() + '. ' + s.frase + '.'); b.appendChild(f);
-        b.onclick = function () { aberta = e.id; desenha(); corpo.scrollTop = 0; volta.focus({preventScroll: true}); };
-        corpo.appendChild(b);
+        if (p.completa) p.descobertas.forEach(function (d) { f.appendChild(figura(d.sprite)); }); b.appendChild(f);
+        dentro(mais, e, c, p);
+        b.onclick = function () {
+          var abrir = mais.hidden; aberta = abrir ? e.id : null;
+          corpo.querySelectorAll('.exped-mais').forEach(function (m) { m.hidden = m !== mais || !abrir; }); corpo.querySelectorAll('.exped-card').forEach(function (o) { o.setAttribute('aria-expanded', String(o === b && abrir)); });
+          if (abrir) mais.scrollIntoView({block: 'nearest', behavior: calmo ? 'auto' : 'smooth'});
+        };
+        corpo.appendChild(junta(item, b, mais));
       });
     }
-    function desenhaUma(e, c) {
-      var p = regras.progresso(e.id), m = el('div', 'exped-carta'), podem = regras.quemPode(e.id, op.moradores());
-      cabeca(e.nome, e.lugar, true); corpo.appendChild(junta(m, carta(e, p)));
-      if (!p.visitou) m.appendChild(el('p', 'exped-vazia', 'Explore e descubra'));
-      p.descobertas.forEach(function (d) { if (d.achada) corpo.appendChild(junta(el('div', 'exped-item'), figura(d.sprite), junta(el('div'), el('strong', '', d.nome), el('small', '', (d.com ? 'com ' + d.com.nome + ', ' : '') + dia(d.em))))); });
-      if (!podem.length) return;
-      var fila = el('ul', 'exped-fila'); fila.setAttribute('aria-label', 'Quem aprende ' + e.requisito.habilidade.nome);
+    /* ao tocar no card: o que já foi descoberto e quem no rancho aprende a habilidade */
+    function dentro(mais, e, c, p) {
+      var podem = regras.quemPode(e.id, op.moradores()), h = e.requisito.habilidade.nome;
+      p.descobertas.forEach(function (d) { if (d.achada) mais.appendChild(junta(el('div', 'exped-item'), figura(d.sprite), junta(el('div'), el('strong', '', d.nome), el('small', '', (d.com ? 'com ' + d.com.nome + ', ' : '') + dia(d.em))))); });
+      if (!podem.length) { mais.appendChild(el('p', 'exped-ninguem', 'Ninguém do rancho aprende ' + h + ' ainda')); return; }
+      var fila = el('ul', 'exped-fila'); fila.setAttribute('aria-label', 'Quem aprende ' + h);
       podem.slice(0, 12).forEach(function (r) { var com = c && c.id === r.id, li = junta(el('li', 'exped-mon' + (com ? ' com' : '')), op.retrato(r), el('span', '', r.nome), el('small', '', com ? 'com você' : op.onde(r))); fila.appendChild(li); });
-      corpo.appendChild(fila);
+      mais.appendChild(fila);
     }
     function pinta(ms) { telas.forEach(function (f) { f(ms / 1000 - relogio); }); }
     function gira(ms) { if (!mostrando) return; if (!gira.u || ms - gira.u > 40) { gira.u = ms; pinta(ms); } requestAnimationFrame(gira); }
-    function desenha() { if (!mostrando) return; corpo.replaceChildren(); telas = []; relogio = performance.now() / 1000; var c = op.companheiro(), e = aberta && regras.uma(aberta); if (e) desenhaUma(e, c); else { aberta = null; desenhaLista(c); } pinta(performance.now()); }
+    function desenha() { if (!mostrando) return; corpo.replaceChildren(); telas = []; relogio = performance.now() / 1000; desenhaLista(op.companheiro()); pinta(performance.now()); }
     function lugar() { if (mostrando) painel.style.setProperty('--diario-top', Math.max(12, Math.min(op.mapa.getBoundingClientRect().top, innerHeight - 380)) + 'px'); }
     function fecha() { if (!mostrando) return; mostrando = false; telas = []; botao.setAttribute('aria-expanded', 'false'); if (painel.open) painel.close(); botao.focus({preventScroll: true}); }
     function abre() {
@@ -201,9 +178,8 @@
       mostrando = true; aberta = null; botao.setAttribute('aria-expanded', 'true'); if (op.aoAbrir) op.aoAbrir();
       lugar(); painel.showModal(); desenha(); if (!calmo) requestAnimationFrame(gira); painel.querySelector('.exped-x').focus({preventScroll: true});
     }
-    function sai() { var id = aberta; aberta = null; desenha(); var b = corpo.querySelector('[data-expedicao="' + id + '"]'); if (b) b.focus({preventScroll: true}); }
-    botao.onclick = abre; painel.querySelector('.exped-x').onclick = fecha; volta.onclick = sai;
-    painel.addEventListener('cancel', function (ev) { ev.preventDefault(); if (aberta) sai(); else fecha(); });
+    botao.onclick = abre; painel.querySelector('.exped-x').onclick = fecha;
+    painel.addEventListener('cancel', function (ev) { ev.preventDefault(); fecha(); });
     painel.addEventListener('click', function (ev) { if (ev.target !== painel) return; var r = painel.getBoundingClientRect(); if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) fecha(); });
     addEventListener('resize', lugar, {passive: true}); addEventListener('scroll', lugar, {passive: true});
     return {abre: abre, fecha: fecha, atualiza: desenha, aberto: function () { return mostrando; }};
