@@ -27,3 +27,5 @@ Sombras: a sombra de contato acompanha o contorno da base da peça (tocos, cerca
 **Som do motor** (Bruno, 31/12): `img/reserva/som/sfx/motor-lancha.mp3`, arquivo pronto do mod Motorboat, de APercy (MIT, licença em `tools/pixel-boats/`), preparado por `tools/reserva_motor.py`. `motorAudio` (tt.js) toca só com alguém a bordo; volume e tom seguem `BARCO.v`. Obedece ao botão de som; mudo no descanso. Teste: `node tools/test-ranch-motor.cjs`.
 
 **Peças em cima de árvores e prédios** (Bruno, 31/12): os alvos que quebram (`alvos` e pedras do cenário acordadas) passam por `frenteAlvo`, então copa e prédio na frente cobrem o alvo. `tools/limpa_predios.py` tirou o verde chapado em volta da Base, da casa vermelha e da casa laranja (já rodado; não repetir). No Dojo o caixote fica em 512,298, na grama livre.
+
+**Ninguém some na mata** (Bruno, 31/12): `python3 tools/mata_fechada.py` fecha em `m.b` as células em que árvore, palmeira ou prédio cobriria mais de 60% de um Pokémon médio; saídas e camas ficam livres. Rodar de novo depois de mexer em árvores. Teste: `t25.cjs` (notas da tarefa) conta quanto cada Pokémon fica escondido.
