@@ -1417,13 +1417,24 @@ function RanchV3(profiles, options) {
   function frenteDe(W){if(W.eu){var k=EUK;frente(W,W.x-EUF[0]*k/2,W.y+1-EUF[1]*k,W.x+EUF[0]*k/2,W.y+1,Math.round(W.y));return;}
     var s=W.s;if(!s)return;var q=W.m.k||1,cx=W.renderX+s[0]/2,b=W.renderY+s[1];frente(W,cx-s[0]*q/2,b-s[1]*q,cx+s[0]*q/2,b,W.zi);}
   /* de: área de onde o treinador veio pela trilha (entra pela saída que leva de volta para lá) */
+  /* chão do mapa: se a imagem falhar (rede instável, papel de parede recém-acordado), tenta de novo e nunca deixa o mapa sem chão (Bruno, 30/12: Vulcão só com as peças no descanso) */
+  var CHAO_SRC='',CHAO_N=0,CHAO_T=null;
+  function chaoOk(){return chaoImg.complete&&chaoImg.naturalWidth>0&&chaoImg.dataset.src===CHAO_SRC;}
+  function poeChao(src){CHAO_SRC=src;CHAO_N=0;clearTimeout(CHAO_T);tentaChao();}
+  function tentaChao(){var src=CHAO_SRC,url=CHAO_N?src+(src.indexOf('?')<0?'?':'&')+'r='+CHAO_N+'-'+Date.now()%1e5:src;
+    chaoImg.dataset.src=src;chaoImg.style.visibility='hidden';
+    chaoImg.onload=function(){if(chaoImg.dataset.src===CHAO_SRC){chaoImg.style.visibility='';clearTimeout(CHAO_T);}};
+    chaoImg.onerror=function(){if(chaoImg.dataset.src!==CHAO_SRC)return;CHAO_N++;if(window.ERROS)ERROS.push('chão falhou, tentativa '+CHAO_N);clearTimeout(CHAO_T);CHAO_T=setTimeout(tentaChao,Math.min(30000,1500*CHAO_N*CHAO_N));};
+    chaoImg.src=url;if(chaoImg.complete&&chaoImg.naturalWidth)chaoImg.style.visibility='';
+    clearTimeout(CHAO_T);CHAO_T=setTimeout(function(){if(!chaoOk()&&chaoImg.dataset.src===CHAO_SRC){CHAO_N++;tentaChao();}},12000);}
+  setInterval(function(){if(CHAO_SRC&&!document.hidden&&chaoImg.complete&&!chaoImg.naturalWidth){CHAO_N++;tentaChao();}},20000);
   var ATUAL=null;
   function abre(nome,de,semSalvar){if(!D.cenas[nome])return;if(!semSalvar){posicoesV3();salvaV3();}fechaMenu();acabaJogo();COMP=null;companheiroVai(nome);sceneSerial++;stepAudio.reset();waterAudio.reset();motorAudio.reset();gradeProxima=null;ATUAL=nome;setTimeout(ambiente,60);
     C=D.cenas[nome];if(!C)return;
     document.querySelectorAll('.reserva .ir').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.ir===nome);});
     if(camada)camada.remove();camada=document.createElement('div');camada.className='cena';mapa.appendChild(camada);
     var troca=D.w!==C.w||D.h!==C.h;D.w=C.w;D.h=C.h;chaoImg.width=C.w;chaoImg.height=C.h;
-    chaoImg.style.visibility='hidden';chaoImg.onload=function(){chaoImg.style.visibility='';};chaoImg.src=u+'img/reserva/cena/'+C.chao;if(chaoImg.complete)chaoImg.style.visibility='';
+    poeChao(u+'img/reserva/cena/'+C.chao);
     if(troca||!mapa.style.width)escala();
     var mb=atob(C.m.b);MB=new Uint8Array(mb.length);for(var i=0;i<mb.length;i++)MB[i]=mb.charCodeAt(i);MK=C.m;MA=null;if(C.m.a){var ma=atob(C.m.a);MA=new Uint8Array(ma.length);for(var j=0;j<ma.length;j++)MA[j]=ma.charCodeAt(j);}MF=C.rasa?null:MA;if(C.m.f){var mf=atob(C.m.f);MF=new Uint8Array(mf.length);for(var q=0;q<mf.length;q++)MF[q]=mf.charCodeAt(q);}
     /* objetos; os animados (fogo, tochas, máquinas) vêm numa tira de quadros [largura, altura, quadros, ms] */
