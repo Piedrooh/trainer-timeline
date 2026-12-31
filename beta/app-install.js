@@ -10,7 +10,7 @@ const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||/macintosh/i.test
 function guide(){
  if(ios)return ['Toque em Compartilhar, no navegador','Escolha Adicionar à Tela de Início','Toque em Adicionar'];
  if(/android/i.test(ua))return ['Abra o menu do navegador','Toque em Instalar app ou Adicionar à tela inicial'];
- if(/firefox/i.test(ua))return ['Abra esta página no Chrome ou no Edge','Toque em Baixar o app'];
+ if(/firefox|opr\//i.test(ua))return ['Abra esta página no Chrome ou no Edge','Toque em Baixar o app'];
  if(/safari/i.test(ua)&&!/chrome|chromium|edg/i.test(ua))return ['Abra o menu Arquivo','Escolha Adicionar ao Dock'];
  return ['Abra o menu do navegador','Escolha Instalar PokéRanch'];
 }
@@ -19,7 +19,11 @@ addEventListener('appinstalled',()=>{done=true;ask=null;show();if(dialog.open)di
 mode.addEventListener?.('change',show);
 buttons.forEach(b=>b.addEventListener('click',async()=>{
  const menu=document.getElementById('account-menu');if(menu)menu.open=false;
- if(ask){const e=ask;ask=null;try{await e.prompt();return;}catch{}}
+ if(ask){
+  const e=ask,t=performance.now();ask=null;
+  // Recusa em menos de meio segundo é o navegador que não abriu a janela dele, não a pessoa: mostra os passos.
+  try{const r=await e.prompt()||await e.userChoice;if(r?.outcome!=='dismissed'||performance.now()-t>500)return;}catch{}
+ }
  steps.replaceChildren(...guide().map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));
  dialog.showModal();
 }));
