@@ -18,7 +18,7 @@
   const norm = v => clean(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const clone = v => JSON.parse(JSON.stringify(v));
   const gameFor = id => state.games.find(g=>g.id===id);
-  const safeAsset = v => typeof v === 'string' && /^(?:assets\/(?:covers|portraits|maps)\/|\.\.\/img\/)[A-Za-z0-9_\-/]+\.(?:png|webp|jpg|jpeg|gif)$/i.test(v) ? v : '';
+  const safeAsset = v => typeof v === 'string' && /^(?:assets\/(?:covers|art|portraits|maps)\/|\.\.\/img\/)[A-Za-z0-9_\-/]+\.(?:png|webp|jpg|jpeg|gif)$/i.test(v) ? v : '';
   const safeHex = (v, fallback) => /^#[0-9a-f]{3,8}$/i.test(v||'') ? v : fallback;
   const pokeKey = (dex,form) => Number(dex)+'/'+clean(form);
   const speciesFor = p => state.speciesByKey.get(pokeKey(p.dex,p.form || p.fm));
@@ -111,7 +111,7 @@
       const n=state.cards.filter(c=>c.gameId===g.id).length+state.legacy.filter(c=>c.gameId===g.id).length;
       if(n) b.append(make('span','existing-count',String(n)));
     }
-    const img=make('img'); img.alt=''; img.src=safeAsset(g.cover); img.decoding='async'; b.append(img);
+    const img=make('img'); img.alt=''; img.src=safeAsset(g.art)||safeAsset(g.cover); img.decoding='async'; img.loading='lazy'; img.addEventListener('error',()=>{const fallback=safeAsset(g.cover);if(fallback&&img.getAttribute('src')!==fallback)img.src=fallback;},{once:true}); b.append(img);
     const name=make('span','name',g.title);
     if(card) name.append(make('span','card-meta',clean(card.trainerName)+' · '+(card.pokemon?.length||0)+' Pokémon'));
     b.append(name);
@@ -136,7 +136,7 @@
     a.style.setProperty('--c',safeHex(g.theme?.accent,'#63a783'));
     a.setAttribute('aria-label','Abrir Trainer Card de '+c.title+', '+c.region);
     a.append(make('span','plus','›'));
-    const img=make('img'); img.alt=''; img.src=safeAsset(g.cover); img.decoding='async';
+    const img=make('img'); img.alt=''; img.src=safeAsset(g.art)||safeAsset(g.cover); img.decoding='async'; img.loading='lazy'; img.addEventListener('error',()=>{const fallback=safeAsset(g.cover);if(fallback&&img.getAttribute('src')!==fallback)img.src=fallback;},{once:true});
     const name=make('span','name',c.title);
     name.append(make('span','card-meta',[c.region===c.title?'':c.region,c.count?c.count+' Pokémon':''].filter(Boolean).join(' · ')));
     a.append(img,name); return a;
@@ -283,7 +283,7 @@
     $('catalog-screen').hidden=true; $('editor-screen').hidden=false; $('app-main').classList.add('is-editor');
     text('editor-heading',saved?'Editar Trainer Card':'Criar Trainer Card');
     text('selected-game-name','Pokémon '+game.title+' · '+game.region);
-    text('theme-badge','Tema '+game.title); image($('selected-cover'),safeAsset(game.cover),'Capa de Pokémon '+game.title);
+    text('theme-badge','Tema '+game.title); image($('selected-cover'),safeAsset(game.art)||safeAsset(game.cover),'Arte de Pokémon '+game.title);
     $('trainer-name').value=clean(state.draft.trainerName);
     $('trainer-id').value=clean(state.draft.trainerId);
     const choices=$('portrait-choice'); choices.replaceChildren();

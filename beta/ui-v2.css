@@ -228,3 +228,19 @@ dialog::backdrop{background:#184d3c77;backdrop-filter:blur(2px)}
 }
 @media(max-width:350px){.home .grid{gap:10px 8px}.home .tile .name,.home .tile.mine .name{font-size:11px}.home .tile.mine .card-meta{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.home .alpha-bg:after{will-change:auto}}
+
+/* Square promotional artwork replaces the small boxed covers. Title remains in a separate white row. */
+.home .tile img,.home .tile.mine img{padding:0;aspect-ratio:1/1;object-fit:cover;border-radius:8px;}
+.home .tile .plus,.home .tile .existing-count{box-shadow:0 1px 3px #18423755;}
+.home .tile .plus{background:#fffffff0}
+.cover-thumb{aspect-ratio:1/1;object-fit:cover;border-radius:8px}
+
+/* Minimal sign-in: the logo and Google button sit directly on the animated HOME backdrop. */
+#login-screen{padding:28px 18px;min-height:100dvh}
+#login-screen .login-top,#login-screen .version,#login-screen .login-box>p:not(.auth-error){display:none}
+#login-screen .login-box{display:flex;flex-direction:column;align-items:center;gap:17px;width:min(340px,100%);padding:0;border:0;background:transparent;box-shadow:none;border-radius:0}
+#login-screen .login-logo{width:min(320px,80vw,43vh);height:auto;aspect-ratio:1;object-fit:contain;margin:0;filter:drop-shadow(0 5px 4px #32674c22)}
+#login-screen #login-title{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#login-screen .google{width:min(290px,100%);margin:0;min-height:53px;background:white}
+#login-screen #login-error:not([hidden]){margin:0;width:min(330px,100%);padding:9px 12px;border-radius:9px;background:#fff9f6;color:#873e36}
+@media(max-width:680px){#login-screen .login-logo{width:min(275px,78vw,43vh)}#login-screen .login-box{gap:15px}#login-screen .google{width:min(258px,100%)}}

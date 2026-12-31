@@ -1,21 +1,38 @@
-# Dojo de ação: integração com o rancho
-Base testada: `ba0ab607a709b5d0d5fb965f12310cfbd2d7338c` (inclui mudança das bolhas da Gruta). Alteração isolada e sem publicação pelo implementador.
+# Treino de ação do Dojo
 
-## Entrada e segurança
-No Dojo, toque no mural e escolha **Treino de ação (manual)**. Pokémon selecionáveis vêm de todos os moradores disponíveis no rancho, inclusive os que chegam dos cards com ID próprio, apelido, forma e sprite (sem copiar imagens); não há limite de espécies. A divisão Livre mostra todos os moradores. As outras divisões usam BST e escolhem por padrão o rival mais próximo de força, ou um espelho quando não há outro. O treinador escolhido fica na lateral, com o cenário aprovado, joystick e HUD V4.
-O treino é uma visita isolada, não o torneio de espectador: não concede medalha, não altera HP/energia, amizade, habitat, Pokémon, conta nem outros registros. O rancho para enquanto o treino está aberto e retoma no mesmo ponto; o botão sair e Escape eliminam iframe, sessão, eventos e animações. Mudança de área/conta fecha o treino. A comunicação entre iframe e pai confere origem, janela e captura de sessão/conta; transmite somente dados dos moradores para o desenho local, nenhum UID ou Firebase. A interface de teste existe somente em localhost.
-Medalhas para torneio **manualmente comandado** são uma integração própria, não simuladas aqui. O torneio anterior mantém sua função.
+Pedido do Bruno em 31/12 ("Treino de ação manual, que está BEM, mas BEM cru mesmo"), conceito aprovado em imagem ("Montar o treino") e publicação liberada ("Pode subir já, não precisa da página de teste"). Abre pelo mural do Dojo, em **Treino de ação (manual)**, e ocupa a tela inteira.
 
-## Cobertura
-- **1083/1083 entradas** de `especies.json` têm dados confirmados, mais sete formas específicas de residentes fixos: **1090 fichas**. Os 84 residentes fixos do Rancho têm correspondência; residentes novos usam a chave número + forma do card; o jogo seleciona apenas o que de fato está no rancho e possui folha carregada. Sem cap artificial.
-- Fonte CSV pública PokeAPI/pokeapi, revisão `acf7a9d3a061c6865648e8dc6ce970ae664962fc`: pokemon, pokemon_stats, pokemon_types, pokemon_moves, version_groups, moves. SHA-256 dos CSV em dojo/data.json. Formas oficiais são mapeadas explicitamente; fonte é um jogo principal por Pokémon, preferencialmente Scarlet/Violet (para ausentes, geração anterior verificável). Não mistura golpes de jogos diferentes, nem concede golpe só por tipo. Normalização da demo: nível 50, IV 31, EV 0, Nature neutra; sem habilidades, itens ou Terastal. Variantes visuais Armored/Cloaked do Mewtwo são explicitamente simuladas com dados canônicos de Mewtwo (não se inventa estatística de forma sem equivalente na série principal).
-- 26 golpes aprovados V4 têm dados, alcance, preparação, recuperação, recarga, dano e comportamento anterior preservados. Foram acrescentados 20 golpes reais (Round, Tera Blast sem Terastal, Electroweb, Struggle Bug, Hidden Power tipo Dark pelos IVs 31, Counter, Mirror Coat, Transform, Sketch, Teleport, Cosmic Power, Shadow Ball, Psychic, Air Slash, Dark Pulse, Bug Bite, Fairy Wind, Poison Sting, Peck, Astonish). Struggle entra automaticamente somente depois de acabar PP; é tipeless, sem STAB e com recuo. 47 implementações no total.
-- Transform copia atributos não-HP, estágios, tipos e moves com PP 5 e arte do rival, mas mantém ID, HP e nenhuma alteração real no Pokémon. Sketch copia o último golpe elegível apenas no treino. Counter/Mirror Coat devolvem o dobro do dano físico/especial realmente sofrido em janela de 2,5 s (adaptação temporal do combate de ação); Teleport falha contra treinador (sem saída involuntária). Cosmic Power aumenta as duas defesas. Cosmog e Cosmoem honestamente têm treino limitado aos golpes de apoio reais; não recebem ataque falso.
-- Todos os efeitos referenciam as folhas já existentes em img/reserva/fx: nenhum binário/sprite novo, nenhuma cópia embarcada; ícones são recortes renderizados de atlas. Protect e Swords Dance têm correspondência direta de catálogo; demais efeitos são substitutos por tipo, explicitamente etiquetados na metadata. Crédito de assets: Pokémon Ranger Guardian Signs e Pokémon Mystery Dungeon Explorers of Sky (Chunsoft), folhas já presentes no Pokémon Ranch/PMDCollab; direitos seguem seus titulares.
+## Como se joga
+- **Contra quem?** Um rival, um amigo e mais um, com o retrato de cada um, e "Outro" com todos os moradores. Quem luta é o companheiro que está seguindo; sem companheiro, o morador com mais amizade. Tocar nele troca o Pokémon, e tocar num golpe troca o golpe (só nesta visita).
+- **Punho:** golpe rápido, em sequência de três; o terceiro empurra. Segurar continua batendo.
+- **Asa:** esquiva. Em cima da hora de um golpe avisado, o rival fica zonzo: é a brecha, e tudo dói quase o dobro.
+- **Quatro golpes do Pokémon**, com recarga e sem PP. A setinha mostra vantagem ou desvantagem de tipo.
+- **Aviso do rival:** o punho acende em cima dele e o chão mostra onde vai pegar, com a mesma conta que decide o acerto (`contains`).
+- No computador: WASD ou setas, J, Espaço e 1 a 4. Esc volta.
 
-## Verificação
-- Teste dos 1090 registros: todos instanciados, seis estatísticas, BST, repertório e perfis válidos; dados V4 originais idênticos. Transform, Sketch, Counter, Mirror Coat, Struggle, Cosmic Power e Teleport testados. Suíte V4 de regressão produz resultados idênticos (IA derrota parado 10/10; kiting ingênuo sofre dano 10/10; Magikarp vs Feebas 30/30 com política reativa; 25 lutas variadas 17-8; ataque estacionário vence 6/20 versus Feebas).
-- Testes Node do Rancho (7 suítes; incluindo 18 de expedições, persistência, diário, água, som, jardim) e bundles PWA passam.
-- Chromium real desktop 1280×900 e toque móvel 390×844 pela entrada do mural do Rancho: fixture de Moradores Magikarp/Feebas com sprites disponíveis já usados na prova, 3 moves legais, sprites visíveis, diagonal teclado, joystick + dash simultâneo, ações visíveis sem rolagem, 13 habitats, snapshot integral e treinador imóveis no treino, nenhuma escrita de campeonato, saída remove iframe e troca de conta o fecha. O antigo torneio ainda inicia chave de 8 moradores. Zero pageerrors. Teste de expedição real Gruta (entrada, ação, descoberta, persistência, retorno, segunda visita, painel) passou em desktop.
-- Android nativo/físico, contas reais e o download real de todas as folhas remotas não foram testados; os dados abrangem todas as entradas do compêndio, enquanto cada batalha necessita da folha disponível no rancho. Nenhum medalhão real emitido.
-- Reproduzir a partir da raiz: `node tools/test-dojo-manual.cjs`, `node tools/test-dojo-browser.cjs` (Playwright + @sparticuz/chromium na dependência isolada anterior, ou ajustando somente caminho de tooling de QA), `python tools/pwa.py`, `python tools/test-page-bundles.py`. Geradores: `python tools/dojo-extra.py DIRETORIO_CSV`, `python tools/dojo-data.py DIRETORIO_CSV tools/dojo-rules.json`, `python tools/dojo-fx.py tools/dojo-v4-fx.json`.
+## O que fica no rancho
+Tudo passa por `V3.training` (em `tools/ranch-v3-engine.js`, com a mesma cópia em `tools/tt.js`), pelo Diário (`dojo`) e por `salvaV3()`. Não existe save novo, então vai junto com o progresso da conta.
+- Amizade com o treinador: sobe igual para os dois, ganhando ou perdendo, na escada de brincar (4, 3, 2, 1 por treino seguido).
+- Entre eles: amigos se aproximam (+4); os outros viram rivais em oito treinos (−4 cada, limite −30). Dragões continuam rivais entre si.
+- Cada um gasta 8 de energia. Sair no meio não grava nada. Contra o próprio espelho (rancho com um morador só) também não.
+
+## Arquivos
+- `dojo/treino-regras.js`: a luta, sem tela, em passo fixo de 1/60 s. Funciona em Node.
+- `dojo/treino.js`: confere o que veio do rancho. `dojo/treino-tela.js`: câmera, desenho, botões e painéis. `dojo/arena.html`: a página e o estilo.
+- `tools/tt.js`, bloco `DOJO_MANUAL`: manda moradores, cenário, plateia, luz da noite e laços; toca os sons (só os arquivos que o rancho já tem) e grava o resultado uma vez por luta.
+- `dojo/data.json` e `dojo/fx.json`: os mesmos de antes (PokeAPI, revisão `acf7a9d3a061c6865648e8dc6ce970ae664962fc`; efeitos do catálogo do rancho). Nenhuma imagem nova.
+- Se um destes `.js` mudar de um jeito que não combina com a versão anterior, troque também o nome do arquivo: o service worker antigo serve a cópia guardada até ele próprio atualizar.
+
+## Regras que valem para todos
+- **Espécies:** as 1090 fichas usam a mesma fórmula. Atributos do nível 50 com a Nature, aproximados pela soma (`(480/soma)^0,62`), para quem é pequeno dar luta sem deixar de ser mais fraco.
+- **Natures:** o atributo que sobe dá o estilo do rival (ataque de perto, defesa que revida, velocidade que bate e sai, ataque especial que usa mais golpes, defesa especial que aperta no fim) e o que desce dá o ponto fraco. As cinco neutras têm jeito próprio. São 25 conjuntos diferentes, conferidos no teste.
+- **Plateia:** só quem está mesmo no Dojo e acordado. De noite não há plateia, e a roda fica iluminada.
+- **Movimento reduzido:** sem tremor, zoom, clarão nem rastro. Aparelho lento: a tela passa a desenhar com menos pontos, a luta não muda.
+
+## Equilíbrio medido
+Jogadores simulados, 400 lutas cada: quem só ataca vence perto de 4 em 10, quem esquiva metade dos avisos 7 em 10, quem esquiva quase todos 9 em 10. A luta fica entre 17 e 31 s nas simulações, um pouco mais com gente jogando. Para mexer: `PESO`, `VIDA`, `SOCO`, `UP`, `DOWN` e `NEUTRAL`.
+
+## Testes
+- `node tools/test-dojo-manual.cjs`: dados, 1090 lutas até o fim, 47 golpes, Natures, equilíbrio e regras.
+- `node tools/test-dojo-browser.cjs [pc|celular|deitado|pequeno]`: no rancho, pelo mural, com teclado ou dois dedos; confere tela cheia, gravação única, saída e troca de conta. Precisa do Playwright; `CHROMIUM=` e `PLAYWRIGHT=` apontam para outra instalação.
+- Falta: Android e iPhone de verdade, e ouvir os sons.

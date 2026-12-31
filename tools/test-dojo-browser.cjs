@@ -1,75 +1,50 @@
-const fs=require('fs'),path=require('path'),http=require('http'),assert=require('node:assert/strict'),{chromium}=require('playwright');
-const root=path.resolve(__dirname,'..'),workspace=path.dirname(root),mime={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',png:'image/png',webp:'image/webp',woff2:'font/woff2',svg:'image/svg+xml'};
-const serv=http.createServer((q,r)=>{let p=path.resolve(root,'.'+new URL(q.url,'http://localhost').pathname);if(!p.startsWith(root+path.sep)||!fs.existsSync(p)||!fs.statSync(p).isFile()){r.writeHead(404).end();return;}r.setHeader('Content-Type',mime[p.split('.').pop()]||'application/octet-stream');fs.createReadStream(p).pipe(r);});
-function field(x){return Array.isArray(x)?{arrayValue:{values:x.map(field)}}:typeof x==='number'?{integerValue:String(x)}:typeof x==='boolean'?{booleanValue:x}:{stringValue:String(x)};}
-const roster=[{id:'qa-magikarp',dex:129,nome:'Magikarp',apelido:'Karpy',area:'lago',tipos:['water'],f:1,nature:'Hardy',regiao:'kanto'},{id:'qa-feebas',dex:349,nome:'Feebas',apelido:'Feeby',area:'lago',tipos:['water'],f:1,nature:'Hardy',regiao:'hoenn'}];
-const docs=roster.map(({id,...doc})=>({name:'qa/time/'+id,fields:Object.fromEntries(Object.entries(doc).map(([k,v])=>[k,field(v)]))}));
+/* Treino de ação do Dojo dentro do rancho, no Chromium: abre pelo mural, luta com teclado ou com joystick e botões, grava uma vez, sai, e fecha ao trocar de conta.
+   Uso: node tools/test-dojo-browser.cjs [pc|celular|deitado|pequeno]  (sem nada, roda os quatro). CHROMIUM=caminho para outro navegador; FOTO=pasta para guardar as telas. */
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT||'playwright');
+const root=path.resolve(process.env.RAIZ||path.join(__dirname,'..')),mime={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',png:'image/png',webp:'image/webp',woff2:'font/woff2',svg:'image/svg+xml',mp3:'audio/mpeg'};
+const serv=http.createServer((q,r)=>{const p=path.resolve(root,'.'+decodeURIComponent(new URL(q.url,'http://localhost').pathname));if(!p.startsWith(root+path.sep)||!fs.existsSync(p)||!fs.statSync(p).isFile()){r.writeHead(404).end();return;}r.setHeader('Content-Type',mime[p.split('.').pop()]||'application/octet-stream');fs.createReadStream(p).pipe(r);});
+const MODOS={pc:{viewport:{width:1280,height:800}},celular:{viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2},deitado:{viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:2},pequeno:{viewport:{width:320,height:568},hasTouch:true,isMobile:true,deviceScaleFactor:2}};
+const quais=process.argv.slice(2).filter(k=>MODOS[k]);
+async function roda(b,url,modo){
+ const toque=modo!=='pc',erros=[],x=await b.newContext({...MODOS[modo],serviceWorkers:'block',locale:'pt-BR',timezoneId:'America/Sao_Paulo'}),p=await x.newPage();p.on('pageerror',e=>erros.push(e.message));
+ await p.route('**/*',r=>new URL(r.request().url()).origin===url?r.continue():/firestore\.googleapis\.com.*\/documents\//.test(r.request().url())?r.fulfill({contentType:'application/json',body:'{"documents":[]}'}):r.abort());
+ await p.addInitScript(()=>{if(window!==parent)return;localStorage.setItem('reserva-eu','piedro');const l=[];window.__troca=v=>l.forEach(f=>f(v));window.TTFB={init(){},quem(fn){l.push(fn);fn({uid:'dojo-qa-a'});}};});
+ await p.goto(url+'/rancho.html?rancho-teste&hora=10&clima=limpo#dojo');await p.waitForFunction(()=>window.ranchoV3Teste&&ranchoV3Teste.scope()==='pokeranch-v3:dojo-qa-a',null,{timeout:30000});await p.waitForTimeout(400);
+ const foto=async n=>{if(process.env.FOTO){fs.mkdirSync(process.env.FOTO,{recursive:true});await p.screenshot({path:path.join(process.env.FOTO,`dojo-${modo}-${n}.jpg`),type:'jpeg',quality:70});}};
+ const entra=async()=>{await p.evaluate(()=>document.querySelector('.mural-bt').click());await p.waitForSelector('.dojo-manual');await p.evaluate(()=>document.querySelector('.dojo-manual').click());await p.waitForSelector('dialog.dojo-manual-dialog[open] iframe[title="Dojo de ação"]');
+  await p.waitForFunction(()=>{const f=document.querySelector('.dojo-manual-dialog iframe');return f.contentWindow.__ACTION_DOJO_TEST__&&f.contentDocument.querySelector('.pn .fs .f');},null,{timeout:20000});return p.frames().find(f=>f.url().includes('/dojo/arena.html'));};
+ const guarda=()=>p.evaluate(()=>{const s=ranchoV3Teste.snapshot();return {dojo:s.dojo.length,treinos:s.dojo,res:s.residents,bonds:Object.values(s.bonds),chaves:Object.keys(localStorage).sort()};});
+ const antes=await guarda();let f=await entra();
+ const cheia=await p.evaluate(()=>{const r=document.querySelector('.dojo-manual-dialog').getBoundingClientRect();return [r.left,r.top,r.width-innerWidth,r.height-innerHeight].map(Math.round);});assert.deepEqual(cheia,[0,0,0,0],'tela cheia');
+ /* o painel e os botões cabem na tela */
+ const cabe=async q=>{const r=await f.evaluate(q=>[...document.querySelectorAll(q)].map(n=>{const r=n.getBoundingClientRect();return [r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,n.className+' '+(n.dataset.a||'')];}).filter(r=>!r[0]),q);assert.deepEqual(r,[],'fora da tela em '+modo);};
+ await p.waitForTimeout(500);await cabe('.pn,.pn button');await foto('escolha');
+ const cartao=f.locator('.fs .f').first();await (toque?cartao.tap():cartao.click());await f.waitForFunction(()=>__ACTION_DOJO_TEST__.tela()==='luta');await p.waitForTimeout(1300);await cabe('.pl,.bt,#sai,#joy');
+ const sobre=await f.evaluate(()=>{const c=[...document.querySelectorAll('.bt')].map(n=>{const r=n.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.width/2,n.dataset.a];}),l=[];c.forEach((a,i)=>c.slice(i+1).forEach(b=>{if(Math.hypot(a[0]-b[0],a[1]-b[1])<a[2]+b[2]-1)l.push(a[3]+'/'+b[3]);}));return l;});assert.deepEqual(sobre,[],'botões encostados');
+ const x0=await f.evaluate(()=>__ACTION_DOJO_TEST__.luta().p[0].pos);
+ if(toque){
+  /* dois dedos: joystick segurado e esquiva ao mesmo tempo */
+  const j=await f.locator('#joy').boundingBox(),d=await f.locator('.bt[data-a="dash"]').boundingBox(),s=await x.newCDPSession(p),toca=(type,touchPoints)=>s.send('Input.dispatchTouchEvent',{type,touchPoints}),a={x:j.x+64+36,y:j.y+64,id:1};
+  await toca('touchStart',[a]);await p.waitForTimeout(150);await toca('touchStart',[a,{x:d.x+d.width/2,y:d.y+d.height/2,id:2}]);await p.waitForTimeout(150);
+  const e=await f.evaluate(()=>({v:__ACTION_DOJO_TEST__.entrada(),d:__ACTION_DOJO_TEST__.luta().events.some(e=>e.kind==='dash'&&e.side===0)}));assert(e.v.dx>.5&&e.d,'joystick e esquiva juntos '+JSON.stringify(e));await toca('touchEnd',[]);assert.deepEqual(await f.evaluate(()=>__ACTION_DOJO_TEST__.entrada()),{dx:0,dy:0});
+ }else{await p.keyboard.down('d');await p.waitForTimeout(260);await p.keyboard.up('d');const e=await f.evaluate(()=>__ACTION_DOJO_TEST__.luta().p[0].pos);assert(e.x>x0.x+4,'teclado anda');await p.keyboard.press('Space');await p.waitForTimeout(80);assert(await f.evaluate(()=>__ACTION_DOJO_TEST__.luta().events.some(e=>e.kind==='dash'&&e.side===0)),'espaço esquiva');}
+ /* sair no meio não grava nada */
+ await f.evaluate(()=>document.getElementById('sai').click());assert.equal(await f.evaluate(()=>__ACTION_DOJO_TEST__.tela()),'escolha');assert.equal((await guarda()).dojo,antes.dojo);
+ /* uma luta inteira, jogada pelos botões */
+ await f.evaluate(()=>document.querySelector('.fs .f').click());await f.waitForFunction(()=>__ACTION_DOJO_TEST__.tela()==='luta');
+ await f.evaluate(()=>{const T=__ACTION_DOJO_TEST__;window.__joga=setInterval(()=>{const b=T.luta();if(!b||b.result||T.tela()!=='luta')return;const [p,o]=b.p,k=(k,on)=>dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{key:k})),l=Math.hypot(o.pos.x-p.pos.x,o.pos.y-p.pos.y)>24;k('d',l&&o.pos.x>p.pos.x+5);k('a',l&&o.pos.x<p.pos.x-5);k('s',l&&o.pos.y>p.pos.y+5);k('w',l&&o.pos.y<p.pos.y-5);T.pede(o.cast&&o.cast.impactAt-b.time<.22?'dash':'soco');},50);});
+ await p.waitForTimeout(4000);await foto('luta');await f.waitForFunction(()=>__ACTION_DOJO_TEST__.tela()==='fim'&&document.querySelectorAll('.lin').length===2,null,{timeout:110000});await f.evaluate(()=>clearInterval(__joga));await p.waitForTimeout(1300);await cabe('.pn,.pn button');await foto('fim');
+ const depois=await guarda(),t=depois.treinos.at(-1);assert.equal(depois.dojo,antes.dojo+1,'gravou uma vez');const sobe=id=>depois.res[id].affinity-(antes.res[id]?antes.res[id].affinity:20);assert(sobe(t.winner)>0&&sobe(t.winner)===sobe(t.loser),'amizade igual para os dois '+sobe(t.winner)+' '+sobe(t.loser));
+ const laco=depois.bonds.find(q=>[q.a,q.b].includes(t.winner)&&[q.a,q.b].includes(t.loser));assert(laco&&Math.abs(laco.value)>=4);await p.waitForFunction(n=>Object.keys(localStorage).some(k=>/^pokeranch-diario/.test(k)&&localStorage[k].includes('"dojo"')),null,{timeout:8000});assert.deepEqual(depois.chaves.filter(k=>!antes.chaves.includes(k)&&!/^pokeranch-(v3|diario|nuvem|quadro)/.test(k)),[],'nenhum save novo');
+ /* resultado repetido ou inventado não conta */
+ await f.evaluate(([a,z])=>{for(const o of [{luta:1,vencedor:a,perdedor:z},{luta:2,vencedor:a,perdedor:a},{luta:2,vencedor:'ninguém',perdedor:z}])parent.postMessage({type:'pokeranch-dojo-resultado-v1',rounds:3,...o},location.origin);},[t.winner,t.loser]);await p.waitForTimeout(250);assert.equal((await guarda()).dojo,antes.dojo+1);
+ await f.evaluate(()=>[...document.querySelectorAll('.bs button')].at(-1).click());await p.waitForFunction(()=>!document.querySelector('.dojo-manual-dialog'));assert.equal(p.frames().length,1);
+ /* trocar de conta fecha o treino; Escape também */
+ f=await entra();await p.waitForTimeout(200);await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.querySelector('.dojo-manual-dialog'));
+ if(modo==='pc'){await entra();await p.evaluate(()=>__troca({uid:'dojo-qa-b'}));await p.waitForFunction(()=>ranchoV3Teste.scope()==='pokeranch-v3:dojo-qa-b'&&!document.querySelector('.dojo-manual-dialog'));}
+ assert.deepEqual(erros,[]);console.log('PASS',modo);await x.close();
+}
 (async()=>{
- await new Promise(ok=>serv.listen(0,'127.0.0.1',ok));const url='http://127.0.0.1:'+serv.address().port;
- let c=(await import(path.join(workspace,'dojo-action-v3/.qa/node_modules/@sparticuz/chromium/build/index.js'))).default,executablePath=await c.executablePath(),b=await chromium.launch({executablePath,args:c.args,headless:true});
- let errors=[];
- async function open(touch){
-  const x=await b.newContext({viewport:touch?{width:390,height:844}:{width:1280,height:900},hasTouch:touch,isMobile:touch,deviceScaleFactor:touch?2:1,serviceWorkers:'block'}),p=await x.newPage();
-  p.on('pageerror',e=>errors.push(e.message));
-  await p.route('**/*',async route=>{
-   const u=new URL(route.request().url());if(u.origin===url)return route.continue();
-   if(u.hostname==='firestore.googleapis.com'&&u.pathname.includes('/documents/'))return route.fulfill({contentType:'application/json',body:JSON.stringify({documents:u.pathname.endsWith('/time')?docs:[]})});
-   if(u.hostname==='raw.githubusercontent.com'&&/PMDCollab\/SpriteCollab/.test(u.pathname)){
-    const m=u.pathname.match(/\/sprite\/(0129|0349)\/([^/]+)$/);
-    if(m){let p=m[2]==='Walk-Anim.png'?path.join(workspace,'dojo-action-v3/walk-assets',m[1]+'.png'):path.join(workspace,'dojo-prototype-isolated/assets',m[1],m[2]);
-     if(fs.existsSync(p))return route.fulfill({path:p,contentType:p.endsWith('.xml')?'text/xml':'image/png',headers:{'Access-Control-Allow-Origin':'*'}});
-    }
-   }
-   return route.abort();
-  });
-  await p.addInitScript(()=>{if(window!==parent)return;localStorage.setItem('reserva-eu','piedro');window.TTFB={init(){},quem(fn){window.__switchQA=fn;fn({uid:'dojo-qa-a'});}};});
-  await p.goto(url+'/rancho.html?rancho-teste#dojo');await p.waitForFunction(()=>window.ranchoV3Teste&&ranchoV3Teste.scope()==='pokeranch-v3:dojo-qa-a',null,{timeout:30000});
-  await p.waitForTimeout(500);
-  return {x,p};
- }
- async function enter(p,touch){
-  const map=p.locator('.mural-bt');await map.scrollIntoViewIfNeeded();
-  await (touch?map.tap():map.click());const act=p.locator('.dojo-manual');await act.waitFor({state:'visible'});await (touch?act.tap():act.click());
-  await p.waitForSelector('dialog.dojo-manual-dialog[open] iframe');let f=p.frameLocator('iframe[title="Dojo de ação"]');
-  await f.locator('#setup[open]').waitFor({state:'visible',timeout:20000});
-  const frame=p.frames().find(x=>x.url().includes('/dojo/arena.html'));assert(frame);return {f,frame};
- }
- try{
-  for(const touch of [false,true]){
-   let {x,p}=await open(touch),before=await p.evaluate(()=>JSON.stringify(ranchoV3Teste.trainer())),snapshot=await p.evaluate(()=>JSON.stringify(ranchoV3Teste.snapshot())),tkey=await p.evaluate(()=>localStorage.getItem('pokeranch-torneio-v1:'+ranchoV3Teste.scope()));
-   assert.equal(await p.locator('.reserva .ir').count(),13);
-   const {f,frame}=await enter(p,touch);
-   await f.locator('#divisionSelect').selectOption('low');const options=await f.locator('#pSelect option').evaluateAll(els=>els.map(e=>e.value));assert(options.includes('m:x-qa-magikarp')&&options.includes('m:x-qa-feebas'),JSON.stringify(options));
-   await f.locator('#pSelect').selectOption('m:x-qa-magikarp');await f.locator('#eSelect').selectOption('m:x-qa-feebas');
-   assert.equal(await f.locator('#pPick input').count(),3,'Magikarp legal repertoire only');await f.locator('#start').click();
-   await f.locator('.move').first().waitFor({state:'visible'});await frame.waitForFunction(()=>window.__ACTION_DOJO_TEST__&&__ACTION_DOJO_TEST__.getBattle().p[0].hp===95);
-   await p.waitForTimeout(400);const vis=await frame.evaluate(async()=>{
-    const c=document.getElementById('arena'),g=c.getContext('2d'),bg=document.createElement('canvas');bg.width=352;bg.height=208;const im=new Image();im.src=window.DOJO_ASSETS.map;await im.decode();bg.getContext('2d').drawImage(im,180,126,352,208,0,0,352,208);
-    return __ACTION_DOJO_TEST__.getBattle().p.map(a=>{let xx=Math.round(a.pos.x-16),yy=Math.round(a.pos.y-32),x=g.getImageData(xx,yy,32,29).data,y=bg.getContext('2d').getImageData(xx,yy,32,29).data,d=0;for(let i=0;i<x.length;i+=4)if(Math.abs(x[i]-y[i])+Math.abs(x[i+1]-y[i+1])+Math.abs(x[i+2]-y[i+2])>70)d++;return d;});
-   });assert(vis.every(v=>v>20),'sprites not visible '+vis);
-   if(touch){
-    const joy=await f.locator('#joystick').boundingBox(),dash=await f.locator('#dash').boundingBox(),center={x:joy.x+joy.width/2,y:joy.y+joy.height/2},session=await x.newCDPSession(p);
-    const send=(type,touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints});
-    assert(dash.y+dash.height<=844,'dash must fit first viewport '+JSON.stringify(dash));
-    let start=await frame.evaluate(()=>__ACTION_DOJO_TEST__.getBattle().p[0].pos);
-    await send('touchStart',[{x:center.x+joy.width*.24,y:center.y,id:1}]);await p.waitForTimeout(180);
-    await send('touchStart',[{x:center.x+joy.width*.24,y:center.y,id:1},{x:dash.x+dash.width/2,y:dash.y+dash.height/2,id:2}]);await p.waitForTimeout(250);
-    const state=await frame.evaluate(()=>({p:__ACTION_DOJO_TEST__.getBattle().p[0],t:__ACTION_DOJO_TEST__.getBattle().time,input:__ACTION_DOJO_TEST__.getInput()}));assert(state.p.pos.x>start.x+9&&state.p.dashReady>state.t&&state.input.dx>.5,JSON.stringify(state));await send('touchEnd',[]);
-   }else{
-    await f.locator('#joystick').focus();const initial=await frame.evaluate(()=>__ACTION_DOJO_TEST__.getBattle().p[0].pos);await p.keyboard.down('d');await p.keyboard.down('w');await p.waitForTimeout(220);await p.keyboard.up('d');await p.keyboard.up('w');const after=await frame.evaluate(()=>__ACTION_DOJO_TEST__.getBattle().p[0].pos);assert(after.x>initial.x+3&&after.y<initial.y-3);
-   }
-   // The actual ranch remains stationary while the embedded battle runs; no new medal/tournament state.
-   assert.equal(await p.evaluate(()=>JSON.stringify(ranchoV3Teste.trainer())),before);
-   assert.equal(await p.evaluate(()=>JSON.stringify(ranchoV3Teste.snapshot())),snapshot);
-   assert.equal(await p.evaluate(()=>localStorage.getItem('pokeranch-torneio-v1:'+ranchoV3Teste.scope())),tkey);
-   if(process.env.QA_DIR)await p.screenshot({path:path.join(process.env.QA_DIR,touch?'dojo-mobile.png':'dojo-desktop.png')});
-   await p.locator('.dojo-manual-close').click();await p.waitForFunction(()=>!document.querySelector('dialog.dojo-manual-dialog'));assert.equal(p.frames().length,1);
-   await p.locator('[data-ir="lago"]').click();await p.waitForFunction(()=>ranchoV3Teste.entrada()?.id==='gruta-da-nascente');assert.equal(await p.locator('.reserva .ir').count(),13);
-   await p.locator('[data-ir="dojo"]').click();await enter(p,touch);await p.evaluate(()=>__switchQA({uid:'dojo-qa-b'}));await p.waitForFunction(()=>ranchoV3Teste.scope()==='pokeranch-v3:dojo-qa-b'&&!document.querySelector('dialog.dojo-manual-dialog'));assert.equal(p.frames().length,1);
-   // Start the pre-existing mural tournament, not the new manual battle. Verify its own eight-member bracket.
-   await p.locator('.mural-bt').scrollIntoViewIfNeeded();await p.locator('.mural-bt').click();await p.locator('.acoes.menu-nome .ops button:not(.dojo-manual)').first().click();await p.waitForFunction(()=>{const x=JSON.parse(localStorage.getItem('pokeranch-torneio-v1:'+ranchoV3Teste.scope())||'{}');return x.at&&x.at.ids.length===8;},null,{timeout:15000});assert.equal(await p.locator('dialog.dojo-manual-dialog').count(),0);
-   console.log('PASS real rancho',touch?'mobile multi-touch':'desktop keyboard',', two real roster sprites visible',vis,', 13 habitats, no state mutation, exit, account switch, Lago entrance intact');await x.close();
-  }
-  assert.deepEqual(errors,[]);console.log('No JavaScript errors.');
- }finally{await b.close();serv.close();}
+ await new Promise(ok=>serv.listen(0,'127.0.0.1',ok));const url='http://127.0.0.1:'+serv.address().port,b=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox','--disable-gpu']});
+ try{for(const m of quais.length?quais:Object.keys(MODOS))await roda(b,url,m);}finally{await b.close();serv.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;serv.close();});

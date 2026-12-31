@@ -277,8 +277,21 @@ function RanchV3(profiles, options) {
     else if(area===r.target||!r.target){r.target=null;cnt=null;r.visitUntil=r.nextTrip=now()+(crowded(m)?420000:210000)+random()*180000;}
     adjust(r,'curiosity',-9);adjust(r,'energy',-4);r.lastEvent='travel';cnt=null;return true;
   }
+  /* treino de ação do Dojo (Bruno, 31/12): a amizade com o treinador sobe igual para os dois, ganhando ou perdendo, na mesma escada de brincar (4, 3, 2, 1).
+     Amigos se aproximam; os outros viram rivais em cerca de oito treinos. Devolve o antes e o depois, para a tela do fim. */
+  function training(winner,loser,rounds,friends){
+    var A=state(winner),B=state(loser);if(!A||!B||winner.id===loser.id)return null;
+    var laco=function(){var e=bond(winner,loser);return e&&Number.isFinite(e.value)?e.value:0;},t=now(),v=laco(),out={affinity:{},bond:[v,v]},n=0;
+    [A,B].forEach(function(r){if(t-r.lastPlay>600000)r.plays=0;n=Math.max(n,r.plays);});
+    [[winner,A],[loser,B]].forEach(function(q){var r=q[1],de=r.affinity;adjust(r,'affinity',[4,3,2,1][Math.min(3,n)]);adjust(r,'energy',-8);adjust(r,'social',8);adjust(r,'curiosity',-6);
+      r.plays++;r.lastPlay=r.lastEmotion=t;r.lastEvent='dojo';out.affinity[q[0].id]=[de,r.affinity];});
+    A.wins++;B.losses++;A.xp+=12;B.xp+=7;A.mood='excited';B.mood='frustrated';
+    relate(winner,loser,friends?4:v>0?-8:-4,0);out.bond[1]=laco();
+    data.dojo.push({winner:winner.id,loser:loser.id,time:t,rounds:rounds});if(data.dojo.length>100)data.dojo.shift();
+    return out;
+  }
   function defer(m,ms){var r=state(m);if(r)r.legReady=now()+ms;}
   function position(m,area,x,y,d){var r=state(m);if(r&&r.area===area&&Number.isFinite(x)&&Number.isFinite(y))r.position={area:area,x:x,y:y,d:Math.floor(clamp(d,0,7,0))};}
   load(options.initial);
-  return {load:load,setRoster:setRoster,state:state,pilot:pilot,joins:joins,pop:pop,crowded:crowded,tick:tick,bond:bond,encounter:encounter,touch:touch,weight:weight,winProbability:winProbability,chooseWinner:chooseWinner,finishDojo:finishDojo,recentPair:recentPair,trip:trip,arrive:arrive,route:route,routine:routine,defer:defer,position:position,following:following,follow:follow,accompany:accompany,release:release,sendHome:sendHome,play:play,stroll:stroll,hold:hold,unhold:unhold,gather:gather,disperse:disperse,snapshot:snapshot};
+  return {load:load,setRoster:setRoster,state:state,pilot:pilot,joins:joins,pop:pop,crowded:crowded,tick:tick,bond:bond,encounter:encounter,touch:touch,weight:weight,winProbability:winProbability,chooseWinner:chooseWinner,finishDojo:finishDojo,training:training,recentPair:recentPair,trip:trip,arrive:arrive,route:route,routine:routine,defer:defer,position:position,following:following,follow:follow,accompany:accompany,release:release,sendHome:sendHome,play:play,stroll:stroll,hold:hold,unhold:unhold,gather:gather,disperse:disperse,snapshot:snapshot};
 }
