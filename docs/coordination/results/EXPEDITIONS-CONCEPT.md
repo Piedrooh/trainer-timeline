@@ -4,7 +4,7 @@
 
 Só concept. Nenhum arquivo do jogo mudou: main, motor, mapas, Dojo, golpes úteis, Firebase, Trainer Cards e Android ficam como estão.
 
-- **Base:** `main` em `0f64f4fb5fc53016253d0af603a1fdec15d41520`, ainda o topo da `main` no envio.
+- **Base:** `main` em `0f64f4fb5fc53016253d0af603a1fdec15d41520`. No envio da versão 2 a `main` estava em `58033a3`, só com a página de teste dos ataques (`previa/ataques`) a mais; nenhum arquivo em comum.
 - **Branch:** `duet/expeditions-concept`. Data: 31/12/2026.
 - **Concept:** [concept.png](../../../previa/expedicoes/concept/concept.png) e [expedicoes.gif](../../../previa/expedicoes/concept/expedicoes.gif), tirados da tela do protótipo.
 - **Protótipo:** `previa/expedicoes/index.html`. Precisa de um servidor simples na raiz do repositório, por exemplo `http-server -p 8123`, e abre em `/previa/expedicoes/`.
