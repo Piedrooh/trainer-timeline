@@ -4,7 +4,7 @@ Um painel por Pokémon, só para leitura, aberto pelo nome na plaquinha. Quem do
 
 - `ficha/ficha.js`: `fichaDoMorador(m, d)` é a função pura (estado para ficha); `criaFicha(o)` monta o painel com o molde do Diário. A ligação com o rancho fica em `tools/tt.js` (`criaFichaRancho`, `nomeAbreFicha`, `plaquinhaSoNome`).
 - Lê `V3.snapshot()`, nunca `V3.state(m)`: `state()` cria o registro de quem ainda não tem um. Lembranças só por `diarioStore.entries()`; a frase vem do Diário.
-- Corações: afinidade em faixas de 20. Amigos e rivais seguem `amigo()` e `rival()`; o declarado vem antes, depois o vínculo mais forte, até 3 de cada.
+- Corações: afinidade em faixas de 20. Começa em 20 e nunca cai; soma ao encostar (3, a cada 12 s), brincar, treinar, correr e reunir o time (4, 3, 2, 1) e passear junto (1 a cada 30 s andando, `stroll()`; Bruno, 31/12). Amigos e rivais seguem `amigo()` e `rival()`; o declarado vem antes, depois o vínculo mais forte, até 3 de cada.
 - Nome do humor: é o nome do arquivo do retrato, traduzido (`FICHA_NOME`; Bruno, 31/12: "conforme a nomenclatura de cada portrait"). A ficha escreve o nome do retrato que está na tela; quem só tem o Normal mostra "Normal".
 - Retratos: `python3 tools/retratos.py PASTA_DO_SPRITECOLLAB` gera `img/ficha/` (uma folha 4x4 por morador), `ficha/retratos.json` e `docs/retratos-creditos.md`. Só são baixados quando uma ficha abre e ficam fora da instalação do `sw.js`. Rodar de novo quando um morador novo entrar em `rancho.html`. Quem entra pelo [+] ou evolui no card usa o endereço do SpriteCollab (`m.ret`).
 - `fichaRosto()` escolhe a expressão pelo humor e pelo que acabou de acontecer. Sad, Pain, Teary-Eyed e Crying estão nas folhas, mas não são usadas, para não soar como pedido de cuidado.
