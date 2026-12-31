@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PokéRanch</title><link rel="manifest" href="/trainer-timeline/beta/manifest.webmanifest"><meta name="theme-color" content="#193a26">
+<style>@font-face{font-family:Round;src:url(/trainer-timeline/fonts/m-plus-rounded-1c-latin-800-normal.woff2);font-weight:800}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#193a26;color:#fff;font:800 18px/1.4 Round,system-ui,sans-serif;text-align:center}
+img{width:230px;height:auto}p{margin:0}a,button{box-sizing:border-box;min-width:230px;min-height:48px;padding:12px 20px;border:0;border-radius:12px;background:#fffbe8;color:#24563f;font:inherit;font-size:16px;text-decoration:none;cursor:pointer}</style></head>
+<body><img src="/trainer-timeline/img/ranch-logo.webp" alt="PokéRanch" onerror="this.remove()"><p>Sem internet</p><button type="button" onclick="location.reload()">Tentar de novo</button><a id="r" href="/trainer-timeline/rancho.html?conta=beta" hidden>Entrar no rancho</a>
+<script>try{if(localStorage.getItem('pokeranch-vinculada'))document.getElementById('r').hidden=false;}catch(e){}addEventListener('online',function(){location.reload();});</script><!-- app.js fica de fora: esta página só aparece sem rede --></body></html>

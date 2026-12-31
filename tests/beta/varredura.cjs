@@ -83,7 +83,7 @@ const TELAS={pc:{viewport:{width:1366,height:768}},pcg:{viewport:{width:1920,hei
  }
  for(const t of ['pc','pcg','cel','deit','tab'])await cena('ranchonovo',t,C,cheiaR(),async(p,tira,log)=>{
   await p.goto(origin+'/rancho.html?beta=1&'+T);await p.waitForTimeout(700);await tira('carregando');await pronto(p,'pokeranch-v3:beta:C');log.add('moradores '+(await p.evaluate(()=>Object.keys(ranchoV3Teste.snapshot().residents).length)));await rancho(p,tira,log,t);});
- for(const t of ['pc','cel'])await cena('ranchovazio',t,C,banco(),async(p,tira,log)=>{await p.goto(origin+'/rancho.html?beta=1&'+T);await pronto(p,'pokeranch-v3:beta:C');await rancho(p,tira,log,t);});
+ for(const t of ['pc','cel'])await cena('ranchovazio',t,C,banco(),async(p,tira,log)=>{await p.goto(origin+'/rancho.html?beta=1&'+T);await pronto(p,'pokeranch-v3:beta:C');await p.waitForTimeout(1200);await tira('aviso');await rancho(p,tira,log,t);});
  for(const t of ['pc','cel','celp','tab'])await cena('vinculada',t,D,cheiaR(),async(p,tira,log)=>{
   await p.goto(origin+'/index.html');await p.waitForTimeout(2500);await tira('inicio-de-sempre',{full:!process.env.SEMTUDO});
   await p.goto(origin+'/beta/');await p.waitForSelector('#chapters a.chap');await p.waitForTimeout(1800);await tira('meus');if(!process.env.SEMTUDO)await tira('meus-inteiro',{full:true});
@@ -183,7 +183,7 @@ const TELAS={pc:{viewport:{width:1366,height:768}},pcg:{viewport:{width:1920,hei
   await p.fill('#trainer-name','Um só');await p.click('#add-pokemon');await p.fill('#species-search','ralts');await p.click('.species-result >> nth=0');log.add('foco depois de escolher: '+await p.evaluate(()=>document.activeElement.id));await p.click('#commit-pokemon');await p.waitForTimeout(500);
   await p.evaluate(()=>{const f=document.querySelector('#save-card');f.click();f.click();});await p.waitForTimeout(2500);const cards=()=>[...b.m].filter(([k])=>/^betaUsers\/C\/cards\/[^/]+$/.test(k));log.add('cards no banco: '+cards().length+' (eram 2): '+cards().map(([k,v])=>v.fields.trainerName.stringValue+' '+JSON.stringify(v.fields.pokemonCount)).join('; '));await tira('salvou');
   for(let i=0;i<3;i++){await p.click('button.tile[data-card-id=um]');await p.waitForTimeout(150);await p.goBack();await p.waitForTimeout(250);}log.add('abre e volta 3x: '+p.url()+' '+await p.evaluate(()=>!document.querySelector('#catalog-screen').hidden));});}
- for(const t of ['pc','cel'])await cena('longa',t,{sem:1},banco(),async(p,tira,log)=>{await p.goto(origin+'/beta/');await p.waitForTimeout(6000);
+ for(const t of ['pc','cel','pcg','deit','tab'])await cena('longa',t,{sem:1},banco(),async(p,tira,log)=>{await p.goto(origin+'/beta/');await p.waitForTimeout(6000);
   const r=await p.evaluate(async()=>{const st={};for(let i=0;i<180;i++){[...document.querySelectorAll('.title-actor')].forEach((a,k)=>{const o=st[k]||(st[k]={sp:a.dataset.species,mudo:0,maxMudo:0,x:0,y:0,minx:1e9,maxx:-1e9,miny:1e9,maxy:-1e9,vazio:0});const x=parseFloat(a.style.left),y=parseFloat(a.style.top);if(x===o.x&&y===o.y){o.mudo++;o.maxMudo=Math.max(o.maxMudo,o.mudo);}else o.mudo=0;o.x=x;o.y=y;o.minx=Math.min(o.minx,x);o.maxx=Math.max(o.maxx,x);o.miny=Math.min(o.miny,y);o.maxy=Math.max(o.maxy,y);if(!a.classList.contains('ready'))o.vazio++;});await new Promise(r=>setTimeout(r,250));}return Object.values(st);});
   r.forEach(o=>log.add(o.sp+' andou x'+o.minx+'..'+o.maxx+' y'+o.miny+'..'+o.maxy+' parado no máximo '+o.maxMudo/4+'s sumido '+o.vazio));await tira('fim');});
  if(!parte||/^semrede/.test(parte)){ // servidor de verdade, com o service worker

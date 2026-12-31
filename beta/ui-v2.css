@@ -300,3 +300,7 @@ dialog::backdrop{background:#184d3c77;backdrop-filter:blur(2px)}
 .app-dialog li{counter-increment:passo;display:flex;align-items:center;gap:11px;font-size:14px;line-height:1.4;background:#eef8f1;border-radius:11px;padding:10px 12px}
 .app-dialog li:before{content:counter(passo);flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#17806c;color:white;font-weight:800;font-size:12px}
 .app-dialog .save{width:100%}
+/* Celular estreito: os dois botões da caixa do Pokémon cabem lado a lado, inteiros. */
+@media(max-width:350px){.dialog-footer{gap:6px}.dialog-footer .delete-card{padding:10px 4px;font-size:12px}.dialog-footer .save{padding:11px 12px;font-size:13px}}
+/* No iPhone, campo com letra menor que 16 px dá zoom na página ao tocar. */
+@supports(-webkit-touch-callout:none){.input,select.input,.search input{font-size:16px}}

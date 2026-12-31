@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [mini, mininicio-mini, lento-pc, lento-cel, troca-cel, dobrado-cel, longa-pc, longa-cel, semrede, cards-cel, cards-tab, vinculada-cel, vinculada-pc, casos-cel, ranchonovo-cel, ranchonovo-deit, ranchonovo-pc, cheio-cel, conflito-cel, testes]
+        parte: [mini, lento-pc, lento-cel, troca-cel, dobrado-cel, longa-pc, longa-cel, longa-pcg, longa-deit, longa-tab, semrede, cards-cel, vinculada-cel, vinculada-pc, casos-pc, ranchovazio-cel, ranchonovo-cel, conflito-cel, abertura-cel, testes]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:

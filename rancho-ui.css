@@ -257,6 +257,7 @@ html.modo-jogo .reserva .acoes .nm[role=button]{display:grid;place-items:center;
 html.modo-jogo .reserva .garden-panel{position:fixed;left:12px;right:auto;bottom:calc(158px + env(safe-area-inset-bottom));z-index:60;width:min(320px,calc(100vw - 82px));margin:0}
 html.modo-jogo .reserva .garden-close{width:44px;height:44px}
 html.modo-jogo .reserva .garden-action{min-height:44px}
+html.modo-jogo .beta-aviso:not([hidden]){position:fixed;left:12px;right:12px;top:calc(66px + env(safe-area-inset-top));z-index:60;margin:0!important;box-shadow:0 6px 14px #0b2a2433}
 html.modo-jogo .ranch-save-warning{position:fixed;left:12px;right:12px;top:calc(66px + env(safe-area-inset-top));z-index:60}
 html.modo-jogo .medidor{bottom:calc(152px + env(safe-area-inset-bottom));max-width:calc(100vw - 82px)}
 html.modo-jogo .toast{left:12px;right:70px;bottom:calc(158px + env(safe-area-inset-bottom));max-width:calc(100vw - 82px);transform:none}

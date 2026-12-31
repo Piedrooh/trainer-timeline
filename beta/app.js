@@ -222,6 +222,7 @@
       ['ranch-link','ranch-mini'].forEach(id=>{$(id).href=linked?'../rancho.html?conta=beta':'../rancho.html?beta=1';});
       state.cardsLoaded=true;
       if(linked&&!state.linkedShown&&!state.draft) { state.linkedShown=true; setTab('mine'); } else renderCatalog();
+      returnToPlace();
       if(deepLink) {
         const wanted=new URL(location.href).searchParams.get('card');
         const card=state.cards.find(c=>clean(c.id)===wanted);
@@ -234,6 +235,17 @@
       $('games-grid').replaceChildren();$('chapters').hidden=true;
       statusWithRetry(errorText(e,'Não foi possível carregar o catálogo e seus cards.'),()=>reloadCards(deepLink));
     }
+  }
+  /* Lugar na lista: quem abre um card ou o rancho e volta encontra a mesma aba, a mesma busca e a mesma altura. Só nesta janela. */
+  const PLACE='pokeranch-lugar';
+  function keepPlace() {
+    if(!state.user||!state.cardsLoaded) return;
+    try{sessionStorage.setItem(PLACE,JSON.stringify({uid:state.user.uid,tab:state.tab,q:$('game-search').value,y:state.draft?0:Math.round(window.scrollY)}));}catch(e){}
+  }
+  function returnToPlace() {
+    let p=null;try{p=JSON.parse(sessionStorage.getItem(PLACE)||'null');sessionStorage.removeItem(PLACE);}catch(e){}
+    if(!p||!state.user||p.uid!==state.user.uid||state.draft||new URL(location.href).searchParams.has('card')) return;
+    $('game-search').value=clean(p.q);setTab(p.tab==='mine'?'mine':'games');window.scrollTo(0,Number(p.y)||0);
   }
   function onAuth(user, error) {
     if(!error && user && state.user && state.user.uid && state.user.uid===user.uid) return;
@@ -252,6 +264,7 @@
     $('games-grid').replaceChildren();$('chapters').hidden=true;
     $('signed-in').hidden=!state.user;
     $('login-screen').hidden=!!state.user;
+    try{if(state.user)sessionStorage.setItem('pokeranch-dentro','1');else {sessionStorage.removeItem('pokeranch-dentro');sessionStorage.removeItem(PLACE);}}catch(e){}
     $('google-login').disabled=false;text('login-button-text',error?'Atualizar página':'Entrar com Google');
     errorBox('login-error',error?'Não foi possível verificar sua conta. Atualize a página para tentar novamente.':'');
     if(state.user) {
@@ -446,7 +459,7 @@
       btn.append(make('span','dex-number','#'+String(e[0]).padStart(4,'0')),make('span',null,e[1]));
       btn.addEventListener('click',()=>{
         state.picked=e; $('species-search').value=e[1];state.speciesLimit=24;
-        if(!document.activeElement?.matches('#nickname'))$('nickname').focus();
+        if(matchMedia('(pointer:coarse)').matches)document.activeElement?.blur();else $('nickname').focus();
         errorBox('pokemon-error','');renderSpecies();renderPicked();
       });frag.append(btn);
     });
@@ -476,7 +489,7 @@
     $('shiny').checked=!!p?.shiny;
     $('remove-pokemon').hidden=!p;
     errorBox('pokemon-error','');renderSpecies();renderPicked();
-    $('pokemon-dialog').showModal();$('species-search').focus();
+    $('pokemon-dialog').showModal();if(!p)$('species-search').focus();   // ao editar, o teclado do celular não abre por cima
   }
   function closePokemon() {
     if($('pokemon-dialog').open)$('pokemon-dialog').close();
@@ -575,6 +588,7 @@
     state.draft.pokemon.splice(state.editingPokemon,1);syncFields();closePokemon();renderRoster();renderPreview();
   });
   window.addEventListener('popstate',onBack);
+  window.addEventListener('pagehide',keepPlace);
   const backToPage=()=>{if(state.user&&state.cardsLoaded&&!state.draft&&!state.busy)refreshCards();};
   window.addEventListener('pageshow',e=>{if(e.persisted)backToPage();});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)backToPage();});

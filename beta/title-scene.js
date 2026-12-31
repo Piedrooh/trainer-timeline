@@ -102,8 +102,10 @@ function segment(a,x,y,nx,ny){
  for(let i=0;i<=n;i++)if(!safe(a,Math.round(x+(nx-x)*i/n),Math.round(y+(ny-y)*i/n)))return false;
  return true;
 }
-function spacing(a,x,y){
- return states.every(o=>o===a||!o.s||!o.assigned||Math.hypot(o.x-x,o.y-y)>=Math.max(10,Math.min(23,(a.s.radius+o.s.radius)*1.1)));
+// moving: quem já está colado em outro (a troca de Pokémon muda o tamanho) ainda pode se afastar; sem isso os dois travavam.
+function spacing(a,x,y,moving){
+ return states.every(o=>{if(o===a||!o.s||!o.assigned)return true;const d=Math.hypot(o.x-x,o.y-y);
+  return d>=Math.max(10,Math.min(23,(a.s.radius+o.s.radius)*1.1))||!!moving&&d>=Math.hypot(o.x-a.x,o.y-a.y);});
 }
 const directions=[[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]];
 function cells(a){
@@ -159,7 +161,7 @@ function tick(t){
   const [tx,ty]=a.path[0],dx=tx-a.x,dy=ty-a.y,len=Math.hypot(dx,dy);
   if(len<.02){a.path.shift();continue;}
   const amount=Math.min(len,a.speed*dt),nx=a.x+dx/len*amount,ny=a.y+dy/len*amount;
-  if(!segment(a,a.x,a.y,nx,ny)||!spacing(a,nx,ny)){a.path=[];a.wait=rnd(.18,.52);a.moving=false;a.frame=0;render(a);continue;}
+  if(!segment(a,a.x,a.y,nx,ny)||!spacing(a,nx,ny,true)){a.path=[];a.wait=rnd(.18,.52);a.moving=false;a.frame=0;render(a);continue;}
   a.x=nx;a.y=ny;a.dir=(Math.round(Math.atan2(dx,dy)*4/Math.PI)+8)%8;
   // The sheet's second half is east→north→west. atan2(x,y) matches PMD rows.
   a.moving=true;a.frameTime+=dt*1000;

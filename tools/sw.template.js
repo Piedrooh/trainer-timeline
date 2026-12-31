@@ -28,7 +28,11 @@ self.addEventListener('fetch',function(e){
   if(u.origin!==location.origin)return;
   var rel=u.pathname.slice(new URL(self.registration.scope).pathname.length);
   // O beta usa autenticação e gravação privadas; nunca cachear sua interface pelo SW legado.
-  if(rel==='beta'||rel.startsWith('beta/'))return;
+  // Sem internet, quem abre o app do beta vê uma página do rancho em vez do erro do navegador.
+  if(rel==='beta'||rel.startsWith('beta/')){
+    if(e.request.mode==='navigate')e.respondWith(fetch(e.request).catch(function(){return caches.match('beta-sem-internet.html').then(function(r){return r||Response.error();});}));
+    return;
+  }
   var page=e.request.mode==='navigate'||rel.slice(-5)==='.html'||rel===''||rel.slice(-1)==='/';
   if(page){
     // páginas: rede primeiro (sempre a versão nova), cache só sem internet

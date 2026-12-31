@@ -610,7 +610,7 @@ function RanchV3(profiles, options) {
     if(back){back.href=u+'beta/';var text=back.querySelector('span');if(text)text.textContent='Trainer Cards';}
     var profile=document.querySelector('.reserva .perfil');
     if(profile)profile.textContent='Seu rancho';
-    BetaStatus=document.createElement('p');BetaStatus.setAttribute('role','status');BetaStatus.style.cssText='margin:8px 0 12px;padding:10px 14px;border-radius:10px;background:#eef9ef;color:#24563f;font:700 14px/1.4 Nunito,sans-serif';
+    BetaStatus=document.createElement('p');BetaStatus.className='beta-aviso';BetaStatus.setAttribute('role','status');BetaStatus.style.cssText='margin:8px 0 12px;padding:10px 14px;border-radius:10px;background:#eef9ef;color:#24563f;font:700 14px/1.4 Nunito,sans-serif';
     BetaStatus.textContent='Carregando seu rancho…';
     var parent=BetaMain&&BetaMain.parentNode;
     if(parent)parent.insertBefore(BetaStatus,BetaMain);
@@ -5044,7 +5044,7 @@ function RanchV3(profiles, options) {
       return Promise.all(evos.concat(r[0].filter(function(p){return p.f&1;}).map(function(p){return monta(p).then(function(m){D.mons.push(m);muda[m.a]=1;}).catch(function(){});}))).then(function(){
         try{montaTimes(Object.assign({},r[3],doBeta.teams),r[1],r[0].concat(doBeta.rows));}catch(e){console.warn('Times indisponíveis',e);}
         if(ATUAL&&(muda[ATUAL]||ATUAL==='centro')&&Object.keys(muda).length){var euAntes=EU&&{x:EU.x,y:EU.y,d:EU.d};abre(ATUAL);
-          if(euAntes&&EU&&pode(EU,euAntes.x,euAntes.y)){EU.x=euAntes.x;EU.y=euAntes.y;EU.d=euAntes.d;desenhaEu();centraEu();}}});}).catch(function(error){V3rosterFresh=false;if(BETA_MODE){BetaFailed=true;if(!BetaExiting)betaNotice((error&&error.message||'Não foi possível carregar o seu rancho.')+' O progresso anterior não foi alterado.',true);}}).finally(function(){
+          if(euAntes&&EU&&pode(EU,euAntes.x,euAntes.y)){EU.x=euAntes.x;EU.y=euAntes.y;EU.d=euAntes.d;desenhaEu();centraEu();}}});}).catch(function(error){V3rosterFresh=false;if(BETA_MODE){BetaFailed=true;if(!BetaExiting)betaNotice((navigator.onLine===false||error instanceof TypeError?'Sem internet para abrir o seu rancho.':error&&error.message||'Não foi possível carregar o seu rancho.')+' O progresso anterior não foi alterado.',true);}}).finally(function(){
       if(BETA_MODE&&(BetaFailed||BetaExiting||!V3rosterFresh))return;
       V3rosterReady=true;
       if(V3pendingUid!==undefined){var uid=V3pendingUid;V3pendingUid=undefined;contaV3(uid);}
@@ -5055,6 +5055,8 @@ function RanchV3(profiles, options) {
         if(placeholders)betaNotice('Não foi possível carregar '+placeholders+' sprite(s). Seus Pokémon continuam registrados; tente recarregar a página.');
         else if(count)BetaStatus.hidden=true;
         else betaNotice('Seu rancho está vazio. Crie um Trainer Card e adicione seus Pokémon.');
+        /* no celular o aviso fica por cima do mapa: some sozinho depois de lido */
+        if(!BetaStatus.hidden&&document.documentElement.classList.contains('modo-jogo'))setTimeout(function(){BetaStatus.hidden=true;},8000);
         escala();
       }
     });

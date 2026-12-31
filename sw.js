@@ -2,7 +2,7 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-42f24d4cca',IMG='tt-img-1',PMD='tt-pmd-1';
+var CACHE='tt-c742305220',IMG='tt-img-1',PMD='tt-pmd-1';
 var FILES=[
 "./",
 "app.js",
@@ -10,6 +10,7 @@ var FILES=[
 "avulsas.json",
 "beta-data.js",
 "beta-ranch-ui.css",
+"beta-sem-internet.html",
 "dojo/arena.html",
 "dojo/data.json",
 "dojo/fx.json",
@@ -57,8 +58,8 @@ var FILES=[
 "manifest.webmanifest",
 "mapa-reserva/mapa.css",
 "mapa-reserva/mapa.js",
+"rancho-ui.1d710040.css",
 "rancho-ui.deaf59e5.js",
-"rancho-ui.f53e06ab.css",
 "rancho.html",
 "regiao/alola.html",
 "regiao/champions.html",
@@ -82,8 +83,8 @@ var FILES=[
 "trainer-sprites.7d4d64e5.js",
 "trainer-sprites.af1e7dd9.js",
 "trainer-sprites.c9952e48.js",
+"tt.182fdfd2.ranch.js",
 "tt.1a08dd29.card.js",
-"tt.4a726583.ranch.js",
 "tt.86392267.css",
 "tt.bf5c67aa.home.js",
 "velocidade.json"
@@ -112,7 +113,11 @@ self.addEventListener('fetch',function(e){
   if(u.origin!==location.origin)return;
   var rel=u.pathname.slice(new URL(self.registration.scope).pathname.length);
   // O beta usa autenticação e gravação privadas; nunca cachear sua interface pelo SW legado.
-  if(rel==='beta'||rel.startsWith('beta/'))return;
+  // Sem internet, quem abre o app do beta vê uma página do rancho em vez do erro do navegador.
+  if(rel==='beta'||rel.startsWith('beta/')){
+    if(e.request.mode==='navigate')e.respondWith(fetch(e.request).catch(function(){return caches.match('beta-sem-internet.html').then(function(r){return r||Response.error();});}));
+    return;
+  }
   var page=e.request.mode==='navigate'||rel.slice(-5)==='.html'||rel===''||rel.slice(-1)==='/';
   if(page){
     // páginas: rede primeiro (sempre a versão nova), cache só sem internet
