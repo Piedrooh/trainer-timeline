@@ -3,7 +3,7 @@
 Os 13 mapas são recortes de um mapa-múndi único, por isso as trilhas e as bordas combinam entre vizinhos.
 
 ## tools/reserva.json
-- `cenas[k]`: `w`/`h` (cada mapa tem o seu tamanho; o Lago tem 1536x560), `chao`, `mini`, `fl` (folhas de peças), `sp` (peça -> [folha, x, y]), `objs` ([nome, x, y, z]), `saidas`, `m` (máscaras em células de 4 px: `b` bloqueado, `a` água), `baias` (camas), `lava`, `fios`, `alvos`, `luz`.
+- `cenas[k]`: `w`/`h` (cada mapa tem o seu tamanho; o Lago tem 1536x560), `chao`, `mini`, `fl` (folhas de peças), `sp` (peça -> [folha, x, y]), `objs` ([nome, x, y, z]), `saidas`, `m` (máscaras em células de 4 px: `b` bloqueado, `a` água), `baias` (camas), `lava`, `fios`, `alvos`, `luz`, `rasa` (água que dá para atravessar a pé, hoje só no Pântano; quem entra perde metade da perna e ganha a ondinha do Effects.png do PMD, função `vadeia`).
 - `tam[nome]` = [largura, altura, quadros, ms por quadro].
 - As imagens têm o hash no nome (`img/reserva/cena/`). Os PNG antigos continuam na pasta só para voltar atrás.
 - `reserva_build.py` e `reserva_colisao.py` são do formato antigo e não devem ser rodados neste arquivo.
