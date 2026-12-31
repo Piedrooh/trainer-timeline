@@ -490,7 +490,8 @@ def page_ranch(u, HEAD, walk, info_mons, credito):
 VOO = {'swellow': ['img/reserva/a/swellow-voo.png', 32, 56, 2, [9, 9]]}   # Swellow: asas fechadas/abertas tiradas do FlapAround do PMD (uma direção por linha); o Float é deitado, de asas abertas
 
 
-VOADORES = {'salamence', 'swellow', 'corvisquire', 'talonflame', 'togekiss'}
+VOO.update(json.load(open('tools/reserva_voo.json')))   # Hover ou FlapAround do PMD (tools/reserva_voo.py)
+VOADORES = {'salamence', 'swellow', 'corvisquire', 'talonflame', 'togekiss', 'unfezant', 'rufflet'}   # o Salamence já anda de asa aberta: voa com a folha de andar
 NADADORES = {'sharpedo', 'wishiwashi', 'gyarados-s'}
 MEIO = {'sharpedo': .28, 'wishiwashi': .42, 'gyarados-s': .4}
 MEIO_SEM_ACAO = set()   # o Sharpedo de Pokémon Ranger mergulhava na pose; o do PMD (29/12) usa a máscara como os outros
@@ -619,5 +620,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
 <script type="application/json" id="reserva-dados">{js}</script>
 <script src="tt.{V}.js"></script><script src="{u}app.js"></script></body></html>'''
     head = HEAD.format(title='PokeRanch · Trainer Timeline', u=u, css=f'tt.{V}.css')
-    ui = f'<link rel="stylesheet" href="{u}rancho-ui.css">\n<script defer src="{u}rancho-ui.js"></script>\n'
+    _ui = open('rancho-ui.css', 'rb').read(); _uh = hashlib.sha256(_ui).hexdigest()[:8]   # nome com a marca do conteúdo: o navegador não mostra CSS velho
+    open(f'rancho-ui.{_uh}.css', 'wb').write(_ui)
+    ui = f'<link rel="stylesheet" href="{u}rancho-ui.{_uh}.css">\n<script defer src="{u}rancho-ui.js"></script>\n'
     return head.replace('</head>', ui + '</head>') + body

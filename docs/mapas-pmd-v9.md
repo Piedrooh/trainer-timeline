@@ -53,3 +53,10 @@ Sombras: a sombra de contato acompanha o contorno da base da peça (tocos, cerca
 - Vale para qualquer espécie e Nature: tipos do card (`m.tipos`) ou de `torneio.json`, tabela `TIPOT`; todos têm a mesma força. `TNAT` tem uma ficha por Nature; hoje as da mesma família são iguais (`TJEITO`) e a diferença de uma Nature entra em `TNAT_SO`. Cada jeito ganha perto de metade das lutas sem torcida. Entre rivais, tipo e Nature não contam.
 - Quem mora no Lago luta com a folha de terra (`m.seco`).
 - Diário: evento `tourney` (campeão e vice), um por torneio. Todos os oito ganham a mesma amizade.
+
+**Revisão de tamanhos e comportamentos** (pedida pelo Bruno, 31/12):
+
+- Quem entra ou evolui pelo card usa só a régua (`ttTamK`), sem piso: antes o mínimo de 1.1 deixava uns 230 maiores que os moradores. Exceções de propósito: Raichu e Dragonite.
+- Voo: quem tem folha Hover ou FlapAround voa com ela (`tools/reserva_voo.py <pasta do SpriteCollab>` refaz as dos moradores). `NAOVOA` são os Voadores sem pose de voo, que só andam. Quem nasce no chão também decola.
+- Sono: com energia sobrando ninguém passa o meio-dia dormindo, nem as Natures calmas; à tarde e à noite a rotina continua igual.
+- Boca das trilhas: ninguém para, cochila ou escolhe destino a menos de 58 px de uma saída (`tapaTrilha`, `saiDaBoca`), porque fechava a passagem do treinador.

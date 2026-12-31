@@ -952,6 +952,9 @@ function RanchV3(profiles, options) {
       if(dd<rr*1.9+12&&dd>rr*1.05&&ddx>ddy*1.2){var ch=(W.m.pe==='re'||O.m.pe==='re')&&!amigo(W,O)&&!(W.m.eq&&W.m.eq===O.m.eq)?.25:.55;if(Math.random()<ch)encontro(W,O);else{W.cd=6;O.cd=6;}return;}}}
 
   /* na boca da trilha não há espaço para contornar o treinador: quem chega ou sai passa rente a ele, senão fica preso entre ele e a borda (Bruno, 31/12) */
+  /* ninguém para, cochila ou escolhe como destino a boca de uma trilha: fechava a passagem do treinador (revisão de 31/12) */
+  function tapaTrilha(x,y){var S=C.saidas||{};for(var k in S)if(Math.hypot(S[k][1]-x,S[k][2]-y)<58)return true;return false;}
+  function saiDaBoca(W){for(var k=0,p;k<60;k++){p=lugar(W);if(p&&!tapaTrilha(p[0],p[1])&&Math.hypot(p[0]-W.x,p[1]-W.y)<(k<30?200:420)&&iniciarPasseio(W,p[0],p[1])){W.st='anda';W.tt=30;folha(W);return true;}}W.tt=2;return false;}
   function naBoca(E){if(E.bx!==E.x||E.by!==E.y||E.bc!==C){E.bx=E.x;E.by=E.y;E.bc=C;E.boca=Object.keys(C.saidas||{}).some(function(k){var p=C.saidas[k];return Math.hypot(p[1]-E.x,p[2]-E.y)<64;});}return E.boca;}
   function bloqueador(W,px,py,ant){var mul=1.15*je(W).d,pertoL=proximos(px,py,(W.r+raioMax)*mul);
     for(var i=0;i<pertoL.length;i++){var O=pertoL[i];if(O===W||O.fora||O.eu&&!O.nav&&ant!=null&&naBoca(O)||W.eu&&(O.segue||O.vem||O.brinca)||O.emCasa&&O.el&&O.el.style.visibility==='hidden'||O.voa&&O.alt>0)continue;
@@ -1440,7 +1443,7 @@ function RanchV3(profiles, options) {
     if(!explorar&&Math.random()<.3){var am=ws.filter(function(O){return O!==W&&amigo(W,O)&&O.nada===W.nada&&!O.emCasa&&!O.fora;});
       if(am.length){var O=sorteia(am);if(q=perto3(W,Math.floor(O.x/T),Math.floor(O.y/T),2))return q;}}   /* anda perto dos amigos */
     for(var k=0;k<80;k++){var c=sorteia(l),x=c[0]*T+T/2,y=c[1]*T+T-3;if(!W.luta&&naArena(x,y))continue;if(podeChao(W,x,y)&&(k>60||!perto(W,x,y)))return [x,y];}return null;}
-  function alvo(W,explorar){var tentativas=0;for(var k=0;k<30;k++){var p=lugar(W,explorar);if(!p)return false;var dx=p[0]-W.x,dy=p[1]-W.y,dd=Math.hypot(dx,dy);if(dd<8)continue;
+  function alvo(W,explorar){var tentativas=0;for(var k=0;k<30;k++){var p=lugar(W,explorar);if(!p)return false;if(!W.m.npc&&tapaTrilha(p[0],p[1]))continue;var dx=p[0]-W.x,dy=p[1]-W.y,dd=Math.hypot(dx,dy);if(dd<8)continue;
       var tx=p[0],ty=p[1];if(!(W.voa&&W.alt>0)&&dd>T*8){tx=W.x+dx/dd*T*8;ty=W.y+dy/dd*T*8;if(!pode(W,tx,ty))continue;}
       if(W.voa&&W.alt>0){W.tx=tx;W.ty=ty;return true;}
       if(iniciarPasseio(W,tx,ty))return true;
@@ -1518,12 +1521,14 @@ function RanchV3(profiles, options) {
     if(W.st==='acao'){if(W.volta>=W.vezes){W.st='para';folha(W);W.tt=1+Math.random()*3;}return;}
     if(W.st==='dorme'){if(W.tt<=0){W.st='para';folha(W);W.tt=2+Math.random()*3;}return;}
     if(W.st==='para'&&W.tt<=0&&!W.luta&&!W.treinando&&naArena(W.x,W.y)){saiDaArena(W);return;}
+    if(W.st==='para'&&W.tt<=0&&!W.m.npc&&livreP(W)&&!W.saiArena&&!(CEU&&CEU.dormir)&&tapaTrilha(W.x,W.y)&&saiDaBoca(W))return;
     if(W.st==='para'){if(W.tt<=0){var r=Math.random(),m=W.m,mem=V3.state(m);
         if(mem&&livreP(W)&&!m.npc&&!W.alt){
           if(V3ready&&!DESC&&V3.pilot(m)&&mem.area===ATUAL&&!(CEU&&CEU.dormir)){
             var viagem=V3.trip(m,false,hora(),CEU&&CEU.tipo);if(viagem&&iniciaViagemV3(W,viagem))return;
           }
-          if((mem.energy<24||mem.routine==='rest'&&r<.45)&&m.z){W.st='dorme';folha(W);W.tt=15+Math.random()*10;return;}
+          /* na hora do descanso cochila até recuperar a energia; já descansado, só de vez em quando (revisão de 31/12: as Natures calmas passavam o meio-dia inteiro dormindo) */
+          if((mem.energy<24||mem.routine==='rest'&&r<(mem.energy<86?.45:hora()>=18?.2:.06))&&m.z){W.st='dorme';folha(W);W.tt=15+Math.random()*10;return;}
           if((W.humorCd||0)<Date.now()&&r<.30){
             var ico={tired:'sono',lonely:'duvida',uncomfortable:'suor',curious:'emocao',excited:'alegria',frustrated:'raiva'}[mem.mood];
             if(ico){W.humorCd=Date.now()+60000;fila(W,reacao(W,ico,0),6);return;}
@@ -1791,6 +1796,7 @@ function RanchV3(profiles, options) {
       else if(saved&&saved.area===nome&&!CEU.dormir&&pode(W,saved.x,saved.y)&&!perto(W,saved.x,saved.y)){p=[saved.x,saved.y];W.d=saved.d;}
       else p=lugar(W);
       if(!p){b.remove();if(W.sb)W.sb.remove();return false;}W.x=p[0];W.y=p[1];
+      if(W.voa)W.pousos=1;   /* quem nasce no chão também decola (revisão de 31/12) */
       if(W.voa&&!origem&&Math.random()<.5){W.st='voo';W.alt=46;W.tt=4+Math.random()*8;}
       if(W.casa&&CEU&&CEU.dormir){if(W.saiPor){var q0=W.saiPor();if(q0)W.casa=[m.r,q0[1],q0[2],'sai'];}emCasa(W);}   /* aberta à noite: já estão nas camas (ou foram embora) */
       else if(W.est){W.fora=1;b.style.visibility='hidden';}   /* mapa de dormir de dia: vazio */
@@ -2816,8 +2822,10 @@ function RanchV3(profiles, options) {
           .concat([[tem(['Attack','Strike','Swing','Charge','Shoot','Double','Walk']),'ba'],[tem(['Hurt','Pain','Cringe','Idle']),'hu']]);
         /* voadores novos (Bruno, 30/12: o Charizard voava com a folha de andar): a pose de voo do PMD; Hover inteiro, ou só asa fechada/aberta do FlapAround;
            quem não tem nenhuma das duas voa com a folha de andar */
-        var NAOVOA={6:1,149:1};   /* Charizard e Dragonite só andam: o PMD não tem pose de voo para eles (Bruno, 30/12) */
-        var VNOME=NAOVOA[+p.dex]?null:(A.Hover?'Hover':A.FlapAround?'FlapAround':null);
+        /* Charizard e Dragonite só andam: o PMD não tem pose de voo para eles (Bruno, 30/12). Pelo mesmo motivo, os outros voadores sem pose de voo cuja folha de andar é a pé:
+           Farfetch'd, Doduo, Dodrio, Scyther, Zapdos de Galar, Hoothoot, Xatu, Gligar, Delibird, Archen, Vullaby, Hawlucha, Rowlet, Dartrix, Oricorio e Cramorant (revisão de 31/12). O Hover do Talonflame é uma pirueta: ele voa com a folha de andar, que já bate as asas */
+        var NAOVOA={6:1,83:1,84:1,85:1,123:1,149:1,163:1,178:1,207:1,225:1,566:1,629:1,701:1,722:1,723:1,741:1,845:1};if(+p.dex===145&&p.fm)NAOVOA[145]=1;
+        var VNOME=NAOVOA[+p.dex]||+p.dex===663?null:(A.Hover?'Hover':A.FlapAround?'FlapAround':null);
         if((p.tipos||[]).indexOf('flying')>=0&&VNOME&&A[VNOME])EXT.push([VNOME,'f']);
         return Promise.all([img(base+A.Walk[3]+'-Anim.png'),img(base+A.Idle[3]+'-Anim.png'),A.Sleep?img(base+A.Sleep[3]+'-Anim.png').catch(function(){return null;}):null]
           .concat(EXT.map(function(e){return img(base+A[e[0]][3]+'-Anim.png').catch(function(){return null;});}))).then(function(I){
@@ -2836,9 +2844,10 @@ function RanchV3(profiles, options) {
           var d=ic.getContext('2d').getImageData(0,0,Id[0],Id[1]).data,x0=1e9,x1=-1,y0=1e9,y1=-1;
           for(var yy=0;yy<Id[1];yy++)for(var xx=0;xx<Id[0];xx++)if(d[(yy*Id[0]+xx)*4+3]){x0=Math.min(x0,xx);x1=Math.max(x1,xx);y0=Math.min(y0,yy);y1=Math.max(y1,yy);}
           m.ch=y1-y0+1;m.lw=x1-x0+1;
-          /* tamanho pela altura da Pokédex, a mesma régua dos moradores antigos (Bruno, 30/12: o Raichu estava pequeno) */
+          /* tamanho pela altura da Pokédex, a mesma régua dos moradores antigos, também para baixo (revisão de 31/12: com o piso de 1,1, uns 230 entravam maiores que os moradores).
+             O Raichu fica como está (Bruno, 30/12) e o Dragonite tem tamanho próprio */
           var tam=ttEspecies().then(function(L){var e=null;(L||[]).forEach(function(v){if(v[0]===+p.dex&&(!e||(p.fm?v[6]&&String(v[6]).split('/').pop()===String(p.fm).split('/').pop().padStart(4,'0'):!v[6])))e=v;});
-            if(e&&e[3]&&!({149:1})[+p.dex])m.k=Math.max(m.k,ttTamK(e[3]/10,m.ch));}).catch(function(){});
+            if(e&&e[3]&&!({149:1})[+p.dex])m.k=+p.dex===26&&!p.fm?1.1:ttTamK(e[3]/10,m.ch);}).catch(function(){});
           return tam.then(function(){return new Promise(function(ok){at.toBlob(function(bl){m.at=[URL.createObjectURL(bl),at.width,at.height];ok(m);});});});});});}
     var TDX=(location.search.match(/[?&]tt-dex=(\d+)/)||[])[1];   /* teste: simula um Pokémon novo no rancho */
     Promise.all([ttLe('time'),ttLe('edicoes'),ttAvulsas()]).then(function(r){var muda={};
