@@ -861,6 +861,7 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .reserva .rk .balao.rt::after{left:clamp(6px,calc(50% + var(--rx,0px)),calc(var(--rt,30px) - 6px))}
 .reserva .rk .balao .rosto{display:block;width:calc(var(--rt,30px) - 2px);height:calc(var(--rt,30px) - 2px);border-radius:5px;background-repeat:no-repeat;image-rendering:pixelated}
 .reserva .rk .balao.liso .rosto{image-rendering:auto}
+.reserva .rk .balao .canto{position:absolute;right:-7px;bottom:-5px;width:18px;height:17px;display:grid;place-items:center;background:#fff;border:1px solid #2a2a33;border-radius:4px}
 @keyframes icoB{to{background-position-x:calc(var(--n)*-16px)}}
 .reserva .rk .balao.on{opacity:1;animation:balao .32s steps(4) both}
 @keyframes balao{0%{transform:scale(calc(var(--ik,1)*.2)) translateY(4px)}70%{transform:scale(calc(var(--ik,1)*1.15))}100%{transform:scale(var(--ik,1))}}

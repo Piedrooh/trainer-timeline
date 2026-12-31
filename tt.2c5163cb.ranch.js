@@ -556,8 +556,8 @@ function RanchV3(profiles, options) {
   function balao(W,t,fixo){if(!W.bl){W.bl=document.createElement('span');W.bl.className='balao';W.el.appendChild(W.bl);folha(W);}
     var b=W.bl,q=null,v=b.vez=(b.vez||0)+1;b.t=t;
     if(RETR&&!fixo&&ROSTO[t]&&!W.m.npc&&!W.eu)q=RETR.agora(W.m,ROSTO[t],function(){if(b.vez===v&&b.classList.contains('on')&&b.isConnected)balao(W,t);});
-    if(q&&q.nome==='Normal')q=null;   /* sem retrato para esta emoção: o ícone diz mais que o rosto normal */
-    b.innerHTML=q?'<i class="rosto" style="'+q.css+'"></i>':svgIco(t);b.classList.toggle('rt',!!q);if(q)cabeRosto(W);else{b.style.margin='';b.classList.remove('liso');}
+    /* só existe o rosto normal: ele aparece com o ícone da emoção no canto, senão o balão não diria nada */
+    b.innerHTML=q?'<i class="rosto" style="'+q.css+'"></i>'+(q.nome==='Normal'?'<b class="canto">'+svgIco(t)+'</b>':''):svgIco(t);b.classList.toggle('rt',!!q);if(q)cabeRosto(W);else{b.style.margin='';b.classList.remove('liso');}
     b.classList.remove('sai');void b.offsetWidth;b.classList.add('on');}
   /* o retrato é maior que o ícone: não sai do mapa e não cobre o do vizinho */
   /* o retrato tem 40 pixels: ampliado ou reduzido pela metade do caminho, os olhos somem (Bruno, 31/12: "quebrados" no PC). Cada pixel dele ocupa
