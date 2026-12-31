@@ -49,7 +49,6 @@ Jogadores simulados, 400 lutas cada: quem só ataca vence perto de 4 em 10, quem
 
 ## Terceira revisão e tela nova (31/12)
 - O resultado vai para o rancho na hora em que a luta acaba (`registra`), não mais quando o painel do fim aparece: sair logo depois de vencer perdia a vitória. O × nesse instante mostra o painel do fim.
-- Mud-Slap tinha o desenho de fogo no botão; agora é a terra.
-- A tela usa as cores da Ficha e do Diário (`--papel`, `--tinta`, `--verde`) e o laranja da bandeira do Dojo para o Golpe e para o rival. Golpe com nome é uma ficha na cor do tipo (`ficha`), com o desenho num disco claro ou escuro, o que der mais contraste (`icone`), e o nome diminui até caber (`encaixa`).
+- A tela usa as cores da Ficha e do Diário (`--papel`, `--tinta`, `--verde`) e o laranja da bandeira do Dojo para o Golpe e para o rival. Golpe com nome é uma ficha na cor do tipo (`ficha`), com o símbolo do tipo dos jogos (Bruno, 31/12: "pega uma sprite do tipo, dos jogos mesmo"): `img/reserva/fx/tipos-*.webp`, os 18 de Sword e Shield, do acervo PokeAPI/sprites. Na luta o nome aparece embaixo do botão, porque dois golpes do mesmo tipo têm o mesmo símbolo. O nome diminui até caber (`encaixa`).
 - Vida em verde, amarelo e vermelho; três bolinhas sobre o Golpe mostram a sequência; a amizade com você aparece em cinco corações, como na Ficha.
 - `treino.js` virou `entrada.js` e `treino-tela.js` virou `tela.js`: o app instalado guarda os .js pelo nome, e a página nova não funciona com os antigos.
