@@ -114,22 +114,28 @@
   /* a expedição é uma tela por cima de tudo: ganha o seu */
   new MutationObserver(l => { for (const m of l) for (const n of m.addedNodes) if (n.classList && n.classList.contains('explora')) joystick(n); }).observe(document.body, {childList: true});
 
-  /* Câmera livre (Bruno, 31/12): dois dedos arrastam o mapa, e um também. Não passa das beiradas, não anda e não dá o zoom do navegador.
+  /* Câmera livre (Bruno, 31/12): dois dedos arrastam o mapa, e um também. A pinça afasta e aproxima a câmera (o zoom é do motor, não do navegador). Não passa das beiradas e não anda.
      box.camLivre avisa o motor para não puxar a câmera enquanto isso; ela volta ao treinador quando ele anda. */
   const mapa = $('.mapa');
-  let de = null, base = null, arrastou = false, vel = [0, 0], ultimo = [0, 0, 0], embalo = 0;
-  const noMapa = e => [...e.touches].filter(t => mapa.contains(t.target));
+  let de = null, base = null, vao = 0, tela = null, pinca = false, arrastou = false, vel = [0, 0], ultimo = [0, 0, 0], embalo = 0;
+  const noMapa = e => [...e.touches].filter(t => mapa.contains(t.target) || t.target === box || t.target.closest('.mj-volta'));
   const meio = l => [l.reduce((a, t) => a + t.clientX, 0) / l.length, l.reduce((a, t) => a + t.clientY, 0) / l.length];
-  const marca = l => { de = meio(l); base = [box.scrollLeft, box.scrollTop]; };
+  const entre = l => l.length > 1 ? Math.hypot(l[0].clientX - l[1].clientX, l[0].clientY - l[1].clientY) : 0;
+  const marca = l => { de = meio(l); base = [box.scrollLeft, box.scrollTop]; vao = entre(l); tela = box.telaMJ(); };
   const poe = (x, y) => { box.scrollLeft = x; box.scrollTop = y; };
   const acaba = () => { cancelAnimationFrame(embalo); embalo = 0; box.camLivre = false; };
   box.addEventListener('touchstart', e => {
     const l = noMapa(e); if (!l.length) return;
-    cancelAnimationFrame(embalo); embalo = 0; vel = [0, 0]; if (l.length === 1) arrastou = false; marca(l); ultimo = [...de, e.timeStamp];
+    cancelAnimationFrame(embalo); embalo = 0; vel = [0, 0]; if (l.length === 1) arrastou = pinca = false; marca(l); ultimo = [...de, e.timeStamp];
   }, {passive: true});
   box.addEventListener('touchmove', e => {
     const l = noMapa(e); if (!l.length || !de || andando || mapa.querySelector('.corrida')) return;
     const c = meio(l), dt = e.timeStamp - ultimo[2];
+    if (!pinca && vao && Math.abs(entre(l) - vao) > 16) { pinca = arrastou = true; marca(l); }
+    if (pinca && l.length > 1) {
+      const S = Math.max(tela.longe, Math.min(tela.perto, tela.S * entre(l) / vao)), t = tela.longe < tela.perto ? Math.log(S / tela.perto) / Math.log(tela.longe / tela.perto) : 0;
+      box.camLivre = true; box.zoomMJ(t, c, [(base[0] + de[0] - tela.OX) / tela.S, (base[1] + de[1] - tela.OY) / tela.S]); return;
+    }
     if (!arrastou) { if (Math.hypot(c[0] - de[0], c[1] - de[1]) < 8) return; arrastou = true; marca(l); }
     box.camLivre = true; poe(base[0] + de[0] - c[0], base[1] + de[1] - c[1]);
     if (dt > 0) { vel = [0, 1].map(i => vel[i] * .6 + (ultimo[i] - c[i]) / dt * .4); ultimo = [...c, e.timeStamp]; }
@@ -137,7 +143,8 @@
   const tirou = e => {
     const l = noMapa(e); if (l.length) { marca(l); return; }
     if (!de) return; de = null;
-    if (!arrastou || andando || e.timeStamp - ultimo[2] > 60 || Math.hypot(...vel) < .15) { acaba(); return; }
+    if (pinca) box.guardaZoomMJ();
+    if (pinca || !arrastou || andando || e.timeStamp - ultimo[2] > 60 || Math.hypot(...vel) < .15) { acaba(); return; }
     /* solta com embalo, como a rolagem do celular */
     let x = box.scrollLeft, y = box.scrollTop, t = performance.now();
     const segue = agora => {
