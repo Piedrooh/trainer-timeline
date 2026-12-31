@@ -2,7 +2,7 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-60002db7b4',IMG='tt-img-1',PMD='tt-pmd-1';
+var CACHE='tt-b1963b6678',IMG='tt-img-1',PMD='tt-pmd-1';
 var FILES=[
 "./",
 "app.js",
@@ -75,9 +75,9 @@ var FILES=[
 "regiao/unova-white-2.html",
 "regiao/unova-white.html",
 "torneio.json",
-"tt.219c9e95.ranch.js",
-"tt.6227d9ac.card.js",
-"tt.8b663c30.home.js",
+"tt.007e2fe5.home.js",
+"tt.7977e647.ranch.js",
+"tt.afe1747e.card.js",
 "tt.bf8c5c60.css",
 "velocidade.json"
 ];

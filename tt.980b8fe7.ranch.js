@@ -42,6 +42,9 @@ function ttSprite3(p,pasta){return ttFormaNossa(p.fm)&&p.sid==='mewtwo'?ttParado
 function ttFormaNossa(fm){return /^[a-z]{1,20}$/.test(fm||'');}
 /* versões do mesmo Pokémon com os 16 rostos, onde a pasta comum tem só alguns (Bruno, 31/12: "Usar nos 7" e "Os dois"). Só muda o endereço na hora de mostrar: nada disso é salvo */
 var TT_RET={45:'0001',68:'0002',80:'0003',107:'0001',124:'0001',295:'0001',365:'0002',681:'0001',1008:'0001'};
+/* e o corpo da mesma versão, para andar na cor do rosto (Bruno, 31/12: "Trocar os cinco"): mesmos quadros e tamanho, só a cor muda. Machamp e Hitmonchan já combinam; shiny não tem essa versão e fica na folha comum */
+var TT_COR={45:1,80:1,124:1,295:1,365:1};
+function ttCorpo(p){var sh=p.shiny&&(p.f&4);return TT_SC+'sprite/'+ttPasta(p.dex,p.fm||(!sh&&TT_COR[+p.dex]?TT_RET[+p.dex]:''),sh)+'/';}
 function ttRetrato(p){if(ttFormaNossa(p.fm))return TT_BASE+'img/avulsas/ret-'+(+p.dex)+'-'+p.fm+'.png';return TT_SC+'portrait/'+ttPasta(p.dex,p.fm||TT_RET[+p.dex],p.shiny&&(p.f&8))+'/Normal.png';}
 /* leitura aberta pela API REST do Firestore (não precisa do login nem do pacote do Firebase).
    Cache apenas do catálogo PUBLICAMENTE legível desta versão, nunca de dados privados por UID.
@@ -496,7 +499,7 @@ function RanchV3(profiles, options) {
   if(DESC)document.documentElement.classList.add('descanso');
   function VW(){return innerWidth||document.documentElement.clientWidth||screen.width;}function VH(){return innerHeight||document.documentElement.clientHeight||screen.height;}   /* papel de parede (Lively): a página pode abrir com a janela ainda sem tamanho */
   var VISW=704,VISH=416,OX=0,OY=0;
-  function escala(){var fs=document.fullscreenElement===box||DESC||document.documentElement.classList.contains('modo-jogo'),pw=fs?VW():box.parentNode.clientWidth-6,wS=pw/VISW,top=box.getBoundingClientRect().top+scrollY,hS=fs?VH()/VISH:(innerHeight-Math.min(top,innerHeight*.45)-16)/VISH,base=DESC?Math.max(wS,hS):fs?Math.max(wS,VH()/D.h):Math.min(wS,hS),antes=S;if(base<1)base=1;   /* descanso e tela cheia: o mapa cobre a tela toda, sem faixas (Bruno, 30/12) */
+  function escala(){var fs=document.fullscreenElement===box||DESC,pw=fs?VW():box.parentNode.clientWidth-6,wS=pw/VISW,top=box.getBoundingClientRect().top+scrollY,hS=fs?VH()/VISH:(innerHeight-Math.min(top,innerHeight*.45)-16)/VISH,base=DESC?Math.max(wS,hS):fs?Math.max(wS,VH()/D.h):Math.min(wS,hS),antes=S;if(base<1)base=1;   /* descanso e tela cheia: o mapa cobre a tela toda, sem faixas (Bruno, 30/12) */
     var cabe=Z===1&&wS>=base&&(fs?D.w*base<=VW()+1&&D.h*base<=VH()+1:D.w<=VISW&&D.h<=VISH);
     box.style.width=Math.min(pw,Math.round(VISW*base))+6+'px';box.style.overflow=cabe?'hidden':'auto';S=base*Z;
     mapa.style.width=D.w+'px';mapa.style.height=D.h+'px';
@@ -2538,8 +2541,7 @@ function RanchV3(profiles, options) {
   mapa.addEventListener('click',function(e){var bt=botaoPerto(e);if(bt){bt.click();return;}var pk=rkPerto(e);if(pk){pk.el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:e.clientX,clientY:e.clientY}));return;}
     mapa.querySelectorAll('.rk.on').forEach(function(o){o.classList.remove('on');});
     fechaMenu();
-    if(EU&&C){var r=mapa.getBoundingClientRect(),x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;if(JOGO&&JOGO.w==='mira'){joga(x,y);return;}if(EU.pulo||JOGO&&JOGO.w==='treino'||correndo()||TOR)return;if(MJ)return;   /* no modo jogo quem anda (e navega) é o joystick: o toque fica para os Pokémon, as placas e a câmera */
-      if(EU.nav){tocaNoBarco(x,y);return;}if(JOGO&&JOGO.alvo)JOGO.alvo=null;EU.querBarco=0;EU.rota=caminho(EU,x,y,{aproximar:true});EU.desvios=0;EU.alvoT=1;}});
+    if(EU&&C){var r=mapa.getBoundingClientRect(),x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;if(JOGO&&JOGO.w==='mira'){joga(x,y);return;}if(EU.pulo||JOGO&&JOGO.w==='treino'||correndo()||TOR)return;if(EU.nav){tocaNoBarco(x,y);return;}if(JOGO&&JOGO.alvo)JOGO.alvo=null;EU.querBarco=0;EU.rota=caminho(EU,x,y,{aproximar:true});EU.desvios=0;EU.alvoT=1;}});
   /* treinador (menino ou menina): setas/WASD ou toque no mapa para andar */
   var EU=null,TECLA={},GEN=null;try{GEN=localStorage.getItem('reserva-eu');}catch(e){}if(DESC)GEN='piedro';
   if(GEN==='menino'||GEN==='lunick')GEN='piedro';else if(GEN==='menina')GEN='solana';
@@ -3360,10 +3362,7 @@ function RanchV3(profiles, options) {
   /* quem está parado ou dormindo vira obstáculo para o caminho do treinador (contorna em vez de esbarrar) */
   function obstaculosEu(exc){var o=[];ws.forEach(function(O){if(O===EU||O===exc||O.fora||O.segue||O.vem||O.brinca||O.voa&&O.alt>0||O.emCasa&&O.el.style.visibility==='hidden')return;
       if(O.st==='para'||O.dormindo||O.st==='dorme'||O.luta||O.treinando)o.push({x:O.x,y:O.y,r:(EU.r+O.r)*1.1});});return o;}
-  /* no modo jogo a câmera é livre (Bruno, 31/12): enquanto o dedo a arrasta ela não é puxada, e quando o treinador anda ela volta até ele deslizando */
-  var MJ=document.documentElement.classList.contains('modo-jogo');
-  function segueCamera(){if(box.style.overflow==='auto'&&!box.camLivre){var bx=EU.x*S-box.scrollLeft,by=EU.y*S-box.scrollTop;var cw=box.clientWidth,ch=box.clientHeight,dx=bx<cw*.38?bx-cw*.38:bx>cw*.62?bx-cw*.62:0,dy=by<ch*.4?by-ch*.4:by>ch*.6?by-ch*.6:0;
-    if(MJ){var p=function(d){var a=Math.abs(d);return a>10?d/a*Math.max(10,a*.14):d;};dx=p(dx);dy=p(dy);}if(dx)box.scrollLeft+=dx;if(dy)box.scrollTop+=dy;}}
+  function segueCamera(){if(box.style.overflow==='auto'){var bx=EU.x*S-box.scrollLeft,by=EU.y*S-box.scrollTop;var cw=box.clientWidth,ch=box.clientHeight;if(bx<cw*.38)box.scrollLeft+=bx-cw*.38;else if(bx>cw*.62)box.scrollLeft+=bx-cw*.62;if(by<ch*.4)box.scrollTop+=by-ch*.4;else if(by>ch*.6)box.scrollTop+=by-ch*.6;}}
   /* ---- torneio do Dojo (Bruno, 31/12; conceito aprovado em imagem, "Levar para o jogo") ----
      Só começa quando ele toca em Começar torneio, no mural. Entram o companheiro, quem já está no Dojo e, pela trilha, os que faltam até oito, sempre com uma dupla de rivais na primeira fase.
      Dois lutam na arena e seis esperam nos lugares de cenas.dojo.torneio.lug (tools/torneio_dojo.py). Ele escolhe por quem torcer: quando o punho brilha em cima do seu, o toque vira golpe forte; sem toque, o golpe sai normal.
@@ -4361,7 +4360,7 @@ function RanchV3(profiles, options) {
       return img(m.at[0]).then(function(){return m;});}
     function monta(p){p=Object.assign({},p,{area:ttAreaValida(p.area)?p.area:ttAreaTipo(p.tipos)});
       return ttAvulsas().then(function(L){var A=L[ttChave(p)];return A?montaAvulsa(p,A):montaPMD(p);}).then(function(m){m.fm=p.fm||'';return m;});}   /* a forma decide o que ele aprende (Expedições) */
-    function montaPMD(p){var base=TT_SC+'sprite/'+ttPasta(p.dex,p.fm,p.shiny&&(p.f&4))+'/';
+    function montaPMD(p){var base=ttCorpo(p);
       return anims(base).then(function(A){if(!A.Walk||!A.Idle)throw 0;
         /* as mesmas animações dos moradores antigos: comer, pose e pulo (ações), golpe (batalha) e dor (encontros) */
         var tem=function(l){return l.filter(function(n){return A[n];})[0];},

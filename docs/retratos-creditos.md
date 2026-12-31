@@ -104,3 +104,13 @@ Artistas: 0palite, artista sem nome registrado (436940337865293834), baronessfar
 | Walrein | portrait/0365/0002 | Top_Kec |
 | Aegislash | portrait/0681/0001 | Emmuffin, radpeepo |
 | Miraidon | portrait/1008/0001 | Emmuffin, G〜 |
+
+## Corpo na cor do rosto
+
+| Pokémon | Pasta | Artistas |
+| --- | --- | --- |
+| Vileplume | sprite/0045/0001 | Estelarists |
+| Slowbro | sprite/0080/0003 | Emmuffin |
+| Jynx | sprite/0124/0001 | Estelarists |
+| Exploud | sprite/0295/0001 | Estelarists |
+| Walrein | sprite/0365/0002 | Emmuffin |
