@@ -1200,10 +1200,13 @@ function RanchV3(profiles, options) {
   var camasAtuais={};
   var V3=RanchV3(PERFIS,{world:worldGraph,canTravel:canTravelV3}),V3scope=null,V3ready=false,V3rosterReady=false,V3rosterFresh=false,V3pendingUid=undefined,V3lastSave=0,criaMoradorAtual=null,daCamaAtual=null,sceneSerial=0;
   var V3moods={calm:'Tranquilo',happy:'Feliz',curious:'Curioso',tired:'Cansado',lonely:'Solitário',uncomfortable:'Desconfortável',excited:'Animado',frustrated:'Frustrado'};
-  /* DIARY_CORE_START — event-only, account-scoped diary, no changes to the simulation. */
+  /* DIARY_CORE_START — event-only, account-scoped diary, no changes to the simulation.
+     Formato v2 (PR-009): {version:2, ids:[[id,nome,espécie,card,folha]], events:[[tipo,[índices de ids],área,hora,favorita,dia,de,para]], roster, vistas}.
+     O fim vazio de cada evento é cortado; "dia" só vai quando não é o dia da hora. Fica em pokeranch-diario-v2:<conta>. O v1 é lido inteiro, e só sai depois que o v2 foi gravado. */
   function RanchDiaryStore(io){
     'use strict';
     var clock=io.now||Date.now,scope=null,events=[],keys=new Set(),roster=Object.create(null),dirty=false,timer=null,error=false;
+    var antigo=null,velho=null,trava=false,pessoas=new Map(),vistas=new Set(),bytes=0;
     var types=['walk','visit','play','train','dojo','race','tourney','garden','encounter','evolution','team'];
     function cabem(type){return type==='team'?8:2;}
     function valid(s){return typeof s==='string'&&s.length>0&&s.length<=160&&!/^(?:__proto__|constructor|prototype)$/.test(s);}
@@ -1238,28 +1241,62 @@ function RanchV3(profiles, options) {
       return JSON.stringify([type,ids,area,d]);
     }
     function notify(){try{if(io.changed)io.changed();}catch(e){}}
+    /* uma identidade por combinação de id, nome, espécie, card e folha: os eventos dividem o mesmo objeto */
+    function mesma(p){var k=JSON.stringify([p.id,p.name,p.species,p.card,p.sprite]),q=pessoas.get(k);if(!q)pessoas.set(k,q=p);return q;}
+    function pack(list,extra){
+      var ix=new Map(),ids=[];
+      var ev=list.map(function(e){
+        var v=[e.type,e.people.map(function(p){var i=ix.get(p);if(i===undefined){i=ids.length;ix.set(p,i);ids.push([p.id,p.name,p.species,p.card,p.sprite||0]);}return i;}),e.area,e.time,e.favorite?1:0,e.day===day(e.time)?'':e.day,e.from,e.to];
+        while(v.length>4&&!v[v.length-1])v.pop();return v;});
+      return Object.assign({version:2,ids:ids,events:ev},extra);
+    }
+    /* devolve os eventos no formato de sempre, seja o arquivo v1 ou v2 */
+    function unpack(raw){
+      if(raw.version===1)return Array.isArray(raw.events)?raw.events:[];
+      var ids=(Array.isArray(raw.ids)?raw.ids:[]).map(function(p){return Array.isArray(p)?{id:p[0],name:p[1],species:p[2],card:p[3],sprite:p[4]||null}:null;});
+      return (Array.isArray(raw.events)?raw.events:[]).map(function(v){return Array.isArray(v)?{type:v[0],people:Array.isArray(v[1])?v[1].map(function(i){return ids[i];}):null,area:v[2],time:v[3],favorite:!!v[4],day:v[5]||'',from:v[6]||'',to:v[7]||''}:null;});
+    }
+    function grava(text){
+      if(velho===null){io.storage.setItem(scope,text);return;}
+      /* primeira gravação depois de ler o v1. Sem espaço para os dois ao mesmo tempo, o v1 sai primeiro e volta se o v2 não couber */
+      try{io.storage.setItem(scope,text);}
+      catch(e){if(!io.storage.removeItem)throw e;io.storage.removeItem(antigo);try{io.storage.setItem(scope,text);}catch(e2){io.storage.setItem(antigo,velho);throw e2;}}
+      if(io.storage.getItem(scope)===text&&io.storage.removeItem)io.storage.removeItem(antigo);
+      velho=null;
+    }
     function flush(){
       if(timer!==null){clearTimeout(timer);timer=null;}
       if(!scope||!dirty)return true;
-      try{io.storage.setItem(scope,JSON.stringify({version:1,events:events,roster:roster}));dirty=false;error=false;return true;}
+      if(trava)return false;
+      try{var text=JSON.stringify(pack(events,{roster:roster,vistas:Array.from(vistas)}));grava(text);bytes=text.length;dirty=false;error=false;return true;}
       catch(e){error=true;notify();return false;}
     }
     function save(){dirty=true;if(timer===null)timer=setTimeout(flush,1500);}
-    function setScope(k){
+    /* lê uma chave. Versão que este código não conhece trava a gravação; texto estragado é guardado em :recovery antes de qualquer gravação por cima */
+    function le(key){
+      var bruto=io.storage.getItem(key),raw;if(!bruto)return null;
+      try{raw=JSON.parse(bruto);}catch(e){
+        error=true;try{if(io.storage.getItem(key+':recovery')===null||io.storage.getItem(key+':recovery')===undefined)io.storage.setItem(key+':recovery',bruto);if(io.storage.getItem(key+':recovery')!==bruto)trava=true;}catch(e2){trava=true;}
+        return null;}
+      if(!raw||raw.version!==1&&raw.version!==2){if(raw&&raw.version!==undefined){error=true;trava=true;}return null;}
+      unpack(raw).forEach(function(e){
+        if(!e||types.indexOf(e.type)<0||!Number.isFinite(e.time)||e.time<0||!Array.isArray(e.people))return;
+        var ps=e.people.map(safePerson);if(!ps.length||ps.length>cabem(e.type)||ps.some(function(p){return !p;}))return;
+        var a=text(e.area,40),d=/^\d{4}-\d\d-\d\d$/.test(e.day||'')?e.day:day(e.time),ex={from:text(e.from,100),to:text(e.to,100)};
+        var id=eventKey(e.type,ps,a,d,ex);if(keys.has(id))return;keys.add(id);
+        events.push({id:id,type:e.type,people:ps.map(mesma),area:a,time:e.time,day:d,favorite:!!e.favorite,from:ex.from,to:ex.to});
+      });
+      var state=raw.roster||{};Object.keys(state).forEach(function(id){if(valid(id)&&typeof state[id]==='string'&&!roster[id])roster[id]=text(state[id],100);});
+      (Array.isArray(raw.vistas)?raw.vistas:[]).forEach(function(k){if(typeof k==='string'){vistas.add(k);keys.add(k);}});
+      return bruto;
+    }
+    /* k: chave do diário; v1: chave antiga, lida uma vez */
+    function setScope(k,v1){
       if(scope===k)return;
-      flush();scope=k||null;events=[];keys=new Set();roster=Object.create(null);dirty=false;error=false;
+      flush();if(timer!==null){clearTimeout(timer);timer=null;}scope=k||null;antigo=v1||null;velho=null;trava=false;bytes=0;events=[];keys=new Set();vistas=new Set();pessoas=new Map();roster=Object.create(null);dirty=false;error=false;
       if(scope)try{
-        var raw=JSON.parse(io.storage.getItem(scope)||'null');
-        if(raw&&raw.version===1){
-          (Array.isArray(raw.events)?raw.events:[]).forEach(function(e){
-            if(!e||types.indexOf(e.type)<0||!Number.isFinite(e.time)||e.time<0||!Array.isArray(e.people))return;
-            var ps=e.people.map(safePerson);if(!ps.length||ps.length>cabem(e.type)||ps.some(function(p){return !p;}))return;
-            var a=text(e.area,40),d=/^\d{4}-\d\d-\d\d$/.test(e.day||'')?e.day:day(e.time),ex={from:text(e.from,100),to:text(e.to,100)};
-            var id=eventKey(e.type,ps,a,d,ex);if(keys.has(id))return;keys.add(id);
-            events.push({id:id,type:e.type,people:ps,area:a,time:e.time,day:d,favorite:!!e.favorite,from:ex.from,to:ex.to});
-          });
-          var state=raw.roster||{};Object.keys(state).forEach(function(id){if(valid(id)&&typeof state[id]==='string')roster[id]=text(state[id],100);});
-        }
+        var atual=le(scope);bytes=atual?atual.length:0;
+        if(antigo&&antigo!==scope){velho=le(antigo);if(velho!==null){bytes=Math.max(bytes,velho.length);save();}}
       }catch(e){error=true;}
       notify();
     }
@@ -1269,7 +1306,7 @@ function RanchV3(profiles, options) {
       if(type==='visit'&&mons[0].a===area)return false; // arriving at home isn't a visit
       var time=clock(),d=day(time),ex=extra||{},a=text(area,40),key=eventKey(type,ps,a,d,ex);
       if(keys.has(key))return false;
-      keys.add(key);events.push({id:key,type:type,people:ps,area:a,time:time,day:d,favorite:false,from:text(ex.from,100),to:text(ex.to,100)});
+      keys.add(key);events.push({id:key,type:type,people:ps.map(mesma),area:a,time:time,day:d,favorite:false,from:text(ex.from,100),to:text(ex.to,100)});
       save();notify();return true;
     }
     function observe(mons){
@@ -1284,7 +1321,20 @@ function RanchV3(profiles, options) {
     }
     function favorite(id){var e=events.find(function(x){return x.id===id;});if(!e)return false;e.favorite=!e.favorite;save();notify();return e.favorite;}
     function entries(){return events.slice().sort(function(a,b){return b.time-a.time;});}
-    return {scope:setScope,record:record,observe:observe,entries:entries,favorite:favorite,flush:flush,day:day,identity:identity,error:function(){return error;},ready:function(){return !!scope;}};
+    /* as mais antigas, sem as favoritas, até o diário caber em "alvo". A primeira visita arquivada continua sabida, para não virar "primeira" de novo */
+    function antigas(alvo){
+      var P=pack(events,{roster:roster,vistas:Array.from(vistas)}),sobra=JSON.stringify(P).length-alvo,l=[],peso=new Map();if(sobra<=0)return l;
+      events.forEach(function(e,i){peso.set(e,JSON.stringify(P.events[i]).length+1-(e.type==='visit'?JSON.stringify(e.id).length+1:0));});
+      events.filter(function(e){return !e.favorite;}).sort(function(a,b){return a.time-b.time;}).some(function(e){l.push(e);sobra-=peso.get(e);return sobra<=0;});return l;
+    }
+    function arquivo(list){return pack(list,{app:'pokeranch-diario',scope:scope});}
+    function arquiva(list){
+      if(trava)return false;var fora=new Set(list.filter(function(e){return !e.favorite;})),antesE=events,antesV=vistas;
+      events=events.filter(function(e){return !fora.has(e);});vistas=new Set(antesV);fora.forEach(function(e){if(e.type==='visit')vistas.add(e.id);});dirty=true;
+      if(!flush()){events=antesE;vistas=antesV;return false;}
+      notify();return true;
+    }
+    return {size:function(){return bytes;},antigas:antigas,arquivo:arquivo,arquiva:arquiva,scope:setScope,record:record,observe:observe,entries:entries,favorite:favorite,flush:flush,day:day,identity:identity,error:function(){return error;},ready:function(){return !!scope;}};
   }
   function RanchDiaryRivals(mons,snapshot,query,offset,limit){
     // Enumerate only real rules: explicit pairs, negative V3 bonds, all dragons.
@@ -1313,7 +1363,7 @@ function RanchV3(profiles, options) {
   /* DIARY_CORE_END */
 
   /* DIARY_UI_START — opened only on demand; never draws on the map or changes NPC decisions. */
-  var diarioStore=RanchDiaryStore({storage:{getItem:function(k){return localStorage.getItem(k);},setItem:function(k,v){localStorage.setItem(k,v);}},changed:function(){if(diarioUI)diarioUI.schedule();}});
+  var diarioStore=RanchDiaryStore({storage:{getItem:function(k){return localStorage.getItem(k);},setItem:function(k,v){localStorage.setItem(k,v);},removeItem:function(k){localStorage.removeItem(k);}},changed:function(){if(diarioUI)diarioUI.schedule();}});
   var diarioUI=null,diarioPasso=null;
   function diarioAtivo(){return !DESC&&V3ready&&diarioStore.ready()&&!document.hidden;}
   function diarioEvento(kind,mons,area,extra){try{if(diarioAtivo())return diarioStore.record(kind,mons,area,extra);}catch(e){/* Diário nunca interrompe a simulação. */}return false;}
@@ -1339,8 +1389,8 @@ function RanchV3(profiles, options) {
     dialog.innerHTML='<div class="diario-head"><div class="diario-emblema" aria-hidden="true">▤</div><div class="diario-titles"><h2 id="diario-titulo">Diário do Rancho</h2><p>Memórias da sua jornada</p></div><button type="button" class="diario-x" aria-label="Fechar diário">×</button></div>'+
       '<div class="diario-tabs" role="group" aria-label="Seções"><button type="button" data-tab="mem" aria-pressed="true">Memórias</button><button type="button" data-tab="rival" aria-pressed="false">Rivalidades atuais</button></div>'+
       '<div class="diario-mem"><div class="diario-date"><button type="button" data-dia="-1" aria-label="Dia anterior">‹</button><span></span><button type="button" data-dia="1" aria-label="Próximo dia">›</button></div><div class="diario-filters" role="group" aria-label="Filtrar memórias"></div></div>'+
-      '<div class="diario-riv" hidden><label for="diario-busca">Buscar Pokémon</label><input id="diario-busca" type="search" autocomplete="off" placeholder="Apelido ou espécie"></div><div class="diario-content" aria-live="polite"></div><div class="diario-pagination"></div><p class="diario-error" role="status" hidden></p>';
-    var $=function(s){return dialog.querySelector(s);},content=$('.diario-content'),pages=$('.diario-pagination'),search=$('#diario-busca'),mem=$('.diario-mem'),riv=$('.diario-riv'),err=$('.diario-error');
+      '<div class="diario-riv" hidden><label for="diario-busca">Buscar Pokémon</label><input id="diario-busca" type="search" autocomplete="off" placeholder="Apelido ou espécie"></div><div class="diario-content" aria-live="polite"></div><div class="diario-pagination"></div><div class="diario-pagination diario-espaco" role="group" aria-label="Espaço do diário"></div><p class="diario-error" role="status" hidden></p>';
+    var $=function(s){return dialog.querySelector(s);},content=$('.diario-content'),pages=$('.diario-pagination'),espaco=$('.diario-espaco'),guarda=null,recado='',search=$('#diario-busca'),mem=$('.diario-mem'),riv=$('.diario-riv'),err=$('.diario-error');
     var names={'hisui':'Legends: Arceus','sinnoh':'Brilliant Diamond','johto':'HeartGold','kanto':"FireRed + Let's Go",'hoenn':'Omega Ruby','unova-white':'White','unova-white-2':'White 2','kalos':'X / Y','alola':'Ultra Sun','galar':'Sword / Shield','paldea-violet':'Violet + DLCs','paldea-scarlet':'Scarlet','go':'Pokémon GO','go-30':'Aos 30','lumiose':'Legends: Z-A','champions':'Pokémon Champions','piedro':'Pokémon Champions'};
     // Read the labels from the currently published card pages; for uncommon slugs,
     // the region remains the fallback. Never make arbitrary hrefs from storage.
@@ -1433,8 +1483,23 @@ function RanchV3(profiles, options) {
       });
       paging(rivalOffset>0,result.more,function(n){rivalOffset=Math.max(0,rivalOffset+n*20);render();content.scrollTop=0;});
     }
+    /* baixa um arquivo no aparelho */
+    function baixa(nome,dados){var a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(dados)],{type:'application/json'}));a.href=url;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},60000);}
+    function botao(t,f){var b=el('button','diario-page',t);b.type='button';b.onclick=f;return b;}
+    /* acima de 1 MB: mostra o tamanho e oferece arquivar as antigas. Primeiro baixa; só tira do aparelho depois de um segundo toque, e as favoritas ficam */
+    var MEGA=1048576;
+    function renderEspaco(){
+      espaco.replaceChildren();espaco.style.flexWrap='wrap';if(tab!=='mem'||!diarioStore.ready())return;var t=diarioStore.size();
+      if(guarda&&guarda.scope!==V3scope)guarda=null;if(!guarda&&t<=MEGA&&!recado)return;
+      if(recado){append(espaco,[el('span','diario-rival-note',recado)]);recado='';if(t<=MEGA)return;}
+      if(guarda){append(espaco,[el('span','diario-rival-note','Arquivo baixado com '+guarda.l.length.toLocaleString('pt-BR')+' lembranças, até '+fmtDate(guarda.l[guarda.l.length-1].day)+'. Confira o arquivo antes de remover daqui.'),
+        botao('Remover do aparelho',function(){var g=guarda;guarda=null;recado=diarioStore.arquiva(g.l)?'Pronto. As favoritas e as mais novas ficaram aqui.':'Não deu para arquivar. Nenhuma lembrança foi removida.';offset=0;render();}),botao('Manter tudo',function(){guarda=null;render();})]);return;}
+      append(espaco,[el('span','diario-rival-note','O diário ocupa '+(t/MEGA).toLocaleString('pt-BR',{maximumFractionDigits:1})+' MB neste aparelho.'),
+        botao('Arquivar antigas',function(){var l=diarioStore.antigas(MEGA/2);if(!l.length){recado='Só há lembranças favoritas, e elas ficam aqui.';render();return;}
+          try{baixa('pokeranch-diario-ate-'+l[l.length-1].day+'.json',diarioStore.arquivo(l));guarda={l:l,scope:V3scope};}catch(e){recado='Não deu para baixar o arquivo. Nada foi removido.';}render();})]);
+    }
     function render(){
-      if(!shown)return;
+      if(!shown)return;renderEspaco();
       mem.hidden=tab!=='mem';riv.hidden=tab!=='rival';pages.replaceChildren();content.replaceChildren();
       err.hidden=!diarioStore.error();err.textContent=err.hidden?'':'Não foi possível ler ou salvar o diário neste dispositivo. Os registros desta sessão podem não persistir.';
       dialog.querySelectorAll('[data-tab]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.tab===tab));});
@@ -1610,7 +1675,7 @@ function RanchV3(profiles, options) {
     try{old=loadV3Protected(localStorage,chave);}catch(e){}
     V3saveWritable=old.writable;limpaAvisoSaveV3();if(!V3saveWritable)avisoSaveV3();V3.load(old.data);V3.setRoster(D.mons);if(DESC)V3.follow(null);V3ready=true;V3scope=chave;
     D.mons.forEach(function(m){V3.tick(m,{offline:true,activity:'rest'});});
-    if(!DESC)try{diarioPasso=null;var hadDiaryScope=diarioStore.ready();diarioStore.scope('pokeranch-diario-v1:'+chave);if(V3rosterFresh)diarioStore.observe(D.mons.filter(function(m){return !m._diaryUncertain;}));if(diarioUI)diarioUI.scopeChanged(hadDiaryScope);}catch(e){}
+    if(!DESC)try{diarioPasso=null;var hadDiaryScope=diarioStore.ready();diarioStore.scope('pokeranch-diario-v2:'+chave,'pokeranch-diario-v1:'+chave);if(V3rosterFresh)diarioStore.observe(D.mons.filter(function(m){return !m._diaryUncertain;}));if(diarioUI)diarioUI.scopeChanged(hadDiaryScope);}catch(e){}
     if(ATUAL){var euAntes=EU&&{x:EU.x,y:EU.y,d:EU.d};abre(ATUAL,null,true);
       if(euAntes&&EU&&pode(EU,euAntes.x,euAntes.y)){EU.x=euAntes.x;EU.y=euAntes.y;EU.d=euAntes.d;desenhaEu();centraEu();}}
   }
