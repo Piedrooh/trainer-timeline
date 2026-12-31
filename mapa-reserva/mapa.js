@@ -3,7 +3,7 @@
    Fechado, não custa nada: a imagem do mundo só baixa na primeira vez que abre, e o relógio só corre aberto. */
 (function (raiz) {
   'use strict';
-  var MUNDO = 'img/reserva/mundo-6f1d80ad.webp', W = 4480, H = 3200;
+  var MUNDO = 'img/reserva/mundo-0211c818.webp', W = 4480, H = 3200;
   /* onde cada cena fica no mapa-múndi: x, y, largura, altura, nos mesmos pixels da cena */
   var LUGAR={usina:[96,1312,704,416],campo:[992,1312,704,416],centro:[1888,1312,704,416],floresta:[2784,1312,704,416],dojo:[3680,1312,704,416],celeiro:[992,704,704,576],jardim:[1888,704,704,416],
     escura:[1888,96,704,416],lago:[1056,2048,1536,560],montanha:[2784,1952,704,512],neve:[3680,1920,704,416],vale:[2784,2688,704,416],vulcao:[3680,2688,704,416]};
