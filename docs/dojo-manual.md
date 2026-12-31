@@ -36,3 +36,9 @@ Jogadores simulados, 400 lutas cada: quem só ataca vence perto de 4 em 10, quem
 - `node tools/test-dojo-manual.cjs`: dados, 1090 lutas até o fim, 47 golpes, Natures, equilíbrio e regras.
 - `node tools/test-dojo-browser.cjs [pc|celular|deitado|pequeno]`: no rancho, pelo mural, com teclado ou dois dedos; confere tela cheia, gravação única, saída e troca de conta. Precisa do Playwright; `CHROMIUM=` e `PLAYWRIGHT=` apontam para outra instalação.
 - Falta: Android e iPhone de verdade, e ouvir os sons.
+
+## Revisão de 31/12 (pedido do Bruno: "dá uma revisada agora")
+- O joystick travava quando os botões eram refeitos no meio da luta (aparelho lento, Transform, celular virado). Agora ele nunca é refeito com a luta em andamento.
+- Ao trocar o Pokémon pelo quadro, os rivais e amigos dele não apareciam. O voltar do aparelho no meio da luta volta para a escolha, e o rancho sempre retoma.
+- Efeitos seguem a mira: raios em leque, bolas e vento viajam pela linha. O Earthquake levantava fogo e agora levanta terra. A bolha do Protect ficou transparente.
+- Na beira da roda o empurrão volta para dentro. Os golpes de perto correm até o alvo e não erram mais por sorteio, só com a mira baixada.

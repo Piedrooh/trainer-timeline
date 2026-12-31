@@ -91,7 +91,7 @@ class Battle{
  roll(n){return Math.floor(this.random()*n);}
  slot(p,k){return p.moves.find(s=>s.key===k);}
  log(kind,p,extra={}){const e={id:++this.serial,t:this.time,kind,side:p?p.side:null,...extra};this.events.push(e);if(this.events.length>900)this.events.splice(0,300);return e;}
- moveSpeed(p){return clamp(58+(effective(p,'speed')-60)*.22,50,92)*(p.status==='paralysis'?.65:1)*(p.side===1?.8*this.n.anda:1);}
+ moveSpeed(p){return clamp(58+(effective(p,'speed')-60)*.22,50,92)*(p.status==='paralysis'?.65:1)*(p.side===1?.8*this.n.anda*(distance(this.p[0].pos,this.p[1].pos)>84?1.25:1):1);   /* quem só foge é alcançado */}
  stopped(p){return p.stunUntil>this.time||p.dizzyUntil>this.time;}
  available(p){return p.hp>0&&!this.result&&!p.cast&&!p.dash&&!p.soco&&p.lockUntil<=this.time&&!this.stopped(p);}
  canCast(p,key){const s=this.slot(p,key);return !!s&&s.ready<=this.time&&(this.available(p)||!!p.soco&&p.soco.done&&!p.cast&&!this.stopped(p));}
@@ -123,11 +123,14 @@ class Battle{
   if(p.dash){this.walk(p,p.dash.dir,dt,178);if(this.time>=p.dash.until-1e-6)p.dash=null;return;}
   if(this.stopped(p)){p.moving=false;return;}
   if(p.soco){const o=this.p[1-p.side],d=distance(o.pos,p.pos);p.moving=false;if(!p.soco.done&&this.time>=p.soco.start+p.soco.tell&&d>this.perto+5&&d<92){const f=p.facing;this.walk(p,sub(o.pos,p.pos),dt,p.side===0?240:190);p.facing=f;p.moving=false;}return;}   /* avanço curto até o alvo */
-  if(p.cast){if(p.side===0){const f=p.facing;this.walk(p,vec,dt,this.moveSpeed(p)*.35);p.facing=f;p.moving=false;}else p.moving=false;return;}
+  if(p.cast){if(p.side===0){const f=p.facing,o=this.p[1],c=p.cast.profile,d=distance(o.pos,p.pos),corre=c.kind==='cone'&&c.range<60&&d>Math.max(this.perto+4,c.range-10)&&d<c.range+55;
+   this.walk(p,corre?sub(o.pos,p.pos):vec,dt,corre?170:this.moveSpeed(p)*.35);p.facing=f;p.moving=false;}else p.moving=false;return;}
   if(p.lockUntil>this.time){p.moving=false;return;}
   this.walk(p,vec,dt,this.moveSpeed(p));
  }
- knock(o,from,px){const u=norm(sub(o.pos,from));o.push={v:mul(length(u)<.01?V(1,0):u,px/.16),left:.2};}
+ knock(o,from,px){let u=norm(sub(o.pos,from));const c=sub(V(ARENA.cx,ARENA.cy),o.pos),e=Math.hypot(c.x/ARENA.rx,c.y/ARENA.ry);
+  if(e>.72){const l=norm(c),t=V(-l.y,l.x);u=norm(add(mul(t,dot(u,t)<0?-1:1),mul(l,.7)));}   /* na beira da roda o empurrão volta para dentro: ninguém fica preso no canto */
+  o.push={v:mul(length(u)<.01?V(1,0):u,px/.16),left:.2};}
  /* um golpe que chegou: devolve o dano aplicado */
  hurt(a,o,d,info){if(this.stopped(o)&&o.dizzyUntil>this.time)d=Math.floor(d*1.9);const brecha=o.dizzyUntil>this.time,amount=Math.min(o.hp,Math.max(1,Math.floor(d)));o.hp-=amount;o.hurtAt=this.time;a.hits++;this.log('hit',a,{target:o.side,amount,brecha,pos:cp(o.pos),hp:o.hp,...info});return amount;}
  updatePunch(p){const s=p.soco,o=this.p[1-p.side];if(!s)return;
@@ -165,7 +168,7 @@ class Battle{
   if(m.key==='transform'){if(p.transformed||o.transformed)return diz('none');p.transformed=true;p.renderKey=o.renderKey||o.key;p.types=o.types.slice();p.weight=o.weight;for(const k of STATS.slice(1))p.stats[k]=o.stats[k];p.stages={...o.stages};p.moves=o.moves.map(z=>({key:z.key,ready:this.time+.4}));return diz('status',{boost:1});}
   if(m.key==='sketch'){const k=o.lastExecuted;if(!k||['sketch','transform','teleport'].includes(k)||p.moves.some(z=>z.key===k))return diz('none');const i=p.moves.findIndex(z=>z.key==='sketch');if(i>=0)p.moves[i]={key:k,ready:this.time+.4};return diz('status',{boost:1});}
   if(m.category!=='status'&&effectiveness(m.type,o.types,this.D)===0||m.key==='thunder-wave'&&o.types.some(t=>['electric','ground'].includes(t)))return diz('immune');
-  if(o.side===1&&m.accuracy!==null&&!o.dizzyUntil&&this.roll(100)>=Math.max(85,accuracy(m,p,o)))return diz('evade');
+  if(o.side===1&&m.accuracy!==null&&((p.stages.accuracy||0)<0||(o.stages.evasion||0)>0)&&!(o.dizzyUntil>this.time)&&this.roll(100)>=Math.max(75,accuracy({...m,accuracy:100},p,o)))return diz('evade');
   if(m.category==='status'){for(const st of m.stats)this.shift(o,st.stat,st.change);diz('status');if(m.key==='thunder-wave')this.inflict(o,'paralysis');return;}
   const fixed=m.key==='counter'||m.key==='mirror-coat',crit=!fixed&&this.roll(24)===0,d=damage(m,p,o,this.D,fixed?100:85+this.roll(16),crit),e=effectiveness(m.type,o.types,this.D);
   if(!d)return diz('none');if(fixed)p.lastDamage=null;
@@ -204,6 +207,7 @@ class Battle{
   if(t<A.fuga&&d<72){A.dir=norm(add(mul(near,-1),mul(side,.5)));return;}
   const alvo=t>=A.rest-.25?Math.max(this.perto+4,Math.min(n.perto,30)):Math.max(n.perto,this.perto+21);
   if(d>alvo+8)A.dir=norm(add(near,mul(side,d<70?.35:.1)));else if(d<alvo-8)A.dir=norm(add(mul(near,-.9),mul(side,.6)));else A.dir=mul(side,.6);
+  const c=sub(V(ARENA.cx,ARENA.cy),p.pos);if(Math.hypot(c.x/ARENA.rx,c.y/ARENA.ry)>.78&&d<90)A.dir=norm(add(A.dir,mul(norm(c),.9)));
  }
  act(p,a,vec){if(a.k==='dash')return this.dash(p,a.v&&length(a.v)>.01?a.v:vec);if(a.k==='soco')return this.punch(p);return this.cast(p,p.moves[a.i]?.key);}
  step(dt,input={}){
