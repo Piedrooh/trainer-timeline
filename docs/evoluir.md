@@ -11,3 +11,11 @@ Pedido do Bruno: "no card do pokémon, adicionar um botão Evoluir, que faz o po
 - **De noite:** ele evolui dormindo, na cama. Quem voa pousa antes. Lutando, treinando ou na lancha, a ficha diz que ele está ocupado.
 - **Efeitos:** folhas prontas dos ataques (`giro`, `anel`, `flor-luz`) e a própria sprite em branco. Som: os gritos das duas espécies.
 - **Testes:** `node tools/test-ranch-evoluir.cjs` (dados e registro) e `tests/open-world/evoluir-browser.cjs` (Chromium, contas de mentira).
+
+## Revisão (31/12, "Faz uma Review agora por favor")
+
+- **Apelido perdido:** quem não tinha apelido e ganhou um no lápis (Deino chamado de Rex) voltava a ter o nome da espécie ao evoluir. `ttEvoluiSem` decide pelo nome da espécie, não pelo formato da plaquinha. Apelido igual ao nome da espécie, no [+] e no beta, conta como sem apelido.
+- **Desfazer no lápis:** o nome volta junto com a espécie, e o Diário não escreve mais a volta como evolução.
+- **Ocupado enquanto salvava:** a cena espera a luta ou o treino acabar. Antes ele era trocado no meio depois de 10 segundos. Enquanto uma evolução está em andamento, o botão some da ficha.
+- **Shiny em folha avulsa:** a evolução seguinte continua shiny (`_brilha`).
+- **Erros:** a ficha só mostra textos escritos aqui; erro de rede não aparece em inglês.
