@@ -1,12 +1,18 @@
-name: PokeRanch integration QA
+name: PokeRanch navigation integration QA
 on:
   push:
-    branches: ['codex/pr-007-integration']
+    branches: ['codex/pr-008-navigation']
     paths:
       - '.github/workflows/pokeranch-persistence-qa.yml'
       - 'tests/open-world/persistence-browser.cjs'
       - 'tests/open-world/performance-browser.cjs'
       - 'tests/open-world/performance.cjs'
+      - 'tests/open-world/navigation.cjs'
+      - 'tests/open-world/browser.cjs'
+      - 'tools/ranch-v3-engine.js'
+      - 'tools/tt.js'
+      - 'rancho.html'
+      - 'sw.js'
 permissions:
   contents: read
 jobs:
@@ -26,6 +32,7 @@ jobs:
           for file in tools/test-ranch-{diary,garden,motor,steps,water,persistence}.cjs; do node "$file" || exit 1; done
           node tests/open-world/engine.cjs
           node tests/open-world/performance.cjs
+          node tests/open-world/navigation.cjs
           python3 tools/test-page-bundles.py
       - name: Run persistence tests in Chromium
         run: |
@@ -34,6 +41,10 @@ jobs:
           node tests/open-world/persistence-browser.cjs
           DESKTOP=1 node tests/open-world/persistence-browser.cjs
           PWA=1 node tests/open-world/persistence-browser.cjs
+      - name: Verify 13-map navigation, visible travels, Dojo and reload
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pokeranch-qa/node_modules"
+          node tests/open-world/browser.cjs
       - name: Record frame metrics with synthetic populations
         run: |
           export NODE_PATH="$RUNNER_TEMP/pokeranch-qa/node_modules"
