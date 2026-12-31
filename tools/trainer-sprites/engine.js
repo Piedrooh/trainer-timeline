@@ -198,8 +198,155 @@
   ],
   "idle2FirstMs": 12000,
   "idle2RepeatMs": 24000
+}, H={
+  "paths": {
+    "land": "img/reserva/treinador/hajime-land-10cb4fe7.png",
+    "portrait": "img/reserva/treinador/hajime-portrait-9a00ed36.png",
+    "gestures": "img/reserva/treinador/hajime-gestures-79d1ff23.png",
+    "boat": "img/reserva/barco/sentado-hajime-3c10a381.png"
+  },
+  "clips": {
+    "0": {
+      "start": 0,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    "1": {
+      "start": 79,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    "2": {
+      "start": 92,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    "3": {
+      "start": 101,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    "4": {
+      "start": 64,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    "5": {
+      "start": 25,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    "6": {
+      "start": 34,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    "7": {
+      "start": 12,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    }
+  },
+  "runCounts": [
+    4,
+    6,
+    6,
+    6,
+    4,
+    6,
+    6,
+    6
+  ],
+  "idleStatic": true,
+  "runFrameMs": 110,
+  "idleDurations": [
+    1000
+  ],
+  "idle2FirstMs": 12000,
+  "idle2RepeatMs": 24000
 }, loaded={};
-  function config(gender){return gender==='solana'?F:D;}
+  function config(gender){return gender==='hajime'?H:gender==='solana'?F:D;}
   function urls(base,gender){var o={},p=config(gender).paths;Object.keys(p).forEach(function(k){o[k]=base+p[k];});return o;}
   function preload(base,gender){var p=urls(base,gender);if(typeof Image==='undefined')return p;['land','dive','portrait','boat'].forEach(function(k){if(p[k]&&!loaded[p[k]]){var im=new Image();loaded[p[k]]=im;im.src=p[k];}});return p;}
   function ready(base,key,gender){var p=preload(base,gender)[key],i=loaded[p];return !!(i&&i.complete&&i.naturalWidth);}

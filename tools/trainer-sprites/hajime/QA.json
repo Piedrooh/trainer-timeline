@@ -1,0 +1,34 @@
+{
+  "Hajime-Corrida": {
+    "frames": 44,
+    "tags": 8,
+    "source_palette_only": true,
+    "binary_alpha": true,
+    "connected": true,
+    "exact_cel_roundtrip": true
+  },
+  "Hajime-Repouso": {
+    "frames": 8,
+    "tags": 8,
+    "source_palette_only": true,
+    "binary_alpha": true,
+    "connected": true,
+    "exact_cel_roundtrip": true
+  },
+  "Hajime-Acoes": {
+    "frames": 110,
+    "tags": 12,
+    "source_palette_only": true,
+    "binary_alpha": true,
+    "connected": true,
+    "exact_cel_roundtrip": true
+  },
+  "Hajime-Poses": {
+    "frames": 54,
+    "tags": 54,
+    "source_palette_only": true,
+    "binary_alpha": true,
+    "connected": true,
+    "exact_cel_roundtrip": true
+  }
+}

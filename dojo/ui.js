@@ -149,7 +149,7 @@ function drawCharacter(p,t){const q=p.pos,side=[1,2,3].includes(p.facing)?0:1,as
  if(p.status){g.fillStyle=p.status==='burn'?'#f2a65e':p.status==='poison'?'#d9a4f2':'#f3d15c';g.beginPath();g.arc(q.x+7,q.y-4,2.2,0,Math.PI*2);g.fill();}
 }
 function draw(){
- if(!b)return;g.clearRect(0,0,352,208);bitmap(A.map,180,126,352,208,0,0,352,208);bitmap(A.trainer,0,64,24,32,39,130,24,32);
+ if(!b)return;g.clearRect(0,0,352,208);bitmap(A.map,180,126,352,208,0,0,352,208);if(A.trainerNative)bitmap(A.trainer,0,0,24,34,39,128,24,34);else bitmap(A.trainer,0,64,24,32,39,130,24,32);
  // Thin ring identifies collision boundary; not an indicated safe zone.
  g.strokeStyle='#685e4658';g.lineWidth=.7;g.beginPath();g.ellipse(E.ARENA.cx,E.ARENA.cy,E.ARENA.rx,E.ARENA.ry,0,0,Math.PI*2);g.stroke();
  for(const p of b.p){if(!p.cast)continue;let c=p.cast,u=clamp01((b.time-c.start)/c.profile.windup);g.setLineDash(u<.7?[3,2]:[]);paintShape(c.shape,p.side===1?'#e7843d55':'#e4f4f044',p.side===1?'#d46c35':'#a8d4cd',.65+.35*u);g.setLineDash([]);if(c.shape.kind==='self'){g.strokeStyle='#ffe4a0';g.beginPath();g.arc(p.pos.x,p.pos.y-6,8+8*u,0,Math.PI*2);g.stroke();}}

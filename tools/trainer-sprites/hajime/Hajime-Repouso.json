@@ -1,0 +1,202 @@
+{
+  "cell": [
+    32,
+    40
+  ],
+  "anchor": [
+    16,
+    36
+  ],
+  "frames": [
+    {
+      "duration_ms": 1000,
+      "source": {
+        "rect": [
+          0,
+          189,
+          16,
+          224
+        ],
+        "mirrored": false
+      },
+      "rect": [
+        0,
+        0,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 1000,
+      "source": {
+        "rect": [
+          16,
+          189,
+          32,
+          224
+        ],
+        "mirrored": true
+      },
+      "rect": [
+        0,
+        40,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 1000,
+      "source": {
+        "rect": [
+          32,
+          189,
+          48,
+          224
+        ],
+        "mirrored": true
+      },
+      "rect": [
+        0,
+        80,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 1000,
+      "source": {
+        "rect": [
+          48,
+          189,
+          64,
+          224
+        ],
+        "mirrored": true
+      },
+      "rect": [
+        0,
+        120,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 1000,
+      "source": {
+        "rect": [
+          64,
+          189,
+          81,
+          224
+        ],
+        "mirrored": false
+      },
+      "rect": [
+        0,
+        160,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 1000,
+      "source": {
+        "rect": [
+          48,
+          189,
+          64,
+          224
+        ],
+        "mirrored": false
+      },
+      "rect": [
+        0,
+        200,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 1000,
+      "source": {
+        "rect": [
+          32,
+          189,
+          48,
+          224
+        ],
+        "mirrored": false
+      },
+      "rect": [
+        0,
+        240,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 1000,
+      "source": {
+        "rect": [
+          16,
+          189,
+          32,
+          224
+        ],
+        "mirrored": false
+      },
+      "rect": [
+        0,
+        280,
+        32,
+        40
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "id": "S",
+      "from": 0,
+      "to": 0
+    },
+    {
+      "id": "SE",
+      "from": 1,
+      "to": 1
+    },
+    {
+      "id": "E",
+      "from": 2,
+      "to": 2
+    },
+    {
+      "id": "NE",
+      "from": 3,
+      "to": 3
+    },
+    {
+      "id": "N",
+      "from": 4,
+      "to": 4
+    },
+    {
+      "id": "NW",
+      "from": 5,
+      "to": 5
+    },
+    {
+      "id": "W",
+      "from": 6,
+      "to": 6
+    },
+    {
+      "id": "SW",
+      "from": 7,
+      "to": 7
+    }
+  ],
+  "layers": [
+    "Pose"
+  ],
+  "source": "Hajime / male lead \u2013 rip by Ragey; exact native green outfit."
+}
