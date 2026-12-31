@@ -2902,6 +2902,8 @@ function RanchV3(profiles, options) {
     ['piedro','solana'].forEach(function(g){if(!DESC){var im=new Image();im.src=u+'img/reserva/barco/sentado-'+g+'.webp?v=1';}});
     d.addEventListener('click',function(e){if(DESC||JOGO&&(JOGO.w==='mira'||JOGO.w==='encontro'))return;e.stopPropagation();fechaMenu();if(EU&&EU.nav)desce();else embarca();});
     desenhaBarco(0);}
+  /* o toque foi em outro lugar do mapa: a rota que só desvia de alguém pela boca da trilha não sai por ela */
+  function vaiPraLonge(p){var f=EU.rota&&EU.rota[EU.rota.length-1];return !!f&&Math.hypot(f[0]-p[1],f[1]-p[2])>70;}
   function distBarco(){return BARCO&&EU?Math.hypot(BARCO.x-EU.x,BARCO.y-EU.y):1e9;}
   function barcoEmCasa(){var B=BARCO;if(!B)return;if(COMP&&COMP.bordo)saiBordo(COMP);B.x=B.c.x;B.y=B.c.y;B.ang=B.c.f*7.5;B.v=0;desenhaBarco(0);}
   function embarca(){if(!BARCO||DESC)return;
@@ -3039,16 +3041,16 @@ function RanchV3(profiles, options) {
           nx=EU.x;ny=EU.y;EU.rota=[];if((O.cd||0)<=0)cutuca(O);break;}}
       if(GEN==='piedro') avancaPiedro(EU,nx,ny);
       else {EU.anda=1;EU.ft+=dt;if(EU.ft>.4/(EU.n[EU.d]||2)){EU.ft=0;EU.f++;}}
-      EU.x=nx;EU.y=ny;
+      EU.vx=nx-EU.x;EU.vy=ny-EU.y;EU.x=nx;EU.y=ny;
       if(COMP){var ra=EU.rastro||(EU.rastro=[]),ul=ra[ra.length-1];if(!ul||Math.hypot(ul[0]-nx,ul[1]-ny)>=5)ra.push([nx,ny]);if(ra.length>120)ra.shift();}   /* rastro para o companheiro */
       segueCamera();}
     else{EU.anda=0;EU.f=0;EU.fase=0;}
     desenhaEu();
-    /* chegou na ponta da trilha: passa para a área vizinha (só depois de se afastar da entrada) */
+    /* chegou na ponta da trilha: passa para a área vizinha (só depois de se afastar da entrada, e nunca andando para dentro do mapa: tocar na lancha ou no chão, parado na entrada, tirava o treinador dali) */
     var sd=C.saidas||{},perto_=false;
     for(var l in sd){var p=sd[l],dd=Math.hypot(EU.x-p[1],EU.y-p[2]);if(dd<34)perto_=true;
       var na=(l==='L'&&EU.x<18||l==='R'&&EU.x>D.w-18)&&Math.abs(EU.y-p[2])<30||(l==='T'&&EU.y<44||l==='B'&&EU.y>D.h-12)&&Math.abs(EU.x-p[1])<38;
-      if(na&&!DESC&&!(JOGO&&JOGO.alvo)&&!(EU.saiu&&performance.now()-EU.saiu<700)&&mv){var volta=C===D.cenas[p[0]]?null:Object.keys(D.cenas).filter(function(k){return D.cenas[k]===C;})[0];TECLA={};abre(p[0],volta);return;}}
+      if(na&&!DESC&&!(JOGO&&JOGO.alvo)&&!(EU.saiu&&performance.now()-EU.saiu<700)&&mv&&(l==='L'?EU.vx<=0:l==='R'?EU.vx>=0:l==='T'?EU.vy<=0:EU.vy>=0)&&(EU.vx||EU.vy||TECLA.l||TECLA.r||TECLA.u||TECLA.d)&&!vaiPraLonge(p)){var volta=C===D.cenas[p[0]]?null:Object.keys(D.cenas).filter(function(k){return D.cenas[k]===C;})[0];TECLA={};abre(p[0],volta);return;}}
     if(!perto_)EU.saiu=0;}
   var KEYS={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d'};
   addEventListener('keydown',function(e){var k=KEYS[e.code];if(!k||!EU||diarioUI&&diarioUI.shown())return;var t=e.target;if(t&&(t.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(t.tagName)))return;TECLA[k]=1;e.preventDefault();});

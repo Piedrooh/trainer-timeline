@@ -72,3 +72,4 @@ Sombras: a sombra de contato acompanha o contorno da base da peça (tocos, cerca
 - Sono: com energia sobrando ninguém passa o meio-dia dormindo, nem as Natures calmas; à tarde e à noite a rotina continua igual.
 - Boca das trilhas: ninguém para, cochila ou escolhe destino a menos de 58 px de uma saída (`tapaTrilha`, `saiDaBoca`), porque fechava a passagem do treinador.
 - Sharpedo na régua (k 1.53, escolha do Bruno em 31/12: "Aumentar o Sharpedo"). Já não cabe na proa: quem é do Lago e não cabe no casco pula na água e vai nadando do lado da lancha (`passoSegue`).
+- Saída do mapa: só conta quando o treinador anda para fora e o destino do toque é a própria saída (`vaiPraLonge`). Antes, tocar na lancha logo depois de chegar no Lago o levava de volta ao Posto.
