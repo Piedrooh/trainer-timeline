@@ -2433,24 +2433,28 @@ function RanchV3(profiles, options) {
      e, em volta, a ondinha de surfe do Ranger 2 que ele mandou (D.nado.surfe). A largura da onda é a do corpo na linha d'água, lida do próprio quadro, então serve para qualquer espécie. */
   function deAgua(m){return !!(m&&D.nado&&!m.npc&&(m.tipos&&m.tipos.length?m.tipos.indexOf('water')>=0:D.nado.agua[m.id]));}
   var LINHAG=new WeakMap();
-  function linhaDagua(m,s,ln,y){var c=LINHAG.get(s),k=ln+','+y,H=Math.min(10,y);if(!c)LINHAG.set(s,c={});if(c[k])return c[k];var im=imgG(m.at[0]),w=s[0],n=s[2],pad=[];if(!im.complete||!im.naturalWidth)return pad;
-    /* de cada quadro, onde o corpo começa e acaba logo acima das pontas da onda (nadadeira que já está dentro da água não conta): assim não sobra fresta de água do lado (Bruno, 31/12). Traço fino (bigode, ponta de rabo) não conta; no pulo, quando só um pé toca a água, a onda fica com pouco mais da metade da largura normal */
-    try{var cv=document.createElement('canvas');cv.width=w*n;cv.height=H;var g=cv.getContext('2d',{willReadFrequently:true}),R=[];g.drawImage(im,0,(s[5]||0)+ln*s[1]+y-H,w*n,H,0,0,w*n,H);var d=g.getImageData(0,0,w*n,H).data;
-      for(var f=0;f<n;f++){var a=-1,b=0;for(var i=0;i<w;i++){var h=0;for(var j=0;j<H-4;j++)if(d[(j*w*n+f*w+i)*4+3]>100)h++;if(h>3){if(a<0)a=i;b=i+1;}}if(a>=0)R[f]=[a,b];}
-      var ls=R.filter(Boolean).map(function(q){return q[1]-q[0];}).sort(function(a,b){return a-b;}),md=ls[ls.length>>1]||0;for(f=0;f<n;f++){var q=R[f];if(q&&q[1]-q[0]<md*.5)R[f]=[Math.round((q[0]+q[1]-md*.6)/2),Math.round((q[0]+q[1]+md*.6)/2)];}
-      return c[k]=R;}catch(e){return c[k]=pad;}}
+  function linhaDagua(m,s,ln,y,c){var C1=LINHAG.get(s),k=ln+','+y;if(!C1)LINHAG.set(s,C1={});if(C1[k])return C1[k];var im=imgG(m.at[0]),w=s[0],h=s[1],n=s[2],pad=[];if(!im.complete||!im.naturalWidth)return pad;
+    /* de cada quadro: [começo, fim, altura da água]. O corpo é medido logo acima das pontas da onda, para não sobrar fresta de água do lado (Bruno, 31/12); nadadeira já dentro da água e traço fino não contam.
+       A altura da água acompanha o quadro: no pulinho ou quando ele se estica o corpo afunda junto, senão os pés sairiam da água (o Politoed parecia em pé na espuma) */
+    try{var cv=document.createElement('canvas');cv.width=w*n;cv.height=h;var g=cv.getContext('2d',{willReadFrequently:true}),R=[],Q=[],f,i,j,a,b;g.drawImage(im,0,(s[5]||0)+ln*h,w*n,h,0,0,w*n,h);var d=g.getImageData(0,0,w*n,h).data;
+      function px(f,x,l){return d[(l*w*n+f*w+x)*4+3]>100;}function meio(l){l.sort(function(a,b){return a-b;});return l[l.length>>1]||0;}
+      for(f=0;f<n;f++){a=-1;b=0;for(j=0;j<h;j++){var q=0;for(i=0;i<w&&q<2;i++)if(px(f,i,j))q++;if(q>1){if(a<0)a=j;b=j+1;}}Q[f]=a<0?null:[a,b,Math.min(y+c,b)-Math.min(c,Math.round((b-a)*.4))];}
+      var alto=meio(Q.filter(Boolean).map(function(q){return q[2]-q[0];}))+2;Q.forEach(function(q){if(q&&q[2]-q[0]>alto)q[2]-=Math.min(q[2]-q[0]-alto,Math.round((q[1]-q[0])*.3));});
+      for(f=0;f<n;f++){if(!Q[f])continue;var yf=Q[f][2];a=-1;b=0;for(i=0;i<w;i++){var t=0;for(j=Math.max(0,yf-10);j<yf-4;j++)if(px(f,i,j))t++;if(t>3){if(a<0)a=i;b=i+1;}}R[f]=a>=0?[a,b,yf]:[Math.round(w/2-(m.lw||20)*.3),Math.round(w/2+(m.lw||20)*.3),yf];}
+      var md=meio(R.filter(Boolean).map(function(q){return q[1]-q[0];}));for(f=0;f<n;f++){var z=R[f];if(z&&z[1]-z[0]<md*.5)R[f]=[Math.round((z[0]+z[1]-md*.6)/2),Math.round((z[0]+z[1]+md*.6)/2),z[2]];}
+      return C1[k]=R;}catch(e){return C1[k]=pad;}}
   function tiraSurfe(W){if(!W.sfOn)return;W.sfOn=0;W.sfC='';W.el.style.clipPath='';W.sfe.style.display='none';W.renderY=null;}
   /* a onda encosta no corpo de um lado ao outro e o corte do corpo segue a curva dela. Devolve quanto o corpo desce para a linha d'água ficar em W.y */
   function surfe(W,s,ln,o){var m=W.m,F=D.nado&&D.nado.surfe,on=F&&W.nada&&!W.nd&&!m.sub&&!W.bordo&&!W.pulo&&!(W.alt>0)&&!W.emCasa&&!W.fora&&!(m.n&&W.st==='dorme')&&deAgua(m);
     if(!on){tiraSurfe(W);return 0;}
-    var k=m.k||1,ch=m.ch||24,lw=m.lw||20,c=Math.max(3,Math.min(16,Math.round(ch*(ch>lw*1.1?.32:.24)))),y=s[1]-o-c,L=linhaDagua(m,s,ln,y)[W.f]||[Math.round(s[0]/2-lw*.4),Math.round(s[0]/2+lw*.4)],n=Math.max(F.l0,Math.min(F.l1,L[1]-L[0]+2)),x0=Math.round((L[0]+L[1]-n)/2),mx=x0+(n>>1),h=n/2,sobe=n<18?2:n<28?3:4;
+    var k=m.k||1,ch=m.ch||24,lw=m.lw||20,c=Math.max(3,Math.min(16,Math.round(ch*(ch>lw*1.1?.32:.24)))),y=s[1]-o-c,L=linhaDagua(m,s,ln,y,c)[W.f]||[Math.round(s[0]/2-lw*.4),Math.round(s[0]/2+lw*.4),y],n=Math.max(F.l0,Math.min(F.l1,L[1]-L[0]+2)),x0=Math.round((L[0]+L[1]-n)/2),mx=x0+(n>>1),h=n/2,sobe=n<18?2:n<28?3:4;y=L[2];
     var chave=y+'|'+x0+'|'+n+'|'+s[0];if(!W.sfOn||W.sfC!==chave){W.sfC=chave;var p=['-300px -300px',(s[0]+300)+'px -300px',(s[0]+300)+'px '+(y-sobe-7)+'px',(x0+n)+'px '+(y-sobe-7)+'px'];for(var i=6;i>=-6;i--)p.push((x0+h+h*i/6).toFixed(1)+'px '+(y-1-sobe*(1-Math.sqrt(1-i*i/36))).toFixed(1)+'px');p.push(x0+'px '+(y-sobe-7)+'px','-300px '+(y-sobe-7)+'px');W.el.style.clipPath='polygon('+p.join(',')+')';}
     var e=W.sfe;if(!e){e=W.sfe=document.createElement('i');e.className='surfe';e.style.backgroundImage='url('+u+F.at+')';}
     if(e.parentNode!==camada)camada.appendChild(e);if(!W.sfOn){W.sfOn=1;e.style.display='';W.sfT='';}
     if(e._n!==n){e._n=n;e.style.backgroundPositionY=-16*(n-F.l0)+'px';}
     var t='translate3d('+Math.round(Math.round(W.x+(W.gdx||0)-s[0]/2)+s[0]/2+(mx-s[0]/2)*k-44)+'px,'+Math.round(W.y-10)+'px,0) scale('+k+')',z=Math.round(W.y)+(W.zg||0);
     if(W.sfT!==t+z){W.sfT=t+z;e.style.transform=t;e.style.zIndex=z;}
-    return Math.round(c*k);}
+    return Math.round((s[1]-o-y)*k);}
   function comecaBanho(W){if(W.nada||W.m.n||!C.m.f||!agua.length||CEU&&CEU.dormir||(W.banhoCd||0)>Date.now()||!nadador(W.m)||!livreP(W))return false;
     var B={m:W.m,r:W.r,h:W.h,nada:true},l=agua.filter(function(c){return Math.hypot(c[0]*T-W.x,c[1]*T-W.y)<420;}).map(function(c){var x=c[0]*T+T/2,y=c[1]*T+T-3;return [Math.hypot(x-W.x,y-W.y)+Math.random()*50,x,y];}).sort(function(a,b){return a[0]-b[0];}),p=null;
     for(var i=0;i<l.length&&!p;i++)if(noMapa(MF,l[i][1],l[i][2])&&pode(B,l[i][1],l[i][2]))p=l[i];
