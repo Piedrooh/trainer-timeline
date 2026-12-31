@@ -48,7 +48,7 @@ Sombras: a sombra de contato acompanha o contorno da base da peça (tocos, cerca
 - Jeito de cada uma das 25 Natures: tabela `GOMAJEITO`, uma sequência de passos por Nature (a família continua reconhecível).
 - Gomas: `python3 tools/encontro_gomas.py` recorta `fx/gomas.png` da folha de itens do PMD, uma célula por tipo na ordem de `TT_GOMA`. Cores de Explorers of Sky; Fada (não existia) usa a magenta e Gelo a frutinha azul-clara, porque a folha só tem 17 gomas.
 - Motor V3: `hold`, `unhold`, `gather` (ninguém de fora entra) e `disperse`. O que é salvo tem sempre todo mundo em casa.
-- Aniversário: botão da data ao lado de Trainer Card, só para quem edita. Fica em `edicoes/<regiao>__jornada` (`jornada` MM-DD, `posta`). Passada a data, o primeiro do card espera no lugar do encontro, sem prazo, até o time se reunir.
+- Sem data nem aniversário: existiu por alguns minutos em 31/12 e o Bruno mandou tirar.
 
 **Regra: toda atividade vale para todos os Pokémon e todas as Natures** (Bruno, 31/12), estejam ou não no rancho dele. Na prática:
 

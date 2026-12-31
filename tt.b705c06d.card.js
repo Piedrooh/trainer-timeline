@@ -96,7 +96,7 @@ document.addEventListener('click',function(e){
 (function(){
   var dd=document.getElementById('time-dados');if(!dd)return;
   var INFO=JSON.parse(dd.textContent),REG=INFO.r,boards=[].slice.call(document.querySelectorAll('section#card,section#hof'));if(!boards.length)return;
-  var QUEM=null,TESTE=/[?&]tt-teste/.test(location.search),ADD=[],ED={},JOR=null,EDITOR=TESTE;
+  var QUEM=null,TESTE=/[?&]tt-teste/.test(location.search),ADD=[],ED={},EDITOR=TESTE;
   /* o nome fica no último filho: em alguns cards há a Mega Stone entre o retrato e o nome */
   function lab(s){return s.lastElementChild;}
   function slots(b){return [].slice.call(b.querySelectorAll('div[style^="width:136px;display:flex;flex-direction:column"]'));}
@@ -155,7 +155,7 @@ document.addEventListener('click',function(e){
   function spriteAdd(p){var ns=ttFormaNossa(p.fm)&&p.sid==='mewtwo',a=(p.shiny?'-shiny':''),b='https://play.pokemonshowdown.com/sprites/',l=[b+(INFO.d3?'ani':'gen5ani')+a+'/'+p.sid+'.gif',b+'ani'+a+'/'+p.sid+'.gif',b+'dex'+a+'/'+p.sid+'.png',ttRetrato(p)];if(ns)l=[ttParado(p),ttRetrato(p)];   /* Mewtwo de armadura e de capa não existem no Showdown */
     return '<div style="position:relative;display:flex;align-items:flex-end;justify-content:center"><div style="position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);width:60px;height:10px;border-radius:50%;background:rgba(0,0,0,.38)"></div><img class="pk" src="'+l[0]+'" data-alt="'+l.slice(1).join(' ')+'" alt="'+p.sid+' animated sprite" style="position:relative;image-rendering:pixelated;max-height:118px;max-width:136px;transform:scale(1.25);transform-origin:50% 100%" onerror="var a=(this.dataset.alt||\'\').split(\' \').filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join(\' \');this.src=a[0];}else this.style.display=\'none\'"></div>';}
   /* monta o card do zero: tira os removidos, puxa os seguintes para frente, põe os novos e o [+] logo depois do último (Bruno, 29/12) */
-  function desenha(){secao();botaoJornada();
+  function desenha(){secao();
     [].slice.call(document.querySelectorAll('.tt-extra')).forEach(function(x){x.remove();});
     boards.forEach(function(b,bi){
       if(!b._L.length)return;   /* card sem quadradinhos de time (Piedro) */
@@ -193,29 +193,12 @@ document.addEventListener('click',function(e){
   }
   function carrega(){return Promise.all([ttLe('time'),ttLe('edicoes')]).then(function(r){
     ADD=r[0].filter(function(p){return p.regiao===REG;}).sort(function(a,b){return (a.criado||0)-(b.criado||0);});
-    ED={};JOR=null;r[1].forEach(function(e){if(e.regiao!==REG)return;if(e.jornada!==undefined&&!e.original)JOR=e;else ED[ttSlug(e.original)]=e;});desenha();});}
+    ED={};r[1].forEach(function(e){if(e.regiao===REG)ED[ttSlug(e.original)]=e;});desenha();});}
   /* botão de entrar no modo de edição, ao lado do título do Trainer Card */
   /* o login fica na tela inicial (Bruno, 29/12); aqui só mostra quem está editando */
   var h2=boards[0].querySelector('h2'),bt=document.createElement('span');bt.className='tt-entrar tt-quem';bt.hidden=true;if(h2)h2.appendChild(bt);
   ttFb().then(function(F){F.quem(function(u){QUEM=u&&u.email;EDITOR=!!u||TESTE;bt.hidden=!u;if(u)bt.textContent='Editando como '+(u.displayName||'você').split(' ')[0];desenha();});}).catch(function(e){aviso('Não carreguei o login: '+((e&&e.message)||'erro'));});
   function aviso(t){var a=document.createElement('div');a.className='tt-aviso';a.textContent=t;document.body.appendChild(a);setTimeout(function(){a.remove();},4200);}
-  /* data da jornada (encontro de equipes, 31/12): no aniversário dela o primeiro do card espera o treinador no rancho. Fica em edicoes, regiao__jornada, e só aparece para quem edita */
-  var MESES='janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro'.split(' '),bj=null;
-  function botaoJornada(){if(!h2||!boards[0]._L.length)return;if(!bj){bj=document.createElement('button');bj.type='button';bj.className='tt-entrar tt-jornada';bj.addEventListener('click',abreJornada);h2.appendChild(bj);}
-    bj.hidden=!EDITOR;var j=JOR&&/^\d\d-\d\d$/.test(JOR.jornada)?JOR.jornada.split('-').map(Number):null;bj.textContent=j?'Jornada: '+j[1]+' de '+MESES[j[0]-1]:'Pôr a data da jornada';}
-  function abreJornada(){var j=JOR&&/^\d\d-\d\d$/.test(JOR.jornada)?JOR.jornada.split('-').map(Number):null,fundo=document.createElement('div');fundo.className='tt-janela';
-    fundo.innerHTML='<div class="tt-cx" role="dialog" aria-label="Data da jornada"><div class="tt-tit">DATA DA JORNADA</div><div class="tt-campos tt-data"><label>DIA<select class="tt-dia"></select></label><label>MÊS<select class="tt-mes">'+MESES.map(function(m,i){return '<option value="'+(i+1)+'">'+m+'</option>';}).join('')+'</select></label></div>'+
-      '<div class="tt-ran"><b>ANIVERSÁRIO DO TIME</b><span class="tt-ran-t">Todo ano, nesse dia, o primeiro Pokémon do card espera você no PokeRanch para reunir o time. Ele espera até você ir.</span></div>'+
-      '<div class="tt-bts">'+(j?'<button type="button" class="tt-tira">TIRAR A DATA</button>':'')+'<button type="button" class="tt-can">CANCELAR</button><button type="button" class="tt-sal">SALVAR</button></div></div>';
-    document.body.appendChild(fundo);var $=function(c){return fundo.querySelector(c);},iD=$('.tt-dia'),iM=$('.tt-mes'),hoje=new Date();
-    function dias(){var n=new Date(2028,+iM.value,0).getDate(),v=Math.min(n,+iD.value||1);iD.innerHTML='';for(var i=1;i<=n;i++){var o=document.createElement('option');o.textContent=i;o.value=i;iD.appendChild(o);}iD.value=v;}
-    iM.value=j?j[0]:hoje.getMonth()+1;dias();iD.value=j?j[1]:hoje.getDate();iM.addEventListener('change',dias);
-    function fecha(){fundo.remove();}$('.tt-can').addEventListener('click',fecha);fundo.addEventListener('click',function(ev){if(ev.target===fundo)fecha();});
-    function grava(d){var b=$('.tt-sal');b.disabled=true;b.textContent='SALVANDO';var id=REG+'__jornada';
-      return ttFb().then(function(F){return d?F.salva('edicoes',id,{regiao:REG,jornada:d,posta:Date.now()}):F.apaga('edicoes',id);}).then(function(){fecha();return carrega();})
-        .catch(function(er){b.disabled=false;b.textContent='SALVAR';var c=(er&&er.code)||'erro';aviso(/permission/.test(c)?'O Firebase recusou a gravação para '+(QUEM||'esta conta')+'.':'Não consegui salvar: '+c);});}
-    $('.tt-sal').addEventListener('click',function(){grava(('0'+iM.value).slice(-2)+'-'+('0'+iD.value).slice(-2));});
-    if(j)$('.tt-tira').addEventListener('click',function(){grava(null);});setTimeout(function(){iD.focus();},30);}
   /* janela de adicionar / editar */
   function abre(s){
     ttEspecies().then(function(ESP){

@@ -922,7 +922,6 @@ html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
 /* time editável: [+], lápis e janela (29/12) */
 .tt-entrar{margin-left:12px;vertical-align:middle;font:700 12px/1 Nunito,system-ui,sans-serif;letter-spacing:0;padding:6px 12px;border-radius:999px;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.28);color:#fff;cursor:pointer;text-transform:none}
 .tt-entrar:hover{background:rgba(0,0,0,.45)}
-.tt-jornada{margin-top:6px}.tt-jornada[hidden]{display:none}.tt-campos.tt-data{flex-direction:row}.tt-data label{flex:1;min-width:0}
 .tt-canto{position:absolute;top:0;right:0;width:64px;height:64px;z-index:3;display:flex;align-items:flex-start;justify-content:flex-end;padding:4px}
 .tt-lapis{width:40px;height:40px;border-radius:50%;border:3px solid #fff;background:#FFCD3C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z' fill='%23181E38'/%3E%3C/svg%3E") center/22px no-repeat;cursor:pointer;opacity:0;transition:opacity .15s;box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .tt-canto:hover .tt-lapis,.tt-lapis:focus-visible{opacity:1}
