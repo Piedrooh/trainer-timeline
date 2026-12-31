@@ -35,10 +35,12 @@ function ttEvoluiFixo(eds,m,e,sh,sem){var o=(m.r||'').split(' · ')[0],s=ttSlug(
   d.regiao=m.eq;d.original=a?a.original:o;d.apelido=sem?e[1]:a&&a.apelido||(m.nm||m.r).split(' · ')[0];if(!d.nature)d.nature=m.nature||'Hardy';if(!d.fam)d.fam=TT_FAM[d.nature];if(d.ins===undefined)d.ins='';d.oculto=false;d.shiny=!!sh;
   return {col:'edicoes',id:a?a._id:m.eq+'__'+s,dados:ttEvoluiEspecie(d,e)};}
 /* veio do [+]: coleção "time", no mesmo registro */
-function ttEvoluiNovo(time,m,e){var a=(time||[]).filter(function(x){return 'x-'+x._id===m.id;})[0],d={};if(!a)return null;Object.keys(a).forEach(function(k){if(k!=='_id')d[k]=a[k];});if(!ttAreaValida(d.area))d.area=m.a;d.k=Math.max(.9,Math.min(1.6,1+e[3]/10*.15));
+function ttEvoluiNovo(time,m,e){var a=(time||[]).filter(function(x){return 'x-'+x._id===m.id;})[0],d={};if(!a)return null;Object.keys(a).forEach(function(k){if(k!=='_id')d[k]=a[k];});if(!ttAreaValida(d.area))d.area=m.a;if(d.apelido&&ttSlug(d.apelido)===ttSlug(d.nome))d.apelido='';d.k=Math.max(.9,Math.min(1.6,1+e[3]/10*.15));
   return {col:'time',id:a._id,dados:ttEvoluiEspecie(d,e)};}
 /* card do beta: continua morando onde mora, mesmo no habitat automático */
-function ttEvoluiBeta(p,e,area){p.dex=e[0];p.species=e[1];p.form=e[6]||'';if(!ttAreaValida(p.habitat))p.habitat=area;return p;}
+function ttEvoluiBeta(p,e,area){if(p.nickname&&ttSlug(p.nickname)===ttSlug(p.species))p.nickname='';p.dex=e[0];p.species=e[1];p.form=e[6]||'';if(!ttAreaValida(p.habitat))p.habitat=area;return p;}
+/* sem apelido: o nome na plaquinha é só o da espécie. Quem não tinha e ganhou um no lápis fica só com o apelido na plaquinha ("Rex"), e ele não se perde */
+function ttEvoluiSem(m,nome,especie){var s=ttSlug(nome);return s===ttSlug(especie||'')||s===ttSlug(m.diarySpecies||'')||!m.dex&&(m.r||'').indexOf(' · ')<0&&s===ttSlug(m.r);}
 /* outro aparelho já trocou a espécie dele depois que este rancho abriu. k = a espécie que está na tela */
 function ttEvoluiMudou(a,k){return !!(a&&a.dex)&&a.dex+((a.fm||a.form)?'/'+(a.fm||a.form):'')!==k;}
 /* EVOLUIR_DADOS_END */
@@ -238,7 +240,7 @@ document.addEventListener('click',function(e){
     requestAnimationFrame(passo);
   }
   requestAnimationFrame(passo);
-  setInterval(function(){if(document.hidden||!ws.length)return;var cand=ws.filter(function(w){return !w.vai});if(!cand.length)return;var W=cand[Math.floor(Math.random()*cand.length)];if(W.parado)anda(W);W.vai=1;W.d=W.x<innerWidth/2?6:2;},14000);
+  setInterval(function(){if(document.hidden||!ws.length)return;var cand=ws.filter(function(w){return !w.vai});if(!cand.length)return;var W=cand[Math.floor(Math.random()*cand.length)];if(W.parado)anda(W);W.vai=1;W.d=W.x<innerWidth/2?6:2;desenha(W);},14000);
 })();
 
 /* tela inicial: central de login com o Google para editar os times (Bruno, 29/12) */
