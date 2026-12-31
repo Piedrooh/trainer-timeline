@@ -24,9 +24,9 @@ Proposta de fluxo: no menu atual do companheiro, mostrar “Golpes úteis” ape
 
 O grupo de Follow Me não é uma segunda coleção, não muda o habitat de origem nem cria visita a amigos. Liberar membros quando contexto encerra ou passagem não é segura. Preservar limite de desempenho, sem limitar o elenco. Acompanhar o estado como temporário e verificar a regra existente de companheiro único. Testes com learnsets sintéticos, Pokémon sem golpe útil, formas, cooldown, clima, distância, cancelamento de acompanhamento e ausência de alteração em atividades autônomas.
 
-## 02 — Álbum de descobertas
+## 02 — Compêndio do Rancho (concept em discussão)
 
-Extensão do Diário do rancho, sem trocar os Trainer Cards. Observar Pokémon da coleção que o treinador já possui, registrar momentos especiais e disponibilizar filtros por Pokémon, jornada e habitat. Exemplos: primeira visita ao Lago, recanto favorito encontrado, ajuda a outro Pokémon durante treino. O álbum conta memórias distintas; deduplicar por identidade estável do Pokémon e tipo/contexto do marco, não pela espécie ou apelido. Preservar o histórico de evolução e mudança de habitat, respeitar o isolamento de conta e o save existente. Sem nova captura obrigatória, moeda ou grind. Proposta visual: pequeno painel no Diário atual, cartões compactos e sprites já disponíveis, sem reformular a tela inicial nem Android.
+**Revisão do mantenedor:** um diário/álbum que apenas acumula memórias não oferece motivo suficiente para explorar. Não implementar como objetivo isolado. A alternativa em discussão é um compêndio de colecionista com conquistas e troféus permanentes que recompensam exploração e variedade, sem tarefas diárias, manutenção ou repetição obrigatória. Exemplos propostos: Explorador (conhecer os 13 habitats), Companheiro versátil (golpes úteis em situações distintas), Mestre do Dojo (desafios variados), Vida no rancho (acontecimentos especiais). Troféus expostos no Posto ou sala de conquistas, sem limitar Pokémon ou bloquear atividades existentes. Diário pode alimentar os marcos automaticamente; deduplicar por identidade estável e evento/contexto, preservar evolução, habitat e isolamento por conta. Categorias e recompensas exatas ainda precisam ser aprovadas. Não criar o visual como checklist obrigatório nem alterar Trainer Cards/Android.
 
 ## 03 — Pequenos acontecimentos
 
