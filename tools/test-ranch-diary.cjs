@@ -37,6 +37,10 @@ assert.equal(ctx.diarioStore.entries().length,1);
 ctx.sceneSerial++;ctx.EU.x=1000;ctx.COMP.x=980;ctx.diarioCaminha(ctx.EU,0,0,.1);assert.equal(ctx.diarioStore.entries().length,1);
 ctx.ATUAL='jardim';ctx.document.hidden=true;ctx.diarioEvento('play',[b],'campo');assert.equal(ctx.diarioStore.entries().length,1);
 ctx.document.hidden=false;ctx.DESC=true;ctx.diarioEvento('play',[b],'campo');assert.equal(ctx.diarioStore.entries().length,1);
+{ // encontro de equipes: até 8 Pokémon, um por time por dia, e volta igual do armazenamento
+ const m={},io={storage:{getItem:k=>m[k]||null,setItem:(k,v)=>{m[k]=v;}}},t=Array.from({length:9},(_,i)=>({id:'t'+i,r:'Nome'+i+' · Especie',eq:'x'})),A=ctx.RanchDiaryStore(io);A.scope('t');
+ assert.equal(A.record('team',t,'centro',{from:'Time de X'}),false);assert(A.record('team',t.slice(0,8),'centro',{from:'Time de X'}));assert.equal(A.record('team',t.slice(0,5),'lago',{from:'Time de X'}),false);assert(A.record('team',t.slice(0,2),'centro',{from:'Time de Y'}));
+ assert.equal(A.record('encounter',t.slice(0,3),'centro'),false);A.flush();const B=ctx.RanchDiaryStore(io);B.scope('t');assert.deepEqual(B.entries().map(e=>e.from+e.people.length).sort().join(),'Time de X8,Time de Y2');}
 assert(source.includes("V3.finishDojo(f.winner.m,f.loser.m,f.rounds);diarioEvento('dojo'"));
 assert(source.includes("if(entrada&&V3.arrive(m,destino,entrada))diarioEvento('visit'"));
 assert(source.includes("diarioUI&&diarioUI.shown()"));

@@ -39,6 +39,17 @@ Sombras: a sombra de contato acompanha o contorno da base da peça (tocos, cerca
 - Quem mora no Lago corre quando está em terra com o treinador (Vem comigo).
 - Diário: evento `race`, um por Pokémon por dia.
 
+**Encontro de equipes** (Fase 7, conceito aprovado pelo Bruno em 31/12: "faz isso pra todos os trainers cards... e já deixa pronto pra quando outros players tiverem"; bloco "encontro de equipes" em `tt.js`, `JOGO.w==='encontro'`):
+- No Posto, a plaquinha de quem está num trainer card com 2 ou mais no rancho ganha Reunir. Time com quem só nada (`m.n`) se encontra no Lago. Quem está em mais de um card (Champions, GO) escolhe o time na própria plaquinha. De noite não reúne.
+- Fases: chega (cada um vem pela trilha do habitat dele), goma (tocar em cada um, ou E), festa. No fim ficam soltos e voltam para casa quando o treinador sai do mapa. Parar, Esc e trocar de mapa encerram sem registro.
+- Times: `TIMES`, montado em `montaTimes` com `equipes.json` (gerado por `tools/equipes.py` dentro do redesign.py, lendo os próprios cards), as edições do lápis e os Pokémon do [+] pela `regiao`. Nenhum time ou Pokémon é citado no código: card novo, ou conta nova quando houver, entra sozinho. Card que só existe no Firestore usa o slug como nome.
+- Máximo de 8 no mapa: quem não é do time sai pela trilha (os que só nadam mergulham). Time com mais de 8: vêm o tocado, o companheiro, quem nada e os primeiros do card; quem ficou de fora vem na próxima (`pokeranch-encontros:<conta>` no aparelho).
+- Lugares da roda (`lugares`): os do conceito em `RODA` e, se não couberem, os livres mais perto, pelo tamanho do corpo.
+- Jeito de cada uma das 25 Natures: tabela `GOMAJEITO`, uma sequência de passos por Nature (a família continua reconhecível).
+- Gomas: `python3 tools/encontro_gomas.py` recorta `fx/gomas.png` da folha de itens do PMD, uma célula por tipo na ordem de `TT_GOMA`. Cores de Explorers of Sky; Fada (não existia) usa a magenta e Gelo a frutinha azul-clara, porque a folha só tem 17 gomas.
+- Motor V3: `hold`, `unhold`, `gather` (ninguém de fora entra) e `disperse`. O que é salvo tem sempre todo mundo em casa.
+- Aniversário: botão da data ao lado de Trainer Card, só para quem edita. Fica em `edicoes/<regiao>__jornada` (`jornada` MM-DD, `posta`). Passada a data, o primeiro do card espera no lugar do encontro, sem prazo, até o time se reunir.
+
 **Regra: toda atividade vale para todos os Pokémon e todas as Natures** (Bruno, 31/12), estejam ou não no rancho dele. Na prática:
 
 - Quem mora no Lago também acompanha o treinador (`segue`, `saiDaAgua`, `voltaAgua` em `tools/tt.js`): pula para a margem, anda e treina em terra, sobe na lancha se couber e volta para a água na despedida. Gyarados, Sharpedo e Wishiwashi usam no Lago a folha submersa e, em terra, `m.seco` (`tools/reserva_terra.py`). Eles não viajam sozinhos entre os mapas (`pilot` continua falso; `joins` diz quem pode acompanhar).

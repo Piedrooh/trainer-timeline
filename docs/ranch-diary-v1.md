@@ -9,6 +9,7 @@ O diário não gera ações, amizade, rivalidades, deslocamentos ou batalhas.
 - Brincadeira: devolução efetiva da bolinha.
 - Corrida: corrida do Campo terminada, uma memória por Pokémon por dia (`race`).
 - Torneio: campeão e vice de cada torneio do Dojo (`tourney`), com a medalha no lugar do segundo retrato; `from` guarda se ele torceu pelo campeão e `to` é a hora, que torna cada torneio único.
+- Encontro de equipes: encontro terminado (todos ganharam a goma), uma memória por time por dia (`team`). É o único tipo com até 8 Pokémon; o nome do time vai em `from`.
 - Dojo: apenas lutas concluídas, com vencedor e perdedor (não altera a luta).
 - Reencontro: reação positiva espontânea entre membros da mesma jornada.
 - Evolução: alteração observada da espécie de um morador com ID estável, após a primeira observação. A primeira leitura não inventa histórico anterior.

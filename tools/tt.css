@@ -922,6 +922,7 @@ html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
 /* time editável: [+], lápis e janela (29/12) */
 .tt-entrar{margin-left:12px;vertical-align:middle;font:700 12px/1 Nunito,system-ui,sans-serif;letter-spacing:0;padding:6px 12px;border-radius:999px;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.28);color:#fff;cursor:pointer;text-transform:none}
 .tt-entrar:hover{background:rgba(0,0,0,.45)}
+.tt-jornada{margin-top:6px}.tt-jornada[hidden]{display:none}.tt-campos.tt-data{flex-direction:row}.tt-data label{flex:1;min-width:0}
 .tt-canto{position:absolute;top:0;right:0;width:64px;height:64px;z-index:3;display:flex;align-items:flex-start;justify-content:flex-end;padding:4px}
 .tt-lapis{width:40px;height:40px;border-radius:50%;border:3px solid #fff;background:#FFCD3C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z' fill='%23181E38'/%3E%3C/svg%3E") center/22px no-repeat;cursor:pointer;opacity:0;transition:opacity .15s;box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .tt-canto:hover .tt-lapis,.tt-lapis:focus-visible{opacity:1}
@@ -999,6 +1000,9 @@ html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
 .reserva .acoes i{width:20px;height:20px;margin:-3px;flex:none;background:url(img/reserva/fx/itens.png?v=1) 0 0/80px 20px no-repeat;image-rendering:pixelated}
 .reserva .acoes i.punho{background:url(img/reserva/fx/baloes.png?v=1) -60px -80px/260px 160px no-repeat}
 .reserva .acoes i.asa{background:url(img/reserva/fx/corrida.png?v=1) 0 0/40px 25px no-repeat}
+.reserva .acoes i.goma{background:url(img/reserva/fx/gomas.png?v=1) -20px 0/360px 20px no-repeat}
+.reserva .balao .ico.gm{background:url(img/reserva/fx/gomas.png?v=1) no-repeat}
+.reserva .goma-item{position:absolute;left:0;top:0;width:16px;height:16px;background:url(img/reserva/fx/gomas.png?v=1) no-repeat;image-rendering:pixelated;pointer-events:none;will-change:transform}
 .reserva .barril-pista{position:absolute;left:0;top:0;width:16px;height:20px;background:url(img/reserva/fx/corrida.png?v=1) -16px 0 no-repeat;image-rendering:pixelated;pointer-events:none;opacity:0;transition:opacity .4s}
 .reserva .barril-pista.on{opacity:1}
 .reserva .saida{transition:opacity .4s}.reserva .cena.corrida .saida{opacity:0}

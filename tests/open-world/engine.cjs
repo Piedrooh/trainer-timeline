@@ -56,6 +56,15 @@ for(const nature of Object.keys(c.PERFIS)){const n={id:nature,a:'campo',nature};
  assert(s.release(k));assert(!s.following(k));assert.equal(q.target,'campo');t2+=6000;assert.equal(s.trip(k,false,9,'limpo'),s.route(k,'neve','campo')[0]);
  s.follow(k);assert(s.follow({id:'other',a:'jardim',nature:'Calm'}));assert(!s.following(k));s.sendHome(k);assert.equal(q.area,'campo');
  const a0=q.affinity;let gains=[],last=a0;for(let i=0;i<9;i++){s.play(k);gains.push(q.affinity-last);last=q.affinity;}assert.deepEqual(gains.slice(0,5),[4,3,2,1,1]);assert.equal(s.play(k),'sono');t2+=700000;s.play(k);assert.equal(q.affinity-last>=1,true);}
+{ // Team gathering: members are held where they were called, nobody else comes in, and everyone goes home when the trainer leaves.
+ let t3=1e9,s=c.RanchV3(c.PERFIS,{...opts,now:()=>t3}),a={id:'ga',a:'vulcao',nature:'Hardy'},b={id:'gb',a:'campo',nature:'Jolly'},n={id:'gn',a:'lago',nature:'Calm',n:1},o={id:'go',a:'campo',nature:'Rash'};
+ [a,b,n,o].forEach(m=>s.state(m));s.gather('centro');assert(s.hold(a,'centro'));assert(s.hold(b,'centro'));assert(!s.hold({id:'x',a:'campo',npc:1},'centro'));
+ t3+=9e6;assert.equal(s.trip(a,false,12,'limpo'),null);assert.equal(s.state(a).area,'centro');
+ const q=s.state(o);q.target='jardim';q.energy=100;q.comfort=100;q.legReady=0;assert.equal(s.trip(o,false,12,'limpo'),null);assert.equal(q.target,'jardim');
+ const snap=s.snapshot();assert.equal(snap.residents.ga.area,'vulcao');assert.equal(snap.residents.gb.position,null);
+ s.follow(b);s.disperse();assert.equal(s.state(a).area,'vulcao');assert.equal(s.state(b).area,'centro');s.release(b);
+ q.legReady=0;assert.equal(s.trip(o,false,12,'limpo'),'centro');
+ s.gather('lago');assert(s.hold(n,'lago'));s.disperse();assert.equal(s.state(n).area,'lago');}
 for(const count of [30,100,300,500]){
  let sim=c.RanchV3(c.PERFIS,opts),homes=Object.keys(graph),arr=Array.from({length:count},(_,i)=>({id:'m'+i,a:homes[i%homes.length],nature:Object.keys(c.PERFIS)[i%25]}));
  arr.forEach(m=>sim.state(m));let start=performance.now(),moves=0;

@@ -51,9 +51,17 @@ function RanchV3(profiles, options) {
   function pilot(m){return !!(m.id&&!m.npc&&!m.n&&known(m.a));}
   // Anyone who lives in the ranch may walk with the trainer, swimmers too; swimmers just never travel on their own.
   function joins(m){return !!(m&&m.id&&!m.npc&&known(m.a));}
+  // Team gathering: the members stay where they were called until the trainer leaves the map, and nobody else comes in meanwhile.
+  // Runtime only: a saved snapshot always has them back home.
+  var held=Object.create(null),shut='';
+  function hold(m,area){var r=state(m);if(!r||!joins(m)||!known(area))return false;if(following(m))return true;held[m.id]=1;r.area=area;r.target=null;r.position=null;r.visitUntil=0;r.legReady=0;cnt=null;return true;}
+  function unhold(m){if(m)delete held[m.id];}
+  function gather(area){shut=known(area)?area:'';}
+  function disperse(){shut='';Object.keys(held).forEach(function(id){var r=data.residents[id];delete held[id];if(r&&id!==data.follow&&r.area!==r.home){r.area=r.home;r.target=null;r.position=null;r.nextTrip=now()+130000+random()*200000;}});cnt=null;}
+  function snapshot(){var d=JSON.parse(JSON.stringify(data));Object.keys(held).forEach(function(id){var r=d.residents[id];if(r&&id!==d.follow&&r.area!==r.home){r.area=r.home;r.target=null;r.position=null;}});return d;}
   function fresh(m){var p=profile(m);return {home:m.a,area:m.a,energy:78,social:72,curiosity:45+p[3]*.3,comfort:82,affinity:20,mood:'calm',last:now(),nextTrip:now()+60000+random()*180000,target:null,visitUntil:0,legReady:0,routine:'idle',xp:0,wins:0,losses:0,lastTouch:0,lastEmotion:0,plays:0,lastPlay:0,lastEvent:'',position:null};}
   function load(raw){
-    data=blank();cnt=null;
+    data=blank();cnt=null;held=Object.create(null);shut='';
     if(!raw||raw.version!==3)return;
     Object.keys(raw.residents||{}).forEach(function(id){
       if(!validId(id))return;
@@ -81,8 +89,9 @@ function RanchV3(profiles, options) {
     if(!m||m.npc||!validId(m.id))return null;
     var r=data.residents[m.id];
     if(!r){r=data.residents[m.id]=fresh(m);cnt=null;}
-    if(r.home!==m.a||!pilot(m)&&!following(m)&&r.area!==m.a||!known(r.area)&&r.area!==m.a){
+    if(r.home!==m.a||!pilot(m)&&!following(m)&&!held[m.id]&&r.area!==m.a||!known(r.area)&&r.area!==m.a){
       if(data.follow===m.id)data.follow='';
+      delete held[m.id];
       r.home=r.area=m.a;r.position=null;r.nextTrip=now()+120000;r.target=null;r.visitUntil=0;r.legReady=0;
     }
     if(r.target&&!known(r.target))r.target=null;
@@ -144,7 +153,7 @@ function RanchV3(profiles, options) {
   function follow(m){
     if(!m){data.follow='';cnt=null;return true;}
     var r=state(m);if(!r||!joins(m))return false;
-    data.follow=m.id;r.target=null;r.visitUntil=0;r.legReady=0;r.lastEvent='follow';cnt=null;return true;
+    delete held[m.id];data.follow=m.id;r.target=null;r.visitUntil=0;r.legReady=0;r.lastEvent='follow';cnt=null;return true;
   }
   function accompany(m,area){var r=state(m);if(!r||!following(m)||!known(area))return false;r.area=area;r.position=null;cnt=null;return true;}
   // Returns false when there is no walkable way home: the caller sends the resident straight home.
@@ -187,7 +196,7 @@ function RanchV3(profiles, options) {
   // A resident moves one adjacent leg at a time; home never changes through travel.
   function trip(m,night,hour,weather){var r=state(m),k=r&&r.area+'>'+r.target,out=trip0(m,night,hour,weather);if(r&&r.area+'>'+r.target!==k)cnt=null;return out;}
   function trip0(m,night,hour,weather){
-    var r=state(m);if(!r||!pilot(m)||following(m))return null;
+    var r=state(m);if(!r||!pilot(m)||following(m)||held[m.id])return null;
     var t=now(),period=night?'night':phase(Number.isFinite(hour)?hour:12);
     var returning=period==='evening'&&!crowded(m)||period==='night'||m.a==='dojo'&&period==='afternoon'||r.energy<35||r.comfort<25;
     if(returning){if(r.area===r.home){r.target=null;return null;}r.target=r.home;}
@@ -218,6 +227,7 @@ function RanchV3(profiles, options) {
     if(r.target===r.area){r.target=null;return null;}
     var path=route(m,r.area,r.target);
     if(!path||!path.length){r.target=null;r.nextTrip=t+45000;return null;}
+    if(shut&&path[0]===shut){r.legReady=t+12000;return null;}   // a team is gathered there: wait next door
     return path[0];
   }
   function arrive(m,area,entry){
@@ -232,5 +242,5 @@ function RanchV3(profiles, options) {
   function defer(m,ms){var r=state(m);if(r)r.legReady=now()+ms;}
   function position(m,area,x,y,d){var r=state(m);if(r&&r.area===area&&Number.isFinite(x)&&Number.isFinite(y))r.position={area:area,x:x,y:y,d:Math.floor(clamp(d,0,7,0))};}
   load(options.initial);
-  return {load:load,state:state,pilot:pilot,joins:joins,pop:pop,crowded:crowded,tick:tick,bond:bond,encounter:encounter,touch:touch,weight:weight,winProbability:winProbability,chooseWinner:chooseWinner,finishDojo:finishDojo,recentPair:recentPair,trip:trip,arrive:arrive,route:route,routine:routine,defer:defer,position:position,following:following,follow:follow,accompany:accompany,release:release,sendHome:sendHome,play:play,snapshot:function(){return JSON.parse(JSON.stringify(data));}};
+  return {load:load,state:state,pilot:pilot,joins:joins,pop:pop,crowded:crowded,tick:tick,bond:bond,encounter:encounter,touch:touch,weight:weight,winProbability:winProbability,chooseWinner:chooseWinner,finishDojo:finishDojo,recentPair:recentPair,trip:trip,arrive:arrive,route:route,routine:routine,defer:defer,position:position,following:following,follow:follow,accompany:accompany,release:release,sendHome:sendHome,play:play,hold:hold,unhold:unhold,gather:gather,disperse:disperse,snapshot:snapshot};
 }
