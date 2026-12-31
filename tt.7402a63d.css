@@ -1042,3 +1042,6 @@ html.descanso .reserva .acoes{display:none!important}
 
 /* descanso e papel de parede: o fundo da página fica atrás do mapa e não precisa animar */
 html.descanso .bg,html.descanso .spark{display:none!important}
+
+/* prévia ?luzes=1: luzes e brilhos num canvas só por mapa */
+.reserva canvas.junta{left:0;top:0;border-radius:0;background:none;image-rendering:auto}
