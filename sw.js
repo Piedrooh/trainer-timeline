@@ -2,7 +2,7 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-7c8fa008b6',IMG='tt-img-1',PMD='tt-pmd-1';
+var CACHE='tt-9aa41d62f0',IMG='tt-img-1',PMD='tt-pmd-1';
 var FILES=[
 "./",
 "app.js",
@@ -49,6 +49,8 @@ var FILES=[
 "index.html",
 "jornada.css",
 "manifest.webmanifest",
+"mapa-reserva/mapa.css",
+"mapa-reserva/mapa.js",
 "rancho-ui.75315e55.css",
 "rancho-ui.js",
 "rancho.html",
@@ -70,9 +72,9 @@ var FILES=[
 "regiao/unova-white-2.html",
 "regiao/unova-white.html",
 "torneio.json",
+"tt.11a52ae6.ranch.js",
 "tt.1f805a03.card.js",
 "tt.3e31b24b.home.js",
-"tt.756f9b26.ranch.js",
 "tt.be54db6e.css",
 "velocidade.json"
 ];
@@ -82,8 +84,8 @@ self.addEventListener('install',function(e){
     var first=FILES.filter(function(p){return p==='./'||p==='index.html'||p==='rancho.html'||/^tt\./.test(p)||p==='app.js';});
     var queue=first.concat(FILES.filter(function(p){return first.indexOf(p)<0;}));
     function batch(){if(!queue.length)return Promise.resolve();return c.addAll(queue.splice(0,4).map(nova)).then(batch);}
-    // A aba Expedições muda sem trocar de nome: confere com o site em vez de reaproveitar a cópia de até 10 minutos.
-    function nova(p){return /^(?:expedicoes|dojo)\//.test(p)?new Request(p,{cache:'no-cache'}):p;}
+    // A aba Expedições e o Mapa da reserva mudam sem trocar de nome: confere com o site em vez de reaproveitar a cópia de até 10 minutos.
+    function nova(p){return /^(?:expedicoes|dojo|mapa-reserva)\//.test(p)?new Request(p,{cache:'no-cache'}):p;}
     return batch();
   }).then(function(){
     // Atualiza apenas o treinador, sem apagar os mapas já baixados.

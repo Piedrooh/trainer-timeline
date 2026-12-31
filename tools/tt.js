@@ -1755,7 +1755,7 @@ function RanchV3(profiles, options) {
 
   /* aba Expedições (Bruno, 31/12: "Pode subir"): as regras e o painel ficam em expedicoes/expedicoes.js; aqui só a ligação com o rancho.
      Só consulta: nenhum botão leva ao mapa. Os dados só são baixados quando a aba é aberta. */
-  var expedUI=null,EXPL=null,EXP_P=null,EXP_IDS={};
+  var mapaUI=null,expedUI=null,EXPL=null,EXP_P=null,EXP_IDS={};
   /* DOJO_MANUAL_V1_START: isolated, read-only action practice. The old mural tournament remains independent. */
   var DOJO_MANUAL=null;
   function fechaDojoManual(){
@@ -1792,7 +1792,7 @@ function RanchV3(profiles, options) {
     frame.src=u+'dojo/arena.html';ambiente();
   }
   /* DOJO_MANUAL_V1_END */
-  function painelAberto(){return !!(DOJO_MANUAL||EXPL||diarioUI&&diarioUI.shown()||quadroUI&&quadroUI.aberto()||expedUI&&expedUI.aberto());}
+  function painelAberto(){return !!(DOJO_MANUAL||EXPL||diarioUI&&diarioUI.shown()||quadroUI&&quadroUI.aberto()||expedUI&&expedUI.aberto()||mapaUI&&mapaUI.aberto());}
   function expedJson(n){return fetch(u+'expedicoes/'+n+'.json').then(function(r){if(!r.ok)throw 0;return r.json();});}
   function expedDados(){if(!EXP_P){EXP_P=Promise.all([expedJson('catalogo'),expedJson('aptidoes')]).then(function(r){EXP_IDS=r[1].moradores||{};return Expedicoes(r[0],r[1],expedGuardado());});EXP_P.catch(function(){EXP_P=null;});}return EXP_P;}
   function expedGuardado(){try{return JSON.parse(localStorage.getItem('pokeranch-expedicoes-v1:'+V3scope));}catch(e){return null;}}
@@ -1830,6 +1830,26 @@ function RanchV3(profiles, options) {
         var pe=w[4][d]||0,co=o.raso?Math.max(2,Math.min(9,Math.round((m.ch||24)*.17))):0,af=Math.round(co*k*.6),h=co?w[1]-pe-co:w[1];
         g.drawImage(ras,0,0,w[0],h,Math.round(x-w[0]*k/2),Math.round(y-(w[1]-pe)*k)+af,w[0]*k,h*k);if(co)onda(g,x,y-co*k+af-4,(m.lw||20)*k*.95+6,o.raso);}});
   }
+
+  /* MAPA_RESERVA_V1_START ---------- mapa da reserva (Bruno, 31/12: "Convive, antes do Android") ----------
+     A tela é de mapa-reserva/mapa.js, que não conhece o motor; aqui só se monta o que ela lê, e só com o mapa aberto. */
+  function criaMapaRancho(){
+    var h1=document.querySelector('.reserva .comandos h1');if(DESC||!h1||typeof criaMapaReserva!=='function')return null;
+    function quem(m){return {id:m.id,nome:(m.nm||m.r).split(' · ')[0],m:m};}
+    function onde(m){var s=null;try{s=V3.state(m);}catch(e){}return s&&D.cenas[s.area]?s.area:m.a;}
+    return criaMapaReserva({base:u,titulo:h1,palco:box,
+      nomes:[].reduce.call(document.querySelectorAll('.reserva .ir'),function(o,b){o[b.dataset.ir]=NOMES[b.dataset.ir];return o;},{}),
+      aoAbrir:function(){if(expedUI)expedUI.fecha();TECLA={};if(EU)EU.rota=[];fechaMenu();},
+      estado:function(){var g={},c={},f=null,q=corDia(hora());
+        Object.keys(D.cenas).forEach(function(a){g[a]=[];c[a]=climaDe(a);});
+        D.mons.forEach(function(m){if(m.npc||!m.id)return;var r=quem(m),a=onde(m);if(V3.following(m)){f=r;a=ATUAL;g[a].unshift(r);}else if(g[a])g[a].push(r);});
+        return {atual:ATUAL,eu:EU?[EU.x,EU.y]:null,com:f,comArea:ATUAL,clima:c,gente:g,cor:Math.min.apply(null,q)>250?'':'rgb('+q.map(Math.round)+')'};},
+      treinador:function(){var i=document.createElement('i');i.style.cssText='display:block;width:'+EUF[0]+'px;height:'+EUF[1]+'px;background:url('+u+'img/reserva/treinador/'+(GEN||'piedro')+'.png?v=5) 0 0 no-repeat';return i;},
+      /* a folha de andar de cada um, de frente, recortada no tamanho do corpo */
+      retrato:function(r){var m=r.m,w=m.w,i=document.createElement('i'),k=Math.min(m.k||1,46/(m.ch||24),66/(m.lw||20)),L=Math.min(w[0],(m.lw||20)+10),pe=w[4][0]||0,A=Math.min(w[1]-pe,(m.ch||24)+8);
+        i.style.cssText='display:block;flex:none;width:'+L*k+'px;height:'+A*k+'px;background-repeat:no-repeat;background-size:'+m.at[1]*k+'px '+m.at[2]*k+'px;background-position:'+-(w[0]-L)/2*k+'px '+-((w[5]||0)+w[1]-pe-A)*k+'px';i.style.backgroundImage='url('+JSON.stringify(m.at[0])+')';return i;}});
+  }
+  /* MAPA_RESERVA_V1_END */
 
   /* V3_SAVE_GUARD_START */
   function validV3Save(raw){return !!raw&&raw.version===3&&!!raw.residents&&typeof raw.residents==='object'&&!Array.isArray(raw.residents);}
@@ -1935,7 +1955,7 @@ function RanchV3(profiles, options) {
     var chave='pokeranch-v3:'+String(uid||'visitante');
     if(V3ready&&V3scope===chave)return;
     /* Uma visita capturada pela conta anterior jamais grava com o próximo escopo. */
-    fechaDojoManual();fechaExpedConta();posicoesV3();salvaV3();V3scope=chave;var old={data:null,writable:false};
+    fechaDojoManual();fechaExpedConta();if(mapaUI)mapaUI.fecha();posicoesV3();salvaV3();V3scope=chave;var old={data:null,writable:false};
     try{old=loadV3Protected(localStorage,chave);}catch(e){}
     V3saveWritable=old.writable;limpaAvisoSaveV3();if(!V3saveWritable)avisoSaveV3();V3.load(old.data);V3.setRoster(D.mons);if(DESC)V3.follow(null);V3ready=true;V3scope=chave;
     D.mons.forEach(function(m){V3.tick(m,{offline:true,activity:'rest'});});
@@ -2453,7 +2473,7 @@ function RanchV3(profiles, options) {
     clearTimeout(CHAO_T);CHAO_T=setTimeout(function(){if(!chaoOk()&&chaoImg.dataset.src===CHAO_SRC){CHAO_N++;tentaChao();}},12000);}
   setInterval(function(){if(CHAO_SRC&&!document.hidden&&chaoImg.complete&&!chaoImg.naturalWidth){CHAO_N++;tentaChao();}},20000);
   var ATUAL=null;
-  function abre(nome,de,semSalvar){if(!D.cenas[nome])return;if(DOJO_MANUAL)fechaDojoManual();if(EXPL)fechaExpedConta();if(!semSalvar){posicoesV3();salvaV3();}fechaMenu();acabaJogo();dispersa();gardenEnd();limpaCenas(1);paraT(1);COMP=null;companheiroVai(nome);sceneSerial++;stepAudio.reset();waterAudio.reset();motorAudio.reset();gradeProxima=null;ATUAL=nome;setTimeout(ambiente,60);setTimeout(poeEntrada,0);
+  function abre(nome,de,semSalvar){if(!D.cenas[nome])return;if(DOJO_MANUAL)fechaDojoManual();if(EXPL)fechaExpedConta();if(!semSalvar){posicoesV3();salvaV3();}fechaMenu();acabaJogo();dispersa();gardenEnd();limpaCenas(1);paraT(1);COMP=null;companheiroVai(nome);sceneSerial++;stepAudio.reset();waterAudio.reset();motorAudio.reset();gradeProxima=null;ATUAL=nome;if(mapaUI)setTimeout(function(){mapaUI.muda(ATUAL);},0);setTimeout(ambiente,60);setTimeout(poeEntrada,0);
     C=D.cenas[nome];if(!C)return;
     document.querySelectorAll('.reserva .ir').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.ir===nome);});
     if(camada)camada.remove();camada=document.createElement('div');camada.className='cena';mapa.appendChild(camada);
@@ -4358,6 +4378,7 @@ function RanchV3(profiles, options) {
   EUB.forEach(function(b){b.addEventListener('click',function(){GEN=GEN===b.dataset.eu?null:b.dataset.eu;try{GEN?localStorage.setItem('reserva-eu',GEN):localStorage.removeItem('reserva-eu');}catch(e){}marcaEu();criaEu();poeCompanheiro();});});
   try{diarioUI=criaDiario();}catch(e){console.warn('Diário indisponível',e);}
   try{expedUI=criaExpedicoesRancho();}catch(e){console.warn('Expedições indisponíveis',e);}
+  try{mapaUI=criaMapaRancho();}catch(e){console.warn('Mapa indisponível',e);}
   marcaEu();
   escala();var h=location.hash.slice(1);abre(D.cenas[h]?h:'centro');
   if(DESC)contaV3(null);
