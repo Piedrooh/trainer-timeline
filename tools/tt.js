@@ -1871,7 +1871,7 @@ function RanchV3(profiles, options) {
     var el=camada&&camada.querySelector('.mural-bt');if(el&&el.isConnected)try{el.focus({preventScroll:true});}catch(e){}
   }
   /* o laço de um morador com cada um dos outros: 'amigo', 'rival' ou nada, e quanto falta para a rivalidade (1 = já são rivais) */
-  function dojoLaco(a,b){var A={m:a},B={m:b},e=V3.bond(a,b),v=e&&Number.isFinite(e.value)?e.value:0;return rival(A,B)?['rival',1]:amigo(A,B)?['amigo',Math.max(.25,Math.min(1,v/100))]:['',Math.max(0,Math.min(1,-v/30))];}
+  function dojoLaco(a,b){var A={m:a},B={m:b},e=V3.bond(a,b),v=e&&Number.isFinite(e.value)?e.value:0;return rival(A,B)?['rival',1]:amigo(A,B)?['amigo',Math.min(1,.25+.75*Math.max(0,v)/100)]:['',Math.max(0,Math.min(1,-v/30))];}
   function dojoCena(cena){
     function abs(x){return new URL(u+'img/reserva/cena/'+x,location.href).href;}
     var n=camada&&camada.querySelector(':scope > .noite'),luz=n&&n.style.display!=='none'?n.style.backgroundColor||'':'';
@@ -1922,13 +1922,16 @@ function RanchV3(profiles, options) {
     /* uma luta terminada: só o que já existe no motor do rancho e no Diário, e uma vez por luta */
     function dojoGrava(q){
       var a=por.get(String(q.vencedor)),b=por.get(String(q.perdedor)),t=performance.now();
-      if(!V3ready||!a||!b||a===b||q.luta!==session.luta+1||t-session.hora<3000)return;session.luta=q.luta;session.hora=t;
+      if(!V3ready||!a||!b||a===b||!(q.luta>session.luta)||!Number.isInteger(q.luta)||t-session.hora<3000)return;session.luta=q.luta;session.hora=t;
       var antes=dojoLaco(a,b),r=V3.training(a,b,Math.max(1,Math.min(9,Math.round(+q.rounds)||3)),antes[0]==='amigo');if(!r)return;
       diarioEvento('dojo',[a,b],'dojo');if(diarioUI)diarioUI.schedule();salvaV3();
       manda({type:'pokeranch-dojo-gravado-v1',luta:q.luta,amizade:r.affinity,antes:antes,depois:dojoLaco(a,b)});
     }
     var session={el:el,frame:frame,message:msg,margens:avisaMargens,luta:0,hora:-1e9,timeout:0};DOJO_MANUAL=session;
-    window.addEventListener('message',msg);window.addEventListener('resize',avisaMargens);close.addEventListener('click',fechaDojoManual);el.addEventListener('cancel',function(e){e.preventDefault();fechaDojoManual();});
+    window.addEventListener('message',msg);window.addEventListener('resize',avisaMargens);close.addEventListener('click',fechaDojoManual);
+    /* voltar do aparelho: na luta volta para a escolha, na escolha sai. Se o navegador fechar o painel por conta própria, o rancho retoma */
+    el.addEventListener('cancel',function(e){e.preventDefault();if(!close.hidden||!frame.contentWindow){fechaDojoManual();return;}try{frame.contentWindow.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));}catch(x){fechaDojoManual();}});
+    el.addEventListener('close',function(){if(DOJO_MANUAL===session)fechaDojoManual();});
     try{el.showModal();}catch(e){fechaDojoManual();return;}
     session.timeout=setTimeout(function(){if(DOJO_MANUAL===session)close.hidden=false;},12000);
     frame.src=u+'dojo/arena.html';ambiente();try{frame.focus();}catch(e){}
