@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-base="../../"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa da reserva</title>
+<meta name="claude:search" content="Protótipo de um mapa com 13 habitats ligados por trilhas. Cada habitat mostra miniatura, clima e quantos moradores estão lá. Tocar num habitat destaca as trilhas e quem está nele. Dados de exemplo.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="mapa.css">
+</head><body>
+<section class="folha" aria-labelledby="titulo">
+  <header><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg><h1 id="titulo">Mapa da reserva</h1><span class="x" aria-hidden="true">×</span></header>
+  <div class="mapa">
+    <svg class="trilhas" aria-hidden="true"></svg>
+    <div class="grade" role="group" aria-label="Habitats"></div>
+    <ul class="legenda" aria-label="Legenda"></ul>
+    <div class="ficha" aria-live="polite"></div>
+  </div>
+</section>
+<footer class="prova"><span>Protótipo com dados de exemplo</span><div class="cenas" role="group" aria-label="Trocar o exemplo"></div></footer>
+<script src="grafo.js"></script><script src="exemplo.js"></script><script src="mapa.js"></script>
+</body></html>

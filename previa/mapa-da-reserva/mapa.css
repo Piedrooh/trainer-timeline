@@ -1,0 +1,87 @@
+@font-face{font-family:Round;font-weight:500;font-display:swap;src:url(../../fonts/m-plus-rounded-1c-latin-500-normal.woff2)}
+@font-face{font-family:Round;font-weight:700;font-display:swap;src:url(../../fonts/m-plus-rounded-1c-latin-700-normal.woff2)}
+@font-face{font-family:Round;font-weight:800;font-display:swap;src:url(../../fonts/m-plus-rounded-1c-latin-800-normal.woff2)}
+:root{color-scheme:light;--fx:url(../../img/reserva/fx/at-icones-97c0f6d6.webp);--tinta:#214e4b;--verde:#137f76;--ambar:#ffb510}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;gap:10px;padding:14px 20px 10px;color:var(--tinta);font:700 14px/1.3 Round,Nunito,sans-serif;background:radial-gradient(ellipse at 85% 14%,#efffad,transparent 56%),radial-gradient(ellipse at 12% 80%,#74e4c5,transparent 67%),linear-gradient(#b4f6bf,#91ead4)}
+button{font:inherit;color:inherit;cursor:pointer}
+/* a folha é o molde do Diário e das Expedições */
+.folha{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:14px 22px 20px;background:#d9f0c6;border:2px solid #42a99b;border-radius:20px;box-shadow:0 8px 24px #17675e42}
+header{display:flex;align-items:center;gap:9px}
+header svg{width:22px;height:22px;stroke:var(--verde);stroke-width:2.2;fill:none;stroke-linejoin:round}
+h1{margin:0;font:800 20px/1.3 Round,Nunito,sans-serif}
+.mapa{position:relative;flex:1;min-height:0;padding-top:22px;container-type:size;display:grid;grid-template-rows:minmax(0,1fr)}
+.grade{--w:min(16cqw,24cqh);--h:calc(var(--w)*.59);grid-area:1/1;display:grid;grid-template:repeat(5,var(--h))/repeat(5,var(--w));justify-content:space-between;align-content:space-between;pointer-events:none}
+.trilhas{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.trilhas path{fill:none;stroke-linejoin:round;stroke-linecap:butt}
+.trilhas .borda{stroke:#b98a57;stroke-width:14}.trilhas .chao{stroke:#e3bd86;stroke-width:9}
+.trilhas .borda.on{stroke:#d98a00;stroke-width:17}.trilhas .chao.on{stroke:#ffd879;stroke-width:10}
+.hab.aqui,.hab.com{z-index:1}
+.hab{position:relative;pointer-events:auto;padding:0;border:0;background:none;border-radius:15px;text-align:left}
+.foto{position:absolute;inset:0;border-radius:14px;overflow:hidden;border:3px solid #fff;box-shadow:0 0 0 1.5px #42a99b,0 4px 0 1px #3f7f5e88;background:#cfe6d8}
+.foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;image-rendering:auto}
+.foto:after{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#0a2622e0 75%)}
+.hab strong{position:absolute;left:10px;right:8px;bottom:7px;color:#fff;font-size:14px;line-height:1.12;text-shadow:0 1px 2px #06201c}
+.hab:hover .foto{box-shadow:0 0 0 3px #42a99b,0 4px 0 2px #45887955}
+.hab:focus-visible{outline:3px solid #0d5f8c;outline-offset:5px}
+.hab[aria-pressed=true] .foto{border-color:var(--ambar);box-shadow:0 0 0 2px #d98a00,0 5px 0 2px #d98a0088}
+.n{position:absolute;right:-7px;top:-8px;display:grid;place-items:center;min-width:27px;height:27px;padding:0 6px;border-radius:14px;background:#fffef5;border:2px solid var(--verde);color:#0f5a53;font:800 14px/1 Round,Nunito,sans-serif}
+.n.zero{border-color:#9db3aa;color:#5c736b}
+.clima{display:block;flex:none;width:26px;height:26px;border-radius:50%;background:#1d5561 no-repeat center;border:2px solid #fff;image-rendering:pixelated;overflow:hidden;position:relative}
+.hab>.clima{position:absolute;left:-7px;top:-8px;width:30px;height:30px}
+/* tudo recorte das folhas que o rancho já usa (img/reserva/fx) */
+.clima:after{content:'';position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;background:var(--fx) no-repeat}
+.sol:after{background-position:-20px 0}.chuva:after{background-position:-160px 0}.brasas:after{background-position:-140px 0}
+.neve:after{inset:0;width:auto;height:auto;margin:0;background:url(../../img/reserva/fx/neve.png) -29px -14px no-repeat,url(../../img/reserva/fx/neve.png) -8px 2px no-repeat}
+.granizo:after{background:url(../../img/reserva/fx/granizo.png) 0 0}
+.areia{background:#8a5a34}.areia:after{inset:0;width:auto;height:auto;margin:0;background:url(../../img/reserva/fx/areia.png) -130px -2px}
+.tempestade:after{width:12px;height:22px;margin:-11px -6px;background:url(../../img/reserva/fx/golpe-electric-158fd822.webp) -2px 0/94px auto}
+.nuvens:after{width:22px;height:14px;margin:-7px -11px;background:#f3f8ff;-webkit-mask:url(../../img/reserva/fx/nuvens.png) -24px -5px/240px auto;mask:url(../../img/reserva/fx/nuvens.png) -24px -5px/240px auto}
+.neblina:after{width:26px;height:20px;margin:-10px -13px;background:url(../../img/reserva/fx/neblina.png) -1px 1px/60px auto;filter:brightness(1.25)}
+.marca{position:absolute;gap:2px;left:50%;bottom:calc(100% - 14px);transform:translateX(-50%);display:flex;align-items:flex-end;pointer-events:none;filter:drop-shadow(0 2px 1px #0a262299)}
+.sp{display:block;flex:none;background-repeat:no-repeat;image-rendering:pixelated}
+@keyframes quadros{to{background-position-x:var(--fim)}}
+.legenda{position:absolute;right:0;top:12px;margin:0;padding:0;list-style:none;display:flex;gap:18px;font-size:14px}
+.legenda li{display:flex;align-items:center;gap:7px;height:34px}.legenda .n{position:static}
+.ficha{position:absolute;left:0;bottom:0;width:calc(41cqw - 12px);height:36.5cqh;padding:12px 16px;border-radius:16px;background:#fffef5;overflow:auto;scrollbar-width:thin}
+.ficha h2{margin:0;font:800 19px/1.2 Round,Nunito,sans-serif}
+.ficha p{display:flex;align-items:center;gap:7px;margin:5px 0 8px;font-weight:500}
+.ficha p span+span{margin-left:8px}
+.gente{display:flex;flex-wrap:wrap;gap:4px 10px;margin:0;padding:0;list-style:none}
+.gente li{display:grid;justify-items:center;width:78px}
+.palco{display:flex;align-items:flex-end;justify-content:center;height:54px;padding-bottom:3px;width:78px;overflow:hidden}
+.gente small{font-size:12px;font-weight:700}
+.gente .com small{color:#0f6b62;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.prova{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:13px}
+.cenas{display:flex;flex-wrap:wrap;gap:6px}
+.cenas button{min-height:36px;padding:5px 13px;border:0;border-radius:20px;background:#fffffff2;box-shadow:0 2px 0 #45887944}
+.cenas button[aria-pressed=true]{background:#137f76;color:#fff}
+.cenas button:focus-visible{outline:3px solid #0d5f8c;outline-offset:2px}
+.limpo .prova{display:none}
+.limpo body{padding-bottom:14px}
+@media(max-width:700px){
+  body{padding:10px 0 8px;gap:8px}
+  .folha{overflow-y:auto;overscroll-behavior:contain;padding:12px 14px 12px;border-width:2px 0 0;border-radius:22px 22px 0 0}
+  .mapa{min-height:690px;grid-template-rows:minmax(0,1fr) 150px;padding-top:26px;gap:16px;container-type:inline-size}
+  .grade{--w:16.6cqw;--h:min(76px,14.5%)}
+  .foto{border-radius:12px;border-width:2px}
+  .hab strong{left:5px;right:1px;bottom:5px;font-size:12px;font-weight:700;letter-spacing:-.045em}
+  .hab strong{left:4px;right:0;font-size:11.5px}
+  .hab>.clima{left:-6px;top:-9px;width:26px;height:26px}
+  .hab>.n{right:-6px;top:-9px;min-width:24px;height:24px;padding:0 5px;font-size:13px}
+  .marca{bottom:calc(100% + 1px)}
+  .trilhas .borda{stroke-width:11}.trilhas .chao{stroke-width:7}.trilhas .borda.on{stroke-width:13}.trilhas .chao.on{stroke-width:8}
+  .legenda{flex-direction:column;gap:1px;top:0;font-size:13px}.legenda li{height:29px}
+  .ficha{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 1px #42a99b55,0 -3px 12px #17675e2e;grid-area:2/1;width:auto;height:auto;padding:10px 14px}
+  .gente{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.gente li{flex:none;width:70px}
+  .palco{width:70px}
+  .prova{padding:0 14px}.cenas button{min-height:40px;padding:5px 11px}
+  .limpo body{padding:10px 0 0}
+}
+@media(prefers-reduced-motion:no-preference){.aqui .marca{animation:oi 1.6s ease-in-out infinite}@keyframes oi{50%{translate:0 -3px}}}
+@media(max-width:380px){.grade{--w:18cqw}}
+@media(max-height:700px) and (min-width:701px){.ficha{padding:9px 14px}.ficha h2{float:left;margin-right:14px;line-height:26px}.ficha p{margin:0 0 4px;font-size:13px}.gente{clear:both;gap:2px 0}.gente li{width:25%}.palco{width:100%;height:44px}.gente small{font-size:11.5px;line-height:1.2}}
+.x{display:none}.dentro .x{display:grid;place-items:center;margin-left:auto;width:34px;height:34px;border-radius:50%;background:#fffef5;font:500 27px/1 system-ui,sans-serif}
+.dentro body{padding:0;background:none}
+@media(min-width:701px){.dentro .folha{border-radius:16px;box-shadow:none}}

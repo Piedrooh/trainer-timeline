@@ -1,0 +1,20 @@
+/* Dados sintéticos: nenhum save, card ou apelido entra aqui. O formato imita o que o motor já entrega:
+   `area` de cada morador (V3.snapshot().residents[id].area), a área aberta, o companheiro e climaDe(nome). */
+window.EXEMPLO=(function(){
+  var P={minun:[24,32,4,325,10],togekiss:[32,48,8,162,19],sprigatito:[24,48,7,186,17],ambipom:[40,64,6,217,25],porygonz:[24,64,16,110,31,'Porygon-Z'],rufflet:[24,48,5,260,16],'silvally-s':[32,72,14,110,26],swellow:[32,64,14,110,24],unfezant:[32,48,4,325,18],wyrdeer:[40,48,14,110,14],
+  chesnaught:[40,56,8,162,19],heracross:[40,56,6,217,21],'joltik-s':[24,24,10,130,5],roserade:[32,48,4,325,18],simisage:[32,56,4,325,22],'snivy-s':[32,40,4,325,14],sunflora:[32,56,16,110,21],thwackey:[32,56,11,118,22],'farfetchd-galar':[32,40,4,325,13,'Farfetch’d'],'lucario-s':[32,56,6,217,21],primeape:[32,56,8,162,21],incineroar:[32,48,4,325,16],
+  ampharos:[32,64,7,186,25],'manectric-s':[40,48,14,110,14],'melmetal-s':[56,64,7,186,25],pawmi:[24,40,8,162,12],pikachu:[40,56,6,217,21],florges:[40,48,4,325,18],'floette-eternal':[32,64,8,162,31,'Floette'],munna:[24,40,6,217,21],'kirlia-s':[24,40,9,144,14],'meowstic-f':[32,56,6,217,22,'Meowstic'],
+  clodsire:[48,40,11,118,9],skuntank:[40,56,6,217,18],umbreon:[24,48,14,110,15],kingambit:[40,64,2,600,25],'naganadel-s':[40,72,7,186,33],clawitzer:[40,56,4,325,23],dratini:[32,40,4,325,12],empoleon:[32,56,4,325,21],greninja:[32,56,7,186,22],politoed:[32,64,5,260,25],quaquaval:[40,64,2,600,25],'samurott-s':[48,48,4,325,15],wishiwashi:[24,40,8,162,19],
+  aegislash:[32,56,8,162,23],golett:[32,48,5,260,17],'krookodile-s':[40,48,4,325,16],'lycanroc-dusk':[48,56,14,110,18,'Lycanroc'],mudsdale:[56,64,14,110,21],tyrantrum:[56,72,14,110,28],cetitan:[88,64,14,110,21],glalie:[32,64,8,162,29],'mamoswine-s':[48,48,9,144,16],'ninetales-alola':[40,40,14,110,12,'Ninetales'],
+  'axew-s':[32,40,4,325,14],'deino-s':[32,32,6,217,9],'garchomp-s':[48,56,6,217,19],'goodra-hisui':[48,72,7,186,29,'Goodra'],salamence:[56,56,14,110,16],'zygarde-10':[40,40,14,110,11,'Zygarde'],armarouge:[32,56,15,110,21],charmeleon:[32,56,6,217,21],'combusken-s':[24,48,5,260,18],darmanitan:[40,56,7,186,19],emboar:[40,64,7,186,24],rapidash:[40,56,14,110,18],talonflame:[40,64,4,325,29],'typhlosion-s':[32,56,4,325,22],scizor:[32,64,6,217,23]};
+  var A={centro:'minun togekiss sprigatito',campo:'ambipom porygonz rufflet silvally-s swellow unfezant wyrdeer',floresta:'chesnaught heracross joltik-s roserade simisage snivy-s sunflora thwackey',dojo:'lucario-s farfetchd-galar primeape incineroar',usina:'pikachu ampharos manectric-s melmetal-s pawmi',celeiro:'',
+    jardim:'florges floette-eternal munna kirlia-s meowstic-f',escura:'umbreon clodsire skuntank kingambit naganadel-s',lago:'greninja clawitzer dratini empoleon politoed quaquaval samurott-s wishiwashi',montanha:'lycanroc-dusk aegislash golett krookodile-s mudsdale tyrantrum',neve:'ninetales-alola cetitan glalie mamoswine-s',
+    vale:'garchomp-s axew-s deino-s goodra-hisui salamence zygarde-10',vulcao:'typhlosion-s armarouge charmeleon combusken-s darmanitan emboar rapidash talonflame'};
+  var R={};Object.keys(A).forEach(function(a){A[a].split(' ').filter(Boolean).forEach(function(id){R[id]={area:a};});});R.scizor={area:'centro'};
+  /* cada sprite: largura, altura, quadros, ms por quadro, linhas vazias embaixo, nome (se não for o do arquivo) */
+  /* o que climaDe(nome) devolve em cada momento, pela tabela CLIMA do rancho */
+  var verdes='centro floresta campo jardim dojo usina lago'.split(' '),brancas='escura vale neve montanha'.split(' '),nevoa='centro floresta escura lago montanha'.split(' ');
+  function clima(q){var o={vulcao:'brasas',celeiro:null};verdes.forEach(function(a){o[a]=q==='fechado'?(a==='usina'?'tempestade':'chuva'):'sol';});
+    brancas.forEach(function(a){o[a]=q==='fechado'?{escura:'chuva',vale:'areia',montanha:'areia',neve:'neve'}[a]:'nuvens';});if(q==='manha')nevoa.forEach(function(a){o[a]='neblina';});return o;}
+  return {sprites:P,residents:R,atual:'centro',follow:'scizor',clima:clima};
+})();
