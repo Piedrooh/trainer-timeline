@@ -26,3 +26,7 @@ O retrato tem 40 × 40 pixels. Em `ladoRosto` (tools/tt.js), cada pixel dele ocu
 `sw.js` confere com o site todo arquivo sem hash no nome a cada versão nova. Sem isso, a versão nova guardava o `ficha/ficha.js` velho e os balões voltavam ao ícone.
 
 Quem só tem o rosto normal (15 moradores) mostra esse rosto com o ícone da emoção no canto (`.canto` em tools/tt.css).
+
+## O que cada rosto quer dizer (revisão de 31/12)
+
+`ROSTO` em tools/tt.js: Feliz = contente (`alegria`, `nota`); Alegre = festa, carinho, vitória (`musica`, `coracao`); Surpreso = foi chamado ou levou susto (`emocao`); Inspirado = curioso (`curioso`); Preocupado = dúvida, espera, solidão (`duvida`); Atordoado = molhado, sem graça, fugindo (`suor`); Suspirando = cansado ou com calor (`cansado`, `sono`) e, com o z no canto, dormindo (`dorme`); Determinado = pronto para lutar, aquecendo (`batalha`); Bravo = briga (`raiva`); Com dor = perdeu ou tropeçou (`dor`). `ICONE` diz qual ícone usam os sentidos que não têm um só deles. O rosto do balão é o mesmo que a ficha mostra para aquele humor.

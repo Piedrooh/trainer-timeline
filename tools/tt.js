@@ -640,16 +640,18 @@ function RanchV3(profiles, options) {
   /* balões de reação com os ícones do PMD que o Bruno subiu (29/12): linha da folha e número de quadros */
   var BAL={alegria:[0,2],musica:[0,2],amor:[1,1],emocao:[2,9],duvida:[3,10],raiva:[4,8],batalha:[5,13],sono:[6,10],suor:[7,1]};
   var ITEM={bola:0,coracao:1,nota:2,laco:3,amor:1,musica:2};   /* folha de itens do PMD (Bruno, 30/12): célula de cada peça em fx/itens.png */
-  function svgIco(t){if(/^goma-/.test(t))return '<i class="ico gm" style="background-position:'+(-16*t.slice(5))+'px 0"></i>';if(t==='jardim')return '<i class="ico garden-leaf" aria-hidden="true"></i>';if(ITEM[t])return '<i class="ico it" style="background-position:'+(-16*ITEM[t])+'px 0"></i>';var b=BAL[t]||BAL.alegria;return '<i class="ico" style="background-position:0 '+(-16*b[0])+'px;--n:'+b[1]+(b[1]>1?';animation:icoB '+(b[1]*.09).toFixed(2)+'s steps('+b[1]+') infinite':'')+'"></i>';}
+  function svgIco(t){if(/^goma-/.test(t))return '<i class="ico gm" style="background-position:'+(-16*t.slice(5))+'px 0"></i>';if(t==='jardim')return '<i class="ico garden-leaf" aria-hidden="true"></i>';if(ITEM[t])return '<i class="ico it" style="background-position:'+(-16*ITEM[t])+'px 0"></i>';var b=BAL[ICONE[t]||t]||BAL.alegria;return '<i class="ico" style="background-position:0 '+(-16*b[0])+'px;--n:'+b[1]+(b[1]>1?';animation:icoB '+(b[1]*.09).toFixed(2)+'s steps('+b[1]+') infinite':'')+'"></i>';}
   /* o rosto no lugar do ícone (Bruno, 31/12): cada balão de emoção mostra o retrato do próprio Pokémon. Objetos (goma, folha do jardim) e gente seguem com o ícone;
      se o retrato ainda não chegou, aparece o ícone e ele troca sozinho. fixo: o treino usa o quadro do ícone como tempo do toque */
-  var ROSTO={alegria:['Happy','Joyous','Inspired'],musica:['Joyous','Happy','Inspired'],nota:['Inspired','Joyous','Happy'],coracao:['Joyous','Happy','Inspired'],amor:['Joyous','Happy','Inspired'],emocao:['Surprised','Inspired','Joyous'],duvida:['Stunned','Surprised','Worried'],raiva:['Angry','Shouting','Determined'],batalha:['Determined','Shouting','Angry'],sono:['Sigh','Dizzy'],suor:['Worried','Stunned','Surprised']};
+  var ROSTO={alegria:['Happy','Joyous','Inspired'],nota:['Happy','Joyous','Inspired'],musica:['Joyous','Happy','Inspired'],coracao:['Joyous','Happy','Inspired'],amor:['Joyous','Happy','Inspired'],emocao:['Surprised','Inspired','Joyous'],curioso:['Inspired','Surprised','Happy'],duvida:['Worried','Stunned','Surprised'],suor:['Stunned','Worried','Surprised'],cansado:['Sigh','Dizzy','Worried'],sono:['Sigh','Dizzy'],dorme:['Sigh','Dizzy'],raiva:['Angry','Shouting','Determined'],batalha:['Determined','Shouting','Angry'],dor:['Pain','Dizzy','Stunned']};
+  /* sentidos que só o rosto distingue: qual ícone usam. dorme mostra o rosto de olhos fechados com o z no canto */
+  var ICONE={curioso:'duvida',cansado:'suor',dor:'suor',dorme:'sono'};
   var RETR=typeof criaRetratos==='function'?criaRetratos(u):null;
   function balao(W,t,fixo){if(!W.bl){W.bl=document.createElement('span');W.bl.className='balao';W.el.appendChild(W.bl);folha(W);}
     var b=W.bl,q=null,v=b.vez=(b.vez||0)+1;b.t=t;
     if(RETR&&!fixo&&ROSTO[t]&&!W.m.npc&&!W.eu)q=RETR.agora(W.m,ROSTO[t],function(){if(b.vez===v&&b.classList.contains('on')&&b.isConnected)balao(W,t);});
     /* só existe o rosto normal: ele aparece com o ícone da emoção no canto, senão o balão não diria nada */
-    b.innerHTML=q?'<i class="rosto" style="'+q.css+'"></i>'+(q.nome==='Normal'?'<b class="canto">'+svgIco(t)+'</b>':''):svgIco(t);b.classList.toggle('rt',!!q);if(q)cabeRosto(W);else{b.style.margin='';b.classList.remove('liso');}
+    b.innerHTML=q?'<i class="rosto" style="'+q.css+'"></i>'+(q.nome==='Normal'||t==='dorme'?'<b class="canto">'+svgIco(t)+'</b>':''):svgIco(t);b.classList.toggle('rt',!!q);if(q)cabeRosto(W);else{b.style.margin='';b.classList.remove('liso');}
     b.classList.remove('sai');void b.offsetWidth;b.classList.add('on');}
   /* o retrato é maior que o ícone: não sai do mapa e não cobre o do vizinho */
   /* o retrato tem 40 pixels: ampliado ou reduzido pela metade do caminho, os olhos somem (Bruno, 31/12: "quebrados" no PC). Cada pixel dele ocupa
@@ -703,7 +705,7 @@ function RanchV3(profiles, options) {
     if(!melhor)return;var AQ=melhor[5]||null;if(AQ)AQ.ocupado=1;var solta=function(){if(AQ)AQ.ocupado=0;};W.treinando=1;W.luta=1;W.st='vai';W.chegou=0;W.vt=0;W.tx=melhor[0];W.ty=melhor[1];W.lado0=melhor[4]<0?2:6;W.rota=rota(W,melhor[0],melhor[1]);folha(W);
     preparaG(W);var t0=performance.now(),prazo=Math.max(12000,Math.hypot(W.tx-W.x,W.ty-W.y)*55),espera=function(){if(serial!==sceneSerial||W.fora||W.torneio){W.treinando=0;solta();return;}
       if(!W.chegou&&performance.now()-t0<prazo){setTimeout(espera,250);return;}if(!W.chegou){W.treinando=0;W.luta=0;W.st='para';folha(W);solta();return;}
-      W.perfil=1;var l=noDojo?[{s:W.m.i,t:.5,b:'suor'},{s:W.m.i,t:.1,b:0}]:[{s:W.m.i,t:.4}],n=noDojo?5+Math.floor(Math.random()*4):3+Math.floor(Math.random()*3);
+      W.perfil=1;var l=noDojo?[{s:W.m.i,t:.5,b:'batalha'},{s:W.m.i,t:.1,b:0}]:[{s:W.m.i,t:.4}],n=noDojo?5+Math.floor(Math.random()*4):3+Math.floor(Math.random()*3);
       var tpq=AQ&&tipoG(W);for(var k=0;k<n;k++){if(tpq&&k===n-1){acordaAlvo(AQ);l=l.concat(passosG(W,{A:AQ,tp:tpq}));break;}l.push({s:W.m.ba,n:1,alvo:[melhor[2],melhor[3]],aq:AQ,ult:k===n-1,g:AQ?{soco:1,A:AQ}:0});l.push({s:W.m.i,t:.25+Math.random()*.3});}
       l.push({s:W.m.i,t:AQ?1.6:1});fila(W,l,25);W.treinoFim=1;W.soltaAlvo=solta;};
     espera();}
@@ -940,7 +942,7 @@ function RanchV3(profiles, options) {
     if(t==='alegria'||t==='emocao'||t==='musica'||t==='nota'||t==='coracao'){var h=m.x[m.x.length-1];if(h)l.push({s:h,n:2});}
     else if(t==='amor'){var p=m.x[0];if(p)l.push({s:p,n:2});}
     else if(t==='raiva'&&m.ba)l.push({s:m.ba,n:1});
-    else if(t==='sono'&&m.z)l.push({s:m.z,t:4+Math.random()*3});
+    else if(t==='sono'&&m.z)l.push({s:m.z,t:4+Math.random()*3,b:'dorme'});
     else l.push({s:m.i,t:1.2});
     return l;}
   /* ultimo: quem dá o último golpe. plano: com especiais (só no Dojo); nos encontros pelos mapas é só de perto, com a faísca do tipo */
@@ -2233,7 +2235,7 @@ function RanchV3(profiles, options) {
           /* na hora do descanso cochila até recuperar a energia; já descansado, só de vez em quando (revisão de 31/12: as Natures calmas passavam o meio-dia inteiro dormindo) */
           if((mem.energy<24||mem.routine==='rest'&&r<(mem.energy<86?.45:hora()>=18?.2:.06))&&m.z){W.st='dorme';folha(W);W.tt=15+Math.random()*10;return;}
           if((W.humorCd||0)<Date.now()&&r<.30){
-            var ico={tired:'sono',lonely:'duvida',uncomfortable:'suor',curious:'emocao',excited:'alegria',frustrated:'raiva'}[mem.mood];
+            var ico={tired:'sono',lonely:'duvida',uncomfortable:'suor',curious:'curioso',excited:'musica',frustrated:'raiva'}[mem.mood];
             if(ico){W.humorCd=Date.now()+60000;fila(W,reacao(W,ico,0),6);return;}
           }
         }
@@ -2599,7 +2601,7 @@ function RanchV3(profiles, options) {
           var espera=function(){if(C!==D.cenas.dojo||serial!==sceneSerial)return;if(DOJO_MANUAL){TD=setTimeout(espera,300);return;}if(TOR||A.torneio||B.torneio){[A,B].forEach(function(W){if(!W.torneio){W.luta=0;W.st='para';W.tt=1;folha(W);}});TD=setTimeout(arena,4000);return;}limpaArena([A,B]);if(!(A.chegou&&B.chegou)){TD=setTimeout(espera,300);return;}
             encaraLuta(A,B);var rounds=4+Math.floor(Math.random()*3),vence=V3.chooseWinner(A.m,B.m)===A.m?A:B,perde=vence===A?B:A,g=golpes(A,B,rounds,vence,1);
             A.finalCombate=B.finalCombate={pending:2,winner:vence,loser:perde,rounds:rounds,scope:V3scope};
-            var fimV=[{s:vence.m.i,t:.5},{s:vence.m.x[vence.m.x.length-1]||vence.m.i,n:2,b:'alegria'}],fimP=[{s:perde.m.hu,n:1,b:'suor'},{s:perde.m.i,t:1.6}];
+            var fimV=[{s:vence.m.i,t:.5},{s:vence.m.x[vence.m.x.length-1]||vence.m.i,n:2,b:'musica'}],fimP=[{s:perde.m.hu,n:1,b:'dor'},{s:perde.m.i,t:1.6}];
             fila(A,[{s:A.m.i,t:1.4,b:'batalha'},{s:A.m.i,t:.1,b:0}].concat(g[0],A===vence?fimV:fimP),40);
             fila(B,[{s:B.m.i,t:1.4,b:'batalha'},{s:B.m.i,t:.1,b:0}].concat(g[1],B===vence?fimV:fimP),40);
             perde.treinar=1;TD=setTimeout(arena,9000+Math.random()*7000);};   /* mais batalhas (Bruno, 30/12); quem perde vai treinar */
@@ -2805,7 +2807,7 @@ function RanchV3(profiles, options) {
       else if(esc){b.dataset.acao='time';b.textContent=TIMES[n].n;b.setAttribute('aria-label','Reunir o '+nomeTime(TIMES[n]).replace(/^T/,'t'));}else{b.innerHTML=icoItem(ACOES[n][1])+ACOES[n][0];b.setAttribute('aria-label',ACOES[n][0]+' '+apelido(W));}
         b.addEventListener('click',function(){var X=esc&&MENU&&MENU.escA;fechaMenu();W.el.classList.remove('on');if(X)X.faz(n);else if(esc)pedeReuniao(W,n);else faz(W,n);});MENU.el.lastChild.appendChild(b);});MENU.lg=0;if(foco)MENU.el.querySelector('button').focus({preventScroll:true});}
     if(!MENU.lg){MENU.lg=MENU.el.offsetWidth;MENU.al=MENU.el.offsetHeight;}
-    MENU.sobe+=((W.el.querySelector('.balao.on')?W.bl&&W.bl.classList.contains('rt')?RT+5:23:0)-MENU.sobe)*Math.min(1,dt*14);   /* abre espaço para o balão de reação */
+    MENU.sobe+=((W.el.querySelector('.balao.on')?W.bl&&W.bl.classList.contains('rt')?(parseFloat(W.bl.style.getPropertyValue('--rt'))||18)+5:23:0)-MENU.sobe)*Math.min(1,dt*14);   /* abre espaço para o balão de reação */
     var alto=(W.m.ch||24)*(W.m.k||1)+W.alt+4+MENU.sobe,meia=MENU.lg/2/S+3,x=Math.max(vx0+meia,Math.min(vx0+vw-meia,W.x)),y=W.y-alto,baixo=y-MENU.al/S<vy0+2;
     MENU.el.style.transformOrigin=baixo?'50% 0':'50% 100%';
     MENU.el.style.transform='translate3d('+x.toFixed(1)+'px,'+(baixo?W.y+8:y).toFixed(1)+'px,0) translate(-50%,'+(baixo?'0':'-100%')+') scale('+(1/S).toFixed(4)+')';}
@@ -3200,8 +3202,8 @@ function RanchV3(profiles, options) {
     if(J.tq-J.copia>.4)J.copia=0;
     passada(c,v,dt);
     if(b!==undefined&&c.x>=b-6){var i=c.lado>9?1:0;
-      if(empurra||J.voa&&(q.ombro||q.afoba)){var bate=q.afoba&&Math.random()<q.erra;if(!J.voa||q.ombro||bate)treme(J.b[c.k],i);if(q.ombro)c.imp=.22;if(bate){c.trop=.35;balao(W,'suor');some(W,.9);}}   /* o afobado que voa ou empurra também esbarra feio */
-      else if(!J.voa&&c.alt<7){c.trop=.6*(q.cai||1);if(q.volta)c.imp=q.volta;c.pt=-1;c.alt=0;treme(J.b[c.k],i);balao(W,'suor');some(W,.9);}
+      if(empurra||J.voa&&(q.ombro||q.afoba)){var bate=q.afoba&&Math.random()<q.erra;if(!J.voa||q.ombro||bate)treme(J.b[c.k],i);if(q.ombro)c.imp=.22;if(bate){c.trop=.35;balao(W,'dor');some(W,.9);}}   /* o afobado que voa ou empurra também esbarra feio */
+      else if(!J.voa&&c.alt<7){c.trop=.6*(q.cai||1);if(q.volta)c.imp=q.volta;c.pt=-1;c.alt=0;treme(J.b[c.k],i);balao(W,'dor');some(W,.9);}
       else if(q.raspa)treme(J.b[c.k],i);
       c.k++;c.erra=undefined;}
     if(J.voa)c.voo=c.ch?Math.max(0,c.voo-40*dt):c.voo+Math.max(-70*dt,Math.min(70*dt,(q.ombro?10:q.raspa?18:30)-c.voo));
@@ -3224,7 +3226,7 @@ function RanchV3(profiles, options) {
     if(J.w==='corre'){J.tc-=dt;var r=J.tc<0?-1:irAte(W,J.bx,J.by,Math.max(8,W.r*.8+5),R.v*1.15,dt);if(!r)return;
       if(r<0){J.leva='eu';J.w='mira';J.t=45;J.voo=null;fila(W,reacao(W,'duvida',0),0);diz('Não deu para chegar lá. Jogue em outro lugar');return;}
       para1(W,{x:J.bx,y:J.by});if(J.voo)return;
-      if(pe==='cu'&&!J.cheirou){J.cheirou=1;fila(W,[{s:W.m.i,t:1,b:'duvida'},{s:W.m.i,t:.05,b:0}],0);return;}
+      if(pe==='cu'&&!J.cheirou){J.cheirou=1;fila(W,[{s:W.m.i,t:1,b:'curioso'},{s:W.m.i,t:.05,b:0}],0);return;}
       J.cheirou=0;
       if(pe==='fi'&&W.m.ba){rebate(J,W);return;}
       som('bola-pega',.16);J.leva='ele';
@@ -3378,9 +3380,9 @@ function RanchV3(profiles, options) {
       if(p.k==='fim'){tiraGoma(W);E.comeu=1;J.tr=Math.max(J.tr,1.5);fila(W,[pulinho(W,1,'alegria'),{s:i,t:.25,b:0}],0);return;}
       if(p.k==='pula'){fila(W,[pulinho(W,p.a||1,'nota'),{s:i,t:.1,b:0}],0);return;}
       if(p.k==='golpe'){if(W.m.ba){W.d=EU.x>=W.x?2:6;W.perfil=1;fila(W,[{s:W.m.ba,n:p.a||1,b:'batalha'},{s:i,t:.4,b:0}],0);}return;}
-      if(p.k==='pose'){var q=W.m.x[1]||W.m.x[0]||i;fila(W,[{s:q,n:Math.max(1,Math.round(.9/dur(q))),b:'emocao'},{s:i,t:.2,b:0}],0);return;}
-      if(p.k==='cochila'){fila(W,[{s:W.m.z||i,t:60,b:'sono'}],0);E.dorme=1;return;}
-      if(p.k==='cheira'){if(E.g)para1(W,E.g);var ch=[];for(var a=0;a<(p.a||1);a++)ch.push({s:i,t:1,b:'duvida'},{s:i,t:.3,b:0});fila(W,ch,0);return;}
+      if(p.k==='pose'){var q=W.m.x[1]||W.m.x[0]||i;fila(W,[{s:q,n:Math.max(1,Math.round(.9/dur(q))),b:'batalha'},{s:i,t:.2,b:0}],0);return;}
+      if(p.k==='cochila'){fila(W,[{s:W.m.z||i,t:60,b:'dorme'}],0);E.dorme=1;return;}
+      if(p.k==='cheira'){if(E.g)para1(W,E.g);var ch=[];for(var a=0;a<(p.a||1);a++)ch.push({s:i,t:1,b:'curioso'},{s:i,t:.3,b:0});fila(W,ch,0);return;}
       if(p.k==='costas'){W.d=(dirDe(EU.x-W.x,EU.y-W.y)+4)%8;E.cos=1;fila(W,[{s:i,t:.8,b:'suor'},{s:i,t:.1,b:0}],0);return;}
       if(p.k==='olha'){para1(W,EU);fila(W,[{s:i,t:.8}],0);return;}
       if(p.k==='pausa'){fila(W,[{s:i,t:p.a||1}],0);return;}
@@ -3392,7 +3394,7 @@ function RanchV3(profiles, options) {
     if(E.comeu&&!E.la2){if((E.tv=(E.tv||8)-dt)>0&&!irAte(W,E.x,E.y,6,v,dt))return;E.la2=1;}
     para1(W,EU);
     if(!E.ganhou&&(E.oc-=dt)<=0){E.oc=3.5+Math.random()*3;var pe=W.m.pe;E.vz=!E.vz;   /* esperando a vez: mostra a goma que quer e, na outra vez, o jeito dele */
-      fila(W,E.vz?[{s:i,t:2,b:'goma-'+celGoma(W.m)},{s:i,t:.05,b:0}]:pe==='ag'?[pulinho(W,2,'emocao'),{s:i,t:.05,b:0}]:[{s:i,t:1.6,b:{fi:'emocao',tr:'sono',cu:'duvida',ge:'nota',re:'suor',ar:'nota'}[pe]||'nota'},{s:i,t:.05,b:0}],0);}}
+      fila(W,E.vz?[{s:i,t:2,b:'goma-'+celGoma(W.m)},{s:i,t:.05,b:0}]:pe==='ag'?[pulinho(W,2,'emocao'),{s:i,t:.05,b:0}]:[{s:i,t:1.6,b:{fi:'emocao',tr:'sono',cu:'curioso',ge:'nota',re:'suor',ar:'nota'}[pe]||'nota'},{s:i,t:.05,b:0}],0);}}
   function passoEncontro(J,dt){
     if(J.saem.length)passoSaem(J,dt);
     if((J.td=(J.td||0)-dt)<=0&&J.dizer)J.dizer='';
@@ -3587,7 +3589,7 @@ function RanchV3(profiles, options) {
   function minhaT(){return TOR.par.indexOf(TOR.E.seu)>=0;}
   function chamadaT(){return (TOR.L.riv?'Rivais: ':TOR.E.win.length===6?'Final: ':'')+nomeT(TOR.par[0])+' x '+nomeT(TOR.par[1]);}
   function pulaT(){var T=TOR,L=T.L;if(!L||T.f==='fimluta'||T.f==='entra'){if(T.f==='entra')T.pula=1;return;}var g=resolveT(L);L.q.forEach(function(q){var a=T.alvo[q.id],W=doT(q.id);if(W)poeT(W,a[0],a[1],a[2]);});venceT(g);}
-  function venceT(g){var T=TOR,L=T.L,a=doT(L.q[g].id),b=doT(L.q[1-g].id),x=a&&a.m.x[a.m.x.length-1];T.g=g;T.f='fimluta';T.t=T.E.win.length===6?.9:1.7;if(a)tocaT(a,x||a.m.i,'alegria');if(b)tocaT(b,b.m.hu||b.m.i,'suor');
+  function venceT(g){var T=TOR,L=T.L,a=doT(L.q[g].id),b=doT(L.q[1-g].id),x=a&&a.m.x[a.m.x.length-1];T.g=g;T.f='fimluta';T.t=T.E.win.length===6?.9:1.7;if(a)tocaT(a,x||a.m.i,'musica');if(b)tocaT(b,b.m.hu||b.m.i,'dor');
     T.E.win.push(L.q[g].id);if(T.E.win.length<7)guardaT(T.E);dizT(nomeT(L.q[g].id)+(T.E.win.length===7?' venceu a final!':' passou!'));}
   function vezT(){var T=TOR,L=T.L,q=L.q[L.vez],W=doT(q.id),meu=q.id===T.E.seu;L.q.forEach(function(z){var o=doT(z.id);if(o){tocaT(o,o.m.i,0);o.d=T.alvo[z.id][2];}});T.forte=false;T.tocou=0;
     T.carga=(q.j.carga||.5+Math.random()*.7)*(.95+Math.random()*.15);T.brilho=q.j.brilho;T.pt=-(q.j.pausa||.3)*.5;T.q0=-1;T.f=meu?'punho':'pausa';T.t=(q.j.pausa||.3)*.7+.12;
@@ -3877,7 +3879,7 @@ function RanchV3(profiles, options) {
   function animaA(W,s,n){var ini=0,t=0;s=s||W.m.i;return function(dt){if(!ini){ini=1;poseA(W,s);t=dur(s)*(n||1)+.6;}t-=dt;if(W.volta<(n||1)&&t>0)return false;paraA(W);return true;};}
   function pulaA(W,n,h,s){var t=0,ini=0;s=s||.36;return function(dt){if(!ini){ini=1;paraA(W);}t+=dt;W.alt=t<n*s?Math.abs(Math.sin(t/s*Math.PI))*(h||6):0;return t>=n*s;};}
   function saltoA(W,x,y,alto,s){var t=0,x0,y0;s=s||.45;return function(dt){if(!t){x0=W.x;y0=W.y;W.d=dirDe(x-W.x,y-W.y);W.st='anda';folha(W);}t+=dt||.001;var p=Math.min(1,t/s);W.x=x0+(x-x0)*p;W.y=y0+(y-y0)*p;W.alt=Math.sin(p*Math.PI)*(alto||18);if(p<1)return false;W.alt=0;paraA(W);return true;};}
-  function dormeA(W,s,ate){var ini=0;return function(dt){if(!ini){ini=1;W.cur=null;W.st=W.m.z?'dorme':'para';folha(W);bal(W,'sono',2.4);}s-=dt;return s<=0||!!(ate&&ate());};}
+  function dormeA(W,s,ate){var ini=0;return function(dt){if(!ini){ini=1;W.cur=null;W.st=W.m.z?'dorme':'para';folha(W);bal(W,'dorme',2.4);}s-=dt;return s<=0||!!(ate&&ate());};}
   function fogeA(W,S,v){var alvo_=null,t=3;return function(dt){t-=dt;if(!alvo_){var F=S.pega,b=-1e9;for(var i=0;i<18;i++){var a=Math.random()*6.283,g=50+Math.random()*80,x=W.x+Math.cos(a)*g,y=W.y+Math.sin(a)*g*.8,d=(F?Math.hypot(x-F.x,y-F.y):g)-(EU?Math.max(0,Math.hypot(x-EU.x,y-EU.y)-95)*1.5:0);if(d>b&&pode(W,x,y)&&!coberto(x,y)&&!tapaTrilha(x,y)&&reto(W,W.x,W.y,x,y)){b=d;alvo_=[x,y];}}if(!alvo_)return t<2.4;}return t<=0||irAte(W,alvo_[0],alvo_[1],6,v,dt)!==0;};}
   function* contente(W,n){bal(W,'nota',1.8);yield pulaA(W,n||3,6);}
   /* solta o ataque: olha para o alvo, faz a pose de ataque e segue */
@@ -3940,14 +3942,14 @@ function RanchV3(profiles, options) {
     /* refrescar quem está com calor */
     'water-sport':{max:9,pode:function(W){var h=hora();return (ATUAL==='vale'||ATUAL==='vulcao')&&h>=7&&h<18.5&&pertoA(W.x,W.y,280,soltoA).length>0;},faz:function(W,S){
       var l=pertoA(W.x,W.y,280,soltoA).slice(0,3),d=EU.x>W.x?-1:1,ax=W.r+22,vg=l.map(function(O,i){var h=largoA(O)*.5;ax+=i?h:h*.6;var q=[ax,[6,-20,24,-4][i]];ax+=h+4;return q;});entra(S,W,function*(){W.d=d>0?2:6;folha(W);for(var i=0;i<3;i++){efeitoA('agua',W.x+30*d,W.y-14,{dur:1.15,k:1.1});yield animaA(W,W.m.ba,1);}bal(W,'nota');yield pulaA(W,2,5);});
-      l.forEach(function(O,i){entra(S,O,function*(){bal(O,'suor',1.2);yield esperaA(O,.4+i*.1,W);yield vaiA(O,W.x+d*vg[i][0],W.y+vg[i][1],{d:6,v:ritmo(O).v*1.2,s:4});for(var k=0;k<2;k++){efeitoA('respingo',O.x+(k?6:-5),O.y-altoA(O)*.6,{dur:.4});yield pulaA(O,1,7);}yield* contente(O,4);anima1(O,10,35);});});}},
+      l.forEach(function(O,i){entra(S,O,function*(){bal(O,'cansado',1.2);yield esperaA(O,.4+i*.1,W);yield vaiA(O,W.x+d*vg[i][0],W.y+vg[i][1],{d:6,v:ritmo(O).v*1.2,s:4});for(var k=0;k<2;k++){efeitoA('respingo',O.x+(k?6:-5),O.y-altoA(O)*.6,{dur:.4});yield pulaA(O,1,7);}yield* contente(O,4);anima1(O,10,35);});});}},
     /* fonte quente no lago de gelo: um testa com o pé e pula de susto */
     'eruption':{fica:1,max:62,pode:function(W){if(ATUAL!=='neve'||noiteA())return 0;var p=pocaA(W);if(!p)return 0;return p.d>230?{longe:'Chegue mais perto do lago de gelo'}:p;},faz:function(W,S,P){fonteA(W,S,P);}},
     /* luz em volta de vocês: um acorda, estranha e dorme de novo */
     'flash':{fica:1,max:60,pode:function(){return noiteA();},faz:function(W,S){S.comp=W;
       entra(S,W,function*(){efeitoA('clarao',W.x,W.y-altoA(W)*.5,{dur:.9});yield animaA(W,W.m.ba,1);S.on=1;bal(W,'nota');yield esperaA(W,.4);});var L=luzA(S,W.x,W.y,128);L.style.opacity=0;
       S.passo=function(){poeE(L,(W.x+EU.x)/2,(W.y+EU.y)/2-14);L.style.opacity=S.on&&S.t<58.5?1:0;};
-      S.dir=(function*(){yield quandoA(null,function(){return S.on;},4);yield esperaA(null,1.2);var O=pertoA(W.x,W.y,190,dormindoA)[0];if(!O)return;bal(O,'duvida',1.8);yield esperaA(null,2.2);bal(O,'sono',2.2);})();}},
+      S.dir=(function*(){yield quandoA(null,function(){return S.on;},4);yield esperaA(null,1.2);var O=pertoA(W.x,W.y,190,dormindoA)[0];if(!O)return;bal(O,'duvida',1.8);yield esperaA(null,2.2);bal(O,'dorme',2.2);})();}},
     /* fogo azulado marcando a trilha até o outro mapa */
     'will-o-wisp':{fica:1,max:60,pode:function(){return noiteA()&&Object.keys(C.saidas||{}).length>0;},pede:'Para onde?',lista:function(){return Object.keys(C.saidas).map(function(k){return [k,NOMES[C.saidas[k][0]]||C.saidas[k][0]];});},faz:function(W,S,d,k){
       var p=C.saidas[k]||C.saidas[Object.keys(C.saidas)[0]],r=caminho(EU,p[1],p[2],{aproximar:true}),L=[],x=EU.x,y=EU.y,falta=30;
@@ -3968,14 +3970,14 @@ function RanchV3(profiles, options) {
     /* dar força a quem treina: o próximo golpe quebra o alvo */
     'helping-hand':{max:8,pode:function(W){return C===D.cenas.dojo&&treinandoA(W);},faz:function(W,S,O){
       entra(S,W,function*(){W.d=O.x>=W.x?2:6;folha(W);efeitoA('forca',(W.x+O.x)/2,(W.y+O.y)/2-20,{dur:1.05,k:.95});yield animaA(W,W.m.ba,1);efeitoA('forca-bate',O.x,O.y-altoA(O)*.5,{dur:.55});
-        if(O.treinando&&O.st==='fila'&&O.treinoFim){var a=null;O.q.concat(O.cur?[O.cur]:[]).forEach(function(q){if(q.alvo)a=q;});if(a){O.cur=null;O.q=[{s:O.m.i,t:.35,b:'raiva'},{s:O.m.ba,n:1,b:0,alvo:a.alvo,aq:a.aq,ult:1,forte:1,g:a.aq?{soco:1,A:a.aq}:0},{s:O.m.i,t:.5},{s:O.m.x[O.m.x.length-1]||O.m.i,n:2,b:'nota'},{s:O.m.i,t:.6}];proximo(O);}}
+        if(O.treinando&&O.st==='fila'&&O.treinoFim){var a=null;O.q.concat(O.cur?[O.cur]:[]).forEach(function(q){if(q.alvo)a=q;});if(a){O.cur=null;O.q=[{s:O.m.i,t:.35,b:'batalha'},{s:O.m.ba,n:1,b:0,alvo:a.alvo,aq:a.aq,ult:1,forte:1,g:a.aq?{soco:1,A:a.aq}:0},{s:O.m.i,t:.5},{s:O.m.x[O.m.x.length-1]||O.m.i,n:2,b:'nota'},{s:O.m.i,t:.6}];proximo(O);}}
         yield esperaA(W,1.3,O);yield* contente(W,3);});}},
     /* chamar alguém para treinar: os dois se exibem antes */
     'bulk-up':{max:22,dia:1,pode:function(W){return C===D.cenas.dojo&&!noiteA()&&parceiroTreino(W);},faz:function(W,S,O){exibeA(W,S,O);}},
     /* aquecer quem vai ao torneio: os amigos copiam a dança e o primeiro golpe de cada luta sai mais forte */
     'swords-dance':{max:17,dia:1,pode:function(W){return C===D.cenas.dojo&&!!C.torneio&&!noiteA()&&!AQUEC[W.m.id];},faz:function(W,S){
-      entra(S,W,function*(){efeitoA('espada',W.x,W.y-4,{dur:1.5,k:.85});yield pulaA(W,3,7,.45);bal(W,'raiva');AQUEC[W.m.id]=1;yield esperaA(W,.6);avisoJogo('Aquecidos para o torneio',1,'punho');});
-      pertoA(W.x,W.y,420,soltoA).slice(0,4).forEach(function(O,i){entra(S,O,function*(){yield esperaA(O,.5+i*.3,W);bal(O,'emocao',.9);yield esperaA(O,.5);if(Math.hypot(O.x-W.x,O.y-W.y)>120){var a=Math.atan2(O.y-W.y,O.x-W.x),c=cantoA(O,W.x+Math.cos(a)*96,W.y+Math.sin(a)*80,60);if(c)yield vaiA(O,c[0],c[1],{s:5,v:ritmo(O).v*1.4});olhaA(O,W);}efeitoA('espada',O.x,O.y-4,{dur:1.5,k:.62});for(var k=0;k<4;k++){O.d=[0,2,4,6][k];folha(O);yield pulaA(O,1,6);}AQUEC[O.m.id]=1;bal(O,'raiva');yield esperaA(O,1.4);});});}},
+      entra(S,W,function*(){efeitoA('espada',W.x,W.y-4,{dur:1.5,k:.85});yield pulaA(W,3,7,.45);bal(W,'batalha');AQUEC[W.m.id]=1;yield esperaA(W,.6);avisoJogo('Aquecidos para o torneio',1,'punho');});
+      pertoA(W.x,W.y,420,soltoA).slice(0,4).forEach(function(O,i){entra(S,O,function*(){yield esperaA(O,.5+i*.3,W);bal(O,'emocao',.9);yield esperaA(O,.5);if(Math.hypot(O.x-W.x,O.y-W.y)>120){var a=Math.atan2(O.y-W.y,O.x-W.x),c=cantoA(O,W.x+Math.cos(a)*96,W.y+Math.sin(a)*80,60);if(c)yield vaiA(O,c[0],c[1],{s:5,v:ritmo(O).v*1.4});olhaA(O,W);}efeitoA('espada',O.x,O.y-4,{dur:1.5,k:.62});for(var k=0;k<4;k++){O.d=[0,2,4,6][k];folha(O);yield pulaA(O,1,6);}AQUEC[O.m.id]=1;bal(O,'batalha');yield esperaA(O,1.4);});});}},
     /* parar uma briga de rivais: os dois param e dormem */
     'sing':{max:20,pode:function(){return brigaA();},faz:function(W,S,P){
       entra(S,W,function*(){olhaA(W,P[0]);efeitoA('canto',W.x,W.y-altoA(W)*.6,{dur:1.6,k:1.1});var mx=(P[0].x+P[1].x)/2,my=(P[0].y+P[1].y)/2-22;for(var i=0;i<4;i++)jogaA('nota',W.x,W.y-altoA(W)*.6,mx+(i%2?12:-12),my,.6,10,{em:.4+i*.25,v:1});yield pulaA(W,4,4,.4);bal(W,'nota');yield esperaA(W,.5);});
@@ -3983,7 +3985,7 @@ function RanchV3(profiles, options) {
     /* recuperar quem está cansado */
     'heal-bell':{max:9,pode:function(W){return !noiteA()&&pertoA(W.x,W.y,320,cansadoA).length>0;},faz:function(W,S){
       var l=pertoA(W.x,W.y,320,cansadoA).slice(0,5);entra(S,W,function*(){efeitoA('sino',W.x,W.y-altoA(W)*.7,{dur:1.6});yield animaA(W,W.m.ba,1);yield pulaA(W,2,5);bal(W,'nota');});
-      l.forEach(function(O,i){entra(S,O,function*(){bal(O,'suor',1.2);yield esperaA(O,1.3+i*.15);efeitoA('brilho',O.x,O.y-altoA(O)*.5,{dur:.8});anima1(O,45,15);yield* contente(O,5);},O.st==='dorme');});}},
+      l.forEach(function(O,i){entra(S,O,function*(){bal(O,'cansado',1.2);yield esperaA(O,1.3+i*.15);efeitoA('brilho',O.x,O.y-altoA(O)*.5,{dur:.8});anima1(O,45,15);yield* contente(O,5);},O.st==='dorme');});}},
     /* camas de algodão: pulam na cama antes de dormir */
     'cotton-spore':{max:60,dia:1,pode:function(W){return !noiteA()&&pertoA(W.x,W.y,320,cansadoA).length>0;},faz:function(W,S){camasA(W,S);}},
     /* um sonho bom para quem dorme: acorda contente */
@@ -4075,10 +4077,10 @@ function RanchV3(profiles, options) {
     entra(S,W,function*(){yield animaA(W,W.m.ba,1);yield esperaA(W,.5);});
     S.dir=(function*(){yield esperaA(null,.35);efeitoA('estrela',E_.x,E_.y,{volta:1,S:S,k:1.15,pos:function(){return [E_.x,E_.y];}});for(var i=1;i<3;i++)(function(i){var h=[];efeitoA('estrela',E_.x,E_.y,{volta:1,S:S,k:.7-i*.15,al:.55-i*.12,pos:function(){h.push([E_.x,E_.y]);if(h.length>i*3+1)h.shift();return h[0];}});})(i);balaoEu('duvida');
       var A=noMapaA(),er=pertoA(W.x,W.y,420,function(O){return O!==A&&soltoA(O);})[0]||pertoA(W.x,W.y,300,function(O){return O!==A&&dormindoA(O);})[0];
-      if(er){yield voo(topo(er),.8);bal(er,er.st==='dorme'||er.dormindo?'sono':'duvida',1.5);if(soltoA(er))entra(S,er,function*(){yield esperaA(er,1.5,EU);});var tt=0;yield function(dt){tt+=dt;var q=topo(er)();E_.x=q[0];E_.y=q[1]-Math.abs(Math.sin(tt*5))*4;return tt>1.5;};}
+      if(er){yield voo(topo(er),.8);bal(er,er.st==='dorme'||er.dormindo?'dorme':'duvida',1.5);if(soltoA(er))entra(S,er,function*(){yield esperaA(er,1.5,EU);});var tt=0;yield function(dt){tt+=dt;var q=topo(er)();E_.x=q[0];E_.y=q[1]-Math.abs(Math.sin(tt*5))*4;return tt>1.5;};}
       A=noMapaA();
       if(A){yield voo(topo(A),Math.min(1.6,.6+Math.hypot(A.x-E_.x,A.y-E_.y)/400));var acordado=soltoA(A)||A.voa&&A.alt>0&&opcoes(A).length;
-        if(acordado){bal(A,'emocao',1);balaoEu('emocao');largaTudo(A);A.vem={f:'ouve',t:.7};}else{avisoJogo(nome+(A.dormindo||A.emCasa||A.st==='dorme'?' está dormindo aqui':' está aqui, ocupado agora'),1);if(A.st==='dorme'||A.dormindo)bal(A,'sono',2);}
+        if(acordado){bal(A,'emocao',1);balaoEu('emocao');largaTudo(A);A.vem={f:'ouve',t:.7};}else{avisoJogo(nome+(A.dormindo||A.emCasa||A.st==='dorme'?' está dormindo aqui':' está aqui, ocupado agora'),1);if(A.st==='dorme'||A.dormindo)bal(A,'dorme',2);}
         var t2=0;yield function(dt){t2+=dt;if(ws.indexOf(A)<0)return true;var q=topo(A)();E_.x=q[0];E_.y=q[1]-Math.abs(Math.sin(t2*5))*4;return t2>(acordado?(A.vem&&A.vem.f!=='espera'?14:4):6);};}
       else{var r=V3.state(m),onde=r?r.area:m.a,rt=null,seen={},Q=[[ATUAL,null]];seen[ATUAL]=1;while(Q.length&&!rt){var c=Q.shift();(worldGraph[c[0]]||[]).forEach(function(n){if(seen[n]||rt)return;seen[n]=1;var pr=c[1]||n;if(n===onde)rt=pr;else Q.push([n,pr]);});}
         var sd=null;Object.keys(C.saidas||{}).forEach(function(k){if(C.saidas[k][0]===rt)sd=C.saidas[k];});if(sd)yield voo(function(){return [sd[1],sd[2]-14];},1.3);avisoJogo(nome+' está '+(noiteA()?'dormindo ':'')+emLugar(onde),1);yield esperaA(null,.8);}
@@ -4091,20 +4093,20 @@ function RanchV3(profiles, options) {
   function chegaA(){var W=COMP;if(!W||EU.nav)return;var A=noiteA()?null:pertoA(EU.x,EU.y,460,soltoA)[0],w=W.r+EU.r+8,ga=A?Math.min(1,(80+A.r)/(Math.hypot(EU.x-A.x,EU.y-A.y)||1)):0,dx=D.w/2-EU.x,dy=D.h/2-EU.y,g=Math.min(1,70/(Math.hypot(dx,dy)||1)),c=clareiraA([W,EU],A?A.x+(EU.x-A.x)*ga:EU.x+dx*g,A?A.y+(EU.y-A.y)*ga:EU.y+dy*g,w,8);if(!c)return;EU.x=c[0]+w/2;EU.y=c[1];W.x=c[0]-w/2;W.y=c[1];W.rota=EU.rota=[];W.d=EU.d=0;gradeProxima=null;folha(W);desenhaEu();centraEu();}
   function cavaA(W,S){CAVOU=sceneSerial;var l=pertoA(W.x,W.y,280,soltoA),O=l[0],d=O.x>=W.x?1:-1,hx=W.x+d*(W.r+20),hy=W.y+3,b=null,dono='chao',bx=hx,by=hy;
     entra(S,W,function*(){W.d=d>0?2:6;folha(W);efeitoA('cava',hx,hy,{dur:1.1,k:1.15,em:.2});yield animaA(W,W.m.ba,2);S.furo=1;yield esperaA(W,.4,O);bal(W,'nota');yield pulaA(W,2,5);});
-    entra(S,O,function*(){yield esperaA(O,.3,W);bal(O,'duvida',1);yield quandoA(O,function(){return S.furo;},5);var c=cantoA(O,hx+d*44,hy+4,40)||[O.x,O.y],t=0;b=pecaA(S,'bolinha');yield function(dt){t+=dt;var p=Math.min(1,t/.6);bx=hx+(c[0]-hx)*p;by=hy+(c[1]-hy)*p;poeE(b,bx-8,by-12-44*4*p*(1-p),p<1?9000:by);return p>=1;};
+    entra(S,O,function*(){yield esperaA(O,.3,W);bal(O,'curioso',1);yield quandoA(O,function(){return S.furo;},5);var c=cantoA(O,hx+d*44,hy+4,40)||[O.x,O.y],t=0;b=pecaA(S,'bolinha');yield function(dt){t+=dt;var p=Math.min(1,t/.6);bx=hx+(c[0]-hx)*p;by=hy+(c[1]-hy)*p;poeE(b,bx-8,by-12-44*4*p*(1-p),p<1?9000:by);return p>=1;};
       yield vaiA(O,c[0],c[1],{d:O.r+6,v:ritmo(O).v*1.25,s:6});if(!O.chegouA)return;bal(O,'alegria',1.2);S.passo=function(){poeE(b,O.x-8,O.y-altoA(O)-O.alt-10,O.y+1);};yield pulaA(O,3,7);yield vaiA(O,EU.x,EU.y,{d:espacoEu(O)+4,s:6});var perto1=distEu(O)<espacoEu(O)+40;b.remove();
       setTimeout(function(){if(S.ser===sceneSerial&&perto1&&!JOGO&&!TOR&&EU&&!EU.nav&&ws.indexOf(O)>=0&&!O.cena&&!O.luta){brincar(O);if(JOGO)diz(apelido(O)+' quer brincar! Toque onde quer jogar');}},0);});}
   function exibeA(W,S,O){var p=frenteA(W,O,64+W.r+O.r-14);S.vez=0;
-    function* mostra(A,B,k){A.d=B.x>=A.x?2:6;folha(A);bal(A,'raiva',1.2);efeitoA('musculo',A.x+6,A.y-altoA(A)*.75,{dur:.65,k:k});efeitoA('musculo',A.x+14,A.y-altoA(A)*.45,{dur:.65,k:k,em:.1});poseA(A,A.m.ba);yield pulaB(A,.7,7);paraA(A);S.vez++;}
+    function* mostra(A,B,k){A.d=B.x>=A.x?2:6;folha(A);bal(A,'batalha',1.2);efeitoA('musculo',A.x+6,A.y-altoA(A)*.75,{dur:.65,k:k});efeitoA('musculo',A.x+14,A.y-altoA(A)*.45,{dur:.65,k:k,em:.1});poseA(A,A.m.ba);yield pulaB(A,.7,7);paraA(A);S.vez++;}
     entra(S,W,function*(){yield esperaA(W,.2,O);yield* mostra(W,O,.9);yield quandoA(W,function(){return S.vez>1&&S.vez%2===0;},12);yield* mostra(W,O,1.15);yield quandoA(W,function(){return S.vez>3;},6);yield* contente(W,2);});
     entra(S,O,function*(){yield esperaA(O,.8,W);bal(O,'emocao',.9);if(p)yield vaiA(O,p[0],p[1],{s:7,v:ritmo(O).v*1.15});yield quandoA(O,function(){return S.vez>0;},6);yield* mostra(O,W,1);yield quandoA(O,function(){return S.vez>2;},6);yield* mostra(O,W,1.3);yield esperaA(O,.4);setTimeout(function(){if(S.ser===sceneSerial&&ws.indexOf(O)>=0&&livreP(Object.assign({},O,{cd:0}))&&!TOR)treino(O);},0);});
-    var c=menoresA(pertoA(W.x,W.y,260,function(q){return q!==O&&soltoA(q);}))[0];if(c)entra(S,c,function*(){yield esperaA(c,.9,W);bal(c,'duvida',1.6);while(S.vez<4&&S.t<12)yield esperaA(c,.8,S.vez%2?O:W);yield* contente(c,2);});}
+    var c=menoresA(pertoA(W.x,W.y,260,function(q){return q!==O&&soltoA(q);}))[0];if(c)entra(S,c,function*(){yield esperaA(c,.9,W);bal(c,'curioso',1.6);while(S.vez<4&&S.t<12)yield esperaA(c,.8,S.vez%2?O:W);yield* contente(c,2);});}
   function pulaB(W,s,h){var t=0;return function(dt){t+=dt;W.alt=t<s?Math.sin(t/s*Math.PI)*h:0;return t>=s;};}
   function camasA(W,S){var l=pertoA(W.x,W.y,320,cansadoA).slice(0,3),usados=[],q=[[-10,-2],[0,-4],[10,-2],[-6,2],[6,2],[0,3]];
     entra(S,W,function*(){olhaA(W,l[0]);yield animaA(W,W.m.ba,1);bal(W,'nota');yield pulaA(W,2,5);});
     l.forEach(function(O,i){var c=null;for(var k=0;k<14&&!c;k++){var a=k*2.4,g=46+k*5,p=cantoA(O,W.x+Math.cos(a)*g,W.y+Math.sin(a)*g*.7+6,20);if(p&&usados.every(function(o){return Math.hypot(o[0]-p[0],(o[1]-p[1])*1.5)>38;})&&Math.hypot(p[0]-EU.x,p[1]-EU.y)>26)c=p;}if(!c)return;usados.push(c);var kk=Math.max(1,Math.min(2,(O.r*2+10)/28)),em=.45+i*.35;
       jogaA('algodao',W.x,W.y-altoA(W)*.5,c[0],c[1]-6,.5,20,{em:em,k:.5});q.forEach(function(o,n){efeitoA('tufo',c[0],c[1],{volta:1,S:S,em:em+.45,z:Math.round(c[1])-9+n,pos:function(t){var a=Math.min(1,t/.35),f=S.t>58.5?Math.max(0,(60-S.t)/1.5):1;return [c[0]+o[0]*a*kk,c[1]+o[1]+2,1.3*a*kk,f];}});});
-      entra(S,O,function*(){bal(O,'suor',1.2);yield esperaA(O,em+.8,W);yield vaiA(O,c[0],c[1],{s:9,v:ritmo(O).v*1.1});if(!O.chegouA)return;bal(O,'nota',1.6);yield pulaA(O,3,15,.5);O.alt=0;var t=0;O.gcama=1;yield function(dt){t+=dt;O.alt=4;return t>.2;};bal(O,'sono',2.4);O.cur=null;O.st=O.m.z?'dorme':'para';folha(O);t=0;var r=V3.state(O.m);yield function(dt){O.alt=4;if(r)r.energy=Math.min(100,r.energy+dt*1.6);return S.t>57;};O.alt=0;anima1(O,5,20);yield* contente(O,2);},O.st==='dorme');});}
+      entra(S,O,function*(){bal(O,'cansado',1.2);yield esperaA(O,em+.8,W);yield vaiA(O,c[0],c[1],{s:9,v:ritmo(O).v*1.1});if(!O.chegouA)return;bal(O,'nota',1.6);yield pulaA(O,3,15,.5);O.alt=0;var t=0;O.gcama=1;yield function(dt){t+=dt;O.alt=4;return t>.2;};bal(O,'dorme',2.4);O.cur=null;O.st=O.m.z?'dorme':'para';folha(O);t=0;var r=V3.state(O.m);yield function(dt){O.alt=4;if(r)r.energy=Math.min(100,r.energy+dt*1.6);return S.t>57;};O.alt=0;anima1(O,5,20);yield* contente(O,2);},O.st==='dorme');});}
   /* quem ganhou um sonho bom à noite acorda contente de manhã */
   function sonhosA(){if(noiteA())return;for(var id in SONHO){var W=ws.find(function(o){return o.m.id===id;});if(W&&livreP(W)&&W.st==='para'){delete SONHO[id];anima1(W,10,20,10);fila(W,reacao(W,'nota',0),8);}}}
   /* ==== os 10 eventos ==== */
@@ -4114,7 +4116,7 @@ function RanchV3(profiles, options) {
       entra(S,A,function*(){yield esperaA(A,.6,B);yield animaA(A,A.m.ba,1);jogaA('bolha',A.x,A.y-altoA(A)*.5,B.x,B.y-12,.5,12);yield esperaA(A,.45,B);S.sobe=1;yield quandoA(A,function(){return S.estoura;},14);yield* contente(A,2);});
       entra(S,B,function*(){yield quandoA(B,function(){return S.sobe;},9);var sb=sombraA(S,B),t=0;bal(B,'emocao',1.3);if(B.m.hu)poseA(B,B.m.hu);var F=efeitoA('bolhao',B.x,B.y,{volta:1,S:S,k:Math.max(.8,Math.min(1.5,altoA(B)/26)),al:.5,pos:function(){return [B.x,B.y-altoA(B)*.5-B.alt];}});
         yield function(dt){t+=dt;if(t>.6&&B.st==='fila')paraA(B);B.alt=Math.min(34,t*26)+(t>1.4?Math.sin(t*3)*3:0);return S.estoura||t>12;};tiraA(F);efeitoA('respingo',B.x,B.y-altoA(B)*.5-B.alt,{dur:.6,k:1.7});t=B.alt;yield function(dt){t-=dt*110;B.alt=Math.max(0,t);return t<=0;};sb.remove();yield* contente(B,3);anima1(B,0,5,15);});
-      entra(S,K,function*(){yield quandoA(K,function(){return S.sobe;},9);yield esperaA(K,.7,B);bal(K,'duvida',1);lado=K.x>B.x?1:-1;var c=cantoA(K,B.x+lado*22,B.y+7,24);if(c)yield vaiA(K,c[0],c[1],{s:6,d:4});olhaA(K,B);yield esperaA(K,.4);yield pulaA(K,1,22,.55);yield esperaA(K,.35);yield pulaB2(K,34,.6,function(){S.estoura=1;});S.estoura=1;yield* contente(K,3);anima1(K,0,5,15);});}},
+      entra(S,K,function*(){yield quandoA(K,function(){return S.sobe;},9);yield esperaA(K,.7,B);bal(K,'curioso',1);lado=K.x>B.x?1:-1;var c=cantoA(K,B.x+lado*22,B.y+7,24);if(c)yield vaiA(K,c[0],c[1],{s:6,d:4});olhaA(K,B);yield esperaA(K,.4);yield pulaA(K,1,22,.55);yield esperaA(K,.35);yield pulaB2(K,34,.6,function(){S.estoura=1;});S.estoura=1;yield* contente(K,3);anima1(K,0,5,15);});}},
     /* Uproar: faz barulho, acorda quem cochila, e quem acordou corre atrás dele */
     uproar:{pode:function(){var h=hora();if(h<9||h>18)return null;var l=ws.filter(function(O){return soltoA(O)&&temMarca(O,1)&&O.m.ba;}),r=null;l.some(function(A){var B=pertoA(A.x,A.y,240,cochilaA)[0];if(B)r=[A,B];return !!B;});return r;},faz:function(S,d){var A=d[0],B=d[1];S.corre=[A,B];S.pega=B;S.pausa=0;
       entra(S,A,function*(){for(var i=0;i<2;i++){bal(A,'musica',1.2);efeitoA('grito',A.x,A.y-altoA(A)*.5,{dur:.8,k:1.05});yield animaA(A,A.m.ba,1);yield pulaA(A,1,5);}S.acorda=1;yield quandoA(A,function(){return S.vai;},4);bal(A,'suor',2);while(S.t<14&&!S.pegou)yield fogeA(A,S,ritmo(A).v*1.4);paraA(A);yield esperaA(A,.7,B);yield* contente(A,2);});

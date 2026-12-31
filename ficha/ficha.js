@@ -9,7 +9,7 @@ var FICHA_NOME={Normal:'Normal',Happy:'Feliz',Joyous:'Alegre',Inspired:'Inspirad
 function fichaRosto(r){
   var h=r.mood,e=r.lastEvent;
   if(h==='happy')return ['Happy','Joyous'];
-  if(h==='curious')return r.area!==r.home?['Surprised','Inspired']:['Inspired','Surprised'];
+  if(h==='curious')return ['Inspired','Surprised'];
   if(h==='excited')return ['Joyous','Happy'];   /* brincou, encontrou um amigo ou venceu */
   if(h==='tired')return r.energy<12?['Dizzy','Sigh']:['Sigh','Dizzy'];
   if(h==='lonely')return ['Worried'];
