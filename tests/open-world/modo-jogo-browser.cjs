@@ -1,7 +1,7 @@
 // Modo jogo do celular (PR-010): o mapa cobre a tela, a folha, o toque, a câmera, os painéis por cima e o computador sem mudança.
-// Só dados sintéticos, sem rede. FOTO=pasta guarda as telas; BASE=pasta com a main compara o computador ponto a ponto.
+// Só dados sintéticos, sem rede. SO=em-pe|deitado|pequeno|resto roda uma parte só. FOTO=pasta guarda as telas; BASE=pasta com a main compara o computador ponto a ponto.
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const stage=path.resolve(__dirname,'../..'),FOTO=process.env.FOTO,BASE=process.env.BASE;
+const stage=path.resolve(__dirname,'../..'),FOTO=process.env.FOTO,BASE=process.env.BASE,SO=process.env.SO;
 const T={'em-pe':[390,844],'deitado':[844,390],'pequeno':[360,740]};
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM||chromium.executablePath(),args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});try{
  const abre=async({w,h,toque=true,mapa='campo',eu='piedro',raiz=stage,q=''})=>{const erros=[],ctx=await b.newContext({viewport:{width:w,height:h},hasTouch:toque,isMobile:toque,deviceScaleFactor:toque?2:1,serviceWorkers:'block'}),p=await ctx.newPage();p.on('pageerror',e=>erros.push(e.message));
@@ -16,9 +16,9 @@ const T={'em-pe':[390,844],'deitado':[844,390],'pequeno':[360,740]};
  const porCima=async(p,s,x,n)=>{await p.waitForSelector(s);await p.clock.runFor(300);const r=await p.evaluate(([s,x])=>{const d=document.querySelector(s),q=d.getBoundingClientRect(),c=x&&document.querySelector(x).getBoundingClientRect(),em=(a,b)=>{const e=document.elementFromPoint(a,b);return !!e&&(d===e||d.contains(e));};return [em((Math.max(0,q.left)+Math.min(innerWidth,q.right))/2,(Math.max(0,q.top)+Math.min(innerHeight,q.bottom))/2),!x||em(c.left+c.width/2,c.top+c.height/2),q.left>=-1&&q.right<=innerWidth+1&&q.top>=-1&&q.bottom<=innerHeight+1];},[s,x]);assert.deepEqual(r,[true,true,true],n+': '+s+' por cima do mapa');};
  const eu=p=>p.evaluate(()=>{const t=ranchoV3Teste.trainer(),r=document.querySelector('.eu').getBoundingClientRect(),x=document.querySelector('.mapa-box');return {x:t.x,y:t.y,cx:(r.left+r.width/2)/innerWidth,cy:(r.top+r.height/2)/innerHeight,sl:x.scrollLeft,st:x.scrollTop};});
 
- for(const [n,[w,h]] of Object.entries(T)){const {p,erros,ctx}=await abre({w,h});
+ for(const [n,[w,h]] of Object.entries(T).filter(([n])=>!SO||SO===n)){const {p,erros,ctx}=await abre({w,h});
   assert(await p.evaluate(()=>document.documentElement.classList.contains('modo-jogo')),n+': modo ligado');
-  const cobre=()=>p.evaluate(()=>{const r=document.querySelector('.mapa-box').getBoundingClientRect(),m=document.querySelector('.mapa').getBoundingClientRect();return [r.left,r.top,r.width-innerWidth,r.height-innerHeight,m.left<=.5&&m.top<=.5&&m.right>=innerWidth-.5&&m.bottom>=innerHeight-.5,document.documentElement.scrollHeight<=innerHeight];});
+  const cobre=()=>p.evaluate(()=>{const r=document.querySelector('.mapa-box').getBoundingClientRect(),m=document.querySelector('.mapa').getBoundingClientRect();return [r.left,r.top,r.width-innerWidth,r.height-innerHeight,m.left<=.5&&m.top<=.5&&m.right>=innerWidth-.5&&m.bottom>=innerHeight-.5,(scrollTo(0,99),scrollY===0)];});
   assert.deepEqual(await cobre(),[0,0,0,0,true,true],n+': o mapa cobre a tela');
   const esc=(await ret(p,'.mapa')).w/704;assert(n==='deitado'?esc>1.15&&esc<1.25:esc>1.7&&esc<2.1,n+': escala '+esc);
   await foto(p,n+'-mapa');await mede(p,'.mj-hud button',n);assert.equal(await p.locator('.mj-hud button:visible').count(),4,n+': nome, Expedições, Diário e Som');
@@ -55,6 +55,7 @@ const T={'em-pe':[390,844],'deitado':[844,390],'pequeno':[360,740]};
   for(const q of ['.toast','.ranch-save-warning'])await porCima(s.p,q,null,n);await foto(s.p,n+'-avisos');const tt=await ret(s.p,'.toast'),bs=await ret(s.p,'.som'),be=await ret(s.p,'.exped-btn'),av=await ret(s.p,'.ranch-save-warning'),nm=await ret(s.p,'.mapa-btn');assert(tt.r<=Math.min(bs.l,be.l),n+': toast não cobre os botões');assert(av.t>=nm.b,n+': aviso abaixo do nome');
   assert.deepEqual(erros.concat(s.erros),[],n);await s.ctx.close();console.log('OK '+n+': '+w+'x'+h+', escala '+esc.toFixed(2));
  }
+ if(SO&&SO!=='resto')return;
  // conta sem treinador: a folha escolhe
  {const {p,erros,ctx}=await abre({w:390,h:844,eu:''});assert.equal(await p.locator('.eu').count(),0);await p.tap('.mapa-btn');await p.tap('.eu-bt[data-eu=solana]');await p.tap('.mj-fecha');assert.equal(await p.locator('.eu').count(),1);assert.deepEqual(erros,[]);await ctx.close();}
  // girar o celular: segue cobrindo a tela

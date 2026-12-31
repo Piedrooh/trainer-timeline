@@ -191,6 +191,7 @@ html.descanso .diario-btn{display:none!important}
 
 /* Modo jogo (PR-010): no celular o mapa cobre a tela e as peças que já existem flutuam por cima. Só vale com a classe modo-jogo no html; o computador não muda. */
 html.modo-jogo,html.modo-jogo body{overflow:hidden;overscroll-behavior:none}
+html.modo-jogo .pg.reserva{height:100vh;height:100dvh;min-height:0;overflow:hidden}
 html.modo-jogo .reserva .top,html.modo-jogo .reserva .bg,html.modo-jogo .reserva .sai-tela{display:none!important}
 html.modo-jogo .reserva .mapa-box{position:fixed;inset:0;z-index:50;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none;margin:0;border:0;border-radius:0;box-shadow:none;background:#0d1a10;scrollbar-width:none}
 html.modo-jogo .reserva .mapa-box::-webkit-scrollbar{display:none}
