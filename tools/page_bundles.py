@@ -10,6 +10,9 @@ import subprocess
 JSREF=re.compile(r'(?P<prefix>src="(?:\.\./)?)tt\.[0-9a-f]{8}(?:\.(?:home|ranch|card))?\.js"')
 CSSREF=re.compile(r'(?P<prefix>href="(?:\.\./)?)tt\.[0-9a-f]{8}\.css"')
 IMG=re.compile(r'<img\b[^>]*>',re.I)
+# Trechos do rancho.html que mudaram em tools/paginas.py depois que os mapas novos entraram à mão na página
+RANCH_HTML=[('<small>Use as setas, WASD ou toque no mapa.</small>',
+  '<small><span class="dica-pc">Use as setas, WASD ou toque no mapa.</span><span class="dica-toque">Toque no mapa para andar.</span></small>')]
 UIREF=re.compile(r'(?P<prefix>href="(?:\.\./)?)rancho-ui\.[0-9a-f]{8}\.css"')
 def ranch_css(root):
     # rancho-ui.css é a fonte; a página usa a cópia com a marca do conteúdo no nome.
@@ -77,6 +80,7 @@ def bundles(root):
                 return tag
             source=source[:start]+IMG.sub(decorate,source[start:end])+source[end:]
         if page=='ranch':
+            for old,new in RANCH_HTML:source=source.replace(old,new)
             source=UIREF.sub(lambda m:m['prefix']+uiname+'"',source)
             source=ranch_thumbs(root,source)
             # The script selects the current hash; avoid fetching Posto first on direct habitat links.
