@@ -2096,7 +2096,8 @@ function RanchV3(profiles, options) {
   var t0=performance.now(),npcAcc=0,weatherAcc=0,simCost=0,simSerial=sceneSerial;
   (function loop(t){requestAnimationFrame(loop);
     if(document.hidden){t0=t;npcAcc=weatherAcc=0;return;}
-    if(t-t0<14)return;var dt=Math.min(.1,(t-t0)/1000);t0=t;
+    /* no descanso/papel de parede e nos celulares que já pediram leveza, 30 quadros por segundo bastam: metade do trabalho para a tela (Bruno, 31/12: otimizar) */
+    if(t-t0<(DESC||LEVE?30:14))return;var dt=Math.min(.1,(t-t0)/1000);t0=t;
     if(simSerial!==sceneSerial){simSerial=sceneSerial;npcAcc=weatherAcc=0;simCost=0;}
     npcAcc=Math.min(.1,npcAcc+dt);weatherAcc=Math.min(.1,weatherAcc+dt);
     var npcDelay=LEVE>1||ws.length>200||simCost>12?.064:LEVE||ws.length>96||simCost>7?.047:.030;
