@@ -199,7 +199,10 @@ html.modo-jogo .reserva .mapa-box{position:fixed;inset:0;z-index:50;width:100vw!
 html.modo-jogo .reserva .mapa-box::-webkit-scrollbar{display:none}
 /* câmera livre: os dedos arrastam o mapa (rancho-ui.js), sem o zoom do navegador. Quem anda é o joystick */
 html.modo-jogo .reserva .mapa-box{overscroll-behavior:none}
-html.modo-jogo .reserva .mapa,html.modo-jogo .reserva .mapa *,.mj-hud,.mj-hud *{touch-action:none}
+html.modo-jogo .reserva .mapa,html.modo-jogo .reserva .mapa *,.mj-volta,.mj-hud,.mj-hud *{touch-action:none}
+/* câmera afastada: em volta do mapa aparecem as áreas vizinhas, do mapa-múndi, mais escuras porque ali não se anda */
+.mj-volta{position:absolute;left:0;top:0;overflow:hidden;isolation:isolate;transform-origin:0 0;background-repeat:no-repeat}
+html.modo-jogo .reserva .mapa{box-shadow:0 0 8px #06140eb0}
 /* joystick: desenhos prontos da Kenney (Onscreen Controls, CC0). A área de toque passa 10 px do desenho e fica longe da beirada, onde o Android volta a página */
 .mj-joy{--b:116px;display:none;position:absolute;z-index:1;left:calc(16px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));width:calc(var(--b) + 20px);height:calc(var(--b) + 20px);border-radius:50%;pointer-events:auto;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
 .mj-joy:before{content:"";position:absolute;inset:10px;border-radius:50%;background:url(img/reserva/controle/base.png?v=1) center/100% no-repeat;box-shadow:0 6px 14px #0b2a2433}
@@ -219,7 +222,11 @@ html.modo-jogo .mj-hud .comandos>button{position:absolute;right:calc(12px + env(
 html.modo-jogo .mj-hud .comandos>button:before{position:absolute;inset:0;width:22px;height:22px;margin:auto}
 html.modo-jogo .mj-hud .comandos>.diario-btn{bottom:calc(70px + env(safe-area-inset-bottom))}
 html.modo-jogo .mj-hud .comandos>.exped-btn{bottom:calc(126px + env(safe-area-inset-bottom))}
-html.modo-jogo .mj-hud .comandos>.zm,html.modo-jogo .mj-hud .comandos>.tela{display:none}
+html.modo-jogo .mj-hud .comandos>.tela{display:none}
+/* o zoom usa as duas lupas que já existiam: afastar e, no mais longe, aproximar */
+html.modo-jogo .mj-hud .comandos>.zm{bottom:calc(182px + env(safe-area-inset-bottom))}
+html.modo-jogo .mj-hud .zm:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23169888' stroke-width='2'%3E%3Cpath d='M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0M15 15l6 6M7 10h6'/%3E%3C/svg%3E")}
+html.modo-jogo .mj-hud .zm.longe:before{background-image:var(--ico)}
 html.modo-jogo .mj-hud .som[aria-pressed=false]:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23169888' stroke-width='2'%3E%3Cpath d='M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6'/%3E%3C/svg%3E")}
 /* com a plaquinha aberta os botões saem da frente dela */
 html.modo-jogo .mapa-box:has(.menu-nome) .mj-hud .comandos>button{opacity:0;pointer-events:none}
@@ -266,10 +273,11 @@ html.modo-jogo .explora .ex-fala{bottom:calc(162px + env(safe-area-inset-bottom)
  html.modo-jogo .mj-hud .comandos>button{bottom:calc(12px + env(safe-area-inset-bottom))}
  html.modo-jogo .mj-hud .comandos>.diario-btn{right:calc(68px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
  html.modo-jogo .mj-hud .comandos>.exped-btn{right:calc(124px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
+ html.modo-jogo .mj-hud .comandos>.zm{right:calc(180px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
  .mj-folha{inset:0 0 0 auto;width:min(430px,60vw);height:100%;max-height:none;padding-right:calc(16px + env(safe-area-inset-right));border:0;border-left:2px solid #42a99b;border-radius:22px 0 0 22px}
  .mj-topo{margin-right:calc(-16px - env(safe-area-inset-right));padding-right:calc(10px + env(safe-area-inset-right))}
  html.modo-jogo .reserva .garden-panel{left:auto;right:calc(12px + env(safe-area-inset-right));bottom:calc(68px + env(safe-area-inset-bottom));width:320px}
- html.modo-jogo .toast{left:calc(162px + env(safe-area-inset-left));right:auto;bottom:calc(14px + env(safe-area-inset-bottom));max-width:calc(100vw - 352px)}
- html.modo-jogo .medidor{left:calc(162px + env(safe-area-inset-left));bottom:8px;max-width:calc(100vw - 352px)}
+ html.modo-jogo .toast{left:calc(162px + env(safe-area-inset-left));right:auto;bottom:calc(14px + env(safe-area-inset-bottom));max-width:calc(100vw - 408px)}
+ html.modo-jogo .medidor{left:calc(162px + env(safe-area-inset-left));bottom:8px;max-width:calc(100vw - 408px)}
  html.modo-jogo .explora .ex-fala{bottom:calc(30px + env(safe-area-inset-bottom));max-width:min(430px,calc(100vw - 344px))}
 }

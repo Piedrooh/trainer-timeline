@@ -42,6 +42,9 @@ const novo=doc('time/new',{regiao:'kanto',dex:25,nome:'Pikachu',sid:'pikachu',ti
   await p.goto(origin+'/rancho.html?beta=1&'+T+'#jardim');await p.waitForURL(/conta=beta/);assert(!/beta=1/.test(p.url())&&p.url().endsWith('#jardim'));
   await scope(p,'pokeranch-v3:D');const r=await ids(p);assert(r.length>60,'só '+r.length);assert(r.includes('x-new')&&r.includes('x-novo1:p1')&&r.includes('umbreon'));
   assert.match(await p.getAttribute('.reserva .voltar','href'),/beta\/$/);await p.waitForTimeout(1500);await tira(p,'rancho-'+(celular?'celular':'computador'));
+  // a ficha leva ao card certo: o do beta na página do beta, o de sempre na página da região
+  for(const [id,re] of [['x-novo1:p1',/\/beta\/\?card=novo1$/],['togekiss',/\/regiao\/johto\.html$/]]){
+   const href=await p.evaluate(i=>ranchoV3Teste.fichaDe(i),id);assert.match(String(href),re,id+': '+href);}
   // o progresso é o mesmo por qualquer porta
   await p.evaluate(()=>{window.chaves=Object.keys(localStorage);});
   assert((await p.evaluate(()=>window.chaves)).every(k=>!k.includes('beta:D')),'não abre um save separado');

@@ -43,7 +43,7 @@ function fichaDoMorador(m,d){
     .sort(function(a,b){return b.time-a.time;}).slice(0,5).map(function(e){return {dia:fichaDia(e.day,d.hoje),data:e.day,texto:d.frase?d.frase(e):''};});
   return {id:m.id,nome:n,especie:esp===n?'':esp,nature:m.nature||'',casa:r.home,agora:r.area||r.home,emCasa:(r.area||r.home)===r.home,
     humor:FICHA_NOME[fichaRosto(r)[0]],rosto:fichaRosto(r),coracoes:Math.max(0,Math.min(5,Math.floor((+r.affinity||0)/20))),
-    amigos:tres(amigos,1),rivais:tres(rivais,-1),vitorias:r.wins||0,derrotas:r.losses||0,lembrancas:lem,card:/^[a-z0-9-]+$/.test(m.eq||'')?m.eq:''};
+    amigos:tres(amigos,1),rivais:tres(rivais,-1),vitorias:r.wins||0,derrotas:r.losses||0,lembrancas:lem,card:/^[A-Za-z0-9_-]{1,160}$/.test(m.eq||'')?m.eq:''};
 }
 function fichaDia(dia,hoje){
   var a=String(dia||'').split('-').map(Number),h=String(hoje||'').split('-').map(Number);if(a.length!==3||!a[0])return '';
@@ -116,7 +116,7 @@ function criaFicha(o){
     lem.appendChild(el('h3','fi-t','Lembranças'));
     if(f.lembrancas.length){var ul=el('ul','fi-mem');f.lembrancas.forEach(function(e){var t=el('time','',e.dia);t.dateTime=e.data;ul.appendChild(junta(el('li'),t,el('span','',e.texto)));});lem.appendChild(ul);}
     else lem.appendChild(el('p','fi-nota','As próximas lembranças aparecem aqui.'));
-    var a=null;if(card){a=el('a','fi-card','Trainer Card · '+card+' ›');a.href=o.base+'regiao/'+f.card+'.html';}
+    var a=null;if(card){a=el('a','fi-card','Trainer Card · '+card+' ›');a.href=o.link?o.link(f.card):o.base+'regiao/'+f.card+'.html';}
     function n(q,um,mais){return q+' '+(q===1?um:mais);}
     dialog.replaceChildren(
       junta(el('div','fi-top'),retrato(m,f.rosto,diz),junta(el('div'),h,sub?el('p','',sub):null,hum),x),

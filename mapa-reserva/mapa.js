@@ -75,5 +75,6 @@
     return {abre: abre, fecha: fecha, aberto: function () { return mostrando; }, muda: function (a) { if (mostrando) { sel = a; pinta(); } }};
   }
   if (typeof module === 'object' && module.exports) module.exports = {LUGAR: LUGAR, W: W, H: H};
-  else raiz.criaMapaReserva = criaMapaReserva;
+  /* fundo: as áreas vizinhas em volta do mapa, quando a câmera do celular se afasta (tools/tt.js) */
+  else { criaMapaReserva.fundo = {LUGAR: LUGAR, W: W, H: H, MUNDO: MUNDO}; raiz.criaMapaReserva = criaMapaReserva; }
 })(typeof window === 'undefined' ? globalThis : window);

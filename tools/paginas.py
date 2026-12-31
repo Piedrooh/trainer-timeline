@@ -615,7 +615,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
     <div class="mapa-box"><div class="mapa" style="width:{dados['w']}px;height:{dados['h']}px"><img class="chao" src="{u}img/reserva/cena/{dados['cenas']['centro']['chao']}" width="{dados['w']}" height="{dados['h']}" alt="Mapa da área da reserva"></div></div>
   </section>
 </div>
-<div class="eus"><span>Passear como</span><button type="button" class="eu-bt" data-eu="piedro" data-n="{EUN['piedro']}" aria-pressed="false">Menino</button><button type="button" class="eu-bt" data-eu="solana" data-n="{EUN['solana']}" aria-pressed="false">Menina</button><small><span class="dica-pc">Use as setas, WASD ou toque no mapa.</span><span class="dica-toque">Toque no mapa para andar.</span><span class="dica-mj">Ande com o joystick. Dois dedos movem a câmera.</span></small><span class="dica">Toque em um Pokémon para chamar, levar junto ou brincar.</span></div>
+<div class="eus"><span>Passear como</span><button type="button" class="eu-bt" data-eu="piedro" data-n="{EUN['piedro']}" aria-pressed="false">Menino</button><button type="button" class="eu-bt" data-eu="solana" data-n="{EUN['solana']}" aria-pressed="false">Menina</button><small><span class="dica-pc">Use as setas, WASD ou toque no mapa.</span><span class="dica-toque">Toque no mapa para andar.</span><span class="dica-mj">Ande com o joystick. Dois dedos movem e afastam a câmera.</span></small><span class="dica">Toque em um Pokémon para chamar, levar junto ou brincar.</span></div>
 <details class="creditos"><summary class="gbtn wide">Créditos</summary><p class="foot cred">{credito}</p></details>
 </main></div>
 <script type="application/json" id="reserva-dados">{js}</script>
