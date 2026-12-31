@@ -71,3 +71,4 @@ Sombras: a sombra de contato acompanha o contorno da base da peça (tocos, cerca
 - Voo: quem tem folha Hover ou FlapAround voa com ela (`tools/reserva_voo.py <pasta do SpriteCollab>` refaz as dos moradores). `NAOVOA` são os Voadores sem pose de voo, que só andam. Quem nasce no chão também decola.
 - Sono: com energia sobrando ninguém passa o meio-dia dormindo, nem as Natures calmas; à tarde e à noite a rotina continua igual.
 - Boca das trilhas: ninguém para, cochila ou escolhe destino a menos de 58 px de uma saída (`tapaTrilha`, `saiDaBoca`), porque fechava a passagem do treinador.
+- Sharpedo na régua (k 1.53, escolha do Bruno em 31/12: "Aumentar o Sharpedo"). Já não cabe na proa: quem é do Lago e não cabe no casco pula na água e vai nadando do lado da lancha (`passoSegue`).

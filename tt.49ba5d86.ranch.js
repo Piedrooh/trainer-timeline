@@ -2119,6 +2119,8 @@ function RanchV3(profiles, options) {
     if(W.bordo){EU.rastro=[];if(W.st==='anda')para1(W);if(W.st==='para'&&W.f){W.f=0;W.ft=0;}if(W.d!==EU.d){W.d=EU.d;if(W.st==='para'||W.st==='fila'&&W.lin===8)folha(W);}
       if(W.st==='fila'){if(W.tt<=0)proximo(W);}else if(W.st!=='para'){W.st='para';folha(W);}
       W.ocio=(W.ocio||0)+dt;if(W.ocio>(W.proxOcio||9)&&W.st==='para'){W.ocio=0;W.proxOcio=9+Math.random()*10;fila(W,reacao(W,sorteia(['nota','alegria']),0),0);}return;}
+    if(W.mergulha&&!EU.nav)W.mergulha=null;   /* o treinador desceu antes de ele chegar na água */
+    if(EU.nav&&W.m.n&&!cabe(W)){EU.rastro=[];if(!W.mergulha){W.q=[];W.cur=null;semBalao(W);W.ilhado=0;W.mergulha={};}voltaAgua(W,dt);return;}   /* quem é do Lago e não cabe no casco pula na água e vai nadando do lado */
     if(EU.nav&&cabe(W)&&BARCO.v<6){var db=Math.hypot(W.x-BARCO.x,W.y-BARCO.y);   /* a lancha está parada por perto: pula para a proa */
       if(db<125){var as=assento();W.cam=null;if(W.st!=='anda'){W.q=[];W.cur=null;semBalao(W);}W.d=dirDe(as[0]-W.x,as[1]-W.y);W.pulo={x0:W.x,y0:W.y,x1:as[0],y1:as[1],t:0,bordo:1};return;}
       if(!W.semRota||W.semRota!==Math.round(BARCO.x+BARCO.y)){var ri=irAte(W,BARCO.x,BARCO.y,110,96,dt);if(ri>=0)return;W.semRota=Math.round(BARCO.x+BARCO.y);}}
@@ -2843,7 +2845,7 @@ function RanchV3(profiles, options) {
   function desce(x,y,so){if(!EU||!EU.nav||EU.pulo)return false;var p=margem(x,y,so);if(!p){if(!so)avisoJogo('Encoste numa margem para descer',1);return false;}
     BARCO.v=0;EU.r=6;EU.rota=[];EU.alvoTerra=null;pulaEu(p[0],p[1],0);return true;}
   function chegouPulo(){var p=EU.pulo;EU.pulo=null;EU.x=p.x1;EU.y=p.y1;EU.alt=0;EU.rastro=[];
-    if(p.nav){EU.nav=1;EU.r=17;EU.anda=0;EU.x=BARCO.x;EU.y=BARCO.y;EU.el.style.visibility='hidden';if(EU.vau)EU.vau.style.display='none';if(COMP&&!cabe(COMP))avisoJogo(apelido(COMP)+' não cabe na lancha e espera na margem',1);}
+    if(p.nav){EU.nav=1;EU.r=17;EU.anda=0;EU.x=BARCO.x;EU.y=BARCO.y;EU.el.style.visibility='hidden';if(EU.vau)EU.vau.style.display='none';if(COMP&&!cabe(COMP))avisoJogo(apelido(COMP)+(COMP.m.n?' vai nadando do lado':' não cabe na lancha e espera na margem'),1);}
     else{EU.nav=0;EU.r=6;if(p.vai)EU.rota=trajeto(EU,p.vai[0],p.vai[1],true);
       if(COMP&&COMP.bordo)desembarca(COMP);
       else if(COMP&&!COMP.pulo){var c=caminhoAte(COMP,EU.x,EU.y),f=c[c.length-1];COMP.ilhado=distEu(COMP)>espacoEu(COMP)+20&&!(f&&Math.hypot(f[0]-EU.x,f[1]-EU.y)<44)?1:0;if(!COMP.ilhado)EU.rastro=c;}}
