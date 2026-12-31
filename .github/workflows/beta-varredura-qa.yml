@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [conflito-cel, vinculada-pc, vinculada-cel, testes]
+        parte: [conflito-cel, casos-cel, cheio-pc, vinculada-pc, vinculada-cel, testes]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:

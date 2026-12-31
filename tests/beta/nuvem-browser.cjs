@@ -10,24 +10,26 @@ const T='hora=9&clima=limpo&rancho-teste',cors={'access-control-allow-origin':'*
    if(u.hostname==='firestore.googleapis.com'){if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
     const p=decodeURIComponent(u.pathname).split('/documents')[1]||'',token=(q.headers().authorization||'').replace(/^Bearer t-/,'');
     const nuvem=p.startsWith('/ranchSaves/')||p.startsWith(':commit')||p.startsWith('/:commit');
-    if(nuvem&&B.modo==='fora')return r.abort();if(nuvem&&B.modo==='negado')return r.fulfill({status:403,headers:cors,json:{}});if(nuvem&&B.espera)await new Promise(f=>setTimeout(f,B.espera));
+    if(nuvem&&B.modo==='fora')return r.abort();const perde=B.modo==='sem-resposta'&&q.method()==='POST';if(nuvem&&B.modo==='negado')return r.fulfill({status:403,headers:cors,json:{}});if(nuvem&&B.espera)await new Promise(f=>setTimeout(f,B.espera));
     if(q.method()==='POST'){const w=q.postDataJSON().writes[0],k=w.update.name.split('/documents')[1],o=B.docs.get(k),c=w.currentDocument;assert.equal(k,'/ranchSaves/'+token,'gravou fora da própria conta');
      if(c.exists===false&&o)return r.fulfill({status:409,headers:cors,json:{}});if(c.updateTime&&(!o||o.updateTime!==c.updateTime))return r.fulfill({status:400,headers:cors,json:{}});
-     B.puts++;const ut='2026-12-31T00:00:0'+(++B.n)+'Z';B.docs.set(k,{...w.update,updateTime:ut});return r.fulfill({headers:cors,json:{writeResults:[{updateTime:ut}]}});}
+     B.puts++;const ut='2026-12-31T00:00:0'+(++B.n)+'Z';B.docs.set(k,{...w.update,updateTime:ut});if(perde)return r.abort();return r.fulfill({headers:cors,json:{writeResults:[{updateTime:ut}]}});}
     if(p.startsWith('/ranchSaves/')){assert.equal(p,'/ranchSaves/'+token,'leu outra conta');const o=B.docs.get(p);return o?r.fulfill({headers:cors,json:o}):r.fulfill({status:404,headers:cors,json:{}});}
     return r.fulfill({headers:cors,json:{documents:[]}});}
    if(u.origin!==origin)return r.abort();let f=path.join(dir,decodeURIComponent(u.pathname));if(!fs.existsSync(f)||!fs.statSync(f).isFile())return r.abort();
    if(f.endsWith('beta-data.js'))return r.fulfill({contentType:'application/javascript',body:fs.readFileSync(f,'utf8').replace(/new Set\(\['[0-9a-f]{64}'\]\)/,"new Set(['"+sum+"'])")});
    return r.fulfill({path:f});});
-  const p=await ctx.newPage();p.on('pageerror',e=>erros.push(e.message));p.erros=erros;
-  if(opt.dica)await p.addInitScript(()=>{try{localStorage.setItem('pokeranch-vinculada','1');}catch(e){}});
-  await p.addInitScript(w=>{const at=w.uid?{uid:w.uid,email:w.email,emailVerified:true,displayName:'X',getIdToken:async()=>'t-'+w.uid}:null;window.TTFB={init(){},quem(cb){setTimeout(()=>cb(at),0);},pronto:async()=>at,entrar:async()=>{},sair:async()=>{}};},who);
+  const p=await ctx.newPage();
+  if(opt.dica)await ctx.addInitScript(()=>{try{localStorage.setItem('pokeranch-vinculada','1');}catch(e){}});
+  await ctx.addInitScript(w=>{const at=w.uid?{uid:w.uid,email:w.email,emailVerified:true,displayName:'X',getIdToken:async()=>'t-'+w.uid}:null;window.TTFB={init(){},quem(cb){setTimeout(()=>cb(at),0);},pronto:async()=>at,entrar:async()=>{},sair:async()=>{}};},who);
+  const prepara=p=>{p.on('pageerror',e=>erros.push(e.message));p.erros=erros;
   p.abre=async()=>{await p.goto('about:blank');await p.goto(origin+'/rancho.html?'+(opt.beta?'beta=1&':'')+T+'#jardim');await p.waitForFunction(()=>window.ranchoV3Teste&&ranchoV3Teste.scope()&&ranchoV3Teste.persistence().fresh,undefined,{timeout:40000});if(opt.pronto)await p.waitForFunction(()=>ranchoV3Teste.nuvem().estado,undefined,{timeout:40000});};
   p.brinca=(id,n)=>p.evaluate(([i,n])=>{let a;while(n--)a=ranchoV3Teste.brinca(i);return a;},[id,n]);
   // duas vezes: a primeira pode só esperar uma rodada que já estava andando
   p.sobe=le=>p.evaluate(l=>ranchoV3Teste.sincroniza(l).then(()=>ranchoV3Teste.sincroniza(l)).then(()=>ranchoV3Teste.nuvem()),le);
   p.de=id=>p.evaluate(i=>{const r=ranchoV3Teste.snapshot().residents[i];return r&&[r.plays,Math.round(r.affinity)];},id);
-  p.fim=()=>ctx.close();return p;}
+  p.fim=()=>ctx.close();p.outra=async()=>prepara(await ctx.newPage());return p;};
+  return prepara(p);}
  async function cena(nome,fn){const B=banco();try{await fn(B);console.log('OK '+nome);}catch(e){falhas++;console.error('FALHOU '+nome,e);}}
  const D={uid:'D',email:'dono@example.com'},V={uid:'V',email:'outra@example.com'};
  await cena('celular joga, computador abre igual; os dois jogam sem se ver e nada some',async B=>{
@@ -55,5 +57,21 @@ const T='hora=9&clima=limpo&rancho-teste',cors={'access-control-allow-origin':'*
   // o treinador escolhido vai junto
   await n.evaluate(()=>localStorage.setItem('reserva-eu:beta:V','solana'));await n.sobe(false);const m=await aparelho(B,V,{beta:true});await m.abre();assert.equal(await m.evaluate(()=>localStorage.getItem('reserva-eu:beta:V')),'solana');await m.fim();await n.fim();
   B.docs.clear();B.puts=0;for(const w of [V,{}]){const p=await aparelho(B,w);await p.abre();await p.brinca('umbreon',2);const q=await p.sobe();assert.equal(q.chave,null);assert.equal(B.puts,0);assert.deepEqual(p.erros,[]);await p.fim();}});
+ await cena('os dois abertos ao mesmo tempo: somam sem reabrir o mapa nem fechar o Diário',async B=>{const cel=await aparelho(B,D,{pronto:1}),pc=await aparelho(B,D,{pronto:1});await cel.abre();await pc.abre();await pc.sobe();await cel.sobe();
+  await pc.locator('.diario-btn').click();const el=await pc.locator('.mapa-box button').first().elementHandle(),u=(await pc.de('umbreon'))[0],t=(await pc.de('togekiss'))[0];
+  for(let i=1;i<=3;i++){await cel.brinca('umbreon',2);await pc.brinca('togekiss',1);await cel.sobe(false);await pc.sobe(false);await cel.sobe(false);assert.deepEqual([(await pc.de('umbreon'))[0],(await pc.de('togekiss'))[0]],[u+2*i,t+i]);}
+  assert(await el.evaluate(x=>x.isConnected),'o mapa reabriu');assert(await pc.locator('.rancho-diario').isVisible(),'o Diário fechou');await cel.sobe();assert.deepEqual([(await cel.de('umbreon'))[0],(await cel.de('togekiss'))[0]],[u+6,t+3]);
+  // o treino de ação do Dojo também vai: laço, vitória, amizade e Diário
+  const laco=await cel.evaluate(()=>ranchoV3Teste.treina('ampharos','umbreon'));await cel.sobe(false);await pc.sobe('junta');
+  const no=await pc.evaluate(()=>{const s=ranchoV3Teste.snapshot(),b=Object.values(s.bonds).find(b=>[b.a,b.b].sort().join()==='ampharos,umbreon');return [b.value,s.residents.ampharos.wins,s.dojo.length];});assert.equal(no[0],laco);assert(no[1]>=1);assert(no[2]>=1);assert(await pc.evaluate(()=>{const d=JSON.parse(localStorage.getItem('pokeranch-diario-v2:pokeranch-v3:D'));return d.events.some(e=>e[0]==='dojo'&&e[1].map(i=>d.ids[i][0]).sort().join()==='ampharos,umbreon');}),'a lembrança do treino não chegou');
+  await pc.waitForFunction(()=>/venceu uma batalha contra/.test(document.querySelector('.rancho-diario').innerText),undefined,{timeout:8000});assert.deepEqual([...cel.erros,...pc.erros],[]);await cel.fim();await pc.fim();});
+ await cena('duas janelas do mesmo navegador não apagam uma à outra',async B=>{const a=await aparelho(B,D,{pronto:1});await a.abre();const b=await a.outra();await b.abre();await a.brinca('umbreon',3);await a.sobe(false);await b.brinca('togekiss',2);await b.sobe(false);await b.waitForTimeout(800);await a.sobe(false);await a.waitForTimeout(800);
+  const n=await aparelho(B,D,{pronto:1});await n.abre();assert.deepEqual([(await n.de('umbreon'))[0],(await n.de('togekiss'))[0]],[3,2]);assert.deepEqual([...a.erros,...n.erros],[]);await a.fim();await n.fim();});
+ await cena('gravou, mas a resposta se perdeu: nada some nem dobra',async B=>{const a=await aparelho(B,D,{pronto:1});await a.abre();await a.sobe();B.modo='sem-resposta';await a.brinca('umbreon',3);assert.equal((await a.sobe(false)).estado,'local');B.modo='';await a.brinca('umbreon',1);assert.equal((await a.sobe(false)).estado,'ok');assert.equal((await a.de('umbreon'))[0],4);assert.deepEqual(a.erros,[]);await a.fim();});
+ await cena('save deste aparelho estragado: vale o da conta, e o rancho em branco nunca sobe',async B=>{const a=await aparelho(B,D,{pronto:1});await a.abre();await a.brinca('umbreon',5);await a.sobe();
+  await a.goto(origin+'/robots-vazio').catch(()=>{});const b=await a.outra();await b.addInitScript(()=>{try{if(!sessionStorage.feito){sessionStorage.feito=1;localStorage.setItem('pokeranch-v3:D','{estragado');localStorage.removeItem('pokeranch-v3:D:last-good');localStorage.removeItem('pokeranch-v3:D:daily');localStorage.setItem('pokeranch-vinculada','1');}}catch(e){}});await b.abre();assert.equal((await b.de('umbreon'))[0],5);await b.sobe();
+  const n=await aparelho(B,D,{pronto:1});await n.abre();assert.equal((await n.de('umbreon'))[0],5);assert.deepEqual([...b.erros,...n.erros],[]);await a.fim();await n.fim();});
+ await cena('save deste aparelho de versão mais nova: ninguém passa por cima, nem ele sobe',async B=>{const a=await aparelho(B,D,{pronto:1});await a.abre();await a.brinca('umbreon',2);await a.sobe();const n0=B.puts,novo='{"version":4,"residents":{"x":{"xp":9}}}';
+  const b=await aparelho(B,D);await b.addInitScript(v=>{try{localStorage.setItem('pokeranch-v3:D',v);localStorage.setItem('pokeranch-vinculada','1');}catch(e){}},novo);await b.abre();const e=await b.sobe();assert.equal(e.parada,true);assert.equal(await b.evaluate(()=>localStorage.getItem('pokeranch-v3:D')),novo);assert.equal(B.puts,n0);await a.fim();await b.fim();});
  await browser.close();process.exitCode=falhas?1:0;
 })().catch(e=>{console.error(e);process.exitCode=1;});

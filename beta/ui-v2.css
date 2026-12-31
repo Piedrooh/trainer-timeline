@@ -244,3 +244,41 @@ dialog::backdrop{background:#184d3c77;backdrop-filter:blur(2px)}
 #login-screen .google{width:min(290px,100%);margin:0;min-height:53px;background:white}
 #login-screen #login-error:not([hidden]){margin:0;width:min(330px,100%);padding:9px 12px;border-radius:9px;background:#fff9f6;color:#873e36}
 @media(max-width:680px){#login-screen .login-logo{width:min(275px,78vw,43vh)}#login-screen .login-box{gap:15px}#login-screen .google{width:min(258px,100%)}}
+
+/* Approved title: our Campo scene, not a website panel. The rest of beta keeps HOME. */
+#login-screen{isolation:isolate;background:#193a26;overflow:hidden;padding:0}
+#login-screen .title-backdrop{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#login-screen .title-field{width:768px;height:480px;position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;image-rendering:pixelated}
+#login-screen .title-map{display:block;width:768px;height:480px;image-rendering:pixelated}
+#login-screen .title-actors{position:absolute;inset:0}
+#login-screen .title-actor{position:absolute;opacity:0;transition:opacity .25s linear}
+#login-screen .title-actor.ready{opacity:1}
+#login-screen .title-creature{position:absolute;display:block;transform:translate(-50%,calc(-100% + var(--title-pad,0px)));background-repeat:no-repeat;image-rendering:pixelated;animation:title-frames var(--title-time,1300ms) steps(var(--title-count,1),end) infinite}
+@keyframes title-frames{from{background-position-x:0}to{background-position-x:var(--title-end,0px)}}
+#login-screen .title-walking{animation:title-stroll 8s linear infinite}
+#login-screen .title-walking .title-creature{animation:title-frames var(--title-time,800ms) steps(var(--title-count,1),end) infinite,title-turn 8s step-end infinite}
+@keyframes title-stroll{0%,100%{translate:0 0}50%{translate:28px 0}}
+@keyframes title-turn{0%{background-position-y:0}50%{background-position-y:var(--title-row)}100%{background-position-y:0}}
+#login-screen .title-light,#login-screen .title-shade{position:absolute;inset:0;pointer-events:none}
+#login-screen .title-light{background:radial-gradient(ellipse at 76% 22%,#ffe7a12c 0%,transparent 50%),linear-gradient(90deg,#0b2a20cc 0%,#153d27b0 25%,#153b2860 44%,#285f1f00 70%),linear-gradient(0deg,#06190e88 0%,transparent 28%,transparent 83%,#17381843 100%)}
+#login-screen .title-shade{background:radial-gradient(ellipse at 60% 42%,transparent 54%,#06190d2d 83%,#07170d6e 100%)}
+#login-screen .login-mascot{display:none}
+#login-screen .login-box{position:absolute;left:clamp(30px,6.5vw,120px);top:50%;transform:translateY(-50%);width:min(42vw,470px);gap:0;z-index:2}
+#login-screen .login-logo{width:min(400px,37vw);height:auto;aspect-ratio:1;margin-bottom:-36px;filter:drop-shadow(0 5px 0 #0d261c80) drop-shadow(0 14px 15px #0e1b1270)}
+#login-screen .google{font:800 16px/1.25 Round,sans-serif;display:flex;align-items:center;justify-content:center;gap:13px;width:min(310px,95%);height:59px;position:relative;border:3px solid #3b4627;border-radius:12px;padding:0 15px;color:#273f2b;background:linear-gradient(#fffbe9 0 72%,#f4e8c3 73%);box-shadow:0 0 0 2px #f8dc8a,0 6px 0 #264126,0 9px 20px #071e1778}
+#login-screen .google svg{width:24px;height:24px;flex:none}
+#login-screen .google:after{content:'›';position:absolute;right:13px;color:#557545;font-size:19px}
+#login-screen .google span{padding-right:14px}
+#login-screen .google:not(:disabled):hover{background:linear-gradient(#fffdf6 0 72%,#ffefc1 73%);transform:translateY(-2px)}
+#login-screen .google:not(:disabled):active{translate:0 3px;box-shadow:0 0 0 2px #f8dc8a,0 3px 0 #264126}
+#login-screen .google:focus-visible{outline:3px solid white;outline-offset:6px}
+#login-screen #login-error:not([hidden]){margin-top:12px}
+@media(max-aspect-ratio:4/5){
+ #login-screen .title-light{background:linear-gradient(0deg,#092619ed 0%,#143b29c0 24%,#12372991 43%,#143b2920 68%,#fff1a512 85%,#0b2a2030 100%)}
+ #login-screen .title-shade{background:radial-gradient(ellipse at 50% 35%,transparent 42%,#071f1226 82%,#07170d50 100%)}
+ #login-screen .login-box{top:auto;bottom:clamp(62px,12vh,126px);left:50%;transform:translateX(-50%);width:92%}
+ #login-screen .login-logo{width:min(290px,75vw,38vh);margin-bottom:-27px}
+ #login-screen .google{width:min(276px,82vw);height:54px;font-size:15px}
+}
+@media(max-height:500px) and (min-aspect-ratio:4/5){#login-screen .login-logo{width:min(265px,37vw,68vh);margin-bottom:-20px}#login-screen .google{height:46px;min-height:46px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){#login-screen .title-actor,#login-screen .title-creature{animation:none!important;transition:none}}
