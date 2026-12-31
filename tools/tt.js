@@ -1421,43 +1421,62 @@ function RanchV3(profiles, options) {
   /* V3_SAVE_GUARD_START */
   function validV3Save(raw){return !!raw&&raw.version===3&&!!raw.residents&&typeof raw.residents==='object'&&!Array.isArray(raw.residents);}
   function parseV3Save(raw){try{var v=JSON.parse(raw);return validV3Save(v)?v:null;}catch(e){return null;}}
+  function lastGoodV3(storage,key){try{return parseV3Save(storage.getItem(key+':last-good'));}catch(e){return null;}}
+  function preserveV3Raw(storage,key,raw){
+    // Two permanent recovery slots, indexed by exact contents. Never duplicate or delete an existing recovery.
+    try{var slots=[key+':recovery:0',key+':recovery:1'],values=slots.map(function(k){return storage.getItem(k);});
+      if(values.indexOf(raw)>=0)return true;
+      var free=values.indexOf(null);if(free<0)return false;
+      storage.setItem(slots[free],raw);return storage.getItem(slots[free])===raw;
+    }catch(e){return false;}
+  }
   function loadV3Protected(storage,key){
     var original;
-    try{original=storage.getItem(key);}catch(e){return {data:null,writable:false};}
-    if(original===null)return {data:null,writable:true};
+    try{original=storage.getItem(key);}catch(e){return {data:lastGoodV3(storage,key),writable:false};}
+    if(original===null)return {data:lastGoodV3(storage,key),writable:true};
     var data=parseV3Save(original);if(data)return {data:data,writable:true};
-    // Preserve the exact incompatible/corrupt bytes before allowing any replacement.
-    try{var prefix=key+':recovery:'+Date.now(),backup=prefix,i=0;
-      while(storage.getItem(backup)!==null&&storage.getItem(backup)!==original)backup=prefix+':'+(++i);
-      storage.setItem(backup,original);if(storage.getItem(backup)!==original)throw new Error('Cópia não confirmada');
-      // A versão desconhecida pode ter sido gravada por uma versão mais nova do jogo.
-      // Não a sobrescreva, mesmo tendo salvo uma cópia.
-      var foreign=false;try{var decoded=JSON.parse(original);foreign=!!decoded&&typeof decoded==='object'&&decoded.version!==undefined&&decoded.version!==3;}catch(e){}
-      return {data:parseV3Save(storage.getItem(key+':last-good')),writable:!foreign};
-    }catch(e){return {data:null,writable:false};}
+    // Preserve exact corrupted bytes before replacement. Versions unknown to this build are read-only.
+    var foreign=false;try{var decoded=JSON.parse(original);foreign=!!decoded&&typeof decoded==='object'&&decoded.version!==undefined&&decoded.version!==3;}catch(e){}
+    var preserved=preserveV3Raw(storage,key,original);
+    return {data:lastGoodV3(storage,key),writable:preserved&&!foreign};
   }
   function writeV3Protected(storage,key,snapshot){
     if(!validV3Save(snapshot))return false;
     try{var prior=storage.getItem(key),next=JSON.stringify(snapshot);
       if(prior===next)return true;
-      if(parseV3Save(prior)){storage.setItem(key+':last-good',prior);if(storage.getItem(key+':last-good')!==prior)return false;}
+      // A valid principal write is atomic; if the optional rolling backup exceeds quota,
+      // do not stop saving a playable game that still fits in the primary key.
+      if(parseV3Save(prior)){try{storage.setItem(key+':last-good',prior);}catch(e){}}
       else if(prior!==null){var check=loadV3Protected(storage,key);if(!check.writable)return false;}
       storage.setItem(key,next);return true;
     }catch(e){return false;}
   }
   /* V3_SAVE_GUARD_END */
-  var V3saveWritable=true,V3saveWarned=false;
-  function avisoSaveV3(){if(V3saveWarned||DESC)return;V3saveWarned=true;console.warn('Save protegido: não foi possível salvar sem risco para o progresso anterior.');try{diz('Não foi possível salvar com segurança.');}catch(e){}}
+  /* V3_SAVE_STATUS_START — visible outside the map and independent of activities. */
+  var V3saveWritable=true,V3saveWarned=false,V3saveNotice=null;
+  function limpaAvisoSaveV3(){V3saveWarned=false;if(V3saveNotice){V3saveNotice.remove();V3saveNotice=null;}}
+  function avisoSaveV3(){
+    if(DESC)return;
+    if(!V3saveWarned){V3saveWarned=true;console.warn('Save protegido: não foi possível salvar sem risco para o progresso anterior.');}
+    if(V3saveNotice&&V3saveNotice.isConnected)return;
+    if(!box||!box.parentNode)return;
+    V3saveNotice=document.createElement('div');V3saveNotice.className='ranch-save-warning';V3saveNotice.setAttribute('role','alert');
+    V3saveNotice.textContent='Progresso não salvo. O save anterior foi preservado. Verifique o espaço disponível ou a versão do jogo antes de fechar.';
+    Object.assign(V3saveNotice.style,{background:'#fff1cc',color:'#523900',border:'1px solid #aa7929',borderRadius:'7px',fontSize:'13px',lineHeight:'1.4',padding:'8px 10px',margin:'0 0 8px'});
+    box.parentNode.insertBefore(V3saveNotice,box);
+  }
+  /* V3_SAVE_STATUS_END */
   function salvaV3(){
-    if(!V3ready||DESC||!V3scope||!V3saveWritable)return;
-    try{if(writeV3Protected(localStorage,V3scope,V3.snapshot())){V3lastSave=Date.now();V3saveWarned=false;}else avisoSaveV3();}catch(e){avisoSaveV3();}
+    if(!V3ready||DESC||!V3scope)return;
+    if(!V3saveWritable){avisoSaveV3();return;}
+    try{if(writeV3Protected(localStorage,V3scope,V3.snapshot())){V3lastSave=Date.now();limpaAvisoSaveV3();}else avisoSaveV3();}catch(e){avisoSaveV3();}
   }
   function contaV3(uid){if(!V3rosterReady){V3pendingUid=uid||null;return;}
     var chave='pokeranch-v3:'+String(uid||'visitante');
     if(V3ready&&V3scope===chave)return;
     posicoesV3();salvaV3();V3scope=chave;var old={data:null,writable:false};
     try{old=loadV3Protected(localStorage,chave);}catch(e){}
-    V3saveWritable=old.writable;V3saveWarned=false;if(!V3saveWritable)avisoSaveV3();V3.load(old.data);V3.setRoster(D.mons);if(DESC)V3.follow(null);V3ready=true;V3scope=chave;
+    V3saveWritable=old.writable;limpaAvisoSaveV3();if(!V3saveWritable)avisoSaveV3();V3.load(old.data);V3.setRoster(D.mons);if(DESC)V3.follow(null);V3ready=true;V3scope=chave;
     D.mons.forEach(function(m){V3.tick(m,{offline:true,activity:'rest'});});
     if(!DESC)try{diarioPasso=null;var hadDiaryScope=diarioStore.ready();diarioStore.scope('pokeranch-diario-v1:'+chave);if(V3rosterFresh)diarioStore.observe(D.mons.filter(function(m){return !m._diaryUncertain;}));if(diarioUI)diarioUI.scopeChanged(hadDiaryScope);}catch(e){}
     if(ATUAL){var euAntes=EU&&{x:EU.x,y:EU.y,d:EU.d};abre(ATUAL,null,true);
