@@ -2268,7 +2268,8 @@ function RanchV3(profiles, options) {
   var sb=document.querySelector('.reserva .som');if(sb){if(DESC)sb.hidden=true;var marcaSom=function(){sb.setAttribute('aria-pressed',SOM);sb.textContent=SOM?'Som ligado':'Som desligado';};marcaSom();
     sb.addEventListener('click',function(){SOM=!SOM;if(SOM)stepAudio.warm();else{stepAudio.reset();waterAudio.reset();motorAudio.reset();}try{localStorage.setItem('reserva-som',SOM?'1':'0');}catch(e){}marcaSom();if(typeof ambiente==='function')ambiente();});}
   var z=document.querySelector('.reserva .zm');z.addEventListener('click',function(){var cx=(box.scrollLeft+box.clientWidth/2)/S,cy=(box.scrollTop+box.clientHeight/2)/S;Z=Z===1?2:1;escala();z.setAttribute('aria-pressed',Z===2);z.textContent=Z===2?'Afastar':'Aproximar';box.scrollLeft=cx*S-box.clientWidth/2;box.scrollTop=cy*S-box.clientHeight/2;ajusta();});
-  mapa.addEventListener('click',function(e){mapa.querySelectorAll('.rk.on').forEach(function(o){o.classList.remove('on');});
+  mapa.addEventListener('click',function(e){var bt=botaoPerto(e);if(bt){bt.click();return;}var pk=rkPerto(e);if(pk){pk.el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:e.clientX,clientY:e.clientY}));return;}
+    mapa.querySelectorAll('.rk.on').forEach(function(o){o.classList.remove('on');});
     fechaMenu();
     if(EU&&C){var r=mapa.getBoundingClientRect(),x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;if(JOGO&&JOGO.w==='mira'){joga(x,y);return;}if(EU.pulo||JOGO&&JOGO.w==='treino'||correndo()||TOR)return;if(EU.nav){tocaNoBarco(x,y);return;}if(JOGO&&JOGO.alvo)JOGO.alvo=null;EU.querBarco=0;EU.rota=caminho(EU,x,y,{aproximar:true});EU.desvios=0;EU.alvoT=1;}});
   /* treinador (menino ou menina): setas/WASD ou toque no mapa para andar */
@@ -2431,7 +2432,18 @@ function RanchV3(profiles, options) {
   }
   var ACOES={chamar:['Chamar','nota'],seguir:['Vem comigo','laco'],soltar:['Até logo','laco'],brincar:['Brincar','bola'],treinar:['Treinar','punho'],correr:['Correr','asa'],reunir:['Reunir','goma']};
   function icoItem(n){if(n.indexOf('ataque:')===0)return '<i class="at-ico" style="background-image:url('+u+'img/reserva/fx/'+AT.ico+');background-position:'+(-20*AT.g.indexOf(n.slice(7)))+'px 0"></i>';if(n==='punho'||n==='asa'||n==='goma')return '<i class="'+n+'"></i>';return '<i style="background-position:'+(-20*ITEM[n])+'px 0"></i>';}
-  function pilula(cls){var d=document.createElement('div');d.className='acoes '+(cls||'');d.addEventListener('click',function(e){e.stopPropagation();});mapa.appendChild(d);return d;}
+  /* TOQUE_START — folga para o dedo (PR-009 item 8): pelo menos 44x44 px na tela, sem mudar o desenho. Só vale onde o toque não acertou nada visível:
+     quem está desenhado ali sempre ganha, e entre duas folgas vence quem está na frente. Com mouse nada muda. */
+  function folgaDedo(r,x,y){var l=Math.max(44,r.width)/2,a=Math.max(44,r.height)/2;return Math.abs(x-(r.left+r.width/2))<=l&&Math.abs(y-(r.top+r.height/2))<=a;}
+  /* botão da plaquinha: o que falta para 44 px vale inteiro para cima e para baixo, porque do lado de outra fileira só um deles está livre */
+  function botaoDedo(l,x,y){var m=null,d=1e9;l.forEach(function(q){var r=q.r,f=Math.max(0,44-r.height),g=Math.max(0,44-r.width)/2,v=Math.max(r.top-y,y-r.bottom,0);if(!r.width||x<r.left-g||x>r.right+g||v>f||v>=d)return;d=v;m=q.b;});return m;}
+  /* TOQUE_END */
+  var GROSSO=matchMedia('(pointer: coarse)');
+  function dedo(e){return e.detail!==0&&(e.pointerType?e.pointerType!=='mouse':GROSSO.matches);}
+  function botaoPerto(e){return dedo(e)?botaoDedo([].map.call(mapa.querySelectorAll('.acoes button'),function(b){return {b:b,r:b.getBoundingClientRect()};}),e.clientX,e.clientY):null;}
+  function rkPerto(e){if(!dedo(e)||TOR||correndo()||JOGO&&(JOGO.w==='mira'||JOGO.w==='treino'))return null;var m=null,z=-1;
+    ws.forEach(function(W){if(W.eu||W.fora||!W.el.isConnected||W.el.style.visibility==='hidden')return;var k=+W.el.style.zIndex||0;if(k>=z&&folgaDedo(W.el.getBoundingClientRect(),e.clientX,e.clientY)){m=W;z=k;}});return m;}
+  function pilula(cls){var d=document.createElement('div');d.className='acoes '+(cls||'');d.addEventListener('click',function(e){e.stopPropagation();if(e.target.closest('button'))return;var b=botaoPerto(e);if(b)b.click();});mapa.appendChild(d);return d;}
   function fechaMenu(){fechaMural();if(MENU){MENU.W.el.classList.remove('com-menu');MENU.el.remove();MENU=null;}}
   function abreMenu(W,teclado){fechaMenu();if(garden&&garden.W===W&&garden.phase==='care'&&!JOGO){garden.dismiss=false;gardenRender();if(teclado&&gardenPanel)gardenPanel.querySelector('.garden-action').focus({preventScroll:true});return;}if(W.bordo){if(W.st==='para')fila(W,reacao(W,V3.touch(W.m)||'nota',0),0);return;}if(!opcoes(W).length){
       if(EU&&!DESC&&V3ready&&!W.m.npc&&!JOGO)avisoJogo(apelido(W)+(W.emCasa||W.dormindo||W.indo?' está dormindo':EU.nav?' só vem quando você descer da lancha':' está ocupado agora'),1);return;}MENU={W:W,el:pilula('menu-nome'),k:'',t:7,sobe:0};W.el.classList.add('com-menu');passoMenu(0);if(teclado&&MENU){var b=MENU.el.querySelector('button');if(b)b.focus({preventScroll:true});}}
