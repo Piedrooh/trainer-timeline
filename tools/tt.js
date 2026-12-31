@@ -2206,12 +2206,47 @@ function RanchV3(profiles, options) {
   function raia(W,x){return eixoPista(x)+(W.eu?11:-7);}
   function naPista(x,y){return !!JOGO&&JOGO.w==='corrida'&&!!C.corrida&&x>C.corrida.l-24&&x<C.corrida.c+34&&Math.abs(y-eixoPista(x)-2)<24;}
   /* Vale para qualquer espécie e qualquer Nature (Bruno, 31/12): Speed base e peso das 1.025 espécies e formas (velocidade.json), com os 10% que a Nature dá ou tira da Speed nos jogos.
-     A Speed vira de 76 a 87 px/s. Muito pesado e lento não pula: passa empurrando o barril. Sem os números, vale o porte da folha. O jeito de correr vem da família da Nature (correPokemon). */
+     A Speed vira de 76 a 87 px/s. Muito pesado e lento não pula: passa empurrando o barril. Sem os números, vale o porte da folha. O jeito de correr é próprio de cada Nature (JEITO). */
   var MAIS_VEL=/^(Timid|Hasty|Jolly|Naive)$/,MENOS_VEL=/^(Brave|Relaxed|Quiet|Sassy)$/;
   function fichaDe(W){var v=VELOZ&&(VELOZ.id[W.m.dex?'':W.m.id]||VELOZ.dex[+W.m.dex||0]),g=golpesDe(W);if(!v||!v[0])v=[{2:45,3:75,5:90}[g],g===2?1500:0];
     var s=v[0]*(MAIS_VEL.test(W.m.nature)?1.1:MENOS_VEL.test(W.m.nature)?.9:1);return {v:76+Math.max(0,Math.min(11,(s-30)*.11)),pesado:v[1]>=900&&v[0]<=60||v[1]>=1500&&v[0]<=75};}
+  /* Os 25 jeitos de correr (Bruno, 31/12: "Criar os 25 jeitos"). Só mudam o ritmo, o salto, as paradas e para onde ele olha: servem para qualquer folha.
+     larga: atraso na largada (negativo sai antes do "Já"); erra: chance de tropeçar; alto e dur: altura e tempo do salto; antes: segundos antes do barril em que pula; cai: quanto o tropeço pesa.
+     v(c,J,f,p): ritmo do momento. c = ele, f = quantos px está na frente do treinador, p = 0 a 1 da pista; c.falta = px até o barril. Pode pedir uma parada com pausa(). */
+  var JEITO={
+    Hasty:   {larga:-.25,erra:.24,afoba:1,v:function(c,J,f,p){return p<.2?1.12:.98;}},                                  /* queima a largada e dispara */
+    Jolly:   {erra:.1,pulinho:1,v:function(){return 1.01;}},                                                   /* vai aos pulinhos entre os barris */
+    Naive:   {erra:.08,copia:1,v:function(){return 1.02;}},                                                    /* pula quando você pula, na hora certa ou não */
+    Rash:    {erra:.36,afoba:1,v:function(){return 1.04;}},                                                            /* tudo de uma vez, sem medir o salto */
+    Brave:   {erra:.1,alto:28,v:function(c){return c.falta<45?1.18:.94;}},                                     /* acelera para cima de cada barril */
+    Adamant: {erra:0,ombro:1,v:function(){return .95;}},                                                       /* não desvia: leva o barril no ombro */
+    Bold:    {erra:.12,antes:.19,alto:26,v:function(c,J,f,p){return p>.72?1.14:.97;}},                         /* pula no último instante e aperta no final */
+    Relaxed: {larga:.5,erra:.1,cai:.5,v:function(){return 1.07;}},                                             /* sai sem pressa e não se abala com tropeço */
+    Lax:     {erra:.14,raspa:1,alto:15,v:function(c,J,f,p){if(!c.fez&&p>c.sorte){c.fez=1;pausa(c,.8,0,'sono');}return 1.07;}},   /* boceja no caminho e raspa nos barris */
+    Calm:    {erra:0,v:function(){return 1;}},                                                                 /* mesmo ritmo do começo ao fim, sem errar */
+    Quiet:   {erra:.05,quieto:1,v:function(c,J,f,p){return p>.8?1.16:lado(f+20,.8,1.08);}},                    /* vem calado atrás de você e passa no fim */
+    Careful: {erra:0,alto:26,v:function(c){return c.falta<40&&c.falta>0&&c.pt<0?.62:1.1;}},                    /* freia antes de cada barril */
+    Serious: {erra:.05,v:function(c,J){if(J.perf>(c.viu||0)){c.viu=J.perf;c.imp=.36;}return .95;}},             /* responde a cada salto perfeito seu */
+    Modest:  {erra:.08,v:function(c,J,f,p){return p<.5?.93:1.1;}},                                             /* esconde o jogo até a metade */
+    Gentle:  {erra:.08,v:function(c,J,f){if(J.eu.trop>0&&!c.espera&&f>4){c.espera=1;balao(J.W,'duvida');}if(c.espera&&f<8){c.espera=0;semBalao(J.W);}return c.espera?.3:1.01;}},   /* espera quando você tropeça */
+    Mild:    {erra:.1,v:function(c,J,f,p){if(!c.fez&&p>c.sorte){c.fez=1;pausa(c,.7,4,'alegria');}return f>40?.92:1.04;}},     /* para e olha a beira da trilha */
+    Docile:  {erra:.05,v:function(c,J,f){return lado(f,.84,1.1);}},                                            /* corre do seu lado o tempo todo */
+    Hardy:   {erra:.12,cai:.7,volta:.5,v:function(c){return .95+.024*c.k;}},                                   /* cresce a cada barril e levanta mais forte */
+    Timid:   {larga:.3,erra:.1,v:function(c,J,f){if(!c.k&&c.falta<34&&c.pt<0){if(!c.fez){c.fez=1;balao(J.W,'suor');some(J.W,1);}return .5;}return Math.abs(f)<26?1.12:1.02;}},   /* hesita no primeiro barril e foge quando você encosta */
+    Bashful: {larga:.12,erra:.1,v:function(c,J,f,p){if(f<-3)c.atras=1;else if(c.atras&&f>5&&(c.fez||0)<2&&p<.9){c.atras=0;c.fez=(c.fez||0)+1;pausa(c,.42,4,'suor');}return 1.05;}},    /* fica sem graça ao te passar */
+    Lonely:  {erra:.1,v:function(c,J,f,p){if(f>46&&p<.92&&(c.fez||0)<2){c.fez=(c.fez||0)+1;pausa(c,2,6,'duvida',8);}return f<-26?1.16:1.02;}},     /* não gosta de ficar longe: volta o olhar e espera, ou corre atrás */
+    Naughty: {erra:.16,fecha:1,v:function(){return 1.01;}},                                                    /* entra na sua raia: fecha o caminho na frente ou cola atrás */
+    Impish:  {erra:.14,v:function(c,J,f,p){if(f>30&&p>.2&&p<.9&&(c.fez||0)<c.vezes){c.fez=(c.fez||0)+1;pausa(c,1.1,6,'nota',8);}return 1.03;}},    /* para, provoca e espera você chegar */
+    Sassy:   {erra:.08,alto:36,dur:.8,pose:1,v:function(){return 1.02;}},                                      /* salto alto de exibição, olhando para você */
+    Quirky:  {erra:.12,v:function(c){if(c.humorK!==c.k){c.humorK=c.k;c.humor=sorteia(['corre','lento','pulinho','costas','normal'].filter(function(h){return h!==c.humor;}));}return {corre:1.15,lento:.88}[c.humor]||1.02;}}   /* muda de ideia a cada barril */
+  };
+  var JEITO_FAM={ag:'Jolly',fi:'Bold',tr:'Calm',cu:'Careful',ge:'Gentle',re:'Timid',ar:'Impish'};   /* sem Nature marcada, vale a família */
+  function jeitoDe(m){return JEITO[m.nature]||JEITO[JEITO_FAM[m.pe]]||JEITO.Hardy;}
+  function lado(f,min,max){return Math.max(min,Math.min(max,(1-f*.012)*78/JOGO.v));}   /* ritmo que segura a distância do treinador */
+  function pausa(c,t,d,b,ate){c.para=t;c.olha=d;c.ate=ate;balao(JOGO.W,b);}
+  function some(W,t){setTimeout(function(){semBalao(W);},t*1000);}
   function correr(W){if(!EU||!podeCorrer(W))return;velozes();acabaJogo();largaTudo(W);W.vem=null;W.brinca=1;var K=C.corrida;
-    JOGO={W:W,w:'corrida',f:'largada',t:75,tc:40,b:[],dica:pilula('dica-jogo'),lp:0,perf:0};
+    JOGO={W:W,w:'corrida',f:'largada',t:75,tc:40,b:[],dica:pilula('dica-jogo'),lp:0,perf:0,copia:0};
     K.b.forEach(function(x){var par=[-7,11].map(function(d){var e=document.createElement('i'),y=Math.round(eixoPista(x)+d);e.className='barril-pista';e.style.transform='translate3d('+(x-8)+'px,'+(y-20)+'px,0)';e.style.zIndex=y;camada.appendChild(e);return e;});JOGO.b.push({x:x,el:par});});
     var J=JOGO;requestAnimationFrame(function(){J.b.forEach(function(b){b.el.forEach(function(e){e.classList.add('on');});});});
     grito(W,0,1);diz('Encontre '+apelido(W)+' na largada');}
@@ -2235,11 +2270,11 @@ function RanchV3(profiles, options) {
     if(J.f==='largada'){J.t-=dt;
       if(J.t<=0){acabaJogo();fila(W,reacao(W,'duvida',0),6);avisoJogo(apelido(W)+' cansou de esperar',1,'asa');return;}
       if(!J.pronto||EU.nav||EU.pulo||Math.hypot(EU.x-K.l,EU.y-raia(EU,K.l))>34)return;
-      J.f='linha';camada.classList.add('corrida');J.tl=1.5;J.x0=EU.x;J.y0=EU.y;J.wx=W.x;J.wy=W.y;EU.rota=[];TECLA={};if(W.st==='fila'){W.q=[];W.cur=null;W.st='para';}semBalao(W);J.sEu=sombraDe();if(!W.sb)J.sPo=sombraDe();diz('Preparar...');return;}
+      J.f='linha';J.jeito=jeitoDe(W.m);camada.classList.add('corrida');J.tl=1.5;J.x0=EU.x;J.y0=EU.y;J.wx=W.x;J.wy=W.y;EU.rota=[];TECLA={};if(W.st==='fila'){W.q=[];W.cur=null;W.st='para';}semBalao(W);J.sEu=sombraDe();if(!W.sb)J.sPo=sombraDe();diz('Preparar...');return;}
     if(J.f==='linha'){J.tl-=dt;if(J.tl>0)return;
-      var g=fichaDe(W);J.f='corre';J.tq=0;J.v=g.v*(.985+Math.random()*.03);J.voa=!!(W.voa&&W.m.f);J.pesado=g.pesado&&!J.voa;J.demora=W.m.pe==='re'?.35:0;J.pausas=W.m.pe==='ar'?1+(Math.random()<.4?1:0):0;J.flor=W.m.pe==='cu'?K.l+140+Math.random()*300:0;
-      J.eu={x:K.l,alt:0,pt:-1,trop:0,imp:0,k:0};J.po={x:K.l,alt:0,pt:-1,trop:0,imp:0,k:0,para:0};
-      if(J.voa){W.st='voo';folha(W);}oi(EU);grito(W,120,1);diz('Já! Toque para pular');return;}
+      var g=fichaDe(W);J.f='corre';J.tq=0;J.v=g.v*(.985+Math.random()*.03);J.voa=!!(W.voa&&W.m.f);J.pesado=g.pesado&&!J.voa;var q=J.jeito;J.demora=Math.max(0,q.larga||0);
+      J.eu={x:K.l,alt:0,pt:-1,trop:0,imp:0,k:0};J.po={x:K.l+Math.max(0,-(q.larga||0))*J.v,alt:0,pt:-1,trop:0,imp:0,k:0,para:0,voo:0,lado:0,sorte:.25+Math.random()*.45,vezes:Math.random()<.4?2:1};
+      if(J.voa){W.st='voo';folha(W);}oi(EU);if(!q.quieto)grito(W,120,1);diz('Já! Toque para pular');return;}
     if(J.f==='corre'){J.tq+=dt;
       if(J.som&&(J.som-=dt)<=0){J.som=0;diz('Toque para pular');}
       if(J.eu.ch&&J.po.ch||(J.eu.ch||J.po.ch)&&J.tq-Math.min(J.eu.ch||99,J.po.ch||99)>4){J.f='fim';J.tl=.45;}
@@ -2251,7 +2286,7 @@ function RanchV3(profiles, options) {
   /* um passo de corrida: anda, pula e resolve os barris; devolve quanto andou */
   function passada(c,v,dt){v*=c.trop>0?.3:c.imp>0?1.28:1;c.trop=Math.max(0,c.trop-dt);c.imp=Math.max(0,c.imp-dt);
     var fim=C.corrida.c;if(c.ch){v*=Math.max(0,1-(c.x-fim)/c.sobra);}   /* depois da linha, freia */
-    c.x+=v*dt;if(c.pt>=0){c.pt+=dt;c.alt=Math.max(0,Math.sin(Math.min(1,c.pt/SALTO)*Math.PI)*c.h);if(c.pt>=SALTO){c.pt=-1;c.alt=0;c.pousou=1;}}
+    c.x+=v*dt;if(c.pt>=0){var T1=c.dur||SALTO;c.pt+=dt;c.alt=Math.max(0,Math.sin(Math.min(1,c.pt/T1)*Math.PI)*c.h);if(c.pt>=T1){c.pt=-1;c.alt=0;c.pousou=1;}}
     if(!c.ch&&c.x>=fim){c.ch=JOGO.tq+(1-(c.x-fim)/Math.max(.01,v*dt))*dt;c.sobra=JOGO.eu.ch&&JOGO.po.ch?8:26;}}
   function treme(b,i,W){var e=b.el[i];e.classList.remove('bate');void e.offsetWidth;e.classList.add('bate');faiscaEm(b.x-6,parseFloat(e.style.zIndex)-13);}
   /* chamado no lugar de andaEu: quadro a quadro, com os passos e a câmera dele */
@@ -2269,27 +2304,33 @@ function RanchV3(profiles, options) {
   /* no celular a tela mostra só um pedaço do mapa: o treinador fica no lado esquerdo, para dar tempo de ver o barril */
   function cameraCorrida(dt){if(box.style.overflow!=='auto')return;var cw=box.clientWidth,ch=box.clientHeight,k=Math.min(1,dt*5),ax=EU.x*S-cw*.27,ay=EU.y*S-ch*.62;
     JOGO.cx=JOGO.cx===undefined?box.scrollLeft:JOGO.cx;JOGO.cy=JOGO.cy===undefined?box.scrollTop:JOGO.cy;JOGO.cx+=(Math.max(0,Math.min(D.w*S-cw,ax))-JOGO.cx)*k;JOGO.cy+=(Math.max(0,Math.min(D.h*S-ch,ay))-JOGO.cy)*k;box.scrollLeft=JOGO.cx;box.scrollTop=JOGO.cy;}
-  function correPokemon(J,W,dt){var K=C.corrida;
-    if(J.f==='linha'){var t=Math.min(1,(1.5-J.tl)/.5);W.x=J.wx+(K.l-J.wx)*t;W.y=J.wy+(raia(W,K.l)-J.wy)*t;W.alt=0;if(W.d!==2||W.st!=='para'){W.d=2;W.st='para';folha(W);}return;}
-    var c=J.po,pe=W.m.pe,b=K.b[c.k],v=J.v,frente=c.x-J.eu.x;c.h=J.pesado?14:22;
+  function correPokemon(J,W,dt){var K=C.corrida,q=J.jeito;
+    if(J.f==='linha'){var t=Math.min(1,(1.5-J.tl)/.5),g=Math.max(0,-(q.larga||0)-J.tl)*78;W.x=J.wx+(K.l-J.wx)*t+g;W.y=J.wy+(raia(W,K.l)-J.wy)*t;W.alt=0;var sl=g?'anda':'para';if(W.d!==2||W.st!==sl){W.d=2;W.st=sl;folha(W);}return;}
+    var c=J.po,b=K.b[c.k],v=J.v,frente=c.x-J.eu.x,p=(c.x-K.l)/(K.c-K.l),empurra=J.pesado||q.ombro;
     if(J.f==='corre'&&J.demora>0){J.demora-=dt;return;}
-    if(!c.ch){
-      if(pe==='ag')v*=c.x<K.l+130?1.22:.97;           /* dispara na largada */
-      else if(pe==='fi')v*=c.x>K.c-170?1.12:.99;       /* aperta no final */
-      else if(pe==='re')v*=1.05;                       /* larga atrasado e recupera */
-      else if(pe==='ge'&&frente>34)v*=.9;              /* não gosta de deixar para trás */
-      if(J.flor&&c.x>=J.flor){J.flor=0;c.para=.7;balao(W,'duvida');}   /* parou para olhar uma flor */
-      if(J.pausas&&frente>30&&c.x>K.l+120&&c.x<K.c-60&&c.pt<0){J.pausas--;c.para=1.1;c.olha=1;balao(W,'nota');}}   /* para, provoca e espera */
-    if(c.para>0){c.para-=dt;if(c.para<=0||c.olha&&frente<8){c.para=0;c.olha=0;semBalao(W);if(!J.voa){W.st='anda';W.d=2;folha(W);}}
-      else{if(!J.voa&&W.st!=='para'){W.st='para';W.d=c.olha?6:2;folha(W);}return;}}
-    if(b!==undefined&&!J.voa&&!J.pesado&&c.pt<0&&c.alt===0&&c.x>=b-v*.3){if(c.erra===undefined)c.erra=Math.random()<({cu:.2,ar:.16,tr:.05}[pe]||.12);if(!c.erra)c.pt=0;}
+    c.falta=b===undefined?999:b-c.x;
+    if(!c.ch&&!(c.para>0)){v*=q.v(c,J,frente,p);if(J.voa&&!q.afoba)v*=1-q.erra*.12;}   /* quem voa não tropeça: o jeito descuidado custa um pouco do ritmo */
+    if(c.para>0){c.para-=dt;if(c.para<=0||c.ate&&frente<c.ate){c.para=0;semBalao(W);if(!J.voa){W.st='anda';W.d=2;folha(W);}}
+      else{if(c.pt<0&&(W.d!==c.olha||!J.voa&&W.st!=='para')){if(!J.voa)W.st='para';W.d=c.olha;folha(W);}if(c.pt<0)return;}}
+    /* saltos: o do barril, o que copia o seu e os pulinhos de enfeite */
+    var chao=c.pt<0&&!(c.trop>0)&&!c.ch,dur=q.dur||SALTO,antes=(q.antes||(dur*.485))*v;
+    if(chao&&b!==undefined&&!J.voa&&!empurra&&c.falta<=antes){if(c.erra===undefined)c.erra=Math.random()<q.erra;if(!c.erra){c.pt=0;c.dur=dur;c.h=q.alto||22;}}
+    else if(chao&&b!==undefined&&q.pose&&c.falta<=antes){c.pt=0;c.dur=dur;c.h=J.pesado?12:36;}   /* a exibição vale também para quem voa ou empurra */
+    else if(chao&&q.copia&&J.copia&&J.tq-J.copia>.1){J.copia=0;c.pt=0;c.dur=SALTO;c.h=J.pesado?10:20;}
+    else if(chao&&(q.pulinho||c.humor==='pulinho')&&c.falta>antes+v*.36&&p<.96&&(c.desce=(c.desce||0)-dt)<=0){c.pt=0;c.dur=.32;c.h=J.pesado?6:10;c.desce=.12;if(!c.nota&&q.pulinho){c.nota=1;balao(W,'nota');some(W,1.2);}}
+    if(J.tq-J.copia>.4)J.copia=0;
     passada(c,v,dt);
-    if(b!==undefined&&c.x>=b-6){if(J.pesado)treme(J.b[c.k],0);else if(!J.voa&&c.alt<7){c.trop=.6;treme(J.b[c.k],0);balao(W,'suor');setTimeout(function(){semBalao(W);},900);}c.k++;c.erra=undefined;}
-    if(J.voa)c.alt=c.ch?Math.max(0,c.alt-40*dt):Math.min(30,c.alt+70*dt);
-    var ax=W.x,parou=c.ch&&c.x-ax<.05;W.x=c.x;W.y=raia(W,c.x);W.alt=c.alt;W.vel=Math.max(1,Math.min(2.4,v*(c.trop>0?.4:1)/34));
-    var st=J.voa&&(!c.ch||c.alt>0)?'voo':parou?'para':'anda';if(W.st!==st||W.d!==2){W.d=2;W.st=st;folha(W);}
+    if(b!==undefined&&c.x>=b-6){var i=c.lado>9?1:0;
+      if(empurra||J.voa&&(q.ombro||q.afoba)){var bate=q.afoba&&Math.random()<q.erra;if(!J.voa||q.ombro||bate)treme(J.b[c.k],i);if(q.ombro)c.imp=.22;if(bate){c.trop=.35;balao(W,'suor');some(W,.9);}}   /* o afobado que voa ou empurra também esbarra feio */
+      else if(!J.voa&&c.alt<7){c.trop=.6*(q.cai||1);if(q.volta)c.imp=q.volta;c.pt=-1;c.alt=0;treme(J.b[c.k],i);balao(W,'suor');some(W,.9);}
+      else if(q.raspa)treme(J.b[c.k],i);
+      c.k++;c.erra=undefined;}
+    if(J.voa)c.voo=c.ch?Math.max(0,c.voo-40*dt):c.voo+Math.max(-70*dt,Math.min(70*dt,(q.ombro?10:q.raspa?18:30)-c.voo));
+    if(q.fecha)c.lado=Math.max(0,Math.min(18,c.lado+(c.alt===0&&Math.abs(frente)>30&&p<.93?46:c.alt===0||Math.abs(frente)<20?-46:0)*dt));
+    var ax=W.x,parou=c.ch&&c.x-ax<.05,al=J.voa?c.voo+c.alt*.4:c.alt;W.x=c.x;W.y=raia(W,c.x)+c.lado;W.alt=al;W.vel=Math.max(1,Math.min(2.4,v*(c.trop>0?.4:1)/34));
+    var st=J.voa&&(!c.ch||al>0)?'voo':parou?'para':'anda',d=c.ch?2:q.pose&&c.pt>=0?0:c.humor==='costas'&&b!==undefined?6:2;if(W.st!==st||W.d!==d){W.d=d;W.st=st;folha(W);}
     if(J.sPo)poeSombra(J.sPo,W.x,W.y,W.alt);}
-  function salta(){var J=JOGO;if(!correndo()||J.f!=='corre')return;var c=J.eu;if(c.pt>=0||c.trop>0||c.ch)return;c.pt=0;c.h=26;
+  function salta(){var J=JOGO;if(!correndo()||J.f!=='corre')return;var c=J.eu;if(c.pt>=0||c.trop>0||c.ch)return;c.pt=0;c.h=26;J.copia=J.tq;
     var b=C.corrida.b[c.k],d=b===undefined?1e9:(b-c.x)/(78*(c.imp>0?1.28:1));   /* segundos até o barril */
     c.bom=d>=.1&&d<=.34;if(c.bom){J.perf++;balaoEu('emocao');diz('Salto perfeito!');J.som=1.1;}}
   mapa.addEventListener('pointerdown',function(e){if(correndo()&&e.isPrimary!==false&&!(e.button>0)&&!(e.target.closest&&e.target.closest('.acoes')))salta();});
