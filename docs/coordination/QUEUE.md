@@ -61,10 +61,15 @@ O ajuste `d14a67bc3b24d5c599fafc6d4f9cd09d6ceafa1f` passou nos oito conjuntos de
 
 - **Base:** PR-002 atual, SHA `d14a67bc3b24d5c599fafc6d4f9cd09d6ceafa1f`.
 - **Escopo:** executar teste real de Chromium e viewport mobile exclusivamente com dados sintéticos em branch de QA; sem deploy ou merge. Android físico será uma validação separada.
-- **Status:** execução inicial de Chromium concluída com sucesso ([run 52961161449](https://github.com/Piedrooh/trainer-timeline/actions/runs/52961161449)); branch `codex/pr-005-browser-qa`, expansão desktop e service worker real em avaliação. Android físico pendente. Nenhuma alteração na main.
+- **Status:** concluída em Chromium real, desktop e mobile com PWA/service worker ativo e recarga offline ([run 52961479543](https://github.com/Piedrooh/trainer-timeline/actions/runs/52961479543)). Branch `codex/pr-005-browser-qa`. Android físico pendente. Nenhuma alteração na main.
 
 ## PR-006 — Diagnóstico de desempenho (Codex)
 
 - **Base:** main no SHA `558fea3784fab9e54f8c1268527f7bb0f687b616`.
 - **Escopo:** diagnóstico independente de gargalos com muitas entidades, medições sintéticas quando possíveis, plano de otimização sem alterar o comportamento do rancho ou reduzir a coleção. Somente leitura; evitar tocar nas fontes simultaneamente com PR-004.
-- **Status:** em andamento.
+- **Status:** ajuste isolado concluído em `codex/pr-006-performance`, SHA `34f925d46d3f320c3dfbeecc740f7d6b1c90966f`. Contagem incremental O(1), 500 moradores distribuídos: 501 → 78 ms (6,4×) no motor Node, trajetos e snapshots idênticos; [relatório](https://github.com/Piedrooh/trainer-timeline/blob/codex/pr-006-performance/docs/performance-pr-006.md). Integração precisa adaptar o roster ativo da PR-002.
+
+
+## PR-007 — Candidato de integração persistência + desempenho (Codex)
+- **Status:** em andamento, branch separada.
+- **Escopo:** portar a melhora de cardinalidade da PR-006 sobre a PR-002 atual sem mudar o contrato de saves e roster ativo. Executar testes de regressão do motor, persistência, equivalência e navegador; nunca fazer merge automático na main nem alterar produção.
