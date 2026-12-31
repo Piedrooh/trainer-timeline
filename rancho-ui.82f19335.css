@@ -197,10 +197,12 @@ html.modo-jogo .pg.reserva{height:100vh;height:100dvh;min-height:0;overflow:hidd
 html.modo-jogo .reserva .top,html.modo-jogo .reserva .bg,html.modo-jogo .reserva .sai-tela{display:none!important}
 html.modo-jogo .reserva .mapa-box{position:fixed;inset:0;z-index:50;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none;margin:0;border:0;border-radius:0;box-shadow:none;background:#0d1a10;scrollbar-width:none}
 html.modo-jogo .reserva .mapa-box::-webkit-scrollbar{display:none}
-/* câmera livre: os dedos arrastam o mapa, sem o zoom do navegador. Quem anda é o joystick */
-html.modo-jogo .reserva .mapa-box{touch-action:pan-x pan-y;overscroll-behavior:none}
+/* câmera livre: os dedos arrastam o mapa (rancho-ui.js), sem o zoom do navegador. Quem anda é o joystick */
+html.modo-jogo .reserva .mapa-box{overscroll-behavior:none}
+html.modo-jogo .reserva .mapa,html.modo-jogo .reserva .mapa *,.mj-hud,.mj-hud *{touch-action:none}
 /* joystick: desenhos prontos da Kenney (Onscreen Controls, CC0). A área de toque passa 10 px do desenho e fica longe da beirada, onde o Android volta a página */
-.mj-joy{--b:116px;display:none;position:absolute;z-index:1;left:calc(16px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));width:calc(var(--b) + 20px);height:calc(var(--b) + 20px);border-radius:50%;background:url(img/reserva/controle/base.png?v=1) center/var(--b) no-repeat;pointer-events:auto;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
+.mj-joy{--b:116px;display:none;position:absolute;z-index:1;left:calc(16px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));width:calc(var(--b) + 20px);height:calc(var(--b) + 20px);border-radius:50%;pointer-events:auto;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
+.mj-joy:before{content:"";position:absolute;inset:10px;border-radius:50%;background:url(img/reserva/controle/base.png?v=1) center/100% no-repeat;box-shadow:0 6px 14px #0b2a2433}
 .mj-joy i{position:absolute;inset:0;width:54px;height:56px;margin:auto;background:url(img/reserva/controle/botao.png?v=1) center/100% 100% no-repeat;opacity:.9;pointer-events:none}
 .mapa-box:has(.eu) .mj-joy,.explora>.mj-joy{display:block}
 /* na corrida, no treino e no torneio ele não anda: o toque em qualquer lugar é do jogo */
