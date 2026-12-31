@@ -95,3 +95,7 @@ Sombras: a sombra de contato acompanha o contorno da base da peça (tocos, cerca
 - Empoleon mora em terra: às vezes entra na água funda do Lago, nada de 24 a 50 s e sai pela margem (`comecaBanho`, `passoBanho`). À noite, ou quando o treinador chama, ele sai. Floatzel com o Lago como área nada sempre.
 - Torkoal pisa na lava (`W.lv`, `naLava`); os outros continuam contornando. As grades de caminho dele são separadas (`andaG`).
 - Vale pela espécie, para qualquer card. Shiny e formas ficam com a folha do PMD, porque a cor não bate.
+
+**Todos os Pokémon de Água nadam no Lago** (pedido do Bruno, 31/12, com o SurfEffect de Ranger 2 que ele mandou): quem não tem folha de nado própria usa a do PMD com a parte de baixo dentro da água e a ondinha de surfe em volta (`surfe`, `linhaDagua` em `tools/tt.js`; `D.nado.surfe` e `D.nado.agua` vêm de `tools/nado.py`).
+- Vale pelo tipo Água (primeiro ou segundo), para qualquer espécie, forma e shiny. A largura da onda é a do corpo na linha d'água, lida da própria folha.
+- Quem mora em terra entra, nada e sai como o Empoleon. Sharpedo, Wishiwashi e Gyarados continuam com a folha submersa deles.

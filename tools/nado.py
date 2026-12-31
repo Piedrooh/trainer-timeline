@@ -123,6 +123,23 @@ for dex, (nome, ids, onde, k) in QUEM.items():
     saida['dex'][str(dex)] = e
     for i in ids: saida['id'][i] = dex
     print(nome, fw, fh, n, len(b.getvalue()), arq)
+# efeito de surfe (SurfEffect, da mesma folha; Bruno, 31/12): a ondinha dos outros Pokémon de Água, que nadam com a folha do PMD. Célula de 40x26, meio da onda em x=20 e base em y=22
+E = np.array(Image.open('tools/nado_src/surf-ranger2.png').convert('RGBA')); E[(E[..., :3] == [111, 159, 191]).all(-1)] = 0
+VAOS = [(0, 32), (32, 63), (63, 95), (95, 128)]; FAIXAS = dict(SO=(5, 20), NO=(20, 35), S=(38, 58), N=(61, 82), O=(86, 103)); cel = {}; larg = {}
+for d, (y0, y1) in FAIXAS.items():
+    ch = E[y0:y1, VAOS[1][0]:VAOS[1][1], 3] > 0; col = np.where(ch.any(0))[0]; base = np.where(ch.sum(1) >= 4)[0][-1] + 1; meio = (col[0] + col[-1] + 1) // 2; larg[d] = int(col[-1] - col[0] + 1); cel[d] = []
+    for i, (x0, x1) in enumerate(VAOS):
+        q = np.zeros((26, 40, 4), np.uint8); f = E[y0:y1, x0:x1]; X = 20 - meio + (x0 - 32 * i); Y = 22 - base
+        for y, x in zip(*np.where(f[..., 3] > 0)):
+            if 0 <= y + Y < 26 and 0 <= x + X < 40: q[y + Y, x + X] = f[y, x]
+        cel[d].append(q)
+at = np.concatenate([np.concatenate([q[:, ::-1] if esp else q for q in cel[d]], 1) for d, esp in LINHAS], 0)
+b = io.BytesIO(); Image.fromarray(at).save(b, 'WEBP', lossless=True, quality=100, method=6); h = hashlib.sha256(b.getvalue()).hexdigest()[:8]
+for v in glob.glob('img/reserva/nado/surfe-*.webp'): os.remove(v)
+arq = f'img/reserva/nado/surfe-{h}.webp'; open(arq, 'wb').write(b.getvalue())
+saida['surfe'] = {'at': arq, 'l': [larg[d] for d, _ in LINHAS]}
+saida['agua'] = {i: 1 for i, t in json.load(open('torneio.json', encoding='utf-8'))['tipos'].items() if 'water' in t}   # moradores antigos; os dos cards dizem o tipo
+print('surfe', saida['surfe'], list(saida['agua']))
 json.dump(saida, open('tools/nado.json', 'w'), separators=(',', ':'))   # entra em D.nado (tools/paginas.py)
 
 # máscara da lava (m.l), pela cor do chão: só o que já está fechado em m.b e não fica debaixo de pedra. Rodar de novo se o Vulcão for remontado.
