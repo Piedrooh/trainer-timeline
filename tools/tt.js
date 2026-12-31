@@ -694,15 +694,12 @@ function RanchV3(profiles, options) {
   /* batalha (Bruno, 29/12): um de frente para o outro, de perfil (direita x esquerda), e não na diagonal */
   /* som (Bruno, 29/12): começa desligado, liga no botão; no descanso e no papel de parede fica mudo */
   var SOM=false;try{SOM=!DESC&&localStorage.getItem('reserva-som')==='1';}catch(e){}var SOMT=0,GOLT=0;
-  var AC=null,BUF={},BUFN=[],TOCA={},AMBK='',DORME=0;
-  function somAC(){if(!AC){if(!SOM)return null;try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}if(DORME){clearTimeout(DORME);DORME=0;}if(AC.state==='suspended'&&!document.hidden)AC.resume();return AC;}
-  /* som desligado: depois que tudo abaixa, o áudio inteiro dorme e não gasta bateria */
-  function dormeAC(ms){if(DORME)clearTimeout(DORME);DORME=setTimeout(function(){DORME=0;if(AC&&AC.state==='running'&&!SOM)AC.suspend();},ms);}
-  function soltaBuf(url){delete BUF[url];var i=BUFN.indexOf(url);if(i>=0)BUFN.splice(i,1);}
-  /* aba escondida: o áudio inteiro dorme. Ao voltar, acorda (PR-009, item 4) */
-  document.addEventListener('visibilitychange',function(){if(!AC||AC.state==='closed')return;var q=document.hidden?AC.suspend():SOM?AC.resume():null;if(q&&q.catch)q.catch(function(){});});
-  /* os sons abertos ocupam memória: ficam os 40 usados por último */
-  function somBuf(url){var ja=BUFN.indexOf(url);if(ja>=0)BUFN.splice(ja,1);BUFN.push(url);if(BUFN.length>40)delete BUF[BUFN.shift()];if(BUF[url])return BUF[url];BUF[url]=fetch(/^https?:/.test(url)?url:url+'?v='+(D.somv||'')).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(b){return new Promise(function(ok,no){AC.decodeAudioData(b,ok,no);});});BUF[url].catch(function(){delete BUF[url];});return BUF[url];}
+  var AC=null,BUF={},TOCA={},AMBK='';
+  function somAC(){if(!AC){if(!SOM)return null;try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}if(AC.state==='suspended')AC.resume();return AC;}
+  function somBuf(url){if(BUF[url])return BUF[url];BUF[url]=fetch(/^https?:/.test(url)?url:url+'?v='+(D.somv||'')).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(b){return new Promise(function(ok,no){AC.decodeAudioData(b,ok,no);});});BUF[url].catch(function(){delete BUF[url];});return BUF[url];}
+  /* loop de ambiente que parou: solta o som decodificado. O arquivo segue no cache do navegador, então voltar à área não baixa de novo. */
+  function soltaBuf(url){delete BUF[url];}
+
   /* Passos ambientais: somente deslocamento real, sem alterar a IA ou a animação.
      12 amostras de foley em uma única faixa de 35 KB; o orçamento limita vozes, nunca moradores. */
   var stepAudio=(function(){
@@ -872,35 +869,18 @@ function RanchV3(profiles, options) {
     neve:[['vento-forte',.2]],montanha:[['vento',.3]],vale:[['vento',.3],['vento-forte',.1]],vulcao:[['fogueira',.34],['vento',.1]],celeiro:[]};
   var PIU={centro:1,floresta:1,campo:1,jardim:1,dojo:1,lago:1};
   var AMB_EXP={'gruta-da-nascente':[['gotas',.2],['rio',.1]],'galerias-dos-fosseis':[['gotas',.12],['vento',.06]],'bosque-escondido':[['vento-arvores',.17]]};   /* nas expedições, só o som do lugar */
-  /* cada som de ambiente toca em trechos de ~12 s (tools/som_trechos.py): só o trecho atual e o próximo ficam baixados e abertos, em vez da gravação inteira (o de grilos ocupava 33 MB de memória).
-     Os dois trechos têm a mesma gravação na emenda e um entra enquanto o outro sai, no mesmo ponto, então não se ouve a troca. [versão, blocos de 1,28 s, trechos] */
-  var TRECHOS={"grilos":["6e5faf",134,15],"sapos":["4d9825",61,7],"vento":["4c1125",57,6],"vento-forte":["50fa71",43,5],"vento-arvores":["7173a0",45,5],"rio":["c3b43e",88,10],"fogueira":["e6964e",98,11],"gotas":["82cc58",40,4],"sinos":["d3f741",64,7],"chuva":["2757ac",117,13],"chuva-forte":["c02d84",17,2],"trovao":["81b8c6",53,6],"zumbido":["097ab4",16,2]};
-  function paraAmb(o){o.fim=1;clearTimeout(o.t);o.s.forEach(function(x){try{x[0].stop();}catch(e){}try{x[0].disconnect();x[1].disconnect();}catch(e){}});o.s=[];try{o.g.disconnect();}catch(e){}}
-  function trechoAmb(o,i){if(o.c&&o.c[i])return Promise.resolve(o.c[i]);var url='img/reserva/som/amb/trechos/'+o.n+'-'+TRECHOS[o.n][0]+'-'+i+'.mp3';return fetch(url).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(b){return new Promise(function(ok,no){AC.decodeAudioData(b,ok,no);});}).then(function(b){if(TRECHOS[o.n][2]<3)(o.c=o.c||[])[i]=b;return b;});}   /* as gravações curtas, de dois trechos, ficam abertas */
-  function tocaAmb(o){var Z=TRECHOS[o.n],Q=1152/44100,N=Z[2],i=Math.floor(Math.random()*N),quando=0;   /* Q = um quadro de mp3, 26 ms: é o tempo da emenda */
-    function prox(){if(o.fim)return;trechoAmb(o,i).then(function(b){if(o.fim||TOCA[o.n]!==o)return;
-        var tam=(Math.floor(Z[1]*(i+1)/N)-Math.floor(Z[1]*i/N))*1.28,prim=!quando,pula=prim?Math.random()*tam*.7:0,t=quando,src=AC.createBufferSource(),g=AC.createGain();
-        if(t<AC.currentTime+.05){t=AC.currentTime+.05;}   /* a rede atrasou: entra assim que chega */
-        src.buffer=b;src.connect(g);g.connect(o.g);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+Q);
-        var fim=t+tam-pula;g.gain.setValueAtTime(1,fim);g.gain.linearRampToValueAtTime(0,fim+Q);src.start(t,4*Q+pula);src.stop(fim+Q*1.5);
-        var x=[src,g];o.s.push(x);src.onended=function(){var k=o.s.indexOf(x);if(k>=0)o.s.splice(k,1);try{src.disconnect();g.disconnect();}catch(e){}};
-        if(prim){o.g.gain.setValueAtTime(0,t);o.g.gain.linearRampToValueAtTime(o.v,t+2);}
-        quando=fim;i=(i+1)%N;espera();
-      }).catch(function(){if(!o.fim)o.t=setTimeout(prox,8000);});}
-    /* busca o próximo 5 s antes de precisar; o relógio é o do áudio, que para junto com ele */
-    function espera(){clearTimeout(o.t);if(o.fim)return;var falta=quando-AC.currentTime-5;if(falta<=0)prox();else o.t=setTimeout(espera,Math.min(4000,falta*1000+20));}
-    prox();}
+  function ambUrl(n){return 'img/reserva/som/amb/'+n+'.mp3';}
   function ambiente(){var quer={},noite=CEU&&CEU.dormir;
     if(DOJO_MANUAL){}else if(SOM&&EXPL&&EXPL.dentro)(EXPL.som||[]).forEach(function(c){quer[c[0]]=c[1];});
     else if(SOM&&ATUAL){(AMB[ATUAL]||[]).forEach(function(c){quer[c[0]]=Math.max(quer[c[0]]||0,c[1]);});
       if(noite&&(PIU[ATUAL]||ATUAL==='celeiro'))quer.grilos=.2;
       var t=CEU&&CEU.tipo;if(t==='chuva')quer.chuva=.4;else if(t==='tempestade'){quer['chuva-forte']=.42;quer.trovao=.3;}else if(t==='neve'||t==='granizo')quer['vento-forte']=Math.max(quer['vento-forte']||0,.14);else if(t==='areia')quer.vento=Math.max(quer.vento||0,.25);}
     var k=JSON.stringify(quer);if(k===AMBK)return;AMBK=k;var ac=somAC();if(!ac)return;var t0=ac.currentTime;
-    Object.keys(TOCA).forEach(function(n){if(quer[n])return;var o=TOCA[n];delete TOCA[n];o.g.gain.cancelScheduledValues(t0);o.g.gain.setValueAtTime(o.g.gain.value,t0);o.g.gain.linearRampToValueAtTime(0,t0+1.5);setTimeout(function(){paraAmb(o);},1700);});
+    Object.keys(TOCA).forEach(function(n){if(quer[n])return;var o=TOCA[n];delete TOCA[n];o.g.gain.cancelScheduledValues(t0);o.g.gain.setValueAtTime(o.g.gain.value,t0);o.g.gain.linearRampToValueAtTime(0,t0+1.5);setTimeout(function(){try{if(o.s){o.s.stop();o.s.disconnect();o.s.buffer=null;}o.g.disconnect();}catch(e){}o.s=null;if(!TOCA[n])soltaBuf(ambUrl(n));},1700);});
     Object.keys(quer).forEach(function(n){var v=quer[n],o=TOCA[n];
-      if(o){o.v=v;o.g.gain.cancelScheduledValues(t0);o.g.gain.setValueAtTime(o.g.gain.value,t0);o.g.gain.linearRampToValueAtTime(v,t0+1.5);return;}
-      o=TOCA[n]={n:n,v:v,g:ac.createGain(),s:[]};o.g.gain.value=0;o.g.connect(ac.destination);tocaAmb(o);});
-    if(!SOM&&AC)dormeAC(2000);}
+      if(o){o.g.gain.cancelScheduledValues(t0);o.g.gain.setValueAtTime(o.g.gain.value,t0);o.g.gain.linearRampToValueAtTime(v,t0+1.5);return;}
+      o=TOCA[n]={g:ac.createGain()};o.g.gain.value=0;o.g.connect(ac.destination);
+      somBuf(ambUrl(n)).then(function(b){if(TOCA[n]!==o){if(!TOCA[n])soltaBuf(ambUrl(n));return;}var src=ac.createBufferSource();src.buffer=b;src.loop=true;src.connect(o.g);src.start(0,Math.random()*b.duration);o.s=src;var t1=ac.currentTime;o.g.gain.setValueAtTime(0,t1);o.g.gain.linearRampToValueAtTime(v,t1+2);}).catch(function(){});});}
   /* bandos de pássaros de primeiro estágio (Bruno, 29/12): passam voando de vez em quando, com as sprites do PMD SpriteCollab,
      e o piado só toca enquanto eles atravessam o mapa (mais baixinho) */
   var AVES=[['pidgey',16],['spearow',21],['taillow',276],['starly',396],['pidove',519],['fletchling',661],['pikipek',731],['rookidee',821]],AVEA={};
@@ -934,7 +914,7 @@ function RanchV3(profiles, options) {
   setInterval(function(){if(CEU&&CEU.pinta)CEU.pinta();},60000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden){if(CEU&&CEU.pinta)CEU.pinta();ambiente();}});
   if(DESC){var T0=Date.now(),VIU=Date.now();setInterval(function(){var a=Date.now();if(a-T0>3*36e5||a-VIU>15*6e4)location.reload();VIU=a;},30000);}
-  if(!DESC){setInterval(ambiente,4000);document.addEventListener('pointerdown',function(){if(SOM&&AC&&AC.state==='suspended')AC.resume();},true);}   /* o navegador só deixa tocar depois de um toque */
+  if(!DESC){setInterval(ambiente,4000);document.addEventListener('pointerdown',function(){if(AC&&AC.state==='suspended')AC.resume();},true);}   /* o navegador só deixa tocar depois de um toque */
   function encaraLuta(A,B){preparaG(A,B);A.d=B.x>=A.x?2:6;B.d=A.x>B.x?2:6;A.perfil=B.perfil=1;grito(A,0,1);grito(B,380,1);}
   function aoLado(A,B,pronto){var dx=B.x-A.x,sx=dx<0?-1:1,tx=A.x+sx*Math.max(Math.abs(dx),26),ty=A.y;
     if(Math.abs(B.y-A.y)<=4||!pode(B,tx,ty)||!reto(B,B.x,B.y,tx,ty)){pronto();return;}var serial=sceneSerial;

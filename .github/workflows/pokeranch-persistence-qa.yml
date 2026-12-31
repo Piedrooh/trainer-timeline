@@ -69,13 +69,13 @@ jobs:
         run: |
           export NODE_PATH="$RUNNER_TEMP/pokeranch-qa/node_modules"
           node tests/open-world/browser.cjs
-      - name: Reduced motion, update notice, backup and touch areas
+      - name: Reduced motion, update notice, backup, touch areas and sound
         if: ${{ !cancelled() }}
         run: |
           export NODE_PATH="$RUNNER_TEMP/pokeranch-qa/node_modules"
           export FOTO="$RUNNER_TEMP/telas"; mkdir -p "$FOTO"
           falhas=0
-          for file in tests/open-world/{reduced-motion,update-browser,backup-browser,touch-browser}.cjs; do echo "== $file"; node "$file" || falhas=1; done
+          for file in tests/open-world/{reduced-motion,update-browser,backup-browser,touch-browser,sound-browser}.cjs; do echo "== $file"; node "$file" || falhas=1; done
           exit $falhas
       - name: Record frame metrics with synthetic populations
         run: |
