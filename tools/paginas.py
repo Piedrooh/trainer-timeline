@@ -351,7 +351,7 @@ def home_menu(u, first):
   <header id="inicio">
     <h1>Trainer Card Life</h1>
     <details class="conta">
-      <summary aria-label="Conta e login">Piedro <img src="{u}img/retrato-piedro-2.png" alt=""></summary>
+      <summary aria-label="Conta e login">Piedro <img src="{u}img/retrato-piedro-avatar-96.webp" alt=""></summary>
       <div class="tt-central-lugar"><div class="top"></div></div>
     </details>
   </header>
@@ -596,7 +596,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
 <header class="top">
   <a class="voltar" href="index.html">{SETA_E}<span>Trainer Timeline</span></a>
   <img class="marca" src="{u}img/ranch-logo.webp" alt="Pokémon Ranch">
-  <span class="sp"></span><span class="perfil">Piedro<img src="{u}img/retrato-piedro-2.png" alt=""></span>
+  <span class="sp"></span><span class="perfil">Piedro<img src="{u}img/retrato-piedro-avatar-96.webp" alt=""></span>
 </header>
 <main>
 <div class="painel">
@@ -615,7 +615,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
     <div class="mapa-box"><div class="mapa" style="width:{dados['w']}px;height:{dados['h']}px"><img class="chao" src="{u}img/reserva/cena/{dados['cenas']['centro']['chao']}" width="{dados['w']}" height="{dados['h']}" alt="Mapa da área da reserva"></div></div>
   </section>
 </div>
-<div class="eus"><span>Passear como</span><button type="button" class="eu-bt" data-eu="piedro" data-n="{EUN['piedro']}" aria-pressed="false">Menino</button><button type="button" class="eu-bt" data-eu="solana" data-n="{EUN['solana']}" aria-pressed="false">Menina</button><small>Use as setas, WASD ou toque no mapa.</small><span class="dica">Toque em um Pokémon para chamar, levar junto ou brincar.</span></div>
+<div class="eus"><span>Passear como</span><button type="button" class="eu-bt" data-eu="piedro" data-n="{EUN['piedro']}" aria-pressed="false">Menino</button><button type="button" class="eu-bt" data-eu="solana" data-n="{EUN['solana']}" aria-pressed="false">Menina</button><small><span class="dica-pc">Use as setas, WASD ou toque no mapa.</span><span class="dica-toque">Toque no mapa para andar.</span></small><span class="dica">Toque em um Pokémon para chamar, levar junto ou brincar.</span></div>
 <details class="creditos"><summary class="gbtn wide">Créditos</summary><p class="foot cred">{credito}</p></details>
 </main></div>
 <script type="application/json" id="reserva-dados">{js}</script>

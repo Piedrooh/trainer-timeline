@@ -21,4 +21,9 @@ Lista consultiva das regras existentes: pares explícitos, vínculo V3 <= -30 e 
 ## Persistência e desempenho
 Memórias e favoritas ficam no localStorage, separadas por escopo V3 (conta autenticada ou visitante), com gravação agrupada e flush ao ocultar/sair. Sem alteração de Firebase, sem migração de dados e sem sincronização entre dispositivos nesta versão. Não registra no modo Descanso. O código de registro é passivo e tolera erros de armazenamento. O painel possui paginação; a lista de rivalidades é calculada apenas quando aberta, sem pré-alocar todos os pares de dragões.
 
+### Formato v2 (PR-009)
+Chave nova `pokeranch-diario-v2:<escopo V3>`: cada Pokémon aparece uma vez numa tabela (`ids`) e cada memória é uma lista curta que aponta para ela. Ocupa cerca de 85% menos. O diário antigo (`pokeranch-diario-v1:`) é lido e juntado, e só sai depois que o novo foi gravado e conferido. Versão desconhecida não é sobrescrita; texto corrompido vai para `:recovery`.
+Nenhuma memória é apagada sozinha. Acima de 1 MB o painel mostra o tamanho e "Arquivar antigas": baixa o arquivo e só tira do aparelho num segundo toque, sem mexer nas favoritas.
+O pé do painel tem o Backup do rancho (Exportar e Importar), que leva o save V3, o diário e os outros registros locais da conta, sem o id da conta e sem falar com a nuvem.
+
 Teste: `node tools/test-ranch-diary.cjs`. Também executar `node tests/open-world/engine.cjs`, `node tools/test-ranch-steps.cjs` e `node tools/test-ranch-water.cjs`.

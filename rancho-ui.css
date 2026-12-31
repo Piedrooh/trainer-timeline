@@ -47,6 +47,8 @@ html{background:#a1efcf}
 .eu-bt:before,.dica:before{content:'';image-rendering:pixelated;width:24px;height:32px;background:url(img/reserva/treinador/piedro.png) no-repeat;flex:none}
 .eu-bt[data-eu=solana]:before{background-image:url(img/reserva/treinador/solana.png)}
 .reserva .eus small{font:inherit;opacity:1;text-align:center;flex:1;border-inline:1px solid #bdded8;margin:0 2%}
+.dica-toque{display:none}
+@media(pointer:coarse){.dica-pc{display:none}.dica-toque{display:inline}}
 .dica:before{background:url(img/pmd/walk/ampharos.png) 0 -84px/192px no-repeat;width:48px;height:42px;margin-top:-6px}
 .reserva .creditos{margin:12px auto 0;padding-bottom:12px}
 .reserva .creditos summary{background:none;box-shadow:none;border:none;color:#215953;text-shadow:none;font:inherit;height:auto;min-height:28px}

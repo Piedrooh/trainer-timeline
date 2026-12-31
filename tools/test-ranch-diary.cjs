@@ -44,4 +44,33 @@ ctx.document.hidden=false;ctx.DESC=true;ctx.diarioEvento('play',[b],'campo');ass
 assert(source.includes("V3.finishDojo(f.winner.m,f.loser.m,f.rounds);diarioEvento('dojo'"));
 assert(source.includes("if(entrada&&V3.arrive(m,destino,entrada))diarioEvento('visit'"));
 assert(source.includes("diarioUI&&diarioUI.shown()"));
-console.log('OK: memórias reais, deduplicação, evolução, isolamento, favoritos, quota, visitantes, rivalidades explícitas/dinâmicas/dragões, paginação, movimento real e modo descanso.');
+{ // PR-009: v1 de 2.000 eventos migra sem perder nada e encolhe pelo menos 60%
+ const tipos=['walk','play','train','dojo','encounter','visit','evolution','tourney'],areas=['campo','lago','vale','floresta','jardim'],t0=new Date(2026,0,3,10).getTime(),ev=[],vis=new Set();
+ const pessoa=(i,v)=>({id:'morador-'+i,name:(v?'Nome novo ':'Apelido ')+i+' · Especie'+i,species:'Especie'+i,card:'sinnoh',sprite:i%9?['img/reserva/a/atlas/especie-'+i+'-a17c9b14.png',512,384,32,40,0,28,24]:null});
+ for(let n=0;ev.length<2000;n++){const type=tipos[n%tipos.length],i=n%78,j=(n*7+3)%78===i?(i+1)%78:(n*7+3)%78,time=t0+n*36e5*3.1,dt=new Date(time),day=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'),area=areas[n%5];if(type==='visit'){const k=i+area;if(vis.has(k))continue;vis.add(k);}
+  ev.push({id:'x',type,people:['dojo','encounter','tourney'].includes(type)?[pessoa(i,n>900),pessoa(j,n>900)]:[pessoa(i,n>900)],area,time,day:n===17?'2026-01-01':day,favorite:n%50===0,from:type==='evolution'?'Antes':'',to:type==='evolution'?'Depois':type==='tourney'?'T'+n:''});}
+ const v1=JSON.stringify({version:1,events:ev,roster:{'morador-1':'Especie1'}}),mk=(ini,lim=Infinity)=>{const m=new Map(Object.entries(ini));return {m,getItem:k=>m.has(k)?m.get(k):null,setItem(k,v){let n=v.length;for(const [a,b] of m)if(a!==k)n+=b.length;if(n>lim)throw Error('quota');m.set(k,v);},removeItem:k=>m.delete(k)};};
+ const limpa=l=>JSON.parse(JSON.stringify(l)),abre=(S,k='v2:A',a='v1:A')=>{const x=ctx.RanchDiaryStore({now:()=>t0+4e10,storage:S});x.scope(k,a);return x;};
+ const S=mk({'v1:A':v1}),x=abre(S),antes=limpa(x.entries());assert.equal(antes.length,2000);
+ const esp=ev.map(e=>[e.type,e.time,e.day,e.area,e.favorite,e.from,e.to,e.people]).sort((a,b)=>b[1]-a[1]);assert.deepEqual(antes.map(e=>[e.type,e.time,e.day,e.area,e.favorite,e.from,e.to,e.people]),limpa(esp));
+ assert(S.m.has('v1:A'),'o v1 só sai depois de o v2 estar gravado');assert(x.flush());assert(!S.m.has('v1:A'));
+ const v2=S.m.get('v2:A');assert(v2.length<=v1.length*.4,'encolheu só para '+v2.length+' de '+v1.length);assert.equal(JSON.parse(v2).ids.length,new Set(ev.flatMap(e=>e.people.map(p=>JSON.stringify(p)))).size);
+ const y=abre(S);assert.deepEqual(limpa(y.entries()),antes);assert.equal(y.size(),v2.length);
+ // apelido novo cria identidade nova e não reescreve a antiga
+ const m1=resident('morador-1','Outro · Especie1');assert(y.record('play',[m1],'campo'));y.flush();assert.equal(JSON.parse(S.m.get('v2:A')).ids.length,JSON.parse(v2).ids.length+1);assert(abre(S).entries().some(e=>e.people[0].name==='Apelido 1 · Especie1'));
+ // sem espaço para os dois formatos ao mesmo tempo, e sem espaço nem para o v2
+ const A=mk({'v1:A':v1},v1.length+1000),a1=abre(A);assert(a1.flush());assert(!A.m.has('v1:A')&&A.m.has('v2:A'));assert.equal(abre(A).entries().length,2000);
+ const B=mk({'v1:A':v1});const b1=abre(B);B.setItem=(k,v)=>{if(k==='v2:A')throw Error('quota');B.m.set(k,v);};assert(!b1.flush());assert.equal(B.m.get('v1:A'),v1);assert(b1.error());
+ // site antigo de volta e depois novo de novo: as duas partes se juntam
+ const C=mk({'v2:A':v2,'v1:A':JSON.stringify({version:1,events:[{type:'play',people:[pessoa(5)],area:'campo',time:t0+3e10,day:'2026-12-20',favorite:false,from:'',to:''}],roster:{}})});assert.equal(abre(C).entries().length,2001);
+ // versão do futuro ou arquivo estragado: nada é perdido
+ const F=mk({'v2:A':'{"version":9,"events":[]}'}),f=abre(F);assert(f.error());f.record('play',[m1],'campo');assert(!f.flush());assert.equal(F.m.get('v2:A'),'{"version":9,"events":[]}');
+ const Q=mk({'v2:A':'{"version":2,"ev'}),q=abre(Q);assert(q.error());q.record('play',[m1],'campo');assert(q.flush());assert.equal(Q.m.get('v2:A:recovery'),'{"version":2,"ev');
+ // arquivar: baixa primeiro, remove depois, favoritas ficam e a primeira visita não volta a ser primeira
+ const z=abre(S),alvo=Math.round(z.size()/2),l=z.antigas(alvo),arq=JSON.parse(JSON.stringify(z.arquivo(l))),tot=z.entries().length;assert(l.length>200&&l.every(e=>!e.favorite));assert.equal(z.entries().length,tot,'gerar o arquivo não remove nada');assert.equal(arq.events.length,l.length);
+ assert(z.arquiva(l));assert.equal(z.entries().length,tot-l.length);assert.equal(z.entries().filter(e=>e.favorite).length,antes.filter(e=>e.favorite).length);assert(z.size()<=alvo*1.15,z.size()+' > '+alvo);
+ const vi=l.find(e=>e.type==='visit'),w=abre(S);assert(!w.record('visit',[resident(vi.people[0].id,'X · Y','outra')],vi.area));
+ const G=mk({'v2:A':v2}),g=abre(G);G.setItem=()=>{throw Error('quota');};assert(!g.arquiva(g.antigas(1000)));assert.equal(g.entries().length,2000);
+ console.log('v1 de 2.000 eventos: '+v1.length+' → v2: '+v2.length+' caracteres ('+Math.round(100-100*v2.length/v1.length)+'% a menos)');
+}
+console.log('OK: memórias reais, deduplicação, evolução, isolamento, favoritos, quota, visitantes, rivalidades explícitas/dinâmicas/dragões, paginação, movimento real, modo descanso, formato v2, migração do v1 e arquivamento.');
