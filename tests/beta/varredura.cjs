@@ -141,7 +141,7 @@ const TELAS={pc:{viewport:{width:1366,height:768}},pcg:{viewport:{width:1920,hei
  for(const t of ['pc','cel','celp'])await cena('mascotes',t,C,cheiaR(),async(p,tira,log)=>{
   for(let r=0;r<8;r++){await p.goto(origin+'/beta/');await p.waitForSelector('button.tile');await p.waitForTimeout(700);const h=t==='pc'?190:180;
    log.add('r'+r+' '+await p.evaluate(()=>[...document.querySelectorAll('.ranch-mascot')].map(e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return e.style.backgroundImage.split('/').pop().replace(/\W*$/,'')+' x'+Math.round(b.left)+'..'+Math.round(b.right)+' y'+Math.round(b.bottom)+' '+s.getPropertyValue('--mascot-x')+s.getPropertyValue('--mascot-y');}).join(' | ')));
-   await p.screenshot({path:`${foto}/mascotes-${t}-r${r}.jpg`,type:'jpeg',quality:80,clip:{x:t==='pc'?380:0,y:45,width:t==='pc'?610:TELAS[t].viewport.width,height:t==='pc'?130:125}});}});
+   await p.screenshot({path:`${foto}/mascotes-${t}-r${r}.jpg`,type:'jpeg',quality:80,clip:{x:t==='pc'?380:0,y:85,width:t==='pc'?610:TELAS[t].viewport.width,height:t==='pc'?175:130}});}});
  await cena('passeio','pc',C,cheiaR(),async(p,tira,log)=>{
   await p.addInitScript(()=>{window.__saltos=[];const ims={},ult=new WeakMap();
    const pe=e=>{const s=e.style,u=/url\("?([^")]+)/.exec(s.backgroundImage)?.[1],w=parseFloat(s.width),h=parseFloat(s.height),m=/translate3d\((-?[\d.]+)px, *(-?[\d.]+)px/.exec(s.transform),q=/(-?[\d.]+)px (-?[\d.]+)px/.exec(s.backgroundPosition);if(!u||!m||!q)return null;
