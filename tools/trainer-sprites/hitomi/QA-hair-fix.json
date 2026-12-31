@@ -1,0 +1,38 @@
+{
+  "Hitomi-Acoes": {
+    "frames": 73,
+    "tags": 9,
+    "exact_rgba_export": true,
+    "original_rgb_only": true,
+    "binary_alpha": true,
+    "one_connected_component_each": true,
+    "durations_exact": true
+  },
+  "Hitomi-Poses": {
+    "frames": 39,
+    "tags": 39,
+    "exact_rgba_export": true,
+    "original_rgb_only": true,
+    "binary_alpha": true,
+    "one_connected_component_each": true,
+    "durations_exact": true
+  },
+  "Hitomi-Repouso": {
+    "frames": 5,
+    "tags": 5,
+    "exact_rgba_export": true,
+    "original_rgb_only": true,
+    "binary_alpha": true,
+    "one_connected_component_each": true,
+    "durations_exact": true
+  },
+  "Hitomi-Repouso-Refletido": {
+    "frames": 3,
+    "tags": 3,
+    "exact_rgba_export": true,
+    "original_rgb_only": true,
+    "binary_alpha": true,
+    "one_connected_component_each": true,
+    "durations_exact": true
+  }
+}

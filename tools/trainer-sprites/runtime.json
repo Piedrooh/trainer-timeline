@@ -105,10 +105,10 @@
   },
   "solana": {
     "paths": {
-      "land": "img/reserva/treinador/hitomi-land-a33c0b59.png",
-      "portrait": "img/reserva/treinador/hitomi-portrait-08d6584d.png",
-      "gestures": "img/reserva/treinador/hitomi-gestures-f77b86df.png",
-      "boat": "img/reserva/barco/sentado-hitomi-7252df9e.png"
+      "land": "img/reserva/treinador/hitomi-land-9ea56c9d.png",
+      "portrait": "img/reserva/treinador/hitomi-portrait-e08da970.png",
+      "gestures": "img/reserva/treinador/hitomi-gestures-27c1b667.png",
+      "boat": "img/reserva/barco/sentado-hitomi-3a62e448.png"
     },
     "clips": {
       "0": {

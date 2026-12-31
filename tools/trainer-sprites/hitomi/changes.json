@@ -1,0 +1,154 @@
+{
+  "idleS": {
+    "dir": "S",
+    "match": 119,
+    "baseXY": [
+      9,
+      5
+    ],
+    "changedPixels": 54,
+    "maxY": 10
+  },
+  "idleSE": null,
+  "idleE": null,
+  "idleNE": null,
+  "idleN": {
+    "dir": "N",
+    "match": 118,
+    "baseXY": [
+      9,
+      5
+    ],
+    "changedPixels": 52,
+    "maxY": 12
+  },
+  "idleNW": {
+    "dir": "NW",
+    "match": 125,
+    "baseXY": [
+      10,
+      5
+    ],
+    "changedPixels": 41,
+    "maxY": 14
+  },
+  "idleW": {
+    "dir": "W",
+    "match": 118,
+    "baseXY": [
+      10,
+      5
+    ],
+    "changedPixels": 47,
+    "maxY": 12
+  },
+  "idleSW": {
+    "dir": "SW",
+    "match": 125,
+    "baseXY": [
+      10,
+      5
+    ],
+    "changedPixels": 56,
+    "maxY": 11
+  },
+  "pose0": {
+    "dir": "S",
+    "match": 119,
+    "baseXY": [
+      13,
+      8
+    ],
+    "changedPixels": 54,
+    "maxY": 13
+  },
+  "pose1": {
+    "dir": "S",
+    "match": 119,
+    "baseXY": [
+      13,
+      6
+    ],
+    "changedPixels": 54,
+    "maxY": 11
+  },
+  "pose2": {
+    "dir": "S",
+    "match": 119,
+    "baseXY": [
+      13,
+      5
+    ],
+    "changedPixels": 54,
+    "maxY": 10
+  },
+  "pose3": {
+    "dir": "S",
+    "match": 119,
+    "baseXY": [
+      17,
+      6
+    ],
+    "changedPixels": 54,
+    "maxY": 11
+  },
+  "pose15": {
+    "dir": "S",
+    "match": 117,
+    "baseXY": [
+      13,
+      7
+    ],
+    "changedPixels": 54,
+    "maxY": 12
+  },
+  "pose16": {
+    "dir": "W",
+    "match": 118,
+    "baseXY": [
+      14,
+      8
+    ],
+    "changedPixels": 47,
+    "maxY": 15
+  },
+  "pose18": {
+    "dir": "SW",
+    "match": 124,
+    "baseXY": [
+      15,
+      8
+    ],
+    "changedPixels": 56,
+    "maxY": 14
+  },
+  "pose24": {
+    "dir": "N",
+    "match": 109,
+    "baseXY": [
+      12,
+      8
+    ],
+    "changedPixels": 52,
+    "maxY": 15
+  },
+  "action0": "S",
+  "action1": "S",
+  "action2": "S",
+  "action3": "S",
+  "action7": "S",
+  "action8": "S",
+  "action9": "S",
+  "action10": "S",
+  "action31": "W",
+  "action33": "SW",
+  "action35": "W",
+  "action36": "SW",
+  "action44": "SW",
+  "action45": "S",
+  "action51": "S",
+  "action59": "N",
+  "action65": "N",
+  "action66": "S",
+  "action72": "S"
+}

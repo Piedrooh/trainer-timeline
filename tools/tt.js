@@ -4223,7 +4223,7 @@ function RanchV3(profiles, options) {
     es.style.backgroundImage='url('+u+'img/reserva/barco/espuma.webp?v=1)';camada.appendChild(es);camada.appendChild(d);
     var tr=document.createElement('i');tr.className='barco barco-gente';tr.style.display='none';camada.appendChild(tr);
     BARCO={el:d,es:es,tr:tr,af:0,c:c,x:c.x,y:c.y,ang:c.f*7.5,v:0,fora:0,rx:0,q:0,t:0,pil:null,folha:null};
-    ['piedro','solana'].forEach(function(g){if(!DESC){var im=new Image();im.src=u+(g==='piedro'?'img/reserva/barco/sentado-piedro-8c7ac47f.png':'img/reserva/barco/sentado-hitomi-7252df9e.png');}});
+    ['piedro','solana'].forEach(function(g){if(!DESC){var im=new Image();im.src=u+(g==='piedro'?'img/reserva/barco/sentado-piedro-8c7ac47f.png':'img/reserva/barco/sentado-hitomi-3a62e448.png');}});
     d.addEventListener('click',function(e){if(DESC||JOGO&&(JOGO.w==='mira'||JOGO.w==='encontro'))return;e.stopPropagation();fechaMenu();if(EU&&EU.nav)desce();else embarca();});
     desenhaBarco(0);}
   /* o toque foi em outro lugar do mapa: a rota que só desvia de alguém pela boca da trilha não sai por ela */

@@ -23,3 +23,5 @@ A primeira pose de repouso perfil usa a cabeça completa de mesmo ângulo da pos
 
 ## Revisão final autorizada
 A repetição final da pose inicial foi corrigida com a mesma cabeça original. Somente quadro 7 do GIF, quadro 59 do Aseprite e célula runtime 154 (índice linear zero) mudaram em relação à v3. Primeiro e último quadros são idênticos agora; nada mais foi alterado.
+
+Correção das mechas nativas ausentes: as cinco poses-base omitiam os recortes de cabelo separados na folha original; recompostos em camada editável, incluindo os três espelhos, pontos de entrada/saída das ações e retrato/lancha derivados. Nenhum quadro de corrida, duração, pivô ou quadro da sequência diagonal aprovada foi alterado.

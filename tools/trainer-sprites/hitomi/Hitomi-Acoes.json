@@ -68,6 +68,15 @@
             128
           ],
           "complete_source_pose": true
+        },
+        "hair_restore": {
+          "native_rect": [
+            5,
+            257,
+            22,
+            265
+          ],
+          "note": "Append native hair pixels above face/neck; rest preserved."
         }
       },
       "rect": [
@@ -95,6 +104,15 @@
             -11
           ],
           "trim_partial_head_top": 2
+        },
+        "hair_restore": {
+          "native_rect": [
+            5,
+            257,
+            22,
+            265
+          ],
+          "note": "Append native hair pixels above face/neck; rest preserved."
         }
       },
       "rect": [
@@ -122,6 +140,15 @@
             -10
           ],
           "trim_partial_head_top": 3
+        },
+        "hair_restore": {
+          "native_rect": [
+            5,
+            257,
+            22,
+            265
+          ],
+          "note": "Append native hair pixels above face/neck; rest preserved."
         }
       },
       "rect": [
@@ -149,6 +176,15 @@
             -9
           ],
           "trim_partial_head_top": 4
+        },
+        "hair_restore": {
+          "native_rect": [
+            5,
+            257,
+            22,
+            265
+          ],
+          "note": "Append native hair pixels above face/neck; rest preserved."
         }
       },
       "rect": [
@@ -272,6 +308,15 @@
             -9
           ],
           "trim_partial_head_top": 4
+        },
+        "hair_restore": {
+          "native_rect": [
+            5,
+            257,
+            22,
+            265
+          ],
+          "note": "Append native hair pixels above face/neck; rest preserved."
         }
       },
       "rect": [
@@ -299,6 +344,15 @@
             -10
           ],
           "trim_partial_head_top": 3
+        },
+        "hair_restore": {
+          "native_rect": [
+            5,
+            257,
+            22,
+            265
+          ],
+          "note": "Append native hair pixels above face/neck; rest preserved."
         }
       },
       "rect": [
@@ -326,6 +380,15 @@
             -11
           ],
           "trim_partial_head_top": 2
+        },
+        "hair_restore": {
+          "native_rect": [
+            5,
+            257,
+            22,
+            265
+          ],
+          "note": "Append native hair pixels above face/neck; rest preserved."
         }
       },
       "rect": [
@@ -348,6 +411,15 @@
             128
           ],
           "complete_source_pose": true
+        },
+        "hair_restore": {
+          "native_rect": [
+            5,
+            257,
+            22,
+            265
+          ],
+          "note": "Append native hair pixels above face/neck; rest preserved."
         }
       },
       "rect": [
@@ -850,6 +922,15 @@
             224
           ],
           "complete_source_pose": true
+        },
+        "hair_restore": {
+          "native_rect": [
+            0,
+            32,
+            16,
+            47
+          ],
+          "note": "Append native hair pixels above face/neck; rest preserved."
         }
       },
       "rect": [
@@ -904,6 +985,15 @@
             225
           ],
           "complete_source_pose": true
+        },
+        "hair_restore": {
+          "native_rect": [
+            144,
+            32,
+            160,
+            47
+          ],
+          "note": "Append native hair pixels above face/neck; rest preserved."
         }
       },
       "rect": [
@@ -958,6 +1048,15 @@
             224
           ],
           "complete_source_pose": true
+        },
+        "hair_restore": {
+          "native_rect": [
+            0,
+            32,
+            16,
+            47
+          ],
+          "note": "Append native hair pixels above face/neck; rest preserved."
         }
       },
       "rect": [
@@ -980,6 +1079,15 @@
             225
           ],
           "complete_source_pose": true
+        },
+        "hair_restore": {
+          "native_rect": [
+            144,
+            32,
+            160,
+            47
+          ],
+          "note": "Append native hair pixels above face/neck; rest preserved."
         }
       },
       "rect": [
@@ -1282,6 +1390,15 @@
             225
           ],
           "complete_source_pose": true
+        },
+        "hair_restore": {
+          "native_rect": [
+            144,
+            32,
+            160,
+            47
+          ],
+          "note": "Append native hair pixels above face/neck; rest preserved."
         }
       },
       "rect": [
@@ -1304,6 +1421,15 @@
             128
           ],
           "complete_source_pose": true
+        },
+        "hair_restore": {
+          "native_rect": [
+            5,
+            257,
+            22,
+            265
+          ],
+          "note": "Append native hair pixels above face/neck; rest preserved."
         }
       },
       "rect": [
@@ -1436,6 +1562,15 @@
             128
           ],
           "complete_source_pose": true
+        },
+        "hair_restore": {
+          "native_rect": [
+            5,
+            257,
+            22,
+            265
+          ],
+          "note": "Append native hair pixels above face/neck; rest preserved."
         }
       },
       "rect": [
@@ -1656,6 +1791,15 @@
             256
           ],
           "complete_source_pose": true
+        },
+        "hair_restore": {
+          "native_rect": [
+            123,
+            227,
+            142,
+            239
+          ],
+          "note": "Append native hair pixels above face/neck; rest preserved."
         }
       },
       "rect": [
@@ -1788,6 +1932,15 @@
             256
           ],
           "complete_source_pose": true
+        },
+        "hair_restore": {
+          "native_rect": [
+            123,
+            227,
+            142,
+            239
+          ],
+          "note": "Append native hair pixels above face/neck; rest preserved."
         }
       },
       "rect": [
@@ -1810,6 +1963,15 @@
             128
           ],
           "complete_source_pose": true
+        },
+        "hair_restore": {
+          "native_rect": [
+            5,
+            257,
+            22,
+            265
+          ],
+          "note": "Append native hair pixels above face/neck; rest preserved."
         }
       },
       "rect": [
@@ -1942,6 +2104,15 @@
             128
           ],
           "complete_source_pose": true
+        },
+        "hair_restore": {
+          "native_rect": [
+            5,
+            257,
+            22,
+            265
+          ],
+          "note": "Append native hair pixels above face/neck; rest preserved."
         }
       },
       "rect": [
