@@ -1,18 +1,40 @@
 name: PokeRanch navigation integration QA
 on:
   push:
-    branches: ['codex/pr-008-navigation']
+    branches: ['main', 'duet/pr-009-review-fixes']
     paths:
       - '.github/workflows/pokeranch-persistence-qa.yml'
-      - 'tests/open-world/persistence-browser.cjs'
-      - 'tests/open-world/performance-browser.cjs'
-      - 'tests/open-world/performance.cjs'
-      - 'tests/open-world/navigation.cjs'
-      - 'tests/open-world/browser.cjs'
-      - 'tools/ranch-v3-engine.js'
-      - 'tools/tt.js'
+      - 'app.js'
+      - 'expedicoes/**'
       - 'rancho.html'
+      - 'rancho-ui.css'
       - 'sw.js'
+      - 'tests/open-world/**'
+      - 'tools/page_bundles.py'
+      - 'tools/pwa.py'
+      - 'tools/ranch-v3-engine.js'
+      - 'tools/sw.template.js'
+      - 'tools/test-*.cjs'
+      - 'tools/test-page-bundles.py'
+      - 'tools/tt.css'
+      - 'tools/tt.js'
+  pull_request:
+    paths:
+      - '.github/workflows/pokeranch-persistence-qa.yml'
+      - 'app.js'
+      - 'expedicoes/**'
+      - 'rancho.html'
+      - 'rancho-ui.css'
+      - 'sw.js'
+      - 'tests/open-world/**'
+      - 'tools/page_bundles.py'
+      - 'tools/pwa.py'
+      - 'tools/ranch-v3-engine.js'
+      - 'tools/sw.template.js'
+      - 'tools/test-*.cjs'
+      - 'tools/test-page-bundles.py'
+      - 'tools/tt.css'
+      - 'tools/tt.js'
 permissions:
   contents: read
 jobs:
@@ -29,12 +51,13 @@ jobs:
           node "$RUNNER_TEMP/pokeranch-qa/node_modules/playwright/cli.js" install --with-deps chromium
       - name: Run local regression and equivalence tests
         run: |
-          for file in tools/test-ranch-{diary,garden,motor,steps,water,persistence}.cjs; do node "$file" || exit 1; done
+          for file in tools/test-ranch-{diary,expedicoes,garden,motor,persistence,steps,water,audio,backup,touch}.cjs tools/test-app-update.cjs; do node "$file" || exit 1; done
           node tests/open-world/engine.cjs
           node tests/open-world/performance.cjs
           node tests/open-world/navigation.cjs
           python3 tools/test-page-bundles.py
       - name: Run persistence tests in Chromium
+        if: ${{ !cancelled() }}
         run: |
           export NODE_PATH="$RUNNER_TEMP/pokeranch-qa/node_modules"
           node tools/test-ranch-persistence.cjs
@@ -42,11 +65,28 @@ jobs:
           DESKTOP=1 node tests/open-world/persistence-browser.cjs
           PWA=1 node tests/open-world/persistence-browser.cjs
       - name: Verify 13-map navigation, visible travels, Dojo and reload
+        if: ${{ !cancelled() }}
         run: |
           export NODE_PATH="$RUNNER_TEMP/pokeranch-qa/node_modules"
           node tests/open-world/browser.cjs
+      - name: Reduced motion, update notice, backup and touch areas
+        if: ${{ !cancelled() }}
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pokeranch-qa/node_modules"
+          export FOTO="$RUNNER_TEMP/telas"; mkdir -p "$FOTO"
+          falhas=0
+          for file in tests/open-world/{reduced-motion,update-browser,backup-browser,touch-browser}.cjs; do echo "== $file"; node "$file" || falhas=1; done
+          exit $falhas
       - name: Record frame metrics with synthetic populations
         run: |
           export NODE_PATH="$RUNNER_TEMP/pokeranch-qa/node_modules"
           ROSTER=100 node tests/open-world/performance-browser.cjs
           ROSTER=500 node tests/open-world/performance-browser.cjs
+      - name: Keep the screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: telas
+          path: ${{ runner.temp }}/telas
+          if-no-files-found: ignore
+          retention-days: 14
