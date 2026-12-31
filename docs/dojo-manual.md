@@ -42,3 +42,7 @@ Jogadores simulados, 400 lutas cada: quem só ataca vence perto de 4 em 10, quem
 - Ao trocar o Pokémon pelo quadro, os rivais e amigos dele não apareciam. O voltar do aparelho no meio da luta volta para a escolha, e o rancho sempre retoma.
 - Efeitos seguem a mira: raios em leque, bolas e vento viajam pela linha. O Earthquake levantava fogo e agora levanta terra. A bolha do Protect ficou transparente.
 - Na beira da roda o empurrão volta para dentro. Os golpes de perto correm até o alvo e não erram mais por sorteio, só com a mira baixada.
+
+## Segunda revisão de 31/12
+- Quem ainda batia no Golpe quando a luta acabava apertava sem querer o "Sair" que surgia no mesmo lugar, e o toque dobrado no × fechava o treino. Agora o painel do fim e a escolha ignoram o toque por um instante (`segurar`).
+- A lista de acontecimentos da luta não é mais cortada no meio: numa luta muito longa a tela perdia os golpes e o fim.

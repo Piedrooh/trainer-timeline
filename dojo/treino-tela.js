@@ -194,6 +194,9 @@ function pintaHud(){
 }
 
 /* ---- painéis ---- */
+/* quem ainda está batendo quando a luta acaba não pode apertar sem querer o botão que surgiu debaixo do dedo */
+let trava=0,travaMax=0;const segurar=ms=>{trava=performance.now()+ms;travaMax=trava+900;};
+addEventListener('click',e=>{const t=performance.now();if(!e.isTrusted||t>=trava)return;e.preventDefault();e.stopImmediatePropagation();trava=Math.min(travaMax,Math.max(trava,t+350));},true);
 function painel(titulo){hud.replaceChildren();const n=no('section','pn');n.setAttribute('aria-label',titulo);n.append(no('h3','',titulo));hud.append(n);return n;}
 function assenta(n){if(DEIT){n.style.top='50%';n.style.marginTop=-n.offsetHeight/2+'px';if(AOLADO()){n.style.left='auto';n.style.right='calc(28px + var(--r))';n.style.transform='none';n.style.animation='none';}}else n.style.bottom=`calc(${Math.max(12,Math.round(H*.07))}px + var(--b))`;}
 const botaoSai=()=>{const s=no('button','','×');s.id='sai';s.setAttribute('aria-label','Voltar ao rancho');s.addEventListener('click',volta);hud.append(s);};
@@ -224,7 +227,7 @@ function comeca(id,esp){
 function linha(ic,txt,de,ate,cor){const n=no('div','lin'),r=no('div','bar'),i=no('i');i.style.background=cor;i.style.transform=`scaleX(${clamp(de)})`;r.append(i);r.setAttribute('role','img');r.setAttribute('aria-label',`${txt}: ${Math.round(ate*100)}%`);n.append(ic,no('span','',txt),r);requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.transform=`scaleX(${clamp(ate)})`;}));return n;}
 let quadroFim=null;
 function fim(){
- tela='fim';solta();const v=b.result.winner,a=b.p[v],o=b.p[1-v],n=painel(a.name+' venceu'),l=no('div','venc'),f=(p,c)=>{const q=no('div','f');q.append(retrato(p.key,c),no('span','',p.name));return q;},t=lacos[rival]&&lacos[rival][0];l.append(f(a,['Joyous','Happy']),t==='amigo'?laco(1.75):espada(1.75),f(o,['Determined']));
+ tela='fim';solta();segurar(500);const v=b.result.winner,a=b.p[v],o=b.p[1-v],n=painel(a.name+' venceu'),l=no('div','venc'),f=(p,c)=>{const q=no('div','f');q.append(retrato(p.key,c),no('span','',p.name));return q;},t=lacos[rival]&&lacos[rival][0];l.append(f(a,['Joyous','Happy']),t==='amigo'?laco(1.75):espada(1.75),f(o,['Determined']));
  const linhas=no('div'),bs=no('div','bs'),bt=(txt,fn)=>{const q=no('button','',txt);q.addEventListener('click',fn);bs.append(q);return q;};const de=bt('De novo',()=>comeca(rival,espelho));bt('Outro',()=>escolha());bt('Sair',()=>X.manda({type:'pokeranch-dojo-close-v1'}));
  n.append(l,linhas,bs);assenta(n);if(TECLADO())de.focus({preventScroll:true});quadroFim={luta:++lutas,linhas,n,eu,rival};
  if(!espelho)X.manda({type:'pokeranch-dojo-resultado-v1',luta:lutas,vencedor:a.key,perdedor:o.key,rounds:b.rounds()});else lutas--;
@@ -234,7 +237,7 @@ function gravou(m){
  const [t,v]=m.depois,[t0,v0]=m.antes||['',0];if(t==='amigo')q.linhas.append(linha(laco(1),'Amizade entre eles',v0,v,'#e5718f'));else q.linhas.append(linha(espada(1),t==='rival'&&t0!=='rival'?'Agora são rivais':t==='rival'?'Rivais':'Rivalidade entre eles',v0,v,'#d69a2d'));
  assenta(q.n);
 }
-function volta(){if(sub){sub=false;escolha();}else if(tela==='luta')escolha();else X.manda({type:'pokeranch-dojo-close-v1'});}
+function volta(){if(sub){sub=false;escolha();}else if(tela==='luta'){escolha();segurar(400);}else X.manda({type:'pokeranch-dojo-close-v1'});}
 function pedeLacos(){lacos={};X.manda({type:'pokeranch-dojo-lacos-v1',id:eu});}
 let prontoLacos=false;
 addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||!e.data)return;const m=e.data;

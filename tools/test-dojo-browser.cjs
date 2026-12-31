@@ -36,6 +36,10 @@ async function roda(b,url,modo){
  }
  /* sair no meio não grava nada */
  await f.evaluate(()=>document.getElementById('sai').click());assert.equal(await f.evaluate(()=>__ACTION_DOJO_TEST__.tela()),'escolha');assert.equal((await guarda()).dojo,antes.dojo);
+ /* toque dobrado no × e dedo ainda batendo no fim: nenhum dos dois sai do treino sem querer */
+ const toca2=async(x,y)=>toque?p.touchscreen.tap(x,y):p.mouse.click(x,y),meio=async q=>{const r=await f.locator(q).boundingBox();return [r.x+r.width/2,r.y+r.height/2];};
+ await f.evaluate(()=>document.querySelector('.fs .f').click());await f.waitForFunction(()=>__ACTION_DOJO_TEST__.tela()==='luta');await p.waitForTimeout(400);let m=await meio('#sai');await toca2(...m);await toca2(...m);await p.waitForTimeout(150);assert(await p.evaluate(()=>!!document.querySelector('.dojo-manual-dialog')),'toque dobrado no × saiu do treino');assert.equal(await f.evaluate(()=>__ACTION_DOJO_TEST__.tela()),'escolha');
+ await p.waitForTimeout(500);m=await meio('#sai');await toca2(...m);await p.waitForFunction(()=>!document.querySelector('.dojo-manual-dialog'),null,{timeout:3000});f=await entra();await p.waitForTimeout(400);
  /* trocar quem treina pelo quadro: os laços do novo aparecem, e o × sai de primeira */
  await f.evaluate(()=>document.querySelector('.quem').click());await f.evaluate(()=>[...document.querySelectorAll('.gr .f')].find(n=>/Aurum/.test(n.textContent)).click());await f.waitForFunction(()=>/Aurum/.test(document.querySelector('.quem')?.textContent)&&[...document.querySelectorAll('.fs .f')].some(n=>/rival/.test(n.getAttribute('aria-label')||'')),null,{timeout:4000});
  /* voltar do aparelho: na luta volta para a escolha, na escolha sai; e se o navegador fechar o painel sozinho, o rancho retoma */
