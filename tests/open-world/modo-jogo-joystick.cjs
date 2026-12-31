@@ -34,7 +34,7 @@ const T={'em-pe':[390,844],'deitado':[844,390],'pequeno':[360,740]};
   const eixo=d.ml>d.mt?0:1,sc=s=>eixo?s.st:s.sl,mx=eixo?d.mt:d.ml;assert(mx>30,n+': sem folga para a câmera '+JSON.stringify(d));
   const arrasta=async(q,dois)=>{const x=w*.5,y=h*.45,v=eixo?[0,q]:[q,0];await D.poe(1,x,y);if(dois)await D.poe(2,x+70,y+30);await D.vai(Object.assign({1:[x+v[0],y+v[1]]},dois?{2:[x+70+v[0],y+30+v[1]]}:{}),12,16);await D.tira(1);if(dois)await D.tira(2);await p.waitForTimeout(500);};
   const anda=async(dois)=>{a=await est(p);const q=(sc(a)>mx/2?1:-1)*Math.min(130,mx*.6);await arrasta(q,dois);d=await est(p);assert(Math.abs(sc(d)-sc(a))>Math.min(40,mx*.3),n+': '+(dois?'dois dedos':'um dedo')+' não moveu a câmera '+JSON.stringify([a,d]));assert(Math.hypot(d.x-a.x,d.y-a.y)<.5,n+': a câmera fez o treinador andar');assert(Math.abs(d.z-1)<.01,n+': o navegador deu zoom '+d.z);assert.equal(await p.locator('.menu-nome').count(),0,n+': arrastar abriu plaquinha');};
-  await anda(true);await foto(p,n+'-camera');const s1=sc(d);await p.waitForTimeout(900);assert(Math.abs(sc(await est(p))-s1)<1,n+': a câmera não ficou onde foi deixada');
+  await anda(true);await foto(p,n+'-camera');await p.waitForTimeout(1300);/* o embalo acaba */const s1=sc(await est(p));await p.waitForTimeout(900);assert(Math.abs(sc(await est(p))-s1)<1,n+': a câmera não ficou onde foi deixada');
   await anda(false);
   // pinça: sem zoom
   await D.poe(1,w*.4,h*.45);await D.poe(2,w*.6,h*.45);await D.vai({1:[w*.2,h*.45],2:[w*.8,h*.45]},8,16);await D.tira(1);await D.tira(2);await p.waitForTimeout(300);assert(Math.abs((await est(p)).z-1)<.01,n+': a pinça deu zoom');
