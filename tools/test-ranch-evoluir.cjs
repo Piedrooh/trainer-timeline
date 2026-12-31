@@ -1,0 +1,25 @@
+// Botão Evoluir: lista de evoluções e o registro que ele grava. node tools/test-ranch-evoluir.cjs
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),R=path.resolve(__dirname,'..');
+const le=f=>JSON.parse(fs.readFileSync(path.join(R,f),'utf8')),tt=fs.readFileSync(R+'/tools/tt.js','utf8');
+const c={};vm.createContext(c);vm.runInContext(tt.slice(tt.indexOf('var TT_NATURES='),tt.indexOf('function ttAreaTipo('))+tt.slice(tt.indexOf('/* EVOLUIR_DADOS_START'),tt.indexOf('/* EVOLUIR_DADOS_END'))+tt.match(/function ttSlug.*/)[0],c);
+const J=x=>JSON.parse(JSON.stringify(x)),E=le('especies.json'),V=le('evolucoes.json'),AV=le('avulsas.json'),D=JSON.parse(fs.readFileSync(R+'/rancho.html','utf8').match(/id="reserva-dados">(.*?)<\/script>/s)[1]),EQ=le('equipes.json');
+const chave=e=>e[0]+(e[6]?'/'+e[6]:''),por=new Map(E.map(e=>[chave(e),e])),esp=k=>por.get(k),n=k=>(V.e[k]||[]).map(x=>esp(x)[1]);
+let q=0;const t=(nome,f)=>{f();q++;};
+t('toda evolução existe, tem folha de andar e não volta para trás',()=>{for(const [k,l] of Object.entries(V.e)){assert(esp(k),k);assert(l.length&&new Set(l).size===l.length);for(const x of l){assert(esp(x)&&x!==k);assert(esp(x)[5]&1||AV[x],'sem folha '+x);
+  let v=[x],p=0;while(v.length){assert(++p<9);assert(!v.includes(k),'volta '+k);v=v.flatMap(y=>V.e[y]||[]);}}}});
+t('linhas conhecidas',()=>{assert.deepEqual(n('281'),['Gardevoir','Gallade']);assert.equal(n('133').length,8);assert.deepEqual(n('52'),['Persian']);assert.deepEqual(n('52/0002'),['Perrserker']);assert.deepEqual(n('57'),['Annihilape']);assert.deepEqual(n('999'),['Gholdengo']);
+  assert.deepEqual(n('264'),[]);assert.deepEqual(n('264/0001'),['Obstagoon']);assert.deepEqual(n('6'),[]);assert.deepEqual(n('513'),[]);});
+t('moradores fixos: espécie certa e o apelido bate com o do card',()=>{assert(!V.m['floette-eternal']);for(const [id,k] of Object.entries(V.m)){assert(V.e[k]);const m=D.mons.find(x=>x.id===id);assert(m,id);
+  const o=c.ttSlug(m.r.split(' · ')[0]);assert(EQ[m.eq].m.some(x=>x[0]===id&&x[1]===o),id);const h=fs.readFileSync(R+'/regiao/'+m.eq+'.html','utf8');
+  const nome=esp(k)[1],sh=/-s(?:-|$)/.test(id),alts=[...h.matchAll(/<img class="pk"[^>]*alt="([^"]*)"/g)].map(x=>x[1]).filter(a=>a.includes(nome.replace('Galarian ',''))&&!/animated/.test(a));assert(alts.length&&alts.every(a=>/^Shiny /.test(a)===sh),id+' shiny '+alts);}});
+const kar={id:'combusken-s',r:'Karuha · Combusken',eq:'hoenn',nature:'Brave',a:'vulcao'},bl=esp('257');
+t('fixo sem registro anterior',()=>{assert.deepEqual(J(c.ttEvoluiFixo([],kar,bl,true,false)),{col:'edicoes',id:'hoenn__karuha',dados:{regiao:'hoenn',original:'Karuha',apelido:'Karuha',nature:'Brave',fam:'fi',ins:'',oculto:false,shiny:true,dex:257,nome:'Blaziken',sid:'blaziken',tipos:['fire','fighting'],f:bl[5],fm:''}});});
+t('fixo com registro: nada do que ele escreveu se perde, nem um campo que este código não conhece',()=>{const a={_id:'hoenn__karuha',regiao:'hoenn',original:'KARUHA',apelido:'Karu',nature:'Jolly',fam:'ag',ins:'do karatê',area:'dojo',oculto:false,futuro:7},r=J(c.ttEvoluiFixo([{regiao:'kanto',original:'Karuha',apelido:'outro'},a],kar,bl,true,false));
+  assert.equal(r.id,'hoenn__karuha');const {dex,nome,sid,tipos,f,fm,shiny,...resto}=r.dados;const {_id,...antes}=a;assert.deepEqual(resto,antes);assert.equal(nome,'Blaziken');assert.equal(a.dex,undefined);});
+t('sem apelido, o nome acompanha a espécie; tirado do card não evolui',()=>{const d={id:'deino-s',r:'Deino',eq:'unova-white-2',nature:'Naughty',a:'vale'};assert.equal(c.ttEvoluiFixo([],d,esp('634'),true,true).dados.apelido,'Zweilous');
+  assert.equal(c.ttEvoluiFixo([{regiao:'unova-white-2',original:'Deino',oculto:true}],d,esp('634'),true,true),null);});
+t('do [+]: mesmo registro, só a espécie muda',()=>{const a={_id:'k1',regiao:'kanto',dex:133,nome:'Eevee',sid:'eevee',tipos:['normal'],f:15,fm:'',area:'neve',apelido:'Fofo',nature:'Calm',fam:'tr',ins:'x',shiny:true,criado:5,k:1.05},r=J(c.ttEvoluiNovo([a],{id:'x-k1',a:'neve'},esp('134')));
+  assert.equal(r.id,'k1');for(const k of ['regiao','area','apelido','nature','fam','ins','shiny','criado'])assert.equal(r.dados[k],a[k]);assert.equal(r.dados.nome,'Vaporeon');assert(!('_id' in r.dados));assert.equal(c.ttEvoluiNovo([a],{id:'x-k2',a:'neve'},esp('134')),null);});
+t('do beta: habitat automático vira o de agora, e forma regional vai junto',()=>{const p={id:'p',dex:103,species:'Exeggcute',form:'',habitat:'auto',nickname:'Ovo',nature:'Calm',shiny:false},r=J(c.ttEvoluiBeta({...p},esp('103/0001'),'floresta'));assert.deepEqual(r,{...p,species:'Alolan Exeggutor',form:'0001',habitat:'floresta'});assert.equal(c.ttEvoluiBeta({...p,habitat:'lago'},esp('103'),'floresta').habitat,'lago');});
+t('outro aparelho já trocou a espécie',()=>{const M=c.ttEvoluiMudou;assert(!M(null,'256')&&!M({apelido:'x'},'256')&&!M({dex:256,fm:''},'256')&&!M({dex:103,form:'0001'},'103/0001'));assert(M({dex:257,fm:''},'256')&&M({dex:103,fm:'0001'},'103'));});
+console.log('Evoluir: '+q+' testes ok');

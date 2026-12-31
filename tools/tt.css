@@ -1137,3 +1137,4 @@ html.descanso .bg,html.descanso .spark{display:none!important}
 .reserva .eu .balao .ico.it{background:url(img/reserva/fx/itens.png?v=1) no-repeat}
 /* papel de parede e descanso (Bruno, 31/12): o mouse não mexe no mapa. Os eventos seguem para a página, então a proteção de tela ainda fecha ao mexer o mouse */
 html.descanso .reserva .mapa-box,html.descanso .reserva .mapa-box *{pointer-events:none!important;cursor:default!important}
+.reserva .evo-vulto{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated;filter:brightness(0) invert(1)}
