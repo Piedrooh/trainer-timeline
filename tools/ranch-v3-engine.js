@@ -11,15 +11,18 @@ function RanchV3(profiles, options) {
   var restricted=['neve','vulcao','usina','escura'], allowed=options.canTravel||function(){return true;};
   // Population cap per map: visitors go where there is room, and crowded homes send residents out by day.
   var cap=options.cap||8, closed=options.closed||['celeiro'];
-  var cnt=null,cntAt=0,roster=null;
+  // Count the registered active IDs once, not on every crowded()/trip().
+  // Inactive residents remain in saved history and do not affect the balancing threshold.
+  var cnt=null,cntAt=0,roster=null,activeCount=0;
   // Keep the saved history; only current eligible residents count toward occupancy.
-  function setRoster(mons){roster=Array.isArray(mons)?new Set(mons.filter(function(m){return m&&!m.npc&&validId(m.id);}).map(function(m){return m.id;})):null;cnt=null;}
+  function setRoster(mons){roster=Array.isArray(mons)?new Set(mons.filter(function(m){return m&&!m.npc&&validId(m.id);}).map(function(m){return m.id;})):null;
+    activeCount=0;for(var id in data.residents)if(active(id))activeCount++;cnt=null;}
   function active(id){return !roster||roster.has(id);}
   function pop(a,me){
     if(!cnt||now()!==cntAt){cnt=Object.create(null);cntAt=now();for(var id in data.residents){if(id===data.follow||!active(id))continue;var x=data.residents[id];cnt[x.area]=(cnt[x.area]||0)+1;if(x.target&&x.target!==x.area)cnt[x.target]=(cnt[x.target]||0)+1;}}
     // Counts who is there plus who is on the way, so a hub full of passers-by takes no new visitors.
     var y=me&&data.residents[me],n=cnt[a]||0;return y&&active(me)&&me!==data.follow&&(y.area===a||y.target===a)?Math.max(0,n-1):n;}
-  function limit(){var n=0;for(var id in data.residents)if(active(id))n++;var open=Object.keys(edges).filter(function(a){return closed.indexOf(a)<0;}).length||1;return Math.max(cap,Math.ceil(n/open)+1);}
+  function limit(){var open=Object.keys(edges).filter(function(a){return closed.indexOf(a)<0;}).length||1;return Math.max(cap,Math.ceil(activeCount/open)+1);}
   function crowded(m){var r=state(m);return !!r&&pop(r.home,m.id)>=limit();}
   function known(a){return Object.prototype.hasOwnProperty.call(edges,a);}
   function route(m,from,to){
@@ -64,7 +67,7 @@ function RanchV3(profiles, options) {
   function snapshot(){var d=JSON.parse(JSON.stringify(data));Object.keys(held).forEach(function(id){var r=d.residents[id];if(r&&id!==d.follow&&r.area!==r.home){r.area=r.home;r.target=null;r.position=null;}});return d;}
   function fresh(m){var p=profile(m);return {home:m.a,area:m.a,energy:78,social:72,curiosity:45+p[3]*.3,comfort:82,affinity:20,mood:'calm',last:now(),nextTrip:now()+60000+random()*180000,target:null,visitUntil:0,legReady:0,routine:'idle',xp:0,wins:0,losses:0,lastTouch:0,lastEmotion:0,plays:0,lastPlay:0,lastEvent:'',position:null};}
   function load(raw){
-    data=blank();cnt=null;held=Object.create(null);shut='';
+    data=blank();cnt=null;activeCount=0;held=Object.create(null);shut='';
     if(!raw||raw.version!==3)return;
     Object.keys(raw.residents||{}).forEach(function(id){
       if(!validId(id))return;
@@ -81,7 +84,7 @@ function RanchV3(profiles, options) {
       ['xp','wins','losses','plays'].forEach(function(k){r[k]=Math.floor(clamp(x[k],0,1000000,0));});
       r.lastEvent=typeof x.lastEvent==='string'?x.lastEvent.slice(0,80):'';
       if(x.position&&typeof x.position.area==='string'&&Number.isFinite(x.position.x)&&Number.isFinite(x.position.y))r.position={area:x.position.area,x:x.position.x,y:x.position.y,d:Math.floor(clamp(x.position.d,0,7,0))};
-      data.residents[id]=r;
+      data.residents[id]=r;if(active(id))activeCount++;
     });
     Object.keys(raw.bonds||{}).forEach(function(k){var b=raw.bonds[k];if(!b||!validId(b.a)||!validId(b.b)||b.a===b.b)return;
       var pair=key(b.a,b.b);data.bonds[pair]={a:b.a,b:b.b,value:raw.calm?clamp(b.value,-100,100,0):Math.max(-15,clamp(b.value,-100,100,0)),last:clamp(b.last,0,now(),0),meetings:Math.floor(clamp(b.meetings,0,1000000,0))};});
@@ -91,7 +94,7 @@ function RanchV3(profiles, options) {
   function state(m){
     if(!m||m.npc||!validId(m.id))return null;
     var r=data.residents[m.id];
-    if(!r){r=data.residents[m.id]=fresh(m);cnt=null;}
+    if(!r){r=data.residents[m.id]=fresh(m);if(active(m.id))activeCount++;cnt=null;}
     if(r.home!==m.a||!pilot(m)&&!following(m)&&!held[m.id]&&r.area!==m.a||!known(r.area)&&r.area!==m.a){
       if(data.follow===m.id)data.follow='';
       delete held[m.id];
