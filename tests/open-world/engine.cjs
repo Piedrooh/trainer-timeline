@@ -55,7 +55,12 @@ for(const nature of Object.keys(c.PERFIS)){const n={id:nature,a:'campo',nature};
  let again=c.RanchV3(c.PERFIS,{world:graph,now:()=>t2,initial:s.snapshot()});assert(again.following(k));assert.equal(again.state(k).area,'neve');
  assert(s.release(k));assert(!s.following(k));assert.equal(q.target,'campo');t2+=6000;assert.equal(s.trip(k,false,9,'limpo'),s.route(k,'neve','campo')[0]);
  s.follow(k);assert(s.follow({id:'other',a:'jardim',nature:'Calm'}));assert(!s.following(k));s.sendHome(k);assert.equal(q.area,'campo');
- const a0=q.affinity;let gains=[],last=a0;for(let i=0;i<9;i++){s.play(k);gains.push(q.affinity-last);last=q.affinity;}assert.deepEqual(gains.slice(0,5),[4,3,2,1,1]);assert.equal(s.play(k),'sono');t2+=700000;s.play(k);assert.equal(q.affinity-last>=1,true);}
+ const a0=q.affinity;let gains=[],last=a0;for(let i=0;i<9;i++){s.play(k);gains.push(q.affinity-last);last=q.affinity;}assert.deepEqual(gains.slice(0,5),[4,3,2,1,1]);assert.equal(s.play(k),'sono');t2+=700000;s.play(k);assert.equal(q.affinity-last>=1,true);
+ // Walking together: one point per half minute, only for the companion, never above 100, and nothing leaks to the next one.
+ {const o={id:'other',a:'jardim',nature:'Calm'},v=()=>s.state(k).affinity;s.follow(null);let b0=v();for(let i=0;i<4000;i++)s.stroll(k,.016);assert.equal(v(),b0);
+  s.follow(k);for(let i=0;i<299;i++)s.stroll(k,.1);assert.equal(v(),b0);s.stroll(k,.1);s.stroll(k,.1);assert.equal(v(),b0+1);for(let i=0;i<601;i++)s.stroll(k,.1);assert.equal(v(),b0+3);
+  for(let i=0;i<290;i++)s.stroll(k,.1);s.follow(o);const o0=s.state(o).affinity;for(let i=0;i<290;i++)s.stroll(o,.1);assert.equal(s.state(o).affinity,o0);assert(!s.stroll(k,.1));assert(!s.stroll(o,NaN));
+  s.follow(k);q.affinity=100;for(let i=0;i<700;i++)s.stroll(k,.1);assert.equal(v(),100);const sn=JSON.stringify(s.snapshot());assert(!/walked/.test(sn));s.sendHome(k);}}
 { // Team gathering: members are held where they were called, nobody else comes in, and everyone goes home when the trainer leaves.
  let t3=1e9,s=c.RanchV3(c.PERFIS,{...opts,now:()=>t3}),a={id:'ga',a:'vulcao',nature:'Hardy'},b={id:'gb',a:'campo',nature:'Jolly'},n={id:'gn',a:'lago',nature:'Calm',n:1},o={id:'go',a:'campo',nature:'Rash'};
  [a,b,n,o].forEach(m=>s.state(m));s.gather('centro');assert(s.hold(a,'centro'));assert(s.hold(b,'centro'));assert(!s.hold({id:'x',a:'campo',npc:1},'centro'));

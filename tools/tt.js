@@ -333,7 +333,7 @@ function RanchV3(profiles, options) {
   function joins(m){return !!(m&&m.id&&!m.npc&&known(m.a));}
   // Team gathering: the members stay where they were called until the trainer leaves the map, and nobody else comes in meanwhile.
   // Runtime only: a saved snapshot always has them back home.
-  var held=Object.create(null),shut='';
+  var held=Object.create(null),shut='',walked={id:'',t:0};
   function hold(m,area){var r=state(m);if(!r||!joins(m)||!known(area))return false;if(following(m))return true;held[m.id]=1;r.area=area;r.target=null;r.position=null;r.visitUntil=0;r.legReady=0;cnt=null;return true;}
   function unhold(m){if(m)delete held[m.id];}
   function gather(area){shut=known(area)?area:'';}
@@ -341,7 +341,7 @@ function RanchV3(profiles, options) {
   function snapshot(){var d=JSON.parse(JSON.stringify(data));Object.keys(held).forEach(function(id){var r=d.residents[id];if(r&&id!==d.follow&&r.area!==r.home){r.area=r.home;r.target=null;r.position=null;}});return d;}
   function fresh(m){var p=profile(m);return {home:m.a,area:m.a,energy:78,social:72,curiosity:45+p[3]*.3,comfort:82,affinity:20,mood:'calm',last:now(),nextTrip:now()+60000+random()*180000,target:null,visitUntil:0,legReady:0,routine:'idle',xp:0,wins:0,losses:0,lastTouch:0,lastEmotion:0,plays:0,lastPlay:0,lastEvent:'',position:null};}
   function load(raw){
-    data=blank();cnt=null;activeCount=0;held=Object.create(null);shut='';
+    data=blank();cnt=null;activeCount=0;held=Object.create(null);shut='';walked={id:'',t:0};
     if(!raw||raw.version!==3)return;
     Object.keys(raw.residents||{}).forEach(function(id){
       if(!validId(id))return;
@@ -457,6 +457,14 @@ function RanchV3(profiles, options) {
     r.plays++;r.lastPlay=r.lastEmotion=now();r.mood=r.affinity>50?'excited':'happy';r.lastEvent='play';
     return r.energy<24||r.plays>=8?'sono':r.affinity>50?'coracao':'alegria';
   }
+  // Walking together: every half minute of actual walking with the companion is worth one point. The seconds in between are not saved.
+  function stroll(m,dt){
+    if(!following(m)||!(dt>0))return false;
+    var r=state(m);if(!r)return false;
+    if(walked.id!==m.id)walked={id:m.id,t:0};
+    walked.t+=Math.min(dt,1);if(walked.t<30)return false;
+    walked.t-=30;adjust(r,'affinity',1);return true;
+  }
   function weight(m,name){var r=state(m);if(!r)return 0;
     return name==='recanto'?(100-r.energy)*.55+(100-r.comfort)*.32:
       name==='amigo'?(100-r.social)*.50:
@@ -543,7 +551,7 @@ function RanchV3(profiles, options) {
   function defer(m,ms){var r=state(m);if(r)r.legReady=now()+ms;}
   function position(m,area,x,y,d){var r=state(m);if(r&&r.area===area&&Number.isFinite(x)&&Number.isFinite(y))r.position={area:area,x:x,y:y,d:Math.floor(clamp(d,0,7,0))};}
   load(options.initial);
-  return {load:load,setRoster:setRoster,state:state,pilot:pilot,joins:joins,pop:pop,crowded:crowded,tick:tick,bond:bond,encounter:encounter,touch:touch,weight:weight,winProbability:winProbability,chooseWinner:chooseWinner,finishDojo:finishDojo,recentPair:recentPair,trip:trip,arrive:arrive,route:route,routine:routine,defer:defer,position:position,following:following,follow:follow,accompany:accompany,release:release,sendHome:sendHome,play:play,hold:hold,unhold:unhold,gather:gather,disperse:disperse,snapshot:snapshot};
+  return {load:load,setRoster:setRoster,state:state,pilot:pilot,joins:joins,pop:pop,crowded:crowded,tick:tick,bond:bond,encounter:encounter,touch:touch,weight:weight,winProbability:winProbability,chooseWinner:chooseWinner,finishDojo:finishDojo,recentPair:recentPair,trip:trip,arrive:arrive,route:route,routine:routine,defer:defer,position:position,following:following,follow:follow,accompany:accompany,release:release,sendHome:sendHome,play:play,stroll:stroll,hold:hold,unhold:unhold,gather:gather,disperse:disperse,snapshot:snapshot};
 }
 
   var D=JSON.parse(el.textContent),box=document.querySelector('.reserva .mapa-box'),mapa=box.querySelector('.mapa'),chaoImg=mapa.querySelector('img.chao'),T=D.t,u=D.u;
@@ -2775,6 +2783,8 @@ function RanchV3(profiles, options) {
     return RITMON[c]||(RITMON[c]={v:b.v+(p[3]-55)*.2,a:Math.max(.08,b.a*(1+(p[0]-45)*.009))});}
   function apelido(W){return (W.m.nm||W.m.r).split(' · ')[0];}
   function espacoEu(W){return Math.max(24,(W.r+6)*1.25+4);}
+  /* passear junto soma amizade (Bruno, 31/12: "Contar o passeio"): só o tempo em que o treinador anda de verdade, a pé ou na lancha, com o companheiro perto. Parado não conta */
+  function passeiaJunto(W,x,y,dt){if(!EU||DESC||!W||COMP!==W||!W.segue||JOGO||TOR||EXPL)return;var d=Math.hypot(EU.x-x,EU.y-y);if(d>.01&&d<30&&(W.bordo||distEu(W)<130))V3.stroll(W.m,dt);}
   function distEu(W){return EU?Math.hypot(EU.x-W.x,EU.y-W.y):1e9;}
   function pertoEu(W){return W.nada?distEu(W)<120||!!W.vem&&W.vem.f==='espera':distEu(W)<espacoEu(W)+22;}   /* quem nada vem até a margem e brinca de lá */
   function largaTudo(W){if(W.cena)saiCena(W);if(W.jardinando)gardenEnd();if(W.pulo){W.x=W.pulo.x1;W.y=W.pulo.y1;W.pulo=null;W.alt=0;}W.viagem=null;W.trilha=[];W.q=[];W.cur=null;W.cam=null;W.vel=1;W.perfil=0;W.st='para';W.tt=1;semBalao(W);folha(W);}
@@ -4575,7 +4585,7 @@ function RanchV3(profiles, options) {
     var _m=MEDIR?performance.now():0;function _c(k){if(!MEDIR)return;var n=performance.now();MEDIR.c[k]=(MEDIR.c[k]||0)+n-_m;_m=n;}
     stepAudio.begin();
     var euPasso=EU,euX=euPasso&&euPasso.x,euY=euPasso&&euPasso.y,euChao=SOM&&stepAudio.eligible(euPasso);
-    try{andaEu(dt);if(SOM&&EU&&EU===euPasso)stepAudio.observe(EU,euX,euY,euChao,dt,t);}catch(er){console.error(er);}
+    try{var euX0=EU?EU.x:0,euY0=EU?EU.y:0,comp0=COMP;andaEu(dt);passeiaJunto(comp0,euX0,euY0,dt);if(SOM&&EU&&EU===euPasso)stepAudio.observe(EU,euX,euY,euChao,dt,t);}catch(er){console.error(er);}
     if(simSerial!==sceneSerial){npcAcc=weatherAcc=0;simSerial=sceneSerial;diarioPasso=null;return;}
     if(COMP)try{diarioCaminha(euPasso,euX,euY,dt);}catch(e){}else if(diarioPasso)diarioPasso=null;
     _c('eu');if(DESC&&(D.w*S>VW()+1||D.h*S>VH()+1))panDescanso(dt);
