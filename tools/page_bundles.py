@@ -16,6 +16,7 @@ def ranch_thumbs(root, html):
     pattern=re.compile(r'(data-ir="([a-z]+)"[^>]*>\s*<img[^>]*?src=")(img/reserva/(?:thumbs/)?[^"]+)(")')
     ffmpeg=shutil.which('ffmpeg')
     def thumb(m):
+        if m[3].startswith('img/reserva/thumbs/') and (root/m[3]).is_file():return m[0]   # miniatura já pronta (mapas novos, tools/reserva.json)
         name=m[2];src=root/'img/reserva'/f'{name}.png'
         if not src.is_file():return m[0]
         key=hashlib.sha256(src.read_bytes()+b"ranch-thumb-144x85-q84-v1").hexdigest()[:8]

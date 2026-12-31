@@ -828,6 +828,13 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .reserva .alvo{position:absolute;width:1px;height:1px;pointer-events:none}
 
 .reserva .cena{position:absolute;inset:0}
+/* cenário numa tela só (31/12) e o recorte que passa na frente de quem está atrás de algo */
+.reserva .cenario{position:absolute;left:0;top:0;z-index:1;pointer-events:none;image-rendering:pixelated}
+.reserva .frente{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated}
+.leve .reserva .luz,.leve .reserva .brilho{mix-blend-mode:normal}
+.leve .reserva .brilho{animation:none}
+.leve .reserva .eu,.leve .reserva .estalo{filter:none}
+.leve2 .reserva .noite{mix-blend-mode:normal;transition:none}
 .reserva .ir[aria-pressed=true]{background:#2f7d3e;color:#fff;border-color:#2f7d3e}
 .reserva .spark{display:none}
 .reserva .mapa{will-change:transform}
@@ -1012,3 +1019,4 @@ html.descanso .reserva .acoes{display:none!important}
   .home .chap.g-hisui .bar span{font-size:12px}
   .home .chap.g-hisui .bar .age{height:25px;padding:0 13px 1px;font-size:13px}
 }
+.medidor{position:fixed;left:8px;bottom:8px;z-index:99;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.75);color:#fff;font:12px/1.4 system-ui,sans-serif;pointer-events:none}

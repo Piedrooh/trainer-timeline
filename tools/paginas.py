@@ -585,7 +585,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
     ordem = [('centro', 'Posto'), ('floresta', 'Floresta'), ('campo', 'Campo'), ('neve', 'Neve'), ('jardim', 'Jardim'), ('dojo', 'Dojo'), ('usina', 'Usina'),
              ('montanha', 'Montanha'), ('escura', 'Pântano'), ('lago', 'Lago'), ('vale', 'Vale dos Dragões'), ('vulcao', 'Vulcão'),
              ('celeiro', 'Celeiro')]
-    chips = ''.join(f'<button type="button" class="ir" data-ir="{a}"><img alt="" src="{u}img/reserva/{a}.png?v={dados["v"]}">{H.escape(n)}</button>' for a, n in ordem)
+    chips = ''.join(f'<button type="button" class="ir" data-ir="{a}"><img alt="" src="{u}img/reserva/thumbs/{dados["cenas"][a]["mini"]}">{H.escape(n)}</button>' for a, n in ordem)
     EUN = {k: ','.join(map(str, v)) for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reserva_treinador.json'))).items()}
     body = f'''<div class="pg th-3ds reserva" style="--rc:#3f9a4f">
 {fundo('#3f9a4f', '', u)}
@@ -608,7 +608,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
       <button type="button" class="zm" aria-pressed="false">Aproximar</button>
       <button type="button" class="tela">Tela cheia</button>
     </div>
-    <div class="mapa-box"><div class="mapa" style="width:{dados['w']}px;height:{dados['h']}px"><img class="chao" src="{u}img/reserva/centro.png?v={dados['v']}" width="{dados['w']}" height="{dados['h']}" alt="Mapa da área da reserva"></div></div>
+    <div class="mapa-box"><div class="mapa" style="width:{dados['w']}px;height:{dados['h']}px"><img class="chao" src="{u}img/reserva/cena/{dados['cenas']['centro']['chao']}" width="{dados['w']}" height="{dados['h']}" alt="Mapa da área da reserva"></div></div>
   </section>
 </div>
 <div class="eus"><span>Passear como</span><button type="button" class="eu-bt" data-eu="piedro" data-n="{EUN['piedro']}" aria-pressed="false">Menino</button><button type="button" class="eu-bt" data-eu="solana" data-n="{EUN['solana']}" aria-pressed="false">Menina</button><small>Use as setas, WASD ou toque no mapa.</small><span class="dica">Toque em um Pokémon para chamar, levar junto ou brincar.</span></div>

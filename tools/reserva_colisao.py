@@ -1,3 +1,4 @@
+# FORMATO ANTIGO (antes dos mapas de 31/12/2026): NÃO rodar por cima do tools/reserva.json atual. Ver docs/mapas-pmd-v9.md.
 """Paredes invisíveis do PokeRanch no contorno exato de cada item (Bruno, 30/12: "tudo tem que contornar exatamente o item que está ali").
 Refaz, em tools/reserva.json, a máscara fina (4 px) pelo contorno da imagem de cada objeto e libera os quadrados de 16 px
 que só estavam bloqueados por baixo de objetos. Lava pelo desenho do chão (pixels vermelhos); água numa máscara própria (m.a) pela cor da água, que o site usa no lugar dos quadrados de 16 px.

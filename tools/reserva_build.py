@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# FORMATO ANTIGO (antes dos mapas de 31/12/2026): NÃO rodar por cima do tools/reserva.json atual. Ver docs/mapas-pmd-v9.md.
 """Monta os mapas (um por área) da Reserva do Professor Willow.
 Peças: The Fan-tasy Tileset (Free) de Ventilatore, Serene Village de LimeZu (CC BY 4.0),
 PixelWorlds Desert de GrayCat Games e Ashlands (Time Fantasy) de finalbossblues. Cores adaptadas em algumas áreas.
