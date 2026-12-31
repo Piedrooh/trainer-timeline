@@ -33,7 +33,7 @@ for p in files:
               f'<meta name="apple-mobile-web-app-capable" content="yes">'
               f'<meta name="mobile-web-app-capable" content="yes">\n')
         h=h.replace('<link rel="stylesheet" href="'+pre+'site.css">',head+'<link rel="stylesheet" href="'+pre+'site.css">',1)
-    if 'app.js' not in h:
+    if 'app.js' not in h and p!='dojo/arena.html':
         h=h.replace('</body>',f'<script src="{pre}app.js"></script></body>',1)
     open(p,'w',encoding='utf-8').write(h)
 hsh=hashlib.sha256()

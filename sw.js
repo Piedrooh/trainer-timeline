@@ -2,12 +2,18 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-0d958bb051',IMG='tt-img-1',PMD='tt-pmd-1';
+var CACHE='tt-d3f4303461',IMG='tt-img-1',PMD='tt-pmd-1';
 var FILES=[
 "./",
 "app.js",
 "ataques.json",
 "avulsas.json",
+"dojo/arena.html",
+"dojo/boot.js",
+"dojo/data.json",
+"dojo/engine.js",
+"dojo/fx.json",
+"dojo/ui.js",
 "equipes.json",
 "especies.json",
 "expedicoes/aptidoes.json",
@@ -70,8 +76,8 @@ var FILES=[
 "torneio.json",
 "tt.3b4875a8.css",
 "tt.41a626c7.card.js",
+"tt.917781da.ranch.js",
 "tt.b1ad19cd.home.js",
-"tt.e0ab8766.ranch.js",
 "velocidade.json"
 ];
 self.addEventListener('install',function(e){
@@ -81,7 +87,7 @@ self.addEventListener('install',function(e){
     var queue=first.concat(FILES.filter(function(p){return first.indexOf(p)<0;}));
     function batch(){if(!queue.length)return Promise.resolve();return c.addAll(queue.splice(0,4).map(nova)).then(batch);}
     // A aba Expedições muda sem trocar de nome: confere com o site em vez de reaproveitar a cópia de até 10 minutos.
-    function nova(p){return /^expedicoes\//.test(p)?new Request(p,{cache:'no-cache'}):p;}
+    function nova(p){return /^(?:expedicoes|dojo)\//.test(p)?new Request(p,{cache:'no-cache'}):p;}
     return batch();
   }).then(function(){
     // Atualiza apenas o treinador, sem apagar os mapas já baixados.
