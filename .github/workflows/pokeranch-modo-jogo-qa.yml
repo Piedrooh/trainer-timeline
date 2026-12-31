@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [em-pe, deitado, pequeno, resto, node, navegador, rancho, quadros]
+        parte: [em-pe, deitado, pequeno, resto, node, navegador, rancho, quadros, teste-em-pe, teste-deitado]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -22,12 +22,18 @@ jobs:
           persist-credentials: false
           ref: main
           path: base-main
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        if: ${{ startsWith(matrix.parte, 'teste-') }}
+        with:
+          persist-credentials: false
+          ref: duet/pr-010-teste
+          path: teste
       - name: Install pinned test-only dependencies
         run: |
           mv base-main "$RUNNER_TEMP/base-main"
           npm install --prefix "$RUNNER_TEMP/qa" --no-save --no-package-lock --ignore-scripts playwright@1.56.1 playwright-core@1.56.1
           node "$RUNNER_TEMP/qa/node_modules/playwright/cli.js" install --with-deps chromium
-          mkdir -p "$RUNNER_TEMP/telas" "$RUNNER_TEMP/qa/node_modules/@sparticuz/chromium/build"
+          mkdir -p "$RUNNER_TEMP/telas/teste" "$RUNNER_TEMP/qa/node_modules/@sparticuz/chromium/build"
           # os testes .mjs do repositório pedem um Chromium por este caminho: aqui ele aponta para o do Playwright
           echo '{"type":"module"}' > "$RUNNER_TEMP/qa/node_modules/@sparticuz/chromium/package.json"
           echo "import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright-core');const C={executablePath:async()=>chromium.executablePath(),args:['--no-sandbox','--disable-gpu']};export {C as default};" > "$RUNNER_TEMP/qa/node_modules/@sparticuz/chromium/build/index.js"
@@ -41,6 +47,8 @@ jobs:
           roda(){ echo "== $*"; "$@" || { echo "FALHOU $*"; falhas=1; }; }
           case '${{ matrix.parte }}' in
             em-pe|deitado|pequeno|resto) SO='${{ matrix.parte }}' roda node tests/open-world/modo-jogo-browser.cjs;;
+            # a página de teste à parte, com o medidor ligado
+            teste-*) SO="$(echo '${{ matrix.parte }}' | cut -c7-)" RAIZ="$PWD/teste" PAG=previa/modo-jogo/index.html Q='&medir' FOTO="$FOTO/teste" roda node tests/open-world/modo-jogo-browser.cjs;;
             node)
               for f in tools/test-*.cjs tests/open-world/{engine,navigation,performance}.cjs; do case $f in *browser*) continue;; esac; roda node "$f"; done
               roda python3 tools/test-page-bundles.py;;
@@ -59,4 +67,4 @@ jobs:
           exit $falhas
       - name: Telas no registro
         if: ${{ !cancelled() }}
-        run: shopt -s nullglob; for f in "$RUNNER_TEMP"/telas/*; do echo "TELA>> $(basename "$f")"; base64 -w 3000 "$f"; echo "TELA<<"; done
+        run: shopt -s nullglob; for f in "$RUNNER_TEMP"/telas/*.* "$RUNNER_TEMP"/telas/teste/*-mapa.jpg; do echo "TELA>> $(basename "$(dirname "$f")")-$(basename "$f")"; base64 -w 3000 "$f"; echo "TELA<<"; done

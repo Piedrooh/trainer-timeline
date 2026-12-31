@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
 const stage=process.env.RAIZ||path.resolve(__dirname,'../..'),FOTO=process.env.FOTO,BASE=process.env.BASE,SO=process.env.SO,PAG=process.env.PAG||'rancho.html';
 const T={'em-pe':[390,844],'deitado':[844,390],'pequeno':[360,740]};
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM||chromium.executablePath(),args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});try{
- const abre=async({w,h,toque=true,mapa='campo',eu='piedro',raiz=stage,q=''})=>{const erros=[],ctx=await b.newContext({viewport:{width:w,height:h},hasTouch:toque,isMobile:toque,deviceScaleFactor:toque?2:1,serviceWorkers:'block'}),p=await ctx.newPage();p.on('pageerror',e=>erros.push(e.message));
+ const abre=async({w,h,toque=true,mapa='campo',eu='piedro',raiz=stage,q=process.env.Q||''})=>{const erros=[],ctx=await b.newContext({viewport:{width:w,height:h},hasTouch:toque,isMobile:toque,deviceScaleFactor:toque?2:1,serviceWorkers:'block'}),p=await ctx.newPage();p.on('pageerror',e=>erros.push(e.message));
   await ctx.route('**/*',r=>{const u=new URL(r.request().url()),f=path.join(raiz,u.pathname);if(u.hostname==='firestore.googleapis.com')return r.fulfill({json:{documents:[]},headers:{'access-control-allow-origin':'*'}});if(u.hostname==='test.local'&&fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f});return r.abort();});
   await p.addInitScript(eu=>{let s=91823;Math.random=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);if(eu)localStorage.setItem('reserva-eu',eu);localStorage.setItem('tt-offline-ok','1');window.TTFB={init(){},quem(cb){window.changeAccount=uid=>cb({uid});cb({uid:'A'});}};},eu);
   await p.clock.install({time:new Date('2026-12-31T13:00:00Z')});await p.goto('https://test.local/'+PAG+'?hora=10&clima=limpo&rancho-teste'+q+'#'+mapa);await p.waitForFunction(()=>window.ranchoV3Teste&&ranchoV3Teste.scope()==='pokeranch-v3:A'&&ranchoV3Teste.visible().length>1);await p.clock.runFor(1500);return {p,erros,ctx};};
@@ -21,7 +21,7 @@ const T={'em-pe':[390,844],'deitado':[844,390],'pequeno':[360,740]};
   const cobre=()=>p.evaluate(()=>{const r=document.querySelector('.mapa-box').getBoundingClientRect(),m=document.querySelector('.mapa').getBoundingClientRect();return [r.left,r.top,r.width-innerWidth,r.height-innerHeight,m.left<=.5&&m.top<=.5&&m.right>=innerWidth-.5&&m.bottom>=innerHeight-.5,(scrollTo(0,99),scrollY===0)];});
   assert.deepEqual(await cobre(),[0,0,0,0,true,true],n+': o mapa cobre a tela');
   const esc=(await ret(p,'.mapa')).w/704;assert(n==='deitado'?esc>1.15&&esc<1.25:esc>1.7&&esc<2.1,n+': escala '+esc);
-  await foto(p,n+'-mapa');await mede(p,'.mj-hud button',n);assert.equal(await p.locator('.mj-hud button:visible').count(),4,n+': nome, Expedições, Diário e Som');
+  if(process.env.Q)await p.waitForSelector('.medidor');await foto(p,n+'-mapa');await mede(p,'.mj-hud button',n);assert.equal(await p.locator('.mj-hud button:visible').count(),4,n+': nome, Expedições, Diário e Som');
   const hb=await Promise.all(['.exped-btn','.diario-btn','.som'].map(s=>ret(p,s)));assert(n==='deitado'?hb[0].t===hb[2].t&&hb[0].r<hb[1].l&&hb[1].r<hb[2].l:hb[0].l===hb[2].l&&hb[0].b<hb[1].t&&hb[1].b<hb[2].t,n+': botões em fila');
   // sem nome cortado nos redondos, e nada do que saiu
   assert(await p.evaluate(()=>[...document.querySelectorAll('.mj-hud .comandos>button')].every(b=>b.scrollWidth<=b.clientWidth+1&&getComputedStyle(b).fontSize==='0px')),n+': botões redondos só com o ícone');
