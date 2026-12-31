@@ -31,15 +31,20 @@ Se autorizado, salvar apenas `docs/coordination/results/PR-001.md` na branch de 
 ## PR-002 — Persistência offline e proteção de saves
 
 - **Responsável:** Codex.
-- **Status:** implementada e testada localmente; revisão independente pendente.
-- **Branch:** `codex/pr-002-persistence`, commit `bd5b25395f79f968cf48c8d3a35bfc70f3f246b3` (base: `558fea3784fab9e54f8c1268527f7bb0f687b616`).
+- **Status:** implementada, revisada independentemente; ajustes A1/A2/B1/B4 aplicados e testados localmente. Validação de navegador/Android pendente.
+- **Branch:** `codex/pr-002-persistence`, commit atual `d14a67bc3b24d5c599fafc6d4f9cd09d6ceafa1f` (primeiro commit `bd5b25395f79f968cf48c8d3a35bfc70f3f246b3`; base `558fea3784fab9e54f8c1268527f7bb0f687b616`).
 - **Nota técnica:** [docs/persistence-pr-002.md](https://github.com/Piedrooh/trainer-timeline/blob/codex/pr-002-persistence/docs/persistence-pr-002.md).
 - **Resultados:** seis testes de ferramentas, incluindo novo teste de persistência, teste do motor e teste dos bundles passaram; navegador não foi executado por Chromium indisponível. Nenhuma mudança na main.
 
 ## PR-003 — Revisão independente da PR-002 (Claude Duet)
 
-- **Status:** preparada; somente iniciar com comando explícito do mantenedor.
-- **Escopo:** revisão de código e testes da branch `codex/pr-002-persistence` no commit exato acima, comparando com sua base; sem alterações de gameplay, fontes, dependências, Firebase, mapas e main.
+- **Status:** concluída. [Relatório PR-003](https://github.com/Piedrooh/trainer-timeline/blob/duet/pr-003-review/docs/coordination/results/PR-003.md). Achados A1/A2/B1/B4 corrigidos pelo Codex, B3 esclarecido; B2 (timeout) separado. O commit original revisado foi `bd5b25395f79f968cf48c8d3a35bfc70f3f246b3`, não o ajuste posterior.
+- **Escopo:** revisão de código e testes da branch `codex/pr-002-persistence` no commit original `bd5b25395f79f968cf48c8d3a35bfc70f3f246b3`, comparando com sua base; sem alterações de gameplay, fontes, dependências, Firebase, mapas e main.
 - **Verificar:** último snapshot completo de `time`/`edicoes` e paginação interrompida, cache de sprites PMD sem credenciais e sob demanda, proteção de bytes inválidos (backup, recuperação e bloqueio de versões futuras), casos de quota/armazenamento bloqueado, remoção e reinserção sem perda de histórico, Diário sem evolução duplicada na reconexão. Conferir que somente as referências dos bundles HTML mudaram, sem regressões de renderização. Revisar especificamente código compartilhado/bundles e se a main avançou depois da base.
 - **Testes:** executar `node tools/test-ranch-persistence.cjs`, testes existentes de Jardim, Diário, água, passos, motor e engine, `python3 tools/test-page-bundles.py`; se houver Chromium disponível, executar `node tests/open-world/persistence-browser.cjs` usando somente a rede simulada e registrar também limitações de PWA/Android. Reportar testes não executados, sem presumir sucesso. Não instalar software ou habilitar permissões automaticamente para contornar indisponibilidade.
 - **Entrega autorizável pelo mantenedor:** relatório técnico apenas em `docs/coordination/results/PR-003.md` na branch `duet/pr-003-review` a partir da main atual; citar SHA auditado, achados por gravidade, como reproduzir, evidências, testes e sugestão de aprovação/revisão. Não abrir PR, fazer push na main, merge, publicar ou iniciar a próxima tarefa.
+
+
+### Estado após PR-003
+
+O ajuste `d14a67bc3b24d5c599fafc6d4f9cd09d6ceafa1f` passou nos oito conjuntos de testes locais, com casos adicionais de aviso persistente, cópias deduplicadas e quota. Nenhum agente conseguiu executar Chromium no ambiente atual; a tentativa de abrir localhost no navegador remoto também falhou. Antes de publicação, permanece pendente um teste de navegador em ambiente com Chromium e smoke test da PWA em Android. Não iniciar nova tarefa ou merge somente por esta anotação.
