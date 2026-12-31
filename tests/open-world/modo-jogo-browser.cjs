@@ -22,10 +22,11 @@ const T={'em-pe':[390,844],'deitado':[844,390],'pequeno':[360,740]};
   assert.deepEqual(await cobre(),[0,0,0,0,true,true],n+': o mapa cobre a tela');
   const esc=(await ret(p,'.mapa')).w/704;assert(n==='deitado'?esc>1.15&&esc<1.25:esc>1.7&&esc<2.1,n+': escala '+esc);
   await foto(p,n+'-mapa');await mede(p,'.mj-hud button',n);assert.equal(await p.locator('.mj-hud button:visible').count(),4,n+': nome, Expedições, Diário e Som');
+  const hb=await Promise.all(['.exped-btn','.diario-btn','.som'].map(s=>ret(p,s)));assert(n==='deitado'?hb[0].t===hb[2].t&&hb[0].r<hb[1].l&&hb[1].r<hb[2].l:hb[0].l===hb[2].l&&hb[0].b<hb[1].t&&hb[1].b<hb[2].t,n+': botões em fila');
   // sem nome cortado nos redondos, e nada do que saiu
   assert(await p.evaluate(()=>[...document.querySelectorAll('.mj-hud .comandos>button')].every(b=>b.scrollWidth<=b.clientWidth+1&&getComputedStyle(b).fontSize==='0px')),n+': botões redondos só com o ícone');
   // anda por toque, e a câmera vai junto
-  let a=await eu(p),andou=0,camera=0;for(let i=0;i<14&&(andou<150||!camera);i++){const q=[[.25,.5],[.5,.72],[.72,.45],[.5,.28],[.3,.65],[.68,.62]][i%6];await p.touchscreen.tap(w*q[0],h*q[1]);await p.clock.runFor(1600);const d=await eu(p);andou+=Math.hypot(d.x-a.x,d.y-a.y);camera=camera||Math.abs(d.sl-a.sl)>20||Math.abs(d.st-a.st)>20;a=d;if(await p.locator('#rancho-ficha[open],.rancho-ficha[open]').count())await p.keyboard.press('Escape');}
+  let a=await eu(p),andou=0,camera=0;for(let i=0;i<14&&(andou<150||!camera);i++){const q=(n==='deitado'?[[.45,.62],[.45,.3],[.43,.12],[.45,.75]]:[[.25,.5],[.5,.72],[.72,.45],[.5,.28],[.3,.65],[.68,.62]])[i%(n==='deitado'?4:6)];await p.touchscreen.tap(w*q[0],h*q[1]);await p.clock.runFor(1600);const d=await eu(p);andou+=Math.hypot(d.x-a.x,d.y-a.y);camera=camera||Math.abs(d.sl-a.sl)>20||Math.abs(d.st-a.st)>20;a=d;if(await p.locator('#rancho-ficha[open],.rancho-ficha[open]').count())await p.keyboard.press('Escape');}
   assert(andou>60,n+': o treinador anda por toque '+andou);assert(camera,n+': a câmera segue');assert(a.cx>0&&a.cx<1&&a.cy>0&&a.cy<1,n+': treinador na tela '+JSON.stringify(a));
   // folha: botões, fechar longe do link de volta, 13 áreas
   await p.clock.runFor(8000);await p.tap('.mapa-btn');await porCima(p,'#mj-folha','.mj-fecha',n);await foto(p,n+'-folha');await mede(p,'#mj-folha button,#mj-folha a,#mj-folha summary',n,true);
@@ -50,7 +51,7 @@ const T={'em-pe':[390,844],'deitado':[844,390],'pequeno':[360,740]};
   await area('dojo');await p.locator('.mural-bt').first().evaluate(e=>e.click());await p.waitForSelector('.menu-nome button');await foto(p,n+'-mural');await mede(p,'.menu-nome button',n);await p.locator('.menu-nome button').first().evaluate(e=>e.click());await p.waitForTimeout(300);
   for(let i=0;i<60&&!await p.locator('.tor-chave[open]').count();i++)await p.clock.runFor(1000);await porCima(p,'.tor-chave',null,n);await foto(p,n+'-torneio');
   // avisos: toast e save
-  await p.goto('about:blank');await ctx.close();
+  const dj=await ret(p,'.dica-jogo'),nb=await ret(p,'.mapa-btn');assert(dj.t>=nb.b||dj.l>=nb.r,n+': o aviso do torneio não fica embaixo do nome '+JSON.stringify([dj,nb]));await ctx.close();
   const s=await abre({w,h});await s.p.evaluate(()=>dispatchEvent(new Event('appinstalled')));await s.p.evaluate(()=>{localStorage.setItem('pokeranch-v3:B','{"version":4,"residents":{"old":{"xp":42}}}');changeAccount('B');});await s.p.waitForSelector('.ranch-save-warning');
   for(const q of ['.toast','.ranch-save-warning'])await porCima(s.p,q,null,n);await foto(s.p,n+'-avisos');const tt=await ret(s.p,'.toast'),bs=await ret(s.p,'.som'),be=await ret(s.p,'.exped-btn'),av=await ret(s.p,'.ranch-save-warning'),nm=await ret(s.p,'.mapa-btn');assert(tt.r<=Math.min(bs.l,be.l),n+': toast não cobre os botões');assert(av.t>=nm.b,n+': aviso abaixo do nome');
   assert.deepEqual(erros.concat(s.erros),[],n);await s.ctx.close();console.log('OK '+n+': '+w+'x'+h+', escala '+esc.toFixed(2));

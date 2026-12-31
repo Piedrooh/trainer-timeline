@@ -202,8 +202,8 @@ html.modo-jogo .reserva .mapa-box::-webkit-scrollbar{display:none}
 html.modo-jogo .mj-hud .comandos .mapa-btn{min-height:46px;margin:0;padding:0 15px 0 13px;box-shadow:0 3px 0 #386b632e,0 6px 14px #0b2a2433;-webkit-tap-highlight-color:transparent}
 html.modo-jogo .mj-hud .comandos h1 svg{display:block}
 .mj-hud .mapa-btn:after{content:'›';font:700 21px/16px system-ui,sans-serif;transform:rotate(90deg);opacity:.75}
-html.modo-jogo .mj-hud .comandos>button{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));display:grid;place-items:center;width:46px;height:46px;min-height:0;margin:0;padding:0;border-radius:50%;font-size:0;pointer-events:auto;box-shadow:0 3px 0 #386b632e,0 6px 14px #0b2a2433;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
-html.modo-jogo .mj-hud .comandos>button:before{width:22px;height:22px;margin:0}
+html.modo-jogo .mj-hud .comandos>button{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:46px;height:46px;min-height:0;margin:0;padding:0;border-radius:50%;font-size:0;pointer-events:auto;box-shadow:0 3px 0 #386b632e,0 6px 14px #0b2a2433;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
+html.modo-jogo .mj-hud .comandos>button:before{position:absolute;inset:0;width:22px;height:22px;margin:auto}
 html.modo-jogo .mj-hud .comandos>.diario-btn{bottom:calc(70px + env(safe-area-inset-bottom))}
 html.modo-jogo .mj-hud .comandos>.exped-btn{bottom:calc(126px + env(safe-area-inset-bottom))}
 html.modo-jogo .mj-hud .comandos>.zm,html.modo-jogo .mj-hud .comandos>.tela{display:none}
@@ -228,7 +228,7 @@ html.modo-jogo .mj-folha .eus{justify-content:flex-start;flex-wrap:wrap;gap:8px;
 html.modo-jogo .mj-folha .eus button{min-height:44px;padding:4px 14px 4px 8px}
 html.modo-jogo .mj-folha .eus small{flex:1 0 100%;margin:0;border:0;text-align:left}
 html.modo-jogo .mj-folha .creditos{margin:0;padding:0;text-align:left}
-html.modo-jogo .mj-folha .creditos summary{display:flex;align-items:center;min-height:44px;padding:0}
+html.modo-jogo .mj-folha .creditos summary{display:flex;align-items:center;justify-content:flex-start;min-height:44px;padding:0}
 html.modo-jogo .mj-folha .creditos .foot.cred{margin:0 0 8px}
 /* na plaquinha, o nome também é botão: abre a ficha do morador */
 html.modo-jogo .reserva .acoes button{min-height:44px}
@@ -242,11 +242,13 @@ html.modo-jogo .toast{left:12px;right:70px;bottom:calc(14px + env(safe-area-inse
 html.modo-jogo .rancho-diario .diario-x,html.modo-jogo .mapa-reserva .mapa-x{width:44px;height:44px}
 html.modo-jogo .mapa-reserva .mapa-zoom{min-height:44px}
 html.modo-jogo .fi-top{grid-template-columns:84px minmax(0,1fr) 44px}
+/* em pé, o aviso da brincadeira ou do torneio fica abaixo do nome da área (o mapa está em cerca de 2x) */
+@media(orientation:portrait){html.modo-jogo .reserva .dica-jogo{top:calc(30px + env(safe-area-inset-top)/2)}}
 @media(orientation:landscape){
  /* em fila, embaixo: nos mapas, a trilha que sai pela direita fica livre */
  html.modo-jogo .mj-hud .comandos>button{bottom:calc(12px + env(safe-area-inset-bottom))}
- html.modo-jogo .mj-hud .comandos>.diario-btn{right:calc(68px + env(safe-area-inset-right))}
- html.modo-jogo .mj-hud .comandos>.exped-btn{right:calc(124px + env(safe-area-inset-right))}
+ html.modo-jogo .mj-hud .comandos>.diario-btn{right:calc(68px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
+ html.modo-jogo .mj-hud .comandos>.exped-btn{right:calc(124px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
  .mj-folha{inset:0 0 0 auto;width:min(430px,60vw);height:100%;max-height:none;padding-right:calc(16px + env(safe-area-inset-right));border:0;border-left:2px solid #42a99b;border-radius:22px 0 0 22px}
  .mj-topo{margin-right:calc(-16px - env(safe-area-inset-right));padding-right:calc(10px + env(safe-area-inset-right))}
  html.modo-jogo .reserva .garden-panel{width:320px}
