@@ -486,7 +486,7 @@ function RanchV3(profiles, options) {
     D.mons.forEach(function(m){if(m.a===nome|| (C2.baias||[]).some(function(b){return b[0]===m.r;}))urls.add(m.at[0]);});
     return Promise.all(Array.from(urls,carrega));
   }
-  var S=1,Z=1,C=null,ws=[],camada=null,MB=null,MA=null,MK=null,terra=[],agua=[],TD=null;
+  var S=1,Z=1,C=null,ws=[],camada=null,MB=null,MA=null,MF=null,MK=null,terra=[],agua=[],TD=null;
   var DESC=new URLSearchParams(location.search).get('descanso')!==null;   /* descanso de tela: mapa na tela toda, sem botões nem treinador, trocando de área sozinho (Bruno, 29/12) */
   if(DESC)document.documentElement.classList.add('descanso');
   function VW(){return innerWidth||document.documentElement.clientWidth||screen.width;}function VH(){return innerHeight||document.documentElement.clientHeight||screen.height;}   /* papel de parede (Lively): a página pode abrir com a janela ainda sem tamanho */
@@ -508,11 +508,13 @@ function RanchV3(profiles, options) {
   function chao(cx,cy){var r=C.andar[cy];return r?r[cx]:'#';}
   function tapado(px,py){var gx=Math.floor(px/MK.g),gy=Math.floor(py/MK.g);if(gx<0||gy<0||gx>=MK.mw||gy>=MK.mh)return true;var n=gy*MK.mw+gx;return (MB[n>>3]>>(7-(n&7)))&1;}
   /* água pelo desenho (Bruno, 30/12): a margem de areia fica livre, só a água em si bloqueia; nadadores ficam na água */
-  function molha(px,py){if(!MA)return false;var gx=Math.floor(px/MK.g),gy=Math.floor(py/MK.g);if(gx<0||gy<0||gx>=MK.mw||gy>=MK.mh)return false;var n=gy*MK.mw+gx;return (MA[n>>3]>>(7-(n&7)))&1;}
-  function molhado(W,px,py){var r=W.r;return molha(px,py)||molha(px-r,py)||molha(px+r,py)||molha(px,py-r*.6)||molha(px-r*.7,py-r*.5)||molha(px+r*.7,py-r*.5);}
+  function noMapa(M,px,py){if(!M)return false;var gx=Math.floor(px/MK.g),gy=Math.floor(py/MK.g);if(gx<0||gy<0||gx>=MK.mw||gy>=MK.mh)return false;var n=gy*MK.mw+gx;return (M[n>>3]>>(7-(n&7)))&1;}
+  function molha(px,py){return noMapa(MA,px,py);}
+  /* só a água funda bloqueia quem anda (MF); a rasa dá para atravessar em todo mapa e por todo Pokémon (Bruno, 30/12) */
+  function molhado(W,px,py){var r=W.r;return !!MF&&(noMapa(MF,px,py)||noMapa(MF,px-r,py)||noMapa(MF,px+r,py)||noMapa(MF,px,py-r*.6)||noMapa(MF,px-r*.7,py-r*.5)||noMapa(MF,px+r*.7,py-r*.5));}
   function livre(W,px,py){var r=W.r;if(px<r||py<W.h||px>D.w-r||py>D.h-2)return false;return !tapado(px,py)&&!tapado(px-r,py)&&!tapado(px+r,py)&&!tapado(px,py-r*.6)&&!tapado(px-r*.7,py-r*.5)&&!tapado(px+r*.7,py-r*.5);}
   function pode(W,px,py){if(!Number.isFinite(px)||!Number.isFinite(py))return false;var cx=Math.floor(px/T),cy=Math.floor(py/T);if(cx<0||cy<0||cx>=C.andar[0].length||cy>=C.andar.length)return false;
-    if(W.voa&&W.alt>0)return true;var c=chao(cx,cy);if(MA){if(W.nada)return molha(px,py)&&!tapado(px,py);if(!C.rasa&&molhado(W,px,py))return false;return livre(W,px,py);}   /* rasa: dá para andar dentro da água (Pântano, Bruno 30/12) */if(c==='#')return false;if(W.nada)return c==='~'&&!tapado(px,py);if(c==='~')return false;return livre(W,px,py);}
+    if(W.voa&&W.alt>0)return true;var c=chao(cx,cy);if(MA){if(W.nada)return molha(px,py)&&!tapado(px,py);if(molhado(W,px,py))return false;return livre(W,px,py);}if(c==='#')return false;if(W.nada)return c==='~'&&!tapado(px,py);if(c==='~')return false;return livre(W,px,py);}
   /* ciclo do PMD: parado (Idle), andando (Walk), dormindo (Sleep), comendo, pose ou pulinho (Eat, Pose, Hop) e, nos voadores, voando */
   function folha(W){var m=W.m,e=W.el,s,st=W.st,lin=2;
     if(!Number.isInteger(W.d)||W.d<0||W.d>7)W.d=0;
@@ -1386,7 +1388,7 @@ function RanchV3(profiles, options) {
     var troca=D.w!==C.w||D.h!==C.h;D.w=C.w;D.h=C.h;chaoImg.width=C.w;chaoImg.height=C.h;
     chaoImg.style.visibility='hidden';chaoImg.onload=function(){chaoImg.style.visibility='';};chaoImg.src=u+'img/reserva/cena/'+C.chao;if(chaoImg.complete)chaoImg.style.visibility='';
     if(troca||!mapa.style.width)escala();
-    var mb=atob(C.m.b);MB=new Uint8Array(mb.length);for(var i=0;i<mb.length;i++)MB[i]=mb.charCodeAt(i);MK=C.m;MA=null;if(C.m.a){var ma=atob(C.m.a);MA=new Uint8Array(ma.length);for(var j=0;j<ma.length;j++)MA[j]=ma.charCodeAt(j);}
+    var mb=atob(C.m.b);MB=new Uint8Array(mb.length);for(var i=0;i<mb.length;i++)MB[i]=mb.charCodeAt(i);MK=C.m;MA=null;if(C.m.a){var ma=atob(C.m.a);MA=new Uint8Array(ma.length);for(var j=0;j<ma.length;j++)MA[j]=ma.charCodeAt(j);}MF=C.rasa?null:MA;if(C.m.f){var mf=atob(C.m.f);MF=new Uint8Array(mf.length);for(var q=0;q<mf.length;q++)MF[q]=mf.charCodeAt(q);}
     /* objetos; os animados (fogo, tochas, máquinas) vêm numa tira de quadros [largura, altura, quadros, ms] */
     ALVOS_Q=[];montaCenario();
     if(!calmo)CEN.objs.forEach(function(o){var pq=PEDRA_OBJ[o.nome];if(!pq)return;var qq=QUEBRA[pq[0]];ALVOS_Q.push({tipos:[pq[0]],tipo:pq[0],x:o.x-pq[1]+qq[0]/2,y:o.y-pq[2]+qq[1],z:o.z,o:o,d:null,deco:1});});
@@ -1779,7 +1781,7 @@ function RanchV3(profiles, options) {
     /* chegou na ponta da trilha: passa para a área vizinha (só depois de se afastar da entrada) */
     var sd=C.saidas||{},perto_=false;
     for(var l in sd){var p=sd[l],dd=Math.hypot(EU.x-p[1],EU.y-p[2]);if(dd<34)perto_=true;
-      var na=(l==='L'&&EU.x<18||l==='R'&&EU.x>D.w-18)&&Math.abs(EU.y-p[2])<30||(l==='T'&&EU.y<44||l==='B'&&EU.y>D.h-12)&&Math.abs(EU.x-p[1])<30;
+      var na=(l==='L'&&EU.x<18||l==='R'&&EU.x>D.w-18)&&Math.abs(EU.y-p[2])<30||(l==='T'&&EU.y<44||l==='B'&&EU.y>D.h-12)&&Math.abs(EU.x-p[1])<38;
       if(na&&!DESC&&!(EU.saiu&&performance.now()-EU.saiu<700)&&mv){var volta=C===D.cenas[p[0]]?null:Object.keys(D.cenas).filter(function(k){return D.cenas[k]===C;})[0];TECLA={};abre(p[0],volta);return;}}
     if(!perto_)EU.saiu=0;}
   var KEYS={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d'};
@@ -1936,7 +1938,7 @@ function RanchV3(profiles, options) {
     if(simSerial!==sceneSerial){npcAcc=weatherAcc=0;simSerial=sceneSerial;return;}
     if(DESC&&(D.w*S>VW()+1||D.h*S>VH()+1))panDescanso(dt);
     try{pintaCenario(t);if(EU)frenteDe(EU);}catch(er){console.error(er);}
-    if(C&&C.rasa)vadeia(t);
+    if(MA&&MF!==MA)vadeia(t);
     mede(dt);if(MEDIR)medidor();
     if(weatherAcc>=(LEVE?.09:ws.length>200||simCost>12?.064:.030)){try{CEU&&CEU.passo(weatherAcc);}catch(er){console.error(er);}weatherAcc=0;}
     if(due){var dtn=npcAcc,started=performance.now();npcAcc=0;

@@ -1022,3 +1022,5 @@ html.descanso .reserva .acoes{display:none!important}
 }
 .medidor{position:fixed;left:8px;bottom:8px;z-index:99;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.75);color:#fff;font:12px/1.4 system-ui,sans-serif;pointer-events:none}
 .reserva .vau{position:absolute;left:0;top:0;z-index:0;pointer-events:none;image-rendering:pixelated}
+/* clicar num Pokémon não desenha a moldura de foco; quem navega pelo teclado vê a plaquinha do nome */
+.reserva .rk:focus,.reserva .rk:focus-visible{outline:none}
