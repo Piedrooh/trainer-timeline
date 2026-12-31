@@ -1045,3 +1045,12 @@ html.descanso .bg,html.descanso .spark{display:none!important}
 
 /* prévia ?luzes=1: luzes e brilhos num canvas só por mapa */
 .reserva canvas.junta{left:0;top:0;border-radius:0;background:none;image-rendering:auto}
+
+/* balão do treinador no descanso (Bruno, 31/12) */
+.reserva .eu .balao{position:absolute;left:50%;bottom:100%;width:20px;height:19px;margin-left:-10px;display:grid;place-items:center;background:#fff;border:1px solid #2a2a33;border-radius:4px;box-shadow:0 1px 0 rgba(0,0,0,.25);transform:scale(var(--ik,1));transform-origin:50% 100%;opacity:0;pointer-events:none;z-index:3}
+.reserva .eu .balao::after{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-3px;border:3px solid transparent;border-top-color:#2a2a33;border-bottom:0}
+.reserva .eu .balao .ico{display:block;width:16px;height:16px;background:url(img/reserva/fx/baloes.png?v=1) no-repeat;image-rendering:pixelated}
+.reserva .eu .balao.on{opacity:1;animation:balao .32s steps(4) both}
+.reserva .eu .balao .ico.it{background:url(img/reserva/fx/itens.png?v=1) no-repeat}
+/* papel de parede e descanso (Bruno, 31/12): o mouse não mexe no mapa. Os eventos seguem para a página, então a proteção de tela ainda fecha ao mexer o mouse */
+html.descanso .reserva .mapa-box,html.descanso .reserva .mapa-box *{pointer-events:none!important;cursor:default!important}

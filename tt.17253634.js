@@ -1586,6 +1586,8 @@ function RanchV3(profiles, options) {
     e.anda = passo > 0.001;
     e.fase = e.anda ? ((e.fase || 0) + passo/23.2) % 1 : 0;
   }
+  function balaoEu(t){if(!EU)return;var b=EU.bl;if(!b||b.parentNode!==EU.el){b=EU.bl=document.createElement('span');b.className='balao';EU.el.appendChild(b);}
+    b.innerHTML=svgIco(t);b.classList.remove('on');void b.offsetWidth;b.classList.add('on');clearTimeout(EU.blT);EU.blT=setTimeout(function(){b.classList.remove('on');},2200);}
   function desenhaEu(){var e=EU.el,col=GEN==='piedro'?colunaPiedro(EU.d,EU.fase||0,EU.anda):EU.anda?1+EU.f%(EU.n[EU.d]||1):0;
     if(EU.renderCol!==col||EU.renderDir!==EU.d){EU.renderCol=col;EU.renderDir=EU.d;e.style.backgroundPosition=(-col*EUF[0])+'px '+(-EU.d*EUF[1])+'px';}
     var x=Math.round(EU.x-EUF[0]/2),y=Math.round(EU.y-EUF[1]+1-(EU.alt||0))+(EU.raso||0),z=Math.round(EU.y)+(EU.pulo?14:0);
@@ -1926,12 +1928,15 @@ function RanchV3(profiles, options) {
        desvia de quem está no caminho em vez de parar, e segue o Pokémon se ele andar */
     if(DESC){EU.pausa=(EU.pausa||0)-dt;
       if(EU.alvo){var A=EU.alvo,da=Math.hypot(A.x-EU.x,A.y-EU.y);
-        if(da<34||!EU.rota.length){EU.rota=[];EU.alvo=null;if(da<50){EU.d=dirDe(A.x-EU.x,A.y-EU.y);if((A.cd||0)<=0)cutuca(A);}EU.pausa=3+Math.random()*4;}
+        if(da<34||!EU.rota.length){EU.rota=[];EU.alvo=null;EU.ult=A;if(da<50){EU.d=dirDe(A.x-EU.x,A.y-EU.y);balaoEu(sorteia(['alegria','musica','amor']));if((A.cd||0)<=0)cutuca(A);EU.pausa=2.5+Math.random()*2.5;}else EU.pausa=.6;}
         else{EU.seg=(EU.seg||0)-dt;if(EU.seg<=0){EU.seg=1;var fim=EU.rota[EU.rota.length-1];if(Math.hypot(fim[0]-A.x,fim[1]-A.y)>40){var nr=rotaAte(EU,A);if(nr)EU.rota=nr;else{EU.rota=[];EU.alvo=null;EU.pausa=1;}}}}}
-      else if(!EU.rota.length&&EU.pausa<=0){var cs=ws.filter(function(W){return W!==EU&&!W.emCasa&&!(W.voa&&W.alt>0)&&!W.luta&&!W.nada;}),ok=false;
-        for(var tt=0;tt<4&&!ok&&cs.length&&Math.random()<.8;tt++){var A2=sorteia(cs),r2=rotaAte(EU,A2);if(r2){EU.rota=r2;EU.alvo=A2;ok=true;}}
-        for(tt=0;tt<6&&!ok;tt++){var c0=sorteia(terra),x1=c0[0]*T+T/2,y1=c0[1]*T+T-3,r3=trajeto(EU,x1,y1,false);if(r3.length&&Math.hypot(x1-EU.x,y1-EU.y)>40){EU.rota=r3;ok=true;}}
-        EU.pausa=2;}
+      /* Bruno, 31/12: no descanso e no papel de parede o treinador não anda mais à toa. Vai sempre até um Pokémon (nunca o mesmo duas vezes seguidas),
+         sobe um balãozinho na cabeça dele e depois escolhe outro. Quem está lutando, voando ou nadando fica de fora; quem dorme só entra se todos dormem, e não é acordado. */
+      else if(!EU.rota.length&&EU.pausa<=0){var ok=false,base=ws.filter(function(W){return W!==EU&&!W.fora&&!W.partiuV3&&!W.emCasa&&!(W.voa&&W.alt>0)&&!W.luta&&!W.nada&&!W.nav&&!W.bordo;}),
+          acord=base.filter(function(W){return !W.dormindo&&W.st!=='dorme';}),cs=(acord.length?acord:base),sem=cs.filter(function(W){return W!==EU.ult;});if(sem.length)cs=sem;
+        cs=cs.slice().sort(function(){return Math.random()-.5;});
+        for(var tt=0;tt<Math.min(6,cs.length)&&!ok;tt++){var A2=cs[tt],r2=rotaAte(EU,A2);if(r2){EU.rota=r2;EU.alvo=A2;ok=true;}}
+        EU.pausa=ok?0:2;}
       /* corta caminho: pula pontos da rota quando dá para ir reto até o seguinte */
       while(EU.rota.length>1&&reto(EU,EU.x,EU.y,EU.rota[1][0],EU.rota[1][1]))EU.rota.shift();}
     if(TECLA.l)vx-=1;if(TECLA.r)vx+=1;if(TECLA.u)vy-=1;if(TECLA.d)vy+=1;
