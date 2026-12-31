@@ -1617,7 +1617,11 @@ function RanchV3(profiles, options) {
   /* V3_SAVE_GUARD_START */
   function validV3Save(raw){return !!raw&&raw.version===3&&!!raw.residents&&typeof raw.residents==='object'&&!Array.isArray(raw.residents);}
   function parseV3Save(raw){try{var v=JSON.parse(raw);return validV3Save(v)?v:null;}catch(e){return null;}}
-  function lastGoodV3(storage,key){try{return parseV3Save(storage.getItem(key+':last-good'));}catch(e){return null;}}
+  /* :last-good é a gravação anterior (segundos atrás); :daily é a última válida antes da primeira gravação do dia, guardada como "AAAA-MM-DD|save" */
+  function hojeV3(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  function dailyV3(storage,key){try{var v=storage.getItem(key+':daily');return /^\d{4}-\d\d-\d\d\|/.test(v||'')?parseV3Save(v.slice(11)):null;}catch(e){return null;}}
+  function lastGoodV3(storage,key){var v=null;try{v=parseV3Save(storage.getItem(key+':last-good'));}catch(e){}return v||dailyV3(storage,key);}
+  function guardaDailyV3(storage,key,prior){try{var h=hojeV3();if((storage.getItem(key+':daily')||'').slice(0,11)!==h+'|')storage.setItem(key+':daily',h+'|'+prior);}catch(e){}}
   function preserveV3Raw(storage,key,raw){
     // Two permanent recovery slots, indexed by exact contents. Never duplicate or delete an existing recovery.
     try{var slots=[key+':recovery:0',key+':recovery:1'],values=slots.map(function(k){return storage.getItem(k);});
@@ -1642,7 +1646,7 @@ function RanchV3(profiles, options) {
       if(prior===next)return true;
       // A valid principal write is atomic; if the optional rolling backup exceeds quota,
       // do not stop saving a playable game that still fits in the primary key.
-      if(parseV3Save(prior)){try{storage.setItem(key+':last-good',prior);}catch(e){}}
+      if(parseV3Save(prior)){try{storage.setItem(key+':last-good',prior);}catch(e){}guardaDailyV3(storage,key,prior);}
       else if(prior!==null){var check=loadV3Protected(storage,key);if(!check.writable)return false;}
       storage.setItem(key,next);return true;
     }catch(e){return false;}
