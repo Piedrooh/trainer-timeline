@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.11.0" name="pecas-bosque" tilewidth="86" tileheight="87" tilecount="29" columns="0" objectalignment="bottom">
+<tileset version="1.10" tiledversion="1.11.0" name="pecas-bosque" tilewidth="86" tileheight="87" tilecount="31" columns="0" objectalignment="bottom">
  <grid orientation="orthogonal" width="1" height="1"/>
  <tile id="0" type="arv_r1">
   <image source="pecas/arv_r1.png" width="75" height="87"/>
@@ -130,7 +130,19 @@
    <object id="1" x="25.5" y="78" width="24" height="9"/>
   </objectgroup>
  </tile>
- <tile id="28" type="folha-dourada">
+ <tile id="28" type="folhas-novas">
+  <image source="pecas/folhas-novas.png" width="46" height="40"/>
+  <objectgroup draworder="index">
+   <object id="1" x="5" y="26" width="36" height="14"/>
+  </objectgroup>
+ </tile>
+ <tile id="29" type="folhas-secas">
+  <image source="pecas/folhas-secas.png" width="46" height="40"/>
+  <objectgroup draworder="index">
+   <object id="1" x="5" y="26" width="36" height="14"/>
+  </objectgroup>
+ </tile>
+ <tile id="30" type="folha-dourada">
   <image source="pecas/folha-dourada.png" width="15" height="16"/>
  </tile>
 </tileset>

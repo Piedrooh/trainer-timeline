@@ -85,13 +85,13 @@ for nm, x, y in espalha(D, liv & dentro, ['p3', 'p2', 'p33'], 14, 40, r, us, par
 m.ob('correntes', nome='rio', pts=[(x * T, y * T) for x, y in RIO], props={'forca': 96.0})
 m.ob('correntes', nome='travessa', pts=[(20.5 * T, 33 * T), (20.5 * T, 42 * T)], props={'forca': 46.0})
 for x, y, rx, ry, f in ((53, 11, 13, 10, 1.0), (34, 23, 8, 6, .55), (56, 29, 7, 6, .55), (40, 38, 8, 5.5, .5), (31, 9, 7, 5, .55), (20, 37, 8, 5.5, .45), (12.5, 20, 10, 7.5, .6), (5.5, 9, 3, 4, .3)): m.ob('luz', x=x * T, y=y * T, rx=rx * T, ry=ry * T, props={'forca': f})
-m.ob('interacoes', nome='chegada', tipo='chegada', x=54.4 * T, y=9.3 * T); 
+m.ob('interacoes', nome='chegada', tipo='chegada', x=54.4 * T, y=9.3 * T, props={'atras': -1})
 m.ob('interacoes', nome='luz-da-superficie', tipo='superficie', x=57.4 * T, y=8.8 * T, props={'titulo': 'Subir para o Lago'})
 TX = {'pista-corrente': 'A água corre para fora da gruta. Ela nasce em algum lugar lá no fundo.', 'pista-bolhas': 'Aqui as bolhas não sobem do chão. Onde a água nasce, elas escapam da parede.',
       'pista-plantas': 'Estas plantas são escuras. Perto da água nova elas crescem bem mais claras.', 'pista-frio': 'A corrente cruza daqui para baixo e perde a força. A nascente fica acima.'}
 for k, (x, y) in INT.items(): m.ob('interacoes', nome=k, tipo='pista', x=x * T, y=y * T, props={'titulo': 'Observar', 'texto': TX[k]})
 m.ob('interacoes', nome='fenda-alta', tipo='cortina', x=5.5 * T, y=15.3 * T, props={'certa': True}); m.ob('interacoes', nome='fenda-baixa', tipo='cortina', x=5.8 * T, y=24.6 * T, props={'certa': False}); m.ob('interacoes', nome='fenda-meio', tipo='cortina', x=12.45 * T, y=15.3 * T, props={'certa': False})
 m.ob('interacoes', nome='toca-baixa', tipo='toca', x=5 * T, y=29.8 * T, props={'texto': 'Só água parada. As bolhas vêm de outro lugar.'}); m.ob('interacoes', nome='toca-meio', tipo='toca', x=12.2 * T, y=9.2 * T, props={'texto': 'Aqui a água nem se mexe. A nascente não é aqui.'})
-m.ob('interacoes', nome='passagem-nascente', tipo='passagem', x=5.5 * T, y=6.2 * T, props={'mapa': 'nascente', 'ponto': 'chegada'}); m.ob('interacoes', nome='volta-da-nascente', tipo='ponto', x=5.5 * T, y=8.4 * T)
+m.ob('interacoes', nome='passagem-nascente', tipo='passagem', x=5.5 * T, y=6.2 * T, props={'mapa': 'nascente', 'ponto': 'chegada'}); m.ob('interacoes', nome='volta-da-nascente', tipo='ponto', x=5.5 * T, y=8.4 * T, props={'atras': -1})
 m.ob('interacoes', nome='bolhas-fenda', tipo='bolhas', x=5.5 * T, y=14.5 * T, props={'cada': 4.5}); m.ob('interacoes', nome='bolhas-poco', tipo='bolhas', x=57.4 * T, y=8.6 * T, props={'cada': 1.2})
 m.salva(S + '/gruta.tmx')

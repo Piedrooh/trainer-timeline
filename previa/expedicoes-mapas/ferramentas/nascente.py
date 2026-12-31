@@ -25,7 +25,7 @@ for n, x, y in (('cav_pilar', 7.6, 9.0), ('cav_pilar', 24.8, 8.6), ('pedra_ard',
 for p in ((16, 13), (15, 20), (16, 16), (13.4, 14.4)): us.append((p[0] * T, p[1] * T, 30))
 for nm, x, y in espalha(D, c & ~nd.binary_dilation(ag), ['nmp_fern2-clara', 'p15-clara', 'p12-clara', 'p10-clara', 'p19-clara'], 26, 24, r, us, par | ag, 2): m.ob('pecas', peca=nm, x=x, y=y, esp=r.randint(0, 1))
 m.ob('luz', x=16 * T, y=9 * T, rx=11 * T, ry=8 * T, props={'forca': 1.0}); m.ob('luz', x=15 * T, y=19 * T, rx=4 * T, ry=4 * T, props={'forca': .5})
-m.ob('interacoes', nome='chegada', tipo='chegada', x=15 * T, y=19.6 * T); m.ob('interacoes', nome='volta-para-gruta', tipo='passagem', x=15 * T, y=21.4 * T, props={'mapa': 'gruta', 'ponto': 'volta-da-nascente'})
+m.ob('interacoes', nome='chegada', tipo='chegada', x=15 * T, y=19.6 * T, props={'olha': 4}); m.ob('interacoes', nome='volta-para-gruta', tipo='passagem', x=15 * T, y=21.4 * T, props={'mapa': 'gruta', 'ponto': 'volta-da-nascente'})
 m.ob('interacoes', nome='nascente', tipo='nascente', x=16 * T, y=12.6 * T, props={'titulo': 'Olhar a nascente', 'item': 'perola-de-agua-doce', 'x_item': 16 * T, 'y_item': round(9.5 * T), 'forte': 3.4, 'calma': 2.6, 'texto': 'As bolhas estão fortes e escondem o fundo. Elas acalmam de tempos em tempos.'})
 m.ob('interacoes', nome='subida-da-nascente', tipo='superficie', x=20.4 * T, y=11.4 * T, props={'titulo': 'Subir com as bolhas'}); m.ob('interacoes', nome='bolhas-subida', tipo='bolhas', x=20.4 * T, y=11.2 * T, props={'cada': 1.0})
 m.salva(S + '/nascente.tmx')

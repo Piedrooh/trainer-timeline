@@ -4,23 +4,25 @@
   "expedicoes": [
     {
       "id": "gruta-da-nascente",
-      "estado": "em-revisao",
+      "estado": "aprovado",
       "nome": "Gruta da Nascente",
       "habilidade": {
         "id": "dive",
-        "golpe": 291
+        "golpe": 291,
+        "nome": "Dive"
       },
+      "meio": "agua",
       "entrada": {
         "area": "lago",
-        "x": 1176,
-        "y": 238,
+        "x": 100,
+        "y": 236,
         "raio": 24,
         "acao": "Mergulhar"
       },
       "retorno": {
         "area": "lago",
-        "x": 1176,
-        "y": 200,
+        "x": 84,
+        "y": 236,
         "quando": "sempre"
       },
       "mapa": "gruta",
@@ -90,56 +92,177 @@
         "mapa": "nascente",
         "ponto": "nascente",
         "repete": false
+      },
+      "textos": {
+        "falta": "Venha com um Pokémon que mergulhe.",
+        "achou": "Pérola de água doce! Ela se formou na nascente do Lago.",
+        "ja": "A nascente segue brotando. A pérola daqui já está com você.",
+        "voltar": "Voltar à superfície",
+        "nome": "Pérola de água doce"
       }
     },
     {
       "id": "galerias-dos-fosseis",
-      "estado": "concept",
+      "estado": "em-revisao",
       "nome": "Galerias dos Fósseis",
       "habilidade": {
         "id": "dig",
-        "golpe": 91
+        "golpe": 91,
+        "nome": "Dig"
       },
+      "meio": "terra",
       "entrada": {
         "area": "vale",
-        "x": 250,
+        "x": 268,
         "y": 88,
+        "raio": 24,
         "acao": "Cavar"
       },
       "retorno": {
         "area": "vale",
+        "x": 268,
+        "y": 108,
         "quando": "sempre"
       },
-      "mapa": null,
-      "fonte": "conceitos/galerias-dos-fosseis/galerias.tmx",
-      "desafio": "As galerias não se ligam. A terra de outra cor mostra onde há outra galeria embaixo, e na camada antiga a trilha de ossos aponta o último ponto.",
+      "mapa": "galerias",
+      "chegada": [
+        720,
+        190
+      ],
+      "mapas": {
+        "galerias": {
+          "fonte": "mapas/galerias-dos-fosseis/galerias.tmx",
+          "dados": "dados/galerias.json"
+        }
+      },
+      "desafio": "As galerias não se ligam: o companheiro cava as passagens. A terra solta de outra cor mostra onde há uma galeria embaixo, e na camada antiga a trilha de ossos aponta o último ponto.",
+      "pistas": [
+        {
+          "id": "pista-terra",
+          "mapa": "galerias",
+          "em": [
+            643,
+            206
+          ]
+        },
+        {
+          "id": "pista-mesma-terra",
+          "mapa": "galerias",
+          "em": [
+            1142,
+            514
+          ]
+        },
+        {
+          "id": "pista-fundo",
+          "mapa": "galerias",
+          "em": [
+            269,
+            523
+          ]
+        },
+        {
+          "id": "pista-ossos",
+          "mapa": "galerias",
+          "em": [
+            538,
+            838
+          ]
+        }
+      ],
       "descoberta": {
-        "id": "amonite"
+        "id": "amonite",
+        "mapa": "galerias",
+        "ponto": "amonite",
+        "repete": false
+      },
+      "textos": {
+        "falta": "Venha com um Pokémon que cave.",
+        "achou": "Uma amonite! A concha virou pedra há muito, muito tempo.",
+        "voltar": "Voltar ao Vale",
+        "nome": "Amonite"
       }
     },
     {
       "id": "bosque-escondido",
-      "estado": "concept",
+      "estado": "em-revisao",
       "nome": "Bosque Escondido",
       "habilidade": {
         "id": "cut",
-        "golpe": 15
+        "golpe": 15,
+        "nome": "Cut"
       },
+      "meio": "mata",
       "entrada": {
         "area": "floresta",
-        "x": 306,
+        "x": 312,
         "y": 66,
+        "raio": 24,
         "acao": "Cortar"
       },
       "retorno": {
         "area": "floresta",
+        "x": 312,
+        "y": 80,
         "quando": "sempre"
       },
-      "mapa": null,
-      "fonte": "conceitos/bosque-escondido/bosque.tmx",
-      "desafio": "Três moitas cortáveis abrem três trilhas. Duas dão a volta, e as folhas de outono mostram a certa.",
+      "mapa": "bosque",
+      "chegada": [
+        130,
+        854
+      ],
+      "mapas": {
+        "bosque": {
+          "fonte": "mapas/bosque-escondido/bosque.tmx",
+          "dados": "dados/bosque.json"
+        }
+      },
+      "desafio": "Seis moitas fecham as passagens. Duas trilhas dão a volta, as folhas de outono mostram a certa, e no fim só um dos três montes tem folha recém caída.",
+      "pistas": [
+        {
+          "id": "pista-toco",
+          "mapa": "bosque",
+          "em": [
+            686,
+            538
+          ]
+        },
+        {
+          "id": "pista-flores",
+          "mapa": "bosque",
+          "em": [
+            278,
+            278
+          ]
+        },
+        {
+          "id": "pista-riacho",
+          "mapa": "bosque",
+          "em": [
+            1018,
+            806
+          ]
+        },
+        {
+          "id": "pista-arvores",
+          "mapa": "bosque",
+          "em": [
+            1248,
+            230
+          ]
+        }
+      ],
       "descoberta": {
-        "id": "folha-dourada"
+        "id": "folha-dourada",
+        "mapa": "bosque",
+        "ponto": "monte-3",
+        "repete": false
+      },
+      "textos": {
+        "falta": "Venha com um Pokémon que corte o mato.",
+        "achou": "Uma folha dourada! Acabou de cair da árvore mais antiga do bosque.",
+        "voltar": "Voltar à Floresta",
+        "nome": "Folha dourada"
       }
     }
   ]

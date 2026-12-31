@@ -157,7 +157,7 @@
   <object id="37" x="264" y="360" width="192" height="192"><properties><property name="forca" type="float" value="0.5"/></properties><ellipse/></object>
  </objectgroup>
  <objectgroup id="7" name="interacoes" draworder="topdown">
-  <object id="38" name="chegada" type="chegada" x="360" y="470.4"><point/></object>
+  <object id="38" name="chegada" type="chegada" x="360" y="470.4"><properties><property name="olha" type="int" value="4"/></properties><point/></object>
   <object id="39" name="volta-para-gruta" type="passagem" x="360" y="513.6"><properties><property name="mapa" value="gruta"/><property name="ponto" value="volta-da-nascente"/></properties><point/></object>
   <object id="40" name="nascente" type="nascente" x="384" y="302.4"><properties><property name="titulo" value="Olhar a nascente"/><property name="item" value="perola-de-agua-doce"/><property name="x_item" type="int" value="384"/><property name="y_item" type="int" value="228"/><property name="forte" type="float" value="3.4"/><property name="calma" type="float" value="2.6"/><property name="texto" value="As bolhas estão fortes e escondem o fundo. Elas acalmam de tempos em tempos."/></properties><point/></object>
   <object id="41" name="subida-da-nascente" type="superficie" x="489.6" y="273.6"><properties><property name="titulo" value="Subir com as bolhas"/></properties><point/></object>

@@ -33,6 +33,11 @@ def exporta(tmx, saida, verbose=True):
                 for x, g in enumerate(lin):
                     if g: im.alpha_composite(gid[g][1], (x * T, y * T)); cs.append((x, y))
             bb = im.getbbox(); cob.append((l.get('name')[10:], im.crop(bb), bb, cs)); continue
+        if l.get('name') == 'bloqueio':   # só colisão, não aparece
+            for y, lin in enumerate(d):
+                for x, g in enumerate(lin):
+                    if g: b[y * T // G:(y + 1) * T // G, x * T // G:(x + 1) * T // G] = 1
+            continue
         for y, lin in enumerate(d):
             for x, g in enumerate(lin):
                 if not g: continue
@@ -41,13 +46,18 @@ def exporta(tmx, saida, verbose=True):
                 if l.get('name') == 'corrente': co[y * T // G:(y + 1) * T // G, x * T // G:(x + 1) * T // G] = 1
                 if l.get('name') == 'agua': ag[y * T // G:(y + 1) * T // G, x * T // G:(x + 1) * T // G] = 1
     assert not vazio.any(), f'{nome}: {vazio.sum()} células sem nenhum tile'
-    objs = {'pecas': [], 'cortinas': []}; usa = {}; cor = []; inter = []; luz = []
+    objs = {'pecas': [], 'cortinas': []}; mud = []; usa = {}; cor = []; inter = []; luz = []
     for g in R.findall('objectgroup'):
         gn = g.get('name')
         for o in g.findall('object'):
             x, y = float(o.get('x')), float(o.get('y')); p = props(o); w, h = float(o.get('width') or 0), float(o.get('height') or 0)
             if o.get('gid'):
                 i = int(o.get('gid')); esp = i >> 31 & 1; i &= 0x1fffffff; n, im, sol = gid[i]; usa[n] = im
+                if gn == 'mudaveis':   # some ou vira outra peça quando o companheiro usa o golpe
+                    q = {'id': o.get('name'), 'peca': n, 'x': round(x), 'y': round(y), 'esp': esp, **p}
+                    if 'caixa' in p: q['caixa'] = [round(float(v)) for v in p['caixa'].split(',')]
+                    if p.get('depois'): usa.setdefault(p['depois'], next(t[1] for t in gid.values() if t[0] == p['depois']))
+                    mud.append(q); continue
                 objs[gn].append([n, round(x - w / 2), round(y - h), round(y), esp] + ([p['cortina']] if 'cortina' in p else []))
                 if sol:
                     sx = w - sol[0] - sol[2] if esp else sol[0]; X0, Y0 = x - w / 2 + sx, y - h + sol[1]
@@ -78,7 +88,7 @@ def exporta(tmx, saida, verbose=True):
     if ag.any(): b |= ag; m['b'] = pack(b); m['a'] = pack(ag)
     if co.any(): m['c'] = pack(co & ~b)
     out = {'id': nome, 'w': pw, 'h': ph, 'chao': grava(chao.convert('RGB'), 'chao.webp', lossless=True, quality=90), 'fl': [[grava(F, 'pecas.webp', lossless=True, exact=True), F.width, F.height]],
-           'luz': grava(Image.fromarray(L), 'luz.png', optimize=True), 'sp': sp, 'objs': sorted(objs['pecas'], key=lambda o: o[3]), 'cortinas': objs['cortinas'], 'm': m, 'correntes': cor, 'interacoes': inter, 'props': pr}
+           'luz': grava(Image.fromarray(L), 'luz.png', optimize=True), 'sp': sp, 'objs': sorted(objs['pecas'], key=lambda o: o[3]), 'cortinas': objs['cortinas'], 'm': m, 'correntes': cor, 'interacoes': inter, 'mudaveis': mud, 'props': pr}
     out['coberturas'] = [{'id': k, 'img': grava(im.convert('RGBA'), f'cobertura-{k}.webp', lossless=True), 'x': bb[0], 'y': bb[1], 'w': im.width, 'h': im.height, 'cel': [[x, y] for x, y in cs if not b[y * T // G + 3, x * T // G + 3]]} for k, im, bb, cs in cob]
     json.dump(out, open(f'{saida}/{nome}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     if verbose: print(nome, (pw, ph), 'peças', len(objs['pecas']), 'correntes', len(cor), 'livre %d%%' % (100 - b.mean() * 100))
@@ -91,6 +101,9 @@ def foto(tmx, saida, colisao=False, luz=True, coberto=False):
             for q in o['coberturas']: im.alpha_composite(Image.open(f"{saida}/{q['img']}").convert('RGBA'), (q['x'], q['y']))
         sx, sy, w, h = o['sp'][n]; q = F.crop((sx, sy, sx + w, sy + h)); q = q.transpose(0) if e else q
         cx, cy = max(0, -x), max(0, -y); im.alpha_composite(q.crop((cx, cy, w, h)), (max(0, x), max(0, y))) if x < im.width and y < im.height else None
+    for q in sorted(o['mudaveis'], key=lambda q: q['y']):
+        sx, sy, w, h = o['sp'][q['peca']]; x, y = round(q['x'] - w / 2), q['y'] - h
+        if x >= 0 and y >= 0: k = F.crop((sx, sy, sx + w, sy + h)); im.alpha_composite(k.transpose(0) if q['esp'] else k, (x, y))
     if luz: im = Image.fromarray((np.array(im.convert('RGB')).astype(float) * np.array(Image.fromarray(L).resize(im.size, 1)) / 255).astype(np.uint8)).convert('RGBA')
     if colisao:
         k = np.array(Image.fromarray(b.astype(np.uint8) * 90).resize(im.size, 0)); r = Image.new('RGBA', im.size, (255, 0, 0, 0)); r.putalpha(Image.fromarray(k)); im.alpha_composite(r); d = ImageDraw.Draw(im)
