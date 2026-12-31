@@ -67,7 +67,7 @@ O mantenedor rejeitou o minigame de esquiva por timing em overlay: quebra o flow
 
 ## Próximas etapas — revisão do mantenedor
 
-Em 31/12/2026, o mantenedor solicitou quatro novos **concepts a definir**. Nenhum deles foi detalhado ou autorizado para implementação por esta anotação. Os registros anteriores permanecem como histórico das decisões; o Dojo manual atual já foi publicado e as Expedições Dive/Dig/Cut já existem. Usar a main atual como referência, sem refazer a base.
+Em 31/12/2026, o mantenedor solicitou sete novos **concepts a definir**. Nenhum deles foi detalhado ou autorizado para implementação por esta anotação. Os registros anteriores permanecem como histórico das decisões; o Dojo manual atual já foi publicado e as Expedições Dive/Dig/Cut já existem. Usar a main atual como referência, sem refazer a base.
 
 ### 04 — Quests (CON-04)
 
@@ -96,5 +96,31 @@ Em 31/12/2026, o mantenedor solicitou quatro novos **concepts a definir**. Nenhu
 - **Briefing do concept:** apresentar alternativas de experiências de exploração, com um fluxo exemplo (pista, preparação, desafio ou escolha, descoberta e retorno). Avaliar como cada alternativa se distingue das três Expedições atuais e como se relaciona com as quests/Compêndio. Definir com o mantenedor locais, habilidades, duração, desafios, recompensas e número de modos; não aprovar automaticamente mapas novos.
 - **Critérios para aprovação:** exploração genuína, pistas e ações que façam sentido; entrada e saída claras, acesso por habilidades/forma verificadas quando pertinente, preservação do companheiro e habitat de origem. Nenhuma obrigação diária, recurso degradável, cronômetro punitivo ou coleta forçada. Descobertas únicas persistidas com segurança; reentrada, abandono, evolução/forma e troca de conta considerados no concept.
 - **Dependências:** [Expedições existentes](https://github.com/Piedrooh/trainer-timeline/blob/8789e18b032fd7e3218db0ee1415d91b0fd44817/docs/expedicoes-aba.md) (Dive/Gruta da Nascente, Dig/Galerias dos Fósseis, Cut/Bosque Escondido), catálogo de habilidades, fluxo de descobertas e Compêndio. Manter a aba como consulta sem teleporte e não restaurar automaticamente conceitos de Pântano/Montanha que o mantenedor rejeitou.
+
+
+### 08 — Breeding (CON-08)
+
+- **Objetivo:** permitir criar novas gerações no próprio rancho ou mediante encontro consensual com Pokémon de amigos, sem alterar a história dos Trainer Cards.
+- **Concept a definir:** compatibilidade segundo dados de espécie/forma, grupos de ovos e exceções (incluindo Ditto, espécies sem reprodução e casos especiais); como ocorre o encontro, incubação e nascimento, se haverá herança de atributos, naturezas, habilidades ou golpes, e como o filhote passa a integrar o rancho. Não exigir manutenção, tarefas diárias ou grind.
+- **Propriedade do ovo (decisão em aberto):** sugestão preferencial: os dois treinadores escolhem e confirmam o destinatário antes de iniciar a reprodução entre ranchos. Opções a comparar: um ovo para o destinatário acordado, novos encontros com alternância voluntária, ou dois ovos independentes (avaliar inflação da coleção). No rancho próprio, o ovo pertence ao dono. Não transferir pais, não duplicar ovos nem conceder propriedade sem consentimento; cancelar/expirar combinação sem perda dos Pokémon.
+- **Dependências:** identidade estável, catálogo e compatibilidade, persistência e isolamento de conta; visitas/convites consensuais entre ranchos são uma capacidade nova a definir, não autorização de acesso a dados privados. Propor transação única e idempotente para nascimento e atribuição; considerar tentativas simultâneas, cancelamento, desconexão e troca de conta. Preservar Trainer Cards e habitats.
+- **Aceitação:** fluxo opcional local primeiro, depois fluxo entre amigos quando a infraestrutura estiver pronta e as regras forem aprovadas. A decisão sobre quem fica com o ovo continua pendente.
+
+### 09 — Batalha clássica (CON-09)
+
+- **Objetivo:** oferecer um modo clássico de batalha por turnos inspirado em Pokémon Champions, independente do atual Dojo de ação (controle direto) e das batalhas autônomas.
+- **Concept a definir:** individuais e/ou duplas, tamanhos de equipe, escolha simultânea de comandos, trocas, previsão, prioridade/velocidade, Pokémon e golpes reais, habilidades, itens, estados, clima/campo e regras de formato; verificar referências oficiais e dados antes de congelar regras. Reutilizar dados e assets do Dojo, não acoplar mecanismos de tempo real ao motor por turnos.
+- **Balanceamento proposto:** nível 50 e IVs máximos como baseline do Dojo, tipos/STAB, imunidades e fórmulas coerentes; decidir EVs, natures, sets, regras de espécies e mecânicas especiais por formato. Estratégia e counterplay importam mais que apertar botões rapidamente. Definir o formato com o mantenedor.
+- **Dependências:** CON-05 para bots/dificuldade (quando aplicável); primeiro validar duelo local determinístico, depois integrar CON-06 multiplayer. Preservar medalhas e modo atual, sem converter toda batalha em turnos.
+- **Aceitação:** testes de regras, espécies/formas em todo catálogo, ordem de ações, trocas, efeitos, empate e finalização; interface adequada ao estilo já aprovado. Separar cálculo de resolução e apresentação.
+
+### 10 — Torneios online (CON-10)
+
+- **Objetivo:** permitir competições online entre jogadores, com inscrição, regras conhecidas e progressão de chave, sem comprometer o rancho casual.
+- **Concept a definir:** inicialmente sugerir torneios privados por convite; comparar eliminação simples, grupos/suíço e finais, formatos clássicos e eventual formato Dojo, ranking, premiações simbólicas e calendário. Regras, tamanho da chave, restrições de equipes e critérios de desempate precisam de aprovação.
+- **Dependências:** CON-06 (VS online), CON-09 (motor clássico, se escolhido), regras estáveis, identidade de contas, validação autoritativa das partidas, reconexão, autorização de participantes e armazenamento de resultados. Proteger contra alteração de save, manipulação de chave e duplicação de troféus; considerar abandono e desconexão sem penalidade indevida.
+- **Aceitação:** simular o torneio completo, incluindo inscrição, pareamento, resultados, avanço, desistência, final e concessão única de troféu. Não misturar competição com obrigações do rancho nem permitir vantagens pagas. Nenhum ranking, backend, custo externo ou torneio real está autorizado por este concept.
+
+**Sequência sugerida:** breeding local pode ser conceitualizado em paralelo. Batalha clássica local → duelo VS online → torneios online, com o breeding entre amigos condicionado à infraestrutura social e à decisão sobre ovos.
 
 **Entrega mínima de cada concept:** problema/objetivo, alternativas comparadas, imagem ou vídeo/GIF quando ajudar a decidir, loop e regras propostas, impacto no que já está publicado, riscos/dependências, critérios de sucesso e perguntas ainda abertas. A aprovação do concept antecede qualquer implementação. Conceitos podem ser estudados em paralelo quando independentes; não duplicar a mesma tarefa entre agentes. Android e redesign da interface permanecem fora deste escopo.

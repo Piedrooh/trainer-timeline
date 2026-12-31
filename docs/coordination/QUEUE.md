@@ -96,7 +96,7 @@ O ajuste `d14a67bc3b24d5c599fafc6d4f9cd09d6ceafa1f` passou nos oito conjuntos de
 
 ## Próximos concepts — status e coordenação Dot / Claude Duet
 
-Registro em 31/12/2026. O mantenedor pediu o planejamento das quatro etapas abaixo. **Não implementadas nem atribuídas automaticamente.** Escopo detalhado e critérios em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). Estado histórico das tarefas acima preservado.
+Registro em 31/12/2026. O mantenedor pediu o planejamento das sete etapas abaixo. **Não implementadas nem atribuídas automaticamente.** Escopo detalhado e critérios em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). Estado histórico das tarefas acima preservado.
 
 | ID | Tarefa | Status | Responsável / branch | Próximo marco |
 | --- | --- | --- | --- | --- |
@@ -104,6 +104,9 @@ Registro em 31/12/2026. O mantenedor pediu o planejamento das quatro etapas abai
 | CON-05 | Torneios com bots | Concept a definir | A combinar | Comparar estratégia competitiva/treinamento e dificuldade. |
 | CON-06 | Modo VS online | Concept a definir | A combinar | Aprovar experiência e requisitos de sincronização/segurança. |
 | CON-07 | Mais modos de exploração | Concept a definir | A combinar | Aprovar experiências novas sem refazer Expedições. |
+| CON-08 | Breeding | Concept a definir | A combinar | Aprovar compatibilidade, consentimento e destino do ovo. |
+| CON-09 | Batalha clássica | Concept a definir | A combinar | Aprovar formato por turnos e regras competitivas. |
+| CON-10 | Torneios online | Concept a definir | A combinar | Aprovar chave, formato de competição e requisitos online. |
 
 **Coordenação entre Dot (Codex) e Claude Duet:**
 

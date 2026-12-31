@@ -21,7 +21,7 @@ Plano incremental, sujeito à validação do mantenedor. Algumas funcionalidades
 
 ## Próximas etapas — concepts a definir (31/12/2026)
 
-Pedido do mantenedor: definir as quatro ideias abaixo antes de implementar. A ordem organiza os concepts, não libera desenvolvimento, merge ou publicação de gameplay.
+Pedido do mantenedor: definir as sete ideias abaixo antes de implementar. A ordem organiza os concepts, não libera desenvolvimento, merge ou publicação de gameplay.
 
 | ID | Etapa | Status | Dependência / decisão principal |
 | --- | --- | --- | --- |
@@ -29,6 +29,9 @@ Pedido do mantenedor: definir as quatro ideias abaixo antes de implementar. A or
 | CON-05 | Torneios com bots | Concept a definir | Comparar adversários orientados por estratégia Pokémon competitiva (inclusive eventual treinamento de bots) e níveis de dificuldade; aproveitar o Dojo atual. |
 | CON-06 | Modo VS online | Concept a definir | Definir formato de duelo, conexão, pareamento/convite, sincronização, segurança e comportamento em desconexões; depende de regras de combate estáveis. |
 | CON-07 | Mais modos de exploração | Concept a definir | Ampliar a experiência de exploração e descoberta, aproveitando as Expedições existentes e habilidades dos companheiros. |
+| CON-08 | Breeding | Concept a definir | Compatibilidade, reprodução local/entre ranchos e acordo de propriedade do ovo antes de iniciar. |
+| CON-09 | Batalha clássica | Concept a definir | Modo por turnos inspirado em Pokémon Champions, separado do Dojo de ação; formato e regras competitivas a validar. |
+| CON-10 | Torneios online | Concept a definir | Depende de CON-06/CON-09, regras competitivas estáveis, chaves e partidas verificáveis. |
 
 Os briefings, critérios de aprovação e dependências estão em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). A [QUEUE.md](QUEUE.md#pr%C3%B3ximos-concepts--status-e-coordena%C3%A7%C3%A3o-dot--claude-duet) acompanha o status de cada item, sem abrir tarefas automaticamente.
 
