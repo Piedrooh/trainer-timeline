@@ -9,7 +9,7 @@ var ERROS=[];
    O Pokémon novo entra no card, no Hall of Fame e no PokeRanch, na área do tipo dele, com as sprites do PMD SpriteCollab. */
 var TT_FB={apiKey:"AIzaSyBMH9_p3byNQbU7W-4UDrAtKd5dTSxulmQ",authDomain:"pokeranch-521a1.firebaseapp.com",projectId:"pokeranch-521a1",storageBucket:"pokeranch-521a1.firebasestorage.app",messagingSenderId:"336695985434",appId:"1:336695985434:web:a8b43b0eba6532a536d8a3"};
 var TT_SC='https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/';
-var TT_BASE=(function(){var s=document.querySelector('script[src*="tt."]');return s?s.src.replace(/[^\/]*$/,''):'';})();
+var TT_BASE=document.baseURI;
 var TT_NATURES='Hardy Lonely Brave Adamant Naughty Bold Docile Relaxed Impish Lax Timid Hasty Serious Jolly Naive Modest Mild Quiet Bashful Rash Calm Gentle Sassy Careful Quirky'.split(' ');
 var TT_FAM={};[['ag','Hasty Jolly Naive Rash'],['fi','Brave Adamant Bold'],['tr','Relaxed Lax Calm Quiet'],['cu','Careful Serious Modest'],['ge','Gentle Mild Docile Hardy'],['re','Timid Bashful Lonely'],['ar','Naughty Impish Sassy Quirky']].forEach(function(p){p[1].split(' ').forEach(function(n){TT_FAM[n]=p[0];});});
 var TT_AREA={fire:'vulcao',water:'lago',grass:'floresta',bug:'floresta',fairy:'jardim',psychic:'jardim',electric:'usina',ice:'neve',dragon:'vale',fighting:'dojo',rock:'montanha',ground:'montanha',steel:'montanha',poison:'escura',ghost:'escura',dark:'escura',normal:'campo',flying:'campo'};
