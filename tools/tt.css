@@ -1035,6 +1035,20 @@ html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
 .reserva .acoes button b{font:inherit}
 .reserva .medalha{position:absolute;left:0;top:0;width:34px;height:24px;background:url(img/reserva/fx/torneio.png?v=1) no-repeat;image-rendering:pixelated;pointer-events:none;z-index:9400}
 .diario-medalha{display:block;width:34px;height:24px;margin:-8px auto 0;background:url(img/reserva/fx/torneio.png?v=1) no-repeat;image-rendering:pixelated;position:relative}
+/* Hoje no rancho: o quadro de avisos do Posto, no molde do Diário */
+.rancho-diario.quadro-hoje{bottom:auto}
+.quadro-hoje .diario-emblema{background:#eaf3e1;overflow:hidden}
+.quadro-hoje .diario-emblema i{display:block;width:44px;height:42px;background-repeat:no-repeat;image-rendering:pixelated;transform:scale(.86)}
+.quadro-notas{list-style:none;margin:0;padding:0;border-top:1px solid #d7e7da;overflow:auto;min-height:0}
+.quadro-notas li{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #dce9dc;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+.quadro-notas li:last-child{border-bottom:0;padding-bottom:4px}
+.quadro-notas .diario-art{padding-top:0;align-items:center}
+.quadro-notas .diario-dupla{grid-template-columns:29px 29px;gap:4px}
+.quadro-notas .diario-dupla .diario-sprite{width:29px;height:50px}
+.quadro-notas .diario-time .diario-frame{transform:translate(-50%,-50%) scale(.5)}
+.quadro-notas .diario-medalha{margin:-14px auto -4px}
+.quadro-clima{display:block;box-sizing:border-box;width:56px;height:56px;border-radius:12px;background-color:#eaf3e1;background-size:280px auto}
+@media(max-width:700px){.rancho-diario.quadro-hoje{top:auto;bottom:0;height:auto}}
 /* torneio do Dojo: a chave no quadro de avisos do PMD; 1em = 10 unidades do desenho de 336x254 */
 .tor-chave{font:800 min(17.2px,calc((100vw - 16px)/33.6),calc((100dvh - 24px)/25.4))/1 Nunito,system-ui,sans-serif;width:33.6em;height:25.4em;max-width:none;max-height:none;margin:auto;padding:0;border:0;border-radius:1.4em;overflow:hidden;background:#d98a2b url(img/reserva/fx/chave.webp?v=1) 50%/100% 100% no-repeat;image-rendering:pixelated;color:#22242e;touch-action:manipulation}
 .tor-chave::before{content:"";position:absolute;inset:0;border:.3em solid #5b2f14;border-radius:inherit;pointer-events:none}
