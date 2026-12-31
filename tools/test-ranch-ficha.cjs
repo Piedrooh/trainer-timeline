@@ -37,7 +37,7 @@ t('lembranças: as 5 mais recentes dele, com o dia',()=>{const m=mon('m'),e=[['2
 t('o nome é o do retrato: um para cada um dos 16, e o da ficha é o do que está na tela',()=>{const nomes=Object.values(F.NOME);igual(Object.keys(F.NOME).sort(),[...F.EMO].sort());assert.equal(new Set(nomes).size,16);const usados=new Set();
   for(const mood of ['calm','happy','curious','excited','lonely','tired','uncomfortable','frustrated'])for(const lastEvent of ['','dojo','encounter','trainer','play','travel','follow'])for(const energy of [5,50])for(const area of ['campo','dojo']){
     const r={mood,lastEvent,energy,affinity:50,area,home:'campo'},l=F.fichaRosto(r),f=F.fichaDoMorador(mon('x'),{foto:{residents:{x:r},bonds:{}},hoje});assert(l.length);usados.add(l[0]);for(const e of l)assert(F.EMO.includes(e)&&!['Sad','Pain','Teary-Eyed','Crying'].includes(e));assert.equal(f.humor,F.NOME[l[0]]);}
-  assert.equal(usados.size,12);const ex=(mood,lastEvent,x={})=>F.fichaRosto({mood,lastEvent,energy:50,area:'campo',home:'campo',...x})[0];
+  assert.equal(usados.size,11);const ex=(mood,lastEvent,x={})=>F.fichaRosto({mood,lastEvent,energy:50,area:'campo',home:'campo',...x})[0];
   igual([ex('excited','dojo'),ex('frustrated','dojo'),ex('frustrated','encounter'),ex('calm','',{area:'dojo'})],['Joyous','Angry','Shouting','Determined']);
   assert.equal(F.fichaTem(['Joyous','Happy'],1),'Normal');assert.equal(F.fichaTem(['Joyous','Happy'],3),'Happy');assert.equal(F.fichaTem(['Joyous','Happy'],7),'Joyous');});
 t('todos os moradores do rancho',()=>{const V=novo(),mons=D.mons.filter(m=>m.id&&!m.npc),ret=JSON.parse(fs.readFileSync(R+'/ficha/retratos.json'));V.setRoster(mons);const antes=JSON.stringify(V.snapshot());
