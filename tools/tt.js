@@ -1402,17 +1402,17 @@ function RanchV3(profiles, options) {
     function time(t){return new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
     function area(a){return NOMES[a]||'Rancho';}
     function titleFor(e){
-      var a=localName(e.people[0]),b=e.people[1]&&localName(e.people[1]),loc=area(e.area);
-      if(e.type==='walk')return ['Passeio com '+a,a+' caminhou com você pelo '+loc+'.'];
-      if(e.type==='visit')return ['Primeira visita registrada',a+' chegou a '+loc+'.'];
+      var a=localName(e.people[0]),b=e.people[1]&&localName(e.people[1]),loc=area(e.area),em=areaCom('em',e.area,loc);
+      if(e.type==='walk')return ['Passeio com '+a,a+' caminhou com você '+areaCom('por',e.area,loc)+'.'];
+      if(e.type==='visit')return ['Primeira visita registrada',a+' chegou '+areaCom('a',e.area,loc)+'.'];
       if(e.type==='play')return ['Hora de brincar',a+' devolveu a bolinha durante a brincadeira.'];
       if(e.type==='garden')return ['Jardinagem com '+a,a+' cuidou do canteiro com você no Jardim.'];
       if(e.type==='race')return ['Corrida no Campo',a+' correu com você na trilha.'];
       if(e.type==='tourney')return [a+' é campeão do Dojo','Ganhou a final contra '+b+(e.from?', com você na torcida.':'.')];
       if(e.type==='train')return ['Treino no Dojo',a+' treinou com você e quebrou o alvo.'];
       if(e.type==='dojo')return [a+' venceu no Dojo',a+' venceu uma batalha contra '+b+'.'];
-      if(e.type==='encounter')return ['Reencontro de companheiros',a+' e '+b+' se encontraram em '+loc+'.'];
-      if(e.type==='team'){var ns=e.people.map(localName);return [(e.from||'Time')+' reunido',ns.slice(0,-1).join(', ')+' e '+ns[ns.length-1]+' ganharam gomas de você no '+loc+'.'];}
+      if(e.type==='encounter')return ['Reencontro de companheiros',a+' e '+b+' se encontraram '+em+'.'];
+      if(e.type==='team'){var ns=e.people.map(localName);return [(e.from||'Time')+' reunido',ns.slice(0,-1).join(', ')+' e '+ns[ns.length-1]+' ganharam gomas de você '+em+'.'];}
       return ['Uma evolução!',a+': '+e.from+' evoluiu para '+e.to+'.'];
     }
     var filters=[['all','Todas'],['walk','Passeios'],['visit','Visitas'],['dojo','Batalhas'],['play','Brincadeiras'],['train','Treinos'],['race','Corridas'],['tourney','Torneios'],['garden','Jardinagem'],['encounter','Reencontros'],['team','Encontros'],['evolution','Evoluções'],['favorite','Favoritas']];
@@ -1508,7 +1508,9 @@ function RanchV3(profiles, options) {
   /* QUADRO_CORE_START — "Hoje no rancho", o quadro de avisos do Posto (conceito aprovado pelo Bruno em 31/12: "Construir assim").
      Só lê: Diário de ontem e de hoje, campeão do torneio, clima do dia e quem está em outro habitat. Não muda simulação, save, amizade nem rotina.
      pokeranch-visitas-v1:<conta> guarda a última visita do treinador a cada Pokémon e as notas escolhidas no dia. Regras em docs/quadro-do-posto.md. */
-  var QUADRO_ART={floresta:'a',neve:'a',usina:'a',montanha:'a',caverna:'a',beira:'a'};
+  var QUADRO_ART={floresta:'a',neve:'a',usina:'a',montanha:'a',caverna:'a',beira:'a',ninhos:'os',tocas:'as'};
+  /* o lugar já com a preposição certa: 'em' (na Floresta), 'por' (pelo Campo), 'a' (à Neve, ao Dojo). Usado pelas frases do Diário e da ficha */
+  function areaCom(prep,a,nome){var g=QUADRO_ART[a]||'o';return (prep==='por'?'pel'+g:prep==='a'?(g.charAt(0)==='a'?'à'+g.slice(1):'a'+g):'n'+g)+' '+nome;}
   function QuadroNotas(nomes,cfg,sorteio){
     'use strict';
     var DIA=864e5,HORA=36e5,LIMITE=3;   /* a nota de visita só existe depois de 3 dias */
