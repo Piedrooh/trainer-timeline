@@ -42,6 +42,9 @@ function ttSprite3(p,pasta){return ttFormaNossa(p.fm)&&p.sid==='mewtwo'?ttParado
 function ttFormaNossa(fm){return /^[a-z]{1,20}$/.test(fm||'');}
 /* versões do mesmo Pokémon com os 16 rostos, onde a pasta comum tem só alguns (Bruno, 31/12: "Usar nos 7" e "Os dois"). Só muda o endereço na hora de mostrar: nada disso é salvo */
 var TT_RET={45:'0001',68:'0002',80:'0003',107:'0001',124:'0001',295:'0001',365:'0002',681:'0001',1008:'0001'};
+/* e o corpo da mesma versão, para andar na cor do rosto (Bruno, 31/12: "Trocar os cinco"): mesmos quadros e tamanho, só a cor muda. Machamp e Hitmonchan já combinam; shiny não tem essa versão e fica na folha comum */
+var TT_COR={45:1,80:1,124:1,295:1,365:1};
+function ttCorpo(p){var sh=p.shiny&&(p.f&4);return TT_SC+'sprite/'+ttPasta(p.dex,p.fm||(!sh&&TT_COR[+p.dex]?TT_RET[+p.dex]:''),sh)+'/';}
 function ttRetrato(p){if(ttFormaNossa(p.fm))return TT_BASE+'img/avulsas/ret-'+(+p.dex)+'-'+p.fm+'.png';return TT_SC+'portrait/'+ttPasta(p.dex,p.fm||TT_RET[+p.dex],p.shiny&&(p.f&8))+'/Normal.png';}
 /* leitura aberta pela API REST do Firestore (não precisa do login nem do pacote do Firebase).
    Cache apenas do catálogo PUBLICAMENTE legível desta versão, nunca de dados privados por UID.
@@ -4361,7 +4364,7 @@ function RanchV3(profiles, options) {
       return img(m.at[0]).then(function(){return m;});}
     function monta(p){p=Object.assign({},p,{area:ttAreaValida(p.area)?p.area:ttAreaTipo(p.tipos)});
       return ttAvulsas().then(function(L){var A=L[ttChave(p)];return A?montaAvulsa(p,A):montaPMD(p);}).then(function(m){m.fm=p.fm||'';return m;});}   /* a forma decide o que ele aprende (Expedições) */
-    function montaPMD(p){var base=TT_SC+'sprite/'+ttPasta(p.dex,p.fm,p.shiny&&(p.f&4))+'/';
+    function montaPMD(p){var base=ttCorpo(p);
       return anims(base).then(function(A){if(!A.Walk||!A.Idle)throw 0;
         /* as mesmas animações dos moradores antigos: comer, pose e pulo (ações), golpe (batalha) e dor (encontros) */
         var tem=function(l){return l.filter(function(n){return A[n];})[0];},
