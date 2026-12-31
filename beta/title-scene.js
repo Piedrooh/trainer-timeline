@@ -6,7 +6,7 @@ const login=document.querySelector('#login-screen'),scene=login?.querySelector('
 if(!login||!scene||!actors)return;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 // Feet positions [x, y, strolls]. Portrait shows only the yard between the house and the sign.
-const WIDE=[[476,285,0],[397,283,0],[540,214,0],[597,224,1],[642,280,0],[616,190,0]],TALL=[[517,199,0],[552,206,1],[613,190,0],[641,207,0]];
+const WIDE=[[480,285,0],[422,283,0],[540,214,0],[597,224,1],[642,280,0],[616,190,0]],TALL=[[517,199,0],[552,206,1],[613,190,0],[641,207,0]];
 const isTall=()=>login.clientWidth/login.clientHeight<.8;
 let slots=isTall()?TALL:WIDE;
 const anchor=document.querySelector('.beta-walker-anchor');
