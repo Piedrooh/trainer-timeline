@@ -82,3 +82,10 @@ Sombras: a sombra de contato acompanha o contorno da base da peça (tocos, cerca
 - Natures (`GFAM`, `planoG`): perto (Adamant, Brave, Lonely, Naughty), longe (Modest, Quiet, Mild, Rash), rápido (Timid, Hasty, Jolly, Naive), revida (Bold, Relaxed, Impish, Lax), guarda para o fim (Calm, Gentle, Careful, Sassy) e reveza (Hardy, Docile, Serious, Bashful, Quirky).
 - Regra do Bruno (31/12): "Faz isso pra todos os pokémon ok? 100% dos que tem sprite". Conferido com as 1.042 folhas (985 espécies e as formas), cada uma com o golpe de cada tipo dela. Nenhum nome de Pokémon no código.
 - Quem pede menos movimento no aparelho (`calmo`) fica com o soco simples de antes. Celular que pediu leveza desenha os golpes em metade da resolução.
+
+**Ataques com objetivo e eventos aleatórios** (conjunto aprovado pelo Bruno em 31/12; bloco `ATAQUES_V1` em `tt.js`): `python3 tools/ataques.py CAMINHO/effect.bin` (pode rodar de novo) monta `img/reserva/fx/at-*.webp` e `ataques.json`. Quem usa qual vem de `tools/fx_src/ataques-especies.json`.
+- Regras do Bruno: "todos os ataques devem ter uma função, e cada pokémon só pode ter um"; só com quem está seguindo o treinador; a interação entre os Pokémon importa mais que "um show de luzes"; nada maldoso; sem obstáculos; à noite todos dormem.
+- 24 ataques (`AT_CENA`): aparecem na plaquinha do companheiro só quando dá para usar (`pode`). Uma cena por vez (`CENA`); cada ator segue um roteiro (`W.rot`) e volta ao normal em `saiCena`. Clima forçado (`clima30`) dura 30 s e volta ao padrão. Quem não aprende nenhum (Ditto, Unown, Smeargle, Wobbuffet, Wynaut) copia o amigo mais perto.
+- 10 eventos (`EV_CENA`): sozinhos entre os Pokémon, um por vez, no máximo um a cada 10 minutos, nunca à noite nem no meio de jogo. O horário do último, o doce do dia e a flor plantada ficam no aparelho, por conta, em `pokeranch-eventos-v1:`.
+- `limpaCenas` desfaz tudo ao trocar de mapa, começar torneio, corrida ou encontro. O motor V3 não mudou.
+- Conferido com as 985 espécies com folha. Página de teste, separada do rancho: `previa/ataques/`.
