@@ -1,0 +1,1962 @@
+{
+  "cell": [
+    40,
+    44
+  ],
+  "anchor": [
+    20,
+    39
+  ],
+  "tags": [
+    {
+      "id": "comando_frontal",
+      "from": 0,
+      "to": 10
+    },
+    {
+      "id": "comando_diagonal",
+      "from": 11,
+      "to": 22
+    },
+    {
+      "id": "gesto_costas",
+      "from": 23,
+      "to": 30
+    },
+    {
+      "id": "gesto_perfil",
+      "from": 31,
+      "to": 35
+    },
+    {
+      "id": "bracos_erguidos",
+      "from": 36,
+      "to": 44
+    },
+    {
+      "id": "bracos_abertos_frente",
+      "from": 45,
+      "to": 51
+    },
+    {
+      "id": "bracos_abertos_diagonal",
+      "from": 52,
+      "to": 58
+    },
+    {
+      "id": "bracos_abertos_costas",
+      "from": 59,
+      "to": 65
+    },
+    {
+      "id": "giro_frente_costas",
+      "from": 66,
+      "to": 72
+    }
+  ],
+  "frames": [
+    {
+      "frame": 0,
+      "duration_ms": 400,
+      "source": {
+        "pose_id": 0,
+        "source": {
+          "body": [
+            0,
+            95,
+            17,
+            128
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        0,
+        0,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 1,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 1,
+        "source": {
+          "body": [
+            23,
+            101,
+            40,
+            128
+          ],
+          "head": "G0-head",
+          "placement": [
+            2,
+            -11
+          ],
+          "trim_partial_head_top": 2
+        }
+      },
+      "rect": [
+        40,
+        0,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 2,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 2,
+        "source": {
+          "body": [
+            40,
+            101,
+            57,
+            128
+          ],
+          "head": "G0-head",
+          "placement": [
+            3,
+            -10
+          ],
+          "trim_partial_head_top": 3
+        }
+      },
+      "rect": [
+        80,
+        0,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 3,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 3,
+        "source": {
+          "body": [
+            57,
+            101,
+            79,
+            128
+          ],
+          "head": "G0-head",
+          "placement": [
+            9,
+            -9
+          ],
+          "trim_partial_head_top": 4
+        }
+      },
+      "rect": [
+        120,
+        0,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 4,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 4,
+        "source": {
+          "body": [
+            79,
+            99,
+            105,
+            128
+          ],
+          "head": [
+            160,
+            128,
+            181,
+            145
+          ],
+          "placement": [
+            8,
+            -10
+          ],
+          "trim_partial_head_top": 0
+        }
+      },
+      "rect": [
+        160,
+        0,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 5,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 5,
+        "source": {
+          "body": [
+            104,
+            96,
+            130,
+            128
+          ],
+          "head": [
+            145,
+            129,
+            160,
+            145
+          ],
+          "placement": [
+            6,
+            -6
+          ],
+          "trim_partial_head_top": 0
+        }
+      },
+      "rect": [
+        200,
+        0,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 6,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 4,
+        "source": {
+          "body": [
+            79,
+            99,
+            105,
+            128
+          ],
+          "head": [
+            160,
+            128,
+            181,
+            145
+          ],
+          "placement": [
+            8,
+            -10
+          ],
+          "trim_partial_head_top": 0
+        }
+      },
+      "rect": [
+        240,
+        0,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 7,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 3,
+        "source": {
+          "body": [
+            57,
+            101,
+            79,
+            128
+          ],
+          "head": "G0-head",
+          "placement": [
+            9,
+            -9
+          ],
+          "trim_partial_head_top": 4
+        }
+      },
+      "rect": [
+        280,
+        0,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 8,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 2,
+        "source": {
+          "body": [
+            40,
+            101,
+            57,
+            128
+          ],
+          "head": "G0-head",
+          "placement": [
+            3,
+            -10
+          ],
+          "trim_partial_head_top": 3
+        }
+      },
+      "rect": [
+        320,
+        0,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 9,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 1,
+        "source": {
+          "body": [
+            23,
+            101,
+            40,
+            128
+          ],
+          "head": "G0-head",
+          "placement": [
+            2,
+            -11
+          ],
+          "trim_partial_head_top": 2
+        }
+      },
+      "rect": [
+        360,
+        0,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 10,
+      "duration_ms": 400,
+      "source": {
+        "pose_id": 0,
+        "source": {
+          "body": [
+            0,
+            95,
+            17,
+            128
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        400,
+        0,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 11,
+      "duration_ms": 400,
+      "source": {
+        "pose_id": 6,
+        "source": {
+          "body": [
+            131,
+            94,
+            151,
+            128
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        0,
+        44,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 12,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 7,
+        "source": {
+          "body": [
+            153,
+            95,
+            174,
+            129
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        40,
+        44,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 13,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 11,
+        "source": {
+          "body": [
+            24,
+            131,
+            41,
+            160
+          ],
+          "head": [
+            128,
+            129,
+            145,
+            145
+          ],
+          "placement": [
+            2,
+            -11
+          ],
+          "trim_partial_head_top": 3
+        }
+      },
+      "rect": [
+        80,
+        44,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 14,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 13,
+        "source": {
+          "body": [
+            66,
+            135,
+            84,
+            161
+          ],
+          "head": [
+            111,
+            128,
+            128,
+            145
+          ],
+          "placement": [
+            5,
+            -10
+          ],
+          "trim_partial_head_top": 0
+        }
+      },
+      "rect": [
+        120,
+        44,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 15,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 14,
+        "source": {
+          "body": [
+            87,
+            128,
+            110,
+            161
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        160,
+        44,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 16,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 8,
+        "source": {
+          "body": [
+            176,
+            94,
+            199,
+            132
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        200,
+        44,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 17,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 9,
+        "source": {
+          "body": [
+            201,
+            99,
+            224,
+            135
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        240,
+        44,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 18,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 8,
+        "source": {
+          "body": [
+            176,
+            94,
+            199,
+            132
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        280,
+        44,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 19,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 14,
+        "source": {
+          "body": [
+            87,
+            128,
+            110,
+            161
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        320,
+        44,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 20,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 11,
+        "source": {
+          "body": [
+            24,
+            131,
+            41,
+            160
+          ],
+          "head": [
+            128,
+            129,
+            145,
+            145
+          ],
+          "placement": [
+            2,
+            -11
+          ],
+          "trim_partial_head_top": 3
+        }
+      },
+      "rect": [
+        360,
+        44,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 21,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 7,
+        "source": {
+          "body": [
+            153,
+            95,
+            174,
+            129
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        400,
+        44,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 22,
+      "duration_ms": 400,
+      "source": {
+        "pose_id": 6,
+        "source": {
+          "body": [
+            131,
+            94,
+            151,
+            128
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        440,
+        44,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 23,
+      "duration_ms": 400,
+      "source": {
+        "pose_id": 19,
+        "source": {
+          "body": [
+            0,
+            223,
+            17,
+            255
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        0,
+        88,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 24,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 20,
+        "source": {
+          "body": [
+            18,
+            222,
+            39,
+            256
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        40,
+        88,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 25,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 21,
+        "source": {
+          "body": [
+            39,
+            228,
+            55,
+            256
+          ],
+          "head": [
+            87,
+            223,
+            105,
+            238
+          ],
+          "placement": [
+            3,
+            -8
+          ],
+          "trim_partial_head_top": 0
+        }
+      },
+      "rect": [
+        80,
+        88,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 26,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 22,
+        "source": {
+          "body": [
+            55,
+            223,
+            73,
+            256
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        120,
+        88,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 27,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 23,
+        "source": {
+          "body": [
+            73,
+            223,
+            89,
+            256
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        160,
+        88,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 28,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 22,
+        "source": {
+          "body": [
+            55,
+            223,
+            73,
+            256
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        200,
+        88,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 29,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 20,
+        "source": {
+          "body": [
+            18,
+            222,
+            39,
+            256
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        240,
+        88,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 30,
+      "duration_ms": 400,
+      "source": {
+        "pose_id": 19,
+        "source": {
+          "body": [
+            0,
+            223,
+            17,
+            255
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        280,
+        88,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 31,
+      "duration_ms": 400,
+      "source": {
+        "pose_id": 16,
+        "source": {
+          "body": [
+            113,
+            191,
+            127,
+            224
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        0,
+        132,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 32,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 17,
+        "source": {
+          "body": [
+            127,
+            203,
+            143,
+            224
+          ],
+          "head": [
+            192,
+            191,
+            209,
+            207
+          ],
+          "placement": [
+            -1,
+            -11
+          ],
+          "trim_partial_head_top": 0
+        }
+      },
+      "rect": [
+        40,
+        132,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 33,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 18,
+        "source": {
+          "body": [
+            207,
+            191,
+            225,
+            225
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        80,
+        132,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 34,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 17,
+        "source": {
+          "body": [
+            127,
+            203,
+            143,
+            224
+          ],
+          "head": [
+            192,
+            191,
+            209,
+            207
+          ],
+          "placement": [
+            -1,
+            -11
+          ],
+          "trim_partial_head_top": 0
+        }
+      },
+      "rect": [
+        120,
+        132,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 35,
+      "duration_ms": 400,
+      "source": {
+        "pose_id": 16,
+        "source": {
+          "body": [
+            113,
+            191,
+            127,
+            224
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        160,
+        132,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 36,
+      "duration_ms": 400,
+      "source": {
+        "pose_id": 18,
+        "source": {
+          "body": [
+            207,
+            191,
+            225,
+            225
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        0,
+        176,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 37,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 35,
+        "source": {
+          "head": [
+            111,
+            175,
+            129,
+            191
+          ],
+          "body": [
+            96,
+            158,
+            111,
+            190
+          ],
+          "arm": [
+            117,
+            159,
+            126,
+            173
+          ],
+          "attachment": [
+            9,
+            7,
+            12,
+            12
+          ],
+          "additional_left_arm": null
+        }
+      },
+      "rect": [
+        40,
+        176,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 38,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 36,
+        "source": {
+          "head": [
+            143,
+            175,
+            159,
+            191
+          ],
+          "body": [
+            128,
+            158,
+            143,
+            190
+          ],
+          "arm": [
+            148,
+            159,
+            157,
+            173
+          ],
+          "attachment": [
+            8,
+            9,
+            11,
+            14
+          ],
+          "additional_left_arm": null
+        }
+      },
+      "rect": [
+        80,
+        176,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 39,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 37,
+        "source": {
+          "head": [
+            175,
+            175,
+            192,
+            191
+          ],
+          "body": [
+            160,
+            159,
+            174,
+            190
+          ],
+          "arm": [
+            179,
+            159,
+            190,
+            173
+          ],
+          "attachment": [
+            9,
+            8,
+            12,
+            12
+          ],
+          "additional_left_arm": null
+        }
+      },
+      "rect": [
+        120,
+        176,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 40,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 38,
+        "source": {
+          "head": [
+            207,
+            175,
+            224,
+            191
+          ],
+          "body": [
+            191,
+            159,
+            207,
+            190
+          ],
+          "arm": [
+            212,
+            159,
+            220,
+            173
+          ],
+          "attachment": [
+            9,
+            7,
+            12,
+            12
+          ],
+          "additional_left_arm": null
+        }
+      },
+      "rect": [
+        160,
+        176,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 41,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 37,
+        "source": {
+          "head": [
+            175,
+            175,
+            192,
+            191
+          ],
+          "body": [
+            160,
+            159,
+            174,
+            190
+          ],
+          "arm": [
+            179,
+            159,
+            190,
+            173
+          ],
+          "attachment": [
+            9,
+            8,
+            12,
+            12
+          ],
+          "additional_left_arm": null
+        }
+      },
+      "rect": [
+        200,
+        176,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 42,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 36,
+        "source": {
+          "head": [
+            143,
+            175,
+            159,
+            191
+          ],
+          "body": [
+            128,
+            158,
+            143,
+            190
+          ],
+          "arm": [
+            148,
+            159,
+            157,
+            173
+          ],
+          "attachment": [
+            8,
+            9,
+            11,
+            14
+          ],
+          "additional_left_arm": null
+        }
+      },
+      "rect": [
+        240,
+        176,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 43,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 35,
+        "source": {
+          "head": [
+            111,
+            175,
+            129,
+            191
+          ],
+          "body": [
+            96,
+            158,
+            111,
+            190
+          ],
+          "arm": [
+            117,
+            159,
+            126,
+            173
+          ],
+          "attachment": [
+            9,
+            7,
+            12,
+            12
+          ],
+          "additional_left_arm": null
+        }
+      },
+      "rect": [
+        280,
+        176,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 44,
+      "duration_ms": 400,
+      "source": {
+        "pose_id": 18,
+        "source": {
+          "body": [
+            207,
+            191,
+            225,
+            225
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        320,
+        176,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 45,
+      "duration_ms": 400,
+      "source": {
+        "pose_id": 0,
+        "source": {
+          "body": [
+            0,
+            95,
+            17,
+            128
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        0,
+        220,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 46,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 32,
+        "source": {
+          "body": [
+            185,
+            261,
+            207,
+            288
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        40,
+        220,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 47,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 26,
+        "source": {
+          "body": [
+            0,
+            256,
+            26,
+            290
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        80,
+        220,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 48,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 27,
+        "source": {
+          "body": [
+            31,
+            256,
+            58,
+            290
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        120,
+        220,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 49,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 26,
+        "source": {
+          "body": [
+            0,
+            256,
+            26,
+            290
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        160,
+        220,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 50,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 32,
+        "source": {
+          "body": [
+            185,
+            261,
+            207,
+            288
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        200,
+        220,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 51,
+      "duration_ms": 400,
+      "source": {
+        "pose_id": 0,
+        "source": {
+          "body": [
+            0,
+            95,
+            17,
+            128
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        240,
+        220,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 52,
+      "duration_ms": 400,
+      "source": {
+        "pose_id": 16,
+        "source": {
+          "body": [
+            113,
+            191,
+            127,
+            224
+          ],
+          "complete_source_pose": true
+        },
+        "head_override": {
+          "from_pose": 17,
+          "native_rect": [
+            192,
+            191,
+            209,
+            207
+          ],
+          "head_layer_exact": true,
+          "reason": "resting profile of same angle with complete original ponytail; collar and body preserved"
+        }
+      },
+      "rect": [
+        0,
+        264,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 53,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 33,
+        "source": {
+          "body": [
+            208,
+            260,
+            226,
+            288
+          ],
+          "arm": [
+            224,
+            260,
+            232,
+            269
+          ],
+          "arm_offset_relative_to_body": [
+            13,
+            11
+          ],
+          "complete_source_pose": false,
+          "repair": "componente corpo+cabelo exata; braço destacado original aplicado em camada própria"
+        }
+      },
+      "rect": [
+        40,
+        264,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 54,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 28,
+        "source": {
+          "body": [
+            60,
+            256,
+            86,
+            290
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        80,
+        264,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 55,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 29,
+        "source": {
+          "body": [
+            86,
+            256,
+            111,
+            290
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        120,
+        264,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 56,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 28,
+        "source": {
+          "body": [
+            60,
+            256,
+            86,
+            290
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        160,
+        264,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 57,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 33,
+        "source": {
+          "body": [
+            208,
+            260,
+            226,
+            288
+          ],
+          "arm": [
+            224,
+            260,
+            232,
+            269
+          ],
+          "arm_offset_relative_to_body": [
+            13,
+            11
+          ],
+          "complete_source_pose": false,
+          "repair": "componente corpo+cabelo exata; braço destacado original aplicado em camada própria"
+        }
+      },
+      "rect": [
+        200,
+        264,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 58,
+      "duration_ms": 400,
+      "source": {
+        "pose_id": 16,
+        "source": {
+          "body": [
+            113,
+            191,
+            127,
+            224
+          ],
+          "complete_source_pose": true
+        },
+        "head_override": {
+          "from_pose": 17,
+          "native_rect": [
+            192,
+            191,
+            209,
+            207
+          ],
+          "head_layer_exact": true,
+          "reason": "identical closing repetition; user directly approved correcting last frame"
+        }
+      },
+      "rect": [
+        240,
+        264,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 59,
+      "duration_ms": 400,
+      "source": {
+        "pose_id": 24,
+        "source": {
+          "body": [
+            105,
+            223,
+            119,
+            256
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        0,
+        308,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 60,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 34,
+        "source": {
+          "body": [
+            231,
+            260,
+            255,
+            288
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        40,
+        308,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 61,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 30,
+        "source": {
+          "body": [
+            110,
+            256,
+            137,
+            290
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        80,
+        308,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 62,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 31,
+        "source": {
+          "body": [
+            141,
+            256,
+            168,
+            290
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        120,
+        308,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 63,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 30,
+        "source": {
+          "body": [
+            110,
+            256,
+            137,
+            290
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        160,
+        308,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 64,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 34,
+        "source": {
+          "body": [
+            231,
+            260,
+            255,
+            288
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        200,
+        308,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 65,
+      "duration_ms": 400,
+      "source": {
+        "pose_id": 24,
+        "source": {
+          "body": [
+            105,
+            223,
+            119,
+            256
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        240,
+        308,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 66,
+      "duration_ms": 400,
+      "source": {
+        "pose_id": 0,
+        "source": {
+          "body": [
+            0,
+            95,
+            17,
+            128
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        0,
+        352,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 67,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 10,
+        "source": {
+          "body": [
+            0,
+            128,
+            23,
+            161
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        40,
+        352,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 68,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 12,
+        "source": {
+          "body": [
+            41,
+            128,
+            62,
+            161
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        80,
+        352,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 69,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 34,
+        "source": {
+          "body": [
+            231,
+            260,
+            255,
+            288
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        120,
+        352,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 70,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 12,
+        "source": {
+          "body": [
+            41,
+            128,
+            62,
+            161
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        160,
+        352,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 71,
+      "duration_ms": 120,
+      "source": {
+        "pose_id": 10,
+        "source": {
+          "body": [
+            0,
+            128,
+            23,
+            161
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        200,
+        352,
+        40,
+        44
+      ]
+    },
+    {
+      "frame": 72,
+      "duration_ms": 400,
+      "source": {
+        "pose_id": 0,
+        "source": {
+          "body": [
+            0,
+            95,
+            17,
+            128
+          ],
+          "complete_source_pose": true
+        }
+      },
+      "rect": [
+        240,
+        352,
+        40,
+        44
+      ]
+    }
+  ],
+  "layers": [
+    "Corpo",
+    "Cabeca",
+    "Braco"
+  ],
+  "source": "Hitomi - Batonnage - rip by Ragey; native 256x296 crop",
+  "note": "Native exact source pixels, pink backdrop keyed, 5 original directions."
+}

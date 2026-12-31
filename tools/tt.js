@@ -2451,7 +2451,7 @@ function RanchV3(profiles, options) {
     var cv=document.createElement('canvas');cv.className='cenario';cv.width=cv.height=1;camada.appendChild(cv);   /* o tamanho vem no primeiro desenho: só a parte à vista, com folga */
     var ims=(C.fl||[]).map(function(f){var im=new Image();im.decoding='async';im.onload=function(){if(CEN&&CEN.cv===cv)CEN.suja=1;};im.src=u+'img/reserva/cena/'+f[0];return im;});
     var eu={cv:cv,g:cv.getContext('2d'),objs:[],cel:new Map(),ims:ims,suja:1,ver:0,ped:null,ox:0,oy:0,mc:0,vx:-1e9,vy:-1e9,vw:0,vh:0,m:0,prox:0};
-    C.objs.forEach(function(o,i){var t=D.tam[o[0]],p=C.sp[o[0]];if(!t||!p)return;var b={im:ims[p[0]],sx:p[1],sy:p[2],w:t[0],h:t[1],n:calmo?1:t[2]||1,ms:t[3]||0,fase:Math.random()*4000,f:0,x:o[1],y:o[2],z:o[3]|0,i:i,oculto:0,nome:o[0]};eu.objs.push(b);
+    C.objs.forEach(function(o,i){var t=D.tam[o[0]],p=C.sp[o[0]];if(!t||!p)return;var b={im:ims[p[0]],sx:p[1],sy:p[2],w:t[0],h:t[1],n:calmo?1:t[2]||1,ms:t[3]||0,fase:Math.random()*4000,f:0,x:o[1],y:o[2],z:o[3]|0,i:i,oculto:0,nome:o[0],prof:C.profundidade&&C.profundidade[o[0]]};eu.objs.push(b);
       for(var cx=Math.floor(b.x/CELC);cx<=Math.floor((b.x+b.w-1)/CELC);cx++)for(var cy=Math.floor(b.y/CELC);cy<=Math.floor((b.y+b.h-1)/CELC);cy++){var k=cy*1000+cx,l=eu.cel.get(k);if(!l)eu.cel.set(k,l=[]);l.push(b);}});
     CEN=eu;return eu;}
   function pintaCenario(t){var E=CEN;if(!E||E.cv.parentNode!==camada)return;
@@ -2479,6 +2479,9 @@ function RanchV3(profiles, options) {
     for(i=0;i<E.objs.length;i++){o=E.objs[i];if(o.oculto||o.x>=x1||o.x+o.w<=x0||o.y>=y1||o.y+o.h<=y0)continue;if(!o.im.naturalWidth)continue;g.drawImage(o.im,o.sx+o.f*o.w,o.sy,o.w,o.h,o.x,o.y,o.w,o.h);}}
   function escondeFrente(W){if(W.fr&&!W.fr.fora){W.fr.fora=1;W.fr.cv.style.display='none';}}
   /* recorte do cenário que fica na frente de quem está atrás de uma copa, casa ou pedra */
+  /* Troncos caídos diagonais: a base da madeira varia horizontalmente.
+     A sombra não determina profundidade. O mapa dá a altura da base a cada 2 px. */
+  function profundidadePeca(o,px){if(!o.prof)return o.z;var i=Math.max(0,Math.min(o.prof.length-1,Math.floor((px-o.x)/2)));return o.y+o.prof[i];}
   function frente(W,x0,y0,x1,y1,z){var E=CEN;if(!E)return;
     if(z>=8000||W.fora||W.el.style.visibility==='hidden'||x1<vx0||y1<vy0||x0>vx0+vw||y0>vy0+vh||W.el.classList.contains('on')){escondeFrente(W);return;}
     x0=Math.floor(x0);y0=Math.floor(y0);x1=Math.ceil(x1);y1=Math.ceil(y1);
@@ -2487,7 +2490,7 @@ function RanchV3(profiles, options) {
     if(F&&!F.fora&&F.ver===E.ver-1&&E.ped&&!E.ped.some(function(r){return r[0]<x1&&r[2]>x0&&r[1]<y1&&r[3]>y0;}))F.ver=E.ver;
     if(F&&!F.fora&&F.ver===E.ver&&F.x===x0&&F.y===y0&&F.x1===x1&&F.y1===y1&&F.z===z)return;
     if(F&&F.fora&&F.vazio&&F.x===x0&&F.y===y0&&F.x1===x1&&F.y1===y1&&F.z===z)return;
-    var L=[],i,j,o;for(i=Math.floor(x0/CELC);i<=Math.floor((x1-1)/CELC);i++)for(j=Math.floor(y0/CELC);j<=Math.floor((y1-1)/CELC);j++){var l=E.cel.get(j*1000+i);if(l)for(var k=0;k<l.length;k++){o=l[k];if(o.z>z&&!o.oculto&&o.x<x1&&o.x+o.w>x0&&o.y<y1&&o.y+o.h>y0&&L.indexOf(o)<0)L.push(o);}}
+    var L=[],i,j,o;for(i=Math.floor(x0/CELC);i<=Math.floor((x1-1)/CELC);i++)for(j=Math.floor(y0/CELC);j<=Math.floor((y1-1)/CELC);j++){var l=E.cel.get(j*1000+i);if(l)for(var k=0;k<l.length;k++){o=l[k];if(profundidadePeca(o,(x0+x1)/2)>z&&!o.oculto&&o.x<x1&&o.x+o.w>x0&&o.y<y1&&o.y+o.h>y0&&L.indexOf(o)<0)L.push(o);}}
     if(!F){if(!L.length)return;F=W.fr={cv:document.createElement('canvas'),w:0,h:0};F.cv.className='frente';F.g=F.cv.getContext('2d');}
     F.x=x0;F.y=y0;F.x1=x1;F.y1=y1;F.z=z;F.vazio=!L.length;
     if(!L.length){escondeFrente(W);return;}
@@ -2499,7 +2502,7 @@ function RanchV3(profiles, options) {
     F.cv.style.transform='translate3d('+x0+'px,'+y0+'px,0)';}
   /* caixote ou pedra que quebra também é um elemento por cima da tela: a copa ou peça que está na frente dele entra por cima (Bruno, 31/12: caixote sobre as árvores do Dojo) */
   function frenteAlvo(A){if(!A.d||!A.d.isConnected)return;var q=QUEBRA[A.tipo];A.el=A.d;frente(A,A.x-q[0]/2,A.y-q[1],A.x+q[0]/2,A.y,A.z!=null?A.z:A.y);}
-  function frenteDe(W){if(W.eu){var k=EUK,fw=W.renderNovo?32:EUF[0],h=W.renderNovo?36:EUF[1];frente(W,W.x-fw*k/2,W.y+1-h*k,W.x+fw*k/2,W.y+1,Math.round(W.y));return;}
+  function frenteDe(W){if(W.eu){var k=W.renderNovo?1:EUK,fw=W.renderNovo?32:EUF[0],h=W.renderNovo?36:EUF[1];frente(W,W.x-fw*k/2,W.y+1-h*k,W.x+fw*k/2,W.y+1,Math.round(W.y));return;}
     var s=W.s;if(!s)return;var q=W.nk||W.m.k||1,cx=W.renderX+s[0]/2,b=W.renderY+s[1];frente(W,cx-s[0]*q/2,b-s[1]*q,cx+s[0]*q/2,b,W.zi);}
   /* de: área de onde o treinador veio pela trilha (entra pela saída que leva de volta para lá) */
   /* chão do mapa: se a imagem falhar (rede instável, papel de parede recém-acordado), tenta de novo e nunca deixa o mapa sem chão (Bruno, 30/12: Vulcão só com as peças no descanso) */
@@ -2643,12 +2646,12 @@ function RanchV3(profiles, options) {
   var EUK=1.15,EUF=[24,32],EUN={};document.querySelectorAll('.reserva .eu-bt').forEach(function(b){EUN[b.dataset.eu]=(b.dataset.n||'').split(',').map(Number);});
   /* a câmera começa no treinador (também depois de a conta carregar e devolver o lugar dele) */
   function centraEu(){if(EU&&box.style.overflow==='auto'){box.scrollLeft=EU.x*S-box.clientWidth/2;box.scrollTop=EU.y*S-box.clientHeight/2;ajusta();}}
-  function novoPiedro(){return GEN==='piedro'&&typeof TrainerSprites!=='undefined'&&TrainerSprites.ready(u,'land');}
-  function retratoTreinador(){return GEN==='piedro'&&typeof TrainerSprites!=='undefined'?TrainerSprites.preload(u).portrait:u+'img/reserva/treinador/'+(GEN||'piedro')+'.png?v=5';}
+  function novoPiedro(){return (GEN==='piedro'||GEN==='solana')&&typeof TrainerSprites!=='undefined'&&TrainerSprites.ready(u,'land',GEN);}
+  function retratoTreinador(){return typeof TrainerSprites!=='undefined'&&(!GEN||GEN==='piedro'||GEN==='solana')?TrainerSprites.preload(u,GEN||'piedro').portrait:u+'img/reserva/treinador/'+(GEN||'piedro')+'.png?v=5';}
   function cancelaIdle2(){if(EU)EU.spriteClock=null;}
   ['pointerdown','keydown','visibilitychange'].forEach(function(k){document.addEventListener(k,cancelaIdle2,true);});
   function criaEu(){gardenCancelHelp();if(EU){EU.el.remove();if(EU.vau)EU.vau.remove();if(EU.fr)EU.fr.cv.remove();ws.splice(ws.indexOf(EU),1);EU=null;gradeProxima=null;barcoEmCasa();}if(!GEN||!C){acabaJogo();fechaMenu();if(COMP)solta(COMP);return;}
-    var d=document.createElement('div');d.className='eu';d.style.backgroundImage='url('+u+'img/reserva/treinador/'+GEN+'.png?v=5)';camada.appendChild(d);if(GEN==='piedro'&&typeof TrainerSprites!=='undefined')TrainerSprites.preload(u);
+    var d=document.createElement('div');d.className='eu';d.style.backgroundImage='url('+u+'img/reserva/treinador/'+GEN+'.png?v=5)';camada.appendChild(d);if(typeof TrainerSprites!=='undefined')TrainerSprites.preload(u,GEN);
     EU={eu:1,el:d,m:{k:EUK},x:0,y:0,r:6,h:30,d:0,lin:0,f:0,ft:0,alt:0,st:'para',rota:[],cd:0,anda:0,n:EUN[GEN]||[2,4,6,4,2,4,6,4]};
     /* começa na ponta de uma trilha (como se tivesse acabado de chegar), senão num lugar livre */
     var sl=Object.keys(C.saidas||{}),ok=false;
@@ -2666,18 +2669,18 @@ function RanchV3(profiles, options) {
     var passo = Math.hypot(nx-e.x, ny-e.y);
     e.anda = passo > 0.001;
     e.fase = e.anda ? ((e.fase || 0) + passo/23.2) % 1 : 0;
-    e.spritePhase = e.anda ? ((e.spritePhase || 0)+passo/33.06)%1 : 0;
+    e.spritePhase = e.anda ? ((e.spritePhase || 0)+passo/(DESC||TOR||JOGO?33.06:49.59))%1 : 0;
   }
   function balaoEu(t){if(!EU)return;var b=EU.bl;if(!b||b.parentNode!==EU.el){b=EU.bl=document.createElement('span');b.className='balao';EU.el.appendChild(b);}
     b.innerHTML=svgIco(t);b.classList.remove('on');void b.offsetWidth;b.classList.add('on');clearTimeout(EU.blT);EU.blT=setTimeout(function(){b.classList.remove('on');},2200);}
-  function desenhaEu(){var e=EU.el,novo=novoPiedro(),fw=novo?32:EUF[0],fh=novo?40:EUF[1],ay=novo?36:EUF[1],row=EU.d,col,mode='legacy';
+  function desenhaEu(){var e=EU.el,novo=novoPiedro(),escalaEu=novo?1:EUK,fw=novo?32:EUF[0],fh=novo?40:EUF[1],ay=novo?36:EUF[1],row=EU.d,col,mode='legacy';
     if(novo){var ck=EU.spriteClock||(EU.spriteClock=TrainerSprites.clock()),blocked=!!(DESC||calmo||EU.nav||EU.pulo||EU.raso||JOGO||TOR||MENU||EXPL||painelAberto()||garden&&garden.help||document.hidden||EU.el.style.visibility==='hidden'||EU.rota.length||TECLA.l||TECLA.r||TECLA.u||TECLA.d);
-      var f=TrainerSprites.step(ck,performance.now(),{dir:EU.d,moving:!!EU.anda,phase:EU.spritePhase||0,blocked:blocked});col=f.col;row=f.row;mode=f.kind;
+      var f=TrainerSprites.step(ck,performance.now(),{dir:EU.d,moving:!!EU.anda,phase:EU.spritePhase||0,blocked:blocked,gender:GEN});col=f.col;row=f.row;mode=f.kind;
     }else col=GEN==='piedro'?colunaPiedro(EU.d,EU.fase||0,EU.anda):EU.anda?1+EU.f%(EU.n[EU.d]||1):0;
-    if(EU.renderNovo!==novo){EU.renderNovo=novo;e.style.width=fw+'px';e.style.height=fh+'px';e.style.transformOrigin='50% '+ay+'px';e.style.backgroundImage='url('+(novo?TrainerSprites.urls(u).land:u+'img/reserva/treinador/'+GEN+'.png?v=5')+')';EU.renderCol=EU.renderDir=EU.renderX=EU.renderY=null;}
+    if(EU.renderNovo!==novo){EU.renderNovo=novo;e.style.width=fw+'px';e.style.height=fh+'px';e.style.transformOrigin='50% '+ay+'px';e.style.filter=novo?'none':'';e.style.backgroundImage='url('+(novo?TrainerSprites.urls(u,GEN).land:u+'img/reserva/treinador/'+GEN+'.png?v=5')+')';EU.renderCol=EU.renderDir=EU.renderX=EU.renderY=null;}
     if(EU.renderCol!==col||EU.renderDir!==row){EU.renderCol=col;EU.renderDir=row;e.style.backgroundPosition=(-col*fw)+'px '+(-row*fh)+'px';}
     EU.spriteMode=mode;var x=Math.round(EU.x-fw/2),y=Math.round(EU.y-ay+1-(EU.alt||0))+(EU.raso||0),z=Math.round(EU.y)+(EU.pulo?14:0);
-    if(EU.renderX!==x||EU.renderY!==y){EU.renderX=x;EU.renderY=y;e.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+EUK+')';}if(EU.renderZ!==z){EU.renderZ=z;e.style.zIndex=z;}}
+    if(EU.renderX!==x||EU.renderY!==y){EU.renderX=x;EU.renderY=y;e.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+escalaEu+')';}if(EU.renderZ!==z){EU.renderZ=z;e.style.zIndex=z;}}
   function cutuca(O){if(!livreP(O))return;O.d=dirDe(EU.x-O.x,EU.y-O.y);fila(O,reacao(O,V3.touch(O.m)||'alegria',0),10+Math.random()*10);}
   /* ---------- Fase 4 (Bruno, 30/12): chamar, seguir e brincar ----------
      As opções moram na plaquinha do nome (Bruno, 30/12: o menu separado ficou grande e invasivo).
@@ -3205,7 +3208,7 @@ function RanchV3(profiles, options) {
       EU.d=2;EU.x=c.x;EU.y=raia(EU,c.x);EU.alt=c.alt;}
     var andou=Math.hypot(EU.x-vx,EU.y-vy);
     if(GEN==='piedro'){var nx=EU.x,ny=EU.y;EU.x=vx;EU.y=vy;avancaPiedro(EU,nx,ny);EU.x=nx;EU.y=ny;}
-    else if(andou>.001){EU.anda=1;EU.ft+=dt*Math.max(1,andou/dt/58);if(EU.ft>.4/(EU.n[EU.d]||2)){EU.ft=0;EU.f++;}}else{EU.anda=0;EU.f=0;}
+    else if(andou>.001){EU.anda=1;EU.ft+=dt*Math.max(1,andou/dt/58);if(EU.ft>.4/(EU.n[EU.d]||2)){EU.ft=0;EU.f++;}var nr=(typeof TrainerSprites!=='undefined'?TrainerSprites.config(GEN).runCounts[EU.d]:6);EU.spritePhase=((EU.spritePhase||0)+andou/(78*nr*.11))%1;}else{EU.anda=0;EU.f=0;EU.spritePhase=0;}
     desenhaEu();if(J.sEu)poeSombra(J.sEu,EU.x,EU.y,EU.alt);cameraCorrida(dt);}
   /* no celular a tela mostra só um pedaço do mapa: o treinador fica no lado esquerdo, para dar tempo de ver o barril */
   function cameraCorrida(dt){if(box.style.overflow!=='auto')return;var cw=box.clientWidth,ch=box.clientHeight,k=Math.min(1,dt*5),ax=EU.x*S-cw*.27,ay=EU.y*S-ch*.62;
@@ -4220,7 +4223,7 @@ function RanchV3(profiles, options) {
     es.style.backgroundImage='url('+u+'img/reserva/barco/espuma.webp?v=1)';camada.appendChild(es);camada.appendChild(d);
     var tr=document.createElement('i');tr.className='barco barco-gente';tr.style.display='none';camada.appendChild(tr);
     BARCO={el:d,es:es,tr:tr,af:0,c:c,x:c.x,y:c.y,ang:c.f*7.5,v:0,fora:0,rx:0,q:0,t:0,pil:null,folha:null};
-    ['piedro','solana'].forEach(function(g){if(!DESC){var im=new Image();im.src=u+'img/reserva/barco/sentado-'+g+'.webp?v=1';}});
+    ['piedro','solana'].forEach(function(g){if(!DESC){var im=new Image();im.src=u+(g==='piedro'?'img/reserva/barco/sentado-piedro-8c7ac47f.png':'img/reserva/barco/sentado-hitomi-7252df9e.png');}});
     d.addEventListener('click',function(e){if(DESC||JOGO&&(JOGO.w==='mira'||JOGO.w==='encontro'))return;e.stopPropagation();fechaMenu();if(EU&&EU.nav)desce();else embarca();});
     desenhaBarco(0);}
   /* o toque foi em outro lugar do mapa: a rota que só desvia de alguém pela boca da trilha não sai por ela */
@@ -4294,15 +4297,15 @@ function RanchV3(profiles, options) {
         else{var f1=EU.rota[EU.rota.length-1];EU.rota=[];if(EU.alvoTerra){encosta();if(EU.pulo)return;}else if(f1&&(EU.refaz=(EU.refaz||0)+1)<4)EU.rota=rotaBarco(f1[0],f1[1]);}}}
     EU.x=B.x;EU.y=B.y;EU.d=(12-Math.round(B.ang/45))%8;EU.anda=0;
     segueCamera();desenhaBarco(dt);}
-  function desenhaBarco(dt){var B=BARCO;if(!B)return;var nav=EU&&EU.nav,f=Math.round(B.ang/7.5)%48,g=nav?'sentado-'+GEN:'';B.t+=dt;
-    if(B.folha!==g){B.folha=g;if(!B.el.style.backgroundImage)B.el.style.backgroundImage='url('+u+'img/reserva/barco/lancha.webp?v=1)';if(nav)B.tr.style.backgroundImage='url('+u+'img/reserva/barco/'+g+'.webp?v=1)';B.tr.style.display=nav?'':'none';B.el.classList.toggle('nav',!!nav);B.el.title=nav?'Descer da lancha':'Lancha';B.el.setAttribute('aria-label',nav?'Descer da lancha':'Subir na lancha');}
+  function desenhaBarco(dt){var B=BARCO;if(!B)return;var nav=EU&&EU.nav,f=Math.round(B.ang/7.5)%48,novoAssento=!!(nav&&typeof TrainerSprites!=='undefined'&&TrainerSprites.ready(u,'boat',GEN)),g=nav?'sentado-'+GEN+(novoAssento?'-novo':''):'';B.t+=dt;
+    if(B.folha!==g){B.folha=g;if(!B.el.style.backgroundImage)B.el.style.backgroundImage='url('+u+'img/reserva/barco/lancha.webp?v=1)';if(nav){B.tr.style.backgroundImage='url('+u+(novoAssento?TrainerSprites.config(GEN).paths.boat:'img/reserva/barco/sentado-'+GEN+'.webp?v=1')+')';B.tx=B.ty=null;}B.tr.style.display=nav?'':'none';B.el.classList.toggle('nav',!!nav);B.el.title=nav?'Descer da lancha':'Lancha';B.el.setAttribute('aria-label',nav?'Descer da lancha':'Subir na lancha');}
     if(B.f!==f){B.f=f;B.el.style.backgroundPosition=B.tr.style.backgroundPosition=(-64*(f%8))+'px '+(-72*(f>>3))+'px';}
     var anda=B.v>14,bob=calmo||!anda?0:[0,0,-1,-1][Math.floor(B.t*6.2)%4],x=Math.round(B.x-32),y=Math.round(B.y-36)+bob,z=Math.round(B.y+8);
     if(B.px!==x||B.py!==y){B.px=x;B.py=y;B.el.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+EUK+')';}
     if(B.pz!==z){B.pz=z;B.el.style.zIndex=z;B.es.style.zIndex=z-1;}
     if(nav){var leva=COMP&&COMP.bordo?1:0,an=B.ang*Math.PI/180;B.bob=bob;B.af+=(leva*7-B.af)*Math.min(1,dt*8);   /* com alguém na proa, o treinador senta mais para trás */
       var tx=Math.round(B.x-32-Math.sin(an)*B.af),ty=Math.round(B.y-36+Math.cos(an)*B.af*.7)+bob,tz=z+(leva&&Math.cos(an)>=.05?2:1);
-      if(B.tx!==tx||B.ty!==ty){B.tx=tx;B.ty=ty;B.tr.style.transform='translate3d('+tx+'px,'+ty+'px,0) scale('+EUK+')';}if(B.tz!==tz){B.tz=tz;B.tr.style.zIndex=tz;}
+      if(B.tx!==tx||B.ty!==ty){B.tx=tx;B.ty=ty;B.tr.style.transform='translate3d('+tx+'px,'+ty+'px,0) scale('+(novoAssento?1:EUK)+')';}if(B.tz!==tz){B.tz=tz;B.tr.style.zIndex=tz;}
       if(leva)sentaBordo(COMP);}
     var e=anda?Math.min(1,(B.v-14)/50):0;if(B.eo!==(e=Math.round(e*10)/10)){B.eo=e;B.es.style.opacity=e;}
     if(e){var d=Math.round(B.ang/45)%8,q=calmo?0:Math.floor(B.t*8)%4,a=B.ang*Math.PI/180;B.es.style.backgroundPosition=(-48*d)+'px '+(-16*q)+'px';
@@ -4355,7 +4358,7 @@ function RanchV3(profiles, options) {
     EU.el.classList.add('exped-foi');
     function agora(d){if(!valido())return false;var r=store.update(id,d,q,Date.now());if(!r.ok)avisoJogo('Não foi possível guardar a expedição. Nenhum registro anterior foi alterado.',1);return r.ok;}
     sessao.api=Explorar.abre({base:u,id:id,espera:520,achadas:N.R.progresso(id).descobertas.filter(function(d){return d.achada;}).map(function(d){return d.id;}),
-      companheiro:{nome:q.nome,src:W.m.at[0],w:W.m.w,k:W.m.k||1,alto:W.m.ch||24,largo:W.m.lw||20},eu:{src:u+'img/reserva/treinador/'+GEN+'.png?v=5',n:EUN[GEN]||[2,4,6,4,2,4,6,4],k:EUK,novo:GEN==='piedro'&&typeof TrainerSprites!=='undefined'?TrainerSprites.preload(u):null},
+      companheiro:{nome:q.nome,src:W.m.at[0],w:W.m.w,k:W.m.k||1,alto:W.m.ch||24,largo:W.m.lw||20},eu:{src:u+'img/reserva/treinador/'+GEN+'.png?v=5',n:EUN[GEN]||[2,4,6,4,2,4,6,4],k:EUK,gender:GEN,novo:typeof TrainerSprites!=='undefined'?TrainerSprites.preload(u,GEN):null},
       som:function(){somGolpe();},valido:valido,
       aoEntrar:function(){if(!agora(null))return false;sessao.dentro=1;stepAudio.reset();waterAudio.reset();ambiente();return true;},
       aoAchar:function(d){return agora(d);},
@@ -4396,7 +4399,7 @@ function RanchV3(profiles, options) {
     if(TECLA.l)vx-=1;if(TECLA.r)vx+=1;if(TECLA.u)vy-=1;if(TECLA.d)vy+=1;
     if(vx||vy){EU.rota=[];}else if(EU.rota.length){var p=EU.rota[0],ex=p[0]-EU.x,ey=p[1]-EU.y,ed=Math.hypot(ex,ey);if(ed<.01){EU.rota.shift();}else{vx=ex/ed;vy=ey/ed;}}
     var mv=vx||vy;
-    if(mv){var n=Math.hypot(vx,vy),sp=EU.rota.length?Math.min(ed,58*(VENTOA||1)*dt):58*(VENTOA||1)*dt,nx=EU.x+vx/n*sp,ny=EU.y+vy/n*sp;EU.d=dirDe(vx,vy);
+    if(mv){var n=Math.hypot(vx,vy),velEu=(!DESC&&!TOR&&!JOGO?87:58)*(VENTOA||1),sp=EU.rota.length?Math.min(ed,velEu*dt):velEu*dt,nx=EU.x+vx/n*sp,ny=EU.y+vy/n*sp;EU.d=dirDe(vx,vy);
       if(!reto(EU,EU.x,EU.y,nx,ny)){var dx_=nx-EU.x,dy_=ny-EU.y;if(Math.abs(dx_)>.05&&reto(EU,EU.x,EU.y,nx,EU.y))ny=EU.y;else if(Math.abs(dy_)>.05&&reto(EU,EU.x,EU.y,EU.x,ny))nx=EU.x;else{nx=EU.x;ny=EU.y;EU.rota=[];}   /* raspou numa quina: escorrega em vez de travar */
         if(EU.rota.length){EU.raspa=(EU.raspa||0)+dt;if(EU.raspa>1.2){EU.raspa=0;EU.rota=[];}}}else EU.raspa=0;
       var vizinhos=proximos(nx,ny,(EU.r+raioMax)*1.15);for(var i=0;i<vizinhos.length;i++){var O=vizinhos[i];if(O===EU||O.fora||O.segue||O.vem||O.brinca||O.cena||O.emCasa&&O.el.style.visibility==='hidden'||O.voa&&O.alt>0)continue;var dn=Math.hypot(nx-O.x,ny-O.y);
@@ -4415,7 +4418,7 @@ function RanchV3(profiles, options) {
             nx=EU.x;ny=EU.y;EU.trava=(EU.trava||0)+dt;if(EU.trava>1.5){EU.trava=0;EU.rota=[];EU.pausa=.5;}break;}
           nx=EU.x;ny=EU.y;EU.rota=[];if((O.cd||0)<=0)cutuca(O);break;}}
       if(GEN==='piedro') avancaPiedro(EU,nx,ny);
-      else {EU.anda=1;EU.ft+=dt;if(EU.ft>.4/(EU.n[EU.d]||2)){EU.ft=0;EU.f++;}}
+      else {EU.anda=1;EU.ft+=dt;if(EU.ft>.4/(EU.n[EU.d]||2)){EU.ft=0;EU.f++;}var dst=Math.hypot(nx-EU.x,ny-EU.y),nrun=(typeof TrainerSprites!=='undefined'?TrainerSprites.config(GEN).runCounts[EU.d]:6);EU.spritePhase=dst>.001?((EU.spritePhase||0)+dst/((DESC||TOR||JOGO?58:87)*nrun*.11))%1:0;}
       EU.vx=nx-EU.x;EU.vy=ny-EU.y;EU.x=nx;EU.y=ny;
       if(COMP){var ra=EU.rastro||(EU.rastro=[]),ul=ra[ra.length-1];if(!ul||Math.hypot(ul[0]-nx,ul[1]-ny)>=5)ra.push([nx,ny]);if(ra.length>120)ra.shift();}   /* rastro para o companheiro */
       segueCamera();}
@@ -4565,7 +4568,7 @@ function RanchV3(profiles, options) {
     var fr=calmo||LEVE>1?1:Math.floor(t/400)%3;for(var i=0;i<ws.length;i++){var W=ws[i];if(W.bordo)continue;var lado=W.eu?0:(W.m.lw||20)*(W.m.k||1)*.3;
       var m=(MF!==MA||W.atRaso)&&!W.nada&&!W.nav&&!W.pulo&&!(W.cena&&W.alt>0)&&!W.fora&&!W.emCasa&&!(W.voa&&W.alt>0)&&!W.m.sub&&W.el.style.visibility!=='hidden'&&molha(W.x,W.y-1)&&(!lado||molha(W.x-lado,W.y-1)&&molha(W.x+lado,W.y-1));
       if(!m){if(W.raso){W.raso=0;W.el.style.clipPath='';W.sfQ=null;if(W.vau)W.vau.style.display='none';W.renderY=null;W.eu?desenhaEu():desenha(W);}continue;}
-      var k=W.eu?EUK:W.m.k||1,o=W.eu?(W.renderNovo?4:0):W.s[4][W.lin===8?W.d:W.lin===2?W.lado+(W.perfil&&W.s[4].length>=4?2:0):0]||0,corte=W.eu?5:Math.max(2,Math.min(9,Math.round((W.m.ch||24)*.17)));
+      var k=W.eu?(W.renderNovo?1:EUK):W.m.k||1,o=W.eu?(W.renderNovo?4:0):W.s[4][W.lin===8?W.d:W.lin===2?W.lado+(W.perfil&&W.s[4].length>=4?2:0):0]||0,corte=W.eu?5:Math.max(2,Math.min(9,Math.round((W.m.ch||24)*.17)));
       if(!W.vau){W.vau=document.createElement('canvas');W.vau.className='vau';W.vaL=Math.round((W.m.lw||20)*k*.95)+6;if(W.eu||W.vaL<36)W.vaL=24;W.vau.width=W.vaL;W.vau.height=10;W.vaF=-1;}
       if(W.vaF!==fr&&VAU.naturalWidth){W.vaF=fr;var g=W.vau.getContext('2d'),L=W.vaL;g.imageSmoothingEnabled=false;g.clearRect(0,0,L,10);for(var a=0;a<=L-24;a+=Math.max(1,L-24))g.drawImage(VAU,fr*24,0,24,10,a,0,24,10);}
       if(W.vau.parentNode!==camada)camada.appendChild(W.vau);

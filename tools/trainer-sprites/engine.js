@@ -6,7 +6,8 @@
     "land": "img/reserva/treinador/piedro-land-c3592fd5.png",
     "dive": "img/reserva/treinador/piedro-dive-f962f58b.png",
     "portrait": "img/reserva/treinador/piedro-portrait-312290c6.png",
-    "gestures": "img/reserva/treinador/piedro-gestures-c62608dc.png"
+    "gestures": "img/reserva/treinador/piedro-gestures-c62608dc.png",
+    "boat": "img/reserva/barco/sentado-piedro-8c7ac47f.png"
   },
   "clips": {
     "0": {
@@ -92,20 +93,125 @@
     "NW",
     "W",
     "SW"
+  ],
+  "runCounts": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
   ]
+}, F={
+  "paths": {
+    "land": "img/reserva/treinador/hitomi-land-a33c0b59.png",
+    "portrait": "img/reserva/treinador/hitomi-portrait-08d6584d.png",
+    "gestures": "img/reserva/treinador/hitomi-gestures-f77b86df.png",
+    "boat": "img/reserva/barco/sentado-hitomi-7252df9e.png"
+  },
+  "clips": {
+    "0": {
+      "start": 0,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    "7": {
+      "start": 11,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    "6": {
+      "start": 31,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    "5": {
+      "start": 23,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    "4": {
+      "start": 59,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    }
+  },
+  "runCounts": [
+    4,
+    6,
+    6,
+    6,
+    4,
+    6,
+    6,
+    6
+  ],
+  "idleStatic": true,
+  "runFrameMs": 110,
+  "idleDurations": [
+    1000
+  ],
+  "idle2FirstMs": 12000,
+  "idle2RepeatMs": 24000
 }, loaded={};
-  function urls(base){var o={};Object.keys(D.paths).forEach(function(k){o[k]=base+D.paths[k];});return o;}
-  function preload(base){var p=urls(base);if(typeof Image==='undefined')return p;['land','dive','portrait'].forEach(function(k){if(!loaded[p[k]]){var im=new Image();loaded[p[k]]=im;im.src=p[k];}});return p;}
-  function ready(base,key){var p=preload(base)[key],i=loaded[p];return !!(i&&i.complete&&i.naturalWidth);}
+  function config(gender){return gender==='solana'?F:D;}
+  function urls(base,gender){var o={},p=config(gender).paths;Object.keys(p).forEach(function(k){o[k]=base+p[k];});return o;}
+  function preload(base,gender){var p=urls(base,gender);if(typeof Image==='undefined')return p;['land','dive','portrait','boat'].forEach(function(k){if(p[k]&&!loaded[p[k]]){var im=new Image();loaded[p[k]]=im;im.src=p[k];}});return p;}
+  function ready(base,key,gender){var p=preload(base,gender)[key],i=loaded[p];return !!(i&&i.complete&&i.naturalWidth);}
   function clock(){return {last:null,dir:-1,elapsed:0,wait:0,sequence:null,next:D.idle2FirstMs};}
   function total(a){return a.reduce(function(s,x){return s+x;},0);}
   function index(a,t){var i=0;while(i<a.length-1&&t>=a[i])t-=a[i++];return i;}
-  function idleAt(t){return index(D.idleDurations,Math.max(0,t)%total(D.idleDurations));}
+  function idleAt(t,gender){var c=config(gender);return c.idleStatic?0:index(c.idleDurations,Math.max(0,t)%total(c.idleDurations));}
   function land(col,row,kind){return {col:col,row:row,kind:kind,w:32,h:40,ax:16,ay:36};}
   function step(c,now,opt){
-    var d=opt.dir|0;d=(d+8)%8;var dt=c.last===null?0:Math.max(0,Math.min(100,now-c.last));c.last=now;
+    var cfg=config(opt.gender),d=opt.dir|0;d=(d+8)%8;var dt=c.last===null?0:Math.max(0,Math.min(100,now-c.last));c.last=now;
     if(c.dir!==d||opt.blocked||opt.moving||opt.input){c.dir=d;c.elapsed=c.wait=0;c.sequence=null;c.next=D.idle2FirstMs;dt=0;}
-    if(opt.moving)return land(6+Math.floor(((opt.phase||0)%1+1)%1*6),d,'run');
+    if(opt.moving)return land(6+Math.floor(((opt.phase||0)%1+1)%1*cfg.runCounts[d]),d,'run');
     if(opt.blocked)return land(0,d,'idle');
     c.elapsed+=dt;
     if(c.sequence){
@@ -114,10 +220,10 @@
       else {var n=clip.start+index(clip.durations,c.sequence.t);return land(n%12,8+Math.floor(n/12),'idle2');}
     }else{
       c.wait+=dt;
-      if(!opt.noIdle2&&D.clips[d]&&c.wait>=c.next){c.sequence={clip:D.clips[d],t:0};var n=D.clips[d].start;return land(n%12,8+Math.floor(n/12),'idle2');}
+      if(!opt.noIdle2&&cfg.clips[d]&&c.wait>=c.next){c.sequence={clip:cfg.clips[d],t:0};var n=cfg.clips[d].start;return land(n%12,8+Math.floor(n/12),'idle2');}
     }
-    return land(idleAt(c.elapsed),d,'idle');
+    return land(idleAt(c.elapsed,opt.gender),d,'idle');
   }
   function dive(d,moving,t){return {col:moving?Math.floor(Math.max(0,t)/D.diveFrameMs)%4:1,row:(d+8)%8,kind:'dive',w:40,h:40,ax:20,ay:36};}
-  return {data:D,urls:urls,preload:preload,ready:ready,clock:clock,step:step,dive:dive,idleAt:idleAt};
+  return {data:D,config:config,urls:urls,preload:preload,ready:ready,clock:clock,step:step,dive:dive,idleAt:idleAt};
 });

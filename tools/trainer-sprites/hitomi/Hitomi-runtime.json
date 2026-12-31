@@ -1,0 +1,246 @@
+{
+  "asset": "Hitomi-runtime.png",
+  "cellWidth": 32,
+  "cellHeight": 40,
+  "anchor": [
+    16,
+    36
+  ],
+  "columns": 12,
+  "rows": 15,
+  "directionOrder": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "runCounts": [
+    4,
+    6,
+    6,
+    6,
+    4,
+    6,
+    6,
+    6
+  ],
+  "runCountsByDirection": {
+    "S": 4,
+    "SE": 6,
+    "E": 6,
+    "NE": 6,
+    "N": 4,
+    "NW": 6,
+    "W": 6,
+    "SW": 6
+  },
+  "directionOrigin": {
+    "S": "original",
+    "SE": "horizontal_mirror",
+    "E": "horizontal_mirror",
+    "NE": "horizontal_mirror",
+    "N": "original",
+    "NW": "original",
+    "W": "original",
+    "SW": "original"
+  },
+  "idleColumns": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "runColumns": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "idleStatic": true,
+  "runDurationMs": 110,
+  "runPadding": "repeat final phase; use runCounts not padding to cycle",
+  "clips": [
+    {
+      "id": "comando_frontal",
+      "start": 96,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ],
+      "direction": "S"
+    },
+    {
+      "id": "comando_diagonal",
+      "start": 107,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ],
+      "direction": "SW"
+    },
+    {
+      "id": "gesto_costas",
+      "start": 119,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ],
+      "direction": "NW"
+    },
+    {
+      "id": "gesto_perfil",
+      "start": 127,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        400
+      ],
+      "direction": "W"
+    },
+    {
+      "id": "bracos_erguidos",
+      "start": 132,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ],
+      "direction": "SW"
+    },
+    {
+      "id": "bracos_abertos_frente",
+      "start": 141,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ],
+      "direction": "S"
+    },
+    {
+      "id": "bracos_abertos_diagonal",
+      "start": 148,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ],
+      "direction": "W"
+    },
+    {
+      "id": "bracos_abertos_costas",
+      "start": 155,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ],
+      "direction": "N"
+    },
+    {
+      "id": "giro_frente_costas",
+      "start": 162,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ],
+      "direction": "S"
+    }
+  ],
+  "idle2ByDirection": {
+    "S": "comando_frontal",
+    "SW": "comando_diagonal",
+    "W": "gesto_perfil",
+    "NW": "gesto_costas",
+    "N": "bracos_abertos_costas"
+  },
+  "idle2MirrorOptional": {
+    "SE": "SW",
+    "E": "W",
+    "NE": "NW"
+  },
+  "portrait": {
+    "file": "Hitomi-retrato.png",
+    "cell": [
+      24,
+      32
+    ],
+    "anchor": [
+      12,
+      32
+    ],
+    "sourceCrop": [
+      4,
+      4,
+      28,
+      36
+    ]
+  },
+  "source": "Hitomi – Batonnage – rip by Ragey; https://randomhoohaas.net/spr/az/PokemonRanger2-Hitomi.gif, green native crop 256×296; supplied green reference.",
+  "cellCropFromAssembly": [
+    4,
+    3,
+    36,
+    43
+  ],
+  "noDive": true,
+  "animationTimings": "Inferred assembly, not ROM extraction."
+}

@@ -8,3 +8,6 @@ for(let d=0;d<8;d++){c=T.clock();for(let t=0;t<=12000;t+=100)f=T.step(c,t,{dir:d
 c=T.clock();for(let t=0;t<=12000;t+=50)f=T.step(c,t,{dir:0});assert.equal(f.kind,'idle2');for(let t=12050;t<=14000;t+=50)f=T.step(c,t,{dir:0});assert.equal(f.kind,'idle');assert.equal(c.next,24000);
 for(let d=0;d<8;d++)for(let i=0;i<4;i++){let x=T.dive(d,true,i*180);assert.deepEqual([x.row,x.col,x.w,x.h],[d,i,40,40]);}
 console.log('Idle 2 timing, directions, cancel, cooldown, run and dive validated.');
+for(let d=0;d<8;d++){const cfg=T.config('solana');assert.equal(cfg.runCounts[d],([0,4].includes(d)?4:6));let c=T.clock();let f=T.step(c,0,{dir:d,moving:true,phase:.999,gender:'solana'});assert.equal(f.col,5+cfg.runCounts[d]);for(let t=0;t<=12000;t+=100)f=T.step(c,t,{dir:d,gender:'solana'});assert.equal(f.kind,[0,4,5,6,7].includes(d)?'idle2':'idle');}
+assert.ok(T.urls('','solana').boat.includes('sentado-hitomi'));assert.ok(T.urls('','piedro').boat.includes('sentado-piedro'));assert.ok(!T.urls('','solana').dive);
+console.log('Hitomi direction counts, canonical Idle2, both boats and absence of native female Dive validated.');

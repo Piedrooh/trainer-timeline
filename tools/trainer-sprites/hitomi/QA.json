@@ -1,0 +1,335 @@
+{
+  "source_sha256": "e77596deca0ec5a987f159eca1958003915281f13351baf9c0b953aaa306c81f",
+  "source_size": [
+    256,
+    296
+  ],
+  "source_unique_rgb": 26,
+  "native_exports": {
+    "Hitomi-Corrida": {
+      "frames": 26,
+      "tags": 5,
+      "exact_rgba_export": true,
+      "original_rgb_only": true,
+      "binary_alpha": true,
+      "one_connected_component_each": true,
+      "minimum_margin_ltrb": [
+        12,
+        6,
+        4,
+        5
+      ],
+      "durations_exact": true
+    },
+    "Hitomi-Corrida-Refletida": {
+      "frames": 18,
+      "tags": 3,
+      "exact_rgba_export": true,
+      "original_rgb_only": true,
+      "binary_alpha": true,
+      "one_connected_component_each": true,
+      "minimum_margin_ltrb": [
+        4,
+        6,
+        12,
+        5
+      ],
+      "durations_exact": true
+    },
+    "Hitomi-Repouso": {
+      "frames": 5,
+      "tags": 5,
+      "exact_rgba_export": true,
+      "original_rgb_only": true,
+      "binary_alpha": true,
+      "one_connected_component_each": true,
+      "minimum_margin_ltrb": [
+        13,
+        8,
+        12,
+        5
+      ],
+      "durations_exact": true
+    },
+    "Hitomi-Repouso-Refletido": {
+      "frames": 3,
+      "tags": 3,
+      "exact_rgba_export": true,
+      "original_rgb_only": true,
+      "binary_alpha": true,
+      "one_connected_component_each": true,
+      "minimum_margin_ltrb": [
+        13,
+        8,
+        14,
+        5
+      ],
+      "durations_exact": true
+    },
+    "Hitomi-Acoes": {
+      "frames": 73,
+      "tags": 9,
+      "exact_rgba_export": true,
+      "original_rgb_only": true,
+      "binary_alpha": true,
+      "one_connected_component_each": true,
+      "minimum_margin_ltrb": [
+        7,
+        3,
+        7,
+        5
+      ],
+      "durations_exact": true
+    },
+    "Hitomi-Poses": {
+      "frames": 39,
+      "tags": 39,
+      "exact_rgba_export": true,
+      "original_rgb_only": true,
+      "binary_alpha": true,
+      "one_connected_component_each": true,
+      "minimum_margin_ltrb": [
+        7,
+        3,
+        7,
+        5
+      ],
+      "durations_exact": true
+    }
+  },
+  "gifs": {
+    "Hitomi-Corrida-Refletida.gif": {
+      "frames": 6,
+      "unique_frames": 6,
+      "duration_ms": 660,
+      "width": 360,
+      "height": 174
+    },
+    "Hitomi-Corrida.gif": {
+      "frames": 6,
+      "unique_frames": 6,
+      "duration_ms": 660,
+      "width": 600,
+      "height": 174
+    },
+    "Hitomi-Repouso-Refletido.gif": {
+      "frames": 1,
+      "unique_frames": 1,
+      "duration_ms": 1000,
+      "width": 360,
+      "height": 174
+    },
+    "Hitomi-Repouso.gif": {
+      "frames": 1,
+      "unique_frames": 1,
+      "duration_ms": 1000,
+      "width": 600,
+      "height": 174
+    },
+    "Hitomi-bracos_abertos_costas.gif": {
+      "frames": 7,
+      "unique_frames": 4,
+      "duration_ms": 1400,
+      "width": 160,
+      "height": 176
+    },
+    "Hitomi-bracos_abertos_diagonal.gif": {
+      "frames": 7,
+      "unique_frames": 4,
+      "duration_ms": 1400,
+      "width": 160,
+      "height": 176
+    },
+    "Hitomi-bracos_abertos_frente.gif": {
+      "frames": 7,
+      "unique_frames": 4,
+      "duration_ms": 1400,
+      "width": 160,
+      "height": 176
+    },
+    "Hitomi-bracos_erguidos.gif": {
+      "frames": 9,
+      "unique_frames": 5,
+      "duration_ms": 1640,
+      "width": 160,
+      "height": 176
+    },
+    "Hitomi-comando_diagonal.gif": {
+      "frames": 12,
+      "unique_frames": 7,
+      "duration_ms": 2000,
+      "width": 160,
+      "height": 176
+    },
+    "Hitomi-comando_frontal.gif": {
+      "frames": 11,
+      "unique_frames": 6,
+      "duration_ms": 1880,
+      "width": 160,
+      "height": 176
+    },
+    "Hitomi-corrida_N.gif": {
+      "frames": 4,
+      "unique_frames": 3,
+      "duration_ms": 440,
+      "width": 160,
+      "height": 176
+    },
+    "Hitomi-corrida_NW.gif": {
+      "frames": 6,
+      "unique_frames": 5,
+      "duration_ms": 660,
+      "width": 160,
+      "height": 176
+    },
+    "Hitomi-corrida_S.gif": {
+      "frames": 4,
+      "unique_frames": 3,
+      "duration_ms": 440,
+      "width": 160,
+      "height": 176
+    },
+    "Hitomi-corrida_SW.gif": {
+      "frames": 6,
+      "unique_frames": 6,
+      "duration_ms": 660,
+      "width": 160,
+      "height": 176
+    },
+    "Hitomi-corrida_W.gif": {
+      "frames": 6,
+      "unique_frames": 6,
+      "duration_ms": 660,
+      "width": 160,
+      "height": 176
+    },
+    "Hitomi-corrida_espelho_E.gif": {
+      "frames": 6,
+      "unique_frames": 6,
+      "duration_ms": 660,
+      "width": 160,
+      "height": 176
+    },
+    "Hitomi-corrida_espelho_NE.gif": {
+      "frames": 6,
+      "unique_frames": 5,
+      "duration_ms": 660,
+      "width": 160,
+      "height": 176
+    },
+    "Hitomi-corrida_espelho_SE.gif": {
+      "frames": 6,
+      "unique_frames": 6,
+      "duration_ms": 660,
+      "width": 160,
+      "height": 176
+    },
+    "Hitomi-gesto_costas.gif": {
+      "frames": 8,
+      "unique_frames": 5,
+      "duration_ms": 1520,
+      "width": 160,
+      "height": 176
+    },
+    "Hitomi-gesto_perfil.gif": {
+      "frames": 5,
+      "unique_frames": 3,
+      "duration_ms": 1160,
+      "width": 160,
+      "height": 176
+    },
+    "Hitomi-giro_frente_costas.gif": {
+      "frames": 7,
+      "unique_frames": 4,
+      "duration_ms": 1400,
+      "width": 160,
+      "height": 176
+    }
+  },
+  "targeted_fix": {
+    "poses_changed": [
+      33
+    ],
+    "action_frames_changed": [
+      53,
+      57
+    ],
+    "diagonal_gif_frames_changed": [
+      1,
+      5
+    ],
+    "other_gifs_byte_identical": true,
+    "other_poses_and_action_frames_RGBA_identical": true,
+    "other_four_sources_byte_identical": true,
+    "hair_source_restored": [
+      208,
+      260,
+      226,
+      288
+    ],
+    "arm_source": [
+      224,
+      260,
+      232,
+      269
+    ],
+    "arm_offset": [
+      13,
+      11
+    ]
+  },
+  "runtime": {
+    "crop": [
+      4,
+      3,
+      36,
+      43
+    ],
+    "no_opaque_pixels_lost": true,
+    "atlas": [
+      384,
+      600
+    ],
+    "cell": [
+      32,
+      40
+    ],
+    "anchor": [
+      16,
+      36
+    ],
+    "portrait": [
+      24,
+      32
+    ],
+    "portrait_no_pixels_lost": true
+  },
+  "first_frame_fix": {
+    "action_frame_zero_index": 52,
+    "runtime_cell_index": 148,
+    "gif_frames_changed": [
+      0
+    ],
+    "source_head_pose": 17,
+    "native_head_rect": [
+      192,
+      191,
+      209,
+      207
+    ],
+    "all_other_frames_unchanged": true,
+    "other_gifs_byte_identical": true,
+    "runtime_export_exact_rgba": true
+  },
+  "closing_frame_fix": {
+    "action_frame_zero_index": 58,
+    "runtime_cell_index": 154,
+    "gif_frames_changed": [
+      6
+    ],
+    "closing_frame_equals_first_RGBA": true,
+    "all_other_frames_unchanged": true,
+    "other_gifs_byte_identical": true,
+    "runtime_export_exact_rgba": true
+  }
+}

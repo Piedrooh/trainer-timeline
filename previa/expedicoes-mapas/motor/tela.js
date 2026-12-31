@@ -21,13 +21,13 @@
     try { var D = g.getImageData(0, 0, o.width, o.height), a = D.data; for (var i = 0; i < a.length; i += 4) { if (!a[i + 3]) continue; var m = (a[i] + a[i + 1] + a[i + 2]) / 3; a[i] = m + (a[i] - m) * 1.12 + 6; a[i + 1] = (m + (a[i + 1] - m) * 1.12) * 1.12 + 12; a[i + 2] = (m + (a[i + 2] - m) * 1.12) * 1.2 + 18; } g.putImageData(D, 0, 0); } catch (e) { } return o; }
   function atores(op, agua) {
     var C = op.companheiro, w = C.w, soma = w[3].reduce(function (a, b) { return a + b; }, 0) / 60 || 1, A = { eu: 'treinador', atores: {} };
-    var novo=op.eu.novo?Promise.all([solta(op.eu.novo.land),solta(op.eu.novo.dive)]).catch(function(){return null;}):Promise.resolve(null);
+    var novo=op.eu.novo?Promise.all([solta(op.eu.novo.land),op.eu.novo.dive?solta(op.eu.novo.dive):Promise.resolve(null)]).catch(function(){return null;}):Promise.resolve(null);
     return Promise.all([solta(C.src), solta(op.eu.src),novo]).then(function (r) {
       var c = folha(r[0], w[0], w[1], w[2], w[4].length, w[5] || 0), e = folha(r[1], 24, 32, Math.floor(r[1].naturalWidth / 24), 8, 0), I = { 'ator-comp.png': c, 'ator-treinador.png': e };
       if (agua) { I['ator-comp-agua.png'] = azul(c); I['ator-treinador-agua.png'] = azul(e); }
       A.atores.comp = { fw: w[0], fh: w[1], n: [w[2]], k: C.k || 1, pes: [0, 1, 2, 3, 4, 5, 6, 7].map(function (d) { return w[4][d < w[4].length ? d : 0] || 0; }), alt: C.alto, larg: C.largo, ritmo: w[2] / soma / 6 };
       A.atores.treinador = { fw: 24, fh: 32, n: op.eu.n, k: op.eu.k, eu: 1 };
-      if(r[2]){A.atores.treinador.novo=1;I['ator-treinador-land.png']=r[2][0];I['ator-treinador-dive.png']=azul(r[2][1]);}
+      if(r[2]){A.atores.treinador.novo=1;A.atores.treinador.gender=op.eu.gender||'piedro';A.atores.treinador.dive=!!r[2][1];I['ator-treinador-land.png']=r[2][0];if(r[2][1])I['ator-treinador-dive.png']=r[2][1];}
       return { A: A, I: I };
     });
   }
@@ -61,7 +61,7 @@
       if (fim) return;if(op.valido&&!op.valido()){termina();return;} A = r[1].A; I = Object.assign({}, r[0].I, r[1].I); var C = op.companheiro, comp = Object.assign({ id: 'comp', rotulo: C.nome }, A.atores.comp); comp[X.habilidade.id] = true;
       if (op.aoEntrar && op.aoEntrar()===false) {termina();return;}
       J = new raiz.Expedicao.Jogo(r[0].M, { expedicao: X, companheiro: comp, descobertas: op.achadas || [], direto: true, semente: Date.now() & 65535, evento: function (n, v) { if (n === 'descoberta' && op.aoAchar && op.aoAchar(v)===false) {J.diz('Não foi possível guardar a descoberta. Volte e tente novamente.',5);pedeSaida();} if (n === 'mudou' && op.som) op.som(X.habilidade.id); } });
-      J.noIdle2=matchMedia('(prefers-reduced-motion: reduce)').matches;api.jogo = J; D.classList.add('pronta'); rodando = true; ant = performance.now(); raf=requestAnimationFrame(quadro);
+      J.novoTrainer=!!A.atores.treinador.novo;J.noIdle2=matchMedia('(prefers-reduced-motion: reduce)').matches;api.jogo = J; D.classList.add('pronta'); rodando = true; ant = performance.now(); raf=requestAnimationFrame(quadro);
     }).catch(function (e) { console.warn('Expedição não abriu', e); termina(true); });
     var api = dentro = { fecha: function () { termina(); }, jogo: null, tela: function () { return { S: S, vw: vw, vh: vh }; } };
     return api;

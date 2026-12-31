@@ -1,0 +1,95 @@
+{
+  "paths": {
+    "land": "img/reserva/treinador/hitomi-land-a33c0b59.png",
+    "portrait": "img/reserva/treinador/hitomi-portrait-08d6584d.png",
+    "gestures": "img/reserva/treinador/hitomi-gestures-f77b86df.png",
+    "boat": "img/reserva/barco/sentado-hitomi-7252df9e.png"
+  },
+  "clips": {
+    "0": {
+      "start": 0,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    "7": {
+      "start": 11,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    "6": {
+      "start": 31,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    "5": {
+      "start": 23,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    "4": {
+      "start": 59,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    }
+  },
+  "runCounts": [
+    4,
+    6,
+    6,
+    6,
+    4,
+    6,
+    6,
+    6
+  ],
+  "idleStatic": true,
+  "runFrameMs": 110,
+  "idleDurations": [
+    1000
+  ],
+  "idle2FirstMs": 12000,
+  "idle2RepeatMs": 24000
+}
