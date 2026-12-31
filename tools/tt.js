@@ -1862,7 +1862,7 @@ function RanchV3(profiles, options) {
   function passoBarco(){var B=BARCO;if(!B||DESC)return;var t=!EU||EU.pulo||JOGO||MENU?'':EU.nav?B.v<20&&margem()?'Descer':'':distBarco()<58?'Subir':'';
     if(t!==B.pt){B.pt=t;if(B.pil){B.pil.remove();B.pil=null;}
       if(t){B.pil=pilula('menu-barco');var b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',t==='Subir'?'Subir na lancha':'Descer da lancha');b.addEventListener('click',function(){if(EU&&EU.nav)desce();else embarca();});B.pil.appendChild(b);B.pil.style.transformOrigin='50% 100%';B.pk='';}}
-    if(B.pil){var y=B.y-(EU.nav?34:30),k=Math.round(B.x)+','+Math.round(y)+','+S;if(k!==B.pk){B.pk=k;B.pil.style.transform='translate3d('+Math.round(B.x)+'px,'+Math.round(y)+'px,0) translate(-50%,-100%) scale('+(1/S).toFixed(4)+')';}}}
+    if(B.pil){var y=B.y-(EU.nav?COMP&&COMP.bordo?Math.cos(B.ang*Math.PI/180)>.3?56:42:34:30),k=Math.round(B.x)+','+Math.round(y)+','+S;if(k!==B.pk){B.pk=k;B.pil.style.transform='translate3d('+Math.round(B.x)+'px,'+Math.round(y)+'px,0) translate(-50%,-100%) scale('+(1/S).toFixed(4)+')';}}}
   function andaEu(dt){if(!EU)return;var vx=0,vy=0;
     if(EU.pulo){passoPuloEu(dt);return;}
     if(EU.nav){andaBarco(dt);return;}
