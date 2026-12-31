@@ -254,4 +254,5 @@ html.modo-jogo .fi-top{grid-template-columns:84px minmax(0,1fr) 44px}
  .mj-topo{margin-right:calc(-16px - env(safe-area-inset-right));padding-right:calc(10px + env(safe-area-inset-right))}
  html.modo-jogo .reserva .garden-panel{left:auto;right:calc(12px + env(safe-area-inset-right));bottom:calc(68px + env(safe-area-inset-bottom));width:320px}
  html.modo-jogo .toast{right:auto;max-width:calc(100vw - 210px)}
+ html.modo-jogo .medidor{max-width:calc(100vw - 210px)}
 }
