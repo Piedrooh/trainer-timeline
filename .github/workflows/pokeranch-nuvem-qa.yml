@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [regras, nuvem, vinculada, persistencia, navegador, avisos]
+        parte: [regras, dojo, nuvem, vinculada, persistencia, navegador, avisos]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -27,6 +27,7 @@ jobs:
             vinculada) export FOTO="$RUNNER_TEMP/telas"; mkdir -p "$FOTO"; node tests/beta/data.cjs && node tests/beta/vinculada-browser.cjs;;
             regras) node tests/beta/regras-emulador.cjs monta "$RUNNER_TEMP/regras"; T="$PWD/tests/beta/regras-emulador.cjs"; cd "$RUNNER_TEMP/regras"; npx --yes firebase-tools@13 emulators:exec --only firestore --project demo-rancho "node $T";;
             nuvem) export FOTO="$RUNNER_TEMP/telas"; mkdir -p "$FOTO"; node tools/test-ranch-nuvem.cjs && node tests/beta/nuvem-browser.cjs;;
+            dojo) node tools/test-dojo-browser.cjs;;
             avisos) node tests/open-world/update-browser.cjs && node tests/open-world/backup-browser.cjs && node tests/open-world/expeditions-save-browser.cjs;;
             persistencia) node tests/open-world/persistence-browser.cjs && DESKTOP=1 node tests/open-world/persistence-browser.cjs && PWA=1 node tests/open-world/persistence-browser.cjs;;
             navegador) node tests/open-world/browser.cjs;;
