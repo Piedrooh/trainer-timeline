@@ -11,7 +11,7 @@ self.addEventListener('install',function(e){
     var queue=first.concat(FILES.filter(function(p){return first.indexOf(p)<0;}));
     function batch(){if(!queue.length)return Promise.resolve();return c.addAll(queue.splice(0,4).map(nova)).then(batch);}
     // A aba Expedições muda sem trocar de nome: confere com o site em vez de reaproveitar a cópia de até 10 minutos.
-    function nova(p){return /^expedicoes\//.test(p)?new Request(p,{cache:'no-cache'}):p;}
+    function nova(p){return /^(?:expedicoes|dojo)\//.test(p)?new Request(p,{cache:'no-cache'}):p;}
     return batch();
   }).then(function(){
     // Atualiza apenas o treinador, sem apagar os mapas já baixados.
