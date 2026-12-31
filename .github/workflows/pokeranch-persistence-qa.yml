@@ -1,0 +1,41 @@
+name: PokeRanch integration QA
+on:
+  push:
+    branches: ['codex/pr-007-integration']
+    paths:
+      - '.github/workflows/pokeranch-persistence-qa.yml'
+      - 'tests/open-world/persistence-browser.cjs'
+      - 'tests/open-world/performance-browser.cjs'
+      - 'tests/open-world/performance.cjs'
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install pinned test-only dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pokeranch-qa" --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          node "$RUNNER_TEMP/pokeranch-qa/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Run local regression and equivalence tests
+        run: |
+          for file in tools/test-ranch-{diary,garden,motor,steps,water,persistence}.cjs; do node "$file" || exit 1; done
+          node tests/open-world/engine.cjs
+          node tests/open-world/performance.cjs
+          python3 tools/test-page-bundles.py
+      - name: Run persistence tests in Chromium
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pokeranch-qa/node_modules"
+          node tools/test-ranch-persistence.cjs
+          node tests/open-world/persistence-browser.cjs
+          DESKTOP=1 node tests/open-world/persistence-browser.cjs
+          PWA=1 node tests/open-world/persistence-browser.cjs
+      - name: Record frame metrics with synthetic populations
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pokeranch-qa/node_modules"
+          ROSTER=100 node tests/open-world/performance-browser.cjs
+          ROSTER=500 node tests/open-world/performance-browser.cjs
