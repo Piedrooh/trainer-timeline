@@ -81,8 +81,9 @@
     return r.json();
   }
   async function loadCatalog() {
-    if(state.games.length && state.species.length) return;
-    const [games, species]=await Promise.all([fetchJson('games.json'),fetchJson('../especies.json')]);
+    if(state.games.length && state.species.length && state.cardTemplates) return;
+    const [games, species, legacy]=await Promise.all([fetchJson('games.json'),fetchJson('../especies.json'),fetchJson('trainer-card-templates.json')]);
+    if(!legacy?.templates||!legacy?.mapping)throw new Error('Modelos de Trainer Card indisponíveis');state.cardTemplates=legacy;
     if(!Array.isArray(games)||!games.length||!Array.isArray(species)||!species.length) throw new Error('Catálogo inválido');
     state.games=games.filter(g=>g && /^[a-z0-9-]+$/.test(g.id) && typeof g.title==='string' && safeAsset(g.cover) && Array.isArray(g.portraits) && g.portraits.some(p=>p && safeAsset(p.src)));
     state.species=species.filter(e=>Array.isArray(e)&& Number.isInteger(e[0]) && typeof e[1]==='string');
@@ -146,6 +147,7 @@
   function renderCatalog() {
     if(!state.user) return;
     const grid=$('games-grid'); grid.replaceChildren();
+    text('catalog-total','');
     if(!state.games.length) { text('catalog-status','Carregando catálogo…'); return; }
     if(!state.cardsLoaded) { statusWithRetry('Ainda não foi possível carregar seus Trainer Cards.',()=>reloadCards(true)); return; }
     const q=norm($('game-search').value);
@@ -157,7 +159,9 @@
     if(state.tab==='games') found.forEach(g=>frag.append(tile(g,null)));
     else found.forEach(c=>frag.append(tile(gameFor(c.gameId),c)));
     grid.append(frag);
-    text('catalog-status',found.length||old.length?'':state.tab==='mine'&&!state.cards.length&&!state.legacy.length?'Você ainda não criou nenhum card. Escolha um jogo em Todos os jogos.':'Nenhum resultado encontrado.');
+    const count=found.length+old.length;
+    text('catalog-total',count+' '+(state.tab==='games'?(count===1?'jogo':'jogos'):(count===1?'card':'cards')));
+    text('catalog-status',count?'':state.tab==='mine'&&!state.cards.length&&!state.legacy.length?'Você ainda não criou nenhum card. Escolha um jogo em Todos os jogos.':'Nenhum resultado encontrado.');
   }
   async function reloadCards(deepLink) {
     const current=state.epoch;
@@ -172,7 +176,7 @@
       const legacy=linked?await loadLegacy():[];
       if(current!==state.epoch||!state.user) return;
       state.cards=list; state.legacy=legacy;
-      $('ranch-link').href=linked?'../rancho.html?conta=beta':'../rancho.html?beta=1';
+      ['ranch-link','ranch-mini'].forEach(id=>{$(id).href=linked?'../rancho.html?conta=beta':'../rancho.html?beta=1';});
       state.cardsLoaded=true;
       if(linked&&!state.linkedShown&&!state.draft) { state.linkedShown=true; setTab('mine'); } else renderCatalog();
       if(deepLink) {
@@ -191,15 +195,15 @@
   function onAuth(user, error) {
     if(!error && user && state.user && state.user.uid && state.user.uid===user.uid) return;
     ++state.epoch;
-    state.user=error?null:user||null;state.authFailure=!!error; state.cards=[];state.legacy=[];state.linkedShown=false;state.cardsLoaded=false;state.busy=false;$('ranch-link').href='../rancho.html?beta=1';
+    state.user=error?null:user||null;state.authFailure=!!error; state.cards=[];state.legacy=[];state.linkedShown=false;state.cardsLoaded=false;state.busy=false;['ranch-link','ranch-mini'].forEach(id=>{$(id).href='../rancho.html?beta=1';});
     state.draft=null;state.game=null;state.dirty=false;state.original='';
     if($('pokemon-dialog').open)$('pokemon-dialog').close();
     clearTimeout(state.toastTimer);$('toast').hidden=true;text('toast','');
     // Remove the previous account's editor content from the DOM as well as memory.
     ['trainer-name','trainer-id','nickname','species-search'].forEach(id=>{$(id).value='';});
-    ['pokemon-rows','preview-team','portrait-choice','picked-icon','species-results'].forEach(id=>$(id).replaceChildren());
-    ['selected-portrait','preview-portrait','selected-cover'].forEach(id=>image($(id),'',''));
-    ['preview-name','preview-id','preview-version','preview-region','selected-game-name','picked-name','picked-types'].forEach(id=>text(id,''));
+    ['pokemon-rows','card-preview','portrait-choice','portrait-gallery','picked-icon','species-results'].forEach(id=>$(id).replaceChildren());state.legacyView=null;
+    ['selected-portrait','selected-cover'].forEach(id=>image($(id),'',''));
+    ['selected-game-name','picked-name','picked-types'].forEach(id=>text(id,''));
     errorBox('editor-error','');errorBox('pokemon-error','');
     state.picked=null;state.editingPokemon=-1;
     $('games-grid').replaceChildren();
@@ -219,7 +223,12 @@
     state.busy=!!busy;
     $('save-card').disabled=!!busy; $('delete-card').disabled=!!busy; $('add-pokemon').disabled=!!busy;
     $('trainer-name').disabled=!!busy; $('trainer-id').disabled=!!busy; $('portrait-choice').disabled=!!busy;
-    text('save-card',busy?'Salvando…':'Salvar Trainer Card');
+    $('portrait-gallery').querySelectorAll('button').forEach(b=>{b.disabled=!!busy;});
+    text('save-card',busy?'Salvando…':'Salvar Trainer Card');updateEditorStatus();
+  }
+  function updateEditorStatus() {
+    const el=$('editor-state');el.textContent=state.busy?'Salvando…':state.dirty?'Alterações não salvas':state.draft?.id?'Card salvo':'Novo card';
+    el.classList.toggle('dirty',!!state.dirty&&!state.busy);
   }
   function showCatalog() {
     $('editor-screen').hidden=true; $('catalog-screen').hidden=false; $('app-main').classList.remove('is-editor');
@@ -236,6 +245,7 @@
   function openEditor(game, saved) {
     if(!state.user||!state.cardsLoaded||!game||!game.portraits?.length) return;
     if(state.draft&&!leaveEditor()) return;
+    clearTimeout(state.toastTimer);$('toast').hidden=true;text('toast','');
     state.game=game; state.draft=saved?clone(saved):{gameId:game.id,trainerName:'',trainerId:'',portrait:game.portraits[0].id,pokemon:[]};
     state.draft.pokemon=Array.isArray(state.draft.pokemon)?state.draft.pokemon:[];
     state.original=JSON.stringify(state.draft); state.dirty=false;
@@ -250,7 +260,7 @@
     choices.value=state.draft.portrait||choices.options[0]?.value||'';
     if(!choices.value&&choices.options[0])choices.selectedIndex=0;
     state.draft.portrait=choices.value;
-    state.original=JSON.stringify(state.draft);
+    renderPortraitGallery();state.original=JSON.stringify(state.draft);
     $('delete-card').hidden=!saved; setSaveBusy(false);errorBox('editor-error','');
     applyTheme(game);renderRoster();renderPreview();
     window.scrollTo(0,0);
@@ -260,27 +270,50 @@
     state.draft.trainerName=clean($('trainer-name').value);
     state.draft.trainerId=clean($('trainer-id').value);
     state.draft.portrait=$('portrait-choice').value;
-    state.dirty=JSON.stringify(state.draft)!==state.original;
+    state.dirty=JSON.stringify(state.draft)!==state.original;updateEditorStatus();
+  }
+  function renderPortraitGallery() {
+    const gallery=$('portrait-gallery');gallery.replaceChildren();
+    (state.game?.portraits||[]).filter(p=>safeAsset(p.src)).forEach(p=>{
+      const b=make('button','portrait-option');b.type='button';b.dataset.portraitId=p.id;
+      b.setAttribute('aria-label','Escolher '+clean(p.label));
+      const img=make('img');img.src=safeAsset(p.src);img.alt='';img.style.imageRendering=p.pixel===false?'auto':'pixelated';
+      b.append(img,make('span','portrait-option-name',clean(p.label)),make('span','portrait-check','✓'));
+      b.addEventListener('click',()=>{if(state.busy)return;$('portrait-choice').value=p.id;syncFields();renderPreview(true);});
+      gallery.append(b);
+    });
+  }
+  function updatePortraitGallery() {
+    $('portrait-gallery').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.portraitId===state.draft?.portrait)));
   }
   function applyTheme(game) {
-    const el=$('card-preview'), t=game.theme||{};
-    const accent=safeHex(t.accent,'#b48819');
-    const panel=safeHex(t.panel,'#132849');
-    el.dataset.style=game.id==='legends-arceus'?'hisui':t.style==='modern'?'modern':t.generation==='gen1'||t.generation==='gen2'?'gb':t.generation==='gen3'?'gba':'pixel';
-    el.dataset.font=t.font==='round'?'modern':'pixel';
-    el.style.setProperty('--theme-accent',accent);
-    el.style.setProperty('--theme-panel',panel);
-    el.style.setProperty('--theme-border',panel);
-    el.style.setProperty('--theme-text',safeHex(t.text,'#f8f8f8'));
-    const bg=safeHex(t.background,'#cddbe2');
-    el.style.setProperty('--card-bg','linear-gradient(125deg,'+bg+','+accent+')');
-    const map=safeAsset(t.map);el.style.setProperty('--map',map?'url("'+map+'")':'none');
-    if(accent.length===7){
-      const rgb=[1,3,5].map(i=>parseInt(accent.slice(i,i+2),16));
-      const bright=(rgb[0]*299+rgb[1]*587+rgb[2]*114)/1000;
-      el.style.setProperty('--theme-header-text',bright>181?'#172b2d':'#fff');
+    const entry=state.cardTemplates.mapping[game.id],layout=state.cardTemplates.templates[entry?.template];
+    if(!layout)throw new Error('Modelo visual indisponível');
+    const frame=$('card-preview');frame.replaceChildren();
+    const wrapper=make('div','legacy-card');wrapper.dataset.template=entry.template;
+    wrapper.style.width=layout.width+'px';
+    // This HTML is compile-time, sanitized from the existing Alpha repository.
+    // Never interpolate account data into markup; below all values use textContent.
+    const template=document.createElement('template');template.innerHTML=layout.canvas;
+    wrapper.append(template.content.cloneNode(true));frame.append(wrapper);
+    const role=n=>wrapper.querySelector('[data-legacy="'+n+'"]');
+    if(!entry.exact) {
+      const accent=safeHex(game.theme?.accent,'#C89A1C');
+      if(entry.template!=='hisui'){role('title').style.background=accent;role('team-label').style.background=accent;}
     }
+    state.legacyView={entry,layout,wrapper,role,height:layout.height};
+    frame.dataset.style=entry.template;
+    frame.dataset.exact=String(entry.exact);
+    frame.setAttribute('aria-label','Trainer Card de Pokémon '+game.title);
+    fitLegacyCard();
   }
+  function fitLegacyCard() {
+    const v=state.legacyView;if(!v)return;
+    const frame=$('card-preview'),scale=Math.min(1,frame.clientWidth/v.layout.width);
+    if(scale>0){v.wrapper.style.transform='scale('+scale+')';frame.style.height=Math.ceil(v.height*scale)+'px';}
+  }
+  if(typeof ResizeObserver==='function')new ResizeObserver(fitLegacyCard).observe($('card-preview'));
+  else window.addEventListener('resize',fitLegacyCard);
   function renderRoster() {
     if(!state.draft)return;
     const list=state.draft.pokemon, rows=$('pokemon-rows');rows.replaceChildren();
@@ -294,42 +327,56 @@
       const name=make('b',null,clean(p.nickname)||clean(p.species));
       const e=speciesFor(p), auto=AUTO[e?.[2]?.[0]]||'campo';
       const habitat=p.habitat==='auto'||!p.habitat?(HABITATS[auto]+' (auto)'):(HABITATS[p.habitat]||p.habitat);
-      const info=[clean(p.species), 'Nature '+(p.nature||'Hardy'),habitat]; if(p.shiny)info.push('Shiny ✦');
-      detail.append(name,make('small',null,info.join(' · ')));
-      const edit=make('button','edit','Editar ›');edit.type='button';edit.addEventListener('click',()=>openPokemon(i));
+      const headline=make('div','poke-name');headline.append(name);
+      if(p.shiny){const shiny=make('span','shiny-badge','✦');shiny.title='Shiny';headline.append(shiny);}
+      const info=[...(clean(p.nickname)&&clean(p.nickname)!==clean(p.species)?[clean(p.species)]:[]),p.nature||'Hardy',habitat];
+      detail.append(headline,make('small','poke-meta',info.join(' · ')));
+      const edit=make('button','edit');edit.type='button';edit.title='Editar '+name.textContent;edit.setAttribute('aria-label',edit.title);edit.append(make('span','nav-icon edit-icon'));edit.addEventListener('click',()=>openPokemon(i));
       row.append(icon,detail,edit);frag.append(row);
     }); rows.append(frag);
   }
+  function legacyPokemonImage(img,p) {
+    const e=speciesFor(p);const paths=[];
+    if(e&&typeof window.ttRetrato==='function') paths.push(window.ttRetrato({dex:e[0],fm:e[6]||'',f:e[5],shiny:!!p.shiny,sid:e[4]}));
+    paths.push(...spriteUrls(p));
+    let i=0;img.alt=(p.shiny?'Shiny ':'')+clean(p.species);img.referrerPolicy='no-referrer';img.loading='lazy';
+    img.onerror=()=>{if(i<paths.length)img.src=paths[i++];else{img.onerror=null;img.removeAttribute('src');img.alt=clean(p.species);}};
+    if(paths.length)img.src=paths[i++];
+  }
   function renderPreview(fieldsOnly) {
-    if(!state.draft||!state.game)return;
-    const d=state.draft,g=state.game;
-    text('preview-name',(d.trainerName||'TREINADOR').toUpperCase());
-    text('preview-id','ID No. '+(d.trainerId||'—'));
-    text('preview-version',g.title.toUpperCase());text('preview-region',clean(g.region).toUpperCase());
-    const portrait=g.portraits.find(p=>p.id===d.portrait)||g.portraits[0];
-    const src=safeAsset(portrait?.src);
-    if($('selected-portrait').getAttribute('src')!==src) image($('selected-portrait'),src,clean(portrait?.label));
-    if($('preview-portrait').getAttribute('src')!==src)image($('preview-portrait'),src,clean(portrait?.label));
-    // Older games use native pixel sprites; later protagonists use official art.
-    ['selected-portrait','preview-portrait'].forEach(id=>{$(id).style.imageRendering=portrait?.pixel===false?'auto':'pixelated';});
-    if(fieldsOnly)return;
-    const team=$('preview-team');team.replaceChildren();
-    const frag=document.createDocumentFragment();
-    const count=Math.max(6,Math.ceil(d.pokemon.length/6)*6);
-    for(let i=0;i<count;i++) {
-      const pk=d.pokemon[i],slot=make('div','pk-slot'),win=make('div','win'+(!pk?' empty':''));
-      if(pk){const sp=make('span','sprite-tile');spriteInto(sp,pk);win.append(sp);}
-      else win.textContent='+';
-      const label=make('div','win desc',pk?(clean(pk.nickname)||clean(pk.species)):'—');label.title=label.textContent;
-      slot.append(win,label);frag.append(slot);
+    if(!state.draft||!state.game||!state.legacyView)return;
+    const d=state.draft,g=state.game,v=state.legacyView,{role,layout}=v;
+    role('name').textContent=(d.trainerName||'TREINADOR').toUpperCase();
+    role('id').textContent='ID No. '+(d.trainerId||'—');
+    role('version').textContent='Pokémon '+g.title;
+    role('region').textContent=layout.regionLabel;
+    const portrait=g.portraits.find(p=>p.id===d.portrait)||g.portraits[0],src=safeAsset(portrait?.src),im=role('portrait');
+    if(im.getAttribute('src')!==src)image(im,src,clean(portrait?.label));
+    im.style.imageRendering=portrait?.pixel===false?'auto':'pixelated';
+    updatePortraitGallery();if(fieldsOnly)return;
+    const team=role('rows');team.replaceChildren();const amount=Math.max(6,d.pokemon.length),rowCount=Math.ceil(amount/6);
+    for(let r=0;r<rowCount;r++){
+      const row=make('div','legacy-party-row');row.style.cssText=layout.rowStyles[Math.min(r,1)];
+      for(let i=r*6;i<Math.min(amount,(r+1)*6);i++){
+        const t=document.createElement('template');t.innerHTML=layout.slot;const slot=t.content.firstElementChild;
+        slot.classList.add('legacy-slot');
+        const p=d.pokemon[i],img=slot.querySelector('[data-legacy="pokemon"]'),label=slot.querySelector('[data-legacy="nickname"]');
+        if(p){legacyPokemonImage(img,p);label.textContent=clean(p.nickname)||clean(p.species);}
+        else {const empty=make('div','legacy-empty','?');empty.style.width=img.style.width;empty.style.height=img.style.height;img.replaceWith(empty);label.textContent='—';}
+        label.title=label.textContent;row.append(slot);
+      }
+      team.append(row);
     }
-    team.append(frag);
+    v.height=layout.height+Math.max(0,rowCount-2)*(v.entry.template==='hisui'?194:188);
+    v.wrapper.firstElementChild.style.height=v.height+'px';role('content').style.height=v.height+'px';
+    v.wrapper.style.height=v.height+'px';fitLegacyCard();
   }
   function renderSpecies() {
     const q=norm($('species-search').value), digits=q.replace(/^#/,'');
     const hits=state.species.filter(e=>norm(e[1]).includes(q)||(/^\d+$/.test(digits)&&Number(e[0])===Number(digits)));
     text('species-count',hits.length+' '+(hits.length===1?'espécie ou forma':'espécies e formas'));
     const list=$('species-results');list.replaceChildren();
+    const selected=!!state.picked&&q===norm(state.picked[1]);list.hidden=selected;$('species-count').hidden=selected;if(selected)return;
     const frag=document.createDocumentFragment();
     hits.slice(0,state.speciesLimit).forEach(e=>{
       const btn=make('button','species-result');btn.type='button';
@@ -434,7 +481,7 @@
     if(state.draft&&!leaveEditor())return;
     try{await api.signOut();}catch(e){toast(errorText(e,'Não foi possível sair da conta.'));}
   });
-  $('ranch-link').addEventListener('click',e=>{if(state.draft&&!leaveEditor())e.preventDefault();});
+  ['ranch-link','ranch-mini'].forEach(id=>$(id).addEventListener('click',e=>{if(state.draft&&!leaveEditor())e.preventDefault();}));
   $('show-games').addEventListener('click',()=>setTab('games'));
   $('show-mine').addEventListener('click',()=>setTab('mine'));
   $('game-search').addEventListener('input',renderCatalog);
@@ -451,6 +498,7 @@
     if(state.picked&&norm($('species-search').value)!==norm(state.picked[1]))state.picked=null;
     state.speciesLimit=24;renderSpecies();renderPicked();
   });
+  $('change-species').addEventListener('click',()=>{state.picked=null;state.speciesLimit=24;$('species-search').value='';renderSpecies();renderPicked();$('species-search').focus();});
   $('shiny').addEventListener('change',renderPicked);
   $('remove-pokemon').addEventListener('click',()=>{
     if(!state.draft||state.editingPokemon<0)return;

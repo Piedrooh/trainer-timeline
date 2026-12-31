@@ -1,0 +1,234 @@
+{
+  "cellWidth": 32,
+  "cellHeight": 40,
+  "anchor": [
+    16,
+    36
+  ],
+  "columns": 12,
+  "rows": 18,
+  "directionOrder": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "runCounts": [
+    4,
+    6,
+    6,
+    6,
+    4,
+    6,
+    6,
+    6
+  ],
+  "idleStatic": true,
+  "runFrameMs": 110,
+  "idle2ByDirection": {
+    "S": "comando_frontal",
+    "SE": "comando_diagonal_espelho",
+    "E": "gesto_perfil_espelho",
+    "NE": "gesto_costas_espelho",
+    "N": "bracos_abertos_costas",
+    "NW": "gesto_costas",
+    "W": "gesto_perfil",
+    "SW": "comando_diagonal"
+  },
+  "clips": [
+    {
+      "id": "comando_frontal",
+      "start": 96,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    {
+      "id": "comando_diagonal",
+      "start": 108,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    {
+      "id": "gesto_costas",
+      "start": 121,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    {
+      "id": "gesto_perfil",
+      "start": 130,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    {
+      "id": "bracos_erguidos",
+      "start": 139,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    {
+      "id": "bracos_abertos_frente",
+      "start": 146,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    {
+      "id": "bracos_abertos_diagonal",
+      "start": 153,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    {
+      "id": "bracos_abertos_costas",
+      "start": 160,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    {
+      "id": "giro_frente_costas",
+      "start": 167,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    {
+      "id": "comando_diagonal_espelho",
+      "start": 175,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    {
+      "id": "gesto_perfil_espelho",
+      "start": 188,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    },
+    {
+      "id": "gesto_costas_espelho",
+      "start": 197,
+      "durations": [
+        400,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        400
+      ]
+    }
+  ],
+  "portrait": {
+    "cell": [
+      24,
+      34
+    ]
+  },
+  "noDive": true,
+  "source": "https://randomhoohaas.net/spr/az/PokemonRanger2-Hajime.gif"
+}

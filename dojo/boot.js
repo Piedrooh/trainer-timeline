@@ -26,7 +26,7 @@ async function init(event){
   }
   if(!Object.keys(species).length){fail('Nenhum Pokémon deste rancho tem folha disponível. Volte e verifique os Pokémon.');return;}
   window.DOJO_DATA={...data,species,unavailable,preferred:species['m:'+m.preferred]?'m:'+m.preferred:null};
-  const trainer=m.trainer==='solana'?'solana':'piedro';window.DOJO_ASSETS={map:'../img/reserva/cena/dojo-1ece0bd3.webp',trainer:'../img/reserva/treinador/'+trainer+'.png?v=5',sprites};
+  const trainer=m.trainer==='hajime'?'hajime':m.trainer==='solana'?'solana':'piedro';window.DOJO_ASSETS={map:'../img/reserva/cena/dojo-1ece0bd3.webp',trainer:trainer==='hajime'?'../img/reserva/treinador/hajime-portrait-9a00ed36.png':'../img/reserva/treinador/'+trainer+'.png?v=5',trainerNative:trainer==='hajime',sprites};
   window.DOJO_VFX=fx;status.hidden=true;shell.hidden=false;
   const script=document.createElement('script');script.src='ui.js';script.onerror=()=>fail('Treino indisponível agora. Feche e tente novamente.');document.body.append(script);
  }catch(e){console.warn('Dojo manual indisponível',e);fail('Não foi possível preparar o treino. Feche e tente novamente.');}

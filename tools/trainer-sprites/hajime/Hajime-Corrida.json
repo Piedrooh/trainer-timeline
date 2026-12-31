@@ -1,0 +1,1617 @@
+{
+  "cell": [
+    32,
+    40
+  ],
+  "anchor": [
+    16,
+    36
+  ],
+  "frames": [
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          48,
+          40,
+          64,
+          55
+        ],
+        "body": [
+          167,
+          55,
+          183,
+          79
+        ],
+        "placement": [
+          2,
+          -8,
+          8,
+          12,
+          0
+        ],
+        "neck_registration": [
+          0,
+          1
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        0,
+        0,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          80,
+          40,
+          96,
+          55
+        ],
+        "body": [
+          200,
+          55,
+          219,
+          79
+        ],
+        "placement": [
+          2,
+          -6,
+          7,
+          12,
+          0
+        ],
+        "neck_registration": [
+          -1,
+          0
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        32,
+        0,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          64,
+          40,
+          80,
+          55
+        ],
+        "body": [
+          184,
+          55,
+          200,
+          79
+        ],
+        "placement": [
+          2,
+          -8,
+          8,
+          15,
+          0
+        ],
+        "neck_registration": [
+          0,
+          1
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        64,
+        0,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          80,
+          40,
+          96,
+          55
+        ],
+        "body": [
+          200,
+          55,
+          219,
+          79
+        ],
+        "placement": [
+          2,
+          -6,
+          7,
+          12,
+          0
+        ],
+        "neck_registration": [
+          -1,
+          0
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        96,
+        0,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          144,
+          40,
+          160,
+          55
+        ],
+        "body": [
+          192,
+          79,
+          211,
+          104
+        ],
+        "placement": [
+          1,
+          -8,
+          6,
+          13,
+          0
+        ],
+        "neck_registration": [
+          0,
+          0
+        ],
+        "full_source_body": true,
+        "mirrored": true
+      },
+      "rect": [
+        0,
+        40,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          160,
+          40,
+          176,
+          55
+        ],
+        "body": [
+          154,
+          79,
+          175,
+          104
+        ],
+        "placement": [
+          -1,
+          -8,
+          8,
+          15,
+          0
+        ],
+        "neck_registration": [
+          0,
+          0
+        ],
+        "full_source_body": true,
+        "mirrored": true
+      },
+      "rect": [
+        32,
+        40,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          176,
+          40,
+          192,
+          55
+        ],
+        "body": [
+          144,
+          55,
+          164,
+          79
+        ],
+        "placement": [
+          1,
+          -7,
+          6,
+          14,
+          0
+        ],
+        "neck_registration": [
+          0,
+          0
+        ],
+        "full_source_body": true,
+        "mirrored": true
+      },
+      "rect": [
+        64,
+        40,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          144,
+          40,
+          160,
+          55
+        ],
+        "body": [
+          216,
+          79,
+          235,
+          104
+        ],
+        "placement": [
+          2,
+          -7,
+          6,
+          12,
+          0
+        ],
+        "neck_registration": [
+          1,
+          0
+        ],
+        "full_source_body": true,
+        "mirrored": true
+      },
+      "rect": [
+        96,
+        40,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          160,
+          40,
+          176,
+          55
+        ],
+        "body": [
+          129,
+          79,
+          152,
+          104
+        ],
+        "placement": [
+          1,
+          -7,
+          6,
+          14,
+          0
+        ],
+        "neck_registration": [
+          0,
+          0
+        ],
+        "full_source_body": true,
+        "mirrored": true
+      },
+      "rect": [
+        128,
+        40,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          176,
+          40,
+          192,
+          55
+        ],
+        "body": [
+          175,
+          79,
+          192,
+          104
+        ],
+        "placement": [
+          1,
+          -7,
+          6,
+          12,
+          0
+        ],
+        "neck_registration": [
+          0,
+          0
+        ],
+        "full_source_body": true,
+        "mirrored": true
+      },
+      "rect": [
+        160,
+        40,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          0,
+          40,
+          16,
+          55
+        ],
+        "body": [
+          25,
+          55,
+          49,
+          79
+        ],
+        "placement": [
+          -1,
+          -8,
+          8,
+          13,
+          0
+        ],
+        "neck_registration": [
+          -1,
+          0
+        ],
+        "full_source_body": true,
+        "mirrored": true
+      },
+      "rect": [
+        0,
+        80,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          16,
+          40,
+          32,
+          55
+        ],
+        "body": [
+          96,
+          79,
+          112,
+          104
+        ],
+        "placement": [
+          -1,
+          -7,
+          7,
+          13,
+          0
+        ],
+        "neck_registration": [
+          -2,
+          0
+        ],
+        "full_source_body": true,
+        "mirrored": true
+      },
+      "rect": [
+        32,
+        80,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          32,
+          40,
+          48,
+          55
+        ],
+        "body": [
+          24,
+          79,
+          48,
+          104
+        ],
+        "placement": [
+          0,
+          -7,
+          7,
+          14,
+          0
+        ],
+        "neck_registration": [
+          -1,
+          1
+        ],
+        "full_source_body": true,
+        "mirrored": true
+      },
+      "rect": [
+        64,
+        80,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          16,
+          40,
+          32,
+          55
+        ],
+        "body": [
+          49,
+          55,
+          72,
+          79
+        ],
+        "placement": [
+          0,
+          -8,
+          7,
+          14,
+          0
+        ],
+        "neck_registration": [
+          -1,
+          0
+        ],
+        "full_source_body": true,
+        "mirrored": true
+      },
+      "rect": [
+        96,
+        80,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          32,
+          40,
+          48,
+          55
+        ],
+        "body": [
+          112,
+          79,
+          129,
+          104
+        ],
+        "placement": [
+          -1,
+          -6,
+          8,
+          12,
+          0
+        ],
+        "neck_registration": [
+          -1,
+          0
+        ],
+        "full_source_body": true,
+        "mirrored": true
+      },
+      "rect": [
+        128,
+        80,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          0,
+          40,
+          16,
+          55
+        ],
+        "body": [
+          96,
+          79,
+          112,
+          104
+        ],
+        "placement": [
+          -1,
+          -6,
+          7,
+          13,
+          0
+        ],
+        "neck_registration": [
+          -2,
+          0
+        ],
+        "full_source_body": true,
+        "mirrored": true
+      },
+      "rect": [
+        160,
+        80,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          192,
+          40,
+          208,
+          55
+        ],
+        "body": [
+          0,
+          55,
+          25,
+          79
+        ],
+        "placement": [
+          0,
+          -6,
+          6,
+          13,
+          0
+        ],
+        "neck_registration": [
+          -2,
+          1
+        ],
+        "full_source_body": true,
+        "mirrored": true
+      },
+      "rect": [
+        0,
+        120,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          208,
+          40,
+          224,
+          55
+        ],
+        "body": [
+          0,
+          79,
+          24,
+          104
+        ],
+        "placement": [
+          0,
+          -9,
+          7,
+          12,
+          0
+        ],
+        "neck_registration": [
+          -1,
+          1
+        ],
+        "full_source_body": true,
+        "mirrored": true
+      },
+      "rect": [
+        32,
+        120,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          224,
+          40,
+          240,
+          55
+        ],
+        "body": [
+          72,
+          55,
+          97,
+          79
+        ],
+        "placement": [
+          0,
+          -6,
+          6,
+          12,
+          0
+        ],
+        "neck_registration": [
+          -2,
+          1
+        ],
+        "full_source_body": true,
+        "mirrored": true
+      },
+      "rect": [
+        64,
+        120,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          192,
+          40,
+          208,
+          55
+        ],
+        "body": [
+          119,
+          55,
+          144,
+          79
+        ],
+        "placement": [
+          1,
+          -9,
+          6,
+          12,
+          0
+        ],
+        "neck_registration": [
+          -1,
+          1
+        ],
+        "full_source_body": true,
+        "mirrored": true
+      },
+      "rect": [
+        96,
+        120,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          208,
+          40,
+          224,
+          55
+        ],
+        "body": [
+          97,
+          55,
+          119,
+          79
+        ],
+        "placement": [
+          1,
+          -7,
+          6,
+          14,
+          0
+        ],
+        "neck_registration": [
+          -1,
+          1
+        ],
+        "full_source_body": true,
+        "mirrored": true
+      },
+      "rect": [
+        128,
+        120,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          224,
+          40,
+          240,
+          55
+        ],
+        "body": [
+          72,
+          55,
+          97,
+          79
+        ],
+        "placement": [
+          0,
+          -6,
+          6,
+          12,
+          0
+        ],
+        "neck_registration": [
+          -2,
+          1
+        ],
+        "full_source_body": true,
+        "mirrored": true
+      },
+      "rect": [
+        160,
+        120,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          96,
+          40,
+          112,
+          55
+        ],
+        "body": [
+          222,
+          55,
+          240,
+          79
+        ],
+        "placement": [
+          3,
+          -10,
+          8,
+          12,
+          0
+        ],
+        "neck_registration": [
+          0,
+          0
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        0,
+        160,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          128,
+          40,
+          144,
+          55
+        ],
+        "body": [
+          240,
+          79,
+          258,
+          104
+        ],
+        "placement": [
+          3,
+          -7,
+          8,
+          12,
+          0
+        ],
+        "neck_registration": [
+          0,
+          1
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        32,
+        160,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          112,
+          40,
+          128,
+          55
+        ],
+        "body": [
+          240,
+          55,
+          258,
+          79
+        ],
+        "placement": [
+          2,
+          -7,
+          9,
+          12,
+          0
+        ],
+        "neck_registration": [
+          0,
+          1
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        64,
+        160,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          128,
+          40,
+          144,
+          55
+        ],
+        "body": [
+          240,
+          79,
+          258,
+          104
+        ],
+        "placement": [
+          3,
+          -7,
+          8,
+          12,
+          0
+        ],
+        "neck_registration": [
+          0,
+          1
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        96,
+        160,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          192,
+          40,
+          208,
+          55
+        ],
+        "body": [
+          0,
+          55,
+          25,
+          79
+        ],
+        "placement": [
+          0,
+          -6,
+          6,
+          13,
+          0
+        ],
+        "neck_registration": [
+          -2,
+          1
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        0,
+        200,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          208,
+          40,
+          224,
+          55
+        ],
+        "body": [
+          0,
+          79,
+          24,
+          104
+        ],
+        "placement": [
+          0,
+          -9,
+          7,
+          12,
+          0
+        ],
+        "neck_registration": [
+          -1,
+          1
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        32,
+        200,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          224,
+          40,
+          240,
+          55
+        ],
+        "body": [
+          72,
+          55,
+          97,
+          79
+        ],
+        "placement": [
+          0,
+          -6,
+          6,
+          12,
+          0
+        ],
+        "neck_registration": [
+          -2,
+          1
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        64,
+        200,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          192,
+          40,
+          208,
+          55
+        ],
+        "body": [
+          119,
+          55,
+          144,
+          79
+        ],
+        "placement": [
+          1,
+          -9,
+          6,
+          12,
+          0
+        ],
+        "neck_registration": [
+          -1,
+          1
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        96,
+        200,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          208,
+          40,
+          224,
+          55
+        ],
+        "body": [
+          97,
+          55,
+          119,
+          79
+        ],
+        "placement": [
+          1,
+          -7,
+          6,
+          14,
+          0
+        ],
+        "neck_registration": [
+          -1,
+          1
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        128,
+        200,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          224,
+          40,
+          240,
+          55
+        ],
+        "body": [
+          72,
+          55,
+          97,
+          79
+        ],
+        "placement": [
+          0,
+          -6,
+          6,
+          12,
+          0
+        ],
+        "neck_registration": [
+          -2,
+          1
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        160,
+        200,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          0,
+          40,
+          16,
+          55
+        ],
+        "body": [
+          25,
+          55,
+          49,
+          79
+        ],
+        "placement": [
+          -1,
+          -8,
+          8,
+          13,
+          0
+        ],
+        "neck_registration": [
+          -1,
+          0
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        0,
+        240,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          16,
+          40,
+          32,
+          55
+        ],
+        "body": [
+          96,
+          79,
+          112,
+          104
+        ],
+        "placement": [
+          -1,
+          -7,
+          7,
+          13,
+          0
+        ],
+        "neck_registration": [
+          -2,
+          0
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        32,
+        240,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          32,
+          40,
+          48,
+          55
+        ],
+        "body": [
+          24,
+          79,
+          48,
+          104
+        ],
+        "placement": [
+          0,
+          -7,
+          7,
+          14,
+          0
+        ],
+        "neck_registration": [
+          -1,
+          1
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        64,
+        240,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          16,
+          40,
+          32,
+          55
+        ],
+        "body": [
+          49,
+          55,
+          72,
+          79
+        ],
+        "placement": [
+          0,
+          -8,
+          7,
+          14,
+          0
+        ],
+        "neck_registration": [
+          -1,
+          0
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        96,
+        240,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          32,
+          40,
+          48,
+          55
+        ],
+        "body": [
+          112,
+          79,
+          129,
+          104
+        ],
+        "placement": [
+          -1,
+          -6,
+          8,
+          12,
+          0
+        ],
+        "neck_registration": [
+          -1,
+          0
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        128,
+        240,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          0,
+          40,
+          16,
+          55
+        ],
+        "body": [
+          96,
+          79,
+          112,
+          104
+        ],
+        "placement": [
+          -1,
+          -6,
+          7,
+          13,
+          0
+        ],
+        "neck_registration": [
+          -2,
+          0
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        160,
+        240,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          144,
+          40,
+          160,
+          55
+        ],
+        "body": [
+          192,
+          79,
+          211,
+          104
+        ],
+        "placement": [
+          1,
+          -8,
+          6,
+          13,
+          0
+        ],
+        "neck_registration": [
+          0,
+          0
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        0,
+        280,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          160,
+          40,
+          176,
+          55
+        ],
+        "body": [
+          154,
+          79,
+          175,
+          104
+        ],
+        "placement": [
+          -1,
+          -8,
+          8,
+          15,
+          0
+        ],
+        "neck_registration": [
+          0,
+          0
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        32,
+        280,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          176,
+          40,
+          192,
+          55
+        ],
+        "body": [
+          144,
+          55,
+          164,
+          79
+        ],
+        "placement": [
+          1,
+          -7,
+          6,
+          14,
+          0
+        ],
+        "neck_registration": [
+          0,
+          0
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        64,
+        280,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          144,
+          40,
+          160,
+          55
+        ],
+        "body": [
+          216,
+          79,
+          235,
+          104
+        ],
+        "placement": [
+          2,
+          -7,
+          6,
+          12,
+          0
+        ],
+        "neck_registration": [
+          1,
+          0
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        96,
+        280,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          160,
+          40,
+          176,
+          55
+        ],
+        "body": [
+          129,
+          79,
+          152,
+          104
+        ],
+        "placement": [
+          1,
+          -7,
+          6,
+          14,
+          0
+        ],
+        "neck_registration": [
+          0,
+          0
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        128,
+        280,
+        32,
+        40
+      ]
+    },
+    {
+      "duration_ms": 110,
+      "source": {
+        "head": [
+          176,
+          40,
+          192,
+          55
+        ],
+        "body": [
+          175,
+          79,
+          192,
+          104
+        ],
+        "placement": [
+          1,
+          -7,
+          6,
+          12,
+          0
+        ],
+        "neck_registration": [
+          0,
+          0
+        ],
+        "full_source_body": true
+      },
+      "rect": [
+        160,
+        280,
+        32,
+        40
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "id": "S",
+      "from": 0,
+      "to": 3
+    },
+    {
+      "id": "SE",
+      "from": 4,
+      "to": 9
+    },
+    {
+      "id": "E",
+      "from": 10,
+      "to": 15
+    },
+    {
+      "id": "NE",
+      "from": 16,
+      "to": 21
+    },
+    {
+      "id": "N",
+      "from": 22,
+      "to": 25
+    },
+    {
+      "id": "NW",
+      "from": 26,
+      "to": 31
+    },
+    {
+      "id": "W",
+      "from": 32,
+      "to": 37
+    },
+    {
+      "id": "SW",
+      "from": 38,
+      "to": 43
+    }
+  ],
+  "layers": [
+    "Corpo",
+    "Cabeca"
+  ],
+  "source": "Hajime / male lead \u2013 rip by Ragey; exact native green outfit."
+}
