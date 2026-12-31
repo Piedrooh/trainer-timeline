@@ -66,9 +66,9 @@ jobs:
             calmo) roda node tests/open-world/reduced-motion.cjs;;
             avisos) for f in update backup; do roda node "tests/open-world/$f-browser.cjs"; done;;
             som) roda node tests/open-world/sound-browser.cjs;;
-            # quem já jogava na versão anterior ao modo jogo (25a3bf4): o save e o diário abrem na nova
+            # quem já jogava na versão anterior ao PR-009 (24d3062): o save e o diário abrem na nova
             troca)
-              git fetch --depth 1 origin 25a3bf42aa4397d7be8bd765d00a1ff5d5ef368e
+              git fetch --depth 1 origin 24d3062f5d3198ba38d66ffa3e7c16e83a95e2a0
               git worktree add --detach "$RUNNER_TEMP/velha" FETCH_HEAD
               export VELHA="$RUNNER_TEMP/velha"; roda node tests/open-world/upgrade-browser.cjs;;
             quadros) ROSTER=100 roda node tests/open-world/performance-browser.cjs;;
