@@ -1327,6 +1327,9 @@ function RanchV3(profiles, options) {
       events.forEach(function(e,i){peso.set(e,JSON.stringify(P.events[i]).length+1-(e.type==='visit'?JSON.stringify(e.id).length+1:0));});
       events.filter(function(e){return !e.favorite;}).sort(function(a,b){return a.time-b.time;}).some(function(e){l.push(e);sobra-=peso.get(e);return sobra<=0;});return l;
     }
+    /* larga a conta sem gravar: outra coisa acabou de escrever nas chaves dela */
+    function descarta(){dirty=false;setScope(null);}
+    function tudo(){return trava?null:pack(events,{roster:roster,vistas:Array.from(vistas)});}
     function arquivo(list){return pack(list,{app:'pokeranch-diario',scope:scope});}
     function arquiva(list){
       if(trava)return false;var fora=new Set(list.filter(function(e){return !e.favorite;})),antesE=events,antesV=vistas;
@@ -1334,7 +1337,7 @@ function RanchV3(profiles, options) {
       if(!flush()){events=antesE;vistas=antesV;return false;}
       notify();return true;
     }
-    return {size:function(){return bytes;},antigas:antigas,arquivo:arquivo,arquiva:arquiva,scope:setScope,record:record,observe:observe,entries:entries,favorite:favorite,flush:flush,day:day,identity:identity,error:function(){return error;},ready:function(){return !!scope;}};
+    return {tudo:tudo,descarta:descarta,size:function(){return bytes;},antigas:antigas,arquivo:arquivo,arquiva:arquiva,scope:setScope,record:record,observe:observe,entries:entries,favorite:favorite,flush:flush,day:day,identity:identity,error:function(){return error;},ready:function(){return !!scope;}};
   }
   function RanchDiaryRivals(mons,snapshot,query,offset,limit){
     // Enumerate only real rules: explicit pairs, negative V3 bonds, all dragons.
@@ -1389,8 +1392,8 @@ function RanchV3(profiles, options) {
     dialog.innerHTML='<div class="diario-head"><div class="diario-emblema" aria-hidden="true">▤</div><div class="diario-titles"><h2 id="diario-titulo">Diário do Rancho</h2><p>Memórias da sua jornada</p></div><button type="button" class="diario-x" aria-label="Fechar diário">×</button></div>'+
       '<div class="diario-tabs" role="group" aria-label="Seções"><button type="button" data-tab="mem" aria-pressed="true">Memórias</button><button type="button" data-tab="rival" aria-pressed="false">Rivalidades atuais</button></div>'+
       '<div class="diario-mem"><div class="diario-date"><button type="button" data-dia="-1" aria-label="Dia anterior">‹</button><span></span><button type="button" data-dia="1" aria-label="Próximo dia">›</button></div><div class="diario-filters" role="group" aria-label="Filtrar memórias"></div></div>'+
-      '<div class="diario-riv" hidden><label for="diario-busca">Buscar Pokémon</label><input id="diario-busca" type="search" autocomplete="off" placeholder="Apelido ou espécie"></div><div class="diario-content" aria-live="polite"></div><div class="diario-pagination"></div><div class="diario-pagination diario-espaco" role="group" aria-label="Espaço do diário"></div><p class="diario-error" role="status" hidden></p>';
-    var $=function(s){return dialog.querySelector(s);},content=$('.diario-content'),pages=$('.diario-pagination'),espaco=$('.diario-espaco'),guarda=null,recado='',search=$('#diario-busca'),mem=$('.diario-mem'),riv=$('.diario-riv'),err=$('.diario-error');
+      '<div class="diario-riv" hidden><label for="diario-busca">Buscar Pokémon</label><input id="diario-busca" type="search" autocomplete="off" placeholder="Apelido ou espécie"></div><div class="diario-content" aria-live="polite"></div><div class="diario-pagination"></div><div class="diario-pagination diario-espaco" role="group" aria-label="Espaço do diário"></div><div class="diario-pagination diario-backup" role="group" aria-label="Backup do rancho"></div><p class="diario-error" role="status" hidden></p>';
+    var $=function(s){return dialog.querySelector(s);},content=$('.diario-content'),pages=$('.diario-pagination'),espaco=$('.diario-espaco'),rodape=$('.diario-backup'),guarda=null,recado='',search=$('#diario-busca'),mem=$('.diario-mem'),riv=$('.diario-riv'),err=$('.diario-error');
     var names={'hisui':'Legends: Arceus','sinnoh':'Brilliant Diamond','johto':'HeartGold','kanto':"FireRed + Let's Go",'hoenn':'Omega Ruby','unova-white':'White','unova-white-2':'White 2','kalos':'X / Y','alola':'Ultra Sun','galar':'Sword / Shield','paldea-violet':'Violet + DLCs','paldea-scarlet':'Scarlet','go':'Pokémon GO','go-30':'Aos 30','lumiose':'Legends: Z-A','champions':'Pokémon Champions','piedro':'Pokémon Champions'};
     // Read the labels from the currently published card pages; for uncommon slugs,
     // the region remains the fallback. Never make arbitrary hrefs from storage.
@@ -1498,8 +1501,34 @@ function RanchV3(profiles, options) {
         botao('Arquivar antigas',function(){var l=diarioStore.antigas(MEGA/2);if(!l.length){recado='Só há lembranças favoritas, e elas ficam aqui.';render();return;}
           try{baixa('pokeranch-diario-ate-'+l[l.length-1].day+'.json',diarioStore.arquivo(l));guarda={l:l,scope:V3scope};}catch(e){recado='Não deu para baixar o arquivo. Nada foi removido.';}render();})]);
     }
+    /* Backup do rancho: exportar baixa um arquivo; importar confere, pergunta e só então troca */
+    var bkp=RanchBackup(localStorage),chegou=null,notaBkp='',notaT=null,escolhe=el('input','');escolhe.type='file';escolhe.accept='.json,application/json';escolhe.hidden=true;dialog.appendChild(escolhe);
+    var MOTIVO={invalido:'Esse arquivo não é um backup do rancho. Nada mudou.',futuro:'Esse backup é de uma versão mais nova do jogo. Nada mudou.',espaco:'Não há espaço neste aparelho para esse backup. Nada mudou.'};
+    function exportaBkp(nome){posicoesV3();salvaV3();diarioStore.flush();var d=diarioStore.tudo();
+      baixa((nome||'pokeranch-backup-')+diarioStore.day(Date.now())+'.json',bkp.exporta(V3scope,{'pokeranch-v3':V3.snapshot(),'pokeranch-diario-v2':d},Date.now()));}
+    function trocaBkp(){
+      if(!chegou||chegou.scope!==V3scope||!V3ready){chegou=null;render();return;}
+      if(!chegou.copia){posicoesV3();salvaV3();diarioStore.flush();}
+      var conta=V3scope,q=bkp.troca(conta,chegou.v.partes,chegou.copia);
+      if(q.ok){V3ready=false;diarioStore.descarta();location.reload();return;}   /* recarrega com o rancho novo; o que estava na memória não é mais gravado */
+      if(q.motivo==='copia'){try{exportaBkp('pokeranch-antes-da-troca-');chegou.copia=true;}catch(e){chegou=null;notaBkp='Não deu para guardar o rancho atual. Nada mudou.';}}
+      else{chegou=null;notaBkp=MOTIVO[q.motivo];}
+      render();}
+    escolhe.addEventListener('change',function(){var f=escolhe.files&&escolhe.files[0];escolhe.value='';if(!f)return;var conta=V3scope;
+      if(f.size>2e7){notaBkp=MOTIVO.invalido;render();return;}
+      f.text().then(function(t){if(conta!==V3scope)return;var v=bkp.confere(t);if(v.ok)chegou={v:v,scope:conta};else notaBkp=MOTIVO[v.motivo];render();},function(){notaBkp='Não deu para ler o arquivo. Nada mudou.';render();});});
+    function renderBackup(){
+      rodape.replaceChildren();rodape.style.cssText='flex-wrap:wrap;align-items:center;border-top:1px solid #d7e7da;padding-top:10px';rodape.hidden=!V3ready||!V3scope;if(rodape.hidden)return;
+      if(chegou&&chegou.scope!==V3scope)chegou=null;
+      var linha=el('span','diario-rival-note',''),v=chegou&&chegou.v;linha.style.cssText='flex:1 1 150px;padding:0';
+      if(v){linha.style.flexBasis='100%';linha.textContent=chegou.copia?'Não há lugar para guardar o rancho atual aqui, então baixei uma cópia dele. Confira o arquivo antes de trocar.':
+          'Backup'+(v.criado?' de '+fmtDate(diarioStore.day(v.criado))+', '+time(v.criado):'')+', com '+v.moradores+' Pokémon e '+v.lembrancas.toLocaleString('pt-BR')+(v.lembrancas===1?' lembrança':' lembranças')+'. Ele entra no lugar do rancho deste aparelho, e o atual fica guardado aqui.';
+        append(rodape,[linha,botao('Trocar rancho',trocaBkp),botao('Cancelar',function(){chegou=null;render();})]);return;}
+      linha.textContent=notaBkp||'Backup do rancho';if(notaBkp&&!notaT)notaT=setTimeout(function(){notaBkp='';notaT=null;render();},9000);
+      append(rodape,[linha,botao('Exportar',function(){try{exportaBkp();notaBkp='Arquivo baixado. Guarde num lugar seguro.';}catch(e){notaBkp='Não deu para baixar o arquivo.';}render();}),botao('Importar',function(){escolhe.click();})]);
+    }
     function render(){
-      if(!shown)return;renderEspaco();
+      if(!shown)return;renderEspaco();renderBackup();
       mem.hidden=tab!=='mem';riv.hidden=tab!=='rival';pages.replaceChildren();content.replaceChildren();
       err.hidden=!diarioStore.error();err.textContent=err.hidden?'':'Não foi possível ler ou salvar o diário neste dispositivo. Os registros desta sessão podem não persistir.';
       dialog.querySelectorAll('[data-tab]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.tab===tab));});
@@ -1652,6 +1681,49 @@ function RanchV3(profiles, options) {
     }catch(e){return false;}
   }
   /* V3_SAVE_GUARD_END */
+  /* BACKUP_CORE_START — um arquivo com tudo da conta atual (PR-009 item 2). Sem o id da conta: serve para levar do celular para o PC. Não fala com a nuvem. */
+  function RanchBackup(storage){
+    var PARTES={'pokeranch-v3':1,'pokeranch-diario-v2':1,'pokeranch-diario-v1':1,'pokeranch-torneio-v1':1,'pokeranch-encontros':1,'pokeranch-eventos-v1':1,'pokeranch-expedicoes-v1':1};
+    function chave(nome,scope){return nome==='pokeranch-v3'?scope:nome+':'+scope;}
+    function obj(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
+    function le(nome,scope){try{var v=JSON.parse(storage.getItem(chave(nome,scope)));return obj(v)?v:null;}catch(e){return null;}}
+    /* vivo: o que está na memória do jogo agora, mais novo que o gravado */
+    function exporta(scope,vivo,agora){
+      var partes={};Object.keys(PARTES).forEach(function(n){var v=vivo&&vivo[n]||le(n,scope);if(v)partes[n]=v;});
+      if(partes['pokeranch-diario-v2'])delete partes['pokeranch-diario-v1'];
+      return {app:'pokeranch-backup',version:1,criado:new Date(agora).toISOString(),partes:partes};
+    }
+    function confere(texto){
+      var v;try{v=JSON.parse(texto);}catch(e){return {ok:false,motivo:'invalido'};}
+      if(!obj(v)||v.app!=='pokeranch-backup'||!Number.isInteger(v.version)||v.version<1)return {ok:false,motivo:'invalido'};
+      if(v.version>1)return {ok:false,motivo:'futuro'};
+      if(!obj(v.partes)||!Object.keys(v.partes).every(function(n){return Object.prototype.hasOwnProperty.call(PARTES,n)&&obj(v.partes[n]);}))return {ok:false,motivo:'invalido'};
+      var s=v.partes['pokeranch-v3'];
+      if(!validV3Save(s))return {ok:false,motivo:s&&s.version>3?'futuro':'invalido'};
+      if(!Object.keys(s.residents).every(function(id){return obj(s.residents[id]);}))return {ok:false,motivo:'invalido'};
+      var tetos={'pokeranch-diario-v1':1,'pokeranch-diario-v2':2,'pokeranch-expedicoes-v1':1},erro=null;
+      Object.keys(tetos).forEach(function(n){var q=v.partes[n];if(q&&q.version!==tetos[n])erro=erro||(q.version>tetos[n]?'futuro':'invalido');});
+      if(erro)return {ok:false,motivo:erro};
+      var d=v.partes['pokeranch-diario-v2']||v.partes['pokeranch-diario-v1'];
+      return {ok:true,partes:v.partes,criado:Date.parse(v.criado)||0,moradores:Object.keys(s.residents).length,lembrancas:d&&Array.isArray(d.events)?d.events.length:0};
+    }
+    /* guarda o que existe hoje: o save nos dois espaços :recovery:0 e :1, o resto num :recovery de cada parte. Nunca escreve por cima de uma cópia antiga */
+    function guarda(scope){
+      return Object.keys(PARTES).every(function(n){var k=chave(n,scope),v=storage.getItem(k);if(v===null)return true;
+        if(n==='pokeranch-v3')return preserveV3Raw(storage,k,v);
+        try{var c=storage.getItem(k+':recovery');if(c===v)return true;if(c!==null)return false;storage.setItem(k+':recovery',v);return storage.getItem(k+':recovery')===v;}catch(e){return false;}});
+    }
+    /* tudo ou nada. semCopia: quem joga já baixou o rancho atual */
+    function troca(scope,partes,semCopia){
+      if(!semCopia){try{if(!guarda(scope))return {ok:false,motivo:'copia'};}catch(e){return {ok:false,motivo:'copia'};}}
+      var nomes=Object.keys(PARTES),antes=nomes.map(function(n){return storage.getItem(chave(n,scope));});
+      function poe(n,v){var k=chave(n,scope);if(v===null)storage.removeItem(k);else{storage.setItem(k,v);if(storage.getItem(k)!==v)throw new Error('gravação');}}
+      try{nomes.forEach(function(n){storage.removeItem(chave(n,scope));});nomes.forEach(function(n){if(partes[n])poe(n,JSON.stringify(partes[n]));});return {ok:true};}
+      catch(e){nomes.forEach(function(n){storage.removeItem(chave(n,scope));});nomes.forEach(function(n,i){if(antes[i]!==null)storage.setItem(chave(n,scope),antes[i]);});return {ok:false,motivo:'espaco'};}
+    }
+    return {exporta:exporta,confere:confere,troca:troca};
+  }
+  /* BACKUP_CORE_END */
   /* V3_SAVE_STATUS_START — visible outside the map and independent of activities. */
   var V3saveWritable=true,V3saveWarned=false,V3saveNotice=null;
   function limpaAvisoSaveV3(){V3saveWarned=false;if(V3saveNotice){V3saveNotice.remove();V3saveNotice=null;}}
