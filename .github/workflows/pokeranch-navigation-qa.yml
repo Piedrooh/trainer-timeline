@@ -1,0 +1,23 @@
+name: PokeRanch navigation baseline
+on:
+  push:
+    branches: ['codex/pr-008-nav-baseline']
+    paths: ['.github/workflows/pokeranch-navigation-qa.yml']
+permissions:
+  contents: read
+jobs:
+  navigation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned Chromium runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pokeranch-qa" --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          node "$RUNNER_TEMP/pokeranch-qa/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Verify visible multi-hop, 13 maps, Dojo and reload
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pokeranch-qa/node_modules"
+          node tests/open-world/browser.cjs
