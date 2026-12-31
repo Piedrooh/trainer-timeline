@@ -2,13 +2,14 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-10aeb25bc8',IMG='tt-img-1',PMD='tt-pmd-1';
+var CACHE='tt-a5e538ff26',IMG='tt-img-1',PMD='tt-pmd-1';
 var FILES=[
 "./",
 "app.js",
 "ataques.json",
 "avulsas.json",
 "beta-data.js",
+"beta-ranch-ui.css",
 "dojo/arena.html",
 "dojo/boot.js",
 "dojo/data.json",

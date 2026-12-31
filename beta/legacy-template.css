@@ -1,0 +1,18 @@
+/* Copied verbatim, scoped to beta card. Source: tt.bf8c5c60.css at 37df44951e83763ad9c2ea7db48aaaa246dc2dd3 */
+@font-face{font-family:Nunito;src:url('../fonts/nunito-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Press Start 2P';src:url('../fonts/press-start-2p-latin.woff2') format('woff2');font-display:swap}
+.legacy-card .pk{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.legacy-card .win{display:block;align-items:normal;font-family:inherit;color:inherit;background:transparent;text-shadow:none;box-sizing:border-box;border:4px solid #101838;box-shadow:inset 0 0 0 4px #F8F8F8,inset 0 0 0 8px #4868B0;clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px)}
+.legacy-card .tx{color:#F8F8F8;text-shadow:2px 2px 0 #101838,4px 4px 0 #101838}
+.legacy-card .aged{filter:sepia(.5) saturate(.85) contrast(1.04)}
+.legacy-card .washi{box-sizing:border-box;background-color:#E9DAB6;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .38  0 0 0 0 .26  0 0 0 0 .12  0 0 0 .30 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");border:3px solid #2b1a0e;border-radius:2px;box-shadow:inset 0 0 0 5px #E9DAB6,inset 0 0 0 7px #8a6a3f,4px 4px 0 rgba(20,10,2,.5);color:#2b1a0e}
+.legacy-card .wood{box-sizing:border-box;background:linear-gradient(180deg,#6b4a2e,#3f2816);border:3px solid #1f120a;border-radius:2px;box-shadow:inset 0 0 0 2px #9a7a4a,4px 4px 0 rgba(20,10,2,.5);color:#E9CF8A;font-family:Georgia,'Noto Serif',serif;font-weight:700;letter-spacing:.14em;text-shadow:0 2px 0 #1f120a}
+.legacy-card .tag{height:38px;display:flex;align-items:center;justify-content:center;font-family:Georgia,'Noto Serif',serif;font-weight:700;font-size:15px;letter-spacing:.02em;white-space:nowrap;box-shadow:inset 0 0 0 3px #E9DAB6,inset 0 0 0 4px #8a6a3f,3px 3px 0 rgba(20,10,2,.5)}
+
+.legacy-card-frame{position:relative;width:100%;overflow:hidden;border-radius:12px;background:transparent;box-shadow:0 2px 0 #1b403d33;min-height:0}
+.legacy-card{position:absolute;left:0;top:0;transform-origin:0 0;font:400 16px/1.6 Nunito,system-ui,sans-serif;color:white}
+.legacy-card [data-legacy="nickname"]{overflow:hidden;text-overflow:ellipsis}
+.legacy-card [data-legacy="name"]{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.legacy-card [data-legacy="portrait"],.legacy-card [data-legacy="pokemon"]{object-fit:contain}
+.legacy-card .legacy-empty{display:flex;align-items:center;justify-content:center;font:400 48px "Press Start 2P",monospace;color:#5878C0}
+.legacy-card[data-template="hisui"] .legacy-empty{font-family:Georgia,serif;color:#8a6a3f}
