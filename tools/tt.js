@@ -1688,7 +1688,7 @@ function RanchV3(profiles, options) {
   /* V3_SAVE_GUARD_END */
   /* BACKUP_CORE_START — um arquivo com tudo da conta atual (PR-009 item 2). Sem o id da conta: serve para levar do celular para o PC. Não fala com a nuvem. */
   function RanchBackup(storage){
-    var PARTES={'pokeranch-v3':1,'pokeranch-diario-v2':1,'pokeranch-diario-v1':1,'pokeranch-torneio-v1':1,'pokeranch-encontros':1,'pokeranch-eventos-v1':1,'pokeranch-expedicoes-v1':1};
+    var PARTES={'pokeranch-v3':1,'pokeranch-diario-v2':1,'pokeranch-diario-v1':1,'pokeranch-torneio-v1':1,'pokeranch-encontros':1,'pokeranch-eventos-v1':1,'pokeranch-expedicoes-v1':1,'pokeranch-visitas-v1':1};   // visitas: só existe com o quadro do Posto
     function chave(nome,scope){return nome==='pokeranch-v3'?scope:nome+':'+scope;}
     function obj(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
     function le(nome,scope){try{var v=JSON.parse(storage.getItem(chave(nome,scope)));return obj(v)?v:null;}catch(e){return null;}}
@@ -1706,7 +1706,7 @@ function RanchV3(profiles, options) {
       var s=v.partes['pokeranch-v3'];
       if(!validV3Save(s))return {ok:false,motivo:s&&s.version>3?'futuro':'invalido'};
       if(!Object.keys(s.residents).every(function(id){return obj(s.residents[id]);}))return {ok:false,motivo:'invalido'};
-      var tetos={'pokeranch-diario-v1':1,'pokeranch-diario-v2':2,'pokeranch-expedicoes-v1':1},erro=null;
+      var tetos={'pokeranch-diario-v1':1,'pokeranch-diario-v2':2,'pokeranch-expedicoes-v1':1,'pokeranch-visitas-v1':1},erro=null;
       Object.keys(tetos).forEach(function(n){var q=v.partes[n];if(q&&q.version!==tetos[n])erro=erro||(q.version>tetos[n]?'futuro':'invalido');});
       if(erro)return {ok:false,motivo:erro};
       var d=v.partes['pokeranch-diario-v2']||v.partes['pokeranch-diario-v1'];
