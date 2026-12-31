@@ -59,27 +59,27 @@ function paint(el,s,slot,id,remote){
 function stillCurrent(g){return g===generation&&visible();}
 async function play(){
  const g=++generation;actors.replaceChildren();
- const placed=slots.map(slot=>{const e=document.createElement('div');e.className='title-actor';e.style.left=slot[0]+'px';e.style.top=slot[1]+'px';const i=document.createElement('i');i.className='title-creature';e.append(i);actors.append(e);return e;});
+ const placed=slots.map(slot=>{const e=document.createElement('div');e.className='title-actor';e.style.left=slot[0]+'px';e.style.top=slot[1]+'px';e.style.zIndex=slot[1];const i=document.createElement('i');i.className='title-creature';e.append(i);actors.append(e);return e;});
  const choices=shuffle(local).slice(0,slots.length);const ids=new Set(choices.map(p=>p.id.replace(/-s$/,'')));
  // The local lottery does not wait for the network and is independent of the player's Pokémon.
  const ready=Promise.all(choices.map(async(p,i)=>{
   try{const s=await localSprite(p,!!slots[i][2]);if(stillCurrent(g))paint(placed[i],s,slots[i],p.id,false);}catch{}
  }));
  // Broaden the selection to the universal Pokédex, with only six image requests
- // at a time, and a single retry per missing species. No sprites are fetched for
+ // at a time, and up to two retries per missing species. No sprites are fetched for
  // authenticated screens. Very large species and aquatic-only fish are skipped
  // to fit this dry Campo scene; all small/medium species and forms can be chosen.
  await new Promise(r=>setTimeout(r,600));
  if(!stillCurrent(g)||typeof ttEspecies!=='function'||typeof ttPmdFetch!=='function')return;
  try{
-  const fish=new Set([118,119,129,170,171,223,224,226,318,319,320,321,339,340,349,350,366,367,368,369,370,456,457,550,594,602,603,604,690,691,746,779,846,847,976]);
+  const fish=new Set([72,73,116,117,118,119,129,131,170,171,211,223,224,226,230,318,319,320,321,339,340,349,350,366,367,368,369,370,456,457,458,535,550,592,593,594,602,603,604,690,691,692,693,746,779,846,847,883,902,904,963,964,976,978]);
   const all=await ttEspecies();if(!stillCurrent(g)||!Array.isArray(all))return;
-  const universe=shuffle(all.filter(r=>Array.isArray(r)&&Number.isInteger(r[0])&&r[3]>0&&r[3]<=28&&(!r[6]||/^\d{4}$/.test(r[6]))&&!fish.has(r[0])));
+  const universe=shuffle(all.filter(r=>Array.isArray(r)&&Number.isInteger(r[0])&&r[5]&1&&r[3]>0&&r[3]<=28&&(!r[6]||/^\d{4}$/.test(r[6]))&&!fish.has(r[0])));
   let cursor=0;const selected=new Set();
   const next=()=>{while(cursor<universe.length){const r=universe[cursor++],id=String(r[4]||'');if(id&&!ids.has(id)&&!selected.has(r[0])){selected.add(r[0]);return r;}}return null;};
   await ready;
   await Promise.all(placed.map(async(el,i)=>{
-   for(let attempt=0;attempt<2&&stillCurrent(g);attempt++){
+   for(let attempt=0;attempt<3&&stillCurrent(g);attempt++){
     const row=next();if(!row)return;
     try{
      const s=await Promise.race([remoteSprite(row,!!slots[i][2]),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),9000))]);

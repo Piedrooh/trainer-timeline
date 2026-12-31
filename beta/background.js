@@ -15,6 +15,13 @@
      el.classList.add('mascot-random');el.style.width=w*k+'px';el.style.height=h*k+'px';
      el.style.backgroundImage='url("'+p[4]+'")';el.style.backgroundRepeat='no-repeat';
      el.style.backgroundSize=(w*frames*k)+'px '+(h*2*k)+'px';el.style.backgroundPosition='0 '+(-row*h*k)+'px';
+     // Pés na mesma linha e corpo encostado na borda de fora, qualquer que seja a sobra vazia da folha.
+     const im=new Image();im.onload=()=>{try{
+       const c=document.createElement('canvas');c.width=w*frames;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,-row*h);
+       const d=g.getImageData(0,0,c.width,h).data;let x0=w,x1=-1,y1=-1;
+       for(let y=0;y<h;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>96){y1=y;x0=Math.min(x0,x%w);x1=Math.max(x1,x%w);}
+       if(y1<0)return;el.style.setProperty('--mascot-y',(h-1-y1)*k+'px');el.style.setProperty('--mascot-x',(i?w-1-x1:-x0)*k+'px');el.style.setProperty('--mascot-body',(x1-x0+1)*k+'px');
+     }catch{}};im.src=p[4];
      el.style.setProperty('--mascot-frames',frames);el.style.setProperty('--mascot-time',frames*ms+'ms');el.style.setProperty('--mascot-end',(-w*frames*k)+'px');
    });
  });

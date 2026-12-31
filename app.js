@@ -11,6 +11,8 @@
       else if(/^regiao\/[a-z0-9-]+\.html$/.test(rel)){h.searchParams.set('beta','1');a.href=h.href;}
     };
     document.querySelectorAll('a[href]').forEach(noBeta);
+    var mf=document.querySelector('link[rel=manifest]');if(mf)mf.href=base+'beta/manifest.webmanifest';   // instalar a partir daqui leva o app do beta
+    var ic=document.querySelector('link[rel=apple-touch-icon]');if(ic)ic.href=base+'beta/assets/app/apple-touch-icon.png';
     ['click','auxclick'].forEach(function(e){document.addEventListener(e,function(v){noBeta(v.target.closest&&v.target.closest('a[href]'));},true);});
   }
   if('serviceWorker' in navigator){
