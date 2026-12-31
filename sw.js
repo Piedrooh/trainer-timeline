@@ -2,7 +2,7 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-34b66c8782',IMG='tt-img-1',PMD='tt-pmd-1';
+var CACHE='tt-0efdef2bb3',IMG='tt-img-1',PMD='tt-pmd-1';
 var FILES=[
 "./",
 "app.js",
@@ -11,11 +11,11 @@ var FILES=[
 "beta-data.js",
 "beta-ranch-ui.css",
 "dojo/arena.html",
-"dojo/boot.js",
 "dojo/data.json",
-"dojo/engine.js",
 "dojo/fx.json",
-"dojo/ui.js",
+"dojo/treino-regras.js",
+"dojo/treino-tela.js",
+"dojo/treino.js",
 "equipes.json",
 "especies.json",
 "expedicoes/aptidoes.json",
@@ -82,8 +82,8 @@ var FILES=[
 "trainer-sprites.af1e7dd9.js",
 "trainer-sprites.c9952e48.js",
 "tt.007e2fe5.home.js",
+"tt.9b4ff71c.ranch.js",
 "tt.afe1747e.card.js",
-"tt.d9fcf61f.ranch.js",
 "tt.edcbe60f.css",
 "velocidade.json"
 ];

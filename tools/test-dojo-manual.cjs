@@ -1,33 +1,60 @@
-const assert=require('node:assert/strict'),D=require('../dojo/data.json'),E=require('../dojo/engine.js'),entries=require('../especies.json'),V4=require('./dojo-v4-rules.json');
+/* Treino de ação do Dojo: dados de todas as fichas, as 25 Natures e as regras da luta. Uso: node tools/test-dojo-manual.cjs */
+const assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),D=require('../dojo/data.json'),F=require('../dojo/fx.json'),E=require('../dojo/treino-regras.js'),entries=require('../especies.json'),V4=require('./dojo-v4-rules.json');
+/* ---- dados ---- */
 for(const [k,m]of Object.entries(V4.moves))assert.deepEqual(D.moves[k],m,'do not alter reviewed move '+k);
 assert.equal(entries.length,1083);assert.equal(Object.keys(D.unavailable).length,0);for(const e of entries){const k=String(e[0])+(e[6]?'/'+e[6]:'');assert(D.species[k],'missing '+k);}
 for(const k of Object.values(D.fixed))assert(D.species[k],k);
-let instances=0;
-for(const [k,s]of Object.entries(D.species)){
- assert(s.base.length===6&&s.base.every(n=>n>0));assert(s.bst===s.base.reduce((a,b)=>a+b,0));assert(s.defaultMoves.length>=1&&s.defaultMoves.length<=4);assert(s.learnset.every(z=>D.moves[z.id]&&E.profile(z.id).windup>0));assert(s.defaultMoves.every(z=>s.learnset.some(m=>m.id===z)));
- const b=new E.Battle(D,{player:k,enemy:k,ai:false,seed:8});for(let i=0;i<5;i++)b.step(E.DT,{});assert(b.p.every(f=>Number.isFinite(f.hp)&&f.hp>0&&E.inside(f.pos)));instances++;
+for(const k of Object.keys(D.moves)){assert(E.profile(k).windup>0,k);if(k!=='struggle'){assert(F.moves[k],'efeito de '+k);for(const r of [F.moves[k].primary,F.moves[k].secondary])if(r)assert(F.refs[r],r);}}
+/* ---- 25 Natures, cada uma do seu jeito ---- */
+const NAT=Object.keys(E.NAT),jeitos=NAT.map(n=>JSON.stringify(E.temper(n)));assert.equal(NAT.length,25);assert.equal(new Set(jeitos).size,25,'duas Natures lutam igual');
+assert.equal(E.baseStats(D.species['445'],'Adamant').attack>E.baseStats(D.species['445'],'Modest').attack,true);assert.doesNotThrow(()=>E.temper('constructor'));
+/* ---- todas as fichas lutam até o fim, com repertórios sorteados e um jogador simples ---- */
+const K=Object.keys(D.species);let s=7;const rnd=()=>(s=s*48271%2147483647)/2147483647,sorteia=l=>l[Math.floor(rnd()*l.length)];
+function repertorio(k){const l=D.species[k].learnset.map(x=>x.id).filter(x=>D.moves[x]);const r=[];while(r.length<Math.min(4,l.length)){const m=sorteia(l);if(!r.includes(m))r.push(m);}return r;}
+function luta(a,z,o={}){
+ const b=new E.Battle(D,{player:a,enemy:z,playerNature:o.na,enemyNature:o.nz,playerMoves:o.ma,enemyMoves:o.mz,seed:o.seed||1,corpos:o.c});let visto=0,vai=0;const q=o.q??.5;
+ while(!b.result){const p=b.p[0],r=b.p[1],d=E.distance(p.pos,r.pos),l=d||1;let i=d<22?{dx:0,dy:0}:{dx:(r.pos.x-p.pos.x)/l,dy:(r.pos.y-p.pos.y)/l};
+  if(r.cast&&r.cast.id!==visto&&r.cast.profile.kind!=='self'){visto=r.cast.id;vai=rnd()<q?r.cast.impactAt-.06-rnd()*.2:0;}
+  if(vai&&b.time>=vai){vai=0;if(r.cast)i={dx:-i.dy||.7,dy:i.dx||.7,dash:true};}
+  else if(b.time>=(b.nx||0)){b.nx=b.time+.12+rnd()*.1;const m=p.moves.findIndex(x=>b.canCast(p,x.key));if(m>=0&&rnd()<.4&&d<80)i.attack=m;else if(d<60)i.soco=true;}
+  b.step(E.DT,i);
+  for(const f of b.p){assert(Number.isFinite(f.hp)&&f.hp>=0&&f.hp<=f.maxHp&&Number.isInteger(f.hp),f.name+' hp '+f.hp);assert(E.inside(f.pos),f.name+' saiu da roda');}
+  assert(b.time<=E.LIMIT+.05);}
+ return b;}
+const usados=new Set();let venceu=0,tempo=[],n=0;
+for(let i=0;i<K.length;i++){const z=K[(i*7+400)%K.length],b=luta(K[i],z,{na:NAT[i%25],nz:NAT[(i*3)%25],ma:repertorio(K[i]),mz:repertorio(z),seed:i+1,c:[5+i%11,5+i%7]});b.events.forEach(e=>e.move&&usados.add(e.move));venceu+=b.result.winner===0;tempo.push(b.time);n++;}
+tempo.sort((a,b)=>a-b);for(const k of Object.keys(D.moves))if(k!=='struggle')assert(usados.has(k),'golpe nunca usado '+k);
+assert(venceu/n>.5&&venceu/n<.9,'equilíbrio '+venceu/n);assert(tempo[n>>1]>14&&tempo[n>>1]<40,'duração '+tempo[n>>1]);assert(tempo[n>>1]<E.LIMIT/2);
+/* esquivar vale a pena: quem só vai para cima ganha bem menos do que quem esquiva */
+const taxa=q=>{let w=0;for(let i=0;i<220;i++)w+=luta(K[(i*13)%K.length],K[(i*29+5)%K.length],{na:NAT[i%25],nz:NAT[(i*7)%25],seed:i+3,q}).result.winner===0;return w/220;};
+const cru=taxa(0),bom=taxa(.9);assert(cru<.65,'só atacar vence demais '+cru);assert(bom>cru+.15,`esquivar não compensa ${cru} ${bom}`);
+/* ---- regras, uma a uma ---- */
+const faz=(p,o,m,mo,x={})=>{const b=new E.Battle(D,{player:p,enemy:o,playerMoves:m,enemyMoves:mo,ai:false,seed:44,...x});b.p[0].pos={x:348,y:232};b.p[1].pos={x:372,y:232};return b;},roda=(b,t,i={})=>{for(let k=0;k<Math.ceil(t/E.DT)&&!b.result;k++)b.step(E.DT,i);};
+{ /* sequência: três golpes, o terceiro é mais forte e empurra */
+ const b=faz('445','143'),o=b.p[1],x=o.pos.x;for(let i=0;i<90;i++)b.step(E.DT,{soco:true});const h=b.events.filter(e=>e.kind==='hit').slice(0,3);assert.deepEqual(h.map(e=>e.soco),[0,1,2]);assert(h[2].amount>h[0].amount*1.3);assert(o.pos.x>x+12);
 }
-const run=(b,t)=>{for(let i=0;i<Math.ceil(t/E.DT)&&!b.result;i++)b.step(E.DT,{});};
-const make=(p,o,m,oMoves)=>{let b=new E.Battle(D,{player:p,enemy:o,playerMoves:m,enemyMoves:oMoves,ai:false,seed:44});b.p[0].pos={x:162,y:106};b.p[1].pos={x:180,y:106};return b;};
-{
- let b=make('132','312',['transform'],['quick-attack','thunderbolt']);const [p,o]=b.p,h=p.hp;
- assert(b.cast(p,'transform'));run(b,1.1);assert(p.transformed);assert.equal(p.hp,h);assert.equal(p.renderKey,o.key);assert.equal(p.stats.attack,o.stats.attack);assert.deepEqual(p.types,o.types);assert.deepEqual(p.moves.map(z=>[z.key,z.pp]),[['quick-attack',5],['thunderbolt',5]]);
+{ /* brecha: esquivar em cima da hora deixa o rival zonzo, e o golpe seguinte dói mais */
+ const b=faz('445','143',null,['earthquake']),[p,o]=b.p;assert(b.cast(o,'earthquake'));while(o.cast.impactAt-b.time>.12)b.step(E.DT,{});b.step(E.DT,{dx:-1,dy:0,dash:true});roda(b,.2);assert(b.events.some(e=>e.kind==='perfect'));assert(o.dizzyUntil>b.time+1);assert.equal(p.hp,p.maxHp);
+ const zonzo=E.socoDamage(0,p,o,100);roda(b,.4,{dx:1,soco:true});const h=b.events.find(e=>e.kind==='hit'&&e.side===0);assert(h&&h.brecha&&h.amount>zonzo*1.4);
 }
-{
- let b=make('235','312',['sketch'],['quick-attack']);const [p,o]=b.p;assert(b.cast(o,'quick-attack'));run(b,1.0);assert(b.cast(p,'sketch'));run(b,1.1);assert.equal(p.moves[0].key,'quick-attack');assert.equal(p.moves[0].pp,30);
+{ /* sair cedo, andando, só evita o golpe: não abre brecha; ficar parado apanha */
+ let b=faz('445','143',null,['earthquake']);b.cast(b.p[1],'earthquake');roda(b,1.5);assert(b.p[0].hp<b.p[0].maxHp);
+ b=faz('445','143',null,['tackle']);b.cast(b.p[1],'tackle');roda(b,1.4,{dx:-1,dy:0});assert.equal(b.p[0].hp,b.p[0].maxHp);assert(!b.events.some(e=>e.kind==='perfect'));
 }
-{
- let b=make('202','312',['counter','mirror-coat'],['quick-attack']);const [p,o]=b.p;assert(b.cast(o,'quick-attack'));run(b,1.2);const before=o.hp,amount=p.lastDamage.amount;assert(b.cast(p,'counter'));run(b,1.1);assert.equal(before-o.hp,Math.min(before,amount*2));assert.equal(p.lastDamage,null);
+{ /* toque adiantado conta; golpe com aviso não é interrompido por soco; esquiva cancela o próprio preparo */
+ const b=faz('445','143',['earthquake','dragon-claw'],['earthquake']),[p,o]=b.p;b.step(E.DT,{soco:true});roda(b,.2);b.step(E.DT,{soco:true});roda(b,.16);assert(p.soco&&p.soco.n===1);
+ b.cast(o,'earthquake');roda(b,.4,{soco:true});assert(o.cast,'aviso interrompido');p.soco=null;p.lockUntil=0;assert(b.cast(p,'dragon-claw'));p.dashReady=0;assert(b.dash(p,{x:-1,y:0}));assert(!p.cast);
 }
-{
- let b=make('202','312',['counter','mirror-coat'],['thunderbolt']);const [p,o]=b.p;assert(b.cast(o,'thunderbolt'));run(b,1.6);const before=o.hp,amount=p.lastDamage.amount;assert(b.cast(p,'mirror-coat'));run(b,1.1);assert.equal(before-o.hp,Math.min(before,amount*2));
+{ /* o tipo continua valendo */
+ const b=faz('25','130',['thunderbolt']),[p,o]=b.p,m=D.moves.thunderbolt;assert(E.damage(m,p,o,D)>E.damage(m,p,{...o,types:['normal']},D)*1.8);assert.equal(E.damage(m,p,{...o,types:['ground']},D),0);
 }
-{
- let b=make('789','312',['splash'],['quick-attack']);const p=b.p[0];p.moves[0].pp=0;b.step(E.DT,{});assert.equal(p.moves[0].key,'struggle');const h=p.hp;assert(b.cast(p,'struggle'));run(b,1);assert.equal(h-p.hp,Math.floor(p.maxHp/4));assert.equal(p.moves[0].pp,1);
-}
-{
- const b=make('790','312',['cosmic-power','teleport'],['quick-attack']),p=b.p[0];assert(b.cast(p,'cosmic-power'));run(b,1.2);assert.equal(p.stages.defense,1);assert.equal(p.stages['special-defense'],1);assert(b.cast(p,'teleport'));run(b,1.2);assert(b.events.some(e=>e.move==='teleport'&&e.result==='none'));
-}
-assert.equal(D.moves['hidden-power'].type,'dark');assert(D.species['201'].learnset.some(x=>x.id==='hidden-power'));
-for(const k of ['129','349','11','13','14','201','132','202','235','360','771','789','790','1025'])assert(D.species[k]);
-console.log('PASS',instances,'species/forms instantiated (all 1083 project entries + 7 fixed-specific forms), original V4 move data identical; Transform, Sketch, Counter, Mirror Coat, Struggle, Cosmic Power and Teleport mechanics tested');
+{const b=faz('132','312',['transform'],['quick-attack','thunderbolt']),[p,o]=b.p,h=p.hp;assert(b.cast(p,'transform'));roda(b,1.1);assert(p.transformed);assert.equal(p.hp,h);assert.equal(p.renderKey,o.key);assert.equal(p.stats.attack,o.stats.attack);assert.deepEqual(p.moves.map(z=>z.key),['quick-attack','thunderbolt']);}
+{const b=faz('235','312',['sketch'],['quick-attack']),[p,o]=b.p;assert(b.cast(o,'quick-attack'));roda(b,1.4);assert(b.cast(p,'sketch'));roda(b,1.1);assert.equal(p.moves[0].key,'quick-attack');}
+{const b=faz('202','312',['counter'],['quick-attack']),[p,o]=b.p;assert(b.cast(o,'quick-attack'));while(b.time<3&&p.hp===p.maxHp)b.step(E.DT,{});const levou=p.maxHp-p.hp;roda(b,.6);const antes=o.hp;assert(b.cast(p,'counter'));roda(b,.6);assert.equal(antes-o.hp,Math.min(antes,levou*2));}
+{const b=faz('445','143',['protect'],['earthquake']),[p,o]=b.p;b.cast(o,'earthquake');while(o.cast.impactAt-b.time>.25)b.step(E.DT,{});assert(b.cast(p,'protect'));roda(b,.5);assert.equal(p.hp,p.maxHp);assert(b.events.some(e=>e.kind==='block'));}
+{const b=faz('789','312',['splash'],['quick-attack']);assert(b.cast(b.p[0],'splash'));roda(b,1);assert.equal(b.p[1].hp,b.p[1].maxHp);}
+/* mesma semente, mesma luta */
+{const f=()=>{s=99;return JSON.stringify(luta('448','83',{seed:12,na:'Adamant',nz:'Quirky'}).snapshot().events);};assert.equal(f(),f());}
+/* ---- a página não pede nada de fora ---- */
+const pasta=path.join(__dirname,'../dojo'),pg=fs.readFileSync(path.join(pasta,'arena.html'),'utf8');assert(!/https?:/.test(pg));for(const m of pg.matchAll(/(?:src|href)="([^"]+)"/g))assert(fs.existsSync(path.join(pasta,m[1])),m[1]);for(const m of pg.matchAll(/url\(([^)]+)\)/g))assert(fs.existsSync(path.join(pasta,m[1])),m[1]);
+console.log(`PASS ${n} fichas lutaram até o fim (as 1083 do compêndio e 7 formas dos residentes), 47 golpes, 25 Natures diferentes; meio-termo vence ${(venceu/n*100).toFixed(0)}%, só atacar ${(cru*100).toFixed(0)}%, esquivando ${(bom*100).toFixed(0)}%; luta de ${tempo[Math.floor(n*.1)].toFixed(0)} a ${tempo[Math.floor(n*.9)].toFixed(0)} s`);
