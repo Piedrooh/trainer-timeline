@@ -15,7 +15,7 @@ beforeEach(async()=>env.clearFirestore());
 after(async()=>env?.cleanup());
 const card={gameId:'violet',trainerName:'Trainer',displayOrder:1,notes:''};
 const pokemon={cardId:'c1',dex:1,form:'',shiny:false,nickname:'Test',nature:'Hardy',home:'campo',active:true};
-const state={home:'campo',area:'campo',energy:78,social:60,curiosity:80,comfort:82,affinity:20,mood:'calm',last:1,nextTrip:2,xp:0,wins:0,losses:0,lastTouch:0,lastEmotion:0,lastEvent:'',position:null};
+const state={home:'campo',area:'campo',energy:78,social:60,curiosity:80,comfort:82,affinity:20,mood:'calm',last:1,nextTrip:2,visitUntil:0,legReady:0,routine:'idle',target:null,plays:0,lastPlay:0,xp:0,wins:0,losses:0,lastTouch:0,lastEmotion:0,lastEvent:'',position:null};
 const raw=(data,revision=1,deleted=false)=>({schemaVersion:1,revision,mutationId:crypto.randomUUID(),deleted,data,updatedAt:sdk.serverTimestamp()});
 const ref=(db,uid,k,id)=>sdk.doc(db,'players_v1',uid,k,id);
 const uidDb=uid=>env.authenticatedContext(uid).firestore();
@@ -89,4 +89,20 @@ test('onboarding two authenticated accounts starts with independent empty cards 
   assert.equal(A.cards.length,1);assert.equal(A.pokemon.length,1);assert.equal(A.ranch.residents[p.id].energy,78);
   assert.equal(B.cards.length,0);assert.equal(B.pokemon.length,0);
   await assert.rejects(registerPokemon(b,{...pokemon,cardId:c.id}),/Card não pertence/);
+});
+test('position follows the size of each map; new engine fields and the companion record validated',async()=>{
+  const a=uidDb('alice'),b=uidDb('bob');let i=0;
+  const put=(area,x,y,extra={})=>sdk.setDoc(ref(a,'alice','state','s'+i++),raw({...state,home:area,area,position:{area,x,y,d:0},...extra}));
+  for(const [area,x,y] of [['lago',1536,560],['celeiro',704,576],['montanha',704,512],['campo',704,416]]){
+    await assertSucceeds(put(area,x,y));await assertFails(put(area,x+1,y));await assertFails(put(area,x,y+1));await assertFails(put(area,-1,y));
+  }
+  await assertSucceeds(put('campo',1,1,{target:'lago',routine:'return',visitUntil:9,legReady:9,plays:3,lastPlay:9}));
+  for(const x of [{target:'x'},{routine:'x'},{plays:1.5},{plays:-1},{visitUntil:-1},{legReady:'1'},{lastPlay:null}])await assertFails(put('campo',1,1,x));
+  const {plays,...missing}=state;await assertFails(sdk.setDoc(ref(a,'alice','state','m'),raw(missing)));
+  await assertFails(sdk.setDoc(ref(a,'alice','ranch','other'),raw({follow:''})));
+  await assertFails(sdk.setDoc(ref(a,'alice','ranch','main'),raw({follow:'a/b'})));
+  await assertSucceeds(sdk.setDoc(ref(a,'alice','ranch','main'),raw({follow:'p1'})));
+  await assertFails(sdk.getDoc(ref(b,'alice','ranch','main')));
+  await assertSucceeds(sdk.setDoc(ref(a,'alice','ranch','main'),raw({follow:''},2)));
+  await assertFails(sdk.setDoc(ref(a,'alice','ranch','main'),raw({},3,true)));
 });

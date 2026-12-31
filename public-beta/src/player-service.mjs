@@ -3,8 +3,8 @@ import { mutation, validData } from './schema.mjs';
 // Domain service for the future login/Trainer Cards screen. All reads stay inside
 // the authenticated repository. New accounts never fall back to the old public roster.
 export async function loadPlayer(repo) {
-  const [profile,cards,pokemon,state,bonds,dojo] = await Promise.all([
-    repo.get('profile','main'),repo.list('cards'),repo.list('pokemon'),repo.list('state'),repo.list('bonds'),repo.list('dojo')
+  const [profile,session,cards,pokemon,state,bonds,dojo] = await Promise.all([
+    repo.get('profile','main'),repo.get('ranch','main'),repo.list('cards'),repo.list('pokemon'),repo.list('state'),repo.list('bonds'),repo.list('dojo')
   ]);
   const problems=[];
   function rows(kind,items){
@@ -15,8 +15,8 @@ export async function loadPlayer(repo) {
   }
   // A partially imported account without a profile must not be reset by onboarding.
   if(!profile||profile.deleted){
-    const nonempty=[cards,pokemon,state,bonds,dojo].some(x=>x.length>0);
-    return {status:nonempty?'recovery-required':'new',profile:null,cards:[],pokemon:[],ranch:{version:3,residents:{},bonds:{},dojo:[]},problems};
+    const nonempty=!!session||[cards,pokemon,state,bonds,dojo].some(x=>x.length>0);
+    return {status:nonempty?'recovery-required':'new',profile:null,cards:[],pokemon:[],ranch:{version:3,calm:1,residents:{},bonds:{},dojo:[],follow:''},problems};
   }
   if(!validData('profile',profile.data))throw new Error('Perfil inválido; recuperação necessária.');
   const ownCards=rows('cards',cards).sort((a,b)=>a.displayOrder-b.displayOrder||a.id.localeCompare(b.id));
@@ -24,10 +24,17 @@ export async function loadPlayer(repo) {
   ownPokemon.forEach(p=>{if(!cardIds.has(p.cardId))problems.push({kind:'pokemon',id:p.id,reason:'missing-card'});});
   const ids=new Set(ownPokemon.map(x=>x.id));
   // Preserve relations with inactive owned residents. Only the renderer will filter active residents.
-  const ranch={version:3,residents:Object.create(null),bonds:Object.create(null),dojo:[]};
+  // calm: without this mark the engine raises every rivalry back to -15 on load.
+  const ranch={version:3,calm:1,residents:Object.create(null),bonds:Object.create(null),dojo:[],follow:''};
   for(const x of rows('state',state)){
     if(!ids.has(x.id)){problems.push({kind:'state',id:x.id,reason:'missing-pokemon'});continue;}
     const {id,revision,...data}=x;ranch.residents[id]=data;
+  }
+  if(session&&!session.deleted){
+    if(!validData('ranch',session.data))problems.push({kind:'ranch',id:'main',reason:'invalid'});
+    // The engine only accepts a companion that has a saved state.
+    else if(session.data.follow&&Object.prototype.hasOwnProperty.call(ranch.residents,session.data.follow))ranch.follow=session.data.follow;
+    else if(session.data.follow)problems.push({kind:'ranch',id:'main',reason:'missing-pokemon'});
   }
   for(const x of rows('bonds',bonds)){
     if(!ids.has(x.a)||!ids.has(x.b)){problems.push({kind:'bonds',id:x.id,reason:'missing-pokemon'});continue;}

@@ -11,13 +11,16 @@ Todos os documentos novos estão sob `players_v1/{uid}/{collection}/{id}`. Não 
 | Coleção | Chave | Conteúdo | Alteração |
 |---|---|---|---|
 | profile | main | Nome, nome do rancho, sprite escolhido | revisão |
+| ranch | main | Companheiro atual (`follow`), vazio quando não há | revisão |
 | cards | ID da jornada | Jogo/template, treinador, ordem, notas | revisão + tombstone |
 | pokemon | ID do indivíduo | Card de origem, dex, forma, shiny, apelido, Nature, habitat e presença no rancho | revisão + tombstone |
-| state | Mesmo ID do indivíduo | Cinco necessidades, emoção, área/posição, XP, vitórias e horários V3 | revisão + tombstone |
+| state | Mesmo ID do indivíduo | Cinco necessidades, emoção, área/posição, destino e rotina, XP, vitórias, brincadeiras e horários V3 | revisão + tombstone |
 | bonds | SHA-256 do par ordenado | Amizade/rivalidade, encontros, horário | revisão + tombstone |
 | dojo | ID estável do evento | Vencedor, perdedor, horário, turnos | somente inclusão |
 
 Todos os documentos têm `schemaVersion`, `revision`, `mutationId`, `updatedAt` (timestamp do servidor), `deleted`, `data`. A exclusão lógica conserva a revisão para o outro dispositivo detectar que seu dado está desatualizado. Um fluxo autenticado de exclusão completa da conta e retenção será implementado antes do beta.
+
+O estado tem a mesma lista de campos do motor (`STATE_FIELDS`), e um teste acusa campo novo do motor que não esteja nela. A posição vai até o tamanho real de cada mapa (`MAP_SIZES`, igual nas regras), e outro teste compara com `tools/reserva.json`. O snapshot devolvido por `loadPlayer` leva `calm: 1`; sem essa marca, o motor subiria toda rivalidade para -15 ao carregar.
 
 ### Controle de acesso e sincronização
 - `firestore.beta.rules`: nega por padrão; autoriza apenas UID autenticado igual ao UID no caminho; valida coleção, campos, intervalos, Nature/área e revisão. Nega criação de tombstone, mudança de batalha registrada e exclusão física. Não contém regras das coleções antigas. **Este arquivo é somente para o emulador**, não deve substituir as regras em produção.

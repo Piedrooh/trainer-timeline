@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPlayerRepository, ConflictError, AuthChangedError } from '../src/repository.mjs';
-import { mutation, tombstone, validData, NATURES, AREAS } from '../src/schema.mjs';
+import fs from 'node:fs';
+import { mutation, tombstone, validData, mapSize, STATE_FIELDS, NATURES, AREAS } from '../src/schema.mjs';
 import { planV3Import } from '../src/migration.mjs';
 
 const card={gameId:'violet',trainerName:'Teste',displayOrder:1,notes:''};
-const resident=id=>({home:'campo',area:'campo',energy:78,social:60,curiosity:80,comfort:82,affinity:20,mood:'calm',last:1,nextTrip:2,xp:0,wins:0,losses:0,lastTouch:0,lastEmotion:0,lastEvent:'',position:null});
+const resident=id=>({home:'campo',area:'campo',energy:78,social:60,curiosity:80,comfort:82,affinity:20,mood:'calm',last:1,nextTrip:2,visitUntil:0,legReady:0,routine:'idle',target:null,plays:0,lastPlay:0,xp:0,wins:0,losses:0,lastTouch:0,lastEmotion:0,lastEvent:'',position:null});
 const pokemon={cardId:'c1',dex:1,form:'',shiny:false,nickname:'Teste',nature:'Hardy',home:'campo',active:true};
 const storage=()=>{const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),map};};
 function fake(){
@@ -97,4 +98,49 @@ test('first Google account starts empty, separate cards and same species, V3 hyd
   await interrupted.repo.enqueue(mutation('cards','c1',card));await interrupted.repo.flush();
   assert.equal((await loadPlayer(interrupted.repo)).status,'recovery-required');
   await assert.rejects(createProfile(interrupted.repo,{displayName:'x',ranchName:'x',trainerSprite:'default'}),/recuperar/);
+});
+
+const tool=name=>fs.readFileSync(new URL('../../tools/'+name,import.meta.url),'utf8');
+const engine=o=>new Function(tool('ranch-v3-engine.js')+';return RanchV3;')()({},{now:()=>5_000_000,random:()=>.5,world:{centro:['campo','lago'],campo:['centro'],lago:['centro']},...o});
+test('positions accepted up to the real size of each map, and never smaller than tools/reserva.json',()=>{
+  const at=(area,x,y)=>validData('state',{...resident('p'),home:area,area,position:{area,x,y,d:0}});
+  for(const a of AREAS){const [w,h]=mapSize(a);assert(at(a,0,0)&&at(a,w,h),a);assert(!at(a,w+1,0)&&!at(a,0,h+1)&&!at(a,-1,0),a);}
+  assert(at('lago',1000,500)&&at('celeiro',300,500)&&at('montanha',300,470));
+  const maps=JSON.parse(tool('reserva.json'));
+  for(const a of AREAS){const [w,h]=mapSize(a),c=maps.cenas[a];assert(w>=(c.w??maps.w)&&h>=(c.h??maps.h),'mapa maior que o esquema: '+a);}
+});
+test('schema knows every field of the current engine; bad route, routine and companion rejected',()=>{
+  const e=engine();e.state({id:'p1',a:'campo',nature:'Hardy'});
+  for(const k of Object.keys(e.snapshot().residents.p1))assert(STATE_FIELDS.includes(k),'campo do motor fora do esquema: '+k);
+  assert(validData('state',{...resident('p'),target:'lago',routine:'walk'}));
+  for(const x of [{target:'x'},{target:''},{routine:'x'},{plays:-1},{plays:1.5},{visitUntil:-1},{lastPlay:'1'}])assert(!validData('state',{...resident('p'),...x}));
+  assert(validData('ranch',{follow:''})&&validData('ranch',{follow:'p1'}));
+  for(const d of [{},{follow:null},{follow:'a/b'},{follow:'p1',x:1}])assert(!validData('ranch',d));
+});
+test('save from the engine goes to the cloud and back without losing anything',async()=>{
+  const {loadPlayer,createProfile}=await import('../src/player-service.mjs');
+  const mons=[{id:'p1',a:'campo',nature:'Hardy'},{id:'p2',a:'lago',nature:'Bold'}],e=engine();
+  mons.forEach(m=>e.state(m));e.position(mons[1],'lago',1200,480,3);
+  for(let i=0;i<30;i++)e.finishDojo(mons[0],mons[1],4);
+  if(e.follow)e.follow(mons[0]);if(e.play)e.play(mons[0]);
+  const before=e.snapshot(),rival=Object.values(before.bonds)[0].value;assert(rival<-15);
+  const plan=await planV3Import({sourceUid:'alice',targetUid:'alice',rosterIds:['p1','p2'],snapshot:before});
+  assert.equal(plan.problems.length+plan.skipped.length,0);
+  const a=setup();await createProfile(a.repo,{displayName:'Alice',ranchName:'Rancho A',trainerSprite:'default'});
+  await a.transport.commit('alice',mutation('cards','c1',card),()=>{});
+  for(const m of mons)await a.transport.commit('alice',mutation('pokemon',m.id,{...pokemon,home:m.a,nature:m.nature}),()=>{});
+  for(const r of plan.records)await a.transport.commit('alice',mutation(r.kind,r.id,r.data),()=>{});
+  const cloud=await loadPlayer(a.repo);assert.deepEqual(cloud.problems,[]);
+  const back=engine();back.load(cloud.ranch);
+  const plain=x=>JSON.parse(JSON.stringify(x)),after=plain(back.snapshot());
+  assert.deepEqual(after,plain(before.calm?before:{...before,bonds:after.bonds}));
+  assert.equal(cloud.ranch.residents.p2.position.x,1200);
+});
+test('older saves: missing fields get defaults, rivalry keeps the engine floor, companion only if owned',async()=>{
+  const {target,visitUntil,legReady,routine,plays,lastPlay,...old}=resident('p');
+  const input={sourceUid:'alice',targetUid:'alice',rosterIds:['p1','p2'],snapshot:{version:3,follow:'stranger',residents:{p1:old,p2:old},bonds:{x:{a:'p1',b:'p2',value:-60,last:1,meetings:9}},dojo:[]}};
+  const a=await planV3Import(input);assert.equal(a.problems.length,0);assert.equal(a.records.filter(r=>r.kind==='ranch').length,0);
+  assert.deepEqual(a.records[0].data,resident('p'));assert.equal(a.records.find(r=>r.kind==='bonds').data.value,-15);
+  const b=await planV3Import({...input,snapshot:{...input.snapshot,calm:1,follow:'p2'}});
+  assert.equal(b.records.find(r=>r.kind==='bonds').data.value,-60);assert.deepEqual(b.records.find(r=>r.kind==='ranch'),{kind:'ranch',id:'main',data:{follow:'p2'}});
 });
