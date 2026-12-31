@@ -3,7 +3,7 @@
 .rancho-ficha[open]{gap:0}
 .fi-top{display:grid;grid-template-columns:84px minmax(0,1fr) 34px;gap:14px;align-items:center}
 .fi-ret{display:block;width:84px;height:84px;box-sizing:border-box;border:2px solid #42a99b;border-radius:14px;overflow:hidden;background:#eaf3e1}
-.fi-ret img,.fi-ret i{display:block;width:100%;height:100%;image-rendering:pixelated}
+.fi-ret img,.fi-ret i{display:block;width:100%;height:100%}
 .fi-ret i{background-size:400% 400%;background-repeat:no-repeat}
 .fi-ret.cru{display:grid;place-items:center}
 .fi-ret.cru .diario-sprite{border:0;background:none}
