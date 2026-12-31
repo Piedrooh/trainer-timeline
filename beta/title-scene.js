@@ -7,13 +7,23 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const GRID=["..........................................##", "..#...........###..........................#", ".###..........###..........................#", "..##...........##...........###########..###", ".......................####.###########...##", "........................##..############..##", "............................############..##", ".........................###############...#", ".......................#################....", ".......................################.....", ".......................###..################", "...............###..###....###........######", "###............###..#####.###........#####..", "###.............##..#########........###....", "##..............##....#######.........##....", "........................#...........###.....", ".....................................##.....", "............................................", "............................................", "............................................", "............###.............................", "........#...#####...........................", "......#~~~#....##............##########.....", "....#~~~~~~#.................###############", "#...#~~~~~~#...............#################", "#....#####........##########################"];
 const HOUSE={left:481,top:53,right:663,bottom:176}; // Campo house + 32px title padding
 // Every visitor's patch stays in view: beside the sign in landscape, above it in portrait.
+// y stops at 300: below that the field is already treetops.
 const WIDE=[
- {home:[452,314],bounds:[400,300,505,334]},
- {home:[430,285],bounds:[400,244,480,300]},
+ {home:[440,290],bounds:[396,274,505,300]},
+ {home:[430,264],bounds:[400,236,480,300]},
  {home:[540,235],bounds:[480,212,563,288]},
- {home:[597,242],bounds:[564,218,629,304]},
- {home:[642,280],bounds:[630,270,710,320]},
- {home:[570,306],bounds:[505,288,615,334]},
+ {home:[597,242],bounds:[564,218,629,300]},
+ {home:[642,280],bounds:[630,270,710,300]},
+ {home:[570,290],bounds:[505,276,615,300]},
+];
+// A phone on its side shows a short, narrow strip of the same field.
+const SHORT=[
+ {home:[472,290],bounds:[452,274,508,300]},
+ {home:[470,250],bounds:[448,228,500,270]},
+ {home:[540,235],bounds:[500,212,563,272]},
+ {home:[597,242],bounds:[564,218,629,268]},
+ {home:[642,280],bounds:[616,270,654,300]},
+ {home:[568,288],bounds:[516,274,608,300]},
 ];
 const TALL=[
  {home:[512,232],bounds:[480,210,546,270]},
@@ -22,7 +32,8 @@ const TALL=[
  {home:[632,280],bounds:[604,268,668,284]},
 ];
 const isTall=()=>login.clientWidth/login.clientHeight<.8;
-let ZONES=isTall()?TALL:WIDE;
+const pick=()=>isTall()?TALL:login.clientHeight<520?SHORT:WIDE;
+let ZONES=pick();
 const anchor=document.querySelector('.beta-walker-anchor');
 const local=(anchor?.dataset.walk||'').split(',').filter(Boolean).map(v=>{
  const p=v.split('|'),id=p[0].split('/').pop().replace(/\.png$/,'');return {id,walk:p[0],ww:+p[1],wh:+p[2],wn:+p[3]};
@@ -32,7 +43,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 function layout(){const w=login.clientWidth,h=login.clientHeight;if(!w||!h)return;const portrait=isTall(),s=Math.ceil(Math.max(w/768,h/480)),fit=(v,min)=>Math.round(Math.max(min,Math.min(0,v)));
  const sign=login.querySelector('.login-logo').getBoundingClientRect().top-login.getBoundingClientRect().top;
  const x=portrait?Math.round(w/2-574*s):fit(Math.min((w-768*s)/2,w-672*s),w-768*s),y=portrait?fit(sign-286*s,h-480*s):fit(Math.min((h-480*s)*.24,h-322*s),h-480*s);
- const zones=portrait?TALL:WIDE;if(zones!==ZONES){ZONES=zones;if(active)play();}
+ const zones=pick();if(zones!==ZONES){ZONES=zones;if(active)play();}
  scene.style.transform='translate('+x+'px,'+y+'px) scale('+s+')';}
 let generation=0,active=false,states=[],raf=0,last=0;
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(layout).observe(login);
