@@ -41,7 +41,7 @@ self.addEventListener('fetch',function(e){
   if(/^img\//.test(rel)){
     // Content-addressed atlas files and versioned ranch scenery are immutable per URL.
     // Other images still use stale-while-revalidate, so edits without version changes arrive.
-    var immutable=/^img\/reserva\/(?:thumbs|cena)\/[^/]+-[0-9a-f]{8}\.webp$/.test(rel)||/^img\/reserva\/a\/atlas\/[^/]+-[0-9a-f]{8}\.png$/.test(rel)||
+    var immutable=/^img\/reserva\/(?:thumbs|cena)\/[^/]+-[0-9a-f]{8}\.webp$/.test(rel)||/^img\/reserva\/a\/atlas\/[^/]+-[0-9a-f]{8}\.png$/.test(rel)||/^img\/reserva\/som\/amb\/trechos\/[^/]+-[0-9a-f]{6}-\d+\.mp3$/.test(rel)||
       /^img\/reserva\/(?:o\/[^/]+|[^/]+)\.png$/.test(rel)&&/^[0-9a-f]{8}$/.test(u.searchParams.get('v')||'');
     if(immutable){e.respondWith(caches.open(IMG).then(function(c){return c.match(e.request).then(function(r){return r||rede(e.request,IMG);});}));return;}
 

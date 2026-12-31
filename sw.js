@@ -2,7 +2,7 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-9aa41d62f0',IMG='tt-img-1',PMD='tt-pmd-1';
+var CACHE='tt-61b2478912',IMG='tt-img-1',PMD='tt-pmd-1';
 var FILES=[
 "./",
 "app.js",
@@ -23,6 +23,9 @@ var FILES=[
 "expedicoes/explorar.css",
 "expedicoes/explorar.js",
 "fb.js",
+"ficha/ficha.css",
+"ficha/ficha.js",
+"ficha/retratos.json",
 "fit.js",
 "fonts/Lora-OFL.txt",
 "fonts/MPLUS-OFL.txt",
@@ -72,9 +75,9 @@ var FILES=[
 "regiao/unova-white-2.html",
 "regiao/unova-white.html",
 "torneio.json",
-"tt.11a52ae6.ranch.js",
 "tt.1f805a03.card.js",
 "tt.3e31b24b.home.js",
+"tt.755b755b.ranch.js",
 "tt.be54db6e.css",
 "velocidade.json"
 ];
@@ -115,7 +118,7 @@ self.addEventListener('fetch',function(e){
   if(/^img\//.test(rel)){
     // Content-addressed atlas files and versioned ranch scenery are immutable per URL.
     // Other images still use stale-while-revalidate, so edits without version changes arrive.
-    var immutable=/^img\/reserva\/(?:thumbs|cena)\/[^/]+-[0-9a-f]{8}\.webp$/.test(rel)||/^img\/reserva\/a\/atlas\/[^/]+-[0-9a-f]{8}\.png$/.test(rel)||
+    var immutable=/^img\/reserva\/(?:thumbs|cena)\/[^/]+-[0-9a-f]{8}\.webp$/.test(rel)||/^img\/reserva\/a\/atlas\/[^/]+-[0-9a-f]{8}\.png$/.test(rel)||/^img\/reserva\/som\/amb\/trechos\/[^/]+-[0-9a-f]{6}-\d+\.mp3$/.test(rel)||
       /^img\/reserva\/(?:o\/[^/]+|[^/]+)\.png$/.test(rel)&&/^[0-9a-f]{8}$/.test(u.searchParams.get('v')||'');
     if(immutable){e.respondWith(caches.open(IMG).then(function(c){return c.match(e.request).then(function(r){return r||rede(e.request,IMG);});}));return;}
 

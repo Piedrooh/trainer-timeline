@@ -14,6 +14,11 @@ const stage=path.resolve(__dirname,'../..');
     const t=await p.evaluate(([i,a,c])=>{const e=document.querySelectorAll('.mapa .rk')[i],q=e.getBoundingClientRect(),x=q.left+q.width/2+a,y=q.top+q.height/2+c,al=document.elementFromPoint(x,y);if(!al||!al.closest('.mapa'))return {fora:al?al.className||al.tagName:'nada'};al.dispatchEvent(new PointerEvent('click',{bubbles:true,cancelable:true,detail:1,pointerType:'touch',clientX:x,clientY:y}));return {ok:!!document.querySelector('.rk.on'),alvo:al.className||al.tagName,quem:e.getAttribute('aria-label')};},[i,a,c]);
     if(t.ok||t.fora)ok++;else falhas.push([a,c,t.quem,t.alvo]);}r.push(ok);}
   vistos+=r.length;assert(r.every(n=>n===5),mapa+' '+r+' '+JSON.stringify(falhas));await p.context().close();}
+ // plaquinha: o nome abre a ficha tocado nele ou até 21 px acima do meio; o botão responde até 21 px abaixo do meio; nunca os dois juntos
+ for(const [sel,d,quer] of [['.nm',0,'nome'],['.nm',5,'nome'],['.nm',-21,'nome'],['.ops button',21,'opcao']]){const p=await abre('campo',true);
+  assert(await p.evaluate(()=>{for(const e of document.querySelectorAll('.mapa .rk')){e.click();if(document.querySelector('.menu-nome .ops button'))return true;}return false;}),'uma plaquinha com opções');await p.clock.runFor(60);
+  const t=await p.evaluate(([sel,d])=>{const l=document.querySelectorAll('.menu-nome '+sel),q=l[l.length-1].getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2+d,f=[];document.querySelectorAll('.menu-nome .nm,.menu-nome button').forEach(b=>b.addEventListener('click',()=>f.push(b.classList.contains('nm')?'nome':'opcao'),true));const al=document.elementFromPoint(x,y);al.dispatchEvent(new PointerEvent('click',{bubbles:true,cancelable:true,detail:1,pointerType:'touch',clientX:x,clientY:y}));return {f,al:al.className||al.tagName,alto:q.height};},[sel,d]);
+  assert.deepEqual(t.f,[quer],sel+' '+d+' '+JSON.stringify(t));await p.context().close();}
  assert(vistos>3,'Pokémon testados: '+vistos);
  const pc=await abre('campo',false);assert(await pc.locator('.dica-pc').isVisible());assert(!await pc.locator('.dica-toque').isVisible());
  assert.deepEqual(erros,[]);console.log('OK: '+vistos+' Pokémon respondem em 44x44 e a dica certa aparece em cada tela.');
