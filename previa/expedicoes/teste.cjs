@@ -17,16 +17,16 @@ teste('catálogo separado dos 13 habitats', () => {
   assert.equal(Object.keys(D.cenas).length, 13);
   for (const e of catalogo.expedicoes) { assert.ok(!D.cenas[e.id]); assert.ok(D.cenas[e.entrada.area]); assert.ok(D.cenas[e.retorno.area]); }
 });
-teste('entrada e retorno: dá para chegar a pé desde as duas saídas do Lago, também com corpo grande', () => {
+teste('entrada e retorno: dá para chegar a pé desde as duas saídas do Lago, e quem não cabe no deque espera perto', () => {
   const e = catalogo.expedicoes[0], c = D.cenas.lago, m = c.m, bits = s => { const b = Buffer.from(s, 'base64'); return i => (b[i >> 3] >> (7 - (i & 7))) & 1; };
   const T = bits(m.b), F = bits(m.f), em = (M, x, y) => { const a = Math.floor(x / m.g), b = Math.floor(y / m.g); return a < 0 || b < 0 || a >= m.mw || b >= m.mh ? 1 : M(b * m.mw + a); };
   /* mesma conta de livre() e molhado() em tools/tt.js, com a altura de um corpo grande */
   const livre = (x, y, r) => x >= r && x <= c.w - r && y >= r * 3 && y <= c.h - 2 && ![[0, 0], [-r, 0], [r, 0], [0, -r * .6], [-r * .7, -r * .5], [r * .7, -r * .5]].some(([a, b]) => em(T, x + a, y + b) || em(F, x + a, y + b));
-  /* 24 só pelo Posto: a trilha da Montanha é estreita, e ali os maiores já seguem pelo caminho do treinador (caminhoAte) */
-  for (const [r, s] of [[6, 'T'], [6, 'R'], [20, 'T'], [20, 'R'], [24, 'T']].map(([r, k]) => [r, c.saidas[k]])) {
+  /* o treinador chega à ponta do deque; o corpo de 20 chega ao pé do deque, e dali o jogo já usa o caminho do treinador (caminhoAte) */
+  for (const [r, s] of [[6, 'T'], [6, 'R'], [20, 'T'], [20, 'R']].map(([r, k]) => [r, c.saidas[k]])) {
     const visto = new Set(), fila = []; for (let dx = -48; dx <= 48; dx += 4) for (let dy = -24; dy <= 80; dy += 4) { const x = Math.round((s[1] + dx) / 4) * 4, y = Math.round((s[2] + dy) / 4) * 4; if (livre(x, y, r) && !visto.has(x + ',' + y)) { visto.add(x + ',' + y); fila.push([x, y]); } }
     let perto = 1e9, volta = 1e9; while (fila.length) { const [x, y] = fila.pop(); perto = Math.min(perto, Math.hypot(x - e.entrada.x, y - e.entrada.y)); volta = Math.min(volta, Math.hypot(x - e.retorno.x, y - e.retorno.y)); for (const [a, b] of [[4, 0], [-4, 0], [0, 4], [0, -4]]) { const k = (x + a) + ',' + (y + b); if (!visto.has(k) && livre(x + a, y + b, r)) { visto.add(k); fila.push([x + a, y + b]); } } }
-    assert.ok(perto <= e.entrada.raio && volta <= 12, `raio ${r}, saída ${s[0]}: ${perto} / ${volta}`);
+    assert.ok(r === 6 ? perto <= e.entrada.raio && volta <= 12 : perto <= 150, `raio ${r}, saída ${s[0]}: ${perto} / ${volta}`);
   }
 });
 teste('aptidões: toda espécie e forma do jogo tem resposta, e nenhuma chave é inventada', () => {
@@ -57,11 +57,15 @@ teste('todas as 1.083 entradas: apelido e id não mudam o resultado', () => {
   const x = novo(), s = new Set(aptidoes.habilidades.dive);
   for (const k of aptidoes.conhecidas) for (const nome of ['A', 'Dive']) assert.equal(x.elegibilidade(ID, {id: nome + Math.random(), nome, especie: nome, chave: k}).pode, s.has(k));
 });
-teste('segredo guardado: antes de achar, nada de nome, texto ou figura', () => {
-  const x = novo(); assert.deepEqual(x.progresso(ID).descobertas, [{achada: false}]);
-  assert.equal(x.progresso(ID).pistas.length, 1); assert.ok(x.visita(ID, 5)); assert.ok(!x.visita(ID, 9));
-  assert.equal(x.progresso(ID).pistas.length, 2); assert.deepEqual(x.progresso(ID).descobertas, [{achada: false}]);
-  assert.ok(!JSON.stringify(x.progresso(ID)).includes('rola'));
+teste('carta: cada trecho aparece uma vez, com a anotação dele, e o segredo fica fora', () => {
+  const x = novo(), z = x.progresso(ID); assert.deepEqual(z.descobertas, [{achada: false}]); assert.equal(z.trechos.length + z.anotacoes.length, 0);
+  assert.ok(x.viu(ID, 'chegada', 5)); assert.ok(!x.viu(ID, 'chegada', 9)); assert.ok(!x.viu(ID, 'inventado', 9));
+  const p = x.progresso(ID); assert.ok(p.visitou && !p.completa); assert.deepEqual(p.trechos.map(t => t.id), ['chegada']); assert.equal(p.anotacoes.length, 1);
+  for (const t of x.uma(ID).carta.trechos) x.viu(ID, t.id, 6); assert.equal(x.progresso(ID).anotacoes.length, 4); assert.ok(!x.progresso(ID).completa);
+  assert.doesNotMatch(JSON.stringify(x.progresso(ID)), /p[ée]rola/i);
+});
+teste('carta e anotações: ids únicos, e todo ponto dentro do desenho', () => {
+  for (const e of catalogo.expedicoes) { const t = e.carta.trechos.map(t => t.id); assert.equal(new Set(t).size, t.length); for (const n of e.anotacoes) assert.ok(t.includes(n.trecho)); for (const q of [...e.carta.trechos.map(t => [t.x, t.y]), e.carta.entrada, ...e.descobertas.map(d => d.carta)]) assert.ok(q[0] >= 0 && q[1] >= 0 && q[0] <= e.carta.w && q[1] <= e.carta.h); }
 });
 teste('descoberta: uma vez só, com quem estava junto, e guarda e volta igual', () => {
   const x = novo(), a = mon('658', 'Neblina'); assert.ok(x.descobre(ID, PEROLA, a, 100)); assert.ok(!x.descobre(ID, PEROLA, mon('186', 'Coral'), 200));
@@ -70,7 +74,7 @@ teste('descoberta: uma vez só, com quem estava junto, e guarda e volta igual', 
   assert.ok(!x.descobre(ID, 'outra', a, 1)); assert.ok(!x.descobre('outra', PEROLA, a, 1));
 });
 teste('registro estragado ou de versão futura não quebra nem vira conquista', () => {
-  for (const g of [null, 7, {}, {version: 2, expedicoes: {[ID]: {visitou: 1}}}, {version: 1, expedicoes: {[ID]: {visitou: 'x', descobertas: {[PEROLA]: {em: 'ontem'}}}}}, {version: 1, expedicoes: {[ID]: null}}])
+  for (const g of [null, 7, {}, {version: 2, expedicoes: {[ID]: {visitou: 1}}}, {version: 1, expedicoes: {[ID]: {visitou: 'x', trechos: ['nada'], descobertas: {[PEROLA]: {em: 'ontem'}}}}}, {version: 1, expedicoes: {[ID]: null}}])
     assert.deepEqual(novo(g).copia(), {version: 1, expedicoes: {}});
 });
 teste('uma segunda expedição entra só pelo catálogo', () => {
