@@ -11,7 +11,9 @@
 Pedido do Bruno em 31/12: "Só vincula as contas mesmo". Quem já tinha rancho antes do beta entra nele com o mesmo Google e encontra o que é seu, sem cópia.
 
 - `linked()` em `beta-data.js` compara o resumo SHA-256 do e-mail verificado com a lista `LINKED`. Isso só decide o que a tela mostra; quem protege a gravação continua sendo a regra do Firestore.
-- Em `beta/`, "Meus cards" mostra os cards de sempre, que abrem `regiao/<card>.html`, e também os criados no beta.
+- Em `beta/`, "Meus cards" mostra os cards de sempre com a cara da página inicial: `loadChapters()` lê os capítulos do `index.html` e a folha `tt.*.css` dele, sem cópia (se falhar, aparecem as capas dos jogos). Embaixo ficam os criados no beta.
+- Os cards de sempre abrem `regiao/<card>.html?beta=1`. Com essa marca, `app.js` faz a seta voltar para `beta/` e a mantém nos outros capítulos; vindo do rancho aberto pelo beta, também. Sem ela, a página segue como sempre.
+- O voltar do aparelho fecha o card em edição, em vez de sair do beta.
 - "Meu rancho" abre `rancho.html?conta=beta`: o mesmo rancho e o mesmo save (`pokeranch-v3:<uid>`). `?beta=1` leva para lá quando a conta é vinculada.
 - Os Pokémon dos cards criados no beta por essa conta também moram no rancho de sempre. A marca `pokeranch-vinculada`, no aparelho, diz ao rancho para procurá-los; ela só vale com a conta certa conectada.
 - As outras contas não mudam: começam vazias, em `pokeranch-v3:beta:<uid>`.
