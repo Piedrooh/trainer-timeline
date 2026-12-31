@@ -895,6 +895,14 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .reserva .rk .onda[hidden]{display:none!important}
 .reserva .rk:has(.onda) .onda{display:block}
 
+/* ataques com objetivo e eventos (Bruno, 31/12): efeitos prontos do Explorers of Sky, um quadro por vez */
+.reserva .at-fx{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated;background-repeat:no-repeat}
+/* desfaz o escuro da noite em volta: clareia dividindo, sem pintar por cima */
+.reserva .at-luz{position:absolute;left:0;top:0;z-index:9055;pointer-events:none;border-radius:50%;mix-blend-mode:color-dodge;background:radial-gradient(circle,rgb(176,160,96) 0,rgb(168,150,88) 34%,rgb(96,84,44) 62%,#000 100%);transition:opacity .6s}
+.reserva .at-luz.alma{background:radial-gradient(circle,rgb(150,120,120),rgb(80,60,70) 50%,#000 100%)}
+.reserva .luz.at-luz{z-index:9060;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,196,110,.6),rgba(255,150,60,.22) 45%,rgba(255,120,40,0) 70%);transition:none}
+.leve .reserva .at-luz:not(.luz){mix-blend-mode:normal;background:radial-gradient(circle,rgba(255,240,190,.34),rgba(255,230,170,.16) 50%,rgba(255,230,170,0) 72%)}
+.reserva .at-goma{position:absolute;left:0;top:0;width:16px;height:16px;background:url(img/reserva/fx/gomas.png?v=1) no-repeat;image-rendering:pixelated;pointer-events:none}
 /* dia e noite + clima */
 .reserva .noite{position:absolute;inset:0;z-index:9050;pointer-events:none;mix-blend-mode:multiply;transition:background-color 2s}
 .reserva .luz{position:absolute;z-index:9060;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(255,196,110,.55),rgba(255,150,60,.18) 45%,rgba(255,120,40,0) 70%);mix-blend-mode:screen;opacity:0;transition:opacity 2s}
@@ -998,6 +1006,12 @@ html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
 .reserva .acoes .ops{display:flex;border-top:1px solid #1d1d2b1f}
 .reserva .acoes button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:7px;min-height:24px;border:0;border-radius:0;background:none;color:#0d6b60;font:inherit;padding:2px 9px 3px 10px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
 .reserva .acoes button+button{border-left:1px solid #1d1d2b1f}
+.reserva .acoes .ops{flex-wrap:wrap}
+.reserva .acoes .at-op{flex:1 0 100%;border-left:0!important;border-top:1px solid #1d1d2b1f;background:#fff6dd;color:#8a4b00}
+.reserva .acoes .at-op:hover{background:#ffedc0}
+.reserva .acoes i.at-ico{background-size:auto;background-repeat:no-repeat}
+.reserva .acoes .ops.lista{max-height:min(210px,46vh);max-width:min(300px,86vw);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.reserva .acoes .ops.lista button{flex:1 0 33%;border-left:0;border-top:1px solid #1d1d2b1f;min-height:32px;padding:4px 8px}
 .reserva .acoes button:hover{background:#e7f4f1}
 .reserva .acoes button:focus-visible{outline:2px solid #128477;outline-offset:-2px}
 .reserva .acoes i{width:20px;height:20px;margin:-3px;flex:none;background:url(img/reserva/fx/itens.png?v=1) 0 0/80px 20px no-repeat;image-rendering:pixelated}
