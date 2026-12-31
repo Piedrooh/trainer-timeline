@@ -5,7 +5,7 @@ const stage=path.resolve(__dirname,'../..');
  const erros=[],abre=async(mapa,toque)=>{const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:toque,isMobile:toque,serviceWorkers:'block'}),p=await ctx.newPage();p.on('pageerror',e=>erros.push(e.message));
   await ctx.route('**/*',r=>{const u=new URL(r.request().url()),f=path.join(stage,u.pathname);if(u.hostname==='firestore.googleapis.com')return r.fulfill({json:{documents:[]},headers:{'access-control-allow-origin':'*'}});if(u.hostname==='test.local'&&fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f});return r.abort();});
   await p.addInitScript(()=>{window.TTFB={init(){},quem(cb){cb({uid:'A'});}};});await p.clock.install({time:new Date('2026-12-31T13:00:00Z')});await p.goto('https://test.local/rancho.html?hora=10&clima=limpo&rancho-teste#'+mapa);await p.waitForFunction(()=>window.ranchoV3Teste&&ranchoV3Teste.visible().length>1);await p.clock.runFor(1500);return p;};
- let vistos=0;for(const mapa of ['campo','floresta','lago']){const p=await abre(mapa,true);if(process.env.FOTO)await p.screenshot({path:process.env.FOTO+'/toque-'+mapa+'.png'});
+ let vistos=0;for(const mapa of ['campo','floresta','lago','jardim','neve','usina','montanha','escura','vale','vulcao']){const p=await abre(mapa,true);if(process.env.FOTO)await p.screenshot({path:process.env.FOTO+'/toque-'+mapa+'.png'});
   // no modo jogo (PR-010) a dica mora na folha
   await p.tap('.mapa-btn');assert(await p.locator('.dica-toque').isVisible());assert(!await p.locator('.dica-pc').isVisible());await p.tap('.mj-fecha');
   // um toque por vez: o relógio anda um pouco entre eles, para a plaquinha do toque anterior fechar, e a posição é lida de novo.
