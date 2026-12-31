@@ -93,3 +93,22 @@ O ajuste `d14a67bc3b24d5c599fafc6d4f9cd09d6ceafa1f` passou nos oito conjuntos de
 - **Escopo:** cinco espécies, 26 golpes reais curados, 18 tipos, IA determinística, PP, cooldown, recuperação, atributos nível 50, esquiva por timing (janela curta variável, uma ação/rodada, direção opcional e sem casas seguras destacadas), defesa e Protect. O protótipo não grava medalhas, usa apenas dados sintéticos e não inclui catálogo completo/passivas/itens/clima/torneio persistente.
 - **Validação:** testes Node passaram em 75 duelos variados e casos de hit/imunidade/timing/efeitos/replay; smoke DOM do HTML final passou em Linkedom. Deploy privado separado verificado pelo serviço. Chromium local indisponível, navegador remoto encontrou acesso privado; playtest visual e Android físico **não verificados**. Aguardando avaliação do mantenedor e calibração antes de qualquer integração/publicação no PokéRanch.
 - Claude Duet: mantenedor enviou os dois briefings `duet/expeditions-concept` e `duet/expeditions-maps`; revisão separada conforme entregas. Nenhum agente deve publicar sozinho.
+
+## Próximos concepts — status e coordenação Dot / Claude Duet
+
+Registro em 31/12/2026. O mantenedor pediu o planejamento das quatro etapas abaixo. **Não implementadas nem atribuídas automaticamente.** Escopo detalhado e critérios em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). Estado histórico das tarefas acima preservado.
+
+| ID | Tarefa | Status | Responsável / branch | Próximo marco |
+| --- | --- | --- | --- | --- |
+| CON-04 | Quests | Concept a definir | A combinar | Aprovar formato opcional e recompensa. |
+| CON-05 | Torneios com bots | Concept a definir | A combinar | Comparar estratégia competitiva/treinamento e dificuldade. |
+| CON-06 | Modo VS online | Concept a definir | A combinar | Aprovar experiência e requisitos de sincronização/segurança. |
+| CON-07 | Mais modos de exploração | Concept a definir | A combinar | Aprovar experiências novas sem refazer Expedições. |
+
+**Coordenação entre Dot (Codex) e Claude Duet:**
+
+1. Esta branch `coordination/pokeranch` é a fonte compartilhada de roadmap, concepts e status. Ler os três arquivos antes de trabalhar, conferir o HEAD atual da main e identificar o que já está publicado.
+2. Antes de implementar, alinhar com o mantenedor ID, responsável, escopo/arquivos, branch isolada de trabalho e base SHA. Se outro agente já trabalha no mesmo item, coordenar a divisão ou esperar revisão; não duplicar esforço nem enviar instruções externas como autorização.
+3. Atualizar nesta fila o status (concept, aprovado, em implementação, revisão, teste, publicado ou bloqueado), base e branch/SHA de resultado, testes executados/limitações, decisões e quem está responsável. Não marcar resultado como publicado sem verificar a main e, quando aplicável, o deploy.
+4. Isolar mudanças e revisar o diff; se a main avançar, reconciliar/rebasear preservando o trabalho do outro agente. Nunca sobrescrever a main ou fazer force-push. Publicação/merge de gameplay somente com autorização explícita do mantenedor para o escopo validado.
+5. Manter o Dojo atual, Expedições publicadas, saves e beta em funcionamento. Android continua tarefa independente; Firebase, arquitetura online, treinamento/custos externos e redesign de UI não são liberados por esta fila.

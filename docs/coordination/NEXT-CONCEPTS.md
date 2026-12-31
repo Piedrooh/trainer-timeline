@@ -64,3 +64,37 @@ O grupo de Follow Me não é uma segunda coleção, não muda o habitat de orige
 
 ### Feedback do playtest — 11h13 BRT
 O mantenedor rejeitou o minigame de esquiva por timing em overlay: quebra o flow da batalha. Não integrar o protótipo atual como está. Também foi rejeitada a esquiva trivial de selecionar casa segura marcada. Proposta para próxima iteração (aguarda alinhamento): movimento contínuo na própria arena, golpes e esquiva com preparação/recuperação/recarga, sem pop-up, barra de timing ou seleção de casas seguras; distância, posicionamento, leitura de padrões, combinações e aberturas definem a habilidade. Preservar atributos/tipos/learnsets reais e o Dojo autônomo. Não alterar main.
+
+## Próximas etapas — revisão do mantenedor
+
+Em 31/12/2026, o mantenedor solicitou quatro novos **concepts a definir**. Nenhum deles foi detalhado ou autorizado para implementação por esta anotação. Os registros anteriores permanecem como histórico das decisões; o Dojo manual atual já foi publicado e as Expedições Dive/Dig/Cut já existem. Usar a main atual como referência, sem refazer a base.
+
+### 04 — Quests (CON-04)
+
+- **Objetivo:** explorar possibilidades de objetivos voluntários que deem contexto e propósito às interações, ao Compêndio ou à exploração, sem criar manutenção obrigatória do rancho.
+- **Briefing do concept:** comparar alguns formatos de quest e um fluxo de exemplo (descobrir, aceitar quando quiser, avançar, concluir), mostrando de onde surge a motivação, quais ações são significativas e como se registra/recompensa a experiência. Decidir com o mantenedor quais tipos, frequência, interface, NPCs e recompensas fazem sentido.
+- **Critérios para aprovação:** o jogador pode ignorar, adiar ou interromper sem penalidade; Pokémon e habitats não se degradam por falta de intervenção. Não premiar cliques triviais ou repetição compulsória. Propor uma relação coerente com descobertas/troféus já existentes e uma forma de evitar recompensas duplicadas, preservando identidade e isolamento por conta.
+- **Dependências:** inventário do Compêndio, Diário, pistas e registros existentes; contratos de persistência por conta. O concept pode avançar independentemente dos conceitos de combate online.
+
+### 05 — Torneios com bots (CON-05)
+
+- **Objetivo:** estudar um torneio comandado em que adversários sejam desafiadores e justos, com decisões orientadas por Pokémon competitivo ou níveis de dificuldade distintos.
+- **Briefing do concept:** comparar pelo menos as duas direções pedidas: bots com estratégia competitiva (incluindo avaliar se realmente vale treinamento de modelos) e IA com níveis de dificuldade. Mostrar um exemplo de duelo e da decisão do adversário; definir com o mantenedor formato da chave, progressão da dificuldade, condições de vitória, recompensa e como aproveita os moradores elegíveis. Não escolher modelo, dados de treinamento, serviço externo, custos ou implementação antes da aprovação.
+- **Critérios para aprovação:** adversários têm estratégias legíveis e contrajogo; o nível de desafio não depende de manipular dano, imunidades ou acesso a movimentos ilegais. Usar espécies/formas, learnsets, Natures, tipos e regras de atributos do jogo conforme balanceamento aprovado; distinguir adaptações do rancho (alcance e recarga, por exemplo) das regras oficiais. Propor comparação reproduzível de comportamento e dificuldade, incluindo espécies mais fracas e perfis diferentes, sem tornar vitória garantida ou impossível.
+- **Dependências:** auditar e reutilizar o treino de ação manual do Dojo publicado em 31/12 ([documentação da versão atual](https://github.com/Piedrooh/trainer-timeline/blob/8789e18b032fd7e3218db0ee1415d91b0fd44817/docs/dojo-manual.md)), o catálogo de golpes e a modalidade autônoma. O concept do torneio não substitui o Dojo nem reintroduz minigames de esquiva rejeitados; decidir separadamente qualquer alteração nas regras existentes.
+
+### 06 — Modo VS online (CON-06)
+
+- **Objetivo:** definir a experiência de batalhar contra outro treinador real, como modalidade separada do treino individual e dos torneios contra bots.
+- **Briefing do concept:** apresentar alternativas de entrada/sessão (por exemplo, convite ou pareamento), experiência do duelo, regras comuns entre jogadores, início/resultado/saída e reconexão. Definir depois, com o mantenedor, se haverá partidas privadas, públicas, classificação, recompensas ou outras modalidades; não presumir nenhuma.
+- **Critérios para aprovação:** duas contas autenticadas e isoladas; regras consistentes, sincronização da luta e tratamento explícito de latência, desconexão e desistência. Definir validação de ações/resultados e proteção contra manipulação; nenhum resultado duplicado, alteração de save de outra conta ou exposição de dados pessoais. O concept deve descrever um teste controlado com duas sessões sintéticas e falhas de conexão, antes de qualquer lançamento a jogadores reais.
+- **Dependências:** contrato de regras e estado de combate compartilhado, decisões do CON-05 onde fizer sentido, autenticação/persistência do beta e desenho de infraestrutura/segurança. Estimar custo e viabilidade de manutenção antes de aprovar backend; nenhuma alteração no Firebase ou serviço de produção apenas para elaborar este concept.
+
+### 07 — Mais modos de exploração (CON-07)
+
+- **Objetivo:** ampliar formas de explorar e descobrir coisas sem converter o rancho em grind ou substituir os habitats e Expedições atuais.
+- **Briefing do concept:** apresentar alternativas de experiências de exploração, com um fluxo exemplo (pista, preparação, desafio ou escolha, descoberta e retorno). Avaliar como cada alternativa se distingue das três Expedições atuais e como se relaciona com as quests/Compêndio. Definir com o mantenedor locais, habilidades, duração, desafios, recompensas e número de modos; não aprovar automaticamente mapas novos.
+- **Critérios para aprovação:** exploração genuína, pistas e ações que façam sentido; entrada e saída claras, acesso por habilidades/forma verificadas quando pertinente, preservação do companheiro e habitat de origem. Nenhuma obrigação diária, recurso degradável, cronômetro punitivo ou coleta forçada. Descobertas únicas persistidas com segurança; reentrada, abandono, evolução/forma e troca de conta considerados no concept.
+- **Dependências:** [Expedições existentes](https://github.com/Piedrooh/trainer-timeline/blob/8789e18b032fd7e3218db0ee1415d91b0fd44817/docs/expedicoes-aba.md) (Dive/Gruta da Nascente, Dig/Galerias dos Fósseis, Cut/Bosque Escondido), catálogo de habilidades, fluxo de descobertas e Compêndio. Manter a aba como consulta sem teleporte e não restaurar automaticamente conceitos de Pântano/Montanha que o mantenedor rejeitou.
+
+**Entrega mínima de cada concept:** problema/objetivo, alternativas comparadas, imagem ou vídeo/GIF quando ajudar a decidir, loop e regras propostas, impacto no que já está publicado, riscos/dependências, critérios de sucesso e perguntas ainda abertas. A aprovação do concept antecede qualquer implementação. Conceitos podem ser estudados em paralelo quando independentes; não duplicar a mesma tarefa entre agentes. Android e redesign da interface permanecem fora deste escopo.

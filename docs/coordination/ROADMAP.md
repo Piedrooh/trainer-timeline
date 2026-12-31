@@ -19,6 +19,23 @@ Plano incremental, sujeito à validação do mantenedor. Algumas funcionalidades
 - **Dojo:** modo comandado de turnos ativos aprovado em conceito. Jogador escolhe até quatro golpes reais, defesa/esquiva/reposicionamento; resolução animada na arena 2D. Preservar IA/torneios autônomos. Balancear espécie/forma, atributos, Nature, nível de torneio, STAB, tipos e imunidades, categorias, potência, precisão, prioridade, golpes aprendidos e estados; recarga e alcance são adaptações do PokéRanch identificadas como tais. Campeão comandado ganha medalha vinculada à identidade estável do Pokémon, preservada após evolução. Refinar/testar o duelo antes de integrar à chave.
 - **Escopo:** concept e validação em branches isoladas antes de autorização para publicação. Interface atual, Trainer Cards e Android preservados.
 
+## Próximas etapas — concepts a definir (31/12/2026)
+
+Pedido do mantenedor: definir as quatro ideias abaixo antes de implementar. A ordem organiza os concepts, não libera desenvolvimento, merge ou publicação de gameplay.
+
+| ID | Etapa | Status | Dependência / decisão principal |
+| --- | --- | --- | --- |
+| CON-04 | Quests | Concept a definir | Objetivos opcionais e recompensas significativas, sem transformar o rancho em lista de obrigações; alinhar com Compêndio. |
+| CON-05 | Torneios com bots | Concept a definir | Comparar adversários orientados por estratégia Pokémon competitiva (inclusive eventual treinamento de bots) e níveis de dificuldade; aproveitar o Dojo atual. |
+| CON-06 | Modo VS online | Concept a definir | Definir formato de duelo, conexão, pareamento/convite, sincronização, segurança e comportamento em desconexões; depende de regras de combate estáveis. |
+| CON-07 | Mais modos de exploração | Concept a definir | Ampliar a experiência de exploração e descoberta, aproveitando as Expedições existentes e habilidades dos companheiros. |
+
+Os briefings, critérios de aprovação e dependências estão em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). A [QUEUE.md](QUEUE.md#pr%C3%B3ximos-concepts--status-e-coordena%C3%A7%C3%A3o-dot--claude-duet) acompanha o status de cada item, sem abrir tarefas automaticamente.
+
+### Baseline a preservar
+
+Na main consultada em 31/12 (`8789e18b032fd7e3218db0ee1415d91b0fd44817`), o [treino de ação manual do Dojo](https://github.com/Piedrooh/trainer-timeline/blob/8789e18b032fd7e3218db0ee1415d91b0fd44817/docs/dojo-manual.md) já está publicado, e as [Expedições](https://github.com/Piedrooh/trainer-timeline/blob/8789e18b032fd7e3218db0ee1415d91b0fd44817/docs/expedicoes-aba.md) já têm Gruta da Nascente (Dive), Galerias dos Fósseis (Dig) e Bosque Escondido (Cut). As notas anteriores registram os concepts naquele momento; não são instruções para refazer esses sistemas. Conferir a main atual a cada nova tarefa. A versão Android continua uma tarefa independente. Preservar o rancho pessoal, Trainer Cards, beta, habitats, interface aprovada e progresso por conta.
+
 ## Referências curadas
 
 - [Game AI / Behavior Trees / save / performance / QA / game loop](https://github.com/gamedev-skills/awesome-gamedev-agent-skills): consultar a skill correspondente à tarefa.
