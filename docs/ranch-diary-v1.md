@@ -7,6 +7,7 @@ O diário não gera ações, amizade, rivalidades, deslocamentos ou batalhas.
 - Passeio com Pokémon acompanhante: deslocamento real do treinador, próximo ao acompanhante; uma memória por Pokémon/habitat/dia.
 - Primeira visita: chegada confirmada pelo V3 a um habitat que não é o de origem; uma memória por Pokémon/habitat.
 - Brincadeira: devolução efetiva da bolinha.
+- Corrida: corrida do Campo terminada, uma memória por Pokémon por dia (`race`).
 - Dojo: apenas lutas concluídas, com vencedor e perdedor (não altera a luta).
 - Reencontro: reação positiva espontânea entre membros da mesma jornada.
 - Evolução: alteração observada da espécie de um morador com ID estável, após a primeira observação. A primeira leitura não inventa histórico anterior.

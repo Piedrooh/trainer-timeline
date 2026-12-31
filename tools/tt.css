@@ -998,6 +998,12 @@ html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
 .reserva .acoes button:focus-visible{outline:2px solid #128477;outline-offset:-2px}
 .reserva .acoes i{width:20px;height:20px;margin:-3px;flex:none;background:url(img/reserva/fx/itens.png?v=1) 0 0/80px 20px no-repeat;image-rendering:pixelated}
 .reserva .acoes i.punho{background:url(img/reserva/fx/baloes.png?v=1) -60px -80px/260px 160px no-repeat}
+.reserva .acoes i.asa{background:url(img/reserva/fx/corrida.png?v=1) 0 0/40px 25px no-repeat}
+.reserva .barril-pista{position:absolute;left:0;top:0;width:16px;height:20px;background:url(img/reserva/fx/corrida.png?v=1) -16px 0 no-repeat;image-rendering:pixelated;pointer-events:none;opacity:0;transition:opacity .4s}
+.reserva .barril-pista.on{opacity:1}
+.reserva .saida{transition:opacity .4s}.reserva .cena.corrida .saida{opacity:0}
+.reserva .barril-pista.bate{animation:barrilbate .3s steps(3) 2}
+@keyframes barrilbate{0%,100%{margin-left:0}33%{margin-left:3px}66%{margin-left:-2px}}
 .reserva .dica-jogo{display:flex;align-items:center;gap:8px;padding-left:10px;max-width:calc(100vw - 48px)}
 .reserva .dica-jogo span{padding:6px 10px 6px 0}
 .reserva .dica-jogo button{flex:none;align-self:stretch;border-left:1px solid #1d1d2b1f;padding:2px 10px 3px}
