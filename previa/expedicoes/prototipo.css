@@ -1,0 +1,15 @@
+/* Só do protótipo: mapa parado e controles de ensaio. Não vai para o jogo. */
+.reserva .mapa-box{height:auto;overflow:hidden}
+.mapa{position:relative;width:100%;aspect-ratio:704/416;overflow:hidden}
+.mapa .chao{position:absolute;image-rendering:pixelated;max-width:none}
+.mapa .bicho{position:absolute;padding:0;border:0;background:none no-repeat;image-rendering:pixelated;cursor:pointer;transform-origin:0 0}
+.mapa .bicho:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.mapa .eu{pointer-events:none}
+.mapa .acoes{will-change:auto}
+.ensaio{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;width:calc(100% - 48px);max-width:1100px;margin:26px auto 0;padding:9px 16px;border:2px dashed #2a8f80;border-radius:16px;color:#1c4a44;background:#ffffff70;box-sizing:border-box}
+.ensaio span{flex:1 1 230px;font-weight:500}
+.ensaio div{display:flex;gap:5px;flex-wrap:wrap}
+.ensaio button{border:0;border-radius:20px;padding:7px 13px;min-height:36px;background:#fff;color:inherit;font:inherit;cursor:pointer}
+.ensaio button[aria-pressed=true]{background:#137f76;color:#fff}
+.reserva .ensaio+.eus{margin-top:14px}
+@media(max-width:949px){.ensaio{width:calc(100% - 28px)}}

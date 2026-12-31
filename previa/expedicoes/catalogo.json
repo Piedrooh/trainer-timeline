@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "expedicoes": [
+    {
+      "id": "gruta-da-nascente",
+      "nome": "Gruta da Nascente",
+      "resumo": "Um mundo de água doce escondido embaixo do Lago.",
+      "descricao": "Plantas que balançam, pedras grandes e correntes que mudam o caminho. Dá para explorar sem pressa e voltar quando quiser.",
+      "previa": {"img": "img/lago-entrada.webp", "alt": "O Lago do rancho, visto de cima", "provisoria": true},
+      "requisito": {"companheiro": true, "habilidade": {"id": "dive", "golpe": 291, "nome": "Dive"}, "nota": "Ser do tipo Água ou morar no Lago não basta."},
+      "entrada": {
+        "area": "lago", "nome": "Lago", "x": 768, "y": 468, "raio": 34, "acao": "Mergulhar",
+        "onde": "Na margem de baixo do Lago",
+        "pista": "Procure onde a água rasa avança para dentro da parte funda. Dá para chegar a pé.",
+        "zona": [560, 400, 430, 140]
+      },
+      "retorno": {"area": "lago", "x": 768, "y": 476, "quando": "sempre"},
+      "mapa": null,
+      "chegada": null,
+      "pistas": [
+        {"quando": "sempre", "texto": "Quem já mergulhou ali diz que a água vem de mais longe."},
+        {"quando": "visitou", "texto": "As plantas se inclinam sempre para o mesmo lado. Alguma coisa empurra a água."}
+      ],
+      "descobertas": [
+        {
+          "id": "perola-de-agua-doce",
+          "nome": "Pérola de água doce",
+          "texto": "Rosada e lisa, criada devagar pela água da nascente.",
+          "sprite": {"img": "img/perola.png", "w": 16, "h": 16, "quadros": 3}
+        }
+      ]
+    }
+  ]
+}

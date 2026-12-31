@@ -1,0 +1,82 @@
+/* Regras da aba Expedições, só com dados de exemplo. Uso: node previa/expedicoes/teste.cjs */
+const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+const {Expedicoes} = require('./expedicoes.js');
+const ler = n => JSON.parse(fs.readFileSync(path.join(__dirname, n), 'utf8'));
+const catalogo = ler('catalogo.json'), aptidoes = ler('aptidoes.json'), especies = JSON.parse(fs.readFileSync(path.join(__dirname, '../../especies.json'), 'utf8'));
+const html = fs.readFileSync(path.join(__dirname, '../../rancho.html'), 'utf8'), D = JSON.parse(html.match(/id="reserva-dados">([\s\S]*?)<\/script>/)[1]);
+const ID = 'gruta-da-nascente', PEROLA = 'perola-de-agua-doce', novo = g => Expedicoes(catalogo, aptidoes, g);
+const mon = (chave, nome = 'Exemplo') => ({id: 'ex-' + chave, nome, especie: nome, chave});
+let n = 0; const teste = (nome, f) => { f(); n++; console.log('ok  ' + nome); };
+
+teste('catálogo: um id por expedição e por descoberta, sem expedição de enfeite', () => {
+  assert.equal(catalogo.expedicoes.length, 1);
+  for (const e of catalogo.expedicoes) { assert.match(e.id, /^[a-z0-9-]+$/); assert.equal(new Set(e.descobertas.map(d => d.id)).size, e.descobertas.length); }
+  assert.throws(() => Expedicoes({expedicoes: [catalogo.expedicoes[0], catalogo.expedicoes[0]]}, aptidoes), /repetida/);
+});
+teste('catálogo separado dos 13 habitats', () => {
+  assert.equal(Object.keys(D.cenas).length, 13);
+  for (const e of catalogo.expedicoes) { assert.ok(!D.cenas[e.id]); assert.ok(D.cenas[e.entrada.area]); assert.ok(D.cenas[e.retorno.area]); }
+});
+teste('entrada e retorno: dá para chegar a pé desde as duas saídas do Lago, também com corpo grande', () => {
+  const e = catalogo.expedicoes[0], c = D.cenas.lago, m = c.m, bits = s => { const b = Buffer.from(s, 'base64'); return i => (b[i >> 3] >> (7 - (i & 7))) & 1; };
+  const T = bits(m.b), F = bits(m.f), em = (M, x, y) => { const a = Math.floor(x / m.g), b = Math.floor(y / m.g); return a < 0 || b < 0 || a >= m.mw || b >= m.mh ? 1 : M(b * m.mw + a); };
+  /* mesma conta de livre() e molhado() em tools/tt.js, com a altura de um corpo grande */
+  const livre = (x, y, r) => x >= r && x <= c.w - r && y >= r * 3 && y <= c.h - 2 && ![[0, 0], [-r, 0], [r, 0], [0, -r * .6], [-r * .7, -r * .5], [r * .7, -r * .5]].some(([a, b]) => em(T, x + a, y + b) || em(F, x + a, y + b));
+  /* 24 só pelo Posto: a trilha da Montanha é estreita, e ali os maiores já seguem pelo caminho do treinador (caminhoAte) */
+  for (const [r, s] of [[6, 'T'], [6, 'R'], [20, 'T'], [20, 'R'], [24, 'T']].map(([r, k]) => [r, c.saidas[k]])) {
+    const visto = new Set(), fila = []; for (let dx = -48; dx <= 48; dx += 4) for (let dy = -24; dy <= 80; dy += 4) { const x = Math.round((s[1] + dx) / 4) * 4, y = Math.round((s[2] + dy) / 4) * 4; if (livre(x, y, r) && !visto.has(x + ',' + y)) { visto.add(x + ',' + y); fila.push([x, y]); } }
+    let perto = 1e9, volta = 1e9; while (fila.length) { const [x, y] = fila.pop(); perto = Math.min(perto, Math.hypot(x - e.entrada.x, y - e.entrada.y)); volta = Math.min(volta, Math.hypot(x - e.retorno.x, y - e.retorno.y)); for (const [a, b] of [[4, 0], [-4, 0], [0, 4], [0, -4]]) { const k = (x + a) + ',' + (y + b); if (!visto.has(k) && livre(x + a, y + b, r)) { visto.add(k); fila.push([x + a, y + b]); } } }
+    assert.ok(perto <= e.entrada.raio && volta <= 12, `raio ${r}, saída ${s[0]}: ${perto} / ${volta}`);
+  }
+});
+teste('aptidões: toda espécie e forma do jogo tem resposta, e nenhuma chave é inventada', () => {
+  const todas = especies.map(e => e[0] + (e.length > 6 ? '/' + e[6] : ''));
+  assert.deepEqual(new Set(aptidoes.conhecidas), new Set(todas));
+  for (const l of Object.values(aptidoes.habilidades)) { assert.ok(l.length); for (const k of l) assert.ok(todas.includes(k), k); }
+});
+teste('Dive vem do golpe, não do tipo', () => {
+  const x = novo(), pode = k => x.elegibilidade(ID, mon(k)).pode;
+  for (const k of ['658', '186', '130', '319']) assert.ok(pode(k), k);          // Greninja, Politoed, Gyarados, Sharpedo
+  for (const k of ['249', '149', '614', '887']) assert.ok(pode(k), k);          // Lugia, Dragonite, Beartic, Dragapult: não são de Água
+  for (const k of ['914', '129', '341', '748']) assert.ok(!pode(k), k);         // Quaquaval, Magikarp, Corphish, Toxapex: são de Água
+  assert.ok(!pode('147'));                                                      // Dratini mora no Lago e não aprende
+});
+teste('forma: cada uma com os próprios golpes', () => {
+  const x = novo();
+  assert.deepEqual(x.elegibilidade(ID, mon('194')), {pode: true, motivo: 'aprende'});
+  assert.deepEqual(x.elegibilidade(ID, mon('194/0002')), {pode: false, motivo: 'outra-forma'});   // Wooper de Paldea
+  assert.deepEqual(x.elegibilidade(ID, mon('211/0001')), {pode: false, motivo: 'outra-forma'});   // Qwilfish de Hisui
+  assert.ok(x.elegibilidade(ID, mon('503/0001')).pode);
+});
+teste('sem companheiro e espécie sem lista de golpes ficam bloqueados', () => {
+  const x = novo();
+  assert.equal(x.elegibilidade(ID, null).motivo, 'sem-companheiro');
+  assert.equal(x.elegibilidade(ID, mon('9999')).motivo, 'sem-dados');
+});
+teste('todas as 1.083 entradas: apelido e id não mudam o resultado', () => {
+  const x = novo(), s = new Set(aptidoes.habilidades.dive);
+  for (const k of aptidoes.conhecidas) for (const nome of ['A', 'Dive']) assert.equal(x.elegibilidade(ID, {id: nome + Math.random(), nome, especie: nome, chave: k}).pode, s.has(k));
+});
+teste('segredo guardado: antes de achar, nada de nome, texto ou figura', () => {
+  const x = novo(); assert.deepEqual(x.progresso(ID).descobertas, [{achada: false}]);
+  assert.equal(x.progresso(ID).pistas.length, 1); assert.ok(x.visita(ID, 5)); assert.ok(!x.visita(ID, 9));
+  assert.equal(x.progresso(ID).pistas.length, 2); assert.deepEqual(x.progresso(ID).descobertas, [{achada: false}]);
+  assert.ok(!JSON.stringify(x.progresso(ID)).includes('rola'));
+});
+teste('descoberta: uma vez só, com quem estava junto, e guarda e volta igual', () => {
+  const x = novo(), a = mon('658', 'Neblina'); assert.ok(x.descobre(ID, PEROLA, a, 100)); assert.ok(!x.descobre(ID, PEROLA, mon('186', 'Coral'), 200));
+  const p = x.progresso(ID); assert.ok(p.completa); assert.equal(p.descobertas[0].em, 100); assert.equal(p.descobertas[0].com.nome, 'Neblina');
+  assert.deepEqual(novo(JSON.parse(JSON.stringify(x.copia()))).copia(), x.copia());
+  assert.ok(!x.descobre(ID, 'outra', a, 1)); assert.ok(!x.descobre('outra', PEROLA, a, 1));
+});
+teste('registro estragado ou de versão futura não quebra nem vira conquista', () => {
+  for (const g of [null, 7, {}, {version: 2, expedicoes: {[ID]: {visitou: 1}}}, {version: 1, expedicoes: {[ID]: {visitou: 'x', descobertas: {[PEROLA]: {em: 'ontem'}}}}}, {version: 1, expedicoes: {[ID]: null}}])
+    assert.deepEqual(novo(g).copia(), {version: 1, expedicoes: {}});
+});
+teste('uma segunda expedição entra só pelo catálogo', () => {
+  const b = JSON.parse(JSON.stringify(catalogo.expedicoes[0])); b.id = 'teste-dois'; b.requisito.habilidade = {id: 'golpe-de-teste', golpe: 0, nome: 'Teste'};
+  const x = Expedicoes({version: 1, expedicoes: [catalogo.expedicoes[0], b]}, {...aptidoes, habilidades: {...aptidoes.habilidades, 'golpe-de-teste': ['25']}});
+  assert.ok(x.elegibilidade('teste-dois', mon('25')).pode); assert.ok(!x.elegibilidade(ID, mon('25')).pode);
+  x.descobre('teste-dois', PEROLA, null, 1); assert.ok(!x.progresso(ID).visitou);
+});
+console.log(n + ' testes passaram');
