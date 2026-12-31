@@ -496,7 +496,7 @@ function RanchV3(profiles, options) {
     box.style.width=Math.min(pw,Math.round(VISW*base))+6+'px';box.style.overflow=cabe?'hidden':'auto';S=base*Z;
     mapa.style.width=D.w+'px';mapa.style.height=D.h+'px';
     OX=fs?(VW()-D.w*S)/2:0;OY=fs?(VH()-D.h*S)/2:0;if(!DESC){OX=Math.max(0,OX);OY=Math.max(0,OY);}
-    mapa.style.transform='translate('+OX+'px,'+OY+'px) scale('+S+')';box.style.height=(Math.round(VISH*base)+(box.style.overflow==='auto'&&Z===1&&D.w<=VISW?12:0))+'px';ajusta();if(DESC)panDescanso(1);}
+    mapa.style.transform='translate('+OX+'px,'+OY+'px) scale('+S+')';box.style.height=(Math.round(VISH*base)+(box.style.overflow==='auto'&&Z===1&&D.w<=VISW?Math.max(0,box.offsetHeight-box.clientHeight-6):0))+'px';ajusta();if(DESC)panDescanso(1);}
   /* descanso em mapa maior que a tela: a vista acompanha o Piedro devagar */
   function panDescanso(dt){if(!EU)return;var a=VW(),b=VH(),fx=Math.min(0,Math.max(a-D.w*S,a/2-EU.x*S)),fy=Math.min(0,Math.max(b-D.h*S,b/2-EU.y*S)),k=Math.min(1,dt*1.5),nx=OX+(fx-OX)*k,ny=OY+(fy-OY)*k;
     if(D.w*S<=a+1)nx=(a-D.w*S)/2;if(D.h*S<=b+1)ny=(b-D.h*S)/2;

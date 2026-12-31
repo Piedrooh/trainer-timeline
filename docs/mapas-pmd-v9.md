@@ -14,4 +14,4 @@ Os 13 mapas são recortes de um mapa-múndi único, por isso as trilhas e as bor
 - Leveza automática: abaixo de 26 fps por 4 s, sobe um nível (0 a 2). Forçar com `?leve=0|1|2`. Medir com `?medir`.
 
 ## Voltar atrás
-A tag `antes-mapas-pmd` guarda o site de antes. `git revert` do commit dos mapas e rodar `redesign.py` e `pwa.py`.
+O site de antes é o commit `a96f57b`. Fazer `git revert` do commit dos mapas (`1ab8556`) e rodar `redesign.py` e `pwa.py`.
