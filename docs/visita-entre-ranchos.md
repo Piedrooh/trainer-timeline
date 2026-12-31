@@ -2,7 +2,7 @@
 
 Especificação de 31/12/2026. Nada aqui está ligado ao jogo, ao Firebase ou às regras publicadas.
 
-- **Fundação:** `feature/public-beta-foundation`, commit `6b18867`. Esta branch parte dela e só acrescenta arquivos.
+- **Fundação:** `feature/public-beta-foundation`, commit `6b18867`. Esta branch parte dela, com as correções da branch `duet/beta-ranch-state`.
 - **Jogo lido:** `main`, commit `6098aa8`. As linhas de `tools/tt.js` citadas são desse commit.
 - **Proposta de regras e testes:** [`public-beta/proposals/visits/`](../public-beta/proposals/visits/).
 
@@ -132,8 +132,8 @@ visit_blocks_v1/{uid}                                            só pelo consol
 
 | Conjunto | Cobre | Situação em 31/12/2026 |
 |---|---|---|
-| `public-beta/test/unit.test.mjs` | Fundação, sem mudança | 8 de 8 passaram |
-| `public-beta/test/emulator.test.mjs` | Fundação, sem mudança | 6 de 6 passaram no emulador local |
+| `public-beta/test/unit.test.mjs` | Fundação, com as correções da seção 7 | 12 de 12 passaram |
+| `public-beta/test/emulator.test.mjs` | Fundação, com as correções da seção 7 | 7 de 7 passaram no emulador local |
 | `proposals/visits/test/unit.test.mjs` | Cinco campos, 325 combinações de Nature e habitat, 24 em grupos de 8, apelidos, códigos, encaixe das regras | 7 de 7 passaram |
 | `proposals/visits/test/emulator.test.mjs` | Visitante só lê, anônimo recusado, nada listável, dono oculto, código alheio, fechar, trocar, bloquear, limites | 6 de 6 passaram no emulador local |
 
@@ -151,40 +151,20 @@ npx firebase emulators:exec --only firestore --project demo-pokeranch-beta-confi
 
 Quando houver tela, faltam os testes dela: save e Diário iguais antes e depois de uma visita, nenhum morador do visitante no Posto visitado, apelido com `<` exibido como texto e um Android físico.
 
-## 7. Achados para quem cuida do beta
+## 7. Achados do beta, corrigidos
 
-Nada disto foi corrigido aqui.
+Corrigidos em 31/12/2026 na branch `duet/beta-ranch-state`, já incluída nesta. Falta a aprovação do mantenedor para juntar a `feature/public-beta-foundation`.
 
-### Posição recusada em três mapas
-
-Confirmado. A fundação aceita `x` até 704 e `y` até 416, e três mapas de hoje são maiores:
-
-| Mapa | Tamanho | Área livre fora do limite |
-|---|---|---|
-| Lago | 1536×560 | 59% |
-| Celeiro | 704×576 | 30% |
-| Montanha | 704×512 | 25% |
-
-O limite está em três lugares, não só nas regras:
-
-- `firestore.beta.rules`, em `position()`: o servidor recusa.
-- `src/schema.mjs`, em `validData('state')`: o aparelho recusa antes de enviar.
-- `src/migration.mjs`: não recusa, mas apaga a posição, e o Pokémon volta em outro lugar.
-
-Sugestão: um limite por mapa, igual nos três arquivos, com um teste que leia os tamanhos de `tools/reserva.json` para acusar a próxima mudança. Nas regras:
-
-```
-function mapW(a) { return a == 'lago' ? 1536 : 704; }
-function mapH(a) { return a == 'lago' ? 560 : a == 'celeiro' ? 576 : a == 'montanha' ? 512 : 416; }
-```
-
-### Campos novos do motor
-
-O estado de cada morador no motor atual tem seis campos que a fundação não conhece: `target`, `visitUntil`, `legReady`, `routine`, `plays` e `lastPlay`. As regras exigem a lista exata, então um estado enviado inteiro seria recusado, e a migração descarta os seis. O companheiro (`follow`) também não tem lugar no esquema. Vale decidir quais vão para a nuvem antes de ligar a interface.
+| Achado | Correção |
+|---|---|
+| Posições do Lago (1536×560), do Celeiro (704×576) e da Montanha (704×512) eram recusadas, porque o limite era 704×416 para todos | Limite pelo tamanho de cada mapa, igual nas regras, no esquema e na migração. Um teste compara com `tools/reserva.json` e acusa mapa que crescer |
+| O estado do motor tem seis campos que a fundação não conhecia: `target`, `visitUntil`, `legReady`, `routine`, `plays` e `lastPlay` | Incluídos nas regras, no esquema e na migração. Um teste acusa campo novo do motor que ficar de fora |
+| O companheiro não tinha onde ser guardado | Registro único `ranch/main`, com o campo `follow` |
+| Ao carregar da nuvem, toda rivalidade abaixo de -15 voltaria para -15, porque faltava a marca `calm` | `loadPlayer` devolve a marca. Saves antigos, sem ela, seguem a regra do próprio motor |
 
 ## 8. Ordem sugerida, quando houver aprovação
 
-1. Corrigir os achados da seção 7 e ligar os cards por conta (Trainer Card Life).
+1. Juntar as correções da seção 7 à fundação e ligar os cards por conta (Trainer Card Life).
 2. Rodar de novo os testes do emulador sobre a fundação corrigida e revisar as regras.
 3. Conceito em imagem do painel do dono e da visita, antes de qualquer prévia.
 4. Visita com uma vitrine de mentira, sem rede, para validar os figurantes.
