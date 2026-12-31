@@ -90,7 +90,7 @@ class Battle{
  }
  roll(n){return Math.floor(this.random()*n);}
  slot(p,k){return p.moves.find(s=>s.key===k);}
- log(kind,p,extra={}){const e={id:++this.serial,t:this.time,kind,side:p?p.side:null,...extra};this.events.push(e);if(this.events.length>900)this.events.splice(0,300);return e;}
+ log(kind,p,extra={}){const e={id:++this.serial,t:this.time,kind,side:p?p.side:null,...extra};this.events.push(e);return e;}
  moveSpeed(p){return clamp(58+(effective(p,'speed')-60)*.22,50,92)*(p.status==='paralysis'?.65:1)*(p.side===1?.8*this.n.anda*(distance(this.p[0].pos,this.p[1].pos)>84?1.25:1):1);   /* quem só foge é alcançado */}
  stopped(p){return p.stunUntil>this.time||p.dizzyUntil>this.time;}
  available(p){return p.hp>0&&!this.result&&!p.cast&&!p.dash&&!p.soco&&p.lockUntil<=this.time&&!this.stopped(p);}

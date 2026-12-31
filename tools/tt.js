@@ -1699,7 +1699,7 @@ function RanchV3(profiles, options) {
       shown=true;TECLA={};if(EU)EU.rota=[];fechaMenu();opener.setAttribute('aria-expanded','true');
       date=diarioStore.day(Date.now());offset=0;rivalOffset=0;place();
       if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');
-      render();
+      render();nuvemOlha();
       $('.diario-x').focus({preventScroll:true});
     }
     opener.onclick=open;$('.diario-x').onclick=close;
@@ -2261,7 +2261,10 @@ function RanchV3(profiles, options) {
     NUVEM=nuvemNova(uid);var eu=NUVEM;
     return Promise.race([Promise.resolve().then(function(){return BETA_MODE||PokeRanchBeta.linked(uid);}).then(function(sim){if(!sim||NUVEM!==eu)return;eu.chave='pokeranch-v3:'+uid;return nuvemSincroniza('abre');}).catch(function(){}),
       new Promise(function(ok){setTimeout(ok,6000);})]);}
-  setInterval(function(){if(!document.hidden&&V3ready&&NUVEM.chave===V3scope)nuvemSincroniza('sobe');},30000);
+  /* a cada 30 s sobe o que mudou; a cada 2 minutos, e ao abrir o Diário, também olha se outro aparelho salvou, porque este pode estar parado */
+  var nuvemVez=0;
+  setInterval(function(){if(!document.hidden&&V3ready&&NUVEM.chave===V3scope)nuvemSincroniza(++nuvemVez%4?'sobe':'junta');},30000);
+  function nuvemOlha(){if(V3ready&&NUVEM.chave&&NUVEM.chave===V3scope)nuvemSincroniza('junta');}
   var nuvemSaiu=0;
   document.addEventListener('visibilitychange',function(){if(!V3ready||!NUVEM.chave||NUVEM.chave!==V3scope)return;
     if(document.hidden){nuvemSaiu=Date.now();nuvemSincroniza('sobe',true);}else if(Date.now()-nuvemSaiu>15000)nuvemSincroniza('abre');});
