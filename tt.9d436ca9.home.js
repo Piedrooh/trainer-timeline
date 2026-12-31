@@ -39,6 +39,8 @@ function ttEvoluiNovo(time,m,e){var a=(time||[]).filter(function(x){return 'x-'+
   return {col:'time',id:a._id,dados:ttEvoluiEspecie(d,e)};}
 /* card do beta: continua morando onde mora, mesmo no habitat automático */
 function ttEvoluiBeta(p,e,area){p.dex=e[0];p.species=e[1];p.form=e[6]||'';if(!ttAreaValida(p.habitat))p.habitat=area;return p;}
+/* outro aparelho já trocou a espécie dele depois que este rancho abriu. k = a espécie que está na tela */
+function ttEvoluiMudou(a,k){return !!(a&&a.dex)&&a.dex+((a.fm||a.form)?'/'+(a.fm||a.form):'')!==k;}
 /* EVOLUIR_DADOS_END */
 var TT_TIPO={normal:'Normal',fire:'Fogo',water:'Água',grass:'Planta',electric:'Elétrico',ice:'Gelo',fighting:'Lutador',poison:'Venenoso',ground:'Terrestre',flying:'Voador',psychic:'Psíquico',bug:'Inseto',rock:'Pedra',ghost:'Fantasma',dragon:'Dragão',dark:'Sombrio',steel:'Aço',fairy:'Fada'};
 /* o que vem salvo só vira endereço de imagem no formato conhecido: número da Pokédex, forma e nome curto do Showdown */

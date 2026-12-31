@@ -21,6 +21,14 @@ for(const [p,q] of [[celular,pc],[pc,celular]]){const j=J(N.junta(p,q)),s=j['pok
  assert(c.RanchBackup({getItem:()=>null}).confere(JSON.stringify({app:'pokeranch-backup',version:1,criado:'2026-12-31',partes:j})).ok);
  assert.deepEqual(J(N.junta(j,j)),j,'juntar de novo não muda nada');}
 assert.equal(JSON.stringify([celular,pc]),guarda,'as entradas não mudam');
+{ // rancho aberto: o que está na tela não muda de lugar, e quem foi solto não volta
+ const j=J(N.junta(celular,pc,true))['pokeranch-v3'];assert.equal(j.follow,'');assert.equal(j.residents.a.plays,9);const k=J(N.junta(pc,celular,true))['pokeranch-v3'];assert.equal(k.residents.a.mood,'happy');assert.equal(k.residents.a.wins,2);}
+{ // torneio: vale o campeão mais recente, e a chave já terminada não volta
+ const T='pokeranch-torneio-v1',v=celular['pokeranch-v3'],m=(a,b)=>J(N.junta({'pokeranch-v3':v,[T]:a},{'pokeranch-v3':v,[T]:b}))[T],velho={at:{ids:['a'],win:['a']},camp:{id:'a',t:5}},fim={at:null,camp:{id:'b',t:9}};
+ assert.deepEqual(m(velho,fim),fim);assert.deepEqual(m(fim,velho),fim);const andou={at:{ids:['a'],win:['a','b']},camp:{id:'a',t:5}};assert.deepEqual(m(velho,andou),andou);assert.deepEqual(m(andou,velho),andou);}
+{ // evolução vista só num aparelho não vira outra no segundo
+ const evo=t=>({version:2,ids:[['a','Ana · Dragonair','Dragonair','johto',0]],events:[['evolution',[0],'vale',t,0,'','Dratini','Dragonair']],roster:{a:'Dragonair'},vistas:[]}),velho={version:2,ids:[],events:[],roster:{a:'Dratini'},vistas:[]},D='pokeranch-diario-v2',v=celular['pokeranch-v3'];
+ for(const [p,q] of [[evo(t0),velho],[velho,evo(t0)]])assert.equal(N.junta({'pokeranch-v3':v,[D]:p},{'pokeranch-v3':v,[D]:q})[D].roster.a,'Dragonair');}
 { // diário antigo de um lado
  const v1={version:1,events:[{type:'play',people:[{id:'a',name:'Ana · Dratini',species:'Dratini',card:'johto'}],area:'campo',time:t0-864e5,day:'2026-12-30'}]},p={'pokeranch-v3':celular['pokeranch-v3'],'pokeranch-diario-v1':v1};
  const j=N.junta(p,pc);assert.equal(j['pokeranch-diario-v2'].events.length,3);assert(!j['pokeranch-diario-v1']);assert(N.junta(p,{'pokeranch-v3':pc['pokeranch-v3']})['pokeranch-diario-v1']);}
