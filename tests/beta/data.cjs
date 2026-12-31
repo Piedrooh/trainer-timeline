@@ -72,6 +72,10 @@ async function main(){
  // update / deletion are private even when B uses exactly the same id.
  const replacement=await a.saveCard({...card('card-a',[pokemon('edited')]),trainerName:'Alex 2'});
  assert.equal(replacement.pokemon.length,1);
+ // Card aberto antes de outro aparelho salvar: não escreve por cima; com a versão atual, salva.
+ await assert.rejects(()=>a.saveCard({...saved,trainerName:'Velho',updatedAt:'2000-01-01T00:00:00.000Z'}),e=>e.code==='conflict');
+ assert.equal((await a.listCards())[0].trainerName,'Alex 2');
+ await a.saveCard(replacement);
  assert.equal((await b.listCards())[0].trainerName,'Alex');
  assert.equal([...server.docs.values()].filter(d=>d.name.includes('/betaUsers/a/cards/card-a/versions/')&&d.name.includes('/pokemon/')).length,1,'obsolete rows removed');
  await b.deleteCard('card-a');assert.equal((await b.listCards()).length,0);assert.equal((await a.listCards()).length,1);

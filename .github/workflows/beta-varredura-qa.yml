@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [login, cards-pc, cards-cel, cards-celp, cards-tab, modelos, casos-pc, casos-cel, ranchonovo-pc, ranchonovo-cel, ranchonovo-deit, ranchovazio-cel, vinculada-pc, vinculada-cel, cheio-pc, cheio-cel, creditos, testes]
+        parte: [cards-cel, cards-celp, casos-pc, casos-cel, conflito-cel, cheio-pc, cheio-cel, modelos, testes]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:

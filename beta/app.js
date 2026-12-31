@@ -32,12 +32,15 @@
     const code = clean(e && e.code);
     if (/popup-closed|cancelled-popup/.test(code)) return 'A janela de login foi fechada. Tente novamente.';
     if (/popup-blocked/.test(code)) return 'O navegador bloqueou a janela do Google. Libere pop-ups e tente novamente.';
-    if (/network|unavailable/.test(code)) return 'Sem conexão com o serviço. Verifique sua internet e tente novamente.';
+    if (code==='conflict') return 'Este card mudou em outro aparelho. Volte e abra o card de novo para não perder a versão mais nova.';
+    if (navigator.onLine===false || e instanceof TypeError || /network-request-failed/.test(code)) return 'Sem conexão. Verifique sua internet e tente novamente.';
+    if (/^network-|unavailable/.test(code)) return 'O serviço não respondeu agora. Tente novamente em instantes.';
     if (/permission-denied|unauthenticated/.test(code)) return 'Não foi possível acessar os cards desta conta. Entre novamente e tente outra vez.';
     // Do not show external service internals, credentials or stored content in errors.
     return fallback;
   }
-  function errorBox(id, message) { text(id,message||''); $(id).hidden=!message; }
+  // O aviso pode estar abaixo da dobra ou atrás da barra de salvar: vem para a vista.
+  function errorBox(id, message) { text(id,message||''); $(id).hidden=!message; if(message&&id!=='login-error') $(id).scrollIntoView({block:'center'}); }
   function toast(message) {
     text('toast',message); $('toast').hidden=false;
     clearTimeout(state.toastTimer); state.toastTimer=setTimeout(()=>{$('toast').hidden=true;},3200);
@@ -97,7 +100,8 @@
     $('show-mine').classList.toggle('active',tab==='mine');
     $('show-games').setAttribute('aria-pressed',String(tab==='games'));
     $('show-mine').setAttribute('aria-pressed',String(tab==='mine'));
-    $('game-search').placeholder=tab==='games'?'Buscar jogo':'Buscar card';
+    text('catalog-prompt',tab==='games'?'Escolha um jogo da sua jornada':'Escolha um card da sua jornada');
+    $('game-search').setAttribute('aria-label',tab==='games'?'Buscar jogo':'Buscar card');
     renderCatalog();
   }
   function tile(g, card) {
@@ -384,6 +388,13 @@
     img.onerror=()=>{if(i<paths.length)img.src=paths[i++];else{img.onerror=null;img.removeAttribute('src');img.alt=clean(p.species);}};
     if(paths.length)img.src=paths[i++];
   }
+  // Nome comprido diminui até caber na plaquinha; se nem assim, termina em reticências.
+  function slotName(label, name) {
+    const hisui=state.legacyView.entry.template==='hisui',chars=Array.from(name).length||1;
+    const size=hisui?Math.min(15,Math.floor(122/(chars*.53))):Math.min(12,Math.floor(120/chars)+1);
+    label.style.fontSize=Math.max(hisui?9:7,size)+'px';
+    label.replaceChildren(make('span','legacy-name',name));label.title=name;
+  }
   function renderPreview(fieldsOnly) {
     if(!state.draft||!state.game||!state.legacyView)return;
     const d=state.draft,g=state.game,v=state.legacyView,{role,layout}=v;
@@ -397,19 +408,21 @@
     updatePortraitGallery();if(fieldsOnly)return;
     const team=role('rows');team.replaceChildren();const amount=Math.max(6,d.pokemon.length),rowCount=Math.ceil(amount/6);
     for(let r=0;r<rowCount;r++){
-      const row=make('div','legacy-party-row');row.style.cssText=layout.rowStyles[Math.min(r,1)];
+      const row=make('div','legacy-party-row');row.style.cssText=layout.rowStyles[Math.min(r,1)];row.style.gap='16px';
       for(let i=r*6;i<Math.min(amount,(r+1)*6);i++){
         const t=document.createElement('template');t.innerHTML=layout.slot;const slot=t.content.firstElementChild;
         slot.classList.add('legacy-slot');
         const p=d.pokemon[i],img=slot.querySelector('[data-legacy="pokemon"]'),label=slot.querySelector('[data-legacy="nickname"]');
-        if(p){legacyPokemonImage(img,p);label.textContent=clean(p.nickname)||clean(p.species);}
+        if(p){legacyPokemonImage(img,p);slotName(label,clean(p.nickname)||clean(p.species));}
         else {const empty=make('div','legacy-empty','?');empty.style.width=img.style.width;empty.style.height=img.style.height;img.replaceWith(empty);label.textContent='—';}
-        label.title=label.textContent;row.append(slot);
+        row.append(slot);
       }
       team.append(row);
     }
     v.height=layout.height+Math.max(0,rowCount-2)*(v.entry.template==='hisui'?194:188);
     v.wrapper.firstElementChild.style.height=v.height+'px';role('content').style.height=v.height+'px';
+    // O mapa da região acompanha o card quando ele passa de duas fileiras.
+    const map=v.wrapper.querySelector('img.pk[alt="Mapa da região"]');if(map){map.style.height=v.height+'px';map.style.objectFit='cover';}
     v.wrapper.style.height=v.height+'px';fitLegacyCard();
   }
   function renderSpecies() {
@@ -491,6 +504,7 @@
     } catch(e) {
       if(current!==state.epoch||!state.user)return;
       setSaveBusy(false);errorBox('editor-error',errorText(e,'Não foi possível salvar. Suas alterações continuam nesta tela; tente novamente.'));
+      if(e?.code==='conflict') api.listCards().then(list=>{if(current===state.epoch&&Array.isArray(list))state.cards=list;}).catch(()=>{});
     }
   }
   async function deleteCard() {
@@ -538,6 +552,12 @@
   $('species-search').addEventListener('input',()=>{
     if(state.picked&&norm($('species-search').value)!==norm(state.picked[1]))state.picked=null;
     state.speciesLimit=24;renderSpecies();renderPicked();
+  });
+  // Enter na busca escolhe o primeiro resultado em vez de tentar enviar sem espécie.
+  $('species-search').addEventListener('keydown',e=>{
+    if(e.key!=='Enter'||state.picked||!clean($('species-search').value))return;
+    const first=$('species-results').querySelector('.species-result');
+    if(first){e.preventDefault();first.click();}
   });
   $('change-species').addEventListener('click',()=>{state.picked=null;state.speciesLimit=24;$('species-search').value='';renderSpecies();renderPicked();$('species-search').focus();});
   $('shiny').addEventListener('change',renderPicked);
