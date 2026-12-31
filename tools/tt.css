@@ -857,9 +857,10 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .reserva .rk .balao::after{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-3px;border:3px solid transparent;border-top-color:#2a2a33;border-bottom:0}
 .reserva .rk .balao .ico{display:block;width:16px;height:16px;background:url(img/reserva/fx/baloes.png?v=1) no-repeat;image-rendering:pixelated}
 /* retrato no balão */
-.reserva .rk .balao.rt{width:30px;height:30px;margin-left:-15px;border-radius:6px;z-index:4}
-.reserva .rk .balao.rt::after{left:clamp(6px,calc(50% + var(--rx,0px)),24px)}
-.reserva .rk .balao .rosto{display:block;width:28px;height:28px;border-radius:5px;background-repeat:no-repeat;image-rendering:pixelated}
+.reserva .rk .balao.rt{width:var(--rt,30px);height:var(--rt,30px);margin-left:calc(var(--rt,30px)/-2);border-radius:6px;z-index:4}
+.reserva .rk .balao.rt::after{left:clamp(6px,calc(50% + var(--rx,0px)),calc(var(--rt,30px) - 6px))}
+.reserva .rk .balao .rosto{display:block;width:calc(var(--rt,30px) - 2px);height:calc(var(--rt,30px) - 2px);border-radius:5px;background-repeat:no-repeat;image-rendering:pixelated}
+.reserva .rk .balao.liso .rosto{image-rendering:auto}
 @keyframes icoB{to{background-position-x:calc(var(--n)*-16px)}}
 .reserva .rk .balao.on{opacity:1;animation:balao .32s steps(4) both}
 @keyframes balao{0%{transform:scale(calc(var(--ik,1)*.2)) translateY(4px)}70%{transform:scale(calc(var(--ik,1)*1.15))}100%{transform:scale(var(--ik,1))}}

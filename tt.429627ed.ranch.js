@@ -557,11 +557,14 @@ function RanchV3(profiles, options) {
     var b=W.bl,q=null,v=b.vez=(b.vez||0)+1;b.t=t;
     if(RETR&&!fixo&&ROSTO[t]&&!W.m.npc&&!W.eu)q=RETR.agora(W.m,ROSTO[t],function(){if(b.vez===v&&b.classList.contains('on')&&b.isConnected)balao(W,t);});
     if(q&&q.nome==='Normal')q=null;   /* sem retrato para esta emoção: o ícone diz mais que o rosto normal */
-    b.innerHTML=q?'<i class="rosto" style="'+q.css+'"></i>':svgIco(t);b.classList.toggle('rt',!!q);if(q)cabeRosto(W);else b.style.margin='';
+    b.innerHTML=q?'<i class="rosto" style="'+q.css+'"></i>':svgIco(t);b.classList.toggle('rt',!!q);if(q)cabeRosto(W);else{b.style.margin='';b.classList.remove('liso');}
     b.classList.remove('sai');void b.offsetWidth;b.classList.add('on');}
   /* o retrato é maior que o ícone: não sai do mapa e não cobre o do vizinho */
-  var RT=30;   /* igual ao .balao.rt de tt.css */
-  function cabeRosto(W){var b=W.bl;b.style.margin='';var M=mapa.getBoundingClientRect(),r=b.getBoundingClientRect(),z=M.width/D.w||1,x=(r.left+r.width/2-M.left)/z,y=(r.top-M.top)/z,dx=0;
+  /* o retrato tem 40 pixels: ampliado ou reduzido pela metade do caminho, os olhos somem (Bruno, 31/12: "quebrados" no PC). Cada pixel dele ocupa
+     um número inteiro de pixels da tela, o mais perto de 28 do mapa; se o mapa estiver pequeno demais para isso, reduz liso */
+  function ladoRosto(z){var d=z*(window.devicePixelRatio||1),f=40*Math.max(1,Math.round(28*d/40))/d;return f>40?[40,1]:[f,0];}
+  function cabeRosto(W){var b=W.bl;b.style.margin='';var M=mapa.getBoundingClientRect(),z=M.width/D.w||1,L=ladoRosto(z),RT=L[0]+2;b.style.setProperty('--rt',RT+'px');b.classList.toggle('liso',!!L[1]);
+    var r=b.getBoundingClientRect(),x=(r.left+r.width/2-M.left)/z,y=(r.top-M.top)/z,dx=0;
     ws.forEach(function(O){var c=O.bl;if(O===W||!c||O.fora||!c.classList.contains('on')||!c.classList.contains('rt'))return;var q=c.getBoundingClientRect(),d=x+dx-(q.left+q.width/2-M.left)/z;
       if(Math.abs((q.top-M.top)/z-y)<RT&&Math.abs(d)<RT)dx+=(d<0||d===0&&W.x<O.x?-1:1)*(RT+1-Math.abs(d));});
     dx=Math.max(RT/2+3-x,Math.min(D.w-RT/2-3-x,dx));b.style.margin='0 0 '+Math.min(0,Math.round(y-3))+'px '+Math.round(dx-RT/2)+'px';b.style.setProperty('--rx',Math.round(-dx)+'px');}

@@ -1,11 +1,11 @@
 /* Retratos nos balões: node tools/test-ranch-baloes.cjs */
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path'),R=path.resolve(__dirname,'..');
 const F=require('../ficha/ficha.js'),src=fs.readFileSync(R+'/tools/tt.js','utf8'),css=fs.readFileSync(R+'/tools/tt.css','utf8'),linha=n=>src.match(new RegExp('  var '+n+'=[^\\n]*'))[0];
-const c=vm.createContext({});vm.runInContext(['BAL','ITEM','ROSTO','RT'].map(linha).join('\n'),c);
+const c=vm.createContext({});vm.runInContext(['BAL','ITEM','ROSTO'].map(linha).join('\n'),c);
 // toda emoção dos balões tem rosto; objetos ficam com o ícone
 const emo=[...new Set([...Object.keys(c.BAL),'nota','coracao'])];for(const e of emo)assert(c.ROSTO[e]&&c.ROSTO[e].every(x=>F.EMO.includes(x)&&!['Normal','Sad','Pain','Teary-Eyed','Crying'].includes(x)),e);
 for(const o of ['bola','laco','jardim','goma-1'])assert(!c.ROSTO[o]);
-assert.equal(+css.match(/\.balao\.rt\{width:(\d+)px/)[1],c.RT);
+assert.ok(/\.balao\.rt\{width:var\(--rt,30px\)/.test(css)&&/setProperty\('--rt',RT\+'px'\)/.test(src));
 // o treino e o torneio usam o quadro do ícone como tempo do toque
 assert.equal((src.match(/balao\(W,'raiva',1\)/g)||[]).length,2);
 // carga: uma folha por morador, pedida uma vez; sem rede fica no ícone
@@ -18,3 +18,8 @@ assert.equal((src.match(/balao\(W,'raiva',1\)/g)||[]).length,2);
   const f={id:'y',ret:'https://h/falha/Normal.png'};r.agora(f,['Happy']);await T();r.agora(f,['Happy']);await T();assert.equal(r.agora(f,['Happy']),null);
   rede=false;const s=F.criaRetratos('');assert.equal(s.agora(pk,['Happy']),null);await T();assert.equal(s.agora(pk,['Happy']),null);
   console.log('ok retratos nos balões:',emo.length,'emoções');})().catch(e=>{console.error(e);process.exit(1);});
+/* nitidez: cada pixel do retrato (40) ocupa um número inteiro de pixels da tela em qualquer PC ou celular (Bruno, 31/12: "quebrados é no PC mesmo") */
+{const corpo=src.match(/function ladoRosto\(z\)\{.*\}/)[0];
+ for(const dpr of [1,1.25,1.5,1.75,2,2.625,3])for(let z=.6;z<4;z+=.05){const [f,liso]=new Function('window',corpo+';return ladoRosto('+z+');')({devicePixelRatio:dpr});
+  if(!liso){const n=f*z*dpr/40;assert.ok(Math.abs(n-Math.round(n))<1e-9&&n>=1);}assert.ok(f>17&&f<=40.0001,'lado '+f);if(z*dpr>=1)assert.equal(liso,0);}}
+console.log('ok nitidez');
