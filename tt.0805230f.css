@@ -1,16 +1,16 @@
 /* Trainer Timeline v4 · estilo aprovado no conceito de Kalos, com um toque por geração (gba, ds, 3ds, switch, go) */
-@font-face{font-family:Saira;src:url(fonts/saira-latin-800-italic.woff2) format('woff2');font-weight:800;font-style:italic;font-display:swap}
-@font-face{font-family:Nunito;src:url(fonts/nunito-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Nunito;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:Nunito;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
-@font-face{font-family:Nunito;src:url(fonts/nunito-latin-ext-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
-@font-face{font-family:Nunito;src:url(fonts/nunito-latin-ext-700-normal.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
-@font-face{font-family:Nunito;src:url(fonts/nunito-latin-ext-800-normal.woff2) format('woff2');font-weight:800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
-@font-face{font-family:Lora;src:url(fonts/lora-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:Lora;src:url(fonts/lora-latin-600-italic.woff2) format('woff2');font-weight:600;font-style:italic;font-display:swap}
-@font-face{font-family:PS;src:url(fonts/press-start-2p-latin.woff2) format('woff2');font-display:swap}
-@font-face{font-family:PS;src:url(fonts/press-start-2p-latin-ext.woff2) format('woff2');font-display:swap;unicode-range:U+0100-024F}
-@font-face{font-family:'Press Start 2P';src:url(fonts/press-start-2p-latin.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Saira;src:url(../fonts/saira-latin-800-italic.woff2) format('woff2');font-weight:800;font-style:italic;font-display:swap}
+@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-ext-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-ext-700-normal.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:Nunito;src:url(../fonts/nunito-latin-ext-800-normal.woff2) format('woff2');font-weight:800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:Lora;src:url(../fonts/lora-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Lora;src:url(../fonts/lora-latin-600-italic.woff2) format('woff2');font-weight:600;font-style:italic;font-display:swap}
+@font-face{font-family:PS;src:url(../fonts/press-start-2p-latin.woff2) format('woff2');font-display:swap}
+@font-face{font-family:PS;src:url(../fonts/press-start-2p-latin-ext.woff2) format('woff2');font-display:swap;unicode-range:U+0100-024F}
+@font-face{font-family:'Press Start 2P';src:url(../fonts/press-start-2p-latin.woff2) format('woff2');font-display:swap}
 
 *{box-sizing:border-box;min-width:0}
 html{background:#140612;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
@@ -863,6 +863,10 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 @keyframes alvotreme{0%{translate:2px 0}50%{translate:-2px 0}100%{translate:0 0}}
 .reserva .estalo{position:absolute;left:0;top:0;width:30px;height:32px;z-index:9500;pointer-events:none;background:url(img/reserva/fx/fx-faiscas.png?v=1) no-repeat;image-rendering:pixelated;filter:drop-shadow(0 0 3px #ffe94a)}
 .reserva .faisca{position:absolute;left:0;top:0;width:24px;height:24px;z-index:9500;pointer-events:none;background:url(img/reserva/fx/impacto.png?v=1) no-repeat;image-rendering:pixelated;animation:impacto .36s steps(2) forwards}
+/* golpes por tipo (tools/golpes.py): telas da luta e faísca do golpe comum */
+.reserva .golpe{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated}
+.reserva .faisca-g{position:absolute;left:0;top:0;width:48px;height:48px;background-repeat:no-repeat;pointer-events:none;image-rendering:pixelated;animation:faiscaG .49s steps(7) forwards}
+@keyframes faiscaG{from{background-position-x:0}to{background-position-x:-336px}}
 @keyframes impacto{from{background-position:0 0}to{background-position:-48px 0}}
 @keyframes faisca{0%{opacity:1;scale:.4}50%{opacity:1;scale:1.25}100%{opacity:0;scale:1.5}}
 
@@ -908,7 +912,7 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .olhos i{width:4px;height:4px;border-radius:50%;background:var(--c,#5ac8ff);box-shadow:0 0 4px var(--c,#5ac8ff),0 0 1px #fff inset}
 @keyframes pisca{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 .teia{position:absolute;width:34px;height:34px;pointer-events:none;opacity:.85;image-rendering:pixelated;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34' fill='none' stroke='%23ffe14a' stroke-width='.8'%3E%3Cpath d='M17 1V33M1 17H33M5 5L29 29M29 5L5 29'/%3E%3Cpath d='M17 7L24 10L27 17L24 24L17 27L10 24L7 17L10 10Z'/%3E%3Cpath d='M17 12L21 13L22 17L21 21L17 22L13 21L12 17L13 13Z'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 0 1px #fff3a0)}
-.zen{position:absolute;width:32px;height:40px;pointer-events:none;transform-origin:50% 85%;image-rendering:pixelated;background:url(img/reserva-zen.png) 0 0/128px 40px no-repeat;animation:zen 1.22s infinite steps(1,end)}
+.zen{position:absolute;width:32px;height:40px;pointer-events:none;transform-origin:50% 85%;image-rendering:pixelated;background:url(../img/reserva-zen.png) 0 0/128px 40px no-repeat;animation:zen 1.22s infinite steps(1,end)}
 @keyframes zen{0%{background-position:0 0}41%{background-position:-32px 0}46.5%{background-position:-64px 0}94.5%{background-position:-96px 0}100%{background-position:0 0}}
 .olhos[hidden],.teia[hidden],.zen[hidden]{display:none}
 

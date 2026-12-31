@@ -476,14 +476,19 @@ function RanchV3(profiles, options) {
   function balao(W,t){if(!W.bl){W.bl=document.createElement('span');W.bl.className='balao';W.el.appendChild(W.bl);folha(W);}
     W.bl.innerHTML=svgIco(t);W.bl.classList.remove('sai');void W.bl.offsetWidth;W.bl.classList.add('on');}
   function semBalao(W){if(W.bl)W.bl.classList.remove('on');}
-  function faisca(W){somGolpe();var f=document.createElement('i');f.className='faisca';var h=(W.m.ch||24)*(W.m.k||1);
-    f.style.transform='translate3d('+Math.round(W.x-12)+'px,'+Math.round(W.y-h*.55-12)+'px,0)';camada.appendChild(f);setTimeout(function(){f.remove();},380);}
+  function faisca(W){somGolpe();var f=document.createElement('i');f.className='faisca';var c=corpoG(W);
+    f.style.transform='translate3d('+Math.round(c.cx-12)+'px,'+Math.round(c.cy-12)+'px,0)';camada.appendChild(f);setTimeout(function(){f.remove();},380);}
   /* fila de passos: encontros e batalhas. Passo = {s: folha, n: voltas, t: segundos, b: balão, hit: quem leva o golpe} */
   function dur(s){var t=0;for(var i=0;i<s[3].length;i++)t+=s[3][i];return t/60;}
   function fila(W,l,cd){W.q=l;W.cdFim=cd;W.st='fila';proximo(W);}
   function proximo(W){var it=W.q.shift();if(!it){W.st='para';W.cur=null;semBalao(W);folha(W);W.tt=1+Math.random()*2;W.cd=W.cdFim||30;W.luta=0;W.perfil=0;if(W.finalCombate){var f=W.finalCombate;W.finalCombate=null;if(f.scope===V3scope&&--f.pending===0){V3.finishDojo(f.winner.m,f.loser.m,f.rounds);diarioEvento('dojo',[f.winner.m,f.loser.m],'dojo');if(diarioUI)diarioUI.schedule();salvaV3();}}if(W.treinoFim){W.treinoFim=0;W.treinando=0;if(W.soltaAlvo){W.soltaAlvo();W.soltaAlvo=null;}}if(W.treinar){W.treinar=0;treino(W);}return;}
-    W.cur=it;W.tt=it.t!=null?it.t:dur(it.s)*(it.n||1);folha(W);if(it.b)balao(W,it.b);else if(it.b===0)semBalao(W);if(it.fx)faisca(W);
+    W.cur=it;W.tt=it.t!=null?it.t:dur(it.s)*(it.n||1);folha(W);if(it.b)balao(W,it.b);else if(it.b===0)semBalao(W);if(it.fx)faisca(W);if(it.g)comecaG(W,it.g);
     if(it.alvo)setTimeout(function(){if(W.cur===it){faiscaEm(it.alvo[0],it.alvo[1],it.forte);if(it.aq)golpeAlvo(it.aq,it.ult);}},dur(it.s)*450);}
+  /* passo de fila que ataca com golpe do tipo. soco: de perto; senão o especial: os passos marcados com par=g esperam por ele, que chama o próximo na hora certa */
+  function comecaG(W,g){if(g.soco){socoG(W,g.B,g.A);return;}var vai=function(o){if(o&&o.cur&&o.cur.par===g)proximo(o);},solta=function(o){if(!o||o.st!=='fila')return;o.q=o.q.filter(function(x){return x.par!==g;});vai(o);};
+    especialG({W:W,B:g.B,A:g.A,tp:g.tp,vel:velG(W.m),ataca:function(){vai(W);},para:function(){vai(W);},acerta:function(){if(g.A)golpeAlvo(g.A,1);else vai(g.B);},acaba:function(){solta(W);solta(g.B);if(g.fim)g.fim();},
+      vivo:function(){return W.st==='fila'&&!W.torneio&&(!g.B||g.B.st==='fila');}});}
+  function passosG(W,g){return [{s:W.m.i,t:9,b:0,g:g,par:g},{s:W.m.ba,t:9,par:g},{s:W.m.i,t:9,par:g}];}
   function faiscaEm(x,y,forte){somGolpe();var f=document.createElement('i');f.className='faisca';f.style.transform='translate3d('+Math.round(x-12)+'px,'+Math.round(y-12)+'px,0)'+(forte?' scale(2)':'');f.style.zIndex=9500;camada.appendChild(f);setTimeout(function(){f.remove();},380);}
   /* frustração (Bruno, 30/12): quem perde no Dojo vai bater num toco, pedra ou caixote para treinar */
   var ALVOS_TREINO=/^(chopped_tree|ped\d|crate|caixa|barrel)/;
@@ -511,10 +516,10 @@ function RanchV3(profiles, options) {
       [-1,1].forEach(function(lado){var x=cx+lado*(t[0]/2+12+(W.m.lw||20)*(W.m.k||1)/2),y=o[2]+t[1]-2;if(!pode(W,x,y))return;var dd=Math.hypot(x-W.x,y-W.y);
         if(ws.some(function(O){return O!==W&&O.treinando&&Math.hypot(O.x-x,O.y-y)<20;}))return;if(dd<md){md=dd;melhor=[x,y,cx,cy,lado];}});});
     if(!melhor)return;var AQ=melhor[5]||null;if(AQ)AQ.ocupado=1;var solta=function(){if(AQ)AQ.ocupado=0;};W.treinando=1;W.luta=1;W.st='vai';W.chegou=0;W.vt=0;W.tx=melhor[0];W.ty=melhor[1];W.lado0=melhor[4]<0?2:6;W.rota=rota(W,melhor[0],melhor[1]);folha(W);
-    var t0=performance.now(),prazo=Math.max(12000,Math.hypot(W.tx-W.x,W.ty-W.y)*55),espera=function(){if(serial!==sceneSerial||W.fora||W.torneio){W.treinando=0;solta();return;}
+    preparaG(W);var t0=performance.now(),prazo=Math.max(12000,Math.hypot(W.tx-W.x,W.ty-W.y)*55),espera=function(){if(serial!==sceneSerial||W.fora||W.torneio){W.treinando=0;solta();return;}
       if(!W.chegou&&performance.now()-t0<prazo){setTimeout(espera,250);return;}if(!W.chegou){W.treinando=0;W.luta=0;W.st='para';folha(W);solta();return;}
       W.perfil=1;var l=noDojo?[{s:W.m.i,t:.5,b:'suor'},{s:W.m.i,t:.1,b:0}]:[{s:W.m.i,t:.4}],n=noDojo?5+Math.floor(Math.random()*4):3+Math.floor(Math.random()*3);
-      for(var k=0;k<n;k++){l.push({s:W.m.ba,n:1,alvo:[melhor[2],melhor[3]],aq:AQ,ult:k===n-1});l.push({s:W.m.i,t:.25+Math.random()*.3});}
+      var tpq=AQ&&tipoG(W);for(var k=0;k<n;k++){if(tpq&&k===n-1){acordaAlvo(AQ);l=l.concat(passosG(W,{A:AQ,tp:tpq}));break;}l.push({s:W.m.ba,n:1,alvo:[melhor[2],melhor[3]],aq:AQ,ult:k===n-1,g:AQ?{soco:1,A:AQ}:0});l.push({s:W.m.i,t:.25+Math.random()*.3});}
       l.push({s:W.m.i,t:AQ?1.6:1});fila(W,l,25);W.treinoFim=1;W.soltaAlvo=solta;};
     espera();}
   function encara(A,B){A.d=dirDe(B.x-A.x,B.y-A.y);B.d=dirDe(A.x-B.x,A.y-B.y);}
@@ -733,7 +738,7 @@ function RanchV3(profiles, options) {
   document.addEventListener('visibilitychange',function(){if(!document.hidden){if(CEU&&CEU.pinta)CEU.pinta();ambiente();}});
   if(DESC){var T0=Date.now(),VIU=Date.now();setInterval(function(){var a=Date.now();if(a-T0>3*36e5||a-VIU>15*6e4)location.reload();VIU=a;},30000);}
   if(!DESC){setInterval(ambiente,4000);document.addEventListener('pointerdown',function(){if(AC&&AC.state==='suspended')AC.resume();},true);}   /* o navegador só deixa tocar depois de um toque */
-  function encaraLuta(A,B){A.d=B.x>=A.x?2:6;B.d=A.x>B.x?2:6;A.perfil=B.perfil=1;grito(A,0,1);grito(B,380,1);}
+  function encaraLuta(A,B){preparaG(A,B);A.d=B.x>=A.x?2:6;B.d=A.x>B.x?2:6;A.perfil=B.perfil=1;grito(A,0,1);grito(B,380,1);}
   function aoLado(A,B,pronto){var dx=B.x-A.x,sx=dx<0?-1:1,tx=A.x+sx*Math.max(Math.abs(dx),26),ty=A.y;
     if(Math.abs(B.y-A.y)<=4||!pode(B,tx,ty)||!reto(B,B.x,B.y,tx,ty)){pronto();return;}var serial=sceneSerial;
     fila(A,[{s:A.m.i,t:30,b:'batalha'}],0);A.luta=B.luta=1;
@@ -748,10 +753,12 @@ function RanchV3(profiles, options) {
     else if(t==='sono'&&m.z)l.push({s:m.z,t:4+Math.random()*3});
     else l.push({s:m.i,t:1.2});
     return l;}
-  function golpes(A,B,turnos){var la=[],lb=[];
-    for(var k=0;k<turnos;k++){var at=k%2?B:A,de=k%2?A:B,da=dur(at.m.ba),dh=dur(de.m.hu),L=Math.max(da,da*.45+dh)+.35;
-      var qa=at===A?la:lb,qd=at===A?lb:la;
-      qa.push({s:at.m.ba,n:1,b:0});qa.push({s:at.m.i,t:L-da});
+  /* ultimo: quem dá o último golpe. plano: com especiais (só no Dojo); nos encontros pelos mapas é só de perto, com a faísca do tipo */
+  function golpes(A,B,turnos,ultimo,plano){var la=[],lb=[],quem=[],k;for(k=0;k<turnos;k++)quem.push(ultimo?((turnos-1-k)%2?(ultimo===A?B:A):ultimo):k%2?B:A);var esp=plano?planoG(quem):[];
+    for(k=0;k<turnos;k++){var at=quem[k],de=at===A?B:A,da=dur(at.m.ba),dh=dur(de.m.hu),L=Math.max(da,da*.45+dh)+.35;
+      var qa=at===A?la:lb,qd=at===A?lb:la,tp=esp[k]&&tipoG(at,de.m);
+      if(tp){var g={B:de,tp:tp};passosG(at,g).forEach(function(p){qa.push(p);});qd.push({s:de.m.i,t:9,par:g},{s:de.m.hu,n:1},{s:de.m.i,t:9,par:g});qa.push({s:at.m.i,t:.25});qd.push({s:de.m.i,t:.25});continue;}
+      qa.push({s:at.m.ba,n:1,b:0,g:{soco:1,B:de}});qa.push({s:at.m.i,t:L-da});
       qd.push({s:de.m.i,t:da*.45});qd.push({s:de.m.hu,n:1,fx:1});qd.push({s:de.m.i,t:Math.max(0,L-da*.45-dh)});}
     return [la,lb];}
   function tipoEncontro(A,B){var r=Math.random(),pa=A.m.pe,pb=B.m.pe;
@@ -1465,17 +1472,17 @@ function RanchV3(profiles, options) {
     }return false;}
   function desenha(W){var e=W.el,s=W.s,ln=W.lin===8?W.d:W.lin===2?W.lado+(W.perfil&&s[4].length>=4?2:0):0,fx=W.f*s[0],fy=s[5]+ln*s[1],o=s[4][ln]||0;
     if(fx!==W.renderFx||fy!==W.renderFy){W.renderFx=fx;W.renderFy=fy;e.style.backgroundPosition=(-fx)+'px '+(-fy)+'px';}
-    var px=Math.round(W.x-s[0]/2),py=Math.round(W.y-s[1]+o*(W.m.k||1)-W.alt)+(W.raso||0);
+    var px=Math.round(W.x+(W.gdx||0)-s[0]/2),py=Math.round(W.y-s[1]+o*(W.m.k||1)-W.alt)+(W.raso||0);
     var pend=!!(W.emCasa&&W.casa&&W.casa[3]==='pendurado'),k=W.m.k;
     if(px!==W.renderX||py!==W.renderY||k!==W.renderK||pend!==W.renderPend){W.renderX=px;W.renderY=py;W.renderK=k;W.renderPend=pend;
       e.style.transform='translate3d('+px+'px,'+py+'px,0)'+(k!==1?' scale('+k+')':'')+(pend?' scaleY(-1)':'');}
-    var zi=W.bordo?W.zb:W.pulo&&W.pulo.bordo&&BARCO?BARCO.pz+3:W.emCasa&&W.casa&&W.casa[4]>0?W.casa[4]:W.voa&&W.alt>4?9000:Math.round(W.y);if(zi!==W.zi){e.style.zIndex=zi;W.zi=zi;}
+    var zi=W.bordo?W.zb:W.pulo&&W.pulo.bordo&&BARCO?BARCO.pz+3:W.emCasa&&W.casa&&W.casa[4]>0?W.casa[4]:W.voa&&W.alt>4?9000:Math.round(W.y)+(W.zg||0);if(zi!==W.zi){e.style.zIndex=zi;W.zi=zi;}
     /* nadando: a cara fica fora d'água e o corpo, para o lado oposto, some aos poucos dentro d'água */
     if(W.m.meio){var mg='';if(W.nada&&!(W.m.mx&&W.m.x.indexOf(s)>=0)&&!W.m.sub){var lf=W.lin===8?(W.d>=5?1:W.d>=1&&W.d<=3?0:-1):(W.lin===2?W.lado:-1);
         var dirG=lf===1?'to right':lf===0?'to left':'to top';
         mg='linear-gradient('+dirG+',#000 60%,rgba(0,0,0,.72) 82%,rgba(0,0,0,.55))';}
       if(mg!==W.mg){W.mg=mg;e.style.webkitMaskImage=mg;e.style.maskImage=mg;if(W.on){W.on.hidden=!mg;W.on.style.bottom=(o+2)+'px';}}}
-    if(W.sb){var sx=Math.round(W.x-12),sy=Math.round(W.y-4),op=Math.min(.45,W.alt/60);
+    if(W.sb){var sx=Math.round(W.x+(W.gdx||0)-12),sy=Math.round(W.y-4),op=Math.min(.45,W.alt/60);
       if(W.sbx!==sx||W.sby!==sy){W.sbx=sx;W.sby=sy;W.sb.style.transform='translate3d('+sx+'px,'+sy+'px,0)';}
       if(W.sbop!==op){W.sbop=op;W.sb.style.opacity=op+'';}}}
   function vaiCasa(W){var c=W.casa;W.indo=1;W.st='vai';W.chegou=0;W.vt=0;W.tx=c[1];W.ty=c[2];W.lado0=0;W.rota=rota(W,c[1],c[2])||[];folha(W);}
@@ -1495,7 +1502,7 @@ function RanchV3(profiles, options) {
     if(W.olhos)W.olhos.hidden=true;if(W.teia)W.teia.hidden=true;if(W.zen)W.zen.hidden=true;
     if(!podeChao(W,W.x,W.y)){if(W.voa&&!ficaNoChao)W.st='sobe';else{var q=vaga(W,W.x,W.y,160);if(q)apareceEm(W,q[0],q[1]);}}folha(W);}
   function passo(W,dt){if(W.eu||W.partiuV3)return;
-    var s=W.s;W.ft+=dt*(W.st==='anda'&&W.vel||W.st==='vai'&&W.vv||1);var nframes=0,frameDur;
+    var s=W.s;if(W.segura)W.ft=0;else W.ft+=dt*(W.st==='anda'&&W.vel||W.st==='vai'&&W.vv||1);var nframes=0,frameDur;
     while(W.ft>=(frameDur=Math.max(1,s[3][W.f]||8)/60)&&nframes++<24){W.ft-=frameDur;W.f++;if(W.f>=s[2]){W.f=0;W.volta++;}}
     W.tt-=dt;W.cd=(W.cd||0)-dt;
     if(W.jardinando){passoGarden(W,dt);return;}
@@ -1836,11 +1843,11 @@ function RanchV3(profiles, options) {
     clearTimeout(TD);if(nome==='dojo'&&!calmo){var serial=sceneSerial,arena=function(){if(C!==D.cenas.dojo||serial!==sceneSerial)return;if(TOR){TD=setTimeout(arena,4000);return;}   /* durante o torneio, as lutas soltas param */
         var l=ws.filter(function(W){var r=V3.state(W.m);return r&&r.energy>=28&&W.m.ba&&W.m.hu&&livreP(W);});
         if(l.length>=2){var nov=l.filter(function(W){return !W.lutouDojo;}),A=nov.length?nov[Math.floor(Math.random()*nov.length)]:l[Math.floor(Math.random()*l.length)];l.splice(l.indexOf(A),1);var B=sorteia(l.filter(function(w){return !V3.recentPair(A.m,w.m);}).length?l.filter(function(w){return !V3.recentPair(A.m,w.m);}):l),cx=22*T+T/2,cy=14*T+8;
-          A.lutouDojo=B.lutouDojo=1;limpaArena([A,B]);   /* regra do Dojo (Bruno, 30/12): quem entra, visitante ou morador, luta; quem ainda não lutou vai primeiro */
+          A.lutouDojo=B.lutouDojo=1;preparaG(A,B);limpaArena([A,B]);   /* regra do Dojo (Bruno, 30/12): quem entra, visitante ou morador, luta; quem ainda não lutou vai primeiro */
           if(A.x>B.x){var tmp=A;A=B;B=tmp;}
           [[A,cx-38,2],[B,cx+38,6]].forEach(function(z){var W=z[0];W.luta=1;W.st='vai';W.chegou=0;W.vt=0;W.tx=z[1];W.ty=cy;W.lado0=z[2];W.rota=rota(W,z[1],cy);folha(W);});
           var espera=function(){if(C!==D.cenas.dojo||serial!==sceneSerial)return;if(TOR||A.torneio||B.torneio){[A,B].forEach(function(W){if(!W.torneio){W.luta=0;W.st='para';W.tt=1;folha(W);}});TD=setTimeout(arena,4000);return;}limpaArena([A,B]);if(!(A.chegou&&B.chegou)){TD=setTimeout(espera,300);return;}
-            encaraLuta(A,B);var rounds=4+Math.floor(Math.random()*3),g=golpes(A,B,rounds),vence=V3.chooseWinner(A.m,B.m)===A.m?A:B,perde=vence===A?B:A;
+            encaraLuta(A,B);var rounds=4+Math.floor(Math.random()*3),vence=V3.chooseWinner(A.m,B.m)===A.m?A:B,perde=vence===A?B:A,g=golpes(A,B,rounds,vence,1);
             A.finalCombate=B.finalCombate={pending:2,winner:vence,loser:perde,rounds:rounds,scope:V3scope};
             var fimV=[{s:vence.m.i,t:.5},{s:vence.m.x[vence.m.x.length-1]||vence.m.i,n:2,b:'alegria'}],fimP=[{s:perde.m.hu,n:1,b:'suor'},{s:perde.m.i,t:1.6}];
             fila(A,[{s:A.m.i,t:1.4,b:'batalha'},{s:A.m.i,t:.1,b:0}].concat(g[0],A===vence?fimV:fimP),40);
@@ -2209,7 +2216,7 @@ function RanchV3(profiles, options) {
       [-1,1].forEach(function(l){var x=A.x+l*(q[0]*.38+10+(W.m.lw||20)*(W.m.k||1)/2),d=Math.hypot(x-W.x,A.y-W.y);if(d>=md||d>150||!pode(W,x,A.y))return;
         md=d;m={x:x,y:A.y,l:l,A:A,larg:q[0],alt:q[1]};});});
     return m;}
-  function treinar(W){var q=alvoPerto(W);if(!q||!EU)return;acabaJogo();largaTudo(W);W.vem=null;W.brinca=1;q.A.ocupado=1;var R=ritmo(W);
+  function treinar(W){var q=alvoPerto(W);if(!q||!EU)return;acabaJogo();largaTudo(W);preparaG(W);W.vem=null;W.brinca=1;q.A.ocupado=1;var R=ritmo(W);
     JOGO={W:W,w:'treino',f:'vai',q:q,A:q.A,n:golpesDe(W),feito:0,certos:0,tc:14,t:60,carga:{2:1.15,3:.9,5:.6}[golpesDe(W)]*(.85+R.a*.35),brilho:.26+R.a*.2,dica:pilula('dica-jogo')};diz(apelido(W)+' vai treinar');
     /* quem estiver parado no lugar do golpe sai andando; o treinador também abre espaço */
     ws.forEach(function(O){if(O===W||O.eu||O.fora||O.luta||O.treinando||O.emCasa||O.indo||O.viagem||O.segue||O.vem||O.brinca||O.m.npc||O.voa&&O.alt>0||O.saiArena||O.st==='vai'||Math.hypot(O.x-q.x,O.y-q.y)>(O.r+W.r)*1.6)return;
@@ -2234,7 +2241,7 @@ function RanchV3(profiles, options) {
     fila(W,reacao(W,b==='sono'?'sono':'coracao',0),6);avisoJogo((perfeito?'Perfeito! ':'Quebrou! ')+(c===1?'1 golpe':c+' golpes')+' na hora certa',1);}
   function bate(){var J=JOGO;if(!J||J.w!=='treino'||J.f!=='punho'||J.pt<0)return;
     var W=J.W,p=J.pt-J.carga,forte=p>=-.05&&p<=J.brilho+.08,q=J.q;J.toques=(J.toques||0)+1;J.t=60;J.feito+=forte?1:.5;if(forte)J.certos++;var ult=J.feito>=J.n,falta=Math.ceil(J.n-J.feito);
-    semBalao(W);if(W.bl)W.bl.classList.remove('brilha');J.f='golpe';J.tg=dur(W.m.ba)+(forte?.25:.7);W.cur=null;W.q=[{s:W.m.ba,n:1,alvo:[q.A.x+q.l*q.larg*(forte?.2:.42),q.A.y-q.alt*.52],aq:q.A,ult:ult,forte:forte},{s:W.m.i,t:1e4,b:forte?0:'suor'}];W.st='fila';proximo(W);
+    var tpq=ult&&tipoG(W);semBalao(W);if(W.bl)W.bl.classList.remove('brilha');J.f='golpe';J.tg=dur(W.m.ba)+(forte?.25:.7);W.cur=null;W.q=tpq?passosG(W,{A:q.A,tp:tpq,fim:function(){J.tg=.2;}}).concat([{s:W.m.i,t:1e4,b:forte?0:'suor'}]):[{s:W.m.ba,n:1,g:{soco:1,A:q.A},alvo:[q.A.x+q.l*q.larg*(forte?.2:.42),q.A.y-q.alt*.52],aq:q.A,ult:ult,forte:forte},{s:W.m.i,t:1e4,b:forte?0:'suor'}];if(tpq)J.tg=8;W.st='fila';proximo(W);
     diz(ult?(forte?'Na hora!':'Quase!'):forte?'Na hora! '+(falta===1?'Falta 1':'Faltam '+falta):p<0?'Cedo demais, espere brilhar':'Passou da hora, toque no brilho');}
   mapa.addEventListener('pointerdown',function(e){if(JOGO&&JOGO.w==='treino'&&e.isPrimary!==false&&!(e.button>0)&&!(e.target.closest&&e.target.closest('.acoes')))bate();});
   /* ---- corrida curta do Campo (Bruno, 31/12; conceito aprovado em imagem) ----
@@ -2756,14 +2763,18 @@ function RanchV3(profiles, options) {
   function vezT(){var T=TOR,L=T.L,q=L.q[L.vez],W=doT(q.id),meu=q.id===T.E.seu;L.q.forEach(function(z){var o=doT(z.id);if(o){tocaT(o,o.m.i,0);o.d=T.alvo[z.id][2];}});T.forte=false;T.tocou=0;
     T.carga=(q.j.carga||.5+Math.random()*.7)*(.95+Math.random()*.15);T.brilho=q.j.brilho;T.pt=-(q.j.pausa||.3)*.5;T.q0=-1;T.f=meu?'punho':'pausa';T.t=(q.j.pausa||.3)*.7+.12;
     if(meu){dizT('Toque quando o punho brilhar');if(W){balao(W,'raiva');T.ic=W.bl.querySelector('.ico');T.ic.style.animation='none';}}}
-  function atacaT(){var T=TOR,L=T.L,a=L.vez,A=doT(L.q[a].id),s=A.m.ba||A.m.w;if(A.bl)A.bl.classList.remove('brilha');semBalao(A);tocaT(A,s);T.f='golpe';T.at=a;T.t=0;T.dur=Math.max(.55,A.m.ba?dur(s):.6);T.hit=T.dur*.45;T.bateu=0;T.ultimo=0;}
+  function atacaT(){var T=TOR,L=T.L,a=L.vez,A=doT(L.q[a].id),s=A.m.ba||A.m.w;if(A.bl)A.bl.classList.remove('brilha');semBalao(A);tocaT(A,s);T.f='golpe';T.at=a;T.t=0;T.dur=Math.max(.55,A.m.ba?dur(s):.6);T.hit=T.dur*.45;T.bateu=0;T.ultimo=0;T.esp=null;
+    var B=doT(L.q[1-a].id),tp=T.forte&&B&&tipoG(A,B.m);T.vai=0;if(!B)return;
+    /* torcida na hora certa: sai o golpe inteiro, sem sair do lugar; senão corre até encostar no corpo do outro */
+    if(tp){tocaT(A,A.m.i);T.hit=T.dur=1e9;T.esp=especialG({W:A,B:B,tp:tp,vel:Math.max(1.6,velG(A.m)*1.5),semRecuo:1,ataca:function(){tocaT(A,s);},para:function(){tocaT(A,A.m.i);},acerta:function(){T.hit=T.t;},acaba:function(){T.dur=T.t;},vivo:function(){return TOR===T&&T.f==='golpe';}});return;}
+    var f=0,t=0;while(f<s[2]-1&&t+s[3][f]/60<=T.hit){t+=s[3][f]/60;f++;}T.vai=A.m.ba?Math.abs(encostaG(A,f,corpoG(B))):Math.max(6,2*T.h-(porteT(A.m)+porteT(B.m))*.42);}
   function torceT(){var T=TOR;if(!T||T.f!=='punho'||T.pt<-.1)return;var p=T.pt-T.carga;T.forte=p>=-.05&&p<=T.brilho+.08;dizT(T.forte?'Na hora!':p<0?'Cedo demais':'Passou da hora');atacaT();}
   function passoLutaT(dt){var T=TOR,L=T.L,i;
     if(T.f==='pausa'){T.t-=dt;if(T.t<=0)atacaT();return;}
     if(T.f==='punho'){T.pt+=dt;var k=T.pt>T.carga+T.brilho+.24?8:quadroPunho(T);if(k===8){atacaT();return;}if(k!==T.q0&&T.ic){T.q0=k;T.ic.style.backgroundPosition=(-16*k)+'px -64px';doT(T.E.seu).bl.classList.toggle('brilha',k===4);}return;}
-    if(T.f==='golpe'){var A=doT(L.q[T.at].id),B=doT(L.q[1-T.at].id);if(!A||!B){paraT();return;}var a=T.alvo[A.m.id],b=T.alvo[B.m.id],sg=T.at?-1:1,vai=Math.max(6,2*T.h-(porteT(A.m)+porteT(B.m))*.42);T.t+=dt;
-      var p=T.t<T.hit?T.t/T.hit:T.t<T.dur?1:Math.max(0,1-(T.t-T.dur)/.22);A.x=a[0]+sg*vai*p;A.y=a[1]+(p>.4?1:0);
-      if(T.t>=T.hit&&!T.bateu){T.bateu=1;var r=T.r=golpeT(L,T.forte);T.kb=r.esquiva?0:T.forte?9:5;faiscaEm(b[0]-sg*porteT(B.m)*.3,b[1]-(B.m.ch||24)*(B.m.k||1)*.5,T.forte);tocaT(B,r.esquiva?B.m.i:B.m.hu||B.m.i,r.esquiva?'emocao':0);
+    if(T.f==='golpe'){var A=doT(L.q[T.at].id),B=doT(L.q[1-T.at].id);if(!A||!B){paraT();return;}var a=T.alvo[A.m.id],b=T.alvo[B.m.id],sg=T.at?-1:1,vai=T.vai;T.t+=dt;
+      var p=T.t<T.hit?T.t/T.hit:T.t<T.dur?1:Math.max(0,1-(T.t-T.dur)/.22);A.x=a[0]+sg*vai*p;A.y=a[1]+(p>.4&&vai?1:0);
+      if(T.t>=T.hit&&!T.bateu){T.bateu=1;var r=T.r=golpeT(L,T.forte);T.kb=r.esquiva?0:T.forte?9:5;if(!T.esp){var cB=corpoG(B);faiscaEm(cB.fx,cB.cy,T.forte);if(!r.esquiva)faiscaG(cB.fx,cB.cy,A,tamG(cB));}else if(r.esquiva)T.esp.fixo=alvoG(T.esp);tocaT(B,r.esquiva?B.m.i:B.m.hu||B.m.i,r.esquiva?'emocao':0);
         if(minhaT()&&(T.forte||r.v>0||r.esquiva||r.finta))dizT(r.esquiva?nomeT(B.m.id)+' esquivou':T.forte?(r.v>0?'Em cheio, com vantagem de tipo!':'Em cheio!'):r.v>0?'Vantagem de tipo!':nomeT(A.m.id)+' enganou e bate de novo');}
       if(T.bateu){var q=T.t-T.hit;B.x=b[0]+sg*T.kb*Math.max(0,q<.12?q/.12:1-(q-.12)/.35);if(T.r.esquiva)B.x=b[0]+sg*10*Math.sin(Math.min(1,q/.5)*Math.PI);
         if(q>.45&&!T.volta1&&!T.r.fim){T.volta1=1;tocaT(B,B.m.i);}}
@@ -2786,7 +2797,7 @@ function RanchV3(profiles, options) {
     if(!T.E.ids.every(doT)){paraT();return;}
     if(T.f==='entra'){var p=T.par.map(doT);if(!T.L){T.L=novaLutaT(T.par[0],T.par[1]);dizT(chamadaT(),!minhaT());}
       p.forEach(function(o){var a=T.alvo[o.m.id];if(!o.chegou&&o.vt>16)poeT(o,a[0],a[1],a[2]);});
-      if(!p[0].chegou||!p[1].chegou)return;encaraLuta(p[0],p[1]);T.f='olha';T.t=T.L.riv?1.7:.8;p.forEach(function(o){tocaT(o,o.m.i,T.L.riv||T.E.win.length===6?'batalha':0);});if(T.pula){T.pula=0;pulaT();}return;}
+      if(!p[0].chegou||!p[1].chegou)return;encaraLuta(p[0],p[1]);T.f='olha';T.t=T.L.riv?1.7:.8;preparaG(p[0],p[1]);p.forEach(function(o){tocaT(o,o.m.i,T.L.riv||T.E.win.length===6?'batalha':0);});if(T.pula){T.pula=0;pulaT();}return;}
     if(T.f==='olha'){T.t-=dt;if(T.t<=0)vezT();return;}
     if(T.f==='fimluta'){T.t-=dt;if(T.t>0)return;T.L=null;var n=T.E.win.length;if(n===7){festaT();return;}
       arrumaT(n);T.f='entra';if(faseT(n)!==faseT(n-1))abreChave();return;}
@@ -2803,6 +2814,155 @@ function RanchV3(profiles, options) {
   function cameraT(dt){if(box.style.overflow!=='auto')return;var T=TOR,cw=box.clientWidth,ch=box.clientHeight,k=Math.min(1,dt*2.5),x=C.torneio.arena[0],y=C.torneio.arena[1]-14;if(T.f==='chega'&&T.t<3.5){x=EU.x;y=EU.y;}
     T.cx=T.cx===undefined?box.scrollLeft:T.cx;T.cy=T.cy===undefined?box.scrollTop:T.cy;T.cx+=(Math.max(0,Math.min(D.w*S-cw,x*S-cw/2))-T.cx)*k;T.cy+=(Math.max(0,Math.min(D.h*S-ch,y*S-ch/2))-T.cy)*k;box.scrollLeft=T.cx;box.scrollTop=T.cy;}
   mapa.addEventListener('pointerdown',function(e){if(TOR&&e.isPrimary!==false&&!(e.button>0)&&!(e.target.closest&&e.target.closest('.acoes')))torceT();});
+  /* ---------- Golpes por tipo (Bruno, 31/12; conceito aprovado em imagem, "só ajusta melhor o hitbox") ----------
+     Vale para qualquer espécie e qualquer Nature: o tipo dá o golpe (dois tipos, dois golpes) e a Nature diz quando e em que ritmo ele sai (GFAM); nenhum nome de Pokémon mora aqui.
+     Hitbox: corpoG lê os pixels do quadro que está na tela (guardado por folha, linha e quadro) e devolve o corpo visível em pixels do mapa. O golpe sai da boca de quem ataca, no quadro mais esticado
+     do ataque, e chega no meio do corpo de quem apanha; a dor e o recuo começam nesse mesmo tique. O tamanho do efeito acompanha o corpo atingido.
+     Folhas e quadros: golpes.json e img/reserva/fx/golpe-*.webp (tools/golpes.py), cada tipo só baixa quando vai lutar. Tique de 80 ms, como no conceito; TS é o tique em que o golpe sai.
+     Três telas pequenas só na área da luta: chão (atrás dos dois), meio (na frente do alvo e atrás de quem ataca) e frente. */
+  var GDAD=null,GDAD_P=null,GIMG={},GS=[],GCORPO=new WeakMap(),GTELA=null,TS=9,TQ=.08;
+  /* perto: mais golpes de perto; longe: mais especiais; vel: ritmo da carga; revida: responde com o especial; fim: guarda para o fim; reveza: um de cada */
+  var GFAM={Adamant:'perto',Brave:'perto',Lonely:'perto',Naughty:'perto',Modest:'longe',Quiet:'longe',Mild:'longe',Rash:'longe',Timid:'rapido',Hasty:'rapido',Jolly:'rapido',Naive:'rapido',
+    Bold:'revida',Relaxed:'revida',Impish:'revida',Lax:'revida',Calm:'fim',Gentle:'fim',Careful:'fim',Sassy:'fim',Hardy:'reveza',Docile:'reveza',Serious:'reveza',Bashful:'reveza',Quirky:'reveza'};
+  function jeitoG(m){return GFAM[m.nature]||'reveza';}
+  function velG(m){return {rapido:2,longe:1.1,perto:1.25,revida:.95}[jeitoG(m)]||1.15;}
+  function imgG(src){var i=GIMG[src];if(!i){i=GIMG[src]=new Image();i.src=src;}return i;}
+  function dadosG(){if(!GDAD_P)GDAD_P=fetch(u+'golpes.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(v){GDAD=v;}).catch(function(){GDAD_P=null;});return GDAD_P;}
+  function folhaG(tp){return imgG(u+'img/reserva/fx/'+GDAD.f[tp]);}
+  /* chama cedo, quando a luta é marcada: na hora do golpe tudo já chegou */
+  function preparaG(){if(calmo)return;var l=[].slice.call(arguments);Promise.all([dadosG(),dadosT()]).then(function(){if(!GDAD)return;folhaG('faisca');l.forEach(function(W){if(!W)return;imgG(W.m.at[0]);tiposT(W.m).forEach(function(t){if(GDAD.f[t])folhaG(t);});});}).catch(function(){});}
+  function prontoG(tp){if(!GDAD||!GDAD.f[tp])return false;var i=folhaG(tp);return !!(i.complete&&i.naturalWidth);}
+  /* dois tipos: o que tem vantagem sobre o alvo sai mais; sem vantagem, reveza */
+  function tipoG(W,m){if(calmo||!W.m.ba)return null;var l=tiposT(W.m).filter(prontoG);if(l.length>1&&m){var d=tiposT(m),v=l.map(function(t){var q=TIPOT[t],n=1;d.forEach(function(x){n*=(' '+q[0]+' ').indexOf(' '+x+' ')>=0?2:(' '+q[1]+' ').indexOf(' '+x+' ')>=0?.5:(' '+q[2]+' ').indexOf(' '+x+' ')>=0?0:1;});return n;});
+      if(v[0]!==v[1]&&Math.random()<.75)return l[v[0]>v[1]?0:1];}
+    return l.length?l[(W.gvez=(W.gvez|0)+1)%l.length]:null;}
+  /* ---- hitbox: o corpo visível de um quadro ---- */
+  function lidoG(m,s,ln,f){var c=GCORPO.get(s),k=ln+','+f;if(!c)GCORPO.set(s,c={});if(c[k]!==undefined)return c[k];var im=imgG(m.at[0]);if(!im.complete||!im.naturalWidth)return null;
+    var w=s[0],h=s[1],r=null,d,x,y;try{if(!GTELA)GTELA=document.createElement('canvas');GTELA.width=w;GTELA.height=h;var g=GTELA.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,w,h);g.drawImage(im,f*w,(s[5]||0)+ln*h,w,h,0,0,w,h);d=g.getImageData(0,0,w,h).data;}catch(e){return c[k]=null;}
+    var n=0,sx=0,sy=0,L=[],col=new Array(w).fill(0),lin=[];
+    for(y=0;y<h;y++){var a=w,b=-1,q=0;for(x=0;x<w;x++)if(d[(y*w+x)*4+3]>100){n++;q++;sx+=x;sy+=y;col[x]++;if(x<a)a=x;b=x;}L.push([a,b]);lin.push(q);}
+    if(n<12)return c[k]=null;
+    /* sem os 2% de cada lado: antena, fio de rabo e faísca solta não contam como corpo */
+    var corta=function(l,p){var t=0;for(var i=0;i<l.length;i++){t+=l[i];if(t>n*p)return i;}return l.length-1;},x0=corta(col,.02),x1=corta(col,.98)+1,y0=corta(lin,.02),y1=corta(lin,.98)+1;
+    r={n:n,x0:x0,x1:x1,y0:y0,y1:y1,cx:sx/n+.5,cy:sy/n+.5};
+    /* boca: a primeira coluna da cabeça, vinda da frente, com espessura de focinho; chifre, bigode e ferrão são finos e não contam */
+    var a0=Math.round(y0+(y1-y0)*.12),a1=Math.round(y0+(y1-y0)*.66),grosso=Math.max(4,Math.round((y1-y0)*.17)),acha=function(dir){for(var i=0;i<w;i++){var X=dir>0?w-1-i:i,run=0,ini=0,best=null;
+        for(var j=a0;j<=a1+1;j++){if(j<=a1&&j<h&&d[(j*w+X)*4+3]>100){if(!run)ini=j;run++;}else{if(run>=grosso&&(!best||run>best[1]))best=[ini,run];run=0;}}
+        if(best)return [Math.max(x0,Math.min(x1,dir>0?X+1:X)),best[0]+best[1]/2];}
+      return [dir>0?x1:x0,r.cy];};
+    /* frente: onde o golpe encosta, na altura do meio do corpo */
+    var frente=function(dir){var v=null;for(var j=Math.max(0,Math.round(r.cy-(y1-y0)*.18));j<=Math.min(h-1,r.cy+(y1-y0)*.18);j++){if(L[j][1]<0)continue;var e=dir>0?L[j][1]+1:L[j][0];if(v===null||e*dir>v*dir)v=e;}return v===null?(dir>0?x1:x0):Math.max(x0,Math.min(x1,v));};
+    r.boca=[acha(1),acha(-1)];r.fr=[frente(1),frente(-1)];return c[k]=r;}
+  function linhaG(W,s){return s===W.m.w?W.d:(W.d===6||DIR[W.d][0]<0?1:0)+(W.perfil&&s[4].length>=4?2:0);}
+  /* corpo em pixels do mapa. dir: para onde ele olha (1 direita). Sem folha legível, vale a medida da ficha */
+  function corpoG(W,s,f){var m=W.m,k=m.k||1,ln,r,o,dir;s=s||W.s;f=f===undefined?Math.min(W.f,s[2]-1):f;ln=linhaG(W,s);dir=DIR[W.d][0]<0?-1:1;r=lidoG(m,s,ln,f);o=s[4][ln]||0;var X=W.x+(W.gdx||0),Y=W.y+o*k-(W.alt||0)+(W.raso||0),px=function(x){return X+(x-s[0]/2)*k;},py=function(y){return Y+(y-s[1])*k;};
+    if(!r){var l=(m.lw||20)*k,h=(m.ch||24)*k,y=W.y-(W.alt||0);return {x0:X-l/2,x1:X+l/2,y0:y-h,y1:y,cx:X,cy:y-h*.5,bx:X+dir*l*.42,by:y-h*.6,fx:X+dir*l*.4,pe:y,l:l,h:h};}
+    var i=dir>0?0:1,b=r.boca[i];return {x0:px(r.x0),x1:px(r.x1),y0:py(r.y0),y1:py(r.y1),cx:px(r.cx),cy:py(r.cy),bx:px(b[0]),by:py(b[1]),fx:px(r.fr[i]),n:r.n,pe:W.y-(W.alt||0),l:(r.x1-r.x0)*k,h:(r.y1-r.y0)*k};}
+  /* caixote e pedra do treino */
+  function corpoA(A,dir){var q=QUEBRA[A.tipo]||[47,50],l=q[0]*.76,h=q[1]*.72;return {x0:A.x-l/2,x1:A.x+l/2,y0:A.y-h,y1:A.y,cx:A.x,cy:A.y-h*.5,fx:A.x-dir*l*.42,pe:A.y-2,l:l,h:h};}
+  function alvoG(g){return g.fixo?g.fixo:g.B?corpoG(g.B):corpoA(g.A,g.dir);}
+  /* o quadro em que o ataque mais se estica para a frente, e o segundo em que ele chega; é dele que o golpe sai.
+     Quadro com risco de garra ou de lâmina desenhado na folha (muito mais ou muito menos tinta que a mediana do ataque) fica de fora: o risco não é a boca */
+  function batidaG(W,s){var dir=DIR[W.d][0]<0?-1:1,n=s[2],t=0,l=[],mx=-1e9,i,T=dur(s);for(i=0;i<n;i++){var c=corpoG(W,s,i);l.push([c.bx*dir,t,c.n||0]);t+=s[3][i]/60;}
+    var med=l.map(function(q){return q[2];}).sort(function(a,b){return a-b;})[n>>1],vale=function(q,k){return q[1]>=T*.1&&(!k||q[1]<T*.85&&q[2]<=med*1.14&&q[2]>=med*.8);},k=l.some(function(q){return vale(q,1);})?1:0;
+    for(i=0;i<n;i++)if(vale(l[i],k))mx=Math.max(mx,l[i][0]);
+    for(i=0;i<n;i++)if(vale(l[i],k)&&l[i][0]>=mx-.6)return {f:i,t:l[i][1]};return {f:Math.floor(n*.45),t:T*.45};}
+  /* quanto quem ataca precisa andar para encostar no corpo do outro */
+  function encostaG(W,f,alvo){var dir=DIR[W.d][0]<0?-1:1,c=corpoG(W,W.m.ba,f);return ((alvo.fx-c.fx)*dir+Math.min(6,alvo.l*.2))*dir;}
+  /* ---- golpe comum: de perto, encosta e solta a faísca do tipo ---- */
+  function faiscaG(x,y,W,k,z){if(calmo||!prontoG('faisca'))return;var t=tiposT(W.m),i=TT_GOMA.indexOf(t.length>1&&Math.random()<.5?t[1]:t[0]);if(i<0)return;var f=document.createElement('i');f.className='faisca-g';
+    f.style.cssText='background-image:url('+u+'img/reserva/fx/'+GDAD.f.faisca+');background-position-y:'+(-48*i)+'px;transform:translate3d('+Math.round(x-24)+'px,'+Math.round(y-24)+'px,0) scale('+((W.x>x?-1:1)*(k||1)).toFixed(2)+','+(k||1).toFixed(2)+');z-index:'+(z||9500);camada.appendChild(f);setTimeout(function(){f.remove();},520);}
+  function tamG(c){return Math.max(.72,Math.min(1.75,Math.sqrt(c.l*c.h)/30));}
+  /* o soco: corre até encostar, fica o tempo da pancada e volta. Só muda o desenho (W.gdx), nunca o lugar dele no mapa */
+  function socoG(W,B,A){if(calmo||!W.m.ba)return;var s=W.m.ba,dir=W.x<(B?B.x:A.x)?1:-1,alvo=B?corpoG(B):corpoA(A,dir),T=dur(s),f=0,t=0;while(f<s[2]-1&&t+s[3][f]/60<=T*.45){t+=s[3][f]/60;f++;}
+    GS.push({soco:1,W:W,B:B,A:A,cur:W.cur,t:0,hit:T*.45,dur:T,dx:encostaG(W,f,alvo),k:tamG(alvo)});}
+  function passoSoco(g,dt){g.t+=dt;var W=g.W,p=g.t<g.hit?Math.pow(g.t/g.hit,1.4):g.t<g.dur*.8?1:Math.max(0,1-(g.t-g.dur*.8)/.2);W.gdx=g.dx*p;
+    if(!g.bateu&&g.t>=g.hit){g.bateu=1;var c=g.B?corpoG(g.B):corpoA(g.A,g.dx<0?-1:1);faiscaG(c.fx,c.cy,W,g.k*.9);if(g.B){g.B.gdx=0;GS.push({recuo:1,W:g.B,t:0,v:(g.dx<0?-1:1)*4});}}
+    if(p<=0&&g.bateu||W.partiuV3||W.st!=='fila'&&!W.torneio){W.gdx=0;return true;}}
+  function passoRecuo(g,dt){g.t+=dt;var p=g.t<.1?g.t/.1:Math.max(0,1-(g.t-.1)/.3);g.W.gdx=g.v*p;if(p<=0&&g.t>.1){g.W.gdx=0;return true;}}
+  /* ---- especial: o golpe inteiro ----
+     o: W quem ataca, B quem apanha ou A alvo de treino, tp tipo, vel ritmo da carga, ataca() na hora do ataque, acerta() quando encosta, acaba() no fim */
+  function especialG(o){var W=o.W,s=W.m.ba,R=GOLPE_[o.tp],b=batidaG(W,s),dir=W.x<(o.B?o.B.x:o.A.x)?1:-1,al=o.B?corpoG(o.B):corpoA(o.A,dir);o.dir=dir;o.R=R;o.f=b.f;o.b=b;
+    var carga=TS*TQ/(o.vel||1);if(R.corre)carga=Math.max(carga*.55,.3);o.carga=Math.max(carga,b.t);o.t=0;o.k=tamG(al);o.acerto=o.carga+R.hit*TQ;o.fica=(R.fica||2)*TQ;o.total=o.carga+(R.fim||17)*TQ;o.rec=(R.recuo||5);o.tq=-1;
+    /* muito perto do alvo (treino): toma distância para o golpe aparecer inteiro */
+    var c=corpoG(W,s,b.f),vao=(al.fx-c.bx)*dir;o.dx0=R.corre?0:-dir*Math.max(0,Math.min(34,44-vao));o.dx1=R.corre?encostaG(W,b.f,al):o.dx0;
+    o.esp=1;GS.push(o);W.zg=2;return o;}
+  function telaG(g,n,z){if(!g.tl)g.tl=[];var c=g.tl[n];if(!c){c=g.tl[n]=document.createElement('canvas');c.className='golpe';c.width=g.rw*g.ez;c.height=g.rh*g.ez;c.style.width=g.rw+'px';c.style.height=g.rh+'px';c.style.transform='translate3d('+g.rx+'px,'+g.ry+'px,0)';camada.appendChild(c);
+      c.g=c.getContext('2d');c.g.imageSmoothingEnabled=false;}if(c.z!==z)c.style.zIndex=c.z=z;return c;}
+  function fimG(g){if(g.tl)g.tl.forEach(function(c){c.remove();});g.tl=null;if(g.W){g.W.gdx=0;g.W.zg=0;g.W.segura=0;}if(g.B)g.B.gdx=0;}
+  function passoEsp(g,dt){var W=g.W,B=g.B;g.t+=dt;if(W.partiuV3||!W.el.isConnected||B&&(B.partiuV3||!B.el.isConnected)||g.vivo&&!g.vivo()){fimG(g);if(g.acaba)g.acaba();return true;}   /* alguém foi embora no meio: quem ficou segue a vida */
+    if(!g.atacou&&g.t>=g.carga-g.b.t){g.atacou=1;g.ataca();}
+    /* chega no quadro da batida e segura a pose enquanto o golpe sai */
+    if(g.atacou&&W.s===W.m.ba){if(g.t>=g.carga&&!g.solto){if(!g.R.volta){if(W.f!==g.f){W.f=g.f;W.ft=0;}W.segura=1;}if(g.t>=g.carga+g.fica){g.solto=1;W.segura=0;g.v0=W.volta;}}
+      if(g.solto&&!g.parou&&W.volta>g.v0){g.parou=1;if(g.para)g.para();}}
+    /* de onde ele está: recua antes de atirar, ou corre até encostar */
+    if(g.R.corre){var a=g.carga-.22,z=g.carga+(g.R.fica||4)*TQ,p=g.t<a?0:g.t<g.carga?(g.t-a)/.22:g.t<z?1:Math.max(0,1-(g.t-z)/.24);if(p===1&&g.atacou&&W.s===W.m.ba){g.dx1=W.gdx+=encostaG(W,Math.min(W.f,W.s[2]-1),alvoG(g))*.25;}else W.gdx=g.dx1*p;}   /* colado: acompanha o corpo do outro e o próprio quadro */
+    else{var e=g.total-.25;W.gdx=g.dx0*(g.t<.18?g.t/.18:g.t<e?1:Math.max(0,1-(g.t-e)/.25));}
+    if(!g.acertou&&g.t>=g.acerto){g.acertou=1;somGolpe();g.acerta();}
+    if(g.acertou&&B&&!g.semRecuo){var q=g.t-g.acerto;B.gdx=g.dir*g.rec*(q<.12?q/.12:Math.max(0,1-(q-.12)/.4));}
+    var t=g.t<g.carga?g.t/g.carga*TS:TS+(g.t-g.carga)/TQ,n=Math.floor(t);
+    if(g.t>=g.total){fimG(g);if(g.acaba)g.acaba();return true;}
+    if(n!==g.tq){g.tq=n;pintaG(g,n);}}
+  function pintaG(g,t){var W=g.W,a=corpoG(W),b=alvoG(g),d=g.dir;
+    if(!g.tl){var x0=Math.min(a.x0,b.x0,W.x)-56,x1=Math.max(a.x1,b.x1,W.x)+56,y1=Math.max(a.pe,b.pe)+30;g.topo=Math.min(a.y0-34,b.y0-62);g.rx=Math.floor(x0);g.ry=Math.floor(g.topo);g.rw=Math.ceil(x1-x0);g.rh=Math.ceil(y1-g.topo);g.ez=LEVE?1:2;}
+    /* a boca é a do quadro da batida (a pose fica presa nele enquanto o golpe sai); na carga, a do quadro que está na tela */
+    if(t<TS||!g.boca||g.R.corre)g.boca=[a.bx,a.by];if(t>=TS&&!g.bocaF){var c=corpoG(W,W.m.ba,g.f);g.boca=[c.bx,c.by];g.bocaF=1;}
+    var zb=Math.round(g.B?g.B.y:g.A.z!=null?g.A.z:g.A.y),za=Math.round(W.y),Z=[Math.min(za,zb)-1,Math.max(za,zb)+1,Math.max(za,zb)+3],im=folhaG(g.tp),S=GDAD.s[g.tp];g.zg=Z[1]+1-za;W.zg=g.zg;
+    if(g.tl)g.tl.forEach(function(c){c.g.setTransform(1,0,0,1,0,0);c.g.clearRect(0,0,c.width,c.height);});
+    /* tudo é montado como se quem ataca estivesse à esquerda (u cresce na direção do alvo); a tela espelha quando é o contrário */
+    var U=function(x){return x*d;},ctx=function(n){var c=telaG(g,n,Z[n]);c.g.setTransform(g.ez*d,0,0,g.ez,-g.rx*g.ez,-g.ry*g.ez);return c.g;};
+    var q=g.k,o={t:t,k:q,ka:Math.max(.68,Math.min(1.15,tamG(a))),T:TS,mx:U(g.boca[0]),my:g.boca[1],ax:U(a.cx),ay:a.cy,ap:a.pe,at:a.y0,fx:U(b.fx),bx:U(b.cx),by:b.cy,bp:b.pe,bt:b.y0,bh:b.h,topo:g.topo,
+      n:function(p){return S[p].length;},
+      /* peça p, quadro i, centro em (x,y), tamanho k. base: 1 apoia o pé da peça em y */
+      poe:function(p,i,x,y,k,c,op,base){var r=S[p][i];if(!r)return;var h=ctx(c===undefined?2:c);if(op!==undefined&&op<1)h.globalAlpha=Math.max(0,op);h.drawImage(im,r[0],r[1],r[2],r[3],x-r[4]*k,y-(base?r[3]:r[5])*k,r[2]*k,r[3]*k);h.globalAlpha=1;},
+      seq:function(p,t0,x,y,k,c,cad,op){if(t<t0)return;var i=Math.floor((t-t0)/(cad||1));if(i<S[p].length)o.poe(p,i,x,y,k,c,1,op);},
+      /* feixe: cresce em três tiques da boca até o meio do corpo, inclinado para ele quando um é mais alto que o outro. Guarda a saída e a ponta e corta (ou repete) o meio, sem esticar */
+      raio:function(p,ate,x0,x1,y,k,torto){if(t<TS||t>=ate)return;var an=Math.max(-.5,Math.min(.5,Math.atan2(b.cy-y,Math.max(20,x1-x0)))),l=S[p],r=l[(t-TS)%l.length],L,h=ctx(1),Y=y-r[5]*k;if(Math.abs(an)<.06)an=0;L=Math.max(8,(x1-x0)/Math.cos(an)*Math.min(1,(t-TS+1)/3)/k);if(an){h.translate(x0,y);h.rotate(an);h.translate(-x0,-y);}var D=function(sx,w,x){h.drawImage(im,r[0]+sx,r[1],w,r[3],x0+x*k,Y,w*k,r[3]*k);};
+        if(torto){var fim=L;while(fim>0){var w=Math.min(r[2],fim);D(r[2]-w,w,fim-w);fim-=w;}return;}
+        var e=Math.min(26,L/2),m=L;D(0,e,0);while(m>e+.1){var v=Math.min(r[2]-e,m-e);D(r[2]-v,v,m-v);m-=v;}}};
+    g.R.f(o);}
+  function meioG(a,b,p){return a+(b-a)*Math.max(0,Math.min(1,p));}
+  /* a receita de cada tipo. hit: tiques entre sair e acertar; fica: quanto segura a pose; fim: tiques até acabar; corre: vai até o alvo */
+  var GOLPE_={
+    /* Flamethrower */ fire:{hit:3,fica:9,fim:16,f:function(o){o.raio('raio',18,o.mx-3,o.bx,o.my,o.ka);o.seq('bate',12,o.bx,o.by+4*o.k,o.k*1.15);}},
+    /* Hydro Pump */ water:{hit:3,fica:9,fim:16,f:function(o){o.raio('raio',18,o.mx-3,o.bx,o.my,o.ka);if(o.t>=12)o.poe('bate',Math.floor((o.t-12)/1.3),o.bx,o.bp+4,o.k*1.1,2,1,1);}},
+    /* Leaf Storm */ grass:{hit:4,fica:4,fim:17,f:function(o){o.seq('junta',2,o.ax,o.ay,.8);
+      [[0,-8],[1,7],[2,-2],[3,-14],[4,4]].forEach(function(v,i){var p=(o.t-9-v[0])/4;if(p>=0&&p<1)o.poe('folha',(o.t+i)%4,meioG(o.mx,o.bx,p),meioG(o.my+v[1]*.7,o.by+v[1]*.4,p),.8);});o.seq('bate',12,o.bx,o.by,o.k*1.25);}},
+    /* Thunder */ electric:{hit:1,fica:4,fim:15,f:function(o){if(o.t>=1&&o.t<9)o.poe('junta',Math.min(3,(o.t-1)>>1),o.ax,o.ay,.75);
+      if(o.t>=9&&o.t<15){var y=o.bp-3,k=.9,h=o.n('raio')&&128*k-4;for(;y>o.topo;y-=h)o.poe('raio',(o.t-9)%4,o.bx,y,k,2);}
+      if(o.t>=11)o.poe('bate',Math.floor((o.t-11)/1.4),o.bx,o.by+4,o.k);if(o.t>=15)o.poe('solta',Math.floor((o.t-15)/1.5),o.bx,o.by,o.k*.95);}},
+    /* Icicle Crash */ ice:{hit:4,fica:4,fim:17,f:function(o){o.seq('junta',0,o.ax,o.ay,.8);var p=(o.t-9)/4;if(p>=0&&p<1.25)o.poe('cai',0,o.bx,meioG(o.topo+10,o.bp-2,p*p),.8*Math.min(1.25,o.k),2,1,1);
+      if(o.t>=13&&o.t<25)o.poe('chao',Math.min(o.n('chao')-1,o.t-13),o.bx,o.bp+6,o.k*1.05,2,1,1);o.seq('bate',13,o.bx,o.by,o.k*.72);}},
+    /* Close Combat */ fighting:{hit:1,fica:10,fim:17,corre:1,volta:2,recuo:4,f:function(o){o.seq('bate',8,o.bx-2,o.by,o.k*1.1);}},
+    /* Sludge Bomb */ poison:{hit:5,fica:3,fim:18,f:function(o){if(o.t>=13)o.poe('poca',o.t-13,o.bx,o.bp+1,o.k*.95,0);
+      for(var i=0;i<3;i++){var p=(o.t-9-i*1.6)/5,x=o.bx+(i-1)*8*o.k;if(p>=0&&p<1)o.poe('bola',(o.t+i)%4,meioG(o.mx,x,p),meioG(o.my,o.by,p)-26*4*p*(1-p),.62);o.seq('bate',14+i*1.6,x,o.by+(i%2)*6-3,o.k*1.1);}}},
+    /* Earth Power */ ground:{hit:4,fica:4,fim:19,f:function(o){var L=o.fx-o.mx;[[o.mx+L*.35,.8],[o.mx+L*.75,.95],[o.bx-9*o.k,1.05*o.k],[o.bx+9*o.k,1.05*o.k],[o.bx,1.45*o.k]].forEach(function(v,i){var t0=7+i*1.5,x=v[0],y=i<2?meioG(o.ap,o.bp,.35+.4*i):o.bp;
+        if(o.t>=t0-3&&o.t<t0+7){var r=Math.max(0,Math.min(2,Math.floor(o.t-t0+3)));o.poe('racha',r,x,y+1,.8,0);}if(o.t>=t0&&o.t<t0+6)o.poe('sobe',Math.min(4,Math.floor(o.t-t0)),x,y+3+(i%2)*3,v[1],i>1?2:0,1,1);
+        if(i>1)o.seq('bate',t0+4,x,o.by+2,o.k*.95);});}},
+    /* Hurricane */ flying:{hit:4,fica:3,fim:17,f:function(o){var p=(o.t-8)/5;if(p>=0&&o.t<23)o.poe('vento',o.t%4,meioG(o.mx,o.bx,p),meioG(o.my,o.by,p),meioG(.4,.85*o.k,p));o.seq('bate',13,o.bx,o.bp-6,o.k*1.35);}},
+    /* Psybeam */ psychic:{hit:4,fica:5,fim:17,f:function(o){if(o.t>=1&&o.t<9)o.poe('junta',(o.t-1)%4,o.ax,o.ap-2,.9,0);
+      for(var i=0;i<4;i++){var p=(o.t-9-i*1.3)/5;if(p>=0&&p<1)o.poe('anel',(o.t+i)%4,meioG(o.mx+4,o.bx,p),meioG(o.my,o.by,p),meioG(.45,.75*o.k,p));}for(var j=0;j<3;j++)o.seq('bate',13+j*3,o.bx,o.by+(7-j*7)*o.k,o.k);}},
+    /* X-Scissor */ bug:{hit:1,fica:6,fim:18,corre:1,f:function(o){o.seq('bate',7,o.bx,o.by,o.k*1.15);}},
+    /* Stone Edge */ rock:{hit:3,fica:4,fim:16,f:function(o){var L=o.fx-o.mx;[[o.mx+L*.3,.45],[o.mx+L*.72,.62],[o.bx,.92*o.k]].forEach(function(v,i){var t0=7+i*2;if(o.t>=t0)o.poe('pedra',Math.min(o.n('pedra')-1,o.t-t0),v[0],i===2?o.bp+7:meioG(o.ap,o.bp,.3+.4*i)+3,v[1],i===2?2:0,Math.min(1,(25-o.t)/3),1);});}},
+    /* Shadow Ball */ ghost:{hit:6,fica:4,fim:18,f:function(o){if(o.t<10)o.poe('junta',Math.floor(o.t/.9),o.mx+3,o.my,.6*o.ka);var p=(o.t-10)/5;if(p>=0&&p<1)o.poe('bola',o.t%4,meioG(o.mx+3,o.bx,p),meioG(o.my,o.by,p),meioG(.6*o.ka,.72*o.k,p));
+      [[0,0,0],[-13,7,1],[12,-8,2]].forEach(function(v){o.seq('puf',15+v[2],o.bx+v[0]*o.k,o.by+v[1]*o.k,o.k*1.15,2,1.2);});o.seq('bate',16,o.bx,o.by,o.k*1.1);}},
+    /* Draco Meteor */ dragon:{hit:3,fica:5,fim:19,f:function(o){[[-20,.45],[20,.5],[0,.85]].forEach(function(v,i){var t0=8+i*2.4,p=(o.t-t0)/4,k=v[1]*o.k,x=o.bx+v[0]*o.k,y=i===2?o.by+4:o.bp-10*k;if(p>=0&&p<1)o.poe('cai',(o.t+i)%4,x-(1-p)*46,meioG(o.topo-10,y,p),k);o.seq('bate',t0+4,x,y,k*.95);});}},
+    /* Dark Pulse */ dark:{hit:3,fica:9,fim:17,f:function(o){if(o.t<9)o.poe('junta',o.t,o.mx-2,o.my,.75);o.raio('raio',18,o.mx-3,o.bx,o.my,o.ka*1.05,1);[[-11,13,0],[10,5,1.5],[0,11,3]].forEach(function(v){if(o.t<23)o.seq('junta',12+v[2],o.bx+v[0]*o.k,o.by+v[1]*o.k,o.k);});}},
+    /* Flash Cannon */ steel:{hit:4,fica:4,fim:18,f:function(o){if(o.t<9)o.seq('junta',0,o.mx+3,o.my,.8,2,.9);if(o.t>=3&&o.t<9)o.poe('bola',0,o.mx+3,o.my,(.3+.11*(o.t-3))*o.ka);
+      var p=(o.t-9)/4;if(p>=0&&p<1){[2,1].forEach(function(j){if(p-.18*j>0)o.poe('rastro',0,meioG(o.mx+3,o.fx,p-.18*j),meioG(o.my,o.by,p-.18*j),(.6-.15*j)*o.ka,1);});o.poe('bola',0,meioG(o.mx+3,o.fx,p),meioG(o.my,o.by,p),.95*o.ka);}o.seq('bate',13,o.bx,o.by,o.k*1.05);}},
+    /* Moonblast */ fairy:{hit:5,fica:4,fim:18,f:function(o){var m=Math.min(1,o.t/4);if(o.t<10)o.poe('lua',0,o.ax,o.at-16+8*(1-m),.6+.4*m,2,m);if(o.t>=5&&o.t<9)o.poe('bola',o.t%3,o.mx+2,o.my,(.3+.1*(o.t-5))*o.ka);
+      var p=(o.t-9)/5;if(p>=0&&p<1)o.poe('bola',o.t%3,meioG(o.mx+2,o.bx,p),meioG(o.my,o.by,p),meioG(.75*o.ka,.85*o.k,p));[[0,0,0],[-13,7,1],[12,-8,2]].forEach(function(v){o.seq('puf',14+v[2],o.bx+v[0]*o.k,o.by+v[1]*o.k,o.k*1.15,2,1.3);});o.seq('bate',14,o.bx,o.by,o.k*1.1);}},
+    /* Hyper Beam */ normal:{hit:3,fica:10,fim:18,f:function(o){if(o.t<9)o.seq('junta',1,o.mx,o.my,1);o.raio('raio',19,o.mx-3,o.bx+2,o.my,o.ka*1.1);if(o.t>=12)o.poe('bate',Math.floor((o.t-12)/1.6),o.bx,o.by+13*o.k,o.k*.9);if(o.t>=19)o.poe('fim',Math.floor((o.t-19)/1.4),o.bx,o.by,o.k*1.4);}}};
+  function passoG(dt){if(GS.serial!==sceneSerial){GS.forEach(fimG);GS=[];GS.serial=sceneSerial;return;}if(!GS.length)return;var l=GS;GS=[];GS.serial=sceneSerial;
+    l.forEach(function(g){var fim=true;try{fim=g.soco?passoSoco(g,dt):g.recuo?passoRecuo(g,dt):passoEsp(g,dt);}catch(e){console.error(e);fimG(g);if(g.esp){if(!g.atacou)g.ataca();if(!g.acertou)g.acerta();if(g.acaba)g.acaba();}}if(!fim)GS.push(g);else if(g.W&&!g.W.eu)desenha(g.W);});
+    GS.forEach(function(g){desenha(g.W);if(g.B)desenha(g.B);});}
+  function atacandoG(W){return GS.some(function(g){return g.esp&&(g.W===W||g.B===W);});}
+  /* quais golpes de uma luta solta do Dojo são especiais: um no meio e o último, mais o que a Nature de cada um pede */
+  function planoG(quem){var n=quem.length,l=quem.map(function(){return 0;}),fim=n-1,vez={},usou=0;
+    quem.forEach(function(W,k){var j=jeitoG(W.m),v=vez[W.m.id]=(vez[W.m.id]|0)+1,ultimoDele=quem.lastIndexOf(W)===k;
+      l[k]=k===fim?1:j==='longe'?(v>1||Math.random()<.5?1:0):j==='revida'?(k>0&&v===1?1:0):j==='fim'?(ultimoDele?1:0):j==='reveza'?(v%2===0?1:0):j==='rapido'?(k>0&&Math.random()<.4?1:0):0;});
+    /* dois especiais seguidos só de quem prefere lutar de longe: assim ele continua especial */
+    for(var k=fim-1;k>=0;k--){if(l[k]&&l[k+1]&&jeitoG(quem[k].m)!=='longe')l[k]=0;usou+=l[k];}if(!usou&&fim>0){k=fim>>1;if(k>0&&quem[k]===quem[fim])k--;l[k]=1;}return l;}
   /* ---------- Lancha do Lago (Bruno, 31/12) ----------
      Casco de 48 ângulos (Pixel Boats, MinZinn), treinador sentado em outra camada e, na proa, o Pokémon que o segue, se couber; espuma da folha do Lunick e a ondinha do PMD de esteira.
      Para subir: toque nela (ou E ao lado). No barco: toque na água navega, toque na terra encosta e desce; setas também valem.
@@ -3148,7 +3308,7 @@ function RanchV3(profiles, options) {
       for(var j=ws.length-1;j>=0;j--)if(ws[j].partiuV3)removeMoradorV3(ws[j]);
     }
     _c('pokemon');stepAudio.flush(t);waterAudio.update(t);motorAudio.update(t);_c('som');
-    try{passoJogo(dt);passoMenu(dt);passoTorneio(dt);passoBarco();if(ATUAL==='jardim'){gardenAcc+=dt;if(gardenAcc>=.25){gardenTick(gardenAcc);gardenAcc=0;}}else gardenAcc=0;}catch(er){console.error(er);acabaJogo();fechaMenu();paraT();}
+    try{passoG(dt);passoJogo(dt);passoMenu(dt);passoTorneio(dt);passoBarco();if(ATUAL==='jardim'){gardenAcc+=dt;if(gardenAcc>=.25){gardenTick(gardenAcc);gardenAcc=0;}}else gardenAcc=0;}catch(er){console.error(er);acabaJogo();fechaMenu();paraT();}
     _c('jogo');
   })(t0);
 })();
