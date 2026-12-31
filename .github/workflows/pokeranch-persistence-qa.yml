@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/pokeranch-persistence-qa.yml'
       - 'tests/open-world/persistence-browser.cjs'
+      - 'tests/open-world/performance-browser.cjs'
 permissions:
   contents: read
 jobs:
@@ -26,3 +27,8 @@ jobs:
           node tests/open-world/persistence-browser.cjs
           DESKTOP=1 node tests/open-world/persistence-browser.cjs
           PWA=1 node tests/open-world/persistence-browser.cjs
+      - name: Record frame metrics with synthetic populations
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pokeranch-qa/node_modules"
+          ROSTER=100 node tests/open-world/performance-browser.cjs
+          ROSTER=500 node tests/open-world/performance-browser.cjs
