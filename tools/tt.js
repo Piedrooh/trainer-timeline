@@ -1,3 +1,9 @@
+var ERROS=[];
+/* ?medir também lista os erros da página e os arquivos que não carregaram */
+  if(/[?&]medir/.test(location.search)){window.addEventListener('error',function(e){var t=e.target&&e.target!==window&&(e.target.src||e.target.href);ERROS.push(t?'arquivo: '+String(t).replace(location.origin,''):(e.message||'erro')+(e.lineno?' @'+e.lineno:''));},true);
+    window.addEventListener('unhandledrejection',function(e){ERROS.push('promessa: '+(e.reason&&e.reason.message||e.reason));});
+    var ce=console.error;console.error=function(){try{ERROS.push('console: '+[].map.call(arguments,function(a){return a&&a.stack?String(a.stack).split('\n').slice(0,2).join(' | '):String(a);}).join(' '));}catch(x){}return ce.apply(console,arguments);};
+    var cw=console.warn;console.warn=function(){try{ERROS.push('aviso: '+[].map.call(arguments,String).join(' '));}catch(x){}return cw.apply(console,arguments);};}
 /* Time editável (29/12, pedido do Bruno): [+] no fim do Trainer Card para adicionar Pokémon (nome, apelido, Nature, shiny),
    lápis no canto superior direito para editar. Salva no Firebase (Firestore: "time" e "edicoes"), leitura aberta, escrita só da conta dele.
    O Pokémon novo entra no card, no Hall of Fame e no PokeRanch, na área do tipo dele, com as sprites do PMD SpriteCollab. */
@@ -2048,9 +2054,10 @@ function RanchV3(profiles, options) {
       }}
   /* ?medir: mostra no canto os quadros por segundo reais e o nível de leveza (para testar em celulares) */
   var MEDIR=QS.has('medir')?{t:performance.now(),n:0,pior:0,u:0,el:null}:null;
+
   function medidor(){var a=performance.now();if(MEDIR.u)MEDIR.pior=Math.max(MEDIR.pior,a-MEDIR.u);MEDIR.u=a;MEDIR.n++;if(a-MEDIR.t<1000)return;
     if(!MEDIR.el){MEDIR.el=document.createElement('div');MEDIR.el.className='medidor';box.parentNode.appendChild(MEDIR.el);}
-    MEDIR.el.textContent=Math.round(MEDIR.n*1000/(a-MEDIR.t))+' fps · pior quadro '+Math.round(MEDIR.pior)+' ms · leveza '+LEVE;MEDIR.t=a;MEDIR.n=0;MEDIR.pior=0;}
+    MEDIR.el.textContent=Math.round(MEDIR.n*1000/(a-MEDIR.t))+' fps · pior quadro '+Math.round(MEDIR.pior)+' ms · leveza '+LEVE+' · '+ws.length+' no mapa · '+document.getElementsByTagName('*').length+' elementos'+(ERROS.length?' · '+ERROS.length+' erros: '+ERROS.slice(-4).join(' ‖ '):'');MEDIR.t=a;MEDIR.n=0;MEDIR.pior=0;}
   function mede(dt){if(FIXO!==null||LEVE>1)return;MT0+=dt;if(MT0<3)return;MD+=dt;MC++;if(MD<4)return;var fps=MC/MD;MD=0;MC=0;if(fps<26){nivel(LEVE+1);MT0=0;}}
   var t0=performance.now(),npcAcc=0,weatherAcc=0,simCost=0,simSerial=sceneSerial;
   (function loop(t){requestAnimationFrame(loop);
