@@ -71,5 +71,5 @@ O ajuste `d14a67bc3b24d5c599fafc6d4f9cd09d6ceafa1f` passou nos oito conjuntos de
 
 
 ## PR-007 — Candidato de integração persistência + desempenho (Codex)
-- **Status:** em andamento, branch separada.
+- **Status:** candidato [`codex/pr-007-integration`](https://github.com/Piedrooh/trainer-timeline/tree/codex/pr-007-integration), implementação SHA `ff90f76dd8b9dbe71ecc4a8241b9d70855a8712f`. Nove conjuntos de testes locais aprovados, incluindo roster ativo (remoção/reinserção, companheiro, troca de conta); mediana Node com 500 distribuídos 508 → 75 ms. Teste Chromium e métricas do navegador iniciados no SHA `3e1701328cb930704af9c6b3594e210040bcd401`. Android físico e publicação pendentes. [Relatório](https://github.com/Piedrooh/trainer-timeline/blob/codex/pr-007-integration/docs/integration-pr-007.md).
 - **Escopo:** portar a melhora de cardinalidade da PR-006 sobre a PR-002 atual sem mudar o contrato de saves e roster ativo. Executar testes de regressão do motor, persistência, equivalência e navegador; nunca fazer merge automático na main nem alterar produção.
