@@ -851,6 +851,54 @@ function RanchV3(profiles, options) {
     var gk=gx+','+gy;if(!(gk in pai))return [];var l=[],c=[gx,gy];while(c){l.unshift([c[0]*T+T/2,c[1]*T+T-3]);c=pai[c[0]+','+c[1]];}l.shift();return l;}
   // Passeios livres e toque. Rotas de cenas especiais continuam em rota().
   // A* em quartos de célula para o treinador e meia célula nos passeios, com custo diagonal e validação do corpo em cada trecho.
+  /* ---------- caminho (Bruno, 31/12: "melhore o pathfinding") ----------
+     Busca A* numa grade de 4 px com folga: cada casa sabe a que distância está do obstáculo mais perto (para aquele tipo de andante),
+     e passar colado nas árvores custa mais. Depois o trajeto é puxado em linhas retas que mantêm a folga.
+     Serve para qualquer andante: caminho(W,tx,ty,{folga,pode,obst,aproximar,max}). pode(x,y) diz onde ele pisa (padrão: pode(W,x,y));
+     obst é uma lista de {x,y,r} a contornar (Pokémon no caminho). Devolve [[x,y],...] ou [] se não houver jeito. */
+  var GRADES={};
+  function gradeDe(W,podeF,chave){var k=chave+'|'+sceneSerial;var G=GRADES[k];if(G)return G;
+    for(var q in GRADES)if(q.split('|')[1]!==String(sceneSerial))delete GRADES[q];
+    var p=4,gw=Math.ceil(D.w/p),gh=Math.ceil(D.h/p),n=gw*gh,an=new Uint8Array(n),cl=new Uint8Array(n),fila=new Int32Array(n),ini=0,fim=0,i,j,k2;
+    for(j=0;j<gh;j++)for(i=0;i<gw;i++){k2=j*gw+i;if(podeF(i*p+p/2,j*p+p/2)){an[k2]=1;cl[k2]=255;}else{cl[k2]=0;fila[fim++]=k2;}}
+    while(ini<fim){var c=fila[ini++],x=c%gw,y=(c/gw)|0,v=cl[c]+1;if(v>40)continue;
+      if(x>0&&cl[c-1]>v){cl[c-1]=v;fila[fim++]=c-1;}if(x<gw-1&&cl[c+1]>v){cl[c+1]=v;fila[fim++]=c+1;}
+      if(y>0&&cl[c-gw]>v){cl[c-gw]=v;fila[fim++]=c-gw;}if(y<gh-1&&cl[c+gw]>v){cl[c+gw]=v;fila[fim++]=c+gw;}}
+    G={p:p,w:gw,h:gh,an:an,cl:cl};GRADES[k]=G;return G;}
+  function caminho(W,tx,ty,o){o=o||{};if(W.nav)return trajeto(W,tx,ty,true);var podeF=o.pode||function(x,y){return pode(W,x,y);},chave=o.chave||(W.eu?'eu':(W.nada?'n':'a')+(W.r|0)),
+      G=gradeDe(W,podeF,chave),p=G.p,gw=G.w,gh=G.h,an=G.an,cl=G.cl,folga=o.folga==null?3:o.folga,obst=o.obst||[];
+    function cel(x,y){var i=Math.floor(x/p),j=Math.floor(y/p);return i<0||j<0||i>=gw||j>=gh?-1:j*gw+i;}
+    function bloq(k){if(k<0||!an[k])return true;if(obst.length){var x=(k%gw)*p+p/2,y=((k/gw)|0)*p+p/2;for(var q=0;q<obst.length;q++){var O=obst[q];if(Math.hypot(x-O.x,y-O.y)<O.r)return true;}}return false;}
+    /* linha reta que não encosta: todas as casas no caminho andáveis e com folga (ou com tanta folga quanto as pontas) */
+    function linha(x0,y0,x1,y1,mf){var d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/2));for(var s=0;s<=n;s++){var t=s/n,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t,k=cel(x,y);if(bloq(k)||cl[k]<mf)return false;if(!podeF(x,y))return false;}return true;}
+    var s0=cel(W.x,W.y),alvo=cel(tx,ty);if(s0<0||alvo<0)return [];
+    /* começo encostado (ou em cima de quem está no caminho): sai pela casa livre mais perto */
+    if(bloq(s0)){var melhorS=-1,md=1e9;for(var dj=-3;dj<=3;dj++)for(var di=-3;di<=3;di++){var kk=s0+dj*gw+di;if(kk<0||kk>=gw*gh||bloq(kk))continue;var dd=di*di+dj*dj;if(dd<md){md=dd;melhorS=kk;}}if(melhorS<0)return [];s0=melhorS;}
+    var alvoOk=!bloq(alvo)&&podeF(tx,ty);if(!alvoOk&&!o.aproximar)return [];
+    var mf0=Math.min(folga,cl[s0]);if(alvoOk&&linha(W.x,W.y,tx,ty,Math.min(mf0,cl[alvo])))return [[tx,ty]];
+    var n=gw*gh,g=new Float32Array(n).fill(1e9),pai=new Int32Array(n).fill(-1),fechado=new Uint8Array(n),heap=[],hf=[];
+    var ax=alvo%gw,ay=(alvo/gw)|0;function h(k){var dx=Math.abs(k%gw-ax),dy=Math.abs(((k/gw)|0)-ay);return (dx+dy+(Math.SQRT2-2)*Math.min(dx,dy));}
+    function push(k,f){var i=heap.length;heap.push(k);hf.push(f);while(i>0){var j=(i-1)>>1;if(hf[j]<=f)break;heap[i]=heap[j];hf[i]=hf[j];i=j;}heap[i]=k;hf[i]=f;}
+    function pop(){var k=heap[0],lk=heap.pop(),lf=hf.pop();if(heap.length){var i=0,m=heap.length;while(2*i+1<m){var j=2*i+1;if(j+1<m&&hf[j+1]<hf[j])j++;if(hf[j]>=lf)break;heap[i]=heap[j];hf[i]=hf[j];i=j;}heap[i]=lk;hf[i]=lf;}return k;}
+    var pena=o.pena==null?2.2:o.pena,max=o.max||n,melhor=s0,mh=h(s0),visto=0;g[s0]=0;push(s0,mh);
+    var VIZ=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,Math.SQRT2],[1,-1,Math.SQRT2],[-1,1,Math.SQRT2],[-1,-1,Math.SQRT2]];
+    while(heap.length&&visto<max){var c=pop();if(fechado[c])continue;fechado[c]=1;visto++;var hc=h(c);if(hc<mh){mh=hc;melhor=c;}if(c===alvo)break;
+      var cx=c%gw,cy=(c/gw)|0;
+      for(var v=0;v<8;v++){var nx=cx+VIZ[v][0],ny=cy+VIZ[v][1];if(nx<0||ny<0||nx>=gw||ny>=gh)continue;var nk=ny*gw+nx;if(fechado[nk]||bloq(nk))continue;
+        if(VIZ[v][2]>1&&(bloq(cy*gw+nx)||bloq(ny*gw+cx)))continue;   /* sem cortar quina na diagonal */
+        var cc=cl[nk],custo=VIZ[v][2]*(1+(cc<6?pena*(6-cc)/6:0)),ng=g[c]+custo;
+        if(ng<g[nk]){g[nk]=ng;pai[nk]=c;push(nk,ng+h(nk));}}}
+    var fimK=fechado[alvo]?alvo:(o.aproximar?melhor:-1);if(fimK<0||fimK===s0&&!fechado[alvo])return [];
+    var pts=[];for(var k3=fimK;k3>=0&&k3!==s0;k3=pai[k3])pts.push([(k3%gw)*p+p/2,((k3/gw)|0)*p+p/2]);pts.reverse();
+    if(fimK===alvo&&alvoOk)pts[pts.length-1]=[tx,ty];if(!pts.length)return [];
+    /* puxa o fio: de cada ponto, vai reto até o mais longe que mantém a folga */
+    var out=[],ax0=W.x,ay0=W.y,i0=0;
+    while(i0<pts.length){var j0=pts.length-1;for(;j0>i0;j0--){var k4=cel(pts[j0][0],pts[j0][1]),mf=Math.min(folga,cl[cel(ax0,ay0)]||0,k4>=0?cl[k4]:0);if(linha(ax0,ay0,pts[j0][0],pts[j0][1],mf))break;}
+      out.push(pts[j0]);ax0=pts[j0][0];ay0=pts[j0][1];i0=j0+1;}
+    return out;}
+  /* trecho reto com folga, para cortar caminho enquanto anda */
+  function retoFolga(W,x0,y0,x1,y1,f){var G=GRADES[(W.eu?'eu':(W.nada?'n':'a')+(W.r|0))+'|'+sceneSerial];if(!G)return reto(W,x0,y0,x1,y1);
+    var p=G.p,d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/2));for(var s=1;s<=n;s++){var t=s/n,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t,i=Math.floor(x/p),j=Math.floor(y/p);if(i<0||j<0||i>=G.w||j>=G.h)return false;var k=j*G.w+i;if(!G.an[k]||G.cl[k]<f)return false;}return reto(W,x0,y0,x1,y1);}
   function trajeto(W,tx,ty,aproximar,obstaculo){
     var passo=W.eu?T/4:T/2,larg=Math.ceil(D.w/passo),alt=Math.ceil(D.h/passo);
     var raio=obstaculo?(W.r+obstaculo.r)*1.15*(W.eu?1:je(W).d):0;
@@ -1558,7 +1606,7 @@ function RanchV3(profiles, options) {
   var z=document.querySelector('.reserva .zm');z.addEventListener('click',function(){var cx=(box.scrollLeft+box.clientWidth/2)/S,cy=(box.scrollTop+box.clientHeight/2)/S;Z=Z===1?2:1;escala();z.setAttribute('aria-pressed',Z===2);z.textContent=Z===2?'Afastar':'Aproximar';box.scrollLeft=cx*S-box.clientWidth/2;box.scrollTop=cy*S-box.clientHeight/2;ajusta();});
   mapa.addEventListener('click',function(e){mapa.querySelectorAll('.rk.on').forEach(function(o){o.classList.remove('on');});
     fechaMenu();
-    if(EU&&C){var r=mapa.getBoundingClientRect(),x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;if(JOGO&&JOGO.w==='mira'){joga(x,y);return;}if(EU.pulo)return;if(EU.nav){tocaNoBarco(x,y);return;}EU.querBarco=0;EU.rota=trajeto(EU,x,y,true);EU.desvios=0;EU.alvoT=1;}});
+    if(EU&&C){var r=mapa.getBoundingClientRect(),x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;if(JOGO&&JOGO.w==='mira'){joga(x,y);return;}if(EU.pulo)return;if(EU.nav){tocaNoBarco(x,y);return;}EU.querBarco=0;EU.rota=caminho(EU,x,y,{aproximar:true});EU.desvios=0;EU.alvoT=1;}});
   /* treinador (menino ou menina): setas/WASD ou toque no mapa para andar */
   var EU=null,TECLA={},GEN=null;try{GEN=localStorage.getItem('reserva-eu');}catch(e){}if(DESC)GEN='piedro';
   if(GEN==='menino'||GEN==='lunick')GEN='piedro';else if(GEN==='menina')GEN='solana';
@@ -1808,10 +1856,14 @@ function RanchV3(profiles, options) {
   /* dá para ir reto de um ponto a outro sem bater em nada? (amostra a cada 4 px) */
   function reto(W,x0,y0,x1,y1){var d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/2));for(var i=1;i<=n;i++){var t=i/n;if(!pode(W,x0+(x1-x0)*t,y0+(y1-y0)*t))return false;}return true;}
   /* rota até ficar ao lado de um Pokémon: escolhe um lado livre e alcançável; null se não der */
-  function rotaAte(W,A){var lados=[[A.x>W.x?-24:24,0],[A.x>W.x?24:-24,0],[0,20],[0,-20]];
+  function rotaAte(W,A,obs){var lados=[[A.x>W.x?-22:22,0],[A.x>W.x?22:-22,0],[0,18],[0,-18]],melhor=null,ml=1e9,obst=obs||obstaculosEu(A);
     for(var i=0;i<lados.length;i++){var x=A.x+lados[i][0],y=A.y+lados[i][1];if(!pode(W,x,y))continue;
-      if(reto(W,W.x,W.y,x,y))return [[x,y]];var rr=trajeto(W,x,y,false);if(rr.length)return rr;}
-    return null;}
+      var r=caminho(W,x,y,{obst:obst});if(!r.length)continue;var L=0,px=W.x,py=W.y;for(var q=0;q<r.length;q++){L+=Math.hypot(r[q][0]-px,r[q][1]-py);px=r[q][0];py=r[q][1];}
+      if(L<ml){ml=L;melhor=r;}}   /* o lado mais perto de chegar, não o primeiro que der */
+    return melhor;}
+  /* quem está parado ou dormindo vira obstáculo para o caminho do treinador (contorna em vez de esbarrar) */
+  function obstaculosEu(exc){var o=[];ws.forEach(function(O){if(O===EU||O===exc||O.fora||O.segue||O.vem||O.brinca||O.voa&&O.alt>0||O.emCasa&&O.el.style.visibility==='hidden')return;
+      if(O.st==='para'||O.dormindo||O.st==='dorme'||O.luta||O.treinando)o.push({x:O.x,y:O.y,r:(EU.r+O.r)*1.1});});return o;}
   function segueCamera(){if(box.style.overflow==='auto'){var bx=EU.x*S-box.scrollLeft,by=EU.y*S-box.scrollTop;var cw=box.clientWidth,ch=box.clientHeight;if(bx<cw*.38)box.scrollLeft+=bx-cw*.38;else if(bx>cw*.62)box.scrollLeft+=bx-cw*.62;if(by<ch*.4)box.scrollTop+=by-ch*.4;else if(by>ch*.6)box.scrollTop+=by-ch*.6;}}
   /* ---------- Lancha do Lago (Bruno, 31/12) ----------
      Casco de 48 ângulos (Pixel Boats, MinZinn), treinador sentado em outra camada e, na proa, o Pokémon que o segue, se couber; espuma da folha do Lunick e a ondinha do PMD de esteira.
@@ -1833,7 +1885,7 @@ function RanchV3(profiles, options) {
     if(!EU){GEN='piedro';try{localStorage.setItem('reserva-eu',GEN);}catch(e){}marcaEu();criaEu();}
     if(!EU||EU.nav||EU.pulo)return;
     if(distBarco()<58){acabaJogo();EU.rota=[];EU.querBarco=0;pulaEu(BARCO.x,BARCO.y,1);return;}
-    EU.rota=trajeto(EU,BARCO.x,BARCO.y,true);EU.desvios=0;EU.querBarco=1;}
+    EU.rota=caminho(EU,BARCO.x,BARCO.y,{aproximar:true});EU.desvios=0;EU.querBarco=1;}
   /* o companheiro vai na proa, sentado; quem é grande demais para o casco espera na margem (Bruno, 31/12: "Sim, sobe junto") */
   function cabe(W){var k=W.m.k||1;return (W.m.lw||20)*k<=32.5&&(W.m.ch||24)*k<=42.5;}
   function assento(){var B=BARCO,a=B.ang*Math.PI/180;return [B.x+Math.sin(a)*14,B.y+4-Math.cos(a)*12];}
@@ -1926,10 +1978,10 @@ function RanchV3(profiles, options) {
     /* descanso: o Piedro anda sozinho, vai até um Pokémon acordado e troca uma reação com ele */
     /* caminho do Piedro no descanso (Bruno, 29/12): só vai aonde dá para chegar, corta caminho em linha reta quando está livre,
        desvia de quem está no caminho em vez de parar, e segue o Pokémon se ele andar */
-    if(DESC){EU.pausa=(EU.pausa||0)-dt;
+    if(DESC){EU.pausa=(EU.pausa||0)-dt;EU.rpT=(EU.rpT||0)-dt;
       if(EU.alvo){var A=EU.alvo,da=Math.hypot(A.x-EU.x,A.y-EU.y);
         if(da<34||!EU.rota.length){EU.rota=[];EU.alvo=null;EU.ult=A;if(da<50){EU.d=dirDe(A.x-EU.x,A.y-EU.y);balaoEu(sorteia(['alegria','musica','amor']));if((A.cd||0)<=0)cutuca(A);EU.pausa=2.5+Math.random()*2.5;}else EU.pausa=.6;}
-        else{EU.seg=(EU.seg||0)-dt;if(EU.seg<=0){EU.seg=1;var fim=EU.rota[EU.rota.length-1];if(Math.hypot(fim[0]-A.x,fim[1]-A.y)>40){var nr=rotaAte(EU,A);if(nr)EU.rota=nr;else{EU.rota=[];EU.alvo=null;EU.pausa=1;}}}}}
+        else{EU.seg=(EU.seg||0)-dt;if(EU.seg<=0){EU.seg=.7;var fim=EU.rota[EU.rota.length-1];if(Math.hypot(fim[0]-A.x,fim[1]-A.y)>28){var nr=rotaAte(EU,A);if(nr)EU.rota=nr;else{EU.rota=[];EU.alvo=null;EU.pausa=1;}}}}}
       /* Bruno, 31/12: no descanso e no papel de parede o treinador não anda mais à toa. Vai sempre até um Pokémon (nunca o mesmo duas vezes seguidas),
          sobe um balãozinho na cabeça dele e depois escolhe outro. Quem está lutando, voando ou nadando fica de fora; quem dorme só entra se todos dormem, e não é acordado. */
       else if(!EU.rota.length&&EU.pausa<=0){var ok=false,base=ws.filter(function(W){return W!==EU&&!W.fora&&!W.partiuV3&&!W.emCasa&&!(W.voa&&W.alt>0)&&!W.luta&&!W.nada&&!W.nav&&!W.bordo;}),
@@ -1938,7 +1990,7 @@ function RanchV3(profiles, options) {
         for(var tt=0;tt<Math.min(6,cs.length)&&!ok;tt++){var A2=cs[tt],r2=rotaAte(EU,A2);if(r2){EU.rota=r2;EU.alvo=A2;ok=true;}}
         EU.pausa=ok?0:2;}
       /* corta caminho: pula pontos da rota quando dá para ir reto até o seguinte */
-      while(EU.rota.length>1&&reto(EU,EU.x,EU.y,EU.rota[1][0],EU.rota[1][1]))EU.rota.shift();}
+      while(EU.rota.length>1&&retoFolga(EU,EU.x,EU.y,EU.rota[1][0],EU.rota[1][1],2))EU.rota.shift();}
     if(TECLA.l)vx-=1;if(TECLA.r)vx+=1;if(TECLA.u)vy-=1;if(TECLA.d)vy+=1;
     if(vx||vy){EU.rota=[];}else if(EU.rota.length){var p=EU.rota[0],ex=p[0]-EU.x,ey=p[1]-EU.y,ed=Math.hypot(ex,ey);if(ed<.01){EU.rota.shift();}else{vx=ex/ed;vy=ey/ed;}}
     var mv=vx||vy;
@@ -1951,10 +2003,11 @@ function RanchV3(profiles, options) {
             var meta=EU.rota[EU.rota.length-1];
             if(Math.hypot(meta[0]-O.x,meta[1]-O.y)>(EU.r+O.r)*1.15){
               EU.desvios++;
-              var desvio=trajeto(EU,meta[0],meta[1],false,O);
+              var desvio=caminho(EU,meta[0],meta[1],{obst:[{x:O.x,y:O.y,r:(EU.r+O.r)*1.15}]});
               if(desvio.length){EU.rota=desvio;nx=EU.x;ny=EU.y;break;}
             }
           }
+          if(DESC&&O!==EU.alvo&&EU.alvo&&EU.rpT<=0){EU.rpT=.4;var nr2=rotaAte(EU,EU.alvo,obstaculosEu(EU.alvo).concat([{x:O.x,y:O.y,r:(EU.r+O.r)*1.25}]));if(nr2){EU.rota=nr2;nx=EU.x;ny=EU.y;break;}}   /* alguém no caminho: refaz a rota contornando */
           if(DESC&&O!==EU.alvo){var px_=-vy/n*sp,py_=vx/n*sp,lado_=((O.x-EU.x)*px_+(O.y-EU.y)*py_)>0?-1:1;   /* desvia para o lado oposto ao do Pokémon */
             var sx_=EU.x+px_*lado_,sy_=EU.y+py_*lado_;if(pode(EU,sx_,sy_)){nx=sx_;ny=sy_;break;}
             nx=EU.x;ny=EU.y;EU.trava=(EU.trava||0)+dt;if(EU.trava>1.5){EU.trava=0;EU.rota=[];EU.pausa=.5;}break;}
