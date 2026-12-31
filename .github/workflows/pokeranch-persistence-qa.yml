@@ -77,6 +77,13 @@ jobs:
           falhas=0
           for file in tests/open-world/{reduced-motion,update-browser,backup-browser,touch-browser,sound-browser}.cjs; do echo "== $file"; node "$file" || falhas=1; done
           exit $falhas
+      - name: Upgrade from the published site and diary migration
+        if: ${{ !cancelled() && github.ref == 'refs/heads/duet/pr-009-review-fixes' }}
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pokeranch-qa/node_modules"
+          git fetch --depth 1 origin main
+          git worktree add --detach "$RUNNER_TEMP/velha" FETCH_HEAD
+          VELHA="$RUNNER_TEMP/velha" node tests/open-world/upgrade-browser.cjs
       - name: Record frame metrics with synthetic populations
         run: |
           export NODE_PATH="$RUNNER_TEMP/pokeranch-qa/node_modules"
