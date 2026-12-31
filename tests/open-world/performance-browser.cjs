@@ -24,7 +24,7 @@ const synthetic=Array.from({length:count},(_,i)=>doc('perf-'+i,{dex:114,nome:'Ta
   await p.goto('https://test.local/rancho.html?hora=9&clima=limpo&rancho-teste&medir#centro');
   await p.waitForFunction(n=>{const s=window.ranchoV3Teste?.snapshot();return s&&Object.keys(s.residents).filter(id=>id.startsWith('x-perf-')).length===n;},count,{timeout:90000});
   await p.locator('.medidor').waitFor({timeout:60000});
-  const visible=()=>p.evaluate(()=>ranchoV3Teste.visible().filter(x=>x.id.startsWith('x-perf-')).length);
+  const visible=()=>p.evaluate(()=>ranchoV3Teste.visible().filter(x=>typeof x.id==='string'&&x.id.startsWith('x-perf-')).length);
   // Let all creation and render work settle before timing.
   await p.waitForTimeout(5000);
   const rows=[];
