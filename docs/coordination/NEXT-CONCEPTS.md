@@ -40,3 +40,11 @@ O grupo de Follow Me não é uma segunda coleção, não muda o habitat de orige
 - B: armazenamento/consulta de marcos do Diário com deduplicação e isolamento de conta.
 - C: momentos positivos opcionais que reutilizam o estado existente, sem necessidades visíveis, manutenção ou aumento do volume de atividades autônomas.
 - Avaliar em branches isoladas, com testes, sem refazer a UI ou Android. O diagnóstico N5 sobre passeios a recantos locais fica separado e não deve modificar a cadência natural aprovada sem validação.
+
+
+## Revisão 31/12 — exploração e habilidade reais (proposta do mantenedor)
+
+- **Lago:** Dive com Pokémon companheiro capaz de usar o golpe deve permitir entrar em um novo mapa submerso, inacessível pelo menu lateral. Tratar inicialmente como área secreta de exploração, não como 14º habitat de origem automático. Projetar entrada/retorno seguros pela água, mapa e recompensas em tarefa específica.
+- **Dojo:** medalha individual e permanente para cada Pokémon que vencer um torneio com o jogador comandando-o. Derrotas/vitórias autônomas não concedem essa medalha. Persistir por identidade estável do Pokémon, preservando evolução e evitando duplicatas. Reformular o torneio e avaliar os ataques/efeitos já disponíveis, porém não confundir as lutas autônomas (devem continuar) com o modo comandado. Hoje o código da main usa Nature, vantagem de tipo, RNG e a intervenção de timing da torcida (`golpeT`, `torceT`); não existe escolha direta de golpes e controle de batalha pelo jogador. Uma proposta é aproveitar a chave e as animações atuais em um combate com decisões de ataque/defesa e habilidade real. Desenvolver o modelo de combate e regras em concept separado antes de implementação.
+- **Outros mapas:** criar atividades específicas que exigem exploração, contexto ou habilidade, não cliques no menu. Exemplos ainda propostos, não aprovados: Flash para revelar pistas secretas no Pântano; percurso de escalada na Montanha. Não inventar necessidades de manutenção ou obrigatoriedade.
+- O Compêndio deve organizar descobertas e medalhas conquistadas de fato, não registrar simples ações triviais. Não implementar sistemas ainda sem decisão dos detalhes de combate, mapas e recompensas. A reformulação Android continua uma tarefa separada.
