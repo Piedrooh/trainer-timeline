@@ -2,13 +2,11 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-a0cb934977',IMG='tt-img-1';
+var CACHE='tt-5a3d56557d',IMG='tt-img-1';
 var FILES=[
 "./",
 "app.js",
 "avulsas.json",
-"docs/open-world-phase-2.md",
-"docs/ranch-footsteps.md",
 "especies.json",
 "fb.js",
 "fit.js",
@@ -56,13 +54,19 @@ var FILES=[
 "regiao/sinnoh.html",
 "regiao/unova-white-2.html",
 "regiao/unova-white.html",
-"tests/open-world/browser.cjs",
-"tests/open-world/engine.cjs",
-"tt.fbf1698a.css",
-"tt.fbf1698a.js"
+"tt.5ce769eb.home.js",
+"tt.8d6a61bc.card.js",
+"tt.9ca33848.css",
+"tt.e107103e.ranch.js"
 ];
 self.addEventListener('install',function(e){
-  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES);}).then(function(){
+  e.waitUntil(caches.open(CACHE).then(function(c){
+    // Prioritize app shell, then download the remaining offline pages in small batches.
+    var first=FILES.filter(function(p){return p==='./'||p==='index.html'||p==='rancho.html'||/^tt\./.test(p)||p==='app.js';});
+    var queue=first.concat(FILES.filter(function(p){return first.indexOf(p)<0;}));
+    function batch(){if(!queue.length)return Promise.resolve();return c.addAll(queue.splice(0,4)).then(batch);}
+    return batch();
+  }).then(function(){
     // Atualiza apenas o treinador, sem apagar os mapas já baixados.
     return caches.open(IMG).then(function(c){return c.add(new Request('img/reserva/treinador/piedro.png?v=5',{cache:'reload'}));});}).then(function(){return self.skipWaiting();}));
 });
@@ -88,6 +92,12 @@ self.addEventListener('fetch',function(e){
     return;
   }
   if(/^img\//.test(rel)){
+    // Content-addressed atlas files and versioned ranch scenery are immutable per URL.
+    // Other images still use stale-while-revalidate, so edits without version changes arrive.
+    var immutable=/^img\/reserva\/thumbs\/[^/]+-[0-9a-f]{8}\.webp$/.test(rel)||/^img\/reserva\/a\/atlas\/[^/]+-[0-9a-f]{8}\.png$/.test(rel)||
+      /^img\/reserva\/(?:o\/[^/]+|[^/]+)\.png$/.test(rel)&&/^[0-9a-f]{8}$/.test(u.searchParams.get('v')||'');
+    if(immutable){e.respondWith(caches.open(IMG).then(function(c){return c.match(e.request).then(function(r){return r||rede(e.request,IMG);});}));return;}
+
     // imagens: do cache na hora; se o arquivo mudou, a cópia nova entra para a próxima visita
     e.respondWith(caches.open(IMG).then(function(c){return c.match(e.request).then(function(r){
       var nova=fetch(e.request).then(function(res){if(res.ok)c.put(e.request,res.clone());return res;}).catch(function(){return r||Response.error();});

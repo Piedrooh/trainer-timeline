@@ -5,7 +5,13 @@
 var CACHE='tt-__VERSION__',IMG='tt-img-1';
 var FILES=__FILES__;
 self.addEventListener('install',function(e){
-  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES);}).then(function(){
+  e.waitUntil(caches.open(CACHE).then(function(c){
+    // Prioritize app shell, then download the remaining offline pages in small batches.
+    var first=FILES.filter(function(p){return p==='./'||p==='index.html'||p==='rancho.html'||/^tt\./.test(p)||p==='app.js';});
+    var queue=first.concat(FILES.filter(function(p){return first.indexOf(p)<0;}));
+    function batch(){if(!queue.length)return Promise.resolve();return c.addAll(queue.splice(0,4)).then(batch);}
+    return batch();
+  }).then(function(){
     // Atualiza apenas o treinador, sem apagar os mapas já baixados.
     return caches.open(IMG).then(function(c){return c.add(new Request('img/reserva/treinador/piedro.png?v=5',{cache:'reload'}));});}).then(function(){return self.skipWaiting();}));
 });
@@ -31,6 +37,12 @@ self.addEventListener('fetch',function(e){
     return;
   }
   if(/^img\//.test(rel)){
+    // Content-addressed atlas files and versioned ranch scenery are immutable per URL.
+    // Other images still use stale-while-revalidate, so edits without version changes arrive.
+    var immutable=/^img\/reserva\/thumbs\/[^/]+-[0-9a-f]{8}\.webp$/.test(rel)||/^img\/reserva\/a\/atlas\/[^/]+-[0-9a-f]{8}\.png$/.test(rel)||
+      /^img\/reserva\/(?:o\/[^/]+|[^/]+)\.png$/.test(rel)&&/^[0-9a-f]{8}$/.test(u.searchParams.get('v')||'');
+    if(immutable){e.respondWith(caches.open(IMG).then(function(c){return c.match(e.request).then(function(r){return r||rede(e.request,IMG);});}));return;}
+
     // imagens: do cache na hora; se o arquivo mudou, a cópia nova entra para a próxima visita
     e.respondWith(caches.open(IMG).then(function(c){return c.match(e.request).then(function(r){
       var nova=fetch(e.request).then(function(res){if(res.ok)c.put(e.request,res.clone());return res;}).catch(function(){return r||Response.error();});

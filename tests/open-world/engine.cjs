@@ -28,6 +28,25 @@ assert.equal(e.home,'vale');assert.equal(e.area,'vale');assert.equal(e.wins,1);a
 assert.equal(copy.trip({id:'water',a:'lago',n:1,nature:'Hardy'},false,9),null);
 assert.equal(copy.pilot({id:'bird',a:'floresta',v:1}),true);
 for(const nature of Object.keys(c.PERFIS)){const n={id:nature,a:'campo',nature};const r=copy.state(n);t+=60e3;copy.tick(n,{activity:'rest',hour:12});assert(r.energy>=78);for(let h of [2,7,12,16,19,23])assert(['idle','walk','rest','sleep','return'].includes(copy.routine(n,h)));}
+// Regression: a reserved multi-hop destination must not get dropped when it is already
+// at the balancing threshold. The threshold guides new journeys, not committed ones.
+{let clock=1e9,world={campo:['centro'],centro:['campo','jardim'],jardim:['centro']};
+ let sim=c.RanchV3(c.PERFIS,{world,cap:2,now:()=>clock,random:()=>0.4});
+ let traveler={id:'traveler',a:'campo',nature:'Jolly'},r=sim.state(traveler);
+ r.target='jardim';r.energy=r.curiosity=100;r.nextTrip=1;
+ // Reserve a destination, then a crowd arrives there before the traveler leaves.
+ for(let i=0;i<5;i++)sim.state({id:'garden'+i,a:'jardim',nature:'Hardy'});
+ assert.equal(sim.trip(traveler,false,9,'limpo'),'centro');
+ assert.equal(r.target,'jardim');
+ assert(sim.arrive(traveler,'centro'));clock=r.legReady+1;
+ // Reload en route and retain the destination despite high density.
+ sim=c.RanchV3(c.PERFIS,{world,cap:2,now:()=>clock,random:()=>0.4,initial:sim.snapshot()});
+ r=sim.state(traveler);assert.equal(sim.trip(traveler,false,9,'limpo'),'jardim');
+ assert(sim.arrive(traveler,'jardim'));assert.equal(r.target,null);assert.equal(r.home,'campo');
+ // Night/low energy still override the previous reservation and send it home.
+ r.target='centro';r.energy=20;clock=r.legReady+1;
+ assert.equal(sim.trip(traveler,true,22,'limpo'),'centro');assert.equal(r.target,'campo');
+}
 // Companion (phase 4): outside the population count, no trips while following, free entry, normal way home.
 {let t2=1e9,s=c.RanchV3(c.PERFIS,{world:graph,now:()=>t2,random:()=>0.4}),k={id:'comp',a:'campo',nature:'Jolly'},w={id:'fish',a:'lago',n:1,nature:'Hardy'};
  let q=s.state(k);s.state(w);const before=s.pop('campo');assert.equal(s.follow(w),false);assert(s.follow(k));assert(s.following(k));assert.equal(s.pop('campo'),before-1);

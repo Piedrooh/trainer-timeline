@@ -1,0 +1,76 @@
+"""Derive page-specific bundles from the canonical tools/tt.js.
+Run automatically before PWA generation. Same code functions, no duplicate sources.
+Only page scripts and presentation CSS references are rewritten.
+"""
+from pathlib import Path
+import hashlib
+import re
+import shutil
+import subprocess
+JSREF=re.compile(r'(?P<prefix>src="(?:\.\./)?)tt\.[0-9a-f]{8}(?:\.(?:home|ranch|card))?\.js"')
+CSSREF=re.compile(r'(?P<prefix>href="(?:\.\./)?)tt\.[0-9a-f]{8}\.css"')
+IMG=re.compile(r'<img\b[^>]*>',re.I)
+def ranch_thumbs(root, html):
+    # Derivative of the exact current map; never replace the playable full-size art.
+    dest=root/'img/reserva/thumbs'
+    pattern=re.compile(r'(data-ir="([a-z]+)"[^>]*>\s*<img[^>]*?src=")(img/reserva/(?:thumbs/)?[^"]+)(")')
+    ffmpeg=shutil.which('ffmpeg')
+    def thumb(m):
+        name=m[2];src=root/'img/reserva'/f'{name}.png'
+        if not src.is_file():return m[0]
+        key=hashlib.sha256(src.read_bytes()+b"ranch-thumb-144x85-q84-v1").hexdigest()[:8]
+        target=dest/f'{name}-{key}.webp'
+        if not target.exists() and ffmpeg:
+            dest.mkdir(parents=True,exist_ok=True)
+            subprocess.run([ffmpeg,'-loglevel','error','-y','-i',str(src),'-vf','scale=144:85:flags=area','-c:v','libwebp','-quality','84','-compression_level','6',str(target)],check=True)
+        if not target.exists():return m[0]
+        return m[1]+target.relative_to(root).as_posix()+m[4]
+    html=pattern.sub(thumb,html)
+    return re.sub(r'<img\b[^>]*src="img/reserva/thumbs/[^"]+"[^>]*>',lambda m:m[0] if 'decoding=' in m[0] else m[0][:-1]+' decoding="async">',html)
+
+def bundles(root):
+    root=Path(root)
+    source=(root/'tools/tt.js').read_text(encoding='utf-8')
+    # Split at guarded, self-contained top-level modules. Shared globals stay in front.
+    home=source.index('/* início: lava lamp */')
+    legacy=source.index('/* Rancho: em cada área,')
+    ranch=source.index('/* Reserva do Professor Willow:')
+    card=source.index('(function(){\n  var dd=document.getElementById(\'time-dados\')')
+    login=source.index('/* tela inicial: central de login')
+    shared=source[:home]
+    parts={'home':source[:legacy]+source[login:], 'ranch':shared+source[legacy:card], 'card':shared+source[card:login]}
+    assets={}
+    css=(root/'tools/tt.css').read_bytes()
+    cssname='tt.'+hashlib.md5(css).hexdigest()[:8]+'.css'
+    (root/cssname).write_bytes(css)
+    for page,js in parts.items():
+        payload=js.encode()
+        name='tt.'+hashlib.md5(payload).hexdigest()[:8]+'.'+page+'.js'
+        (root/name).write_bytes(payload);assets[page]=name
+    pages=[root/'index.html',root/'rancho.html']+sorted((root/'regiao').glob('*.html'))
+    for p in pages:
+        if not p.exists():continue
+        page='home' if p.name=='index.html' else 'ranch' if p.name=='rancho.html' else 'card'
+        source=p.read_text(encoding='utf-8')
+        source=JSREF.sub(lambda m:m['prefix']+assets[page]+'"',source)
+        source=CSSREF.sub(lambda m:m['prefix']+cssname+'"',source)
+        # Avoid lazy loading the hero or initial chapter art. Region pages already
+        # have fixed image geometry and lazy Hall of Fame thumbnails.
+        if page=='home' and '<div class="chapters">' in source:
+            start=source.index('<div class="chapters">')
+            end=source.index('<p class="foot">',start)
+            n=0
+            def decorate(m):
+                nonlocal n
+                n+=1;tag=m.group()
+                if 'decoding=' not in tag:tag=tag[:-1]+' decoding="async">'
+                if n>4 and 'loading=' not in tag:tag=tag[:-1]+' loading="lazy">'
+                return tag
+            source=source[:start]+IMG.sub(decorate,source[start:end])+source[end:]
+        if page=='ranch':
+            source=ranch_thumbs(root,source)
+            # The script selects the current hash; avoid fetching Posto first on direct habitat links.
+            source=re.sub(r'(<img class="chao") src="img/reserva/[^"]+"',r'\1 fetchpriority="high" decoding="async"',source)
+        p.write_text(source,encoding='utf-8')
+    return {cssname,*assets.values()}
+if __name__=='__main__':print('Page bundles:',', '.join(sorted(bundles(Path(__file__).resolve().parent.parent))))

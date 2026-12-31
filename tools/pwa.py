@@ -6,13 +6,16 @@ e regera sw.js com a lista de arquivos e uma versão nova."""
 import os, re, hashlib, json
 root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(root)
+from page_bundles import bundles
+page_assets=bundles(root)
 GF=re.compile(r'<link rel="preconnect" href="https://fonts\.googleapis\.com">\s*<link rel="preconnect" href="https://fonts\.gstatic\.com" crossorigin>\s*<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2\?family=Press\+Start\+2P&display=swap">\s*')
 files=[]
 for d,_,fs in os.walk('.'):
-    if d.startswith(('./.git','./tools','./previa','./src')):continue
+    if d.startswith(('./.git','./tools','./previa','./src','./docs','./tests')):continue
     for f in fs:
         p=os.path.join(d,f)[2:]
         if p in('sw.js','README.md','site.css') or os.path.basename(p).startswith('.'):continue
+        if re.fullmatch(r'tt\.[0-9a-f]{8}(?:\.(?:home|ranch|card))?\.(?:js|css)',p) and p not in page_assets:continue
         files.append(p)
 files.sort()
 # o service worker guarda na instalação só o essencial; imagens entram no cache quando usadas
