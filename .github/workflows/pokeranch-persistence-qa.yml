@@ -24,3 +24,5 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pokeranch-qa/node_modules"
           node tools/test-ranch-persistence.cjs
           node tests/open-world/persistence-browser.cjs
+          DESKTOP=1 node tests/open-world/persistence-browser.cjs
+          PWA=1 node tests/open-world/persistence-browser.cjs
