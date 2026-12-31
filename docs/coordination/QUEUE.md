@@ -52,7 +52,7 @@ O ajuste `d14a67bc3b24d5c599fafc6d4f9cd09d6ceafa1f` passou nos oito conjuntos de
 
 ## PR-004 — Navegação entre habitats e rotinas (Claude Duet)
 
-- **Status:** aguardando autorização de execução pelo mantenedor.
+- **Status:** autorizado pelo mantenedor em 31/12, aguardando relatório Duet.
 - **Base:** main no SHA `558fea3784fab9e54f8c1268527f7bb0f687b616`. Não partir da PR-002; tarefas independentes.
 - **Escopo:** diagnóstico e proposta testável para tornar visitas a habitats mais naturais, inclusive trajetos de dois ou mais saltos, sem trocar o habitat de origem definido pelo jogador. Avaliar rotina diária, horários, atividades e elegibilidade por Nature/espécie, sem adicionar visitas a amigos, novos mapas ou limites à coleção. Priorizar preservar V3, atividades existentes, interface e jogo publicado.
 - **Entrega:** somente `docs/coordination/results/PR-004.md` em `duet/pr-004-navigation`, se o mantenedor autorizar escrevê-la. Incluir SHA base, evidências no código, testes sintéticos para 13 mapas, proposta de patch e critérios de aceitação. Nenhum acesso ou escrita ao Firebase real; nenhuma edição de fontes, main, deploy ou merge. A implementação será decidida após revisão para evitar conflitos com otimização e persistência.
@@ -61,7 +61,7 @@ O ajuste `d14a67bc3b24d5c599fafc6d4f9cd09d6ceafa1f` passou nos oito conjuntos de
 
 - **Base:** PR-002 atual, SHA `d14a67bc3b24d5c599fafc6d4f9cd09d6ceafa1f`.
 - **Escopo:** executar teste real de Chromium e viewport mobile exclusivamente com dados sintéticos em branch de QA; sem deploy ou merge. Android físico será uma validação separada.
-- **Status:** em preparação.
+- **Status:** execução inicial de Chromium concluída com sucesso ([run 52961161449](https://github.com/Piedrooh/trainer-timeline/actions/runs/52961161449)); branch `codex/pr-005-browser-qa`, expansão desktop e service worker real em avaliação. Android físico pendente. Nenhuma alteração na main.
 
 ## PR-006 — Diagnóstico de desempenho (Codex)
 
