@@ -9,7 +9,8 @@ from PIL import Image
 S = sys.argv[1]; R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(R)
 EMO = ['Normal', 'Happy', 'Joyous', 'Inspired', 'Surprised', 'Determined', 'Shouting', 'Angry', 'Sigh', 'Dizzy', 'Worried', 'Stunned', 'Sad', 'Pain', 'Teary-Eyed', 'Crying']   # mesma ordem em ficha/ficha.js
 FORMA = {'farfetchd-galar': '0083/0001', 'floette-eternal': '0670/0005', 'gimmighoul-roaming-s': '0999/0001/0001', 'goodra-hisui': '0706/0001', 'lilligant-hisui': '0549/0001',
-         'lycanroc-dusk': '0745/0002', 'meowstic-f': '0678/0000/0000/0002', 'ninetales-alola': '0038/0001', 'samurott-hisui': '0503/0001', 'zygarde-10': '0718/0001', 'wishiwashi': '0746/0001'}
+         'lycanroc-dusk': '0745/0002', 'meowstic-f': '0678/0000/0000/0002', 'ninetales-alola': '0038/0001', 'samurott-hisui': '0503/0001', 'zygarde-10': '0718/0001', 'wishiwashi': '0746/0001',
+         'miraidon': '1008/0001', 'aegislash': '0681/0001'}   # só essas formas têm as emoções: Miraidon andando e Aegislash espada (Bruno, 31/12: "Os dois")
 html = open('rancho.html', encoding='utf-8').read(); D = json.loads(re.search(r'id="reserva-dados">(.*?)</script>', html, re.S)[1])
 dex = json.load(open('tools/reserva_gritos.json')); nomes = {}
 for l in open(S + '/credit_names.txt', encoding='utf-8').read().splitlines()[1:]:

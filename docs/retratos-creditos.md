@@ -2,11 +2,11 @@
 
 Retratos do [PMD Sprite Repository (PMDCollab/SpriteCollab)](https://github.com/PMDCollab/SpriteCollab), uso sem fins comerciais (CC BY-NC 4.0 e as licenças próprias do repositório), com crédito aos artistas. Gerado por `tools/retratos.py`.
 
-Artistas: 0palite, artista sem nome registrado (436940337865293834), baronessfaron, bwappi, C_Pariah, Caitemis, chime, Deeshura, deltaflare, drawsstuff, Emboarger, Emmuffin, Estelarists, Fable, Gayschlatt, GenarftheUnfunny, G〜, Ichor, JFain, JustAGunk, Magu, Morei, mucrush, NeroIntruder, Noo, PhillipsYoung, Prismatic, shimx, ShyStarryRain, Soulja, Spike Chunsoft, TDLoriat, Top_Kec, ◥θ┴θ◤.
+Artistas: 0palite, artista sem nome registrado (436940337865293834), baronessfaron, bwappi, C_Pariah, Caitemis, chime, Deeshura, deltaflare, drawsstuff, Emboarger, Emmuffin, Estelarists, Fable, Gayschlatt, GenarftheUnfunny, G〜, Ichor, JFain, JustAGunk, Magu, Morei, mucrush, NeroIntruder, Noo, PhillipsYoung, Prismatic, radpeepo, shimx, ShyStarryRain, Soulja, Spike Chunsoft, TDLoriat, Top_Kec, ◥θ┴θ◤.
 
 | Morador | Pasta | Expressões | Artistas |
 | --- | --- | --- | --- |
-| Excalibur · Aegislash | portrait/0681 | 1 de 16 | baronessfaron, Emmuffin |
+| Excalibur · Aegislash | portrait/0681/0001 | 16 de 16 | Emmuffin, radpeepo |
 | Tenohira · Ambipom | portrait/0424 | 3 de 16 | Spike Chunsoft, JFain |
 | Ampere · Ampharos | portrait/0181 | 16 de 16 | Spike Chunsoft, Soulja |
 | Fahrenheit · Armarouge | portrait/0936 | 16 de 16 | G〜 |
@@ -48,7 +48,7 @@ Artistas: 0palite, artista sem nome registrado (436940337865293834), baronessfar
 | Anvil · Melmetal | portrait/0809/0000/0001 | 16 de 16 | G〜 |
 | Chakra · Meowstic (female) | portrait/0678/0000/0000/0002 | 16 de 16 | baronessfaron |
 | Minun | portrait/0312 | 16 de 16 | Spike Chunsoft, C_Pariah |
-| Agias · Miraidon | portrait/1008 | 1 de 16 | Emmuffin |
+| Agias · Miraidon | portrait/1008/0001 | 16 de 16 | Emmuffin, G〜 |
 | Clydes · Mudsdale | portrait/0750 | 16 de 16 | bwappi |
 | Munna | portrait/0517 | 16 de 16 | mucrush, chime, ShyStarryRain, baronessfaron |
 | Wyspinger · Naganadel | portrait/0804/0000/0001 | 2 de 16 | Caitemis |
