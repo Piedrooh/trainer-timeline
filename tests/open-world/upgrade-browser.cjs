@@ -8,7 +8,7 @@ const E='pokeranch-v3:A',V1='pokeranch-diario-v1:'+E,V2='pokeranch-diario-v2:'+E
  await new Promise(ok=>servidor.listen(0,'127.0.0.1',ok));const origem='http://127.0.0.1:'+servidor.address().port,b=await chromium.launch({executablePath:process.env.CHROMIUM||chromium.executablePath(),args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});
  try{
   // diário feito pelo código antigo, com favoritas e vários dias
-  const m=new Map(),v=loja(velha,m);v.d.scope(E);const g=(i,a)=>({id:'sint-'+i,r:'Nome '+i+' · Dratini',a,eq:'sinnoh',at:['img/reserva/a/atlas/x.png',100,100],w:[20,20,0,0,0,0],diarySpecies:'Dratini'}),L=Array.from({length:40},(_,i)=>g(i,'lago'));v.d.observe(L);
+  const m=new Map(),v=loja(velha,m);v.d.scope(V1);const g=(i,a)=>({id:'sint-'+i,r:'Nome '+i+' · Dratini',a,eq:'sinnoh',at:['img/reserva/a/atlas/x.png',100,100],w:[20,20,0,0,0,0],diarySpecies:'Dratini'}),L=Array.from({length:40},(_,i)=>g(i,'lago'));v.d.observe(L);
   for(let k=0;k<12;k++){L.forEach((x,i)=>{v.d.record(i%3?'walk':'play',[x],'campo');if(i%5===0)v.d.record('dojo',[x,L[(i+1)%40]],'dojo');v.passa(1000);});v.passa(86400000);}
   v.d.entries().slice(0,7).forEach(e=>v.d.favorite(e.id));assert(v.d.flush());const antes=limpa(v.d.entries());assert(antes.length>400&&antes.filter(e=>e.favorite).length===7&&m.has(V1),'o site antigo grava no formato v1');
   const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),erros=[];await ctx.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname==='firestore.googleapis.com')return r.fulfill({json:{documents:[]},headers:{'access-control-allow-origin':'*'}});return u.origin===origem?r.continue():r.abort();});
@@ -22,7 +22,7 @@ const E='pokeranch-v3:A',V1='pokeranch-diario-v1:'+E,V2='pokeranch-diario-v2:'+E
   await p.waitForFunction(v=>caches.keys().then(k=>!k.some(x=>v.includes(x)&&!/img|pmd/.test(x))),cachesV);assert.equal(await p.locator('.toast button').count(),0,'sem aviso repetido');
   // o Diário antigo passou inteiro para o formato novo (a gravação sai ao esconder a página)
   await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});
-  const ls=await p.evaluate(()=>Object.fromEntries(Object.entries(localStorage)));assert(ls[V2],'v2 gravado');assert(!ls[V1],'v1 saiu depois do v2');const n=loja(nova,new Map(Object.entries(ls)));n.d.scope(E);const ids=new Set(L.map(x=>x.id)),depois=limpa(n.d.entries()).filter(e=>e.people.some(i=>ids.has(i)));assert.deepEqual(depois,antes,'todas as memórias e favoritas');
+  const ls=await p.evaluate(()=>Object.fromEntries(Object.entries(localStorage)));assert(ls[V2],'v2 gravado');assert(!ls[V1],'v1 saiu depois do v2');const n=loja(nova,new Map(Object.entries(ls)));n.d.scope(V2,V1);const ids=new Set(L.map(x=>x.id)),depois=limpa(n.d.entries()).filter(e=>e.people.some(i=>ids.has(i)));assert.deepEqual(depois,antes,'todas as memórias e favoritas');
   // recarregar outra vez, e sem internet, segue na versão nova
   await p.reload();await pronto(p);assert.equal(await bundle(p),novo);await ctx.setOffline(true);await p.reload();await pronto(p);assert.equal(await bundle(p),novo);await ctx.setOffline(false);
   // página antiga guardada ainda acha os arquivos dela, no site ou no cache
