@@ -45,3 +45,11 @@ Sombras: a sombra de contato acompanha o contorno da base da peça (tocos, cerca
 - Pokémon novo sem folha Attack ou Hurt usa o golpe mais parecido que tiver (Strike, Swing, Charge, Shoot, Double) e, em último caso, o passo e a pose parada. Animação que é cópia de outra (`CopyOf`) carrega a imagem da original.
 - `ritmo(W)` dá um ritmo próprio a cada uma das 25 Natures: a família é a base e o perfil da Nature (`PERFIS`) ajusta.
 - Conferido em 31/12 com as 1.042 folhas disponíveis (985 espécies e as formas) e com as 25 Natures, em terra e na água. As 40 espécies sem folha completa entram sozinhas nas atividades quando a folha chegar.
+
+**Torneio do Dojo** (Fase 7, conceito aprovado pelo Bruno em 31/12; bloco "torneio do Dojo" em `tt.js`): `python3 tools/torneio_dojo.py` (pode rodar de novo; rodar depois de remontar o Dojo) põe o mural e a bandeira do punho em `cenas.dojo.objs`, os lugares em `cenas.dojo.torneio` e escreve `torneio.json` (tipos de cada morador pelo id), `fx/chave.webp` e `fx/torneio.png`. Só começa no toque dele: mural, Começar torneio. Teste no navegador: `rancho.html?rancho-teste#dojo`.
+- Entram o companheiro, quem está no Dojo e quem faltar até oito, chegando pela trilha (`trazT`), com uma dupla de rivais na primeira fase quando houver. São visitas só do torneio (`W.visita`): não mudam casa, energia nem viagens, e no fim voltam pela trilha.
+- `TOR` é o que está na tela (fases chega, entra, olha, pausa ou punho, golpe, fimluta, festa, fim). O estado (`ids`, `win`, `seu`) fica no aparelho, por conta, em `pokeranch-torneio-v1:`, e é salvo a cada luta: parar, sair do mapa ou fechar a página deixa a bandeira de pé e o mural oferece Continuar.
+- Torcida: o toque quando o punho brilha faz o golpe do escolhido valer 1,3. Sem toque o golpe sai normal. As contas de `golpeT` são as mesmas na luta vista e na pulada.
+- Vale para qualquer espécie e Nature: tipos do card (`m.tipos`) ou de `torneio.json`, tabela `TIPOT`; todos têm a mesma força. `TNAT` tem uma ficha por Nature; hoje as da mesma família são iguais (`TJEITO`) e a diferença de uma Nature entra em `TNAT_SO`. Cada jeito ganha perto de metade das lutas sem torcida. Entre rivais, tipo e Nature não contam.
+- Quem mora no Lago luta com a folha de terra (`m.seco`).
+- Diário: evento `tourney` (campeão e vice), um por torneio. Todos os oito ganham a mesma amizade.
