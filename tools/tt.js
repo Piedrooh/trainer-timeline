@@ -570,7 +570,7 @@ function RanchV3(profiles, options) {
       var w=QUEBRA[A.tipos[0]][0];for(var py=A.y-14;py<=A.y-2;py+=2)for(var px=A.x-w*.38;px<=A.x+w*.38;px+=2){var gx=Math.floor(px/MK.g),gy=Math.floor(py/MK.g);if(gx<0||gy<0||gx>=MK.mw||gy>=MK.mh)continue;var n=gy*MK.mw+gx;MB[n>>3]|=1<<(7-(n&7));}});}
   /* a pedra do cenário mora na tela única; ao levar golpe vira um elemento por um instante e depois volta */
   function acordaAlvo(A){if(!A.deco||A.d)return;var d=document.createElement('div');d.className='alvo';A.d=d;camada.appendChild(d);poeAlvo(A,A.tipos[0]);A.o.oculto=1;if(CEN)CEN.suja=1;}
-  function guardaAlvo(A){if(!A.deco||!A.d||A.quebrado)return;A.o.oculto=0;if(CEN){CEN.suja=1;pintaCenario(performance.now());}A.d.remove();A.d=null;}
+  function guardaAlvo(A){if(!A.deco||!A.d||A.quebrado)return;A.o.oculto=0;if(CEN){CEN.suja=1;pintaCenario(performance.now());}if(A.fr){A.fr.cv.remove();A.fr=null;}A.d.remove();A.d=null;}
   function poeAlvo(A,tipo){var q=QUEBRA[tipo];A.tipo=tipo;A.f=0;A.quebrado=0;A.ocupado=0;var d=A.d;
     d.style.cssText='left:'+Math.round(A.x-q[0]/2)+'px;top:'+(A.y-q[1])+'px;width:'+q[0]+'px;height:'+q[1]+'px;z-index:'+(A.z!=null?A.z:A.y)+';background-image:url('+u+'img/reserva/fx/quebra-'+tipo+'.png?v='+D.v+');background-position:0 0;opacity:1';}
   function golpeAlvo(A,ultimo){acordaAlvo(A);if(!A.d.isConnected||A.quebrado)return;clearTimeout(A.volta);if(A.deco&&!ultimo)A.volta=setTimeout(function(){if(A.d&&A.d.isConnected)guardaAlvo(A);},9000);var d=A.d;d.classList.remove('treme');void d.offsetWidth;d.classList.add('treme');
@@ -1426,6 +1426,8 @@ function RanchV3(profiles, options) {
     for(i=0;i<L.length;i++){o=L[i];F.g.drawImage(o.im,o.sx+o.f*o.w,o.sy,o.w,o.h,o.x-x0,o.y-y0,o.w,o.h);}F.g.restore();
     F.ver=E.ver;if(F.cv.previousSibling!==W.el)W.el.after(F.cv);if(F.fora||F.zi!==z){F.cv.style.zIndex=z;F.zi=z;}if(F.fora!==0){F.fora=0;F.cv.style.display='';}
     F.cv.style.transform='translate3d('+x0+'px,'+y0+'px,0)';}
+  /* caixote ou pedra que quebra também é um elemento por cima da tela: a copa ou peça que está na frente dele entra por cima (Bruno, 31/12: caixote sobre as árvores do Dojo) */
+  function frenteAlvo(A){if(!A.d||!A.d.isConnected)return;var q=QUEBRA[A.tipo];A.el=A.d;frente(A,A.x-q[0]/2,A.y-q[1],A.x+q[0]/2,A.y,A.z!=null?A.z:A.y);}
   function frenteDe(W){if(W.eu){var k=EUK;frente(W,W.x-EUF[0]*k/2,W.y+1-EUF[1]*k,W.x+EUF[0]*k/2,W.y+1,Math.round(W.y));return;}
     var s=W.s;if(!s)return;var q=W.m.k||1,cx=W.renderX+s[0]/2,b=W.renderY+s[1];frente(W,cx-s[0]*q/2,b-s[1]*q,cx+s[0]*q/2,b,W.zi);}
   /* de: área de onde o treinador veio pela trilha (entra pela saída que leva de volta para lá) */
@@ -2122,7 +2124,7 @@ function RanchV3(profiles, options) {
     try{andaEu(dt);if(SOM&&EU&&EU===euPasso)stepAudio.observe(EU,euX,euY,euChao,dt,t);}catch(er){console.error(er);}
     if(simSerial!==sceneSerial){npcAcc=weatherAcc=0;simSerial=sceneSerial;return;}
     _c('eu');if(DESC&&(D.w*S>VW()+1||D.h*S>VH()+1))panDescanso(dt);
-    try{pintaCenario(t);if(EU)frenteDe(EU);if(BARCO)frente(EU&&EU.nav?(BARCO.F=BARCO.F||{el:BARCO.tr}):BARCO,BARCO.x-38,BARCO.y-46,BARCO.x+38,BARCO.y+38,BARCO.pz+(EU&&EU.nav?2:0));if(BARCO&&BARCO.F)escondeFrente(EU&&EU.nav?BARCO:BARCO.F);}catch(er){console.error(er);}
+    try{pintaCenario(t);ALVOS_Q.forEach(frenteAlvo);if(EU)frenteDe(EU);if(BARCO)frente(EU&&EU.nav?(BARCO.F=BARCO.F||{el:BARCO.tr}):BARCO,BARCO.x-38,BARCO.y-46,BARCO.x+38,BARCO.y+38,BARCO.pz+(EU&&EU.nav?2:0));if(BARCO&&BARCO.F)escondeFrente(EU&&EU.nav?BARCO:BARCO.F);}catch(er){console.error(er);}
     _c('cenario');if(MA&&MF!==MA)vadeia(t);_c('agua');
     mede(dt);if(MEDIR)medidor();
     if(weatherAcc>=(LEVE?.09:ws.length>200||simCost>12?.064:.030)){try{CEU&&CEU.passo(weatherAcc);}catch(er){console.error(er);}weatherAcc=0;}
