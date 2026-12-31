@@ -5,7 +5,7 @@ Documentação de tarefas, não uma autorização independente. O mantenedor con
 ## PR-001 — Auditoria de gameplay e baseline (Fase 0)
 
 - **Responsável sugerido:** Claude Duet → Claude Code.
-- **Status:** preparada, aguarda comando do mantenedor ao Duet.
+- **Status:** concluída e revisada pelo Codex. Relatório: [PR-001](https://github.com/Piedrooh/trainer-timeline/blob/duet/pr-001-audit/docs/coordination/results/PR-001.md).
 - **Escopo:** leitura e diagnóstico. Nenhuma mudança no jogo, main, dados de produção, dependências, Firebase, mapas, sprites ou configuração.
 - **Branch de resultado:** `duet/pr-001-audit`, a partir da main atual. Se o mantenedor não autorizar push dessa branch, devolver o relatório somente no chat. Não abrir PR ou alterar a branch de coordenação.
 
@@ -26,3 +26,20 @@ Documentação de tarefas, não uma autorização independente. O mantenedor con
 - Nenhum segredo, configuração de produção ou dado privado no relatório.
 
 Se autorizado, salvar apenas `docs/coordination/results/PR-001.md` na branch de resultado e informar seu link e SHA. Caso não consiga criar a branch ou usar o navegador, informar o que foi possível confirmar e entregar no chat. Encerrar depois do diagnóstico; aguardar revisão antes de qualquer alteração de gameplay.
+
+
+## PR-002 — Persistência offline e proteção de saves
+
+- **Responsável:** Codex.
+- **Status:** implementada e testada localmente; revisão independente pendente.
+- **Branch:** `codex/pr-002-persistence`, commit `bd5b25395f79f968cf48c8d3a35bfc70f3f246b3` (base: `558fea3784fab9e54f8c1268527f7bb0f687b616`).
+- **Nota técnica:** [docs/persistence-pr-002.md](https://github.com/Piedrooh/trainer-timeline/blob/codex/pr-002-persistence/docs/persistence-pr-002.md).
+- **Resultados:** seis testes de ferramentas, incluindo novo teste de persistência, teste do motor e teste dos bundles passaram; navegador não foi executado por Chromium indisponível. Nenhuma mudança na main.
+
+## PR-003 — Revisão independente da PR-002 (Claude Duet)
+
+- **Status:** preparada; somente iniciar com comando explícito do mantenedor.
+- **Escopo:** revisão de código e testes da branch `codex/pr-002-persistence` no commit exato acima, comparando com sua base; sem alterações de gameplay, fontes, dependências, Firebase, mapas e main.
+- **Verificar:** último snapshot completo de `time`/`edicoes` e paginação interrompida, cache de sprites PMD sem credenciais e sob demanda, proteção de bytes inválidos (backup, recuperação e bloqueio de versões futuras), casos de quota/armazenamento bloqueado, remoção e reinserção sem perda de histórico, Diário sem evolução duplicada na reconexão. Conferir que somente as referências dos bundles HTML mudaram, sem regressões de renderização. Revisar especificamente código compartilhado/bundles e se a main avançou depois da base.
+- **Testes:** executar `node tools/test-ranch-persistence.cjs`, testes existentes de Jardim, Diário, água, passos, motor e engine, `python3 tools/test-page-bundles.py`; se houver Chromium disponível, executar `node tests/open-world/persistence-browser.cjs` usando somente a rede simulada e registrar também limitações de PWA/Android. Reportar testes não executados, sem presumir sucesso. Não instalar software ou habilitar permissões automaticamente para contornar indisponibilidade.
+- **Entrega autorizável pelo mantenedor:** relatório técnico apenas em `docs/coordination/results/PR-003.md` na branch `duet/pr-003-review` a partir da main atual; citar SHA auditado, achados por gravidade, como reproduzir, evidências, testes e sugestão de aprovação/revisão. Não abrir PR, fazer push na main, merge, publicar ou iniciar a próxima tarefa.
