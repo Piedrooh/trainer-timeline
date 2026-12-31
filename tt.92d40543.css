@@ -974,6 +974,7 @@ html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
 @keyframes esteira{from{transform:none;opacity:.95}to{transform:translate(var(--ex),var(--ey));opacity:0}}
 .reserva .barco,.reserva .barco-espuma{position:absolute;left:0;top:0;background-repeat:no-repeat;image-rendering:pixelated;will-change:transform}
 .reserva .barco{width:64px;height:72px;transform-origin:50% 50%;cursor:pointer;touch-action:manipulation}
+.reserva .barco-gente{pointer-events:none}
 .reserva .barco-espuma{width:48px;height:16px;transform-origin:50% 0;opacity:0;pointer-events:none}
 .reserva .menu-barco button{color:#0d6b60}
 

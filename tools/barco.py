@@ -2,7 +2,7 @@
 """Lancha do Lago (Bruno, 31/12: "A lancha ficou excelente, só tira o efeito de gota de água").
 - tools/pixel-boats/motorboat.png: lancha do pacote Pixel Boats do MinZinn (itch.io, CC BY 4.0), 48 ângulos de 7,5 graus, quadro 0 = norte, sentido horário.
 - espuma: folha tools/ranger/lunick.gif (4 quadros por direção). Nada aqui é desenhado por código.
-Gera img/reserva/barco/{lancha,lancha-piedro,lancha-solana,espuma}.webp e, na cena do Lago, o lugar do barco e as ilhotas livres para andar.
+Gera img/reserva/barco/{lancha,sentado-piedro,sentado-solana,espuma}.webp (o treinador vai numa camada própria, para o companheiro caber na proa) e, na cena do Lago, o lugar do barco e as ilhotas livres para andar.
 Rodar na raiz, depois de montar as cenas (reserva.json)."""
 import base64, json, math
 import numpy as np, scipy.ndimage as nd
@@ -29,7 +29,7 @@ def folha(gen=None):
         c = Image.new('RGBA', (CW, CH)); b = casco(f); c.alpha_composite(b, (0, SOBE)); bb = c.getbbox(); fundo.append(bb[3] - CH // 2)
         if t:
             r = math.radians(f * 7.5); q = sentado(t, round(f * 7.5 / 45) % 8); cx, cy = (bb[0] + bb[2]) // 2, (bb[1] + bb[3]) // 2
-            c.alpha_composite(q, (int(cx - 12 - math.sin(r) * 2), int(cy + 4 + math.cos(r) - q.height)))
+            c = Image.new('RGBA', (CW, CH)); c.alpha_composite(q, (int(cx - 12 - math.sin(r) * 2), int(cy + 4 + math.cos(r) - q.height)))
         o.paste(c, (f % 8 * CW, f // 8 * CH))
     return o, fundo
 
@@ -69,7 +69,7 @@ def ilhotas(c):
 
 if __name__ == '__main__':
     kw = dict(lossless=True, quality=100, method=6)
-    for g in (None, 'piedro', 'solana'): o, fundo = folha(g); o.save(f"img/reserva/barco/lancha{'-' + g if g else ''}.webp", 'WEBP', **kw)
+    for g in (None, 'piedro', 'solana'): o, fundo = folha(g); o.save(f"img/reserva/barco/{'sentado-' + g if g else 'lancha'}.webp", 'WEBP', **kw)
     espuma().save('img/reserva/barco/espuma.webp', 'WEBP', **kw)
     d = json.load(open('tools/reserva.json')); c = d['cenas']['lago']; ilhotas(c); c['barco'] = {'x': 1218, 'y': 212, 'f': 0, 'b': fundo}
     json.dump(d, open('tools/reserva.json', 'w'), separators=(',', ':'), ensure_ascii=False)
