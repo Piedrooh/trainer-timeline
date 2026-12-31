@@ -803,7 +803,7 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .reserva .irs .zm{background:#2f6b3a;color:#fff}
 .reserva .irs .som[aria-pressed=true]{background:#2f6b3a;color:#fff}
 .reserva .mapa-box{position:relative;z-index:2;isolation:isolate;margin:0 auto;overflow:auto;border-radius:18px;border:3px solid rgba(255,255,255,.8);box-shadow:0 10px 28px rgba(0,0,0,.35);background:#5c8a4a;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.reserva .mapa{position:relative;transform-origin:0 0;image-rendering:pixelated;overflow:hidden}
+.reserva .mapa{position:relative;transform-origin:0 0;image-rendering:pixelated;overflow:hidden;overflow:clip}
 .reserva .mapa .chao{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none;user-select:none}
 .reserva .ob{position:absolute;background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none}
 .reserva .ob.anim{animation-name:quadros;animation-iteration-count:infinite}
