@@ -289,6 +289,8 @@ dialog::backdrop{background:#184d3c77;backdrop-filter:blur(2px)}
 .ranch-mascot.mascot-sprigatito{right:calc(50% - 190px - var(--mascot-body,72px));transform-origin:right bottom}
 @media(max-width:680px){.ranch-mascot{--mascot-size:.65;bottom:20px}.ranch-mascot.mascot-pikachu{left:max(4px,calc(50% - 165px - var(--mascot-body,72px)*.65))}.ranch-mascot.mascot-sprigatito{right:max(4px,calc(50% - 165px - var(--mascot-body,72px)*.65))}}
 
+@media(max-aspect-ratio:4/5){#login-screen .login-box{bottom:clamp(26px,6vh,72px)}#login-screen .get-app{margin-top:14px!important}}
+
 /* Install option: quiet link on the opening, first item in the account menu. */
 .get-app[hidden]{display:none!important}
 #login-screen .get-app{margin-top:20px;min-height:44px;padding:0 16px;border:0;background:transparent;color:#fff8df;font:800 14px/1 Round,sans-serif;display:inline-flex;align-items:center;gap:9px;cursor:pointer;text-shadow:0 1px 2px #06190ecc}

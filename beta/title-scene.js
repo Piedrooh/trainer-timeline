@@ -5,15 +5,24 @@
 const login=document.querySelector('#login-screen'),scene=login?.querySelector('.title-field'),actors=scene?.querySelector('.title-actors');
 if(!login||!scene||!actors)return;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const slots=[[158,212,0],[397,283,0],[540,214,0],[597,224,1],[642,280,0],[616,190,0]];
+// Feet positions [x, y, strolls]. Portrait shows only the yard between the house and the sign.
+const WIDE=[[476,285,0],[397,283,0],[540,214,0],[597,224,1],[642,280,0],[616,190,0]],TALL=[[517,199,0],[552,206,1],[613,190,0],[641,207,0]];
+const isTall=()=>login.clientWidth/login.clientHeight<.8;
+let slots=isTall()?TALL:WIDE;
 const anchor=document.querySelector('.beta-walker-anchor');
 const local=(anchor?.dataset.walk||'').split(',').filter(Boolean).map(v=>{
  const p=v.split('|'),id=p[0].split('/').pop().replace(/\.png$/,'');return {id,walk:p[0],ww:+p[1],wh:+p[2],wn:+p[3],idle:p[4],iw:+p[5],ih:+p[6],in:+p[7],ms:+p[8]};
 }).filter(p=>p.ww&&p.wh&&p.wn&&p.iw&&p.ih&&p.in&&!/^(carvanha|clawitzer|wishiwashi|miraidon|darmanitan|cetitan|mamoswine|melmetal|kingambit|salamence)/.test(p.id));
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function layout(){const w=login.clientWidth,h=login.clientHeight;if(!w||!h)return;const portrait=w/h<.8,s=Math.ceil(Math.max(w/768,h/480));const x=portrait?Math.round(w/2-562*s):Math.round((w-768*s)/2),y=Math.round((h-480*s)*(portrait?.15:.24));scene.style.transform='translate('+x+'px,'+y+'px) scale('+s+')';}
-if(typeof ResizeObserver!=='undefined')new ResizeObserver(layout).observe(login);
+function layout(){const w=login.clientWidth,h=login.clientHeight;if(!w||!h)return;const portrait=isTall(),s=Math.ceil(Math.max(w/768,h/480)),fit=(v,min)=>Math.round(Math.max(min,Math.min(0,v)));
+ // Portrait: the visitors' yard ends right above the wooden sign. Landscape: every visitor stays inside, also on a phone lying down.
+ const sign=login.querySelector('.login-logo').getBoundingClientRect().top-login.getBoundingClientRect().top;
+ const x=portrait?Math.round(w/2-574*s):fit(Math.min((w-768*s)/2,w-672*s),w-768*s),y=portrait?fit(sign-210*s,h-480*s):fit(Math.min((h-480*s)*.24,h-300*s),h-480*s);
+ if(active&&slots!==(portrait?TALL:WIDE)){slots=portrait?TALL:WIDE;play();}
+ scene.style.transform='translate('+x+'px,'+y+'px) scale('+s+')';}
 let generation=0,active=false;
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(layout).observe(login);
+login.querySelector('.login-logo').addEventListener('load',layout);
 function visible(){return !login.hidden&&login.getClientRects().length>0;}
 async function decode(url,isRemote){
  let src=url;
@@ -90,6 +99,6 @@ async function play(){
   }));
  }catch{}
 }
-function sync(){const v=visible();if(v&&!active){active=true;layout();play();}else if(!v&&active){active=false;generation++;actors.replaceChildren();}}
+function sync(){const v=visible();if(v&&!active){slots=isTall()?TALL:WIDE;active=true;layout();play();}else if(!v&&active){active=false;generation++;actors.replaceChildren();}}
 new MutationObserver(sync).observe(login,{attributes:true,attributeFilter:['hidden','style']});addEventListener('resize',layout,{passive:true});sync();
 })();
