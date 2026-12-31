@@ -848,7 +848,7 @@ function RanchV3(profiles, options) {
   function vaga(W,x,y,max){if(podeChao(W,x,y))return [x,y];
     for(var r=4;r<=max;r+=4)for(var a=0,n=r<16?8:16;a<n;a++){var u=x+Math.cos(a*6.2832/n)*r,v=y+Math.sin(a*6.2832/n)*r;if(podeChao(W,u,v))return [u,v];}return null;}
   /* Pokémon parados, dormindo ou lutando viram obstáculo já no planejamento, em vez de só na trombada */
-  function parados(W){var l=[],mul=1.15*je(W).d;for(var i=0;i<ws.length;i++){var O=ws[i];if(O.m===W.m||O.eu&&O.nav||O.fora||O.segue||O.vem||O.brinca||O.voa&&O.alt>0||O.st==='anda'&&!(O.pausa>0)||O.st==='vai'&&!O.chegou||O.emCasa&&O.el&&O.el.style.visibility==='hidden')continue;
+  function parados(W){var l=[],mul=1.15*je(W).d;for(var i=0;i<ws.length;i++){var O=ws[i];if(O.m===W.m||O.eu&&(O.nav||naBoca(O))||O.fora||O.segue||O.vem||O.brinca||O.voa&&O.alt>0||O.st==='anda'&&!(O.pausa>0)||O.st==='vai'&&!O.chegou||O.emCasa&&O.el&&O.el.style.visibility==='hidden')continue;
       var d=Math.hypot(O.x-W.x,O.y-W.y),q=Math.min((W.r+O.r)*mul+1.5,d-.5);if(q>1)l.push({x:O.x,y:O.y,r:q});}return l;}
   /* todo caminho de Pokémon passa por caminho() (a mesma busca do treinador), com o corpo e as regras dele: água, lava, mata e altura no alto do mapa vêm de pode(). O corpo é arredondado de 2 em 2 px para os parecidos usarem a mesma grade */
   function corpoDe(W){return {x:W.x,y:W.y,r:Math.ceil((W.r||6)/2)*2,h:Math.ceil((W.h||24)/12)*12,nada:W.nada,voa:W.voa,alt:0,m:W.m,nav:0};}
@@ -1033,8 +1033,10 @@ function RanchV3(profiles, options) {
       var ddx=Math.abs(O.x-W.x),ddy=Math.abs(O.y-W.y),dd=Math.hypot(ddx,ddy),rr=W.r+O.r;
       if(dd<rr*1.9+12&&dd>rr*1.05&&ddx>ddy*1.2){var ch=(W.m.pe==='re'||O.m.pe==='re')&&!amigo(W,O)&&!(W.m.eq&&W.m.eq===O.m.eq)?.25:.55;if(Math.random()<ch)encontro(W,O);else{W.cd=6;O.cd=6;}return;}}}
 
+  /* na boca da trilha não há espaço para contornar o treinador: quem chega ou sai passa rente a ele, senão fica preso entre ele e a borda (Bruno, 31/12) */
+  function naBoca(E){if(E.bx!==E.x||E.by!==E.y||E.bc!==C){E.bx=E.x;E.by=E.y;E.bc=C;E.boca=Object.keys(C.saidas||{}).some(function(k){var p=C.saidas[k];return Math.hypot(p[1]-E.x,p[2]-E.y)<64;});}return E.boca;}
   function bloqueador(W,px,py,ant){var mul=1.15*je(W).d,pertoL=proximos(px,py,(W.r+raioMax)*mul);
-    for(var i=0;i<pertoL.length;i++){var O=pertoL[i];if(O===W||O.fora||W.eu&&(O.segue||O.vem||O.brinca)||O.emCasa&&O.el&&O.el.style.visibility==='hidden'||O.voa&&O.alt>0)continue;
+    for(var i=0;i<pertoL.length;i++){var O=pertoL[i];if(O===W||O.fora||O.eu&&!O.nav&&ant!=null&&naBoca(O)||W.eu&&(O.segue||O.vem||O.brinca)||O.emCasa&&O.el&&O.el.style.visibility==='hidden'||O.voa&&O.alt>0)continue;
       var lim=(W.r+O.r)*mul,dx=px-O.x,dy=py-O.y,dn=dx*dx+dy*dy;
       if(dn<lim*lim){var ox=W.x-O.x,oy=W.y-O.y;if(ant==null||dn<ox*ox+oy*oy)return O;}
     }return null;}
