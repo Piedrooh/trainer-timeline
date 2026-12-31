@@ -2127,7 +2127,7 @@ function RanchV3(profiles, options) {
     if(J.f==='linha'){J.tl-=dt;if(J.tl>0)return;
       var g=fichaDe(W);J.f='corre';J.tq=0;J.v=g.v*(.985+Math.random()*.03);J.voa=!!(W.voa&&W.m.f);J.pesado=g.pesado&&!J.voa;J.demora=W.m.pe==='re'?.35:0;J.pausas=W.m.pe==='ar'?1+(Math.random()<.4?1:0):0;J.flor=W.m.pe==='cu'?K.l+140+Math.random()*300:0;
       J.eu={x:K.l,alt:0,pt:-1,trop:0,imp:0,k:0};J.po={x:K.l,alt:0,pt:-1,trop:0,imp:0,k:0,para:0};
-      if(J.voa){W.st='voo';folha(W);}oi(EU);grito(W,120,1);diz('Já!');J.som=.9;return;}
+      if(J.voa){W.st='voo';folha(W);}oi(EU);grito(W,120,1);diz('Já! Toque para pular');return;}
     if(J.f==='corre'){J.tq+=dt;
       if(J.som&&(J.som-=dt)<=0){J.som=0;diz('Toque para pular');}
       if(J.eu.ch&&J.po.ch||(J.eu.ch||J.po.ch)&&J.tq-Math.min(J.eu.ch||99,J.po.ch||99)>4){J.f='fim';J.tl=.45;}
