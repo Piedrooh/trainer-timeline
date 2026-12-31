@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [em-pe, deitado, pequeno, resto, joy-em-pe, joy-deitado, joy-pequeno, node, navegador, rancho, quadros, teste-em-pe, teste-deitado]
+        parte: [em-pe, deitado, pequeno, resto, joy-em-pe, joy-deitado, joy-pequeno, node, calmo, avisos, som, troca, navegador, rancho, quadros, teste-em-pe, teste-deitado]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -63,6 +63,14 @@ jobs:
               SITE=http://localhost:8140/ roda node tools/test-ranch-mapa-navegador.mjs
               CHROMIUM=$(node -p "require('playwright').chromium.executablePath()") PLAYWRIGHT=$MODULOS/playwright-core/index.mjs roda node tools/test-ranch-quadro-navegador.mjs
               for t in celular deitado pequeno pc; do roda node tools/test-ranch-expedicoes-navegador.mjs "$FOTO" $t; done;;
+            calmo) roda node tests/open-world/reduced-motion.cjs;;
+            avisos) for f in update backup; do roda node "tests/open-world/$f-browser.cjs"; done;;
+            som) roda node tests/open-world/sound-browser.cjs;;
+            # quem já jogava na versão anterior ao modo jogo (25a3bf4): o save e o diário abrem na nova
+            troca)
+              git fetch --depth 1 origin 25a3bf42aa4397d7be8bd765d00a1ff5d5ef368e
+              git worktree add --detach "$RUNNER_TEMP/velha" FETCH_HEAD
+              export VELHA="$RUNNER_TEMP/velha"; roda node tests/open-world/upgrade-browser.cjs;;
             quadros) ROSTER=100 roda node tests/open-world/performance-browser.cjs;;
           esac
           exit $falhas

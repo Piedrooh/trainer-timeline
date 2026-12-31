@@ -17,7 +17,11 @@ const stage=path.resolve(__dirname,'../..');
   const alvo=await p.evaluate(()=>{const m=document.querySelector('.reserva .mapa').getBoundingClientRect(),x=document.querySelector('.mapa-box').getBoundingClientRect(),S=m.width/document.querySelector('.reserva .mapa').offsetWidth,e=ranchoV3Teste.trainer(),L=ranchoV3Teste.visible().filter(w=>w.id&&!w.hidden);
    for(let r=48;r<200;r+=12)for(let a=0;a<16;a++){const X=e.x+Math.cos(a*.3927)*r,Y=e.y+Math.sin(a*.3927)*r,u=m.left+X*S,v=m.top+Y*S;if(u<x.left+20||u>x.right-20||v<Math.max(0,x.top)+60||v>Math.min(innerHeight,x.bottom)-20||!ranchoV3Teste.pode(X,Y)||L.some(w=>Math.hypot(w.x-X,w.y-14-Y)<60))continue;const q=document.elementFromPoint(u,v);if(q&&q.closest('.mapa')&&!q.closest('button'))return [u,v];}return null;});
   assert(alvo,'há um ponto livre para tocar');const t0=await eu();await p.touchscreen.tap(...alvo);await p.clock.runFor(1500);const t1=await eu();
-  assert(Math.hypot(t1.x-t0.x,t1.y-t0.y)>8,reducedMotion+': o treinador anda por toque');
+  // no modo jogo do celular (PR-010) quem anda é o joystick: o toque no chão não move o treinador
+  assert(Math.hypot(t1.x-t0.x,t1.y-t0.y)<.5,reducedMotion+': o toque no chão não anda no modo jogo');
+  const c=await ctx.newCDPSession(p),j=await p.locator('.mapa-box .mj-joy').boundingBox(),jx=j.x+j.width/2,jy=j.y+j.height/2,dedo=(type,x,y)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]});let joy=0;
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=await eu();await dedo('touchStart',jx,jy);await dedo('touchMove',jx+dx*40,jy+dy*40);await p.clock.runFor(350);await dedo('touchEnd');await p.clock.runFor(60);const d=await eu();joy=Math.max(joy,Math.hypot(d.x-a.x,d.y-a.y));if(joy>8)break;}
+  assert(joy>8,reducedMotion+': o treinador anda pelo joystick ('+joy+' px)');
   // simulação
   // andar pode ter levado o treinador por uma trilha: a conta é sempre no Campo
   await p.locator('[data-ir=campo]').evaluate(x=>x.click());await p.clock.runFor(1500);const v0=await vis();let mexeu=0,v1=[];for(let i=0;i<10&&!mexeu;i++){await p.clock.runFor(2000);v1=await vis();mexeu=v1.filter(w=>{const a=v0.find(x=>x.id===w.id);return a&&Math.hypot(a.x-w.x,a.y-w.y)>3;}).length;}
@@ -31,5 +35,5 @@ const stage=path.resolve(__dirname,'../..');
    // Dojo: nenhuma luta espera por um efeito que não vem
    await p.locator('[data-ir=dojo]').evaluate(x=>x.click());let l=0;for(let i=0;i<30&&!l;i++){await p.clock.runFor(2500);l=await p.evaluate(()=>ranchoV3Teste.snapshot().dojo.length);}assert(l>0,'a luta do Dojo termina');}
   assert.deepEqual(errors,[]);await ctx.close();}
- console.log('OK: com Reduzir movimento, tecla, toque, simulação, plaquinha e Dojo funcionam; clima, água, ondas e estalos ficam parados.');
+ console.log('OK: com Reduzir movimento, tecla, joystick, simulação, plaquinha e Dojo funcionam; clima, água, ondas e estalos ficam parados.');
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
