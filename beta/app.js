@@ -198,6 +198,14 @@
     text('catalog-total',count+' '+(state.tab==='games'?(count===1?'jogo':'jogos'):(count===1?'card':'cards')));
     text('catalog-status',count?'':state.tab==='mine'&&!state.cards.length&&!state.legacy.length?'Você ainda não criou nenhum card. Escolha um jogo em Todos os jogos.':'Nenhum resultado encontrado.');
   }
+  // Traz a versão nova dos cards sem mexer na tela: outro aparelho salvou, ou um Pokémon evoluiu no rancho.
+  async function refreshCards() {
+    const current=state.epoch;
+    try {
+      const list=await api.listCards();
+      if(current===state.epoch&&state.user&&state.cardsLoaded&&Array.isArray(list)&&!state.busy) { state.cards=list; renderCatalog(); }
+    } catch(e) { /* fica com o que já está na tela; o salvar confere a versão */ }
+  }
   async function reloadCards(deepLink) {
     const current=state.epoch;
     text('catalog-status','Carregando seus Trainer Cards…');
@@ -504,7 +512,7 @@
     } catch(e) {
       if(current!==state.epoch||!state.user)return;
       setSaveBusy(false);errorBox('editor-error',errorText(e,'Não foi possível salvar. Suas alterações continuam nesta tela; tente novamente.'));
-      if(e?.code==='conflict') api.listCards().then(list=>{if(current===state.epoch&&Array.isArray(list)){state.cards=list;renderCatalog();}}).catch(()=>{});
+      if(e?.code==='conflict') refreshCards();
     }
   }
   async function deleteCard() {
@@ -567,6 +575,9 @@
     state.draft.pokemon.splice(state.editingPokemon,1);syncFields();closePokemon();renderRoster();renderPreview();
   });
   window.addEventListener('popstate',onBack);
+  const backToPage=()=>{if(state.user&&state.cardsLoaded&&!state.draft&&!state.busy)refreshCards();};
+  window.addEventListener('pageshow',e=>{if(e.persisted)backToPage();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)backToPage();});
   window.addEventListener('beforeunload',e=>{if(state.dirty||state.busy){e.preventDefault();e.returnValue='';}});
   NATURES.forEach(n=>{const o=make('option',null,n);o.value=n;$('nature').append(o);});
   Object.entries(HABITATS).forEach(([id,name])=>{const o=make('option',null,name);o.value=id;$('habitat').append(o);});
