@@ -27,6 +27,11 @@ ui='rancho-ui.'+hashlib.sha256((root/'rancho-ui.css').read_bytes()).hexdigest()[
 assert re.findall(r'href="(rancho-ui[^"]*\.css)"',(root/'rancho.html').read_text(encoding='utf-8'))==[ui]
 assert (root/ui).read_bytes()==(root/'rancho-ui.css').read_bytes()
 assert [f for f in files if f.startswith('rancho-ui') and f.endswith('.css')]==[ui]
+# avatar do cabeçalho: cópia pequena; o retrato grande continua no card do início
+for page in ('index.html','rancho.html'):
+    assert 'Piedro' in (html:=(root/page).read_text(encoding='utf-8')) and html.count('img/retrato-piedro-avatar-96.webp')==1,page
+assert (root/'img/retrato-piedro-avatar-96.webp').stat().st_size<10*1024
+assert 'class="mini" src="img/retrato-piedro-2.png"' in (root/'index.html').read_text(encoding='utf-8')
 assert all((root/f).exists() for f in files), [f for f in files if not (root/f).exists()]
 assert not any(f.startswith(('docs/','tests/')) for f in files)
 assert {'index.html','rancho.html','regiao/sinnoh.html'}.issubset(files)

@@ -13,6 +13,8 @@ IMG=re.compile(r'<img\b[^>]*>',re.I)
 # Trechos do rancho.html que mudaram em tools/paginas.py depois que os mapas novos entraram à mão na página
 RANCH_HTML=[('<small>Use as setas, WASD ou toque no mapa.</small>',
   '<small><span class="dica-pc">Use as setas, WASD ou toque no mapa.</span><span class="dica-toque">Toque no mapa para andar.</span></small>')]
+# Avatar do cabeçalho (uns 40 px): cópia de 96 px. A original fica nos lugares em que o retrato aparece grande.
+AVATAR=('img/retrato-piedro-2.png" alt=""></s','img/retrato-piedro-avatar-96.webp" alt=""></s')
 UIREF=re.compile(r'(?P<prefix>href="(?:\.\./)?)rancho-ui\.[0-9a-f]{8}\.css"')
 def ranch_css(root):
     # rancho-ui.css é a fonte; a página usa a cópia com a marca do conteúdo no nome.
@@ -64,6 +66,7 @@ def bundles(root):
         if not p.exists():continue
         page='home' if p.name=='index.html' else 'ranch' if p.name=='rancho.html' else 'card'
         source=p.read_text(encoding='utf-8')
+        source=source.replace(*AVATAR)
         source=JSREF.sub(lambda m:m['prefix']+assets[page]+'"',source)
         source=CSSREF.sub(lambda m:m['prefix']+cssname+'"',source)
         # Avoid lazy loading the hero or initial chapter art. Region pages already
