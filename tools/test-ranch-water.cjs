@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'tt.js'),'utf8').split('  var waterAudio=(function(){')[1].split("  document.addEventListener('visibilitychange',function(){if(document.hidden)waterAudio.reset();});")[0];
+let pending,loads=0,voices=0,playing=0,time=0;
+const param=()=>({value:0,setTargetAtTime(v){this.value=v;}});
+const AC={state:'running',currentTime:0,destination:{},createBufferSource(){voices++;return {connect(){},disconnect(){},start(){playing++;},stop(){playing--;}};},createGain(){return {gain:param(),connect(){},disconnect(){}};},createStereoPanner(){return {pan:param(),connect(){},disconnect(){}};}};
+const ctx=vm.createContext({SOM:false,DESC:false,ATUAL:'lago',agua:[[10,10]],T:16,EU:{x:160,y:160},document:{hidden:false},D:{w:704,h:416},vx0:0,vy0:0,vw:320,vh:240,somAC:()=>AC,AC,performance:{now:()=>time},somBuf:()=>{loads++;return new Promise((ok,no)=>pending={ok,no});}});
+vm.runInContext('var waterAudio=(function(){'+source,ctx);
+const w=ctx.waterAudio, tick=(delta=250)=>{time+=delta;w.update(time);return w.stats();};
+(async()=>{
+  tick();assert.equal(loads,0);
+  ctx.SOM=true;ctx.EU.x=400;tick();assert.equal(loads,0);
+  ctx.EU.x=160;tick();assert.equal(loads,1);
+  ctx.SOM=false;w.reset();pending.ok({duration:20});await Promise.resolve();await Promise.resolve();tick();assert.equal(playing,0);
+  ctx.SOM=true;let near=tick();assert(near.active&&near.ready);assert.equal(playing,1);assert.equal(voices,1);assert.equal(near.gain,.19);
+  ctx.EU.x=80;let left=tick();assert(left.gain<near.gain&&left.gain>0);assert(left.pan>0);
+  ctx.EU.x=256;let right=tick();assert(right.pan<0);assert.equal(voices,1);
+  ctx.EU.x=500;tick();assert.equal(playing,1);tick(1100);assert.equal(playing,0);
+  ctx.EU.x=160;tick();assert.equal(playing,1);ctx.document.hidden=true;tick();assert.equal(playing,0);
+  ctx.document.hidden=false;tick();assert.equal(playing,1);w.reset();ctx.ATUAL='campo';ctx.agua=[];tick();assert.equal(playing,0);
+  ctx.ATUAL='jardim';ctx.agua=[[10,10]];tick();assert.equal(playing,1);assert.equal(loads,1);
+  ctx.EU=null;ctx.vx0=0;ctx.vw=320;ctx.vy0=0;ctx.vh=320;tick();assert.equal(w.stats().gain,.19);
+  ctx.DESC=true;tick();assert.equal(playing,0);
+  console.log('OK: água espacial, atenuação e pan, loop único, sem downloads no seco/silêncio, cache, troca de habitat, visibilidade e câmera sem treinador');
+})().catch(e=>{console.error(e);process.exitCode=1});
