@@ -1,0 +1,85 @@
+// Percorre o beta inteiro com contas de mentira e um Firestore em memória; tira telas e mede o que está quebrado. Só para a branch de QA.
+const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto');
+const dir=path.resolve(__dirname,'../..'),origin='https://test.local',foto=process.env.FOTO,parte=process.env.PARTE||'';
+const val=x=>typeof x==='boolean'?{booleanValue:x}:typeof x==='number'?{integerValue:String(x)}:{stringValue:String(x)};
+const F=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,val(v)]));
+const R='projects/pokeranch-521a1/databases/(default)/documents/';
+function banco(){const m=new Map();let n=1;return {m,poe(p,o){m.set(p,{name:R+p,updateTime:'t'+n++,fields:F(o)});},
+ trata(r){const u=new URL(r.request().url()),me=r.request().method(),cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
+  if(me==='OPTIONS')return r.fulfill({status:204,headers:cors});
+  const full=decodeURIComponent(u.pathname),rel=full.split('/documents')[1]?.replace(/^[\/]/,'')||'';
+  if(me==='POST'&&/:commit$/.test(full)){for(const w of JSON.parse(r.request().postData()).writes){const nm=(w.update?.name||w.delete).split('/documents/')[1];if(w.delete)m.delete(nm);else m.set(nm,{name:R+nm,updateTime:'t'+n++,fields:w.update.fields});}return r.fulfill({headers:cors,json:{}});}
+  if(me!=='GET')return r.fulfill({status:403,headers:cors,json:{}});
+  if(rel.split('/').length%2===0){const d=m.get(rel);return d?r.fulfill({headers:cors,json:d}):r.fulfill({status:404,headers:cors,json:{}});}
+  const ds=[...m].filter(([k])=>k.startsWith(rel+'/')&&!k.slice(rel.length+1).includes('/')).map(x=>x[1]);
+  return r.fulfill({headers:cors,json:ds.length?{documents:ds}:{}});}};}
+const esp=JSON.parse(fs.readFileSync(dir+'/especies.json')),sum=createHash('sha256').update('dono@example.com').digest('hex');
+const pega=(d,f='')=>esp.find(e=>e[0]===d&&(e[6]||'')===f);
+function card(b,uid,id,gameId,portrait,nome,dexes){b.poe(`betaUsers/${uid}/cards/${id}`,{gameId,trainerName:nome,trainerId:'12345',portrait,createdAt:'2026-12-31T10:0'+id.length,updatedAt:'x',revision:'r1',pokemonCount:dexes.length});
+ dexes.forEach((d,i)=>{const e=pega(d);b.poe(`betaUsers/${uid}/cards/${id}/versions/r1/pokemon/p${i}`,{id:'p'+i,dex:d,species:e[1],nickname:i%2?'Apelido'+i:'',nature:'Timid',shiny:i===2,habitat:'auto',form:'',order:i});});}
+const C={uid:'C',email:'nova@example.com',nome:'Conta Nova da Silva'},D={uid:'D',email:'Dono@example.com',nome:'Dono'};
+const TELAS={pc:{viewport:{width:1366,height:768}},pcg:{viewport:{width:1920,height:1080}},cel:{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2,userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36'},celp:{viewport:{width:360,height:640},isMobile:true,hasTouch:true,deviceScaleFactor:2},deit:{viewport:{width:844,height:390},isMobile:true,hasTouch:true},tab:{viewport:{width:820,height:1180},isMobile:true,hasTouch:true}};
+(async()=>{const browser=await chromium.launch();
+ async function cena(nome,tela,who,b,fn){
+  if(parte&&!nome.startsWith(parte))return;
+  const ctx=await browser.newContext({...TELAS[tela],serviceWorkers:'block'}),log=new Set(),tag=nome+'-'+tela;let k=0;
+  await ctx.route('**/*',r=>{const u=new URL(r.request().url());
+   if(u.hostname==='firestore.googleapis.com')return b.trata(r);
+   if(/googleapis|firebaseapp|google\.com$/.test(u.hostname))return r.abort();
+   if(u.origin!==origin)return r.continue();
+   let f=path.join(dir,decodeURIComponent(u.pathname));if(f.endsWith('/'))f+='index.html';
+   if(!fs.existsSync(f)||!fs.statSync(f).isFile()){log.add('404 '+u.pathname);return r.fulfill({status:404,body:''});}
+   if(f.endsWith('beta-data.js'))return r.fulfill({contentType:'application/javascript',body:fs.readFileSync(f,'utf8').replace(/new Set\(\['[0-9a-f]{64}'\]\)/,"new Set(['"+sum+"'])")});
+   return r.fulfill({path:f});});
+  const p=await ctx.newPage();p.on('pageerror',e=>log.add('ERRO '+(e.stack||e.message).slice(0,400)));p.on('console',m=>{if(['error','warning'].includes(m.type()))log.add(m.type()+' '+m.text().slice(0,250));});
+  p.on('requestfailed',q=>{if(!/google|firebase/.test(q.url()))log.add('falhou '+q.url().slice(0,160)+' '+q.failure()?.errorText);});p.on('response',q=>{if(q.status()>=400&&!/firestore/.test(q.url())&&!q.url().startsWith(origin))log.add(q.status()+' '+q.url().slice(0,160));});
+  p.on('dialog',d=>{log.add('caixa: '+d.message());d.accept().catch(()=>{});});
+  await p.addInitScript(w=>{const l=[];let at=w.sem?null:{uid:w.uid,email:w.email,emailVerified:true,displayName:w.nome,getIdToken:async()=>'t-'+w.uid};
+   if(sessionStorage.saiu)at=null;
+   window.TTFB={init(){},quem(cb){l.push(cb);setTimeout(()=>cb(at),0);},pronto:async()=>at,entrar:async()=>{},sair:async()=>{at=null;sessionStorage.saiu=1;l.forEach(f=>f(null));}};},who);
+  const tira=async(n,o={})=>{await p.screenshot({path:`${foto}/${tag}-${String(++k).padStart(2,'0')}-${n}.jpg`,type:'jpeg',quality:o.q||62,scale:'css',fullPage:!!o.full}).catch(e=>log.add('foto '+e.message));
+   const m=await p.evaluate(()=>{const r=[],vw=document.documentElement.clientWidth;if(document.documentElement.scrollWidth>vw+1)r.push('rolagem lateral '+document.documentElement.scrollWidth+'>'+vw);
+    document.querySelectorAll('img').forEach(i=>{const b=i.getBoundingClientRect();if(b.width&&i.complete&&!i.naturalWidth&&i.getAttribute('src'))r.push('imagem quebrada '+i.src.slice(-70));});
+    document.querySelectorAll('button,a,h1,h2,h3,label,span.name,b').forEach(e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);if(!b.width||s.visibility==='hidden'||e.closest('.sr-only,.creditos,.legacy-card'))return;if(b.right>vw+2&&b.left<vw&&!e.closest('.irs,.card-scroll,.portrait-gallery'))r.push('sai da tela '+e.tagName+'.'+e.className+' "'+(e.textContent||'').trim().slice(0,30)+'"');if(e.scrollWidth>e.clientWidth+2&&s.overflow!=='visible'&&e.clientWidth)r.push('cortado '+e.tagName+'.'+e.className+' "'+(e.textContent||'').trim().slice(0,40)+'"');});return [...new Set(r)].slice(0,12);}).catch(e=>['medida '+e.message]);
+   m.forEach(x=>log.add('['+n+'] '+x));};
+  try{await fn(p,tira,log);}catch(e){log.add('PAROU '+(e.stack||e.message).slice(0,500));await tira('parou');}
+  console.log('== '+tag);for(const l of log)console.log('   '+l);await ctx.close();}
+ const cheia=()=>{const b=banco();card(b,'C','um','firered','red-frlg','Bruninho',[6,25,9,131,143,65,3]);card(b,'C','dois2','scarlet','juliana-scarlet','Ana Carolina de Souza Lima',[906,1000]);card(b,'D','novo1','platinum','dawn-platinum','Teste',[155]);return b;};
+ // retratos de verdade
+ const games=JSON.parse(fs.readFileSync(dir+'/beta/games.json'));const cheiaR=()=>{const b=cheia();for(const [k,v] of b.m){if(v.fields.gameId){v.fields.portrait.stringValue=games.find(g=>g.id===v.fields.gameId.stringValue).portraits[0].id;}}return b;};
+ for(const t of ['pc','cel','deit'])await cena('login',t,{sem:1},banco(),async(p,tira)=>{await p.goto(origin+'/beta/');await p.waitForTimeout(2500);await tira('login');});
+ for(const t of ['pc','cel','tab','celp'])await cena('cards',t,C,cheiaR(),async(p,tira,log)=>{
+  await p.goto(origin+'/beta/');await p.waitForSelector('button.tile');await p.waitForTimeout(2000);await tira('jogos');await tira('jogos-inteiro',{full:true});
+  await p.click('.avatar');await p.waitForTimeout(300);await tira('conta');await p.click('.avatar');
+  await p.fill('#game-search','zz');await p.waitForTimeout(200);await tira('busca-vazia');await p.fill('#game-search','');
+  await p.click('#show-mine');await p.waitForTimeout(800);await tira('meus');
+  await p.click('button.tile[data-card-id=um]');await p.waitForTimeout(3500);await tira('editar');await tira('editar-inteiro',{full:true});
+  await p.click('.poke-row .edit >> nth=1');await p.waitForTimeout(1500);await tira('pokemon');
+  await p.click('#change-species');await p.fill('#species-search','char');await p.waitForTimeout(500);await tira('pokemon-busca');
+  await p.click('.species-result >> nth=1');await p.waitForTimeout(1200);await tira('pokemon-escolhido');await p.click('#commit-pokemon');await p.waitForTimeout(1200);
+  await p.click('#add-pokemon');await p.waitForTimeout(400);await tira('adicionar');await p.fill('#species-search','pikachu');await p.click('.species-result >> nth=0');await p.click('#commit-pokemon');await p.waitForTimeout(1200);await tira('editado');
+  await p.click('#save-card');await p.waitForTimeout(1500);await tira('salvo');
+  await p.click('#show-games');await p.click('button.tile >> nth=0');await p.waitForTimeout(1200);await tira('novo');await p.click('#save-card');await p.waitForTimeout(400);await tira('novo-sem-nome');
+  await p.goBack().catch(()=>{});await p.waitForTimeout(1200);log.add('voltar do navegador no editor -> '+p.url());await tira('depois-do-voltar');});
+ await cena('modelos','pc',C,cheiaR(),async(p,tira,log)=>{await p.goto(origin+'/beta/');await p.waitForSelector('button.tile');
+  const ids=await p.$$eval('button.tile',l=>l.map(x=>x.dataset.gameId));const vistos=new Set();
+  const map=JSON.parse(fs.readFileSync(dir+'/beta/trainer-card-templates.json')).mapping;
+  for(const id of ids){await p.click(`button.tile[data-game-id="${id}"]`);await p.waitForTimeout(250);
+   if(!vistos.has(map[id].template)||['red','gold','emerald','diamond','sun'].includes(id)){vistos.add(map[id].template);await p.waitForTimeout(500);await p.fill('#trainer-name','Bruno Melo');await p.locator('#card-preview').screenshot({path:`${foto}/modelos-${id}.jpg`,type:'jpeg',quality:60});}
+   await p.click('#back-to-catalog');await p.waitForTimeout(80);}});
+ const T='hora=10&clima=limpo&rancho-teste';
+ const pronto=(p,s)=>p.waitForFunction(x=>window.ranchoV3Teste&&ranchoV3Teste.scope()===x,s,{timeout:60000});
+ async function rancho(p,tira,log,t){
+  await p.waitForTimeout(3500);await tira('posto');
+  for(const a of (t==='pc'?['lago','vulcao','floresta','campo','dojo','jardim','celeiro']:['lago','vulcao','campo'])){await p.evaluate(x=>{document.querySelector('.ir[data-ir='+x+']').click();},a);await p.waitForTimeout(2600);await tira(a);}
+  const bts=await p.$$eval('.reserva button',l=>l.filter(b=>b.offsetWidth).map(b=>b.className+'|'+(b.textContent||b.getAttribute('aria-label')||'').trim().slice(0,24)));log.add('botões: '+[...new Set(bts)].join(' ; ').slice(0,900));
+  for(const s of ['.diario-btn','.exped-btn','.mapa-btn','.som','.zm','.tela']){const b=p.locator('.reserva '+s).first();if(!await b.count()||!await b.isVisible()){log.add('sem botão '+s);continue;}
+   await b.click({timeout:4000}).catch(e=>log.add('clique '+s+' '+e.message.slice(0,200)));await p.waitForTimeout(1300);await tira('botao'+s.replace('.','-'));
+   if(s==='.diario-btn'||s==='.exped-btn'||s==='.mapa-btn'){await p.keyboard.press('Escape');await p.waitForTimeout(500);if(await p.evaluate(()=>!!document.querySelector('dialog[open]'))){log.add(s+': Esc não fecha');await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));}}}
+ }
+ for(const t of ['pc','pcg','cel','deit','tab'])await cena('ranchonovo',t,C,cheiaR(),async(p,tira,log)=>{
+  await p.goto(origin+'/rancho.html?beta=1&'+T);await p.waitForTimeout(700);await tira('carregando');await pronto(p,'pokeranch-v3:beta:C');log.add('moradores '+(await p.evaluate(()=>Object.keys(ranchoV3Teste.snapshot().residents).length)));await rancho(p,tira,log,t);});
+ for(const t of ['pc','cel'])await cena('ranchovazio',t,C,banco(),async(p,tira,log)=>{await p.goto(origin+'/rancho.html?beta=1&'+T);await pronto(p,'pokeranch-v3:beta:C');await rancho(p,tira,log,t);});
+ for(const t of ['pc','cel'])await cena('vinculada',t,D,cheiaR(),async(p,tira,log)=>{await p.goto(origin+'/beta/');await p.waitForSelector('a.tile[data-legacy-id]');await p.waitForTimeout(1500);await tira('meus');await p.click('a.tile[data-legacy-id=johto]');await p.waitForTimeout(3000);await tira('card-johto');
+  await p.goBack();await p.waitForTimeout(2500);await tira('voltou');await p.goto(origin+'/rancho.html?conta=beta&'+T);await pronto(p,'pokeranch-v3:D');await rancho(p,tira,log,t);});
+ await browser.close();})().catch(e=>{console.error(e);process.exitCode=1;});
