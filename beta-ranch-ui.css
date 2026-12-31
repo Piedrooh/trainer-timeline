@@ -7,7 +7,7 @@ html.beta-ranch:not(.modo-jogo) .pg.reserva{
  color:var(--home-ink);background:radial-gradient(ellipse at 88% 0,#f2ffbe,transparent 52%),radial-gradient(ellipse at 5% 88%,#83e2bf,transparent 66%),linear-gradient(145deg,#bcf2a9,#83dbd1)
 }
 /* Alpha checker tiles glide right in a single composited background layer.
-   One whole motif per 180s: the loop joins seamlessly. Map pixels, game
+   One whole motif per 60s: the loop joins seamlessly. Map pixels, game
    overlays, controls, and dialogs retain their existing rendering/positions. */
 html.beta-ranch:not(.modo-jogo) .reserva .bg{
  --checker-size:clamp(118px,40vw,292px);
@@ -17,7 +17,7 @@ html.beta-ranch:not(.modo-jogo) .reserva .bg::before{
  content:"";display:block;position:absolute;inset:0 0 0 calc(0px - var(--checker-size));
  background:conic-gradient(#ffffff30 25%,transparent 0 50%,#ffffff14 0 75%,#3cd58414 0) 0 0/var(--checker-size) var(--checker-size);
  opacity:.7;filter:none;mix-blend-mode:normal;mask-image:none;pointer-events:none;
- animation:ranch-checker-right 180s linear infinite;will-change:transform
+ animation:ranch-checker-right 60s linear infinite;will-change:transform
 }
 @keyframes ranch-checker-right{
  from{transform:translate3d(0,0,0)}
@@ -136,3 +136,5 @@ html.beta-ranch:not(.modo-jogo) .reserva button:focus-visible,html.beta-ranch:no
  html.beta-ranch:not(.modo-jogo) .reserva .comandos button{width:34px;padding:4px}
  html.beta-ranch:not(.modo-jogo) .reserva .comandos .mapa-btn{font-size:12px;padding:4px 6px}
 }
+
+@media(max-width:680px){html.beta-ranch:not(.modo-jogo) .reserva .bg::before{animation-duration:36s}}

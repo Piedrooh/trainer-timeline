@@ -9,8 +9,8 @@ body:before{display:none}
 .home .alpha-bg{position:fixed;inset:0;z-index:-3;background:linear-gradient(175deg,#f2ffbe 0%,#bcf2a9 22%,#83e2bf 63%,#83dbd1 100%);overflow:hidden;pointer-events:none}
 .home .alpha-bg:before{content:'';position:absolute;inset:-35%;background:radial-gradient(ellipse at 28% 48%,#63dcbc 0%,transparent 40%),radial-gradient(ellipse at 78% 63%,#c7ffac 0%,transparent 42%);animation:home-flow 15s ease-in-out infinite alternate;opacity:.8}
 @keyframes home-flow{from{translate:-12% -18%}to{translate:15% 21%}}
-.home .alpha-bg:after{--checker-size:clamp(118px,40vw,292px);content:'';position:absolute;inset:0;background:conic-gradient(#ffffff30 25%,transparent 0 50%,#ffffff14 0 75%,#3cd58414 0) 0 0/var(--checker-size) var(--checker-size);animation:checker-right 180s linear infinite}
-@keyframes checker-right{from{background-position:0 0}to{background-position:var(--checker-size) 0}}
+.home .alpha-bg:after{--checker-size:clamp(118px,40vw,292px);content:'';position:absolute;inset:0 0 0 calc(0px - var(--checker-size));background:conic-gradient(#ffffff30 25%,transparent 0 50%,#ffffff14 0 75%,#3cd58414 0) 0 0/var(--checker-size) var(--checker-size);animation:checker-right 60s linear infinite;will-change:transform;pointer-events:none}
+@keyframes checker-right{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--checker-size),0,0)}}
 .home .lava{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .home .lava i{position:absolute;bottom:-45vmax;display:block;border-radius:50%;background:radial-gradient(closest-side,#33ceaa66,transparent);animation:home-lava var(--t,30s) ease-in-out var(--d,0s) infinite alternate;will-change:transform}
 .home .lava i:nth-child(even){background:radial-gradient(closest-side,#e6ff9177,transparent)}
@@ -201,3 +201,28 @@ dialog::backdrop{background:#184d3c77;backdrop-filter:blur(2px)}
 @media(max-width:900px){.card-scroll{max-height:none}}
 
 @media(prefers-reduced-motion:reduce){.home .alpha-bg:after{animation:none!important}}
+
+/* Catalog: distinct cover tray and caption rows; neither can overlap the other.
+   The artwork is proportional, never cropped, and the corner badge has its own clearance. */
+.home .grid{gap:14px 12px}
+.home .tile{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;align-items:stretch;justify-content:stretch;gap:8px;aspect-ratio:auto;min-width:0;padding:6px 6px 9px}
+.home .tile:before{position:static;grid-area:1/1;inset:auto;border-radius:8px;clip-path:none;width:100%;height:100%;z-index:0}
+.home .tile img,.home .tile.mine img{position:relative;grid-area:1/1;display:block;top:auto;left:auto;width:100%;height:auto;aspect-ratio:1/1;min-width:0;max-width:none;max-height:none;object-fit:contain;padding:23px 8px 9px;filter:none;z-index:1}
+.home .tile .plus,.home .tile .existing-count{top:9px}
+.home .tile .plus{right:9px}
+.home .tile .existing-count{left:9px}
+.home .tile .name,.home .tile.mine .name{position:relative;grid-area:2/1;inset:auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:4px;padding:0 3px;line-height:1.22;font-size:13px;overflow-wrap:anywhere}
+.home .tile.mine .card-meta{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;font-size:10px;line-height:1.2}
+@media(max-width:680px){
+ .home .grid{gap:12px 10px}
+ .home .tile{padding:5px 5px 8px;gap:7px}
+ .home .tile img,.home .tile.mine img{padding:21px 6px 8px}
+ .home .tile .plus,.home .tile .existing-count{top:8px}
+ .home .tile .plus{right:8px}
+ .home .tile .existing-count{left:8px}
+ .home .tile .name,.home .tile.mine .name{font-size:11.5px;gap:4px;padding:0 2px}
+ .home .tile.mine .card-meta{font-size:10px}
+ .home .alpha-bg:after{animation-duration:36s}
+}
+@media(max-width:350px){.home .grid{gap:10px 8px}.home .tile .name,.home .tile.mine .name{font-size:11px}.home .tile.mine .card-meta{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.home .alpha-bg:after{will-change:auto}}
