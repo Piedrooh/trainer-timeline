@@ -18,7 +18,7 @@ Proposta de fluxo: no menu atual do companheiro, mostrar “Golpes úteis” ape
 | Wish | Conforto durante descanso, sem recarregar tudo |
 | Water Sport | Refresca a área próxima no calor do Vale |
 | Ember | Fogueira temporária em local seguro para descanso |
-| Rain Dance | Chuva localizada que rega flores do Jardim |
+| Rain Dance | Chuva localizada que faz as flores saudáveis reagirem e o Jardim ficar regado, sem necessidade de manutenção |
 | Sing | Interrompe briga momentaneamente; não apaga rivalidade |
 | Heal Bell | Recupera uma parcela de ânimo/energia após treino |
 
@@ -30,13 +30,13 @@ Extensão do Diário do rancho, sem trocar os Trainer Cards. Observar Pokémon d
 
 ## 03 — Pequenos acontecimentos
 
-Oportunidades situacionais opcionais, derivadas das condições que já existem (clima, jardim, treinamento, descanso, noite), não novas tarefas aleatórias ou uma lista diária. Exemplo Jardim com flores necessitando água: sinal discreto quando treinador chega, possibilidade de usar Rain Dance de um companheiro elegível, reação local, registro único no Diário. Caso o jogador ignore, as rotinas naturais continuam sem punição. Outro exemplo: ajudar no treino ou iluminar o Pântano. Sem prazo obrigatório, moedas, bloqueio de conteúdo ou benefícios infinitos.
+**Revisão do mantenedor:** mesmo sem punição, sinais de necessidade (grama seca, flores murchas, moradores dependendo de ajuda) criam obrigação psicológica. Não transformar o rancho em manutenção, missões ou tarefas. O rancho deve funcionar sozinho, sem estados degradados que peçam intervenção. Em vez de problemas para resolver, oferecer momentos positivos para aproveitar, derivados das rotinas/clima já existentes e sem adicionar novas atividades autônomas aleatórias. O jogador escolhe usar um golpe útil de seu companheiro apenas porque quer ver a reação especial: Rain Dance sobre flores saudáveis, Sunny Day com moradores aproveitando o sol, Wish como efeito agradável junto de Pokémon que descansam, Flash para explorar visualmente o Pântano. Sem ícones de necessidade, prazos, alertas de tarefas, punição ou perdas; nenhum residente depende do jogador para ficar bem. Se o jogador passar sem interagir, não se perde nada.
 
-**Loop:** observar → ajudar se quiser → guardar uma memória. A atividade/estado natural fornece o contexto, a habilidade do companheiro oferece agência, e o Diário guarda o resultado.
+**Loop:** observar → interagir se quiser → guardar uma memória. O estado natural fornece contexto, a habilidade do companheiro enriquece o momento, e o Diário guarda experiências especiais.
 
 ## Ordem de trabalho sugerida
 
 - A: contrato de elegibilidade, menu existente e pequeno piloto de golpes úteis (testes de efeito local, cooldown e companhia antes de ampliar aos 11).
 - B: armazenamento/consulta de marcos do Diário com deduplicação e isolamento de conta.
-- C: oportunidades opcionais que reutilizam o estado existente, sem aumentar o volume de atividades autônomas.
+- C: momentos positivos opcionais que reutilizam o estado existente, sem necessidades visíveis, manutenção ou aumento do volume de atividades autônomas.
 - Avaliar em branches isoladas, com testes, sem refazer a UI ou Android. O diagnóstico N5 sobre passeios a recantos locais fica separado e não deve modificar a cadência natural aprovada sem validação.
