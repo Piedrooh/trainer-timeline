@@ -19,6 +19,10 @@
     root.crypto.getRandomValues(rnd);
     return Array.from(rnd,b=>b.toString(16).padStart(2,'0')).join('');
   };
+  /* Conta que já tinha rancho e Trainer Cards antes do beta (Bruno, 31/12: "Só vincula as contas mesmo"). Aqui só o resumo SHA-256 do e-mail.
+     Isto decide apenas o que a tela mostra: quem protege a gravação são as regras do Firestore. */
+  const LINKED=new Set(['8e76cbb45f3c575fbf4a82839d0d87188bc6490a730a8c9f7984041e70938281']);
+  const HINT='pokeranch-vinculada';
   const err = (msg,code) => Object.assign(new Error(msg),{code});
   function adapter(options={}){
     const authProvider=options.authProvider||(()=>new Promise((resolve,reject)=>{
@@ -28,6 +32,7 @@
     }));
     const config=options.config||(()=>root.TT_FB);
     const getSpecies=options.getSpecies||(()=>root.ttEspecies());
+    const linkedSet=options.linked||LINKED;
     const fetcher=options.fetch||((...args)=>root.fetch(...args));
     let authPromise, provider, user, generation=0, initialized=false, failure=null;
     const listeners=new Set();
@@ -165,6 +170,18 @@
       assertSession(s);
       return out.sort((a,b)=>a.createdAt.localeCompare(b.createdAt)||a.id.localeCompare(b.id));
     }
+    // true quando a conta do Google já é dona do rancho anterior; guarda a marca no aparelho para o rancho juntar os cards novos.
+    async function linked(){
+      await auth();
+      const u=user,g=generation;let yes=false;
+      if(u&&u.email&&u.emailVerified!==false&&root.crypto&&root.crypto.subtle){
+        const sum=await root.crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(u.email).trim().toLowerCase()));
+        yes=linkedSet.has(Array.from(new Uint8Array(sum),b=>b.toString(16).padStart(2,'0')).join(''));
+      }
+      if(g!==generation)return false;
+      try{if(yes)root.localStorage.setItem(HINT,'1');else if(u)root.localStorage.removeItem(HINT);}catch(_){}
+      return yes;
+    }
     const text=(v,max)=>typeof v==='string'?v.trim().slice(0,max):'';
     async function normalize(card,existing){
       if(!card||typeof card!=='object'||!GAMES.has(card.gameId))throw err('Escolha um jogo válido.','invalid-game');
@@ -255,7 +272,7 @@
       }
       assertSession(s);return {uid:s.uid,cards,rows};
     }
-    return {onAuth,signIn,signOut,listCards,saveCard,deleteCard,ranchRoster};
+    return {onAuth,signIn,signOut,linked,listCards,saveCard,deleteCard,ranchRoster};
   }
   if(typeof module==='object'&&module.exports)module.exports={adapter,NAT,GAMES,AREAS};
   else root.PokeRanchBeta=adapter();

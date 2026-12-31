@@ -87,6 +87,12 @@ async function main(){
  assert.ok(server.requests.every(r=>!r.url.includes('/documents/time')&&!r.url.includes('/documents/edicoes')));
  const unauthorized=await server.fetch('https://firestore.googleapis.com/v1/'+server.nameBase+'/betaUsers/a/cards?pageSize=300',{method:'GET',headers:{Authorization:'Bearer b'}});
  assert.equal(unauthorized.status,403);
- console.log('PASS: 521 residents, pagination, strict per-UID paths, two accounts, update/delete, staging failure rollback, missing PMD flag, account-switch invalidation, signed-out block');
+ // Conta vinculada: só o e-mail verificado que está na lista (guardada como resumo SHA-256); ninguém mais.
+ const {createHash}=require('node:crypto'),sum=createHash('sha256').update('dono@example.com').digest('hex');
+ const who=(email,emailVerified)=>({quem(fn){fn({uid:'d',email,emailVerified,getIdToken:async()=>'d'});},pronto:async()=>null});
+ const link=(...u)=>adapter({authProvider:async()=>who(...u),config:server.config,fetch:server.fetch,getSpecies:async()=>catalog,linked:new Set([sum])}).linked();
+ assert.equal(await link(' Dono@Example.com ',true),true);assert.equal(await link('dono@example.com',false),false);assert.equal(await link('outra@example.com',true),false);assert.equal(await link('',true),false);
+ assert.equal(await make(auth('a')).linked(),false,'conta comum não é vinculada');
+ console.log('PASS: 521 residents, pagination, strict per-UID paths, two accounts, update/delete, staging failure rollback, missing PMD flag, account-switch invalidation, signed-out block, linked account');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

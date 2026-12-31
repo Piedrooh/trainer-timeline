@@ -8,7 +8,10 @@
   const HABITATS = {auto:'Automático (tipo do Pokémon)', centro:'Posto', floresta:'Floresta', campo:'Campo', neve:'Neve', jardim:'Jardim', dojo:'Dojo', usina:'Usina', montanha:'Montanha', escura:'Pântano', lago:'Lago', vale:'Vale dos Dragões', vulcao:'Vulcão', celeiro:'Celeiro'};
   const TYPES = {normal:'Normal',fire:'Fogo',water:'Água',grass:'Planta',electric:'Elétrico',ice:'Gelo',fighting:'Lutador',poison:'Venenoso',ground:'Terrestre',flying:'Voador',psychic:'Psíquico',bug:'Inseto',rock:'Pedra',ghost:'Fantasma',dragon:'Dragão',dark:'Sombrio',steel:'Aço',fairy:'Fada'};
   const AUTO = {fire:'vulcao',water:'lago',grass:'floresta',bug:'floresta',fairy:'jardim',psychic:'jardim',electric:'usina',ice:'neve',dragon:'vale',fighting:'dojo',rock:'montanha',ground:'montanha',steel:'montanha',poison:'escura',ghost:'escura',dark:'escura',normal:'campo',flying:'campo'};
-  const state = {user:null, authFailure:false, epoch:0, games:[], species:[], speciesByKey:new Map(), cards:[], cardsLoaded:false, tab:'games', draft:null, game:null, original:'', dirty:false, busy:false, editingPokemon:-1, picked:null, speciesLimit:24, toastTimer:0};
+  const state = {user:null, authFailure:false, epoch:0, games:[], species:[], speciesByKey:new Map(), cards:[], legacy:[], linkedShown:false, cardsLoaded:false, tab:'games', draft:null, game:null, original:'', dirty:false, busy:false, editingPokemon:-1, picked:null, speciesLimit:24, toastTimer:0};
+  /* Conta vinculada (Bruno, 31/12): os Trainer Cards que já existiam no site aparecem em "Meus cards" e abrem a página de sempre,
+     onde o [+] e o lápis continuam valendo. Nada é copiado: é o mesmo card. [página, capa, nome, região] */
+  const LEGACY = [['hisui','legends-arceus','Legends: Arceus','Hisui'],['sinnoh','brilliant-diamond','Brilliant Diamond','Sinnoh'],['paldea-violet','violet','Violet','Paldea'],['paldea-scarlet','scarlet','Scarlet','Paldea'],['galar','sword','Sword / Shield','Galar'],['champions','champions','Champions','Champions'],['kanto','firered',"FireRed + Let's Go",'Kanto'],['kalos','x','X / Y','Kalos'],['alola','ultra-sun','Ultra Sun','Alola'],['hoenn','omega-ruby','Omega Ruby','Hoenn'],['unova-white','white','White','Unova'],['johto','heartgold','HeartGold','Johto'],['unova-white-2','white-2','White 2','Unova'],['lumiose','legends-za','Legends: Z-A','Lumiose'],['piedro','champions','Piedro','Champions'],['go','go','Pokémon GO','Mundo'],['go-30','go','Aos 30','Mundo']];
   const clean = v => String(v == null ? '' : v).trim();
   const text = (id,v) => { $(id).textContent = v; };
   const norm = v => clean(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -103,7 +106,7 @@
     b.setAttribute('aria-label',card?'Editar Trainer Card de '+g.title+', '+clean(card.trainerName):'Criar Trainer Card de Pokémon '+g.title);
     b.append(make('span','plus',card?'›':'+'));
     if(!card && state.cardsLoaded) {
-      const n=state.cards.filter(c=>c.gameId===g.id).length;
+      const n=state.cards.filter(c=>c.gameId===g.id).length+state.legacy.filter(c=>c.gameId===g.id).length;
       if(n) b.append(make('span','existing-count',String(n)));
     }
     const img=make('img'); img.alt=''; img.src=safeAsset(g.cover); img.decoding='async'; b.append(img);
@@ -111,6 +114,30 @@
     if(card) name.append(make('span','card-meta',clean(card.trainerName)+' · '+(card.pokemon?.length||0)+' Pokémon'));
     b.append(name);
     b.addEventListener('click',()=>openEditor(g,card||null)); return b;
+  }
+  async function loadLegacy() {
+    // Times fixos dos cards, menos os retirados e mais os do [+]; sem rede, os cards aparecem sem a contagem.
+    let teams={}, roster=[[],[]], counted=false;
+    try {
+      [teams,roster]=await Promise.all([fetchJson('../equipes.json'),window.ttRoster()]);
+      counted=roster.fresh||roster.cached;
+    } catch(e) { /* a contagem é só um detalhe do card */ }
+    return LEGACY.map(([id,gameId,title,region])=>{
+      const out=new Set(roster[1].filter(e=>e.regiao===id&&e.oculto).map(e=>window.ttSlug(e.original)));
+      const team=(teams[id]?.m||[]).filter(m=>!out.has(m[1])).length+roster[0].filter(p=>p.regiao===id).length;
+      return {id,gameId,title,region,count:counted&&team?team:0};
+    }).filter(c=>gameFor(c.gameId));
+  }
+  function legacyTile(c) {
+    const g=gameFor(c.gameId), a=make('a','tile mine');
+    a.href='../regiao/'+c.id+'.html#card'; a.dataset.legacyId=c.id;
+    a.style.setProperty('--c',safeHex(g.theme?.accent,'#63a783'));
+    a.setAttribute('aria-label','Abrir Trainer Card de '+c.title+', '+c.region);
+    a.append(make('span','plus','›'));
+    const img=make('img'); img.alt=''; img.src=safeAsset(g.cover); img.decoding='async';
+    const name=make('span','name',c.title);
+    name.append(make('span','card-meta',c.region+(c.count?' · '+c.count+' Pokémon':'')));
+    a.append(img,name); return a;
   }
   function statusWithRetry(message, retry) {
     const s=$('catalog-status'); s.replaceChildren(document.createTextNode(message+' '));
@@ -124,11 +151,13 @@
     const q=norm($('game-search').value);
     const found=state.tab==='games' ? state.games.filter(g=>norm(g.title+' '+g.region+' Pokémon').includes(q)) :
       state.cards.filter(c=>{const g=gameFor(c.gameId); return g&&norm(g.title+' '+g.region+' '+c.trainerName+' Pokémon').includes(q);});
+    const old=state.tab==='games' ? [] : state.legacy.filter(c=>norm(c.title+' '+c.region+' Pokémon').includes(q));
     const frag=document.createDocumentFragment();
+    old.forEach(c=>frag.append(legacyTile(c)));
     if(state.tab==='games') found.forEach(g=>frag.append(tile(g,null)));
     else found.forEach(c=>frag.append(tile(gameFor(c.gameId),c)));
     grid.append(frag);
-    text('catalog-status',found.length?'':state.tab==='mine'&&!state.cards.length?'Você ainda não criou nenhum card. Escolha um jogo em Todos os jogos.':'Nenhum resultado encontrado.');
+    text('catalog-status',found.length||old.length?'':state.tab==='mine'&&!state.cards.length&&!state.legacy.length?'Você ainda não criou nenhum card. Escolha um jogo em Todos os jogos.':'Nenhum resultado encontrado.');
   }
   async function reloadCards(deepLink) {
     const current=state.epoch;
@@ -139,8 +168,13 @@
       const list=await api.listCards();
       if(current!==state.epoch||!state.user) return;
       if(!Array.isArray(list)) throw new Error('Resposta de cards inválida');
-      state.cards=list;
-      state.cardsLoaded=true; renderCatalog();
+      const linked=typeof api.linked==='function'&&await api.linked().catch(()=>false);
+      const legacy=linked?await loadLegacy():[];
+      if(current!==state.epoch||!state.user) return;
+      state.cards=list; state.legacy=legacy;
+      $('ranch-link').href=linked?'../rancho.html?conta=beta':'../rancho.html?beta=1';
+      state.cardsLoaded=true;
+      if(linked&&!state.linkedShown&&!state.draft) { state.linkedShown=true; setTab('mine'); } else renderCatalog();
       if(deepLink) {
         const wanted=new URL(location.href).searchParams.get('card');
         const card=state.cards.find(c=>clean(c.id)===wanted);
@@ -149,7 +183,7 @@
       }
     } catch(e) {
       if(current!==state.epoch||!state.user) return;
-      state.cards=[]; state.cardsLoaded=false;
+      state.cards=[]; state.legacy=[]; state.cardsLoaded=false;
       $('games-grid').replaceChildren();
       statusWithRetry(errorText(e,'Não foi possível carregar o catálogo e seus cards.'),()=>reloadCards(deepLink));
     }
@@ -157,7 +191,7 @@
   function onAuth(user, error) {
     if(!error && user && state.user && state.user.uid && state.user.uid===user.uid) return;
     ++state.epoch;
-    state.user=error?null:user||null;state.authFailure=!!error; state.cards=[];state.cardsLoaded=false;state.busy=false;
+    state.user=error?null:user||null;state.authFailure=!!error; state.cards=[];state.legacy=[];state.linkedShown=false;state.cardsLoaded=false;state.busy=false;$('ranch-link').href='../rancho.html?beta=1';
     state.draft=null;state.game=null;state.dirty=false;state.original='';
     if($('pokemon-dialog').open)$('pokemon-dialog').close();
     clearTimeout(state.toastTimer);$('toast').hidden=true;text('toast','');
