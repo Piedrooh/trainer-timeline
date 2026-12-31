@@ -75,5 +75,13 @@ const T='hora=9&clima=limpo&rancho-teste',cors={'access-control-allow-origin':'*
   const n=await aparelho(B,D,{pronto:1});await n.abre();assert.equal((await n.de('umbreon'))[0],5);assert.deepEqual([...b.erros,...n.erros],[]);await a.fim();await n.fim();});
  await cena('save deste aparelho de versão mais nova: ninguém passa por cima, nem ele sobe',async B=>{const a=await aparelho(B,D,{pronto:1});await a.abre();await a.brinca('umbreon',2);await a.sobe();const n0=B.puts,novo='{"version":4,"residents":{"x":{"xp":9}}}';
   const b=await aparelho(B,D);await b.addInitScript(v=>{try{localStorage.setItem('pokeranch-v3:D',v);localStorage.setItem('pokeranch-vinculada','1');}catch(e){}},novo);await b.abre();const e=await b.sobe();assert.equal(e.parada,true);assert.equal(await b.evaluate(()=>localStorage.getItem('pokeranch-v3:D')),novo);assert.equal(B.puts,n0);await a.fim();await b.fim();});
+ await cena('backup importado vale para a conta, também no aparelho que ficou aberto; janela velha não apaga nada',async B=>{const a=await aparelho(B,D,{pronto:1});await a.abre();await a.brinca('umbreon',2);await a.sobe();const n2=(await a.de('umbreon'))[0];
+  await a.locator('.diario-btn').click();const [d]=await Promise.all([a.waitForEvent('download'),a.locator('.diario-backup').getByRole('button',{name:'Exportar'}).click()]),texto=fs.readFileSync(await d.path());await a.locator('.rancho-diario .diario-x').click();
+  // outra janela aberta antes, que fecha depois de a conta já ter mais
+  const velha=await a.outra();await velha.abre();await a.brinca('umbreon',4);await a.sobe();await velha.close();await a.abre();assert.equal((await a.de('umbreon'))[0],n2+4);
+  const pc=await aparelho(B,D,{pronto:1});await pc.abre();assert.equal((await pc.de('umbreon'))[0],n2+4);
+  await a.locator('.diario-btn').click();await a.locator('.rancho-diario input[type=file]').setInputFiles({name:'b.json',mimeType:'application/json',buffer:texto});await a.getByText(/no lugar do rancho da sua conta, em todos os aparelhos/).waitFor();if(foto)await a.screenshot({path:foto+'/backup-conta.jpg',type:'jpeg',quality:75});
+  await Promise.all([a.waitForEvent('load'),a.getByRole('button',{name:'Trocar rancho'}).click()]);await a.waitForFunction(()=>window.ranchoV3Teste&&ranchoV3Teste.scope()&&ranchoV3Teste.nuvem().estado==='ok',undefined,{timeout:40000});assert.equal((await a.de('umbreon'))[0],n2);
+  await pc.sobe(true);assert.equal((await pc.de('umbreon'))[0],n2);await a.sobe(true);assert.equal((await a.de('umbreon'))[0],n2);assert.deepEqual([...a.erros,...velha.erros,...pc.erros],[]);await a.fim();await pc.fim();});
  await browser.close();process.exitCode=falhas?1:0;
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -29,6 +29,13 @@ assert.equal(JSON.stringify([celular,pc]),guarda,'as entradas não mudam');
 { // evolução vista só num aparelho não vira outra no segundo
  const evo=t=>({version:2,ids:[['a','Ana · Dragonair','Dragonair','johto',0]],events:[['evolution',[0],'vale',t,0,'','Dratini','Dragonair']],roster:{a:'Dragonair'},vistas:[]}),velho={version:2,ids:[],events:[],roster:{a:'Dratini'},vistas:[]},D='pokeranch-diario-v2',v=celular['pokeranch-v3'];
  for(const [p,q] of [[evo(t0),velho],[velho,evo(t0)]])assert.equal(N.junta({'pokeranch-v3':v,[D]:p},{'pokeranch-v3':v,[D]:q})[D].roster.a,'Dragonair');}
+{ // a mesma evolução percebida em dias diferentes é uma só, a primeira; evoluir de novo depois de voltar continua valendo
+ const ev=(t,a,b)=>['evolution',[0],'vale',t,0,'',a,b],di=(l,r)=>({version:2,ids:[['a','Ana · '+r,r,'johto',0]],events:l,roster:{a:r},vistas:[]}),D='pokeranch-diario-v2',v=celular['pokeranch-v3'],dia=864e5,m=(p,q)=>J(N.junta({'pokeranch-v3':v,[D]:p},{'pokeranch-v3':v,[D]:q}))[D].events.filter(e=>e[0]==='evolution').map(e=>[e[3],e[7]]);
+ const x=di([ev(t0-2*dia,'Dratini','Dragonair')],'Dragonair'),y=di([ev(t0,'Dratini','Dragonair')],'Dragonair');assert.deepEqual(m(x,y),[[t0-2*dia,'Dragonair']]);assert.deepEqual(m(y,x),[[t0-2*dia,'Dragonair']]);
+ assert.equal(m(di([ev(t0-3*dia,'Dratini','Dragonair'),ev(t0-2*dia,'Dragonair','Dragonite')],'Dragonite'),di([ev(t0,'Dratini','Dragonair')],'Dragonair')).length,3);}
+{ // save de antes da calmaria não enfraquece a rivalidade que está na conta
+ const s=(calm,val,last)=>({'pokeranch-v3':Object.assign({version:3,residents:{},bonds:{'a|b':{a:'a',b:'b',value:val,last:last,meetings:1}},dojo:[],follow:''},calm?{calm:1}:{})}),novo=s(1,-32,20),velho=s(0,-60,10);
+ for(const [p,q] of [[novo,velho],[velho,novo]]){const o=N.junta(p,q)['pokeranch-v3'];assert.equal(o.calm,1);assert.equal(o.bonds['a|b'].value,-32);}assert.equal(N.junta(velho,velho)['pokeranch-v3'].bonds['a|b'].value,-15);}
 { // diário antigo de um lado
  const v1={version:1,events:[{type:'play',people:[{id:'a',name:'Ana · Dratini',species:'Dratini',card:'johto'}],area:'campo',time:t0-864e5,day:'2026-12-30'}]},p={'pokeranch-v3':celular['pokeranch-v3'],'pokeranch-diario-v1':v1};
  const j=N.junta(p,pc);assert.equal(j['pokeranch-diario-v2'].events.length,3);assert(!j['pokeranch-diario-v1']);assert(N.junta(p,{'pokeranch-v3':pc['pokeranch-v3']})['pokeranch-diario-v1']);}
@@ -39,4 +46,6 @@ assert.equal(JSON.stringify([celular,pc]),guarda,'as entradas não mudam');
  assert.equal(k(o=>{Object.assign(o['pokeranch-v3'].residents.a,{energy:1,mood:'tired',last:1,position:{x:1},area:'lago'});o['pokeranch-eventos-v1'].ult=99;}),m);
  for(const f of [o=>{o['pokeranch-v3'].residents.a.plays++;},o=>{o['pokeranch-v3'].follow='';},o=>{o['pokeranch-diario-v2'].events.pop();},o=>{o['pokeranch-diario-v2'].events[0].length=4;},o=>{o['pokeranch-expedicoes-v1'].expedicoes.vale={visitou:1,descobertas:{}};}])assert.notEqual(k(f),m);
  assert.notEqual(N.marca(celular,'solana'),m);}
+{ // nada daqui falta na conta: vale a conta, e fica daqui só o momento
+ const j=J(N.acata(celular,pc)),a=j['pokeranch-v3'].residents.a;assert.equal(a.plays,celular['pokeranch-v3'].residents.a.plays);assert.equal(a.mood,pc['pokeranch-v3'].residents.a.mood);assert.equal(j['pokeranch-v3'].follow,pc['pokeranch-v3'].follow||'');assert.deepEqual(j['pokeranch-diario-v2'],J(celular)['pokeranch-diario-v2']);}
 console.log('OK: dois aparelhos se juntam sem perder amizade, lutas, lembranças, favoritas, descobertas nem visitas, nos dois sentidos.');
