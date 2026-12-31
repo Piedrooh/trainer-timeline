@@ -1,0 +1,114 @@
+/* Ficha do morador (Bruno, 31/12, Briefing 2): o que o rancho já sabe de cada Pokémon. Só mostra: nada aqui escreve na simulação, no save ou no diário.
+   Abre pelo nome na plaquinha. As ligações com o rancho ficam em tools/tt.js (FICHA); o molde do painel é o do Diário (.rancho-diario). */
+/* mesma ordem dos quadros em tools/retratos.py */
+var FICHA_EMO=['Normal','Happy','Joyous','Inspired','Surprised','Determined','Shouting','Angry','Sigh','Dizzy','Worried','Stunned','Sad','Pain','Teary-Eyed','Crying'];
+/* humor ruim suavizado (escolha dele, 31/12): conta como o Pokémon está sem soar como pedido de cuidado */
+var FICHA_HUMOR={calm:'Tranquilo',happy:'Feliz',curious:'Curioso',excited:'Animado',lonely:'Quieto',tired:'Sonolento',uncomfortable:'Inquieto',frustrated:'Emburrado'};
+/* rosto pelo humor e pelo que acabou de acontecer; se faltar essa expressão, vale a seguinte da lista e por fim a normal.
+   Tristeza, dor e choro (Sad, Pain, Teary-Eyed, Crying) ficam de fora pelo mesmo motivo dos nomes suavizados. */
+function fichaRosto(r){
+  var h=r.mood,e=r.lastEvent;
+  if(h==='happy')return r.affinity>=80?['Joyous','Happy','Inspired']:['Happy','Joyous','Inspired'];
+  if(h==='curious')return r.area!==r.home?['Surprised','Inspired']:['Inspired','Surprised'];
+  if(h==='excited')return e==='dojo'?['Determined','Inspired','Joyous','Happy']:e==='encounter'?['Shouting','Inspired','Happy']:['Joyous','Happy','Inspired'];
+  if(h==='tired')return r.energy<12?['Dizzy','Sigh']:['Sigh','Dizzy'];
+  if(h==='lonely')return ['Worried','Sigh'];
+  if(h==='uncomfortable')return ['Stunned','Worried'];
+  if(h==='frustrated')return ['Angry','Determined'];
+  return ['Normal'];
+}
+/* função pura: estado do rancho -> dados da ficha. d = {foto: V3.snapshot(), mons, entradas: diarioStore.entries(), hoje: 'aaaa-mm-dd', frase(e)}.
+   Lê a foto, e não V3.state(): state() cria o registro de quem ainda não tem um. Quem não está na foto aparece como recém-chegado. */
+function fichaDoMorador(m,d){
+  if(!m||m.npc||!m.id)return null;
+  var res=d.foto&&d.foto.residents||{},lacos=d.foto&&d.foto.bonds||{},tem=Object.prototype.hasOwnProperty.call(res,m.id),
+    r=Object.assign({home:m.a,area:m.a,energy:78,affinity:20,mood:'calm',wins:0,losses:0,lastEvent:''},tem?res[m.id]:null);
+  r.home=m.a;   /* o habitat vem do Trainer Card, como no motor */
+  function nome(x){return String(x.nm||x.r||'Pokémon').split(' · ')[0];}
+  var n=nome(m),esp=String(m.diarySpecies||String(m.r||m.nm||'').split(' · ').pop()),por=new Map(),peso=new Map();
+  (d.mons||[]).forEach(function(x){if(x&&!x.npc&&x.id&&x.id!==m.id&&!por.has(x.id))por.set(x.id,x);});
+  Object.keys(lacos).forEach(function(k){var b=lacos[k];if(!b||b.a!==m.id&&b.b!==m.id)return;peso.set(b.a===m.id?b.b:b.a,+b.value||0);});
+  function lista(a,id){return Array.isArray(a)&&a.indexOf(id)>=0;}
+  var amigos=[],rivais=[];
+  por.forEach(function(x){
+    /* as mesmas regras de amigo() e rival() do rancho; quem é rival não entra como amigo */
+    var v=peso.get(x.id)||0,dragoes=!!(m.dr&&x.dr),ri=lista(m.ri,x.id)||lista(x.ri,m.id),am=lista(m.am,x.id)||lista(x.am,m.id);
+    if(dragoes||ri||v<=-30)rivais.push({m:x,v:v,dito:ri&&!dragoes});
+    else if(am||v>=24)amigos.push({m:x,v:v,dito:am});
+  });
+  function tres(l,s){return l.map(function(q,i){return [q,i];}).sort(function(a,b){return b[0].dito-a[0].dito||s*(b[0].v-a[0].v)||a[1]-b[1];}).slice(0,3).map(function(q){return {id:q[0].m.id,nome:nome(q[0].m),m:q[0].m};});}
+  var lem=(d.entradas||[]).filter(function(e){return e&&Array.isArray(e.people)&&e.people.some(function(p){return p&&p.id===m.id;});})
+    .sort(function(a,b){return b.time-a.time;}).slice(0,5).map(function(e){return {dia:fichaDia(e.day,d.hoje),data:e.day,texto:d.frase?d.frase(e):''};});
+  return {id:m.id,nome:n,especie:esp===n?'':esp,nature:m.nature||'',casa:r.home,agora:r.area||r.home,emCasa:(r.area||r.home)===r.home,
+    humor:FICHA_HUMOR[r.mood]||FICHA_HUMOR.calm,rosto:fichaRosto(r),coracoes:Math.max(0,Math.min(5,Math.floor((+r.affinity||0)/20))),
+    amigos:tres(amigos,1),rivais:tres(rivais,-1),vitorias:r.wins||0,derrotas:r.losses||0,lembrancas:lem,card:/^[a-z0-9-]+$/.test(m.eq||'')?m.eq:''};
+}
+function fichaDia(dia,hoje){
+  var a=String(dia||'').split('-').map(Number),h=String(hoje||'').split('-').map(Number);if(a.length!==3||!a[0])return '';
+  var n=Math.round((Date.UTC(h[0],h[1]-1,h[2])-Date.UTC(a[0],a[1]-1,a[2]))/864e5);
+  return n===0?'Hoje':n===1?'Ontem':a[2]+' '+['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][a[1]-1]+(a[0]!==h[0]?' '+a[0]:'');
+}
+/* o painel. o = {base, nomes, mapa, pronto(), dados(), retratoCru(m), card(slug), aoAbrir(m), aoFechar(m)} */
+function criaFicha(o){
+  var dialog=document.createElement('dialog'),aberta=false,quem=null,RET=null;
+  dialog.id='rancho-ficha';dialog.className='rancho-diario rancho-ficha';dialog.setAttribute('aria-labelledby','ficha-nome');
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+  function junta(p){for(var i=1;i<arguments.length;i++)if(arguments[i])p.appendChild(arguments[i]);return p;}
+  /* os retratos só são baixados quando uma ficha abre */
+  function retratos(){if(!RET)RET=fetch(o.base+'ficha/retratos.json').then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){RET=null;return {};});return RET;}
+  function retrato(m,rosto){
+    var c=el('span','fi-ret');c.setAttribute('aria-hidden','true');
+    function cru(){c.replaceChildren(o.retratoCru(m));c.classList.add('cru');}
+    if(m.ret){   /* entrou pelo [+] ou evoluiu no card: retrato direto do PMD SpriteCollab, com a expressão quando ela existe */
+      var l=/\/Normal\.png$/.test(m.ret)?rosto.map(function(e){return m.ret.replace(/Normal\.png$/,e+'.png');}):[];if(l.indexOf(m.ret)<0)l.push(m.ret);
+      var im=el('img');im.alt='';im.onerror=function(){l.length?im.src=l.shift():cru();};im.src=l.shift();c.appendChild(im);return c;}
+    retratos().then(function(t){var q=Object.prototype.hasOwnProperty.call(t,m.id)&&t[m.id];if(!q){cru();return;}
+      var k=0;rosto.some(function(e){var i=FICHA_EMO.indexOf(e);return i>=0&&(q[1]>>i&1)?(k=i,true):false;});
+      var i=el('i');i.style.backgroundImage='url('+o.base+'img/ficha/'+q[0]+')';i.style.backgroundPosition=(k%4)*100/3+'% '+Math.floor(k/4)*100/3+'%';i.dataset.rosto=FICHA_EMO[k];c.replaceChildren(i);});
+    return c;
+  }
+  function lugar(rotulo,a,cls){var q=el('div',cls),mini=document.querySelector('.reserva [data-ir="'+a+'"] img');
+    if(mini){var im=el('img');im.alt='';im.src=mini.src;q.appendChild(im);}
+    return junta(q,junta(el('div'),el('small','',rotulo),el('b','',o.nomes[a]||'Rancho')));}
+  function gente(t,l){if(!l.length)return null;var g=el('div','fi-gr'),h=el('h3','fi-t',t),ul=el('ul');
+    l.forEach(function(p){ul.appendChild(junta(el('li','fi-q'),retrato(p.m,['Normal']),el('span','',p.nome)));});return junta(g,h,ul);}
+  function monta(m){
+    var f=fichaDoMorador(m,o.dados());if(!f)return false;
+    var x=el('button','diario-x','×');x.type='button';x.setAttribute('aria-label','Fechar ficha');x.onclick=fecha;
+    var h=el('h2','',f.nome);h.id='ficha-nome';
+    var sub=[f.especie,f.nature&&'Nature '+f.nature].filter(Boolean).join(' · '),cor=el('span','fi-cor');cor.setAttribute('role','img');cor.setAttribute('aria-label',f.coracoes+' de 5 corações');
+    for(var i=0;i<5;i++)cor.appendChild(el('i',i<f.coracoes?'':'v'));
+    var amg=gente('Amigos',f.amigos),riv=gente('Rivais',f.rivais),lem=el('div','fi-bl'),card=f.card&&o.card(f.card),total=f.vitorias+f.derrotas;
+    lem.appendChild(el('h3','fi-t','Lembranças'));
+    if(f.lembrancas.length){var ul=el('ul','fi-mem');f.lembrancas.forEach(function(e){var t=el('time','',e.dia);t.dateTime=e.data;ul.appendChild(junta(el('li'),t,el('span','',e.texto)));});lem.appendChild(ul);}
+    else lem.appendChild(el('p','fi-nota','As próximas lembranças aparecem aqui.'));
+    var a=null;if(card){a=el('a','fi-card','Trainer Card · '+card+' ›');a.href=o.base+'regiao/'+f.card+'.html';}
+    function n(q,um,mais){return q+' '+(q===1?um:mais);}
+    dialog.replaceChildren(
+      junta(el('div','fi-top'),retrato(m,f.rosto),junta(el('div'),h,sub?el('p','',sub):null,el('span','fi-hum',f.humor)),x),
+      f.emCasa?junta(el('div','fi-lug'),lugar('Em casa',f.casa,'um')):junta(el('div','fi-lug'),lugar('Mora em',f.casa),lugar('Agora em',f.agora)),
+      junta(el('div','fi-bl fi-lin'),el('h3','fi-t','Amizade com você'),cor));
+    if(amg||riv)dialog.appendChild(junta(el('div','fi-bl fi-gente'),amg,riv));
+    /* o meio desta linha é o lugar da medalha individual do Dojo (Fase 4) */
+    junta(dialog,junta(el('div','fi-bl fi-lin fi-dojo'),el('h3','fi-t','Dojo'),el('span','fi-dj',total?n(f.vitorias,'vitória','vitórias')+' · '+n(f.derrotas,'derrota','derrotas'):'Ainda não lutou')),lem,a);
+    dialog.scrollTop=0;return true;
+  }
+  function poe(){if(aberta)dialog.style.setProperty('--diario-top',Math.max(12,Math.min(o.mapa.getBoundingClientRect().top,innerHeight-380))+'px');}
+  function abre(m){
+    if(aberta||!o.pronto()||!monta(m))return false;
+    if(!dialog.isConnected)document.body.appendChild(dialog);
+    aberta=true;quem=m;o.aoAbrir(m);poe();
+    if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');
+    dialog.querySelector('.diario-x').focus({preventScroll:true});return true;
+  }
+  function fecha(){
+    if(!aberta)return;var m=quem;aberta=false;quem=null;
+    if(dialog.open&&dialog.close)dialog.close();else dialog.removeAttribute('open');
+    var f=o.aoFechar(m);if(f&&f.isConnected)f.focus({preventScroll:true});
+  }
+  dialog.addEventListener('cancel',function(e){e.preventDefault();fecha();});
+  dialog.addEventListener('click',function(e){if(e.target===dialog){var r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)fecha();}});
+  addEventListener('resize',poe,{passive:true});addEventListener('scroll',poe,{passive:true});
+  return {abre:abre,fecha:fecha,aberta:function(){return aberta;},quem:function(){return quem;}};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={fichaDoMorador:fichaDoMorador,fichaRosto:fichaRosto,fichaDia:fichaDia,HUMOR:FICHA_HUMOR,EMO:FICHA_EMO};

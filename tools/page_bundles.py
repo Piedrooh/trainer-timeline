@@ -72,8 +72,8 @@ def bundles(root):
             source=ranch_thumbs(root,source)
             # The script selects the current hash; avoid fetching Posto first on direct habitat links.
             source=re.sub(r'(<img class="chao") src="img/reserva/[^"]+"',r'\1 fetchpriority="high" decoding="async"',source)
-        # Expedições (aba e mapas) e Mapa da reserva: arquivos próprios, com a versão no endereço
-        source=re.sub(r'((?:expedicoes/(?:expedicoes|explorar)|mapa-reserva/mapa)\.(?:js|css))(?:\?v=[0-9a-f]+)?"',lambda m:m[1]+'?v='+hashlib.md5((root/m[1]).read_bytes()).hexdigest()[:8]+'"',source)
+        # Expedições (aba e mapas), Mapa da reserva e ficha do morador: arquivos próprios, com a versão no endereço
+        source=re.sub(r'((?:expedicoes/(?:expedicoes|explorar)|mapa-reserva/mapa|ficha/ficha)\.(?:js|css))(?:\?v=[0-9a-f]+)?"',lambda m:m[1]+'?v='+hashlib.md5((root/m[1]).read_bytes()).hexdigest()[:8]+'"',source)
         p.write_text(source,encoding='utf-8')
     return {cssname,*assets.values()}
 if __name__=='__main__':print('Page bundles:',', '.join(sorted(bundles(Path(__file__).resolve().parent.parent))))
