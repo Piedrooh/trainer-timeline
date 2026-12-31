@@ -17,3 +17,9 @@ Os 13 mapas são recortes de um mapa-múndi único, por isso as trilhas e as bor
 O site de antes é o commit `a96f57b`. Fazer `git revert` do commit dos mapas (`1ab8556`) e rodar `redesign.py` e `pwa.py`.
 
 Sombras: a sombra de contato acompanha o contorno da base da peça (tocos, cercas vivas, palmeiras baixas e troncos do Vulcão), para nada parecer flutuar.
+
+## Lancha do Lago (31/12)
+
+- Pedido e conceito aprovados pelo Bruno: lancha azul, sem o efeito de gota.
+- Arte: `tools/pixel-boats/motorboat.png` (Pixel Boats, MinZinn, CC BY 4.0, crédito na página) e espuma da folha do Lunick. `python3 tools/barco.py`, na raiz, gera `img/reserva/barco/*.webp`, põe `cenas.lago.barco` (lugar, ângulo e base do casco por quadro) e abre a grama das ilhotas em `m.b` (só pé de árvore e pedra seguram). Rodar por último ao remontar as cenas, depois do `fundo_lago.py`.
+- Jogo (`tt.js`, bloco "Lancha do Lago"): `EU.nav=1` enquanto navega, e `pode()` passa a usar `navega()` (água com espaço para o casco). O toque na água navega, o toque na terra encosta e desce; setas, E e a plaquinha Subir/Descer também valem. Quem nada abre caminho. O companheiro espera na margem (`ilhado`) e volta a seguir quando dá para chegar no treinador. A lancha volta ao deque ao trocar de mapa ou de treinador.
