@@ -30,3 +30,7 @@ Quem só tem o rosto normal (13 moradores) mostra esse rosto com o ícone da emo
 ## O que cada rosto quer dizer (revisão de 31/12)
 
 `ROSTO` em tools/tt.js: Feliz = contente (`alegria`, `nota`); Alegre = festa, carinho, vitória (`musica`, `coracao`); Surpreso = foi chamado ou levou susto (`emocao`); Inspirado = curioso (`curioso`); Preocupado = dúvida, espera, solidão (`duvida`); Atordoado = molhado, sem graça, fugindo (`suor`); Suspirando = cansado ou com calor (`cansado`, `sono`) e, com o z no canto, dormindo (`dorme`); Determinado = pronto para lutar, aquecendo (`batalha`); Bravo = briga (`raiva`); Com dor = perdeu ou tropeçou (`dor`). `ICONE` diz qual ícone usam os sentidos que não têm um só deles. O rosto do balão é o mesmo que a ficha mostra para aquele humor.
+
+## Corpo na cor do rosto (31/12)
+
+Vileplume, Slowbro, Jynx, Exploud e Walrein que entram pelo [+] andam com a folha da mesma versão do retrato (`TT_COR` e `ttCorpo` em tools/tt.js; Bruno: "Trocar os cinco"). Quadros, tempos e contorno são iguais aos da folha comum, só a cor muda. Machamp e Hitmonchan já combinavam e não têm essa folha. Shiny segue na folha comum. Nada é salvo: só o endereço muda.

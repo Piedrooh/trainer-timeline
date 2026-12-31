@@ -49,4 +49,13 @@ with open('docs/retratos-creditos.md', 'w', encoding='utf-8') as f:
             c = l.split('\t')
             if c[2] == 'CUR' and nomes.get(c[1], c[1]) not in quem: quem.append(nomes.get(c[1], c[1]))
         f.write(f'| {tr["%04d" % int(d)]["name"]} | portrait/{p} | {", ".join(quem)} |\n')
+    # e o corpo da mesma versão (TT_COR em tools/tt.js); a PASTA precisa ter também sprite/
+    cor = re.findall(r'(\d+):1', re.search(r'var TT_COR=\{(.*?)\};', open('tools/tt.js', encoding='utf-8').read())[1])
+    f.write('\n## Corpo na cor do rosto\n\n| Pokémon | Pasta | Artistas |\n| --- | --- | --- |\n')
+    for d in cor:
+        p = '%04d/%s' % (int(d), dict(alt)[d]); quem = []
+        for l in open(f'{S}/sprite/{p}/credits.txt', encoding='utf-8').read().splitlines():
+            c = l.split('\t')
+            if c[2] == 'CUR' and nomes.get(c[1], c[1]) not in quem: quem.append(nomes.get(c[1], c[1]))
+        f.write(f'| {tr["%04d" % int(d)]["name"]} | sprite/{p} | {", ".join(quem)} |\n')
 print(len(out), 'moradores,', sum(os.path.getsize('img/ficha/' + v[0]) for v in out.values()) // 1024, 'KB; com menos de 16:', [(i, c[2]) for i, c in cred.items() if c[2] < 16]); print(', '.join(todos))
