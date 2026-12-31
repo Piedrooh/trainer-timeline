@@ -1,6 +1,6 @@
 var ERROS=[];
 /* ?medir também lista os erros da página e os arquivos que não carregaram */
-  if(/[?&]medir/.test(location.search)){window.addEventListener('error',function(e){var t=e.target&&e.target!==window&&(e.target.src||e.target.href);ERROS.push(t?'arquivo: '+String(t).replace(location.origin,''):(e.message||'erro')+(e.lineno?' @'+e.lineno:''));},true);
+  if(/[?&]medir/.test(location.search)){(new URLSearchParams(location.search).get('tira')||'').split(',').forEach(function(k){if(k)document.documentElement.classList.add('tira-'+k);});window.addEventListener('error',function(e){var t=e.target&&e.target!==window&&(e.target.src||e.target.href);ERROS.push(t?'arquivo: '+String(t).replace(location.origin,''):(e.message||'erro')+(e.lineno?' @'+e.lineno:''));},true);
     window.addEventListener('unhandledrejection',function(e){ERROS.push('promessa: '+(e.reason&&e.reason.message||e.reason));});
     var ce=console.error;console.error=function(){try{ERROS.push('console: '+[].map.call(arguments,function(a){return a&&a.stack?String(a.stack).split('\n').slice(0,2).join(' | '):String(a);}).join(' '));}catch(x){}return ce.apply(console,arguments);};
     var cw=console.warn;console.warn=function(){try{ERROS.push('aviso: '+[].map.call(arguments,String).join(' '));}catch(x){}return cw.apply(console,arguments);};}
@@ -92,6 +92,91 @@ document.addEventListener('click',function(e){
   if(im){im.src=c[2];im.style.cssText=c[3];mon.classList.add('mflash');setTimeout(function(){mon.classList.remove('mflash');},400);}
   if(sp)sp.textContent=c[0]==='normal'?b.dataset.n:b.dataset.n+' tipo '+c[1];
 });
+
+/* início: lava lamp */
+(function(){
+  var bg=document.querySelector('.home .bg');if(!bg)return;
+  var lv=document.createElement('div');lv.className='lava';lv.innerHTML='<i></i><i></i><i></i><i></i>';bg.insertBefore(lv,bg.firstChild);
+  /* a cor do fundo dá uma volta completa a cada 3 minutos, em passos de 1 grau */
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var h=0;
+  setInterval(function(){if(document.hidden)return;h=(h+1)%360;bg.style.setProperty('--hue',h+'deg');},500);
+})();
+
+/* início: dois Pokémon do time frente a frente no topo, parados, só com a animação de espera da própria sprite (PMD);
+   de tempos em tempos um some aos poucos e outro do time aparece no lugar */
+(function(){
+  var h=document.querySelector('.home .hero[data-duo]');if(!h)return;
+  var l=h.dataset.duo.split(',').filter(Boolean).map(function(x){var p=x.split('|');return {u:p[0],w:+p[1],h:+p[2],n:+p[3],ms:+p[4]};});if(l.length<3)return;
+  var box=document.createElement('div');box.className='duo-bg';box.setAttribute('aria-hidden','true');h.insertBefore(box,h.firstChild);
+  var lados=[0,1].map(function(i){var d=document.createElement('i');d.className='pk '+(i?'dr':'dl');box.appendChild(d);return {el:d,f:0,t:0,s:null};}),agora=[-1,-1];
+  var calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function sorteia(i){var n;do{n=Math.floor(Math.random()*l.length)}while(n===agora[0]||n===agora[1]);agora[i]=n;return l[n];}
+  function desenha(L,i){var s=L.s;if(!s)return;var k=L.k;L.el.style.backgroundPosition=(-L.f*s.w*k)+'px '+(-i*s.h*k)+'px';}
+  function poe(i){
+    var L=lados[i],s=sorteia(i),im=new Image();
+    im.onload=function(){L.el.style.opacity=0;setTimeout(function(){
+      var alvo=innerWidth<600?96:150,k=Math.max(2,Math.min(4,Math.round(alvo/s.h)));
+      L.s=s;L.k=k;L.f=0;L.el.style.width=s.w*k+'px';L.el.style.height=s.h*k+'px';
+      L.el.style.backgroundImage='url('+s.u+')';L.el.style.backgroundSize=(s.w*s.n*k)+'px '+(s.h*2*k)+'px';
+      desenha(L,i);clearInterval(L.t);if(!calmo&&s.n>1)L.t=setInterval(function(){if(document.hidden)return;L.f=(L.f+1)%s.n;desenha(L,i);},s.ms);
+      L.el.style.opacity='';},700);};
+    im.src=s.u;
+  }
+  poe(0);poe(1);
+  var vez=0;setInterval(function(){if(!document.hidden){poe(vez);vez=1-vez;}},9000);
+})();
+
+/* início: alguns Pokémon do time passeando pela página, atrás do conteúdo, com a animação de andar (PMD);
+   andam em uma das 8 direções, às vezes param, e de tempos em tempos um vai embora e outro chega */
+(function(){
+  var h=document.querySelector('.home .hero[data-walk]');if(!h||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var l=h.dataset.walk.split(',').filter(Boolean).map(function(x){var p=x.split('|');return {u:p[0],w:+p[1],h:+p[2],n:+p[3],iu:p[4],iw:+p[5],ih:+p[6],in_:+p[7],ims:+p[8]};});
+  if(l.length<4)return;
+  var bg=document.querySelector('.home .bg'),lay=document.createElement('div');lay.className='walkers';lay.setAttribute('aria-hidden','true');
+  (bg&&bg.parentNode?bg.parentNode.insertBefore(lay,bg.nextSibling):document.body.appendChild(lay));
+  var D=[[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]],quantos=innerWidth<600?3:5,ws=[],usados={};
+  function k(){return innerWidth<600?1.5:2;}
+  function sorteia(){var s,t=0;do{s=l[Math.floor(Math.random()*l.length)];t++}while(usados[s.u]&&t<40);usados[s.u]=1;return s;}
+  function novo(){
+    var s=sorteia(),el=document.createElement('i'),z=k();el.className='wk';lay.appendChild(el);
+    var W={s:s,el:el,z:z,x:Math.random()*(innerWidth-s.w*z),y:innerHeight*(.25+Math.random()*.7)-s.h*z,d:Math.floor(Math.random()*8),f:0,ft:0,para:0,muda:2+Math.random()*4,v:26+Math.random()*16,vai:0};
+    var im=new Image();im.onload=function(){el.style.opacity='';};im.src=s.u;
+    el.style.opacity=0;anda(W);ws.push(W);return W;
+  }
+  function anda(W){var s=W.s,z=W.z;W.el.style.width=s.w*z+'px';W.el.style.height=s.h*z+'px';W.el.style.backgroundImage='url('+s.u+')';W.el.style.backgroundSize=(s.w*s.n*z)+'px '+(s.h*8*z)+'px';W.parado=0;}
+  function para(W){var s=W.s,z=W.z,lado=D[W.d][0]<0?1:0;W.el.style.width=s.iw*z+'px';W.el.style.height=s.ih*z+'px';W.el.style.backgroundImage='url('+s.iu+')';W.el.style.backgroundSize=(s.iw*s.in_*z)+'px '+(s.ih*2*z)+'px';W.parado=1;W.lado=lado;W.f=0;}
+  function desenha(W){
+    var s=W.s,z=W.z,el=W.el,bp,tr;
+    if(W.parado){bp=(-W.f*s.iw*z)+'px '+(-W.lado*s.ih*z)+'px';tr='translate3d('+Math.round(W.x+(s.w-s.iw)*z/2)+'px,'+Math.round(W.y+(s.h-s.ih)*z)+'px,0)';}
+    else{bp=(-W.f*s.w*z)+'px '+(-W.d*s.h*z)+'px';tr='translate3d('+Math.round(W.x)+'px,'+Math.round(W.y)+'px,0)';}
+    if(bp!==W.bp){el.style.backgroundPosition=bp;W.bp=bp;}if(tr!==W.tr){el.style.transform=tr;W.tr=tr;}
+  }
+  for(var i=0;i<quantos;i++)novo();
+  var t0=performance.now();
+  function passo(t){
+    if(document.hidden){t0=t;requestAnimationFrame(passo);return;}
+    if(t-t0<30){requestAnimationFrame(passo);return;}
+    var dt=Math.min(.1,(t-t0)/1000);t0=t;
+    if(!document.hidden){
+      for(var i=ws.length-1;i>=0;i--){var W=ws[i],s=W.s,z=W.z;
+        W.ft+=dt;var fr=W.parado?s.ims/1000:.11;if(W.ft>=fr){W.ft=0;W.f=(W.f+1)%(W.parado?s.in_:s.n);}
+        if(W.parado){W.para-=dt;if(W.para<=0){anda(W);W.muda=2+Math.random()*4;}}
+        else{
+          var dd=D[W.d],m=dd[0]&&dd[1]?.7071:1;W.x+=dd[0]*m*W.v*dt;W.y+=dd[1]*m*W.v*dt;W.muda-=dt;
+          var mx=innerWidth-s.w*z,my=innerHeight-s.h*z,fora=W.x<-4||W.x>mx+4||W.y<innerHeight*.15||W.y>my+4;
+          if(W.vai){if(W.x<-s.w*z-20||W.x>innerWidth+20||W.y<-s.h*z-20||W.y>innerHeight+20){W.el.remove();delete usados[s.u];ws.splice(i,1);novo();continue;}}
+          else if(fora){W.x=Math.max(-4,Math.min(mx+4,W.x));W.y=Math.max(innerHeight*.15,Math.min(my+4,W.y));var cx=innerWidth/2-W.x,cy=innerHeight*.6-W.y;W.d=[2,1,0,7,6,5,4,3][Math.round((Math.atan2(cy,cx)/Math.PI*4+8))%8];W.muda=1.5+Math.random()*3;}
+          else if(W.muda<=0){if(Math.random()<.35){W.para=1.5+Math.random()*3;para(W);}else{W.d=(W.d+[1,-1,2,-2,0][Math.floor(Math.random()*5)]+8)%8;W.muda=2+Math.random()*4;}}
+        }
+        desenha(W);
+      }
+    }
+    requestAnimationFrame(passo);
+  }
+  requestAnimationFrame(passo);
+  setInterval(function(){if(document.hidden||!ws.length)return;var cand=ws.filter(function(w){return !w.vai});if(!cand.length)return;var W=cand[Math.floor(Math.random()*cand.length)];if(W.parado)anda(W);W.vai=1;W.d=W.x<innerWidth/2?6:2;},14000);
+})();
 
 /* Rancho: em cada área, os Pokémon dela andam dentro do cenário, param às vezes e mostram o apelido ao toque */
 (function(){
@@ -2040,4 +2125,191 @@ function RanchV3(profiles, options) {
     try{passoJogo(dt);passoMenu(dt);passoBarco();}catch(er){console.error(er);acabaJogo();fechaMenu();}
     _c('jogo');
   })(t0);
+})();
+(function(){
+  var dd=document.getElementById('time-dados');if(!dd)return;
+  var INFO=JSON.parse(dd.textContent),REG=INFO.r,boards=[].slice.call(document.querySelectorAll('section#card,section#hof'));if(!boards.length)return;
+  var QUEM=null,TESTE=/[?&]tt-teste/.test(location.search),ADD=[],ED={},EDITOR=TESTE;
+  /* o nome fica no último filho: em alguns cards há a Mega Stone entre o retrato e o nome */
+  function lab(s){return s.lastElementChild;}
+  function slots(b){return [].slice.call(b.querySelectorAll('div[style^="width:136px;display:flex;flex-direction:column"]'));}
+  function hofs(b){return [].slice.call(b.querySelectorAll('div[style*="justify-content:space-between;align-items:flex-end"] > div, div[style*="justify-content:space-around;align-items:flex-end"] > div'));}
+  var VAZIO='<div style="width:120px;height:120px;display:flex;align-items:center;justify-content:center;font-size:48px;color:#5878C0">?</div>';
+  /* guarda o estado original de cada quadradinho, para refazer o card do zero a cada mudança */
+  /* a lista de quadradinhos é guardada uma vez só: mexer no style muda o texto do atributo e a busca por ele deixa de achar (era o bug do Spyro sumindo) */
+  boards.forEach(function(b){b._L=slots(b);b._H=hofs(b);slots(b).forEach(function(s){var l=lab(s);s._w=s.firstElementChild.innerHTML;s._l=l.textContent;s._ls=l.getAttribute('style');s._cheio=!!s.firstElementChild.querySelector('img.pk');
+      s._st=s.getAttribute('style');s._html=s.innerHTML;s._win=s.firstElementChild.cloneNode(false).outerHTML;s._lab=l.cloneNode(false).outerHTML;});
+    hofs(b).forEach(function(h){h._h=h.innerHTML;h._s=h.getAttribute('style');});});
+  var PARTY=document.querySelector('#pokemon .party'),CONT=document.querySelector('#pokemon h2 b');
+  var MONS=PARTY?[].slice.call(PARTY.querySelectorAll('.mon')).map(function(m){var b=m.querySelector('.bar b'),y=m.querySelector('.say');return {el:m,ape:b?b.textContent:'',say:y?y.textContent:''};}):[],CONT0=CONT?+CONT.textContent:0;
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function secao(){if(!PARTY)return;
+    [].slice.call(PARTY.querySelectorAll('.mon.tt-novo')).forEach(function(m){m.remove();});var n=CONT0;
+    MONS.forEach(function(o){var e=ED[ttSlug(o.ape)],b=o.el.querySelector('.bar b'),y=o.el.querySelector('.say');o.el.style.display='';if(b)b.textContent=o.ape;if(y)y.textContent=o.say;
+      var sp=o.el.querySelector('.spr'),es=o.el.querySelector('.bar span:not(.chips)');if(sp){if(o.sp===undefined){o.sp=sp.innerHTML;o.es=es?es.textContent:'';}sp.innerHTML=o.sp;if(es)es.textContent=o.es;}
+      if(!e)return;if(e.oculto){o.el.style.display='none';n--;return;}if(b&&e.apelido)b.textContent=e.apelido;if(y&&e.ins)y.textContent=e.ins;
+      if(e.dex&&sp){var pe={dex:e.dex,sid:e.sid,f:e.f,fm:e.fm,shiny:e.shiny!==undefined?!!e.shiny:/alt="Shiny /.test(o.sp)},pa=(INFO.d3?'ani':'gen5ani')+(pe.shiny?'-shiny':'');
+        sp.innerHTML='<img src="'+ttSprite3(pe,pa)+'" alt="'+esc((pe.shiny?'Shiny ':'')+e.nome)+'" loading="lazy" style="image-rendering:pixelated;max-width:130px;max-height:124px" onerror="this.src=\''+ttRetrato(pe)+'\';this.style.width=\'96px\'">';if(es)es.textContent=e.nome;}});
+    ADD.forEach(function(p){var pasta=(INFO.d3?'ani':'gen5ani')+(p.shiny?'-shiny':''),d=document.createElement('div');d.className='mon reveal in tt-novo';
+      d.innerHTML='<div class="spr"><img src="'+ttSprite3(p,pasta)+'" alt="'+esc((p.shiny?'Shiny ':'')+p.nome)+'" loading="lazy" style="image-rendering:pixelated;max-width:130px;max-height:124px" onerror="this.src=\''+ttRetrato(p)+'\';this.style.width=\'96px\'"></div>'+
+        '<div class="bar">'+(p.shiny?'<span class=chips><i class="chip sh">Shiny</i></span>':'')+'<b>'+esc(p.apelido||p.nome)+'</b><span>'+esc(p.nome)+'</span></div>'+(p.ins?'<p class="say">'+esc(p.ins)+'</p>':'');
+      PARTY.appendChild(d);n++;});
+    if(CONT)CONT.textContent=n;}
+  function shinyOrig(s){return /<img class="pk"[^>]*alt="Shiny /.test(s._html||'');}
+  function evoP(e,s){return {dex:e.dex,nome:e.nome,sid:e.sid,f:e.f,fm:e.fm,shiny:e.shiny!==undefined?e.shiny:shinyOrig(s)};}
+  function ultimo(l){var u=-1;l.forEach(function(s,i){if(s._cheio)u=i;});return u;}
+  function rotulo(s,t,cinza){var l=lab(s);l.textContent=t;l.setAttribute('style',(s._ls||'').replace(/;?color:#8098D0/,'')+(cinza?';color:#8098D0':';white-space:nowrap'));}
+  /* cria quadradinhos que faltam (até 12), copiando o último; no Hall of Fame entram na mesma fileira */
+  function extra(L,H,quer){
+    while(L.length<quer){var ref=L[L.length-1],row=ref.parentNode;
+      if(row.querySelectorAll(':scope > div').length>=6){var nr=row.cloneNode(false);nr.classList.add('tt-extra');row.parentNode.insertBefore(nr,row.nextSibling);row=nr;}
+      var n=ref.cloneNode(false);n.classList.add('tt-extra');n.setAttribute('style',ref._st);n.innerHTML=ref._win+ref._lab;n.firstElementChild.innerHTML=VAZIO;n._w=VAZIO;n._l='???';n._ls=ref._ls;n._st=ref._st;n._win=ref._win;n._lab=ref._lab;n._html=n.innerHTML;n._cheio=false;row.appendChild(n);L.push(n);}
+    while(H.length&&H.length<quer){var hrow=H[H.length-1].parentNode,hn=document.createElement('div');hn.className='tt-extra';hn._s='display:block';hn._h='';hn.setAttribute('style','display:block');hrow.appendChild(hn);H.push(hn);}
+  }
+  /* a placa (card ou Hall of Fame) encolhe quando sobram fileiras vazias, para não ficar mapa sobrando embaixo (Bruno, 29/12) */
+  function coluna(b){var f=b.querySelector('.fit');if(!f)return null;var root=f.firstElementChild&&f.firstElementChild.firstElementChild;if(!root)return null;
+    var c=[].filter.call(root.children,function(x){return x.style.flexDirection==='column';})[0];return c?{f:f,root:root,col:c}:null;}
+  function mede(c){var h0=c.col.style.height;c.col.style.height='auto';var v=c.col.offsetHeight;c.col.style.height=h0;return v;}
+  function encolhe(b){var c=coluna(b);if(!c||!b._h0)return;
+    [].forEach.call(c.col.querySelectorAll('.win'),function(w){if(w._hh===undefined)w._hh=w.style.height;var pisos=[].filter.call(w.children,function(x){return x.style.position==='relative';});
+      if(pisos.length>1)w.style.height=pisos.some(function(x){return x.style.display==='none';})?'auto':w._hh;});
+    var h=Math.round(Math.min(b._h0,mede(c)+b._sobra)),px=h+'px';c.col.style.height=px;c.root.style.height=px;c.f.firstElementChild.style.height=px;c.f.dataset.h=h;
+    var s=Math.min(1,c.f.clientWidth/(+c.f.dataset.w||960));c.f.style.height=(h*s)+'px';}
+  boards.forEach(function(b){var c=coluna(b);if(c){b._h0=+c.f.dataset.h;b._sobra=Math.max(0,b._h0-mede(c));}});
+  /* Hall of Fame: se a fileira não couber, diminui todos por igual */
+  function cabe(H){var rows=[];H.forEach(function(h){var r=h.parentNode;if(r&&rows.indexOf(r)<0)rows.push(r);});
+    /* poucos Pokémon ficam juntos no centro, com o espaço de um time de 6, em vez de esticar a fileira (Bruno, 29/12) */
+    rows.forEach(function(r){var k=[].slice.call(r.children).filter(function(c){return c.style.display!=='none';});k.forEach(function(c){c.style.zoom='';});
+      var v=k.filter(function(c){return c.style.visibility!=='hidden';}),w=0;v.forEach(function(c){w+=c.offsetWidth;});
+      var med=v.length?w/v.length:0,gap=Math.max(0,(r.clientWidth-6*med)/5);
+      r.style.justifyContent='center';r.style.columnGap=Math.round(gap)+'px';
+      var tot=w+gap*Math.max(0,v.length-1),f=tot>r.clientWidth&&tot?r.clientWidth/tot*.97:1;if(f<1){r.style.columnGap='0px';f=w>r.clientWidth?r.clientWidth/w*.97:1;if(f<1)k.forEach(function(c){c.style.zoom=f.toFixed(3);});}});}
+  function retratoAdd(p){return '<img class="pk" src="'+ttRetrato(p)+'" alt="'+(p.shiny?'Shiny ':'')+p.nome+'" style="width:120px;height:120px;image-rendering:pixelated">';}
+  function spriteAdd(p){var ns=ttFormaNossa(p.fm)&&p.sid==='mewtwo',a=(p.shiny?'-shiny':''),b='https://play.pokemonshowdown.com/sprites/',l=[b+(INFO.d3?'ani':'gen5ani')+a+'/'+p.sid+'.gif',b+'ani'+a+'/'+p.sid+'.gif',b+'dex'+a+'/'+p.sid+'.png',ttRetrato(p)];if(ns)l=[ttParado(p),ttRetrato(p)];   /* Mewtwo de armadura e de capa não existem no Showdown */
+    return '<div style="position:relative;display:flex;align-items:flex-end;justify-content:center"><div style="position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);width:60px;height:10px;border-radius:50%;background:rgba(0,0,0,.38)"></div><img class="pk" src="'+l[0]+'" data-alt="'+l.slice(1).join(' ')+'" alt="'+p.sid+' animated sprite" style="position:relative;image-rendering:pixelated;max-height:118px;max-width:136px;transform:scale(1.25);transform-origin:50% 100%" onerror="var a=(this.dataset.alt||\'\').split(\' \').filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join(\' \');this.src=a[0];}else this.style.display=\'none\'"></div>';}
+  /* monta o card do zero: tira os removidos, puxa os seguintes para frente, põe os novos e o [+] logo depois do último (Bruno, 29/12) */
+  function desenha(){secao();
+    [].slice.call(document.querySelectorAll('.tt-extra')).forEach(function(x){x.remove();});
+    boards.forEach(function(b,bi){
+      if(!b._L.length)return;   /* card sem quadradinhos de time (Piedro) */
+      var L=b._L.slice(),H=b._H.slice(),u0=ultimo(L),it=[];
+      L.forEach(function(s,i){if(i>u0||!s._cheio)return;var e=ED[ttSlug(s._l)];if(e&&e.oculto)return;   /* quadradinho vazio (???) não entra: os seguintes sobem (Bruno, 29/12) */
+        if(e&&e.dex){it.push({add:evoP(e,s),evo:1,l:s._l,nome:e.apelido||s._l,cheio:true});return;}   /* evoluiu: retrato e sprite da nova espécie, no mesmo lugar */
+        it.push({html:s._html,st:s._st,l:s._l,nome:e&&e.apelido||s._l,cheio:s._cheio,ls:s._ls,hh:H[i]?H[i]._h:'',hs:H[i]?H[i]._s:''});});
+      ADD.forEach(function(p){it.push({add:p,nome:p.apelido||p.nome,cheio:true});});
+      it=it.slice(0,12);var n=it.length,mais=EDITOR&&bi===0&&n<12;
+      extra(L,H,Math.min(12,n+(mais?1:0)));
+      L.forEach(function(s,i){s.classList.remove('tt-mais');s._add=null;s._orig=null;
+        var q=it[i],vis=q||(mais&&i===n);
+        if(!q||q.add){s.setAttribute('style',s._st);s.innerHTML=s._win+s._lab;s.firstElementChild.innerHTML=q?retratoAdd(q.add):VAZIO;if(q&&q.evo)s._orig=q.l;else if(q)s._add=q.add;}
+        else{s.setAttribute('style',q.st);s.innerHTML=q.html;s._orig=q.l;}
+        s.style.visibility=vis?'':'hidden';
+        if(!q){rotulo(s,'???',true);return;}
+        rotulo(s,q.nome,!q.cheio);});
+      H.forEach(function(h,i){var q=it[i];h.style.zoom='';
+        if(!q){h.innerHTML=h._h;h.setAttribute('style',h._s);h.style.visibility='hidden';h.style.display='none';return;}
+        if(q.add){h.setAttribute('style','width:136px;display:flex;justify-content:center');h.innerHTML=spriteAdd(q.add);}
+        else{h.setAttribute('style',q.hs);h.innerHTML=q.hh;}
+        h.style.visibility='';});
+      /* fileira sem nada visível some de vez, para o card não ficar com buraco */
+      [L,H].forEach(function(G){var rs=[];G.forEach(function(x){if(rs.indexOf(x.parentNode)<0)rs.push(x.parentNode);});
+        rs.forEach(function(r){var vis=[].some.call(r.children,function(c){return G.indexOf(c)>=0&&c.style.visibility!=='hidden';});if(r._d===undefined)r._d=r.style.display;r.style.display=vis?r._d:'none';
+          if(G===H){var piso=r.parentNode;if(piso._d===undefined)piso._d=piso.style.display;piso.style.display=vis?piso._d:'none';}});});   /* no Hall of Fame some o piso inteiro da fileira vazia */
+      requestAnimationFrame(function(){if(H.length)cabe(H);encolhe(b);});
+      if(!EDITOR||bi>0)return;
+      L.forEach(function(s,i){var w=s.firstElementChild;w.style.position='relative';
+        if(i<n&&it[i].cheio){var c=document.createElement('div');c.className='tt-canto';c.innerHTML='<button type="button" class="tt-lapis" aria-label="Editar '+esc(lab(s).textContent)+'"></button>';
+          c.firstChild.addEventListener('click',function(ev){ev.stopPropagation();abre(s);});w.appendChild(c);}
+        else if(mais&&i===n){s.classList.add('tt-mais');w.innerHTML='<button type="button" class="tt-mais-bt" aria-label="Adicionar Pokémon"><span></span></button>';rotulo(s,'NOVO');lab(s).style.color=w.classList.contains('washi')?'#A3301E':'#FFD84A';   /* Hisui: papel claro, então o [+] vai no vermelho do selo */
+          w.firstChild.addEventListener('click',function(){abre(null);});}});
+    });
+  }
+  function carrega(){return Promise.all([ttLe('time'),ttLe('edicoes')]).then(function(r){
+    ADD=r[0].filter(function(p){return p.regiao===REG;}).sort(function(a,b){return (a.criado||0)-(b.criado||0);});
+    ED={};r[1].forEach(function(e){if(e.regiao===REG)ED[ttSlug(e.original)]=e;});desenha();});}
+  /* botão de entrar no modo de edição, ao lado do título do Trainer Card */
+  /* o login fica na tela inicial (Bruno, 29/12); aqui só mostra quem está editando */
+  var h2=boards[0].querySelector('h2'),bt=document.createElement('span');bt.className='tt-entrar tt-quem';bt.hidden=true;if(h2)h2.appendChild(bt);
+  ttFb().then(function(F){F.quem(function(u){QUEM=u&&u.email;EDITOR=!!u||TESTE;bt.hidden=!u;if(u)bt.textContent='Editando como '+(u.displayName||'você').split(' ')[0];desenha();});}).catch(function(e){aviso('Não carreguei o login: '+((e&&e.message)||'erro'));});
+  function aviso(t){var a=document.createElement('div');a.className='tt-aviso';a.textContent=t;document.body.appendChild(a);setTimeout(function(){a.remove();},4200);}
+  /* janela de adicionar / editar */
+  function abre(s){
+    ttEspecies().then(function(ESP){
+      var p=s&&s._add,fixo=s&&!p,orig=fixo?(s._orig||s._l):'',e=fixo?(ED[ttSlug(orig)]||{}):{},esp=null;
+      function acha(d,fm){return ESP.filter(function(x){return x[0]===d&&(x[6]||'')===(fm||'');})[0]||ESP.filter(function(x){return x[0]===d;})[0];}
+      if(p)esp=acha(p.dex,p.fm);
+      var esp0=null,s0=fixo?(boards[0]._L.filter(function(x){return x._l===orig;})[0]||s):null;if(fixo){var alt=(s0._html.match(/<img class="pk"[^>]*alt="([^"]*)"/)||[])[1]||((s.querySelector('img.pk')||{}).alt||'');var nm=alt.replace(/^Shiny /,'').replace(/ animated sprite$/,'');
+        esp0=ESP.filter(function(x){return x[1]===nm;})[0]||ESP.filter(function(x){return nm.indexOf(x[1])>=0;}).sort(function(a,b){return b[1].length-a[1].length;})[0]||null;
+        esp=e.dex?(acha(e.dex,e.fm)||esp0):esp0;}
+      var hab0=fixo?ttAreaOriginal(INFO.hab,orig):null,habNome=hab0&&ttAreaValida(hab0[0])?TT_ANOME[hab0[0]]:'';
+      var nat=(p&&p.nature)||e.nature||(fixo&&INFO.nat[orig])||'Hardy',shiny=!!(p&&p.shiny)||(fixo&&(e.shiny!==undefined?!!e.shiny:shinyOrig(s0)));
+      var fundo=document.createElement('div');fundo.className='tt-janela';
+      fundo.innerHTML='<div class="tt-cx" role="dialog" aria-label="'+(s?'Editar Pokémon':'Adicionar Pokémon')+'"><div class="tt-tit">'+(s?'EDITAR POKéMON':'ADICIONAR POKéMON')+'</div>'+
+        '<div class="tt-corpo"><div class="tt-ret"><img alt=""><small>Retrato e sprite vêm sozinhos</small></div><div class="tt-campos">'+
+        '<label>POKéMON<input class="tt-esp" autocomplete="off" placeholder="Digite o nome em inglês"></label><div class="tt-sug" hidden></div>'+
+        '<label>APELIDO<input class="tt-ape" maxlength="16" placeholder="Digite o apelido"></label>'+
+        '<label>INSPIRAÇÃO DO APELIDO<textarea class="tt-ins" rows="2" maxlength="200" placeholder="De onde vem o nome (opcional)"></textarea></label>'+
+        '<label>NATURE<select class="tt-nat">'+TT_NATURES.slice().sort().map(function(n){return '<option>'+n+'</option>';}).join('')+'</select></label>'+
+        '<label>HABITAT NO RANCHO<select class="tt-area">'+(fixo?'<option value="keep">Habitat original'+(habNome?' — '+habNome:'')+'</option>':'')+'<option value="auto">Automático pelo tipo</option>'+Object.keys(TT_ANOME).map(function(a){return '<option value="'+a+'">'+TT_ANOME[a]+'</option>';}).join('')+'</select></label>'+
+        '<label class="tt-sh">SHINY<input type="checkbox" class="tt-shi"'+(fixo?' disabled':'')+'></label></div></div>'+
+        '<div class="tt-ran"><b>VAI PARA O RANCHO</b><span class="tt-ran-t"></span></div>'+
+        '<div class="tt-bts">'+(s?'<button type="button" class="tt-tira">TIRAR DO CARD</button>':'')+'<button type="button" class="tt-can">CANCELAR</button><button type="button" class="tt-sal">SALVAR</button></div></div>';
+      document.body.appendChild(fundo);
+      var $=function(c){return fundo.querySelector(c);},iE=$('.tt-esp'),iA=$('.tt-ape'),iN=$('.tt-nat'),iI=$('.tt-ins'),iS=$('.tt-shi'),iH=$('.tt-area'),sug=$('.tt-sug'),img=$('.tt-ret img'),ran=$('.tt-ran-t');
+      iH.value=fixo?(ttAreaValida(e.area)?e.area:'keep'):(p&&ttAreaValida(p.area)?p.area:'auto');
+      iN.value=nat;iS.checked=shiny;var M0=fixo?MONS.filter(function(o){return o.ape===orig;})[0]:null;iI.value=p?(p.ins||''):(fixo?(e.ins||(M0?M0.say:'')):'');iA.value=p?(p.apelido||''):(fixo?(e.apelido||orig):'');if(esp)iE.value=esp[1];
+      function atual(){
+        var sub=!!(fixo&&hab0&&hab0[1]&&esp&&esp===esp0);
+        [].forEach.call(iH.options,function(o){o.disabled=sub&&o.value!=='keep'&&o.value!=='lago';});
+        if(sub&&iH.value!=='keep'&&iH.value!=='lago')iH.value='keep';
+        if(!esp){img.removeAttribute('src');ran.textContent='Escolha o Pokémon para ver a área.';return;}
+        var sh=iS.checked;img.src=ttRetrato({dex:esp[0],fm:esp[6],f:esp[5],shiny:sh});
+        var a=ttAreaEscolhida(iH.value,esp,fixo),sugestao=ttAreaTipo(esp[2]),
+          nome=a?TT_ANOME[a]:(habNome||'habitat original');
+        ran.textContent='Destino: '+nome+'. '+(sub?'A sprite submersa atual precisa do Lago.':'Sugestão pelo tipo: '+TT_ANOME[sugestao]+'.')+
+          ((esp[5]&1)?'':' Esse ainda não tem sprite do PMD; a espécie nova pode aparecer apenas no card.');}
+      atual();
+      iE.addEventListener('input',function(){var q=iE.value.trim().toLowerCase();esp=null;sug.innerHTML='';
+        if(!q){sug.hidden=true;atual();return;}
+        var l=ESP.filter(function(x){return x[1].toLowerCase().indexOf(q)===0;}).concat(ESP.filter(function(x){var n=x[1].toLowerCase();return n.indexOf(q)>0;})).slice(0,8);
+        l.forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[1]+'  #'+x[0];b.addEventListener('click',function(){esp=x;iE.value=x[1];sug.hidden=true;atual();});sug.appendChild(b);});
+        sug.hidden=!l.length;var ex=ESP.filter(function(x){return x[1].toLowerCase()===q;})[0];if(ex)esp=ex;atual();});
+      iS.addEventListener('change',atual);iH.addEventListener('change',atual);
+      function fecha(){fundo.remove();}
+      $('.tt-can').addEventListener('click',fecha);fundo.addEventListener('click',function(ev){if(ev.target===fundo)fecha();});
+      function grava(col,id,dados){var b=$('.tt-sal');b.disabled=true;b.textContent='SALVANDO';
+        return ttFb().then(function(F){return dados?F.salva(col,id,dados):F.apaga(col,id);}).then(function(){fecha();return carrega();})
+          .catch(function(er){b.disabled=false;b.textContent='SALVAR';var c=(er&&er.code)||'erro';aviso(/permission/.test(c)?'O Firebase recusou a gravação para '+(QUEM||'esta conta')+'. Confira se as regras foram publicadas com esse e-mail.':'Não consegui salvar: '+c);});}
+      $('.tt-sal').addEventListener('click',function(){
+        var n=iN.value,ape=iA.value.trim();
+        if(fixo){var d0={regiao:REG,original:orig,apelido:ape||orig,nature:n,fam:TT_FAM[n],ins:iI.value.trim(),oculto:false};
+          if(!esp){iE.focus();aviso('Escolha o Pokémon da lista.');return;}
+          var destino=ttAreaEscolhida(iH.value,esp,true);
+          if(destino)d0.area=destino;
+          if(!esp0||esp!==esp0){d0.dex=esp[0];d0.nome=esp[1];d0.sid=esp[4];d0.tipos=esp[2];d0.f=esp[5];d0.fm=esp[6]||'';d0.shiny=iS.checked;}   /* trocou a espécie: evoluiu (Bruno, 29/12) */
+          return grava('edicoes',REG+'__'+ttSlug(orig),d0);}
+        if(!esp){iE.focus();aviso('Escolha o Pokémon da lista.');return;}
+        var t=esp[2][0],h=esp[3]/10,dados={regiao:REG,dex:esp[0],nome:esp[1],sid:esp[4],tipos:esp[2],area:ttAreaEscolhida(iH.value,esp,false),k:Math.max(.9,Math.min(1.6,1+h*.15)),
+          shiny:iS.checked,f:esp[5],fm:esp[6]||'',apelido:ape,nature:n,fam:TT_FAM[n],ins:iI.value.trim(),criado:p?p.criado:Date.now()};
+        grava('time',p?p._id:null,dados);});
+      if(s)$('.tt-tira').addEventListener('click',function(){
+        if(!confirm('Tirar '+(lab(s).textContent)+' do card e do rancho?'))return;
+        if(p)grava('time',p._id,null);else grava('edicoes',REG+'__'+ttSlug(orig),{regiao:REG,original:orig,apelido:e.apelido||orig,nature:iN.value,fam:TT_FAM[iN.value],oculto:true});});
+      setTimeout(function(){(fixo?iA:iE).focus();},30);
+    });
+  }
+  carrega();
+})();
+
+/* tela inicial: central de login com o Google para editar os times (Bruno, 29/12) */
+(function(){var r=document.querySelector('.hero .rch');if(!r||document.getElementById('time-dados'))return;
+  var w=document.createElement('div');w.className='tt-central';w.innerHTML='<button type="button" class="gbtn wide go tt-login">Entrar com Google</button><small class="tt-st">Para editar os times. Quem só visita não precisa entrar.</small>';
+  /* ordem da tela inicial (Bruno, 29/12): título, texto, login, e só depois os cards e o PokeRanch */
+  var lugar=document.querySelector('.hero .tt-central-lugar');if(lugar)lugar.appendChild(w);else r.parentNode.insertBefore(w,r.nextSibling);var b=w.querySelector('button'),st=w.querySelector('.tt-st'),on=false;
+  function av(t){var a=document.createElement('div');a.className='tt-aviso';a.textContent=t;document.body.appendChild(a);setTimeout(function(){a.remove();},6000);}
+  ttFb().then(function(F){F.quem(function(u){on=!!u;b.textContent=on?'Sair':'Entrar com Google';st.textContent=on?'Conectado como '+(u.email||u.displayName||'você')+'. O [+] e o lápis já aparecem nos cards.':'Para editar os times. Quem só visita não precisa entrar.';});}).catch(function(){st.textContent='Não consegui carregar o login.';});
+  function erro(e){var c=(e&&e.code)||'erro';av(c==='auth/popup-blocked'?'O navegador bloqueou a janela do Google. Libere pop-ups para piedrooh.github.io e tente de novo.':c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'A janela do Google foi fechada antes de terminar.':'Não consegui entrar: '+c);}
+  b.addEventListener('click',function(){
+    if(window.TTFB){try{(on?TTFB.sair():TTFB.entrar()).catch(erro);}catch(e){erro(e);}return;}
+    ttFb().then(function(F){return on?F.sair():F.entrar();}).catch(erro);});
 })();

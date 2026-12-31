@@ -1031,3 +1031,11 @@ html.descanso .reserva .acoes{display:none!important}
 .reserva .vau{position:absolute;left:0;top:0;z-index:0;pointer-events:none;image-rendering:pixelated}
 /* clicar num Pokémon não desenha a moldura de foco; quem navega pelo teclado vê a plaquinha do nome */
 .reserva .rk:focus,.reserva .rk:focus-visible{outline:none}
+
+/* ?medir&tira=...: desliga partes para medir quanto cada uma pesa (só para testes) */
+.tira-blend *{mix-blend-mode:normal!important}
+.tira-brilho .reserva .brilho,.tira-noite .reserva .noite,.tira-luz .reserva .luz,.tira-clima .reserva .clima,.tira-bg .bg,.tira-bg .spark{display:none!important}
+.tira-blur *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.tira-anim .reserva *{animation:none!important}
+.tira-sombra .reserva *{box-shadow:none!important;filter:none!important}
+.tira-frente .reserva .frente{display:none!important}
