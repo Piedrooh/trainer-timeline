@@ -153,7 +153,7 @@ Quando houver tela, faltam os testes dela: save e Diário iguais antes e depois 
 
 ## 7. Achados do beta, corrigidos
 
-Corrigidos em 31/12/2026 na branch `duet/beta-ranch-state`, já incluída nesta. Falta a aprovação do mantenedor para juntar a `feature/public-beta-foundation`.
+Corrigidos em 31/12/2026 e já juntados a `feature/public-beta-foundation` (commit `d6b9a50`), com a aprovação do mantenedor.
 
 | Achado | Correção |
 |---|---|
@@ -164,7 +164,7 @@ Corrigidos em 31/12/2026 na branch `duet/beta-ranch-state`, já incluída nesta.
 
 ## 8. Ordem sugerida, quando houver aprovação
 
-1. Juntar as correções da seção 7 à fundação e ligar os cards por conta (Trainer Card Life).
+1. Ligar os cards por conta (Trainer Card Life).
 2. Rodar de novo os testes do emulador sobre a fundação corrigida e revisar as regras.
 3. Conceito em imagem do painel do dono e da visita, antes de qualquer prévia.
 4. Visita com uma vitrine de mentira, sem rede, para validar os figurantes.
