@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'tt.js'),'utf8').split('  var motorAudio=(function(){')[1].split("  document.addEventListener('visibilitychange',function(){if(document.hidden)motorAudio.reset();});")[0];
+let pending,loads=0,voices=0,playing=0,time=0,src;
+const param=()=>({value:0,setTargetAtTime(v){this.value=v;}});
+const AC={state:'running',currentTime:0,destination:{},createBufferSource(){voices++;return src={playbackRate:param(),connect(){},disconnect(){},start(){playing++;},stop(){playing--;}};},createGain(){return {gain:param(),connect(){},disconnect(){}};}};
+const ctx=vm.createContext({SOM:false,DESC:false,BARCO:{v:0},EU:{nav:1},document:{hidden:false},somAC:()=>AC,AC,performance:{now:()=>time},somBuf:()=>{loads++;return new Promise((ok,no)=>pending={ok,no});}});
+vm.runInContext('var motorAudio=(function(){'+source,ctx);
+const m=ctx.motorAudio,tick=(d=100)=>{time+=d;m.update(time);return m.stats();};
+(async()=>{
+  tick();assert.equal(loads,0);
+  ctx.SOM=true;ctx.EU.nav=0;tick();assert.equal(loads,0);
+  ctx.EU.nav=1;tick();assert.equal(loads,1);pending.ok({duration:4.4});await Promise.resolve();await Promise.resolve();
+  const lento=tick();assert(lento.active);assert.equal(playing,1);assert(src.loop&&Math.abs(src.loopEnd-src.loopStart-1.4808163)<1e-6);
+  ctx.BARCO.v=60;const meio=tick();ctx.BARCO.v=112;const cheio=tick();
+  assert(lento.gain<meio.gain&&meio.gain<cheio.gain);assert(lento.rate<meio.rate&&meio.rate<cheio.rate);assert.equal(voices,1);
+  ctx.EU.nav=0;tick();assert.equal(playing,1);tick(800);assert.equal(playing,0);
+  ctx.EU.nav=1;tick();assert.equal(playing,1);assert.equal(loads,1);
+  ctx.document.hidden=true;tick();assert.equal(playing,0);ctx.document.hidden=false;tick();assert.equal(playing,1);
+  ctx.SOM=false;tick();assert.equal(playing,0);ctx.SOM=true;ctx.DESC=true;tick();assert.equal(playing,0);
+  ctx.DESC=false;tick();ctx.BARCO=null;tick();tick(800);assert.equal(playing,0);
+  console.log('OK: motor só a bordo, marcha lenta, volume e tom pela velocidade, um loop só, mudo no botão, no descanso e com a aba escondida');
+})().catch(e=>{console.error(e);process.exitCode=1});
