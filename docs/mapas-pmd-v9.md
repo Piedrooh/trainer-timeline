@@ -89,3 +89,9 @@ Sombras: a sombra de contato acompanha o contorno da base da peça (tocos, cerca
 - 10 eventos (`EV_CENA`): sozinhos entre os Pokémon, um por vez, no máximo um a cada 10 minutos, nunca à noite nem no meio de jogo. O horário do último, o doce do dia e a flor plantada ficam no aparelho, por conta, em `pokeranch-eventos-v1:`.
 - `limpaCenas` desfaz tudo ao trocar de mapa, começar torneio, corrida ou encontro. O motor V3 não mudou.
 - Conferido com as 985 espécies com folha. Página de teste, separada do rancho: `previa/ataques/`.
+
+**Empoleon e Floatzel nadando, Torkoal na lava** (pedido do Bruno, 31/12, com a folha que ele achou: Kellyn, de Pokémon Ranger: Shadows of Almia): `python3 tools/nado.py && python3 tools/pwa.py` recorta os quadros em `img/reserva/nado/*.webp`, grava `tools/nado.json` (vira `D.nado`) e a máscara da lava `cenas.vulcao.m.l`, e troca só os dados dentro de `rancho.html`. Rodar de novo se o Vulcão for remontado.
+- Não rodar `redesign.py` para publicar o rancho: `rancho.html` tem partes postas à mão (Expedições e créditos dos ataques) que ele apagaria.
+- Empoleon mora em terra: às vezes entra na água funda do Lago, nada de 24 a 50 s e sai pela margem (`comecaBanho`, `passoBanho`). À noite, ou quando o treinador chama, ele sai. Floatzel com o Lago como área nada sempre.
+- Torkoal pisa na lava (`W.lv`, `naLava`); os outros continuam contornando. As grades de caminho dele são separadas (`andaG`).
+- Vale pela espécie, para qualquer card. Shiny e formas ficam com a folha do PMD, porque a cor não bate.

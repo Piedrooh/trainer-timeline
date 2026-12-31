@@ -573,6 +573,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
     for n in json.load(open('tools/reserva_npc.json', encoding='utf-8')):   # pesquisadores e treinadores (Pokémon Ranger)
         n = dict(n); n['at'] = [u + n['at'][0]] + n['at'][1:]; mons.append(n)
     dados = dict(dados); dados['mons'] = mons; dados['u'] = u
+    dados['nado'] = json.load(open('tools/nado.json', encoding='utf-8'))   # Empoleon e Floatzel nadando, Torkoal na lava (tools/nado.py)
     # marca de versão das imagens dos mapas e objetos (o nome não muda): o navegador e o app pegam a nova
     import hashlib as _hl; _h = _hl.md5()
     for _d, _, _fs in sorted(os.walk('img/reserva')):
