@@ -13,6 +13,8 @@ html{background:#a1efcf}
 .voltar{color:#925720;font-size:16px;text-decoration:none}
 .voltar svg{background:#ffb32d;color:white;padding:6px;width:26px;height:26px;border-radius:50%}
 .marca{position:absolute;width:103px;left:50%;transform:translateX(-50%);top:-8px;filter:drop-shadow(0 3px 2px #20332544);pointer-events:none}
+/* Janela estreita ou baixa: os botões do mapa chegam até o meio da tela, então o logo fica menor e termina acima deles. */
+@media(min-width:950px) and (max-width:1239px),(min-width:950px) and (max-height:779px){.marca{width:84px;top:-9px}}
 .perfil img{width:37px;border:3px solid white;border-radius:12px;background:#d7fff0}
 .reserva main{padding:0;max-width:none}
 .painel{display:grid;grid-template-columns:170px minmax(0,1fr);gap:22px;width:calc(100% - 48px);max-width:clamp(902px,calc(169.23vh - 132px),1670px);margin:10px auto 0}
