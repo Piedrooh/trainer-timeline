@@ -2086,11 +2086,12 @@ function RanchV3(profiles, options) {
       if(W.vaX!==x||W.vaY!==y){W.vaX=x;W.vaY=y;W.vau.style.transform='translate3d('+x+'px,'+y+'px,0)';}
       }}
   /* ?medir: mostra no canto os quadros por segundo reais e o nível de leveza (para testar em celulares) */
-  var MEDIR=QS.has('medir')?{t:performance.now(),n:0,pior:0,u:0,el:null}:null;
+  var MEDIR=QS.has('medir')?{t:performance.now(),n:0,pior:0,u:0,el:null,c:{}}:null;
 
   function medidor(){var a=performance.now();if(MEDIR.u)MEDIR.pior=Math.max(MEDIR.pior,a-MEDIR.u);MEDIR.u=a;MEDIR.n++;if(a-MEDIR.t<1000)return;
     if(!MEDIR.el){MEDIR.el=document.createElement('div');MEDIR.el.className='medidor';box.parentNode.appendChild(MEDIR.el);}
-    MEDIR.el.textContent=Math.round(MEDIR.n*1000/(a-MEDIR.t))+' fps · pior quadro '+Math.round(MEDIR.pior)+' ms · leveza '+LEVE+' · '+ws.length+' no mapa · '+document.getElementsByTagName('*').length+' elementos'+(ERROS.length?' · '+ERROS.length+' erros: '+ERROS.slice(-4).join(' ‖ '):'');MEDIR.t=a;MEDIR.n=0;MEDIR.pior=0;}
+    var ms=Object.keys(MEDIR.c).map(function(k){return [k,MEDIR.c[k]/Math.max(1,MEDIR.n)];}).sort(function(x,y){return y[1]-x[1];}),js=ms.reduce(function(q,x){return q+x[1];},0);MEDIR.c={};
+    MEDIR.el.textContent=Math.round(MEDIR.n*1000/(a-MEDIR.t))+' fps · código '+js.toFixed(1)+' ms/quadro ('+ms.slice(0,4).map(function(x){return x[0]+' '+x[1].toFixed(1);}).join(', ')+') · pior quadro '+Math.round(MEDIR.pior)+' ms · leveza '+LEVE+' · '+ws.length+' no mapa · '+document.getElementsByTagName('*').length+' elementos'+(ERROS.length?' · '+ERROS.length+' erros: '+ERROS.slice(-4).join(' ‖ '):'');MEDIR.t=a;MEDIR.n=0;MEDIR.pior=0;}
   function mede(dt){if(FIXO!==null||LEVE>1)return;MT0+=dt;if(MT0<3)return;MD+=dt;MC++;if(MD<4)return;var fps=MC/MD;MD=0;MC=0;if(fps<26){nivel(LEVE+1);MT0=0;}}
   var t0=performance.now(),npcAcc=0,weatherAcc=0,simCost=0,simSerial=sceneSerial;
   (function loop(t){requestAnimationFrame(loop);
@@ -2101,16 +2102,17 @@ function RanchV3(profiles, options) {
     var npcDelay=LEVE>1||ws.length>200||simCost>12?.064:LEVE||ws.length>96||simCost>7?.047:.030;
     var due=npcAcc>=npcDelay;
     if(due||!gradeProxima)indexaProximos();
+    var _m=MEDIR?performance.now():0;function _c(k){if(!MEDIR)return;var n=performance.now();MEDIR.c[k]=(MEDIR.c[k]||0)+n-_m;_m=n;}
     stepAudio.begin();
     var euPasso=EU,euX=euPasso&&euPasso.x,euY=euPasso&&euPasso.y,euChao=SOM&&stepAudio.eligible(euPasso);
     try{andaEu(dt);if(SOM&&EU&&EU===euPasso)stepAudio.observe(EU,euX,euY,euChao,dt,t);}catch(er){console.error(er);}
     if(simSerial!==sceneSerial){npcAcc=weatherAcc=0;simSerial=sceneSerial;return;}
-    if(DESC&&(D.w*S>VW()+1||D.h*S>VH()+1))panDescanso(dt);
+    _c('eu');if(DESC&&(D.w*S>VW()+1||D.h*S>VH()+1))panDescanso(dt);
     try{pintaCenario(t);if(EU)frenteDe(EU);if(BARCO)frente(EU&&EU.nav?(BARCO.F=BARCO.F||{el:BARCO.tr}):BARCO,BARCO.x-38,BARCO.y-46,BARCO.x+38,BARCO.y+38,BARCO.pz+(EU&&EU.nav?2:0));if(BARCO&&BARCO.F)escondeFrente(EU&&EU.nav?BARCO:BARCO.F);}catch(er){console.error(er);}
-    if(MA&&MF!==MA)vadeia(t);
+    _c('cenario');if(MA&&MF!==MA)vadeia(t);_c('agua');
     mede(dt);if(MEDIR)medidor();
     if(weatherAcc>=(LEVE?.09:ws.length>200||simCost>12?.064:.030)){try{CEU&&CEU.passo(weatherAcc);}catch(er){console.error(er);}weatherAcc=0;}
-    if(due){var dtn=npcAcc,started=performance.now();npcAcc=0;
+    _c('clima');if(due){var dtn=npcAcc,started=performance.now();npcAcc=0;
       for(var i=0;i<ws.length;i++){var W=ws[i];if(W.eu)continue;
         var passoX=W.x,passoY=W.y,passoChao=SOM&&stepAudio.eligible(W);
         try{passo(W,dtn);if(SOM)stepAudio.observe(W,passoX,passoY,passoChao,dtn,t);
@@ -2119,8 +2121,9 @@ function RanchV3(profiles, options) {
       simCost=simCost*.9+(performance.now()-started)*.1;
       for(var j=ws.length-1;j>=0;j--)if(ws[j].partiuV3)removeMoradorV3(ws[j]);
     }
-    stepAudio.flush(t);waterAudio.update(t);motorAudio.update(t);
+    _c('pokemon');stepAudio.flush(t);waterAudio.update(t);motorAudio.update(t);_c('som');
     try{passoJogo(dt);passoMenu(dt);passoBarco();}catch(er){console.error(er);acabaJogo();fechaMenu();}
+    _c('jogo');
   })(t0);
 })();
 (function(){
