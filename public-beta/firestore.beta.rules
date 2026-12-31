@@ -4,20 +4,25 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function own(uid) { return request.auth != null && request.auth.uid == uid; }
-    function kindOK(kind) { return kind in ['profile','cards','pokemon','state','bonds','dojo']; }
+    function kindOK(kind) { return kind in ['profile','ranch','cards','pokemon','state','bonds','dojo']; }
+    function single(kind) { return kind in ['profile','ranch']; }
     function validId(id) { return id is string && id.size() >= 1 && id.size() <= 180 && id.matches('^[A-Za-z0-9][A-Za-z0-9_-]*$'); }
-    function keyOK(kind,id) { return kindOK(kind) && validId(id) && (kind != 'profile' || id == 'main'); }
+    function keyOK(kind,id) { return kindOK(kind) && validId(id) && (!single(kind) || id == 'main'); }
     function exact(d, keys) { return d is map && d.keys().hasAll(keys) && d.keys().hasOnly(keys); }
     function str(v,n) { return v is string && v.size() <= n; }
     function num(v,lo,hi) { return v is number && v >= lo && v <= hi; }
     function integer(v,lo,hi) { return v is int && v >= lo && v <= hi; }
     function clock(v) { return num(v,0,9999999999999); }
     function area(v) { return v in ['centro','floresta','campo','neve','jardim','dojo','usina','montanha','escura','lago','vale','vulcao','celeiro']; }
+    // Playable size of each current map. Keep equal to MAP_SIZES in src/schema.mjs.
+    function mapW(a) { return a == 'lago' ? 1536 : 704; }
+    function mapH(a) { return a == 'lago' ? 560 : a == 'celeiro' ? 576 : a == 'montanha' ? 512 : 416; }
     function nature(v) { return v in ['Hardy','Lonely','Brave','Adamant','Naughty','Bold','Docile','Relaxed','Impish','Lax','Timid','Hasty','Serious','Jolly','Naive','Modest','Mild','Quiet','Bashful','Rash','Calm','Gentle','Sassy','Careful','Quirky']; }
     function profile(d) {
       return exact(d,['displayName','ranchName','trainerSprite']) && str(d.displayName,64) &&
         str(d.ranchName,64) && d.trainerSprite in ['piedro','solana','default'];
     }
+    function ranch(d) { return exact(d,['follow']) && (d.follow == '' || validId(d.follow)); }
     function card(d) {
       return exact(d,['gameId','trainerName','displayOrder','notes']) && validId(d.gameId) &&
         str(d.trainerName,64) && integer(d.displayOrder,0,1000000) && str(d.notes,2000);
@@ -29,15 +34,18 @@ service cloud.firestore {
     }
     function position(p,a) {
       return p == null || (exact(p,['area','x','y','d']) && p.area == a &&
-        num(p.x,0,704) && num(p.y,0,416) && integer(p.d,0,7));
+        num(p.x,0,mapW(a)) && num(p.y,0,mapH(a)) && integer(p.d,0,7));
     }
     function state(d) {
       return exact(d,['home','area','energy','social','curiosity','comfort','affinity','mood',
-        'last','nextTrip','lastTouch','lastEmotion','xp','wins','losses','lastEvent','position']) &&
+        'last','nextTrip','lastTouch','lastEmotion','visitUntil','legReady','lastPlay','xp','wins','losses','plays',
+        'target','routine','lastEvent','position']) &&
         area(d.home) && area(d.area) && num(d.energy,0,100) && num(d.social,0,100) &&
         num(d.curiosity,0,100) && num(d.comfort,0,100) && num(d.affinity,0,100) &&
         d.mood in ['calm','happy','curious','tired','lonely','uncomfortable','excited','frustrated'] &&
         clock(d.last) && clock(d.nextTrip) && clock(d.lastTouch) && clock(d.lastEmotion) &&
+        clock(d.visitUntil) && clock(d.legReady) && clock(d.lastPlay) && integer(d.plays,0,1000000) &&
+        (d.target == null || area(d.target)) && d.routine in ['idle','walk','rest','sleep','return'] &&
         integer(d.xp,0,1000000) && integer(d.wins,0,1000000) && integer(d.losses,0,1000000) &&
         str(d.lastEvent,80) && position(d.position,d.area);
     }
@@ -50,7 +58,7 @@ service cloud.firestore {
         d.winner != d.loser && clock(d.time) && integer(d.rounds,2,8);
     }
     function validData(kind,d) {
-      return (kind == 'profile' && profile(d)) || (kind == 'cards' && card(d)) ||
+      return (kind == 'profile' && profile(d)) || (kind == 'ranch' && ranch(d)) || (kind == 'cards' && card(d)) ||
         (kind == 'pokemon' && pokemon(d)) || (kind == 'state' && state(d)) ||
         (kind == 'bonds' && bond(d)) || (kind == 'dojo' && dojo(d));
     }
@@ -58,7 +66,7 @@ service cloud.firestore {
       return exact(d,['schemaVersion','revision','mutationId','deleted','data','updatedAt']) &&
         d.schemaVersion == 1 && integer(d.revision,1,2147483647) && validId(d.mutationId) &&
         d.deleted is bool && d.updatedAt == request.time &&
-        ((d.deleted && kind != 'dojo' && kind != 'profile' && exact(d.data,[])) ||
+        ((d.deleted && kind != 'dojo' && !single(kind) && exact(d.data,[])) ||
         (!d.deleted && validData(kind,d.data)));
     }
     match /players_v1/{uid}/{kind}/{id} {
