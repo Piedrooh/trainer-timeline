@@ -19,10 +19,12 @@
 .explora [hidden]{display:none!important}
 /* as entradas, no próprio rancho: só mostram o lugar; quem anda até lá vê a plaquinha */
 .reserva .exped-marca{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated;background-repeat:no-repeat}
-.reserva .exped-marca i{position:absolute;left:0;top:0;width:24px;height:24px;background:url(../img/expedicoes/fx-bolha.png) 0 0 no-repeat;opacity:0;animation:expedSobe 2.7s linear infinite}
+.reserva .exped-marca i{position:absolute;left:0;top:0;width:24px;height:24px;background:url(../img/expedicoes/fx-bolha.png) 0 0 no-repeat;opacity:0;animation:expedSobe 2.7s linear infinite,expedQuadro 2.7s step-end infinite}
 .reserva .exped-marca i+i{animation-delay:-.9s;margin-left:9px}
 .reserva .exped-marca i+i+i{animation-delay:-1.8s;margin-left:-6px}
-@keyframes expedSobe{0%{opacity:.95;transform:none;background-position:-72px 0;animation-timing-function:steps(1)}10%{background-position:-96px 0}20%{background-position:-120px 0;animation-timing-function:steps(1)}30%{background-position:-144px 0}42%{opacity:.95;transform:translateY(-26px);background-position:-264px 0;animation-timing-function:steps(1)}46%{background-position:-288px 0;transform:translateY(-27px)}50%,100%{opacity:0;transform:translateY(-27px);background-position:-288px 0}}
+/* sobe sem parar numa animação e troca de quadro em outra, aos saltos: juntas, a folha escorregava e a bolha saía cortada */
+@keyframes expedSobe{0%{opacity:.95;transform:none}47%{opacity:.95;transform:translateY(-32px)}47.1%,100%{opacity:0;transform:translateY(-32px)}}
+@keyframes expedQuadro{0%{background-position:-72px 0}5%{background-position:-96px 0}10%{background-position:-120px 0}15%{background-position:-144px 0}37%{background-position:-264px 0}42%,100%{background-position:-288px 0}}
 .reserva .exped-golpe{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated;background-repeat:no-repeat;animation:expedGolpe var(--t) steps(var(--n)) both}
 @keyframes expedGolpe{to{background-position:var(--fim) 0}}
 .reserva .menu-exped button{color:#0d6b60}
