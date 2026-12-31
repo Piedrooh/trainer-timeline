@@ -40,7 +40,9 @@ function ttChave(p){return +p.dex+(p.fm?'/'+p.fm:'');}
 function ttParado(p){return TT_BASE+'img/avulsas/parado-'+(+p.dex)+'-'+p.fm+'.gif';}
 function ttSprite3(p,pasta){return ttFormaNossa(p.fm)&&p.sid==='mewtwo'?ttParado(p):'https://play.pokemonshowdown.com/sprites/'+pasta+'/'+ttSid(p.sid)+'.gif';}
 function ttFormaNossa(fm){return /^[a-z]{1,20}$/.test(fm||'');}
-function ttRetrato(p){if(ttFormaNossa(p.fm))return TT_BASE+'img/avulsas/ret-'+(+p.dex)+'-'+p.fm+'.png';return TT_SC+'portrait/'+ttPasta(p.dex,p.fm,p.shiny&&(p.f&8))+'/Normal.png';}
+/* versões do mesmo Pokémon com os 16 rostos, onde a pasta comum tem só alguns (Bruno, 31/12: "Usar nos 7" e "Os dois"). Só muda o endereço na hora de mostrar: nada disso é salvo */
+var TT_RET={45:'0001',68:'0002',80:'0003',107:'0001',124:'0001',295:'0001',365:'0002',681:'0001',1008:'0001'};
+function ttRetrato(p){if(ttFormaNossa(p.fm))return TT_BASE+'img/avulsas/ret-'+(+p.dex)+'-'+p.fm+'.png';return TT_SC+'portrait/'+ttPasta(p.dex,p.fm||TT_RET[+p.dex],p.shiny&&(p.f&8))+'/Normal.png';}
 /* leitura aberta pela API REST do Firestore (não precisa do login nem do pacote do Firebase).
    Cache apenas do catálogo PUBLICAMENTE legível desta versão, nunca de dados privados por UID.
    Guarde o par completo time+edicoes: falha ou paginação parcial não é uma lista vazia. */

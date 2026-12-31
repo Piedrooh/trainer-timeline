@@ -90,3 +90,17 @@ Artistas: 0palite, artista sem nome registrado (436940337865293834), baronessfar
 | Sterope · Zebstrika | portrait/0523 | 1 de 16 | Estelarists |
 | Ruckus · Mabosstiff | portrait/0943 | 2 de 16 | baronessfaron |
 | Carracosta | portrait/0565 | 1 de 16 | G〜 |
+
+## Pelo [+], na versão com os 16 rostos
+
+| Pokémon | Pasta | Artistas |
+| --- | --- | --- |
+| Vileplume | portrait/0045/0001 | Emmuffin |
+| Machamp | portrait/0068/0002 | Soulja |
+| Slowbro | portrait/0080/0003 | Emmuffin |
+| Hitmonchan | portrait/0107/0001 | RibbonDove, G〜 |
+| Jynx | portrait/0124/0001 | baronessfaron |
+| Exploud | portrait/0295/0001 | Tainted#3886 |
+| Walrein | portrait/0365/0002 | Top_Kec |
+| Aegislash | portrait/0681/0001 | Emmuffin, radpeepo |
+| Miraidon | portrait/1008/0001 | Emmuffin, G〜 |

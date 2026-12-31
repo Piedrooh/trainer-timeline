@@ -40,4 +40,13 @@ todos = sorted({q for c in cred.values() for q in c[3]}, key=str.lower)
 with open('docs/retratos-creditos.md', 'w', encoding='utf-8') as f:
     f.write('# Créditos dos retratos da ficha\n\nRetratos do [PMD Sprite Repository (PMDCollab/SpriteCollab)](https://github.com/PMDCollab/SpriteCollab), uso sem fins comerciais (CC BY-NC 4.0 e as licenças próprias do repositório), com crédito aos artistas. Gerado por `tools/retratos.py`.\n\nArtistas: ' + ', '.join(todos) + '.\n\n| Morador | Pasta | Expressões | Artistas |\n| --- | --- | --- | --- |\n')
     for r, p, n, q in cred.values(): f.write(f'| {r} | portrait/{p} | {n} de 16 | {", ".join(q)} |\n')
+    # quem entra pelo [+] com a versão de 16 rostos (TT_RET em tools/tt.js)
+    alt = re.findall(r"(\d+):'(\d{4})'", re.search(r'var TT_RET=\{(.*?)\};', open('tools/tt.js', encoding='utf-8').read())[1]); tr = json.load(open(S + '/tracker.json'))
+    f.write('\n## Pelo [+], na versão com os 16 rostos\n\n| Pokémon | Pasta | Artistas |\n| --- | --- | --- |\n')
+    for d, a in alt:
+        p = '%04d/%s' % (int(d), a); assert all(os.path.exists(f'{S}/portrait/{p}/{e}.png') for e in EMO), p; quem = []
+        for l in open(f'{S}/portrait/{p}/credits.txt', encoding='utf-8').read().splitlines():
+            c = l.split('\t')
+            if c[2] == 'CUR' and nomes.get(c[1], c[1]) not in quem: quem.append(nomes.get(c[1], c[1]))
+        f.write(f'| {tr["%04d" % int(d)]["name"]} | portrait/{p} | {", ".join(quem)} |\n')
 print(len(out), 'moradores,', sum(os.path.getsize('img/ficha/' + v[0]) for v in out.values()) // 1024, 'KB; com menos de 16:', [(i, c[2]) for i, c in cred.items() if c[2] < 16]); print(', '.join(todos))
