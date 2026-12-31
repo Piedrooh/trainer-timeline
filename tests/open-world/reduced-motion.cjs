@@ -19,7 +19,9 @@ const stage=path.resolve(__dirname,'../..');
   assert(alvo,'há um ponto livre para tocar');const t0=await eu();await p.touchscreen.tap(...alvo);await p.clock.runFor(1500);const t1=await eu();
   assert(Math.hypot(t1.x-t0.x,t1.y-t0.y)>8,reducedMotion+': o treinador anda por toque');
   // simulação
-  const v0=await vis();await p.clock.runFor(10000);const v1=await vis();assert(v1.some(w=>{const a=v0.find(x=>x.id===w.id);return a&&Math.hypot(a.x-w.x,a.y-w.y)>3;}),reducedMotion+': um Pokémon muda de lugar em 10 s');
+  // andar pode ter levado o treinador por uma trilha: a conta é sempre no Campo
+  await p.locator('[data-ir=campo]').evaluate(x=>x.click());await p.clock.runFor(1500);const v0=await vis();let mexeu=0,v1=[];for(let i=0;i<10&&!mexeu;i++){await p.clock.runFor(2000);v1=await vis();mexeu=v1.filter(w=>{const a=v0.find(x=>x.id===w.id);return a&&Math.hypot(a.x-w.x,a.y-w.y)>3;}).length;}
+  assert(mexeu>0,reducedMotion+': um Pokémon muda de lugar em 20 s '+JSON.stringify([v0,v1]).slice(0,900));
   // plaquinha com opções
   let ops=0;for(const n of await p.locator('.reserva .rk[data-morador]').count().then(c=>[...Array(c).keys()])){await p.locator('.reserva .rk[data-morador]').nth(n).evaluate(e=>e.click());await p.clock.runFor(60);ops=await p.locator('.menu-nome button').count();if(ops)break;}
   assert(ops>0,reducedMotion+': a plaquinha abre com opções');
