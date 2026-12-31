@@ -36,5 +36,12 @@ Sombras: a sombra de contato acompanha o contorno da base da peça (tocos, cerca
 
 **Corrida curta do Campo** (Fase 5, conceito aprovado pelo Bruno em 31/12; bloco "corrida curta" em `tt.js`): `python3 tools/corrida_campo.py` (pode rodar de novo; rodar depois de remontar o Campo) põe as duas bandeiras em `cenas.campo.objs` e a pista em `cenas.campo.corrida` (`l` largada, `c` chegada, `eixo`, `b` barris). Correr aparece na plaquinha em qualquer ponto do Campo: os barris surgem, ele vai na frente e espera, e a corrida começa quando o treinador chega perto da largada (`JOGO.w==='corrida'`, fases largada, linha, corre, fim). Toque, espaço ou seta para cima = `salta()`; de 0,10 a 0,34 s antes do barril é perfeito e dá impulso; bater atrasa 0,6 s. Barris somem e tudo volta ao normal no fim, no Parar, no Esc, ao trocar de mapa ou depois de 75 s de espera.
 - Vale para qualquer espécie e Nature (regra do Bruno, 31/12): `velocidade.json` tem Speed base e peso das 1.025 espécies (PokeAPI) e das formas dos moradores; `fichaDe` aplica os 10% da Nature e decide quem é pesado (empurra o barril em vez de pular); `correPokemon` dá o jeito pela família da Nature; quem voa e tem folha de voo passa por cima. Folha nova entra sem mudar nada aqui.
-- Quem só nada (`W.nada`, no Lago) ainda não corre: falta uma pista na água.
+- Quem mora no Lago corre quando está em terra com o treinador (Vem comigo).
 - Diário: evento `race`, um por Pokémon por dia.
+
+**Regra: toda atividade vale para todos os Pokémon e todas as Natures** (Bruno, 31/12), estejam ou não no rancho dele. Na prática:
+
+- Quem mora no Lago também acompanha o treinador (`segue`, `saiDaAgua`, `voltaAgua` em `tools/tt.js`): pula para a margem, anda e treina em terra, sobe na lancha se couber e volta para a água na despedida. Gyarados, Sharpedo e Wishiwashi usam no Lago a folha submersa e, em terra, `m.seco` (`tools/reserva_terra.py`). Eles não viajam sozinhos entre os mapas (`pilot` continua falso; `joins` diz quem pode acompanhar).
+- Pokémon novo sem folha Attack ou Hurt usa o golpe mais parecido que tiver (Strike, Swing, Charge, Shoot, Double) e, em último caso, o passo e a pose parada. Animação que é cópia de outra (`CopyOf`) carrega a imagem da original.
+- `ritmo(W)` dá um ritmo próprio a cada uma das 25 Natures: a família é a base e o perfil da Nature (`PERFIS`) ajusta.
+- Conferido em 31/12 com as 1.042 folhas disponíveis (985 espécies e as formas) e com as 25 Natures, em terra e na água. As 40 espécies sem folha completa entram sozinhas nas atividades quando a folha chegar.

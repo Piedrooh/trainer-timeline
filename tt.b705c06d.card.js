@@ -25,7 +25,7 @@ function ttAreaOriginal(hab,orig){
   return k.length===1?h[k[0]]:null;
 }
 // Submerged-only atlas: do not send it to dry terrain; evolution gets a new atlas.
-function ttPodeMudarHabitat(m,area){return ttAreaValida(area)&&(!m.sub||area==='lago');}
+function ttPodeMudarHabitat(m,area){return ttAreaValida(area)&&(!(m.sub||m._agua)||area==='lago');}
 function ttCamaHabitat(m,cama){return m._habMoved&&cama!==m.a?null:cama;}
 var TT_TIPO={normal:'Normal',fire:'Fogo',water:'Água',grass:'Planta',electric:'Elétrico',ice:'Gelo',fighting:'Lutador',poison:'Venenoso',ground:'Terrestre',flying:'Voador',psychic:'Psíquico',bug:'Inseto',rock:'Pedra',ghost:'Fantasma',dragon:'Dragão',dark:'Sombrio',steel:'Aço',fairy:'Fada'};
 function ttDex(n){return ('000'+n).slice(-4);}

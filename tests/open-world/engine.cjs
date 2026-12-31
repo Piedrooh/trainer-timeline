@@ -49,7 +49,7 @@ for(const nature of Object.keys(c.PERFIS)){const n={id:nature,a:'campo',nature};
 }
 // Companion (phase 4): outside the population count, no trips while following, free entry, normal way home.
 {let t2=1e9,s=c.RanchV3(c.PERFIS,{world:graph,now:()=>t2,random:()=>0.4}),k={id:'comp',a:'campo',nature:'Jolly'},w={id:'fish',a:'lago',n:1,nature:'Hardy'};
- let q=s.state(k);s.state(w);const before=s.pop('campo');assert.equal(s.follow(w),false);assert(s.follow(k));assert(s.following(k));assert.equal(s.pop('campo'),before-1);
+ let q=s.state(k);s.state(w);const before=s.pop('campo');assert.equal(s.pilot(w),false);assert(s.follow(w));assert(s.accompany(w,'dojo'));assert.equal(s.state(w).area,'dojo');assert.equal(s.trip(w,false,9),null);assert.equal(s.release(w),false);s.sendHome(w);assert.equal(s.state(w).area,'lago');assert(s.follow(w));assert.equal(s.release(w),true);assert(s.follow(k));assert(s.following(k));assert.equal(s.pop('campo'),before-1);
  q.energy=q.curiosity=100;q.nextTrip=1;t2+=1e6;assert.equal(s.trip(k,false,9,'limpo'),null);
  assert(s.accompany(k,'neve'));assert.equal(q.area,'neve');assert.equal(q.home,'campo');assert.equal(s.trip(k,true,22),null);
  let again=c.RanchV3(c.PERFIS,{world:graph,now:()=>t2,initial:s.snapshot()});assert(again.following(k));assert.equal(again.state(k).area,'neve');

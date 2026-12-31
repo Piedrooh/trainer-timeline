@@ -49,6 +49,8 @@ function RanchV3(profiles, options) {
   function validId(id){return typeof id==='string'&&id.length>0&&id.length<=160&&!/^(?:__proto__|constructor|prototype)$/.test(id);}
   function profile(m){return Object.prototype.hasOwnProperty.call(profiles,m.nature)?profiles[m.nature]:[50,55,50,50,22];}
   function pilot(m){return !!(m.id&&!m.npc&&!m.n&&known(m.a));}
+  // Anyone who lives in the ranch may walk with the trainer, swimmers too; swimmers just never travel on their own.
+  function joins(m){return !!(m&&m.id&&!m.npc&&known(m.a));}
   function fresh(m){var p=profile(m);return {home:m.a,area:m.a,energy:78,social:72,curiosity:45+p[3]*.3,comfort:82,affinity:20,mood:'calm',last:now(),nextTrip:now()+60000+random()*180000,target:null,visitUntil:0,legReady:0,routine:'idle',xp:0,wins:0,losses:0,lastTouch:0,lastEmotion:0,plays:0,lastPlay:0,lastEvent:'',position:null};}
   function load(raw){
     data=blank();cnt=null;
@@ -79,7 +81,7 @@ function RanchV3(profiles, options) {
     if(!m||m.npc||!validId(m.id))return null;
     var r=data.residents[m.id];
     if(!r){r=data.residents[m.id]=fresh(m);cnt=null;}
-    if(r.home!==m.a||!pilot(m)&&r.area!==m.a||!known(r.area)&&r.area!==m.a){
+    if(r.home!==m.a||!pilot(m)&&!following(m)&&r.area!==m.a||!known(r.area)&&r.area!==m.a){
       if(data.follow===m.id)data.follow='';
       r.home=r.area=m.a;r.position=null;r.nextTrip=now()+120000;r.target=null;r.visitUntil=0;r.legReady=0;
     }
@@ -141,7 +143,7 @@ function RanchV3(profiles, options) {
   function following(m){return !!m&&!!data.follow&&data.follow===m.id;}
   function follow(m){
     if(!m){data.follow='';cnt=null;return true;}
-    var r=state(m);if(!r||!pilot(m))return false;
+    var r=state(m);if(!r||!joins(m))return false;
     data.follow=m.id;r.target=null;r.visitUntil=0;r.legReady=0;r.lastEvent='follow';cnt=null;return true;
   }
   function accompany(m,area){var r=state(m);if(!r||!following(m)||!known(area))return false;r.area=area;r.position=null;cnt=null;return true;}
@@ -150,7 +152,7 @@ function RanchV3(profiles, options) {
     var r=state(m);if(!r||!following(m))return true;
     data.follow='';cnt=null;r.lastEvent='release';
     if(r.area===r.home){r.nextTrip=now()+130000+random()*200000;return true;}
-    if(!route(m,r.area,r.home))return false;
+    if(!pilot(m)||!route(m,r.area,r.home))return false;
     r.target=r.home;r.legReady=now()+5000;return true;
   }
   function sendHome(m){var r=state(m);if(!r)return;if(following(m))data.follow='';r.area=r.home;r.target=null;r.position=null;r.nextTrip=now()+130000+random()*200000;cnt=null;}
@@ -230,5 +232,5 @@ function RanchV3(profiles, options) {
   function defer(m,ms){var r=state(m);if(r)r.legReady=now()+ms;}
   function position(m,area,x,y,d){var r=state(m);if(r&&r.area===area&&Number.isFinite(x)&&Number.isFinite(y))r.position={area:area,x:x,y:y,d:Math.floor(clamp(d,0,7,0))};}
   load(options.initial);
-  return {load:load,state:state,pilot:pilot,pop:pop,crowded:crowded,tick:tick,bond:bond,encounter:encounter,touch:touch,weight:weight,winProbability:winProbability,chooseWinner:chooseWinner,finishDojo:finishDojo,recentPair:recentPair,trip:trip,arrive:arrive,route:route,routine:routine,defer:defer,position:position,following:following,follow:follow,accompany:accompany,release:release,sendHome:sendHome,play:play,snapshot:function(){return JSON.parse(JSON.stringify(data));}};
+  return {load:load,state:state,pilot:pilot,joins:joins,pop:pop,crowded:crowded,tick:tick,bond:bond,encounter:encounter,touch:touch,weight:weight,winProbability:winProbability,chooseWinner:chooseWinner,finishDojo:finishDojo,recentPair:recentPair,trip:trip,arrive:arrive,route:route,routine:routine,defer:defer,position:position,following:following,follow:follow,accompany:accompany,release:release,sendHome:sendHome,play:play,snapshot:function(){return JSON.parse(JSON.stringify(data));}};
 }

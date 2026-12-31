@@ -504,6 +504,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
     from PIL import Image as _I
     anim = json.load(open('tools/reserva_anim.json', encoding='utf-8'))['mons']
     tam = json.load(open('tools/reserva_tamanhos.json'))
+    TERRA = json.load(open('tools/reserva_terra.json'))
     PERS = json.load(open('tools/rancho_personalidade.json', encoding='utf-8'))   # Nature, jornada e relações (conceito de 29/12)
     def _pe(path, fw, fh):
         a = _np.array(_I.open(path).convert('RGBA'))[..., 3] > 0; r = []
@@ -547,6 +548,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
         if not os.path.exists(f'img/reserva/a/atlas/{nome}-{hs}.png'): at.save(f'img/reserva/a/atlas/{nome}-{hs}.png', optimize=True)
         m['at'] = [u + f'img/reserva/a/atlas/{nome}-{hs}.png', at.width, at.height]
         if A.get('sub'): m['sub'] = 1   # nada com a folha submersa (Gemini, 29/12)
+        if A.get('sub') and nome in TERRA: m['seco'] = dict(TERRA[nome], at=[u + TERRA[nome]['at'][0]] + TERRA[nome]['at'][1:])   # folha de terra, para acompanhar o treinador (tools/reserva_terra.py)
         if os.path.exists(f'img/reserva/som/gritos/{nome}.mp3'): m['gr'] = u + f'img/reserva/som/gritos/{nome}.mp3'   # grito (PokeAPI/cries)
         if nome in VOADORES: m['v'] = 1
         if nome in NADADORES: m['n'] = 1
