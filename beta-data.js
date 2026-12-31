@@ -109,7 +109,7 @@
     function parse(f){const o=Object.create(null);Object.keys(f||{}).forEach(k=>{o[k]=untyped(f[k]);});return o;}
     async function request(s,url,opt={},missing=false){
       assertSession(s);
-      const r=await fetcher(url,{method:opt.method||'GET',headers:{Authorization:'Bearer '+s.token,...(opt.body?{'Content-Type':'application/json'}:{})},body:opt.body?JSON.stringify(opt.body):undefined,cache:'no-store',credentials:'omit',redirect:'error'});
+      const r=await fetcher(url,{method:opt.method||'GET',headers:{Authorization:'Bearer '+s.token,...(opt.body?{'Content-Type':'application/json'}:{})},body:opt.body?JSON.stringify(opt.body):undefined,keepalive:opt.keepalive===true,cache:'no-store',credentials:'omit',redirect:'error'});
       assertSession(s);
       if(missing&&r.status===404)return null;
       if(!r.ok){
@@ -257,6 +257,35 @@
       for(const rev of revisions){try{await clearVersion(s,id,rev);}catch(_){}}
       assertSession(s);return true;
     }
+    /* Progresso do rancho na conta (Bruno, 31/12: "Temos que fazer isso por conta"): um documento por pessoa em ranchSaves/{uid},
+       com o mesmo conteúdo do backup, compactado. updateTime impede que um aparelho escreva por cima do que o outro acabou de salvar. */
+    const savePath=s=>'ranchSaves/'+s.uid;
+    const b64=u8=>{let t='';for(let i=0;i<u8.length;i+=32768)t+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return root.btoa(t);};
+    const un64=t=>Uint8Array.from(root.atob(t),c=>c.charCodeAt(0));
+    const passa=async(u8,z)=>new Uint8Array(await new root.Response(new root.Blob([u8]).stream().pipeThrough(z)).arrayBuffer());
+    async function saveGet(){
+      const s=await session(),d=await request(s,uri(s,savePath(s)),{},true);
+      if(!d)return null;
+      const f=d.fields||{},raw=f.data&&f.data.bytesValue;
+      if(untyped(f.version)!==1)throw err('O progresso desta conta é de uma versão mais nova do jogo.','future-save');
+      if(typeof raw!=='string')throw err('Não foi possível ler o progresso da conta.','bad-save');
+      let u8=un64(raw);
+      if(untyped(f.gz)){if(!root.DecompressionStream)throw err('Este navegador não consegue abrir o progresso da conta.','bad-save');u8=await passa(u8,new root.DecompressionStream('gzip'));}
+      assertSession(s);
+      return {text:new TextDecoder().decode(u8),updateTime:d.updateTime,trainer:String(untyped(f.trainer)||'')};
+    }
+    // before: updateTime lido antes, ou null quando ainda não há nada salvo. Devolve o novo updateTime.
+    async function savePut(text,trainer,before,leaving){
+      const s=await session();let u8=new TextEncoder().encode(text),gz=false;
+      if(root.CompressionStream){u8=await passa(u8,new root.CompressionStream('gzip'));gz=true;}
+      if(u8.length>900000)throw err('O progresso ficou grande demais para a conta.','save-too-large');
+      const data=b64(u8),doc={name:full(s,savePath(s)),fields:{...fields({version:1,gz,trainer:/^[a-z]{1,20}$/.test(trainer||'')?trainer:'',updatedAt:now()}),data:{bytesValue:data}}};
+      const body={writes:[{update:doc,currentDocument:before?{updateTime:before}:{exists:false}}]};
+      let j;
+      try{j=await request(s,uri(s,'')+':commit',{method:'POST',body,keepalive:leaving===true&&data.length<58000});}
+      catch(e){if(e&&e.code==='network-400')e.code='conflict';throw e;}   // o Firestore responde 400 quando o updateTime não confere
+      return j&&j.writeResults&&j.writeResults[0]&&j.writeResults[0].updateTime||'';
+    }
     // Ranch-only projection: canonical public species metadata, unique resident id
     // per Pokémon and card, and explicit per-account habitat.
     async function ranchRoster(){
@@ -272,7 +301,7 @@
       }
       assertSession(s);return {uid:s.uid,cards,rows};
     }
-    return {onAuth,signIn,signOut,linked,listCards,saveCard,deleteCard,ranchRoster};
+    return {onAuth,signIn,signOut,linked,saveGet,savePut,listCards,saveCard,deleteCard,ranchRoster};
   }
   if(typeof module==='object'&&module.exports)module.exports={adapter,NAT,GAMES,AREAS};
   else root.PokeRanchBeta=adapter();

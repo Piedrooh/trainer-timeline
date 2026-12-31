@@ -4,7 +4,7 @@
 - O beta não toca nas coleções públicas do legado (`time`, `edicoes`), não usa a equipe histórica e não grava o save do rancho legado. A página antiga e `rancho.html` sem parâmetro continuam iguais.
 - `beta-data.js` reutiliza o Firebase Auth já configurado pelo site e envia o token do usuário atual para o Firestore REST. Cada caminho contém o UID autenticado; nunca recebe UID livre da interface. Não existe fallback silencioso, cache local privado compartilhado ou leitura pública do beta.
 - Cards e Pokémon: `betaUsers/{uid}/cards/{cardId}`; cada versão é um marcador `versions/{revision}` com documentos `pokemon/{pokemonId}`. A versão é escrita em lotes de 200, e a troca atômica do cabeçalho só ocorre depois da versão inteira. Sem limite artificial de seis Pokémon. O cabeçalho é protegido por precondição de versão para evitar desfazer edições concorrentes.
-- Rancho: o beta inicia com apenas NPCs, usa exclusivamente as espécies dos cards do UID atual e mantém estado local em `pokeranch-v3:beta:<uid>`. A troca de conta ou logout fecha a tela antiga e volta à entrada; falha de acesso privado bloqueia a área e não escreve o save anterior. A interface de Pokémon e o motor original continuam iguais.
+- Rancho: o beta inicia com apenas NPCs, usa exclusivamente as espécies dos cards do UID atual e mantém o save em `pokeranch-v3:beta:<uid>`, que também vai para a conta (docs/save-na-conta.md). A troca de conta ou logout fecha a tela antiga e volta à entrada; falha de acesso privado bloqueia a área e não escreve o save anterior. A interface de Pokémon e o motor original continuam iguais.
 
 ## Conta vinculada
 

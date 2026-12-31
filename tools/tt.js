@@ -1632,7 +1632,7 @@ function RanchV3(profiles, options) {
       if(v){linha.style.flexBasis='100%';linha.textContent=chegou.copia?'Não há lugar para guardar o rancho atual aqui, então baixei uma cópia dele. Confira o arquivo antes de trocar.':
           'Backup'+(v.criado?' de '+fmtDate(diarioStore.day(v.criado))+', '+time(v.criado):'')+', com '+v.moradores+' Pokémon e '+v.lembrancas.toLocaleString('pt-BR')+(v.lembrancas===1?' lembrança':' lembranças')+'. Ele entra no lugar do rancho deste aparelho, e o atual fica guardado aqui.';
         append(rodape,[linha,botao('Trocar rancho',trocaBkp),botao('Cancelar',function(){chegou=null;render();})]);return;}
-      linha.textContent=notaBkp||'Backup do rancho';if(notaBkp&&!notaT)notaT=setTimeout(function(){notaBkp='';notaT=null;render();},9000);
+      linha.textContent=notaBkp||nuvemTexto()||'Backup do rancho';if(notaBkp&&!notaT)notaT=setTimeout(function(){notaBkp='';notaT=null;render();},9000);
       append(rodape,[linha,botao('Exportar',function(){try{exportaBkp();notaBkp='Arquivo baixado. Guarde num lugar seguro.';}catch(e){notaBkp='Não deu para baixar o arquivo.';}render();}),botao('Importar',function(){escolhe.click();})]);
     }
     function render(){
@@ -2033,6 +2033,51 @@ function RanchV3(profiles, options) {
     return {exporta:exporta,confere:confere,troca:troca};
   }
   /* BACKUP_CORE_END */
+  /* NUVEM_CORE_START — progresso na conta (Bruno, 31/12: "Temos que fazer isso por conta"). Contas puras, sem rede.
+     junta: dois aparelhos jogaram sem se ver. Nada conquistado some: contadores ficam com o maior, lembranças e descobertas se somam, e o estado do momento vem de quem mexeu por último. */
+  function RanchNuvemCore(Diario){
+    'use strict';
+    function obj(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
+    function limpo(k){return k!=='__proto__'&&k!=='constructor'&&k!=='prototype';}
+    function une(a,b,f){var o={};[a,b].forEach(function(x){if(obj(x))Object.keys(x).forEach(function(k){if(limpo(k)&&!Object.prototype.hasOwnProperty.call(o,k)){var p=obj(a)?a[k]:undefined,q=obj(b)?b[k]:undefined;o[k]=p===undefined?q:q===undefined?p:f(p,q);}});});return o;}
+    function n(x){return typeof x==='number'&&Number.isFinite(x)?x:0;}
+    function novo(p,q){return n(p&&p.last)>n(q&&q.last)?p:q;}
+    function maiores(p,q,l){var o=Object.assign({},novo(p,q));l.forEach(function(k){if(typeof p[k]==='number'||typeof q[k]==='number')o[k]=Math.max(n(p[k]),n(q[k]));});return o;}
+    function v3(p,q){
+      var ids={},dojo=(Array.isArray(p.dojo)?p.dojo:[]).concat(Array.isArray(q.dojo)?q.dojo:[]).filter(function(e){if(!obj(e))return false;var k=[e.time,e.winner,e.loser].join('|');if(ids[k])return false;ids[k]=1;return true;}).sort(function(a,b){return n(a.time)-n(b.time);}).slice(-100);
+      var o=Object.assign({},p,q,{residents:une(p.residents,q.residents,function(a,b){return obj(a)&&obj(b)?maiores(a,b,['affinity','xp','wins','losses','plays','lastPlay','lastTouch']):b;}),
+        bonds:une(p.bonds,q.bonds,function(a,b){return obj(a)&&obj(b)?maiores(a,b,['meetings']):b;}),dojo:dojo,follow:q.follow||p.follow||''});
+      if(!(p.calm&&q.calm))delete o.calm;return o;}
+    function diario(p,q){
+      function abre(a,b){var m={a:a?JSON.stringify(a):null,b:b?JSON.stringify(b):null},s=Diario({storage:{getItem:function(k){return m[k]===undefined?null:m[k];},setItem:function(k,v){m[k]=v;},removeItem:function(k){m[k]=null;}}});s.scope('a','b');return s;}
+      var fav={},s=abre(p,null);s.entries().forEach(function(e){if(e.favorite)fav[e.id]=1;});s.descarta();
+      s=abre(q,p);s.entries().forEach(function(e){if(fav[e.id]&&!e.favorite)s.favorite(e.id);});var t=s.tudo();s.descarta();return t||q;}
+    function fundo(a,b){return obj(a)&&obj(b)?une(a,b,fundo):typeof a==='number'&&typeof b==='number'?Math.max(a,b):b;}
+    /* a primeira visita e a primeira descoberta valem, como em expedicoes.js, que recusa descoberta anterior à visita */
+    function exped(a,b){var o=Object.assign({},a,b);o.expedicoes=une(a.expedicoes,b.expedicoes,function(x,y){if(!obj(x)||!obj(y))return y;
+      return Object.assign({},x,y,{visitou:Math.min(n(x.visitou)||n(y.visitou),n(y.visitou)||n(x.visitou)),descobertas:une(x.descobertas,y.descobertas,function(d,e){return obj(d)&&obj(e)&&n(d.em)<=n(e.em)?d:e;})});});return o;}
+    function visitas(a,b){var o=Object.assign({},String(a.dia||'')>String(b.dia||'')?a:b);o.v=une(a.v,b.v,function(x,y){return Math.max(n(x),n(y));});return o;}
+    /* p: o que está na conta; q: o que está neste aparelho */
+    function junta(p,q){
+      var o=une(p,q,function(a){return a;});   /* o que só um lado tem entra como está */
+      if(p['pokeranch-v3']&&q['pokeranch-v3'])o['pokeranch-v3']=v3(p['pokeranch-v3'],q['pokeranch-v3']);
+      var D='pokeranch-diario-v2',V='pokeranch-diario-v1',dp=p[D]||p[V],dq=q[D]||q[V];delete o[V];
+      if(dp&&dq)o[D]=diario(dp,dq);else if(dp||dq){var d=dp||dq;o[d.version===1?V:D]=d;}
+      var X='pokeranch-expedicoes-v1',E='pokeranch-eventos-v1',G='pokeranch-encontros';
+      if(p[X]&&q[X])o[X]=exped(p[X],q[X]);if(p[E]&&q[E])o[E]=fundo(p[E],q[E]);if(p[G]&&q[G])o[G]=Object.assign({},p[G],q[G]);
+      var t='pokeranch-torneio-v1';if(p[t]&&q[t])o[t]=Object.assign({},p[t],q[t],q[t].at||p[t].at?{at:q[t].at||p[t].at}:{},q[t].camp||p[t].camp?{camp:q[t].camp||p[t].camp}:{});
+      var w='pokeranch-visitas-v1';if(p[w]&&q[w])o[w]=visitas(p[w],q[w]);
+      return o;}
+    /* só o que vale salvar: energia, humor e posição mudam a cada segundo e vão de carona */
+    function marca(partes,eu){
+      var s=partes['pokeranch-v3']||{},r=s.residents||{},b=s.bonds||{},d=partes['pokeranch-diario-v2']||partes['pokeranch-diario-v1']||{},ev=Array.isArray(d.events)?d.events:[],e=Object.assign({},partes['pokeranch-eventos-v1']);delete e.ult;
+      var t=JSON.stringify([eu||'',s.follow||'',Object.keys(r).sort().map(function(k){var x=r[k]||{};return [k,x.home,Math.round(n(x.affinity)),n(x.xp),n(x.wins),n(x.losses),n(x.plays)];}),
+        Object.keys(b).sort().map(function(k){return [k,n(b[k]&&b[k].meetings),Math.round(n(b[k]&&b[k].value)/5)];}),(s.dojo||[]).length,((s.dojo||[]).slice(-1)[0]||{}).time||0,
+        ev.length,ev.filter(function(x){return Array.isArray(x)?x[4]:x&&x.favorite;}).length,(d.vistas||[]).length,e,partes['pokeranch-torneio-v1']||0,partes['pokeranch-encontros']||0,partes['pokeranch-expedicoes-v1']||0,partes['pokeranch-visitas-v1']||0]);
+      var h=5381,g=52711;for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);h=(h*33^c)>>>0;g=(g*31+c)>>>0;}return t.length+'-'+h.toString(36)+g.toString(36);}
+    return {junta:junta,marca:marca};
+  }
+  /* NUVEM_CORE_END */
   /* V3_SAVE_STATUS_START — visible outside the map and independent of activities. */
   var V3saveWritable=true,V3saveWarned=false,V3saveNotice=null;
   function limpaAvisoSaveV3(){V3saveWarned=false;if(V3saveNotice){V3saveNotice.remove();V3saveNotice=null;}}
@@ -2052,7 +2097,72 @@ function RanchV3(profiles, options) {
     if(!V3saveWritable){avisoSaveV3();return;}
     try{if(writeV3Protected(localStorage,V3scope,V3.snapshot())){V3lastSave=Date.now();limpaAvisoSaveV3();}else avisoSaveV3();}catch(e){avisoSaveV3();}
   }
+  /* NUVEM_START — liga o save deste aparelho ao da conta. O aparelho continua valendo sozinho: sem rede, sem login ou sem permissão, tudo fica aqui e sobe depois.
+     Só vale para quem é dono do rancho aberto: cada conta no beta e a conta vinculada. Regras em docs/save-na-conta.md. */
+  var NUVEM={uid:null,chave:null,estado:'',hora:0,fila:null,parada:false},NUVEM_C=null,NUVEM_B=null;
+  function nuvemPode(){return !DESC&&typeof PokeRanchBeta!=='undefined'&&typeof PokeRanchBeta.saveGet==='function';}
+  function nuvemOcupada(){return !!(JOGO||TOR||DOJO_MANUAL||EXPL||EU&&(EU.nav||EU.pulo));}
+  function nuvemMeta(chave,v){var k='pokeranch-nuvem:'+chave;try{if(v){localStorage.setItem(k,JSON.stringify(v));return v;}v=JSON.parse(localStorage.getItem(k)||'null');return v&&typeof v.ut==='string'&&typeof v.marca==='string'?v:null;}catch(e){return null;}}
+  function nuvemLocal(chave){
+    if(!NUVEM_B){NUVEM_B=RanchBackup(localStorage);NUVEM_C=RanchNuvemCore(RanchDiaryStore);}
+    var vivo=null;if(V3ready&&V3scope===chave){posicoesV3();salvaV3();diarioStore.flush();vivo={'pokeranch-v3':V3.snapshot()};var d=diarioStore.tudo();if(d)vivo['pokeranch-diario-v2']=d;}
+    var x=NUVEM_B.exporta(chave,vivo,Date.now());return x.partes['pokeranch-v3']?x:null;}
+  function nuvemEu(){try{return localStorage.getItem(betaTrainerKey())||'';}catch(e){return '';}}
+  function nuvemMostra(e){NUVEM.estado=e;if(e==='ok')NUVEM.hora=Date.now();if(diarioUI)diarioUI.schedule();}
+  function nuvemTexto(){if(!NUVEM.chave||NUVEM.chave!==V3scope)return '';
+    return NUVEM.estado==='ok'?'Salvo na sua conta às '+new Date(NUVEM.hora).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):NUVEM.estado==='futuro'?'Sua conta tem um progresso de uma versão mais nova. Atualize a página.':NUVEM.estado?'Salvo só neste aparelho por enquanto':'';}
+  /* troca o que está guardado e, se o rancho já estiver aberto nesta conta, reabre a memória dele no mesmo lugar */
+  function nuvemAplica(chave,partes,eu){
+    if(!NUVEM_B.troca(chave,partes,true).ok)return false;
+    if(/^(piedro|solana)$/.test(eu||'')&&eu!==GEN){try{localStorage.setItem(betaTrainerKey(),eu);}catch(e){}GEN=eu;marcaEu();criaEu();}
+    if(V3ready&&V3scope===chave){V3ready=false;diarioStore.descarta();if(quadroStore)quadroStore.conta(null);V3scope=null;contaV3(NUVEM.uid);}
+    return true;}
+  function nuvemSobe(chave,x,eu,ut,saindo){var m=NUVEM_C.marca(x.partes,eu);
+    return PokeRanchBeta.savePut(JSON.stringify(x),eu,ut,saindo).then(function(novo){if(!novo)throw new Error('sem confirmação');nuvemMeta(chave,{ut:novo,marca:m});nuvemMostra('ok');});}
+  /* le=false: só sobe o que mudou. le=true: confere antes se outro aparelho salvou */
+  function nuvemRodada(chave,le,saindo,vez){
+    var meta=nuvemMeta(chave),x,eu=nuvemEu();
+    if(!le&&meta){x=nuvemLocal(chave);if(!x||NUVEM_C.marca(x.partes,eu)===meta.marca)return Promise.resolve();
+      return nuvemSobe(chave,x,eu,meta.ut,saindo).catch(function(e){if(e&&e.code==='conflict'&&!saindo&&!vez)return nuvemRodada(chave,true,false,1);throw e;});}
+    return PokeRanchBeta.saveGet().then(function(c){
+      if(NUVEM.chave!==chave)return;
+      x=nuvemLocal(chave);meta=nuvemMeta(chave);eu=nuvemEu();   /* daqui até aplicar não há espera: nada muda no meio */
+      if(!c)return x&&nuvemSobe(chave,x,eu,null);
+      if(meta&&meta.ut===c.updateTime){if(x&&NUVEM_C.marca(x.partes,eu)!==meta.marca)return nuvemSobe(chave,x,eu,c.updateTime);nuvemMostra('ok');return;}
+      var v=NUVEM_B.confere(c.text);
+      if(!v.ok){var er=new Error('save da conta: '+v.motivo);er.code=v.motivo==='futuro'?'future-save':'bad-save';throw er;}
+      if(V3ready&&V3scope===chave&&nuvemOcupada()){NUVEM.depois=true;return;}   /* no meio de uma brincadeira: fica para a próxima rodada */
+      var limpo=!x||meta&&NUVEM_C.marca(x.partes,eu)===meta.marca;
+      if(limpo){if(!nuvemAplica(chave,v.partes,c.trainer))throw new Error('sem espaço');nuvemMeta(chave,{ut:c.updateTime,marca:NUVEM_C.marca(v.partes,c.trainer||nuvemEu())});nuvemMostra('ok');return;}
+      var j={app:x.app,version:x.version,criado:x.criado,partes:NUVEM_C.junta(v.partes,x.partes)};
+      if(!NUVEM_B.confere(JSON.stringify(j)).ok)throw new Error('junção inválida');
+      if(!nuvemAplica(chave,j.partes,eu?'':c.trainer))throw new Error('sem espaço');
+      return nuvemSobe(chave,j,nuvemEu(),c.updateTime).catch(function(e){if(e&&e.code==='conflict'&&(vez||0)<2)return nuvemRodada(chave,true,false,(vez||0)+1);throw e;});
+    });}
+  /* uma rodada de cada vez */
+  function nuvemSincroniza(le,saindo){
+    var chave=NUVEM.chave;if(!chave||NUVEM.parada)return Promise.resolve();
+    if(NUVEM.fila)return NUVEM.fila;
+    if(NUVEM.depois){le=true;NUVEM.depois=false;}
+    var p=NUVEM.fila=Promise.resolve().then(function(){return nuvemRodada(chave,le,saindo);}).catch(function(e){
+      var c=e&&e.code||'';if(NUVEM.chave!==chave)return;
+      if(c==='permission-denied'||c==='bad-save'||c==='future-save'||c==='save-too-large'){NUVEM.parada=true;console.warn('Progresso na conta parado:',c);}
+      nuvemMostra(c==='future-save'?'futuro':'local');}).then(function(){if(NUVEM.fila===p)NUVEM.fila=null;});
+    return p;}
+  /* antes de abrir o rancho da conta: até 6 s para a conta responder; depois disso abre com o do aparelho e junta quando chegar */
+  function nuvemEntra(uid){
+    NUVEM={uid:uid,chave:null,estado:'',hora:0,fila:null,parada:false};var eu=NUVEM;
+    return Promise.race([Promise.resolve().then(function(){return BETA_MODE||PokeRanchBeta.linked();}).then(function(sim){if(!sim||NUVEM!==eu)return;eu.chave='pokeranch-v3:'+uid;return nuvemSincroniza(true);}).catch(function(){}),
+      new Promise(function(ok){setTimeout(ok,6000);})]);}
+  setInterval(function(){if(!document.hidden&&V3ready&&NUVEM.chave===V3scope)nuvemSincroniza(false);},60000);
+  var nuvemSaiu=0;
+  document.addEventListener('visibilitychange',function(){if(!V3ready||!NUVEM.chave||NUVEM.chave!==V3scope)return;
+    if(document.hidden){nuvemSaiu=Date.now();nuvemSincroniza(false,true);}else if(Date.now()-nuvemSaiu>15000)nuvemSincroniza(true);});
+  addEventListener('online',function(){if(NUVEM.chave&&V3ready)nuvemSincroniza(true);});
+  /* NUVEM_END */
   function contaV3(uid){if(!V3rosterReady){V3pendingUid=uid||null;return;}
+    if(uid&&NUVEM.uid!==uid&&nuvemPode()){var espera=uid;nuvemEntra(uid).then(function(){if(NUVEM.uid===espera&&V3scope!=='pokeranch-v3:'+espera)contaV3(espera);});return;}
+    if(!uid)NUVEM={uid:null,chave:null,estado:'',hora:0,fila:null,parada:false};
     var chave='pokeranch-v3:'+String(uid||'visitante');
     if(V3ready&&V3scope===chave)return;
     /* Uma visita capturada pela conta anterior jamais grava com o próximo escopo. */
@@ -4504,12 +4614,12 @@ function RanchV3(profiles, options) {
   marcaEu();
   escala();var h=location.hash.slice(1);abre(D.cenas[h]?h:'centro');
   if(DESC)contaV3(null);
-  else if(!BETA_MODE){ttFb().then(function(F){F.quem(function(u){contaV3(u&&u.uid);});}).catch(function(){contaV3(null);});setTimeout(function(){if(!V3ready&&V3pendingUid===undefined)contaV3(null);},6000);}
+  else if(!BETA_MODE){ttFb().then(function(F){F.quem(function(u){contaV3(u&&u.uid);});}).catch(function(){contaV3(null);});setTimeout(function(){if(!V3ready&&V3pendingUid===undefined&&!NUVEM.uid)contaV3(null);},6000);}
   setInterval(atualizaMundoV3,5000);
   addEventListener('pagehide',function(){fechaDojoManual();posicoesV3();salvaV3();diarioStore.flush();});
   document.addEventListener('visibilitychange',function(){if(document.hidden){posicoesV3();salvaV3();diarioStore.flush();}else if(V3ready){D.mons.forEach(function(m){V3.tick(m,{offline:true,activity:'rest'});});}});
   // Read-only QA, only explicit local preview flag and test host.
-  if(QS.has('rancho-teste')&&/^(localhost|127\.0\.0\.1|test\.local)$/.test(location.hostname))window.ranchoV3Teste={fichaDe:function(i){var m=D.mons.filter(function(x){return x.id===i;})[0];if(!m||!FICHA)return null;FICHA.abre(m);var a=document.querySelector('.fi-card'),h=a&&a.href;FICHA.fecha();return h;},motor:function(){return motorAudio.stats();},relacao:function(a,b){var f=function(i){return {m:D.mons.filter(function(m){return m.id===i;})[0]};},A=f(a),B=f(b);return A.m&&B.m?[A.m.nm||A.m.r,B.m.nm||B.m.r,rival(A,B)?'rival':amigo(A,B)?'amigo':'nada']:null;},snapshot:function(){return V3.snapshot();},scope:function(){return V3scope;},persistence:function(){return {fresh:V3rosterFresh,writable:V3saveWritable};},steps:function(){return stepAudio.stats();},water:function(){return waterAudio.stats();},vai:function(x,y){EU.x=x;EU.y=y;desenhaEu();},nivel:function(){return LEVE;},cenario:function(){return CEN&&{ver:CEN.ver,objs:CEN.objs.length};},pode:function(x,y,r,h){return pode({r:r||6,h:h||30},x,y);},camas:function(){return ws.map(function(W){return {n:W.m.r,casa:W.casa,em:!!W.emCasa};});},alvos:function(){return ALVOS_Q.map(function(A){return [A.tipos[0],A.x,A.y,!!A.quebrado];});},graph:function(){return JSON.parse(JSON.stringify(worldGraph));},visible:function(){return ws.map(function(W){return {id:W.m.id,hidden:!!(W.fora||W.el.style.visibility==='hidden'),x:W.x,y:W.y,state:W.st,trip:W.viagem,follow:!!W.segue,play:!!W.brinca,call:!!W.vem};});},trainer:function(){return EU&&{x:EU.x,y:EU.y,nav:!!EU.nav};},barco:function(){return BARCO&&{x:BARCO.x,y:BARCO.y,ang:BARCO.ang,v:BARCO.v,pil:BARCO.pt,comp:COMP&&{ilhado:!!COMP.ilhado,bordo:!!COMP.bordo,x:Math.round(COMP.x),y:Math.round(COMP.y)}};},navega:navega,molha:molha,segue:function(id){var W=ws.filter(function(O){return O.m.id===id;})[0];if(W)segue(W);return !!(W&&W.segue);},aprende:function(e){return expedDados().then(function(R){return ws.filter(function(W){return !W.eu&&R.elegibilidade(e,expedQuem(W.m)).pode;}).map(function(W){return W.m.id;});});},entrada:function(){return ENTR&&{id:ENTR.e.id,pil:ENTR.pt,d:distEntrada(),comp:COMP&&{id:COMP.m.id,x:COMP.x,y:COMP.y,d:distEu(COMP),st:COMP.st}};},game:function(){return JOGO&&{w:JOGO.w,n:JOGO.n,bx:JOGO.bx,by:JOGO.by};}};
+  if(QS.has('rancho-teste')&&/^(localhost|127\.0\.0\.1|test\.local)$/.test(location.hostname))window.ranchoV3Teste={nuvem:function(){return {estado:NUVEM.estado,chave:NUVEM.chave,parada:NUVEM.parada,texto:nuvemTexto()};},sincroniza:function(le){return nuvemSincroniza(le!==false);},brinca:function(i){var m=D.mons.filter(function(x){return x.id===i;})[0];V3.play(m);return V3.state(m).affinity;},fichaDe:function(i){var m=D.mons.filter(function(x){return x.id===i;})[0];if(!m||!FICHA)return null;FICHA.abre(m);var a=document.querySelector('.fi-card'),h=a&&a.href;FICHA.fecha();return h;},motor:function(){return motorAudio.stats();},relacao:function(a,b){var f=function(i){return {m:D.mons.filter(function(m){return m.id===i;})[0]};},A=f(a),B=f(b);return A.m&&B.m?[A.m.nm||A.m.r,B.m.nm||B.m.r,rival(A,B)?'rival':amigo(A,B)?'amigo':'nada']:null;},snapshot:function(){return V3.snapshot();},scope:function(){return V3scope;},persistence:function(){return {fresh:V3rosterFresh,writable:V3saveWritable};},steps:function(){return stepAudio.stats();},water:function(){return waterAudio.stats();},vai:function(x,y){EU.x=x;EU.y=y;desenhaEu();},nivel:function(){return LEVE;},cenario:function(){return CEN&&{ver:CEN.ver,objs:CEN.objs.length};},pode:function(x,y,r,h){return pode({r:r||6,h:h||30},x,y);},camas:function(){return ws.map(function(W){return {n:W.m.r,casa:W.casa,em:!!W.emCasa};});},alvos:function(){return ALVOS_Q.map(function(A){return [A.tipos[0],A.x,A.y,!!A.quebrado];});},graph:function(){return JSON.parse(JSON.stringify(worldGraph));},visible:function(){return ws.map(function(W){return {id:W.m.id,hidden:!!(W.fora||W.el.style.visibility==='hidden'),x:W.x,y:W.y,state:W.st,trip:W.viagem,follow:!!W.segue,play:!!W.brinca,call:!!W.vem};});},trainer:function(){return EU&&{x:EU.x,y:EU.y,nav:!!EU.nav};},barco:function(){return BARCO&&{x:BARCO.x,y:BARCO.y,ang:BARCO.ang,v:BARCO.v,pil:BARCO.pt,comp:COMP&&{ilhado:!!COMP.ilhado,bordo:!!COMP.bordo,x:Math.round(COMP.x),y:Math.round(COMP.y)}};},navega:navega,molha:molha,segue:function(id){var W=ws.filter(function(O){return O.m.id===id;})[0];if(W)segue(W);return !!(W&&W.segue);},aprende:function(e){return expedDados().then(function(R){return ws.filter(function(W){return !W.eu&&R.elegibilidade(e,expedQuem(W.m)).pode;}).map(function(W){return W.m.id;});});},entrada:function(){return ENTR&&{id:ENTR.e.id,pil:ENTR.pt,d:distEntrada(),comp:COMP&&{id:COMP.m.id,x:COMP.x,y:COMP.y,d:distEu(COMP),st:COMP.st}};},game:function(){return JOGO&&{w:JOGO.w,n:JOGO.n,bx:JOGO.bx,by:JOGO.by};}};
   /* Pokémon do time editável (Firebase): os novos ganham folhas montadas aqui mesmo com as sprites do PMD SpriteCollab,
      e as edições trocam apelido e Nature dos que já moram no rancho */
   (function(){if(typeof ttLe!=='function')return;

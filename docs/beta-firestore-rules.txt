@@ -48,3 +48,19 @@ match /betaUsers/{uid}/cards/{cardId} {
     }
   }
 }
+
+// Progresso do rancho por conta (31/12): um documento por pessoa. Entra no mesmo lugar do bloco acima, ao lado dele.
+match /ranchSaves/{uid} {
+  function mine() { return request.auth != null && request.auth.uid == uid; }
+  function save(d) {
+    return d.keys().hasAll(['version','gz','trainer','updatedAt','data'])
+      && d.keys().hasOnly(['version','gz','trainer','updatedAt','data'])
+      && d.version == 1
+      && d.gz is bool
+      && d.trainer is string && d.trainer.size() <= 20
+      && d.updatedAt is string && d.updatedAt.size() <= 40
+      && d.data is bytes && d.data.size() <= 900000;
+  }
+  allow get, delete: if mine();
+  allow create, update: if mine() && save(request.resource.data);
+}

@@ -16,7 +16,7 @@ function db(){
  const response=(ok,status,body)=>({ok,status,json:async()=>copy(body)});
  const nameBase='projects/'+project+'/databases/(default)/documents';
  function rel(n){return n.slice(nameBase.length+1);}
- function allowed(token,p){return !!token&&p.startsWith('betaUsers/'+token+'/cards')&&p.split('/')[1]===token;}
+ function allowed(token,p){return !!token&&(p==='ranchSaves/'+token||p.startsWith('betaUsers/'+token+'/cards')&&p.split('/')[1]===token);}
  async function fetch(url,opt){
    const u=new URL(url),token=String(opt.headers.Authorization||'').replace(/^Bearer /,'');
    const p=decodeURIComponent(u.pathname.slice(('/v1/'+nameBase+'/').length));
@@ -30,13 +30,13 @@ function db(){
      for(const w of writes){
        const name=w.update?w.update.name:w.delete,old=docs.get(name),c=w.currentDocument;
        if(c&&('exists'in c)&&!!old!==c.exists)return response(false,409,{});
-       if(c&&c.updateTime&&(!old||old.updateTime!==c.updateTime))return response(false,409,{});
+       if(c&&c.updateTime&&(!old||old.updateTime!==c.updateTime))return response(false,name.includes('/ranchSaves/')?400:409,{});   // o Firestore de verdade responde 400
      }
      for(const w of writes){
        if(w.update){docs.set(w.update.name,{...copy(w.update),updateTime:'t'+(++inc)});}
        else docs.delete(w.delete);
      }
-     return response(true,200,{});
+     return response(true,200,{writeResults:writes.map(()=>({updateTime:'t'+inc}))});
    }
    if(!allowed(token,p))return response(false,403,{});
    if(u.searchParams.has('pageSize')){
@@ -87,6 +87,15 @@ async function main(){
  assert.ok(server.requests.every(r=>!r.url.includes('/documents/time')&&!r.url.includes('/documents/edicoes')));
  const unauthorized=await server.fetch('https://firestore.googleapis.com/v1/'+server.nameBase+'/betaUsers/a/cards?pageSize=300',{method:'GET',headers:{Authorization:'Bearer b'}});
  assert.equal(unauthorized.status,403);
+ // Progresso do rancho na conta: ida e volta compactada, um aparelho nunca escreve por cima do outro, e cada conta só vê o seu.
+ {const K=auth('k'),L=auth('l'),k=make(K),k2=make(auth('k')),l=make(L),texto=JSON.stringify({rancho:'ção ✦ '.repeat(20000)});
+  assert.equal(await k.saveGet(),null);const u1=await k.savePut(texto,'solana',null);assert(u1);
+  const g=await k2.saveGet();assert.equal(g.text,texto);assert.equal(g.trainer,'solana');assert.equal(g.updateTime,u1);assert.equal(await l.saveGet(),null);
+  const f=server.docs.get(server.nameBase+'/ranchSaves/k').fields;assert.deepEqual(Object.keys(f).sort(),['data','gz','trainer','updatedAt','version']);assert(f.data.bytesValue.length<texto.length/20);
+  const u2=await k2.savePut('{"b":1}','piedro',u1);await assert.rejects(()=>k.savePut('{"velho":1}','piedro',u1),e=>e.code==='conflict');await assert.rejects(()=>k.savePut('{}','',null),e=>e.code==='conflict');
+  assert.equal((await k.saveGet()).text,'{"b":1}');assert.equal((await k.saveGet()).updateTime,u2);
+  f.version={integerValue:'2'};server.docs.get(server.nameBase+'/ranchSaves/k').fields.version={integerValue:'2'};await assert.rejects(()=>k.saveGet(),e=>e.code==='future-save');
+  await K.sair();await assert.rejects(()=>k.saveGet(),/Entre com/);}
  // Conta vinculada: só o e-mail verificado que está na lista (guardada como resumo SHA-256); ninguém mais.
  const {createHash}=require('node:crypto'),sum=createHash('sha256').update('dono@example.com').digest('hex');
  const who=(email,emailVerified)=>({quem(fn){fn({uid:'d',email,emailVerified,getIdToken:async()=>'d'});},pronto:async()=>null});
