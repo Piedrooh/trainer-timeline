@@ -568,7 +568,7 @@ function RanchV3(profiles, options) {
   function panDescanso(dt){if(!EU)return;var a=VW(),b=VH(),fx=Math.min(0,Math.max(a-D.w*S,a/2-EU.x*S)),fy=Math.min(0,Math.max(b-D.h*S,b/2-EU.y*S)),k=Math.min(1,dt*1.5),nx=OX+(fx-OX)*k,ny=OY+(fy-OY)*k;
     if(D.w*S<=a+1)nx=(a-D.w*S)/2;if(D.h*S<=b+1)ny=(b-D.h*S)/2;
     if(Math.abs(nx-OX)<.05&&Math.abs(ny-OY)<.05)return;OX=nx;OY=ny;mapa.style.transform='translate('+OX.toFixed(1)+'px,'+OY.toFixed(1)+'px) scale('+S+')';ajusta();}
-  var vx0=0,vy0=0,vw=0,vh=0;function ajusta(){vx0=(box.scrollLeft-OX)/S;vy0=(box.scrollTop-OY)/S;vw=box.clientWidth/S;vh=box.clientHeight/S;}
+  var vx0=0,vy0=0,vw=0,vh=0;function ajusta(){vx0=(box.scrollLeft-OX)/S;vy0=(box.scrollTop-OY)/S;vw=box.clientWidth/S;vh=box.clientHeight/S;if(MJ){if(OX>0){vx0=0;vw=D.w;}if(OY>0){vy0=0;vh=D.h;}}}   /* com vizinhas em volta, a vista do jogo é só o mapa: a plaquinha não passa da beirada */
   /* arrastando depressa, chuva e cenário são desenhados com folga em volta da tela, para nada aparecer vazio (Bruno, 30/12) */
   var ROLOU=-1e9;function folga(m){return performance.now()-ROLOU<700?Math.max(m,160):m;}
   box.addEventListener('scroll',function(){var x=vx0,y=vy0;ajusta();if(Math.abs(vx0-x)>5||Math.abs(vy0-y)>5)ROLOU=performance.now();},{passive:true});addEventListener('resize',escala);
