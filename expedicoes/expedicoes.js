@@ -6,7 +6,7 @@
   'use strict';
 
   function Expedicoes(catalogo, aptidoes, guardado) {
-    var lista = catalogo.expedicoes, por = {}, sabe = {}, conhecida = new Set(aptidoes.conhecidas);
+    var lista = catalogo.expedicoes, por = Object.create(null), sabe = Object.create(null), conhecida = new Set(aptidoes.conhecidas);
     Object.keys(aptidoes.habilidades).forEach(function (h) { sabe[h] = new Set(aptidoes.habilidades[h]); });
     lista.forEach(function (e) {
       if (por[e.id]) throw new Error('Expedição repetida: ' + e.id);
@@ -44,7 +44,7 @@
         var n = {visitou: Number.isFinite(r.visitou) ? r.visitou : 0, descobertas: {}};
         e.descobertas.forEach(function (d) {
           var x = r.descobertas && r.descobertas[d.id];
-          if (x && Number.isFinite(x.em)) n.descobertas[d.id] = {em: x.em, com: x.com ? {id: texto(x.com.id, 120), nome: texto(x.com.nome, 80), especie: texto(x.com.especie, 80)} : null};
+          if (x && Number.isFinite(x.em)) n.descobertas[d.id] = {em: x.em, com: x.com ? {id: texto(x.com.id, 160), nome: texto(x.com.nome, 80), especie: texto(x.com.especie, 80)} : null};
         });
         if (n.visitou || Object.keys(n.descobertas).length) feito[e.id] = n;
       });
@@ -72,6 +72,46 @@
     return {lista: function () { return lista.slice(); }, uma: function (id) { return por[id] || null; }, aprende: aprende, elegibilidade: elegibilidade,
       quemPode: quemPode, visita: visita, descobre: descobre, progresso: progresso, carrega: carrega,
       copia: function () { return JSON.parse(JSON.stringify({version: 1, expedicoes: feito})); }};
+  }
+
+  /* Leitura e escrita conservadoras; jamais sobrescrever versão desconhecida ou registro malformado.
+     A transação relê a conta imediatamente antes de cada gravação. O ID original do morador não muda na evolução. */
+  function registroExpedicoes(storage, scope, regras) {
+    var key = 'pokeranch-expedicoes-v1:' + scope, good = {version: 1, expedicoes: {}};
+    function obj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+    function campos(x, l) { return obj(x) && Object.keys(x).every(function(k){return l.indexOf(k)>=0;}); }
+    function stamp(t) { return Number.isSafeInteger(t) && t > 0; }
+    function read() {
+      if (!scope) return {ok:false};
+      try {
+        var raw = storage.getItem(key), g = raw === null ? good : JSON.parse(raw);
+        if (!campos(g, ['version','expedicoes']) || g.version !== 1 || !obj(g.expedicoes)) return {ok:false};
+        var ids = Object.keys(g.expedicoes);
+        if (!ids.every(function(id){
+          var e = regras.uma(id), r = g.expedicoes[id];
+          return !!e && campos(r,['visitou','descobertas']) && stamp(r.visitou) && obj(r.descobertas) &&
+            Object.keys(r.descobertas).every(function(d){
+              var x=r.descobertas[d]; return e.descobertas.some(function(z){return z.id===d;}) && campos(x,['em','com']) &&
+                stamp(x.em) && x.em >= r.visitou && (x.com===null || campos(x.com,['id','nome','especie']) &&
+                  typeof x.com.id==='string' && !!x.com.id && x.com.id.length<=160 &&
+                  typeof x.com.nome==='string' && x.com.nome.length<=80 && typeof x.com.especie==='string' && x.com.especie.length<=80);
+            });
+        })) return {ok:false};
+        return {ok:true,data:g};
+      } catch(e) { return {ok:false}; }
+    }
+    function update(id, d, c, t) {
+      var r=read(); if(!r.ok)return {ok:false}; regras.carrega(r.data);
+      if (d) { var e=regras.uma(id); if(!e || !e.descobertas.some(function(z){return z.id===d;}) || !c || typeof c.id!=='string' || !c.id || c.id.length>160 || !regras.elegibilidade(id,c).pode)return {ok:false}; }
+      if(!stamp(t) || !regras.uma(id))return {ok:false};
+      // relógio do dispositivo pode voltar: preserve a primeira visita.
+      var anterior=r.data.expedicoes[id]; if(anterior)t=Math.max(t,anterior.visitou);
+      var novo=d?regras.descobre(id,d,{id:c.id,nome:String(c.nome||'').slice(0,80),especie:String(c.especie||'').slice(0,80)},t):regras.visita(id,t);
+      if(!novo)return {ok:true,novo:false};
+      try { var payload=JSON.stringify(regras.copia());storage.setItem(key,payload);if(storage.getItem(key)!==payload)return {ok:false};return {ok:true,novo:true}; }
+      catch(e) { regras.carrega(r.data);return {ok:false}; }
+    }
+    return {read:read,update:update};
   }
 
   /* ---------- painel ---------- */
@@ -171,20 +211,20 @@
       mais.appendChild(fila);
     }
     function pinta(ms) { telas.forEach(function (f) { f(ms / 1000 - relogio); }); }
-    function gira(ms) { if (!mostrando) return; if (!gira.u || ms - gira.u > 40) { gira.u = ms; pinta(ms); } requestAnimationFrame(gira); }
+    var raf=0; function gira(ms) { raf=0; if (!mostrando) return; if (!gira.u || ms - gira.u > 40) { gira.u = ms; pinta(ms); } raf=requestAnimationFrame(gira); }
     function desenha() { if (!mostrando) return; corpo.replaceChildren(); telas = []; relogio = performance.now() / 1000; desenhaLista(op.companheiro()); pinta(performance.now()); }
     function lugar() { if (mostrando) painel.style.setProperty('--diario-top', Math.max(12, Math.min(op.mapa.getBoundingClientRect().top, innerHeight - 380)) + 'px'); }
-    function fecha() { if (!mostrando) return; mostrando = false; telas = []; botao.setAttribute('aria-expanded', 'false'); if (painel.open) painel.close(); botao.focus({preventScroll: true}); }
+    function fecha() { if (!mostrando) return; mostrando = false; if(raf)cancelAnimationFrame(raf);raf=0; telas = []; botao.setAttribute('aria-expanded', 'false'); if (painel.open) painel.close(); botao.focus({preventScroll: true}); }
     function abre() {
       if (mostrando) { fecha(); return; }
       if (!regras) {
         if (esperando) return; esperando = true;
-        op.carrega().then(function (r) { regras = r; esperando = false; abre(); }, function () { esperando = false; if (op.falhou) op.falhou(); }); return;
+        var scope=op.scope&&op.scope();op.carrega().then(function (r) { regras = r; esperando = false; if(!op.scope||scope===op.scope())abre(); }, function () { esperando = false; if (op.falhou) op.falhou(); }); return;
       }
       if (op.guardado) regras.carrega(op.guardado());
       if (!painel.isConnected) document.body.appendChild(painel);
       mostrando = true; aberta = null; botao.setAttribute('aria-expanded', 'true'); if (op.aoAbrir) op.aoAbrir();
-      lugar(); painel.showModal(); desenha(); if (!calmo) requestAnimationFrame(gira); painel.querySelector('.exped-x').focus({preventScroll: true});
+      lugar(); painel.showModal(); desenha(); if (!calmo && !raf) raf=requestAnimationFrame(gira); painel.querySelector('.exped-x').focus({preventScroll: true});
     }
     botao.onclick = abre; painel.querySelector('.exped-x').onclick = fecha;
     painel.addEventListener('cancel', function (ev) { ev.preventDefault(); fecha(); });
@@ -193,6 +233,6 @@
     return {abre: abre, fecha: fecha, atualiza: desenha, aberto: function () { return mostrando; }};
   }
 
-  if (typeof module === 'object' && module.exports) module.exports = {Expedicoes: Expedicoes};
-  else { raiz.Expedicoes = Expedicoes; raiz.criaExpedicoes = criaExpedicoes; }
+  if (typeof module === 'object' && module.exports) module.exports = {Expedicoes: Expedicoes, registroExpedicoes:registroExpedicoes};
+  else { raiz.Expedicoes = Expedicoes; raiz.registroExpedicoes=registroExpedicoes; raiz.criaExpedicoes = criaExpedicoes; }
 })(typeof window === 'undefined' ? globalThis : window);

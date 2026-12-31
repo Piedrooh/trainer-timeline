@@ -1,6 +1,6 @@
 /* Regras da aba Expedições. Uso: node tools/test-ranch-expedicoes.cjs */
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
-const {Expedicoes} = require('../expedicoes/expedicoes.js');
+const {Expedicoes, registroExpedicoes} = require('../expedicoes/expedicoes.js');
 const ler = n => JSON.parse(fs.readFileSync(path.join(__dirname, '../expedicoes', n), 'utf8'));
 const catalogo = ler('catalogo.json'), aptidoes = ler('aptidoes.json'), especies = JSON.parse(fs.readFileSync(path.join(__dirname, '../especies.json'), 'utf8'));
 const html = fs.readFileSync(path.join(__dirname, '../rancho.html'), 'utf8'), D = JSON.parse(html.match(/id="reserva-dados">([\s\S]*?)<\/script>/)[1]);
@@ -100,5 +100,16 @@ teste('uma segunda expedição entra só pelo catálogo', () => {
   const x = Expedicoes({version: 1, expedicoes: [catalogo.expedicoes[0], b]}, {...aptidoes, habilidades: {...aptidoes.habilidades, 'golpe-de-teste': ['25']}});
   assert.ok(x.elegibilidade('teste-dois', mon('25')).pode); assert.ok(!x.elegibilidade(ID, mon('25')).pode);
   x.descobre('teste-dois', PEROLA, null, 1); assert.ok(!x.progresso(ID).visitou);
+});
+teste('gravação protegida: futuro ou corrupção preserva bytes, quota falha fechada',()=>{
+ for(const raw of ['{','{"version":2,"expedicoes":{}}',JSON.stringify({version:1,expedicoes:{[ID]:{visitou:1,descobertas:{[PEROLA]:{em:'x'}}}}})]){
+  let atual=raw,w=0;const z=registroExpedicoes({getItem:()=>atual,setItem:(k,v)=>{w++;atual=v;}},'A',novo());assert(!z.read().ok);assert(!z.update(ID,null,null,1).ok);assert.equal(w,0);assert.equal(atual,raw);
+ }
+ const z=registroExpedicoes({getItem:()=>null,setItem:()=>{throw Error('quota');}},'A',novo());assert(!z.update(ID,null,null,1).ok);
+});
+teste('gravação isolada: descoberta única e ID de residente inteiro após evolução',()=>{
+ const S=new Map(),store={getItem:k=>S.get(k)??null,setItem:(k,v)=>S.set(k,v)},a=registroExpedicoes(store,'A',novo()),b=registroExpedicoes(store,'B',novo()),c={...mon('658','Neblina'),id:'x'.repeat(160)};
+ assert(a.update(ID,null,null,100).novo);assert(a.update(ID,PEROLA,c,200).novo);let v=a.read().data;
+ assert.equal(v.expedicoes[ID].descobertas[PEROLA].com.id,c.id);assert(!a.update(ID,PEROLA,{...c,chave:'130',nome:'Evoluído'},300).novo);assert.deepEqual(a.read().data,v);assert.deepEqual(b.read().data,{version:1,expedicoes:{}});
 });
 console.log(n + ' testes passaram');
