@@ -1984,7 +1984,7 @@ function RanchV3(profiles, options) {
         else{EU.seg=(EU.seg||0)-dt;if(EU.seg<=0){EU.seg=.7;var fim=EU.rota[EU.rota.length-1];if(Math.hypot(fim[0]-A.x,fim[1]-A.y)>28){var nr=rotaAte(EU,A);if(nr)EU.rota=nr;else{EU.rota=[];EU.alvo=null;EU.pausa=1;}}}}}
       /* Bruno, 31/12: no descanso e no papel de parede o treinador não anda mais à toa. Vai sempre até um Pokémon (nunca o mesmo duas vezes seguidas),
          sobe um balãozinho na cabeça dele e depois escolhe outro. Quem está lutando, voando ou nadando fica de fora; quem dorme só entra se todos dormem, e não é acordado. */
-      else if(!EU.rota.length&&EU.pausa<=0){var ok=false,base=ws.filter(function(W){return W!==EU&&!W.fora&&!W.partiuV3&&!W.emCasa&&!(W.voa&&W.alt>0)&&!W.luta&&!W.nada&&!W.nav&&!W.bordo;}),
+      else if(!EU.rota.length&&EU.pausa<=0){var ok=false,base=ws.filter(function(W){return W!==EU&&!W.m.npc&&!W.fora&&!W.partiuV3&&!W.emCasa&&!(W.voa&&W.alt>0)&&!W.luta&&!W.nada&&!W.nav&&!W.bordo;}),
           acord=base.filter(function(W){return !W.dormindo&&W.st!=='dorme';}),cs=(acord.length?acord:base),sem=cs.filter(function(W){return W!==EU.ult;});if(sem.length)cs=sem;
         cs=cs.slice().sort(function(){return Math.random()-.5;});
         for(var tt=0;tt<Math.min(6,cs.length)&&!ok;tt++){var A2=cs[tt],r2=rotaAte(EU,A2);if(r2){EU.rota=r2;EU.alvo=A2;ok=true;}}
