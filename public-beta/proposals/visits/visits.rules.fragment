@@ -1,0 +1,66 @@
+    // PROPOSTA, SOMENTE EMULADOR: vitrine para a visita entre ranchos (Briefing 9).
+    // Este arquivo é um trecho, não um conjunto de regras: compose.mjs o encaixa em firestore.beta.rules.
+    // visits_v1/{code}: vitrine aberta. visit_keys_v1/{uid}: código atual de cada conta.
+    // visit_owners_v1/{code}: dono do código, sem leitura para ninguém. visit_blocks_v1/{uid}: só pelo console.
+
+    // Uma linha decide quem visita. Hoje: qualquer conta do beta que tenha o código.
+    function canVisit() { return request.auth != null; }
+
+    function visitCode(c) { return c is string && c.matches('^[0-9A-HJKMNP-TV-Z]{12}$'); }
+    function visitSlot(s) { return s.matches('^(0[0-9]|1[0-9]|2[0-3])$'); }
+    function visitOwner(code) { return get(/databases/$(database)/documents/visit_owners_v1/$(code)).data.uid; }
+    function visitBlocked(uid) { return exists(/databases/$(database)/documents/visit_blocks_v1/$(uid)); }
+    function visitMine(code) { return request.auth != null && visitCode(code) && visitOwner(code) == request.auth.uid; }
+    // Publicar exige ser o dono, que este seja o código atual da conta e que ela não esteja bloqueada.
+    function visitPublisher(code) {
+      return visitMine(code) && !visitBlocked(request.auth.uid) &&
+        get(/databases/$(database)/documents/visit_keys_v1/$(request.auth.uid)).data.code == code;
+    }
+    function visitNickname(v) { return str(v,16) && v.matches('^[^<>/:@]*$'); }
+    function visitForm(v) { return v is string && v.matches('^([0-9]{4}|[a-z]{1,20})?$'); }
+    // Só estes cinco campos ficam públicos. Qualquer outro derruba a gravação inteira.
+    function visitResident(d) {
+      return exact(d,['nickname','dex','form','nature','home']) && visitNickname(d.nickname) &&
+        integer(d.dex,1,9999) && visitForm(d.form) && nature(d.nature) && area(d.home);
+    }
+    function visitKey(uid,d) {
+      return exact(d,['code','rotatedAt']) && visitCode(d.code) && d.rotatedAt == request.time &&
+        !exists(/databases/$(database)/documents/visit_owners_v1/$(d.code)) &&
+        getAfter(/databases/$(database)/documents/visit_owners_v1/$(d.code)).data.uid == uid;
+    }
+
+    match /visit_keys_v1/{uid} {
+      allow get: if own(uid);
+      allow create: if own(uid) && !visitBlocked(uid) && visitKey(uid,request.resource.data);
+      // Trocar o código fecha a vitrine antiga na mesma gravação. Fechar é sempre imediato; só o código novo espera.
+      allow update: if own(uid) && !visitBlocked(uid) && visitKey(uid,request.resource.data) &&
+        request.time > resource.data.rotatedAt + duration.value(10,'m') &&
+        !existsAfter(/databases/$(database)/documents/visits_v1/$(resource.data.code));
+    }
+    match /visit_owners_v1/{code} {
+      // Nunca lido, alterado ou apagado pelo app: um código aposentado não pode ser reaproveitado por outra conta.
+      allow create: if request.auth != null && visitCode(code) && exact(request.resource.data,['uid']) &&
+        request.resource.data.uid == request.auth.uid &&
+        getAfter(/databases/$(database)/documents/visit_keys_v1/$(request.auth.uid)).data.code == code;
+    }
+    match /visit_blocks_v1/{uid} { allow read, write: if false; }
+    match /visits_v1/{code} {
+      // Código inexistente, vitrine fechada e conta bloqueada dão a mesma recusa. Listar códigos nunca é permitido.
+      allow get: if canVisit() && visitCode(code) && resource != null && !visitBlocked(visitOwner(code));
+      allow create: if visitPublisher(code) && exact(request.resource.data,['schemaVersion']) &&
+        request.resource.data.schemaVersion == 1;
+      allow delete: if visitMine(code);
+
+      match /residents/{slot} {
+        // Sem a vitrine aberta acima, os moradores que sobrarem ficam ilegíveis.
+        function visitOpen() {
+          return canVisit() && visitCode(code) && exists(/databases/$(database)/documents/visits_v1/$(code)) &&
+            !visitBlocked(visitOwner(code));
+        }
+        allow get: if visitOpen() && visitSlot(slot);
+        allow list: if visitOpen() && request.query.limit <= 24;
+        allow create, update: if visitPublisher(code) && visitSlot(slot) && visitResident(request.resource.data);
+        allow delete: if visitMine(code);
+      }
+    }
+
