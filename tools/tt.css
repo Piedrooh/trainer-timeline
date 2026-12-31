@@ -829,6 +829,7 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 
 .reserva .cena{position:absolute;inset:0}
 /* cenário numa tela só (31/12) e o recorte que passa na frente de quem está atrás de algo */
+.reserva .agua-viva{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated}
 .reserva .cenario{position:absolute;left:0;top:0;z-index:1;pointer-events:none;image-rendering:pixelated}
 .reserva .frente{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated}
 .leve .reserva .luz,.leve .reserva .brilho{mix-blend-mode:normal}

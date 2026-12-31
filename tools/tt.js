@@ -1905,6 +1905,38 @@ function RanchV3(profiles, options) {
     s=(s*16807)%2147483647;return s/2147483647<.8?c.bom||null:null;}
   /* ondinhas na água dos lagos e rios (Effects do PMD, 29/12); com chuva aparecem mais. Na Neve a água é gelo */
   var ONDA=null;
+  /* AGUA_VIVA_V1_START ---------- água em movimento (Bruno, 31/12: "essa água muito estática... não tem umas ondas") ----------
+     Só peças prontas (tools/agua_viva.py): o tile de onda que já está no chão e as cores da animação original do Water Maze, 1 passo a cada 8/60 s.
+     O tile anda devagar para o lado, com um leve balanço de linha em linha, e as cores correm pela água em marolas. Margem, plantas e sombras ficam como estão.
+     É um canvas só, do tamanho da vista, refeito 7,5 vezes por segundo; em celular fraco, metade disso, e no segundo nível de leveza a água para. */
+  var VIVA=null,MAROLA=new Int8Array(256);for(var mr=0;mr<256;mr++)MAROLA[mr]=Math.round(13*Math.sin(mr*Math.PI/128));   /* a frente da marola não é reta */
+  function poeAgua(){VIVA=null;var q=C.viva;if(!q||calmo||QS.get('agua')==='parada')return;var ser=sceneSerial,im=new Image();
+    im.onload=function(){if(ser!==sceneSerial)return;var c=document.createElement('canvas'),w=im.naturalWidth,h=im.naturalHeight,g,d,m=new Uint8Array(w*h),i;c.width=w;c.height=h;g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
+      try{d=g.getImageData(0,0,w,h).data;}catch(e){return;}for(i=0;i<m.length;i++)m[i]=(d[i*4]+30)/60|0;
+      var T=q.t.map(function(s){var a=new Uint8Array(576);for(var k=0;k<576;k++)a[k]=+s[k];return a;}),
+        /* cores[tipo][passo*8+índice]: funda, rasa e as duas na sombra da margem */
+        P=[0,1,2,3].map(function(t){var p=q.p[t&1],o=new Uint32Array(p.length*8),f=t>1?.7774:1;p.forEach(function(l,n){for(var k=0;k*6<l.length;k++){var v=parseInt(l.substr(k*6,6),16);o[n*8+k]=(255<<24|Math.round((v&255)*f)<<16|Math.round((v>>8&255)*f)<<8|Math.round((v>>16)*f))>>>0;}});return o;}),
+        cv=document.createElement('canvas');cv.className='agua-viva';cv.setAttribute('aria-hidden','true');camada.insertBefore(cv,camada.firstChild);
+      VIVA={cv:cv,g:cv.getContext('2d'),m:m,w:w,h:h,T:T,P:P,N:[q.p[0].length,q.p[1].length],n:-1,x:0,y:0,l:0,a:0,im:null,b:null,cam:camada};};
+    im.src=u+'img/reserva/cena/'+q.m;}
+  function passoAgua(t){var V=VIVA;if(!V||V.cam!==camada)return;if(LEVE>1){if(V.l){V.cv.style.display='none';V.l=0;}return;}
+    var n=Math.floor(t/133.34);if(LEVE)n&=~1;
+    /* a vista andou além da folga, ou chegou o próximo passo */
+    var x0=Math.max(0,Math.floor(vx0)),y0=Math.max(0,Math.floor(vy0)),x1=Math.min(V.w,Math.ceil(vx0+vw)),y1=Math.min(V.h,Math.ceil(vy0+vh)),dentro=V.l&&x0>=V.x&&y0>=V.y&&x1<=V.x+V.l&&y1<=V.y+V.a;if(n===V.n&&dentro||x1<=x0||y1<=y0)return;V.n=n;
+    var f=folga(40)>40?96:40,X=Math.max(0,x0-f),Y=Math.max(0,y0-f),L=Math.min(V.w,x1+f)-X,A=Math.min(V.h,y1+f)-Y;
+    if(L!==V.l||A!==V.a){V.l=L;V.a=A;V.cv.width=L;V.cv.height=A;V.im=V.g.createImageData(L,A);V.b=new Uint32Array(V.im.data.buffer);V.cv.style.display='';}
+    if(X!==V.x||Y!==V.y||!V.cv.style.transform){V.x=X;V.y=Y;V.cv.style.transform='translate('+X+'px,'+Y+'px)';}
+    var m=V.m,b=V.b,o=0,Tf=V.T[0],Tr=V.T[1],P0=V.P[0],P1=V.P[1],P2=V.P[2],P3=V.P[3],Nf=V.N[0],Nr=V.N[1],anda=n*.5;
+    for(var y=0;y<A;y++){var my=Y+y,i=my*V.w+X,ln=my%24*24,
+        sf=((X-Math.floor(anda+1.6*Math.sin(my*.13+n*.21)))%24+240000)%24,sr=((X+Math.floor(anda*.6+1.3*Math.sin(my*.17-n*.16)))%24+240000)%24,
+        /* a marola: cada faixa inclinada está num passo diferente das cores, com a frente ondulada */
+        ond=n*6+X+my*1.6+14*Math.sin(my*.041+n*.03)+4096,vira=X+my*3+n*2;
+      for(var x=0;x<L;x++,i++,o++){var c=m[i];if(!c){b[o]=0;continue;}
+        var q=ond+x+MAROLA[vira+x&255]+MAROLA[(x+X)*2-my&255]>>4;
+        if(c&1){var k=(q%Nf)*8+Tf[ln+(x+sf)%24];b[o]=c===1?P0[k]:P2[k];}
+        else{var r=(q%Nr)*8+Tr[ln+(x+sr)%24];b[o]=c===2?P1[r]:P3[r];}}}
+    V.g.putImageData(V.im,0,0);}
+  /* AGUA_VIVA_V1_END */
   function ondas(nome){clearInterval(ONDA);if(calmo||nome==='neve')return;var cena=C,L=agua.filter(function(c){var r=C.andar[c[1]];return r[c[0]+1]==='~'&&(C.andar[c[1]+1]||'')[c[0]]==='~';});if(!L.length)return;
     ONDA=setInterval(function(){if(C!==cena){clearInterval(ONDA);return;}if(document.hidden)return;
       var k=CEU&&(CEU.tipo==='chuva'||CEU.tipo==='tempestade')?3:1,V=L.filter(function(c){var x=c[0]*T,y=c[1]*T;return x>vx0-32&&x<vx0+vw&&y>vy0-32&&y<vy0+vh;});if(!V.length)return;if(LEVE)k=1;
@@ -2021,7 +2053,7 @@ function RanchV3(profiles, options) {
     if(troca||!mapa.style.width)escala();
     var mb=atob(C.m.b);MB=new Uint8Array(mb.length);for(var i=0;i<mb.length;i++)MB[i]=mb.charCodeAt(i);MK=C.m;MA=null;if(C.m.a){var ma=atob(C.m.a);MA=new Uint8Array(ma.length);for(var j=0;j<ma.length;j++)MA[j]=ma.charCodeAt(j);}MF=C.rasa?null:MA;if(C.m.f){var mf=atob(C.m.f);MF=new Uint8Array(mf.length);for(var q=0;q<mf.length;q++)MF[q]=mf.charCodeAt(q);}ML=null;LAVA=[];if(C.m.l){var ml=atob(C.m.l);ML=new Uint8Array(ml.length);for(var ql=0;ql<ml.length;ql++)ML[ql]=ml.charCodeAt(ql);}
     /* objetos; os animados (fogo, tochas, máquinas) vêm numa tira de quadros [largura, altura, quadros, ms] */
-    ALVOS_Q=[];montaCenario();
+    ALVOS_Q=[];montaCenario();poeAgua();
     if(!calmo)CEN.objs.forEach(function(o){var pq=PEDRA_OBJ[o.nome];if(!pq)return;var qq=QUEBRA[pq[0]];ALVOS_Q.push({tipos:[pq[0]],tipo:pq[0],x:o.x-pq[1]+qq[0]/2,y:o.y-pq[2]+qq[1],z:o.z,o:o,d:null,deco:1});});
     if(nome==='dojo')alvosDojo();
     setTimeout(function(){aqueceGrades();},400);
@@ -4021,7 +4053,7 @@ function RanchV3(profiles, options) {
     if(simSerial!==sceneSerial){npcAcc=weatherAcc=0;simSerial=sceneSerial;diarioPasso=null;return;}
     if(COMP)try{diarioCaminha(euPasso,euX,euY,dt);}catch(e){}else if(diarioPasso)diarioPasso=null;
     _c('eu');if(DESC&&(D.w*S>VW()+1||D.h*S>VH()+1))panDescanso(dt);
-    try{pintaCenario(t);ALVOS_Q.forEach(frenteAlvo);if(EU)frenteDe(EU);if(BARCO)frente(EU&&EU.nav?(BARCO.F=BARCO.F||{el:BARCO.tr}):BARCO,BARCO.x-38,BARCO.y-46,BARCO.x+38,BARCO.y+38,BARCO.pz+(EU&&EU.nav?2:0));if(BARCO&&BARCO.F)escondeFrente(EU&&EU.nav?BARCO:BARCO.F);}catch(er){console.error(er);}
+    try{passoAgua(t);pintaCenario(t);ALVOS_Q.forEach(frenteAlvo);if(EU)frenteDe(EU);if(BARCO)frente(EU&&EU.nav?(BARCO.F=BARCO.F||{el:BARCO.tr}):BARCO,BARCO.x-38,BARCO.y-46,BARCO.x+38,BARCO.y+38,BARCO.pz+(EU&&EU.nav?2:0));if(BARCO&&BARCO.F)escondeFrente(EU&&EU.nav?BARCO:BARCO.F);}catch(er){console.error(er);}
     _c('cenario');if(MA&&(MF!==MA||CENA&&CENA.agua))vadeia(t);_c('agua');
     mede(dt);if(MEDIR)medidor();
     if(weatherAcc>=(LEVE?.09:ws.length>200||simCost>12?.064:.030)){try{CEU&&CEU.passo(weatherAcc);}catch(er){console.error(er);}weatherAcc=0;}
