@@ -11,12 +11,12 @@ function fichaRosto(r){
   var h=r.mood,e=r.lastEvent;
   if(h==='happy')return ['Happy','Joyous','Inspired'];
   if(h==='curious')return r.area!==r.home?['Surprised','Inspired']:['Inspired','Surprised'];
-  if(h==='excited')return e==='dojo'?['Determined','Inspired','Joyous','Happy']:e==='encounter'?['Shouting','Joyous','Happy']:['Joyous','Happy','Inspired'];
+  if(h==='excited')return e==='dojo'?['Shouting','Joyous','Happy']:['Joyous','Happy','Inspired'];   /* venceu: grito de vitória, nunca rosto sério */
   if(h==='tired')return r.energy<12?['Dizzy','Sigh']:['Sigh','Dizzy'];
   if(h==='lonely')return ['Worried','Sigh'];
   if(h==='uncomfortable')return ['Stunned','Worried'];
   if(h==='frustrated')return ['Angry','Determined'];
-  return ['Normal'];
+  return r.area==='dojo'?['Determined']:['Normal'];   /* no Dojo, pronto para lutar */
 }
 /* função pura: estado do rancho -> dados da ficha. d = {foto: V3.snapshot(), mons, entradas: diarioStore.entries(), hoje: 'aaaa-mm-dd', frase(e)}.
    Lê a foto, e não V3.state(): state() cria o registro de quem ainda não tem um. Quem não está na foto aparece como recém-chegado. */
