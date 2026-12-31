@@ -814,7 +814,7 @@ main{max-width:var(--g-max);padding:0 var(--g-margin) var(--s-9)}
 .reserva .placa.grande{font-size:12px;background:#2f6b3a;border-color:#1d4425;box-shadow:0 3px 0 #163520,0 4px 8px rgba(0,0,0,.35)}
 .reserva .brilho{position:absolute;z-index:2;pointer-events:none;border-radius:6px;background:radial-gradient(ellipse at center,rgba(255,170,60,.45),rgba(255,90,20,0) 70%);animation:brilho 2.4s steps(10,jump-none) infinite alternate;mix-blend-mode:screen}
 @keyframes brilho{from{opacity:.35}to{opacity:.9}}
-.reserva .rk{position:absolute;left:0;top:0;padding:0;border:0;background-color:transparent;background-repeat:no-repeat;image-rendering:pixelated;cursor:pointer;will-change:transform}
+.reserva .rk{transition:opacity .35s;position:absolute;left:0;top:0;padding:0;border:0;background-color:transparent;background-repeat:no-repeat;image-rendering:pixelated;cursor:pointer;will-change:transform}
 .reserva .rk.nadando{clip-path:inset(0 0 42% 0)}
 .reserva .rk .onda{display:none;position:absolute;left:10%;right:10%;top:52%;height:6px;border-radius:50%;border:2px solid rgba(255,255,255,.75);animation:onda 1.2s ease-in-out infinite}
 .reserva .rk.nadando .onda{display:block}
