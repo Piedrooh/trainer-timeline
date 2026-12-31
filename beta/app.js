@@ -136,7 +136,7 @@
     a.append(make('span','plus','›'));
     const img=make('img'); img.alt=''; img.src=safeAsset(g.cover); img.decoding='async';
     const name=make('span','name',c.title);
-    name.append(make('span','card-meta',c.region+(c.count?' · '+c.count+' Pokémon':'')));
+    name.append(make('span','card-meta',[c.region===c.title?'':c.region,c.count?c.count+' Pokémon':''].filter(Boolean).join(' · ')));
     a.append(img,name); return a;
   }
   function statusWithRetry(message, retry) {

@@ -6,6 +6,17 @@
 - Cards e Pokémon: `betaUsers/{uid}/cards/{cardId}`; cada versão é um marcador `versions/{revision}` com documentos `pokemon/{pokemonId}`. A versão é escrita em lotes de 200, e a troca atômica do cabeçalho só ocorre depois da versão inteira. Sem limite artificial de seis Pokémon. O cabeçalho é protegido por precondição de versão para evitar desfazer edições concorrentes.
 - Rancho: o beta inicia com apenas NPCs, usa exclusivamente as espécies dos cards do UID atual e mantém estado local em `pokeranch-v3:beta:<uid>`. A troca de conta ou logout fecha a tela antiga e volta à entrada; falha de acesso privado bloqueia a área e não escreve o save anterior. A interface de Pokémon e o motor original continuam iguais.
 
+## Conta vinculada
+
+Pedido do Bruno em 31/12: "Só vincula as contas mesmo". Quem já tinha rancho antes do beta entra nele com o mesmo Google e encontra o que é seu, sem cópia.
+
+- `linked()` em `beta-data.js` compara o resumo SHA-256 do e-mail verificado com a lista `LINKED`. Isso só decide o que a tela mostra; quem protege a gravação continua sendo a regra do Firestore.
+- Em `beta/`, "Meus cards" mostra os cards de sempre, que abrem `regiao/<card>.html`, e também os criados no beta.
+- "Meu rancho" abre `rancho.html?conta=beta`: o mesmo rancho e o mesmo save (`pokeranch-v3:<uid>`). `?beta=1` leva para lá quando a conta é vinculada.
+- Os Pokémon dos cards criados no beta por essa conta também moram no rancho de sempre. A marca `pokeranch-vinculada`, no aparelho, diz ao rancho para procurá-los; ela só vale com a conta certa conectada.
+- As outras contas não mudam: começam vazias, em `pokeranch-v3:beta:<uid>`.
+- Teste: `tests/beta/vinculada-browser.cjs` (Playwright, dados sintéticos).
+
 ## Regras do Firestore (necessárias antes de abrir o beta a testadores)
 
 O repositório não contém o arquivo de regras ativo do Firebase, e não se deve substituir as regras existentes por este fragmento. A leitura REST **anônima** de um caminho de sonda não existente em `betaUsers` retornou 403; isso não comprova permissão do próprio UID.
