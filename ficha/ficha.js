@@ -3,7 +3,7 @@
 /* mesma ordem dos quadros em tools/retratos.py */
 var FICHA_EMO=['Normal','Happy','Joyous','Inspired','Surprised','Determined','Shouting','Angry','Sigh','Dizzy','Worried','Stunned','Sad','Pain','Teary-Eyed','Crying'];
 /* o nome é o do próprio arquivo do retrato, traduzido (Bruno, 31/12: "conforme a nomenclatura de cada portrait"). A ficha escreve o nome do retrato que está na tela */
-var FICHA_NOME={Normal:'Normal',Happy:'Feliz',Joyous:'Alegre',Inspired:'Inspirado',Surprised:'Surpreso',Determined:'Determinado',Shouting:'Gritando',Angry:'Bravo',Sigh:'Suspirando',Dizzy:'Tonto',Worried:'Preocupado',Stunned:'Atordoado',Sad:'Triste',Pain:'Com dor','Teary-Eyed':'Com lágrimas',Crying:'Chorando'};
+var FICHA_NOME={Normal:'Normal',Happy:'Feliz',Joyous:'Alegre',Inspired:'Inspirado',Surprised:'Surpreso',Determined:'Determinado',Shouting:'Gritando',Angry:'Bravo',Sigh:'Suspirando',Dizzy:'Zonzo',Worried:'Preocupado',Stunned:'Atordoado',Sad:'Triste',Pain:'Com dor','Teary-Eyed':'Com lágrimas',Crying:'Chorando'};
 /* rosto pelo humor e pelo que acabou de acontecer; se o Pokémon não tiver esse retrato, vale o seguinte da lista e por fim o normal.
    Tristeza, dor e choro (Sad, Pain, Teary-Eyed, Crying) não são usados aqui, para não soar como pedido de cuidado. */
 function fichaRosto(r){
