@@ -7,10 +7,10 @@
       "lugar": "Embaixo do Lago",
       "requisito": {"companheiro": true, "habilidade": {"id": "dive", "golpe": 291, "nome": "Dive"}},
       "entrada": {
-        "area": "lago", "nome": "Lago", "acao": "Mergulhar",
+        "area": "lago", "nome": "Lago", "x": 100, "y": 236, "raio": 24, "acao": "Mergulhar",
         "onde": "ponta esquerda do Lago"
       },
-      "retorno": {"area": "lago", "quando": "sempre"},
+      "retorno": {"area": "lago", "x": 84, "y": 236, "quando": "sempre"},
       "mapa": "gruta",
       "chegada": [1306, 223],
       "cena": {

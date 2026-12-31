@@ -16,6 +16,6 @@ Botão ao lado do nome da área, no painel do mesmo molde do Diário. Aprovada p
 
 Os dados só são baixados quando a aba é aberta. A cena usa a folha de andar que cada Pokémon já tem, então vale para todos.
 
-**Ainda não ligado:** "Mergulhar" no Lago. A entrada fica na ponta esquerda do Lago (pedido do Bruno, 31/12); o ponto exato vem da tarefa dos mapas e falta em `entrada` e `retorno`. Quando existir, a expedição grava em `pokeranch-expedicoes-v1:` + escopo da conta (`V3scope`), no formato de `Expedicoes().copia()`; a aba só lê.
+**Ainda não ligado:** "Mergulhar" no Lago. A entrada fica na ponta esquerda do Lago (pedido do Bruno, 31/12), no mesmo ponto de `previa/expedicoes-mapas/expedicoes.json`: `x 100, y 236`, com volta em `x 84, y 236`. Quando existir, a expedição grava em `pokeranch-expedicoes-v1:` + escopo da conta (`V3scope`), no formato de `Expedicoes().copia()`; a aba só lê.
 
 Teste: `node tools/test-ranch-expedicoes.cjs`.
