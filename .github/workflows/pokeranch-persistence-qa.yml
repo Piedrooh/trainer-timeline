@@ -51,7 +51,7 @@ jobs:
           node "$RUNNER_TEMP/pokeranch-qa/node_modules/playwright/cli.js" install --with-deps chromium
       - name: Run local regression and equivalence tests
         run: |
-          for file in tools/test-ranch-{diary,expedicoes,garden,motor,persistence,steps,water,audio,backup,touch}.cjs tools/test-app-update.cjs; do node "$file" || exit 1; done
+          for file in tools/test-ranch-{diary,expedicoes,garden,motor,persistence,steps,water,backup,touch}.cjs tools/test-app-update.cjs; do node "$file" || exit 1; done
           node tests/open-world/engine.cjs
           node tests/open-world/performance.cjs
           node tests/open-world/navigation.cjs
