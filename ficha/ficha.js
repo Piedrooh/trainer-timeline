@@ -2,21 +2,23 @@
    Abre pelo nome na plaquinha. As ligações com o rancho ficam em tools/tt.js (FICHA); o molde do painel é o do Diário (.rancho-diario). */
 /* mesma ordem dos quadros em tools/retratos.py */
 var FICHA_EMO=['Normal','Happy','Joyous','Inspired','Surprised','Determined','Shouting','Angry','Sigh','Dizzy','Worried','Stunned','Sad','Pain','Teary-Eyed','Crying'];
-/* humor ruim suavizado (escolha dele, 31/12): conta como o Pokémon está sem soar como pedido de cuidado */
-var FICHA_HUMOR={calm:'Tranquilo',happy:'Feliz',curious:'Curioso',excited:'Animado',lonely:'Quieto',tired:'Sonolento',uncomfortable:'Inquieto',frustrated:'Emburrado'};
-/* rosto pelo humor e pelo que acabou de acontecer; se faltar essa expressão, vale a seguinte da lista e por fim a normal.
-   Tristeza, dor e choro (Sad, Pain, Teary-Eyed, Crying) ficam de fora pelo mesmo motivo dos nomes suavizados. */
+/* o nome é o do próprio arquivo do retrato, traduzido (Bruno, 31/12: "conforme a nomenclatura de cada portrait"). A ficha escreve o nome do retrato que está na tela */
+var FICHA_NOME={Normal:'Normal',Happy:'Feliz',Joyous:'Alegre',Inspired:'Inspirado',Surprised:'Surpreso',Determined:'Determinado',Shouting:'Gritando',Angry:'Bravo',Sigh:'Suspirando',Dizzy:'Zonzo',Worried:'Preocupado',Stunned:'Atordoado',Sad:'Triste',Pain:'Com dor','Teary-Eyed':'Com lágrimas',Crying:'Chorando'};
+/* rosto pelo humor e pelo que acabou de acontecer; se o Pokémon não tiver esse retrato, vale o seguinte da lista e por fim o normal.
+   Tristeza, dor e choro (Sad, Pain, Teary-Eyed, Crying) não são usados aqui, para não soar como pedido de cuidado. */
 function fichaRosto(r){
   var h=r.mood,e=r.lastEvent;
-  if(h==='happy')return r.affinity>=80?['Joyous','Happy','Inspired']:['Happy','Joyous','Inspired'];
+  if(h==='happy')return ['Happy','Joyous'];
   if(h==='curious')return r.area!==r.home?['Surprised','Inspired']:['Inspired','Surprised'];
-  if(h==='excited')return e==='dojo'?['Determined','Inspired','Joyous','Happy']:e==='encounter'?['Shouting','Inspired','Happy']:['Joyous','Happy','Inspired'];
+  if(h==='excited')return ['Joyous','Happy'];   /* brincou, encontrou um amigo ou venceu */
   if(h==='tired')return r.energy<12?['Dizzy','Sigh']:['Sigh','Dizzy'];
-  if(h==='lonely')return ['Worried','Sigh'];
+  if(h==='lonely')return ['Worried'];
   if(h==='uncomfortable')return ['Stunned','Worried'];
-  if(h==='frustrated')return ['Angry','Determined'];
-  return ['Normal'];
+  if(h==='frustrated')return e==='encounter'?['Shouting','Angry']:['Angry','Shouting'];   /* discutiu com um rival, ou perdeu no Dojo */
+  return r.area==='dojo'?['Determined']:['Normal'];   /* no Dojo, pronto para lutar */
 }
+/* qual da lista ele tem de verdade. m = máscara de ficha/retratos.json */
+function fichaTem(lista,m){for(var i=0;i<lista.length;i++){var k=FICHA_EMO.indexOf(lista[i]);if(k>=0&&(m>>k&1))return lista[i];}return 'Normal';}
 /* função pura: estado do rancho -> dados da ficha. d = {foto: V3.snapshot(), mons, entradas: diarioStore.entries(), hoje: 'aaaa-mm-dd', frase(e)}.
    Lê a foto, e não V3.state(): state() cria o registro de quem ainda não tem um. Quem não está na foto aparece como recém-chegado. */
 function fichaDoMorador(m,d){
@@ -40,13 +42,31 @@ function fichaDoMorador(m,d){
   var lem=(d.entradas||[]).filter(function(e){return e&&Array.isArray(e.people)&&e.people.some(function(p){return p&&p.id===m.id;});})
     .sort(function(a,b){return b.time-a.time;}).slice(0,5).map(function(e){return {dia:fichaDia(e.day,d.hoje),data:e.day,texto:d.frase?d.frase(e):''};});
   return {id:m.id,nome:n,especie:esp===n?'':esp,nature:m.nature||'',casa:r.home,agora:r.area||r.home,emCasa:(r.area||r.home)===r.home,
-    humor:FICHA_HUMOR[r.mood]||FICHA_HUMOR.calm,rosto:fichaRosto(r),coracoes:Math.max(0,Math.min(5,Math.floor((+r.affinity||0)/20))),
+    humor:FICHA_NOME[fichaRosto(r)[0]],rosto:fichaRosto(r),coracoes:Math.max(0,Math.min(5,Math.floor((+r.affinity||0)/20))),
     amigos:tres(amigos,1),rivais:tres(rivais,-1),vitorias:r.wins||0,derrotas:r.losses||0,lembrancas:lem,card:/^[a-z0-9-]+$/.test(m.eq||'')?m.eq:''};
 }
 function fichaDia(dia,hoje){
   var a=String(dia||'').split('-').map(Number),h=String(hoje||'').split('-').map(Number);if(a.length!==3||!a[0])return '';
   var n=Math.round((Date.UTC(h[0],h[1]-1,h[2])-Date.UTC(a[0],a[1]-1,a[2]))/864e5);
   return n===0?'Hoje':n===1?'Ontem':a[2]+' '+['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][a[1]-1]+(a[0]!==h[0]?' '+a[0]:'');
+}
+/* retratos nos balões (Bruno, 31/12: "ao invés dos pokémon se comunicarem por balões com emojis, vamos usar esses portraits").
+   Uma folha por morador, a mesma da ficha, baixada uma vez. agora(m,lista) responde na hora: {css, nome} se o retrato já chegou; senão null, e avisa em depois(). */
+function criaRetratos(base){
+  var RET=null,DADOS=null,IMG={};
+  function indice(){if(!RET)RET=fetch(base+'ficha/retratos.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(t){DADOS=t;return t;}).catch(function(){RET=null;return {};});return RET;}
+  function img(u,f){var g=IMG[u];if(!g){g=IMG[u]={ok:0,l:[]};var i=new Image();i.onload=function(){g.ok=1;fim();};i.onerror=function(){g.ok=-1;fim();};i.src=u;}
+    function fim(){var l=g.l;g.l=[];l.forEach(function(x){x();});}
+    if(f&&!g.ok)g.l.push(f);return g.ok;}
+  function urls(m,lista){return (/\/Normal\.png$/.test(m.ret)?lista.concat('Normal'):['']).map(function(e){return [e?m.ret.replace(/Normal\.png$/,e+'.png'):m.ret,e||'Normal'];});}
+  function agora(m,lista,depois){
+    if(m.ret){var l=urls(m,lista);for(var i=0;i<l.length;i++){var k=img(l[i][0],depois);if(!k)return null;if(k>0)return {css:'background-image:url('+l[i][0]+');background-size:100% 100%',nome:l[i][1]};}return null;}
+    if(!DADOS){indice().then(function(){if(depois&&DADOS)depois();});return null;}
+    var q=Object.prototype.hasOwnProperty.call(DADOS,m.id)&&DADOS[m.id];if(!q)return null;
+    var u=base+'img/ficha/'+q[0];if(img(u,depois)<1)return null;
+    var e=fichaTem(lista,q[1]),n=FICHA_EMO.indexOf(e);return {css:'background-image:url('+u+');background-size:400% 400%;background-position:'+(n%4)*100/3+'% '+Math.floor(n/4)*100/3+'%',nome:e};
+  }
+  return {agora:agora,pede:function(m){if(m.ret)img(m.ret);else if(DADOS)agora(m,['Normal']);else indice().then(function(){if(DADOS)agora(m,['Normal']);});}};
 }
 /* o painel. o = {base, nomes, mapa, pronto(), dados(), retratoCru(m), card(slug), aoAbrir(m), aoFechar(m)} */
 function criaFicha(o){
@@ -56,14 +76,14 @@ function criaFicha(o){
   function junta(p){for(var i=1;i<arguments.length;i++)if(arguments[i])p.appendChild(arguments[i]);return p;}
   /* os retratos só são baixados quando uma ficha abre */
   function retratos(){if(!RET)RET=fetch(o.base+'ficha/retratos.json').then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){RET=null;return {};});return RET;}
-  function retrato(m,rosto){
+  function retrato(m,rosto,diz){   /* diz(expressão): qual retrato ficou na tela, ou nada se só houver o sprite */
     var c=el('span','fi-ret');c.setAttribute('aria-hidden','true');
-    function cru(){c.replaceChildren(o.retratoCru(m));c.classList.add('cru');}
+    function cru(){c.replaceChildren(o.retratoCru(m));c.classList.add('cru');if(diz)diz('');}
     if(m.ret){   /* entrou pelo [+] ou evoluiu no card: retrato direto do PMD SpriteCollab, com a expressão quando ela existe */
       var l=/\/Normal\.png$/.test(m.ret)?rosto.map(function(e){return m.ret.replace(/Normal\.png$/,e+'.png');}):[];if(l.indexOf(m.ret)<0)l.push(m.ret);
-      var im=el('img');im.alt='';im.onerror=function(){l.length?im.src=l.shift():cru();};im.src=l.shift();c.appendChild(im);return c;}
+      var im=el('img');im.alt='';im.onerror=function(){l.length?im.src=l.shift():cru();};im.onload=function(){if(diz)diz((im.src.match(/\/([A-Za-z-]+)\.png$/)||[])[1]);};im.src=l.shift();c.appendChild(im);return c;}
     retratos().then(function(t){var q=Object.prototype.hasOwnProperty.call(t,m.id)&&t[m.id];if(!q){cru();return;}
-      var k=0;rosto.some(function(e){var i=FICHA_EMO.indexOf(e);return i>=0&&(q[1]>>i&1)?(k=i,true):false;});
+      var k=FICHA_EMO.indexOf(fichaTem(rosto,q[1]));if(diz)diz(FICHA_EMO[k]);
       var i=el('i');i.style.backgroundImage='url('+o.base+'img/ficha/'+q[0]+')';i.style.backgroundPosition=(k%4)*100/3+'% '+Math.floor(k/4)*100/3+'%';i.dataset.rosto=FICHA_EMO[k];c.replaceChildren(i);});
     return c;
   }
@@ -75,7 +95,8 @@ function criaFicha(o){
   function monta(m){
     var f=fichaDoMorador(m,o.dados());if(!f)return false;
     var x=el('button','diario-x','×');x.type='button';x.setAttribute('aria-label','Fechar ficha');x.onclick=fecha;
-    var h=el('h2','',f.nome);h.id='ficha-nome';
+    var h=el('h2','',f.nome),hum=el('span','fi-hum',f.humor);h.id='ficha-nome';hum.style.visibility='hidden';
+    function diz(e){hum.textContent=FICHA_NOME[e]||f.humor;hum.style.visibility='';}
     var sub=[f.especie,f.nature&&'Nature '+f.nature].filter(Boolean).join(' · '),cor=el('span','fi-cor');cor.setAttribute('role','img');cor.setAttribute('aria-label',f.coracoes+' de 5 corações');
     for(var i=0;i<5;i++)cor.appendChild(el('i',i<f.coracoes?'':'v'));
     var amg=gente('Amigos',f.amigos),riv=gente('Rivais',f.rivais),lem=el('div','fi-bl'),card=f.card&&o.card(f.card),total=f.vitorias+f.derrotas;
@@ -85,7 +106,7 @@ function criaFicha(o){
     var a=null;if(card){a=el('a','fi-card','Trainer Card · '+card+' ›');a.href=o.base+'regiao/'+f.card+'.html';}
     function n(q,um,mais){return q+' '+(q===1?um:mais);}
     dialog.replaceChildren(
-      junta(el('div','fi-top'),retrato(m,f.rosto),junta(el('div'),h,sub?el('p','',sub):null,el('span','fi-hum',f.humor)),x),
+      junta(el('div','fi-top'),retrato(m,f.rosto,diz),junta(el('div'),h,sub?el('p','',sub):null,hum),x),
       f.emCasa?junta(el('div','fi-lug'),lugar('Em casa',f.casa,'um')):junta(el('div','fi-lug'),lugar('Mora em',f.casa),lugar('Agora em',f.agora)),
       junta(el('div','fi-bl fi-lin'),el('h3','fi-t','Amizade com você'),cor));
     if(amg||riv)dialog.appendChild(junta(el('div','fi-bl fi-gente'),amg,riv));
@@ -111,4 +132,4 @@ function criaFicha(o){
   addEventListener('resize',poe,{passive:true});addEventListener('scroll',poe,{passive:true});
   return {abre:abre,fecha:fecha,aberta:function(){return aberta;},quem:function(){return quem;}};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={fichaDoMorador:fichaDoMorador,fichaRosto:fichaRosto,fichaDia:fichaDia,HUMOR:FICHA_HUMOR,EMO:FICHA_EMO};
+if(typeof module!=='undefined'&&module.exports)module.exports={fichaDoMorador:fichaDoMorador,fichaRosto:fichaRosto,fichaDia:fichaDia,fichaTem:fichaTem,NOME:FICHA_NOME,criaRetratos:criaRetratos,EMO:FICHA_EMO};

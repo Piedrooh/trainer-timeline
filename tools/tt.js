@@ -641,8 +641,22 @@ function RanchV3(profiles, options) {
   var BAL={alegria:[0,2],musica:[0,2],amor:[1,1],emocao:[2,9],duvida:[3,10],raiva:[4,8],batalha:[5,13],sono:[6,10],suor:[7,1]};
   var ITEM={bola:0,coracao:1,nota:2,laco:3,amor:1,musica:2};   /* folha de itens do PMD (Bruno, 30/12): célula de cada peça em fx/itens.png */
   function svgIco(t){if(/^goma-/.test(t))return '<i class="ico gm" style="background-position:'+(-16*t.slice(5))+'px 0"></i>';if(t==='jardim')return '<i class="ico garden-leaf" aria-hidden="true"></i>';if(ITEM[t])return '<i class="ico it" style="background-position:'+(-16*ITEM[t])+'px 0"></i>';var b=BAL[t]||BAL.alegria;return '<i class="ico" style="background-position:0 '+(-16*b[0])+'px;--n:'+b[1]+(b[1]>1?';animation:icoB '+(b[1]*.09).toFixed(2)+'s steps('+b[1]+') infinite':'')+'"></i>';}
-  function balao(W,t){if(!W.bl){W.bl=document.createElement('span');W.bl.className='balao';W.el.appendChild(W.bl);folha(W);}
-    W.bl.innerHTML=svgIco(t);W.bl.classList.remove('sai');void W.bl.offsetWidth;W.bl.classList.add('on');}
+  /* o rosto no lugar do ícone (Bruno, 31/12): cada balão de emoção mostra o retrato do próprio Pokémon. Objetos (goma, folha do jardim) e gente seguem com o ícone;
+     se o retrato ainda não chegou, aparece o ícone e ele troca sozinho. fixo: o treino usa o quadro do ícone como tempo do toque */
+  var ROSTO={alegria:['Happy','Joyous','Inspired'],musica:['Joyous','Happy','Inspired'],nota:['Inspired','Joyous','Happy'],coracao:['Joyous','Happy','Inspired'],amor:['Joyous','Happy','Inspired'],emocao:['Surprised','Inspired','Joyous'],duvida:['Stunned','Surprised','Worried'],raiva:['Angry','Shouting','Determined'],batalha:['Determined','Shouting','Angry'],sono:['Sigh','Dizzy'],suor:['Worried','Stunned','Surprised']};
+  var RETR=typeof criaRetratos==='function'?criaRetratos(u):null;
+  function balao(W,t,fixo){if(!W.bl){W.bl=document.createElement('span');W.bl.className='balao';W.el.appendChild(W.bl);folha(W);}
+    var b=W.bl,q=null,v=b.vez=(b.vez||0)+1;b.t=t;
+    if(RETR&&!fixo&&ROSTO[t]&&!W.m.npc&&!W.eu)q=RETR.agora(W.m,ROSTO[t],function(){if(b.vez===v&&b.classList.contains('on')&&b.isConnected)balao(W,t);});
+    if(q&&q.nome==='Normal')q=null;   /* sem retrato para esta emoção: o ícone diz mais que o rosto normal */
+    b.innerHTML=q?'<i class="rosto" style="'+q.css+'"></i>':svgIco(t);b.classList.toggle('rt',!!q);if(q)cabeRosto(W);else b.style.margin='';
+    b.classList.remove('sai');void b.offsetWidth;b.classList.add('on');}
+  /* o retrato é maior que o ícone: não sai do mapa e não cobre o do vizinho */
+  var RT=30;   /* igual ao .balao.rt de tt.css */
+  function cabeRosto(W){var b=W.bl;b.style.margin='';var M=mapa.getBoundingClientRect(),r=b.getBoundingClientRect(),z=M.width/D.w||1,x=(r.left+r.width/2-M.left)/z,y=(r.top-M.top)/z,dx=0;
+    ws.forEach(function(O){var c=O.bl;if(O===W||!c||O.fora||!c.classList.contains('on')||!c.classList.contains('rt'))return;var q=c.getBoundingClientRect(),d=x+dx-(q.left+q.width/2-M.left)/z;
+      if(Math.abs((q.top-M.top)/z-y)<RT&&Math.abs(d)<RT)dx+=(d<0||d===0&&W.x<O.x?-1:1)*(RT+1-Math.abs(d));});
+    dx=Math.max(RT/2+3-x,Math.min(D.w-RT/2-3-x,dx));b.style.margin='0 0 '+Math.min(0,Math.round(y-3))+'px '+Math.round(dx-RT/2)+'px';b.style.setProperty('--rx',Math.round(-dx)+'px');}
   function semBalao(W){if(W.bl)W.bl.classList.remove('on');}
   function faisca(W){somGolpe();if(calmo)return;var f=document.createElement('i');f.className='faisca';var c=corpoG(W);
     f.style.transform='translate3d('+Math.round(c.cx-12)+'px,'+Math.round(c.cy-12)+'px,0)';camada.appendChild(f);setTimeout(function(){f.remove();},380);}
@@ -1445,17 +1459,17 @@ function RanchV3(profiles, options) {
     function time(t){return new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
     function area(a){return NOMES[a]||'Rancho';}
     function titleFor(e){
-      var a=localName(e.people[0]),b=e.people[1]&&localName(e.people[1]),loc=area(e.area);
-      if(e.type==='walk')return ['Passeio com '+a,a+' caminhou com você pelo '+loc+'.'];
-      if(e.type==='visit')return ['Primeira visita registrada',a+' chegou a '+loc+'.'];
+      var a=localName(e.people[0]),b=e.people[1]&&localName(e.people[1]),loc=area(e.area),em=areaCom('em',e.area,loc);
+      if(e.type==='walk')return ['Passeio com '+a,a+' caminhou com você '+areaCom('por',e.area,loc)+'.'];
+      if(e.type==='visit')return ['Primeira visita registrada',a+' chegou '+areaCom('a',e.area,loc)+'.'];
       if(e.type==='play')return ['Hora de brincar',a+' devolveu a bolinha durante a brincadeira.'];
       if(e.type==='garden')return ['Jardinagem com '+a,a+' cuidou do canteiro com você no Jardim.'];
       if(e.type==='race')return ['Corrida no Campo',a+' correu com você na trilha.'];
       if(e.type==='tourney')return [a+' é campeão do Dojo','Ganhou a final contra '+b+(e.from?', com você na torcida.':'.')];
       if(e.type==='train')return ['Treino no Dojo',a+' treinou com você e quebrou o alvo.'];
       if(e.type==='dojo')return [a+' venceu no Dojo',a+' venceu uma batalha contra '+b+'.'];
-      if(e.type==='encounter')return ['Reencontro de companheiros',a+' e '+b+' se encontraram em '+loc+'.'];
-      if(e.type==='team'){var ns=e.people.map(localName);return [(e.from||'Time')+' reunido',ns.slice(0,-1).join(', ')+' e '+ns[ns.length-1]+' ganharam gomas de você no '+loc+'.'];}
+      if(e.type==='encounter')return ['Reencontro de companheiros',a+' e '+b+' se encontraram '+em+'.'];
+      if(e.type==='team'){var ns=e.people.map(localName);return [(e.from||'Time')+' reunido',ns.slice(0,-1).join(', ')+' e '+ns[ns.length-1]+' ganharam gomas de você '+em+'.'];}
       return ['Uma evolução!',a+': '+e.from+' evoluiu para '+e.to+'.'];
     }
     var filters=[['all','Todas'],['walk','Passeios'],['visit','Visitas'],['dojo','Batalhas'],['play','Brincadeiras'],['train','Treinos'],['race','Corridas'],['tourney','Torneios'],['garden','Jardinagem'],['encounter','Reencontros'],['team','Encontros'],['evolution','Evoluções'],['favorite','Favoritas']];
@@ -1592,7 +1606,9 @@ function RanchV3(profiles, options) {
   /* QUADRO_CORE_START — "Hoje no rancho", o quadro de avisos do Posto (conceito aprovado pelo Bruno em 31/12: "Construir assim").
      Só lê: Diário de ontem e de hoje, campeão do torneio, clima do dia e quem está em outro habitat. Não muda simulação, save, amizade nem rotina.
      pokeranch-visitas-v1:<conta> guarda a última visita do treinador a cada Pokémon e as notas escolhidas no dia. Regras em docs/quadro-do-posto.md. */
-  var QUADRO_ART={floresta:'a',neve:'a',usina:'a',montanha:'a',caverna:'a',beira:'a'};
+  var QUADRO_ART={floresta:'a',neve:'a',usina:'a',montanha:'a',caverna:'a',beira:'a',ninhos:'os',tocas:'as'};
+  /* o lugar já com a preposição certa: 'em' (na Floresta), 'por' (pelo Campo), 'a' (à Neve, ao Dojo). Usado pelas frases do Diário e da ficha */
+  function areaCom(prep,a,nome){var g=QUADRO_ART[a]||'o';return (prep==='por'?'pel'+g:prep==='a'?(g.charAt(0)==='a'?'à'+g.slice(1):'a'+g):'n'+g)+' '+nome;}
   function QuadroNotas(nomes,cfg,sorteio){
     'use strict';
     var DIA=864e5,HORA=36e5,LIMITE=3;   /* a nota de visita só existe depois de 3 dias */
@@ -2487,7 +2503,7 @@ function RanchV3(profiles, options) {
     clearTimeout(CHAO_T);CHAO_T=setTimeout(function(){if(!chaoOk()&&chaoImg.dataset.src===CHAO_SRC){CHAO_N++;tentaChao();}},12000);}
   setInterval(function(){if(CHAO_SRC&&!document.hidden&&chaoImg.complete&&!chaoImg.naturalWidth){CHAO_N++;tentaChao();}},20000);
   var ATUAL=null;
-  function abre(nome,de,semSalvar){if(!D.cenas[nome])return;if(DOJO_MANUAL)fechaDojoManual();if(EXPL)fechaExpedConta();if(!semSalvar){posicoesV3();salvaV3();}fechaMenu();acabaJogo();dispersa();gardenEnd();limpaCenas(1);paraT(1);COMP=null;companheiroVai(nome);sceneSerial++;stepAudio.reset();waterAudio.reset();motorAudio.reset();gradeProxima=null;ATUAL=nome;if(mapaUI)setTimeout(function(){mapaUI.muda(ATUAL);},0);setTimeout(ambiente,60);setTimeout(poeEntrada,0);
+  function abre(nome,de,semSalvar){if(!D.cenas[nome])return;if(DOJO_MANUAL)fechaDojoManual();if(EXPL)fechaExpedConta();if(!semSalvar){posicoesV3();salvaV3();}fechaMenu();acabaJogo();dispersa();gardenEnd();limpaCenas(1);paraT(1);COMP=null;companheiroVai(nome);sceneSerial++;stepAudio.reset();waterAudio.reset();motorAudio.reset();gradeProxima=null;ATUAL=nome;if(RETR){var serR=sceneSerial;setTimeout(function(){if(serR===sceneSerial)ws.forEach(function(W){if(!W.m.npc&&!W.eu)RETR.pede(W.m);});},1500);}if(mapaUI)setTimeout(function(){mapaUI.muda(ATUAL);},0);setTimeout(ambiente,60);setTimeout(poeEntrada,0);
     C=D.cenas[nome];if(!C)return;
     document.querySelectorAll('.reserva .ir').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.ir===nome);});
     if(camada)camada.remove();camada=document.createElement('div');camada.className='cena';mapa.appendChild(camada);
@@ -2793,7 +2809,7 @@ function RanchV3(profiles, options) {
       else if(esc){b.dataset.acao='time';b.textContent=TIMES[n].n;b.setAttribute('aria-label','Reunir o '+nomeTime(TIMES[n]).replace(/^T/,'t'));}else{b.innerHTML=icoItem(ACOES[n][1])+ACOES[n][0];b.setAttribute('aria-label',ACOES[n][0]+' '+apelido(W));}
         b.addEventListener('click',function(){var X=esc&&MENU&&MENU.escA;fechaMenu();W.el.classList.remove('on');if(X)X.faz(n);else if(esc)pedeReuniao(W,n);else faz(W,n);});MENU.el.lastChild.appendChild(b);});MENU.lg=0;if(foco)MENU.el.querySelector('button').focus({preventScroll:true});}
     if(!MENU.lg){MENU.lg=MENU.el.offsetWidth;MENU.al=MENU.el.offsetHeight;}
-    MENU.sobe+=((W.el.querySelector('.balao.on')?23:0)-MENU.sobe)*Math.min(1,dt*14);   /* abre espaço para o balão de reação */
+    MENU.sobe+=((W.el.querySelector('.balao.on')?W.bl&&W.bl.classList.contains('rt')?RT+5:23:0)-MENU.sobe)*Math.min(1,dt*14);   /* abre espaço para o balão de reação */
     var alto=(W.m.ch||24)*(W.m.k||1)+W.alt+4+MENU.sobe,meia=MENU.lg/2/S+3,x=Math.max(vx0+meia,Math.min(vx0+vw-meia,W.x)),y=W.y-alto,baixo=y-MENU.al/S<vy0+2;
     MENU.el.style.transformOrigin=baixo?'50% 0':'50% 100%';
     MENU.el.style.transform='translate3d('+x.toFixed(1)+'px,'+(baixo?W.y+8:y).toFixed(1)+'px,0) translate(-50%,'+(baixo?'0':'-100%')+') scale('+(1/S).toFixed(4)+')';}
@@ -3049,7 +3065,7 @@ function RanchV3(profiles, options) {
   function passoTreino(J,W,dt){if(J.f==='vai')return;J.t-=dt;
     if(J.t<=0||distEu(W)>230){acabaJogo();return;}
     if(J.f==='punho'){J.pt+=dt;var k=quadroPunho(J);if(k===8){J.pt=-.25-Math.random()*.45;k=0;}
-      if(!W.bl||!J.ic||!J.ic.isConnected){balao(W,'raiva');J.ic=W.bl.querySelector('.ico');J.ic.style.animation='none';J.q0=-1;}
+      if(!W.bl||!J.ic||!J.ic.isConnected){balao(W,'raiva',1);J.ic=W.bl.querySelector('.ico');J.ic.style.animation='none';J.q0=-1;}
       if(k!==J.q0){J.q0=k;J.ic.style.backgroundPosition=(-16*k)+'px -64px';W.bl.classList.toggle('brilha',k===4);}
       return;}
     J.tg-=dt;if(J.tg>0)return;
@@ -3579,7 +3595,7 @@ function RanchV3(profiles, options) {
     T.E.win.push(L.q[g].id);if(T.E.win.length<7)guardaT(T.E);dizT(nomeT(L.q[g].id)+(T.E.win.length===7?' venceu a final!':' passou!'));}
   function vezT(){var T=TOR,L=T.L,q=L.q[L.vez],W=doT(q.id),meu=q.id===T.E.seu;L.q.forEach(function(z){var o=doT(z.id);if(o){tocaT(o,o.m.i,0);o.d=T.alvo[z.id][2];}});T.forte=false;T.tocou=0;
     T.carga=(q.j.carga||.5+Math.random()*.7)*(.95+Math.random()*.15);T.brilho=q.j.brilho;T.pt=-(q.j.pausa||.3)*.5;T.q0=-1;T.f=meu?'punho':'pausa';T.t=(q.j.pausa||.3)*.7+.12;
-    if(meu){dizT('Toque quando o punho brilhar');if(W){balao(W,'raiva');T.ic=W.bl.querySelector('.ico');T.ic.style.animation='none';}}}
+    if(meu){dizT('Toque quando o punho brilhar');if(W){balao(W,'raiva',1);T.ic=W.bl.querySelector('.ico');T.ic.style.animation='none';}}}
   function atacaT(){var T=TOR,L=T.L,a=L.vez,A=doT(L.q[a].id),s=A.m.ba||A.m.w;if(A.bl)A.bl.classList.remove('brilha');semBalao(A);tocaT(A,s);T.f='golpe';T.at=a;T.t=0;T.dur=Math.max(.55,A.m.ba?dur(s):.6);T.hit=T.dur*.45;T.bateu=0;T.ultimo=0;T.esp=null;
     var B=doT(L.q[1-a].id),tp=T.forte&&B&&tipoG(A,B.m);T.vai=0;if(!B)return;
     /* torcida na hora certa: sai o golpe inteiro, sem sair do lugar; senão corre até encostar no corpo do outro */
