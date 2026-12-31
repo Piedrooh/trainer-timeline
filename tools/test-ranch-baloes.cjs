@@ -31,3 +31,6 @@ console.log('ok nitidez');
  for(const [id,[,mask]] of Object.entries(JSON.parse(fs.readFileSync(R+'/ficha/retratos.json'))))if(mask===65535)for(const e of s8)assert.equal(F.fichaTem(c.ROSTO[e],mask),um(e),id);
  assert(!/b:'raiva'/.test(src));}
 console.log('ok sentidos');
+/* balão preso (31/12): o encontro que começa dentro de procura() não pode seguir para o passo de "chegou", que o largava no meio com o balão ligado */
+assert(/procura\(W,dt\);\s*if\(W\.st==='fila'\|\|W\.st==='vai'\)return;/.test(src));
+console.log('ok encontro não larga o balão');

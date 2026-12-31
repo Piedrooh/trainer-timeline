@@ -1864,6 +1864,7 @@ function RanchV3(profiles, options) {
   function criaFichaRancho(){
     if(DESC||typeof criaFicha==='undefined'||!diarioUI)return null;
     return criaFicha({base:u,nomes:NOMES,mapa:box,pronto:function(){return V3ready;},retratoCru:diarioUI.retratoCru,card:diarioUI.card,
+      link:function(c){return BETA_MODE?u+'beta/?card='+encodeURIComponent(c):u+'regiao/'+c+'.html';},   /* no rancho de cada conta o card fica na página Beta, como no Diário */
       dados:function(){return {foto:V3.snapshot(),mons:D.mons,entradas:diarioStore.entries(),hoje:diarioStore.day(Date.now()),frase:diarioUI.frase};},
       aoAbrir:function(){TECLA={};if(EU)EU.rota=[];if(MENU)MENU.t=1e9;},aoFechar:function(m){if(MENU&&MENU.W.m===m){MENU.t=7;return MENU.el.querySelector('.nm[role=button]');}var W=ws.find(function(o){return o.m===m;});return W&&W.el;}});   /* devolve onde o foco volta */
   }
@@ -2272,6 +2273,7 @@ function RanchV3(profiles, options) {
       if(!W.rota.length&&ed>14&&!reto(W,W.x,W.y,W.tx,W.ty)){W.some=.4;W.el.style.opacity='0';return;}   /* o último passo é dentro da copa: some e aparece lá */
       var st=Math.min(ed,26*(W.vv||1)*dt);W.d=dirDe(ex,ey);W.x+=ex/ed*st;W.y+=ey/ed*st;W.vt=(W.vt||0)+dt;if(W.vt>120){W.some=.4;W.el.style.opacity='0';}return;}
     procura(W,dt);
+    if(W.st==='fila'||W.st==='vai')return;   /* começou um encontro: quem estava parado no próprio destino caía em "chegou", largava o encontro e ficava com o balão preso (31/12) */
     if(W.st==='acao'){if(W.volta>=W.vezes){W.st='para';folha(W);W.tt=1+Math.random()*3;}return;}
     if(W.st==='dorme'){if(W.tt<=0){W.st='para';folha(W);W.tt=2+Math.random()*3;}return;}
     if(W.st==='para'&&W.tt<=0&&(W.tt>-.3&&BUSCAS||W.tt>-2.5&&esperaGrade(W)))return;
