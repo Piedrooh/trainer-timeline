@@ -18,7 +18,7 @@ Tudo passa por `V3.training` (em `tools/ranch-v3-engine.js`, com a mesma cópia 
 
 ## Arquivos
 - `dojo/treino-regras.js`: a luta, sem tela, em passo fixo de 1/60 s. Funciona em Node.
-- `dojo/treino.js`: confere o que veio do rancho. `dojo/treino-tela.js`: câmera, desenho, botões e painéis. `dojo/arena.html`: a página e o estilo.
+- `dojo/entrada.js`: confere o que veio do rancho. `dojo/tela.js`: câmera, desenho, botões e painéis. `dojo/arena.html`: a página e o estilo.
 - `tools/tt.js`, bloco `DOJO_MANUAL`: manda moradores, cenário, plateia, luz da noite e laços; toca os sons (só os arquivos que o rancho já tem) e grava o resultado uma vez por luta.
 - `dojo/data.json` e `dojo/fx.json`: os mesmos de antes (PokeAPI, revisão `acf7a9d3a061c6865648e8dc6ce970ae664962fc`; efeitos do catálogo do rancho). Nenhuma imagem nova.
 - Se um destes `.js` mudar de um jeito que não combina com a versão anterior, troque também o nome do arquivo: o service worker antigo serve a cópia guardada até ele próprio atualizar.
@@ -46,3 +46,10 @@ Jogadores simulados, 400 lutas cada: quem só ataca vence perto de 4 em 10, quem
 ## Segunda revisão de 31/12
 - Quem ainda batia no Golpe quando a luta acabava apertava sem querer o "Sair" que surgia no mesmo lugar, e o toque dobrado no × fechava o treino. Agora o painel do fim e a escolha ignoram o toque por um instante (`segurar`).
 - A lista de acontecimentos da luta não é mais cortada no meio: numa luta muito longa a tela perdia os golpes e o fim.
+
+## Terceira revisão e tela nova (31/12)
+- O resultado vai para o rancho na hora em que a luta acaba (`registra`), não mais quando o painel do fim aparece: sair logo depois de vencer perdia a vitória. O × nesse instante mostra o painel do fim.
+- Mud-Slap tinha o desenho de fogo no botão; agora é a terra.
+- A tela usa as cores da Ficha e do Diário (`--papel`, `--tinta`, `--verde`) e o laranja da bandeira do Dojo para o Golpe e para o rival. Golpe com nome é uma ficha na cor do tipo (`ficha`), com o desenho num disco claro ou escuro, o que der mais contraste (`icone`), e o nome diminui até caber (`encaixa`).
+- Vida em verde, amarelo e vermelho; três bolinhas sobre o Golpe mostram a sequência; a amizade com você aparece em cinco corações, como na Ficha.
+- `treino.js` virou `entrada.js` e `treino-tela.js` virou `tela.js`: o app instalado guarda os .js pelo nome, e a página nova não funciona com os antigos.
