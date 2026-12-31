@@ -238,6 +238,7 @@ html.modo-jogo .reserva .garden-panel{position:fixed;left:12px;right:auto;bottom
 html.modo-jogo .reserva .garden-close{width:44px;height:44px}
 html.modo-jogo .reserva .garden-action{min-height:44px}
 html.modo-jogo .ranch-save-warning{position:fixed;left:12px;right:12px;top:calc(66px + env(safe-area-inset-top));z-index:60}
+html.modo-jogo .medidor{max-width:calc(100vw - 82px)}
 html.modo-jogo .toast{left:12px;right:70px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:none;transform:none}
 html.modo-jogo .rancho-diario .diario-x,html.modo-jogo .mapa-reserva .mapa-x{width:44px;height:44px}
 html.modo-jogo .mapa-reserva .mapa-zoom{min-height:44px}
@@ -251,6 +252,6 @@ html.modo-jogo .fi-top{grid-template-columns:84px minmax(0,1fr) 44px}
  html.modo-jogo .mj-hud .comandos>.exped-btn{right:calc(124px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
  .mj-folha{inset:0 0 0 auto;width:min(430px,60vw);height:100%;max-height:none;padding-right:calc(16px + env(safe-area-inset-right));border:0;border-left:2px solid #42a99b;border-radius:22px 0 0 22px}
  .mj-topo{margin-right:calc(-16px - env(safe-area-inset-right));padding-right:calc(10px + env(safe-area-inset-right))}
- html.modo-jogo .reserva .garden-panel{width:320px}
+ html.modo-jogo .reserva .garden-panel{left:auto;right:calc(12px + env(safe-area-inset-right));bottom:calc(68px + env(safe-area-inset-bottom));width:320px}
  html.modo-jogo .toast{right:auto;max-width:calc(100vw - 210px)}
 }

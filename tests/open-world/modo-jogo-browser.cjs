@@ -1,13 +1,13 @@
 // Modo jogo do celular (PR-010): o mapa cobre a tela, a folha, o toque, a câmera, os painéis por cima e o computador sem mudança.
-// Só dados sintéticos, sem rede. SO=em-pe|deitado|pequeno|resto roda uma parte só. FOTO=pasta guarda as telas; BASE=pasta com a main compara o computador ponto a ponto.
+// Só dados sintéticos, sem rede. SO=em-pe|deitado|pequeno|resto roda uma parte só. RAIZ e PAG testam outra pasta ou página, como a de teste. FOTO=pasta guarda as telas; BASE=pasta com a main compara o computador ponto a ponto.
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const stage=path.resolve(__dirname,'../..'),FOTO=process.env.FOTO,BASE=process.env.BASE,SO=process.env.SO;
+const stage=process.env.RAIZ||path.resolve(__dirname,'../..'),FOTO=process.env.FOTO,BASE=process.env.BASE,SO=process.env.SO,PAG=process.env.PAG||'rancho.html';
 const T={'em-pe':[390,844],'deitado':[844,390],'pequeno':[360,740]};
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM||chromium.executablePath(),args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});try{
  const abre=async({w,h,toque=true,mapa='campo',eu='piedro',raiz=stage,q=''})=>{const erros=[],ctx=await b.newContext({viewport:{width:w,height:h},hasTouch:toque,isMobile:toque,deviceScaleFactor:toque?2:1,serviceWorkers:'block'}),p=await ctx.newPage();p.on('pageerror',e=>erros.push(e.message));
   await ctx.route('**/*',r=>{const u=new URL(r.request().url()),f=path.join(raiz,u.pathname);if(u.hostname==='firestore.googleapis.com')return r.fulfill({json:{documents:[]},headers:{'access-control-allow-origin':'*'}});if(u.hostname==='test.local'&&fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f});return r.abort();});
   await p.addInitScript(eu=>{let s=91823;Math.random=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);if(eu)localStorage.setItem('reserva-eu',eu);localStorage.setItem('tt-offline-ok','1');window.TTFB={init(){},quem(cb){window.changeAccount=uid=>cb({uid});cb({uid:'A'});}};},eu);
-  await p.clock.install({time:new Date('2026-12-31T13:00:00Z')});await p.goto('https://test.local/rancho.html?hora=10&clima=limpo&rancho-teste'+q+'#'+mapa);await p.waitForFunction(()=>window.ranchoV3Teste&&ranchoV3Teste.scope()==='pokeranch-v3:A'&&ranchoV3Teste.visible().length>1);await p.clock.runFor(1500);return {p,erros,ctx};};
+  await p.clock.install({time:new Date('2026-12-31T13:00:00Z')});await p.goto('https://test.local/'+PAG+'?hora=10&clima=limpo&rancho-teste'+q+'#'+mapa);await p.waitForFunction(()=>window.ranchoV3Teste&&ranchoV3Teste.scope()==='pokeranch-v3:A'&&ranchoV3Teste.visible().length>1);await p.clock.runFor(1500);return {p,erros,ctx};};
  const foto=async(p,n)=>{if(FOTO)await p.screenshot({path:FOTO+'/'+n+'.jpg',quality:85});};
  const ret=(p,s)=>p.locator(s).first().evaluate(e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height};});
  // todo botão visível do modo: 44 px ou mais, e inteiro dentro da tela (na folha, dentro da largura)
