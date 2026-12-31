@@ -351,7 +351,7 @@ def home_menu(u, first):
   <header id="inicio">
     <h1>Trainer Card Life</h1>
     <details class="conta">
-      <summary aria-label="Conta e login">Piedro <img src="{u}img/retrato-piedro-2.png" alt=""></summary>
+      <summary aria-label="Conta e login">Piedro <img src="{u}img/retrato-piedro-avatar-96.webp" alt=""></summary>
       <div class="tt-central-lugar"><div class="top"></div></div>
     </details>
   </header>
@@ -596,7 +596,7 @@ def page_reserva(u, HEAD, walk, info_mons, credito, dados):
 <header class="top">
   <a class="voltar" href="index.html">{SETA_E}<span>Trainer Timeline</span></a>
   <img class="marca" src="{u}img/ranch-logo.webp" alt="Pokémon Ranch">
-  <span class="sp"></span><span class="perfil">Piedro<img src="{u}img/retrato-piedro-2.png" alt=""></span>
+  <span class="sp"></span><span class="perfil">Piedro<img src="{u}img/retrato-piedro-avatar-96.webp" alt=""></span>
 </header>
 <main>
 <div class="painel">

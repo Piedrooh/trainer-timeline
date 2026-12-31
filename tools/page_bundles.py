@@ -18,6 +18,8 @@ RANCH_HTML=[('<small>Use as setas, WASD ou toque no mapa.</small>',
 # Modo jogo (PR-010): decide antes do primeiro desenho, para o celular não mostrar a tela antiga e depois trocar
 MODO_JOGO='<script>if((matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<700||/[?&]modo-jogo\\b/.test(location.search))&&!/[?&]descanso\\b/.test(location.search))document.documentElement.classList.add("modo-jogo")</script>\n'
 UIJS=re.compile(r'(?:<script>if\(\(matchMedia[^\n]*classList\.add\("modo-jogo"\)</script>\n)?<script defer src="((?:\.\./)?)rancho-ui(?:\.[0-9a-f]{8})?\.js"></script>')
+# Avatar do cabeçalho (uns 40 px): cópia de 96 px. A original fica nos lugares em que o retrato aparece grande.
+AVATAR=('img/retrato-piedro-2.png" alt=""></s','img/retrato-piedro-avatar-96.webp" alt=""></s')
 UIREF=re.compile(r'(?P<prefix>href="(?:\.\./)?)rancho-ui\.[0-9a-f]{8}\.css"')
 def ranch_css(root):
     # rancho-ui.css é a fonte; a página usa a cópia com a marca do conteúdo no nome.
@@ -76,6 +78,7 @@ def bundles(root):
         if not p.exists():continue
         page='home' if p.name=='index.html' else 'ranch' if p.name=='rancho.html' else 'card'
         source=p.read_text(encoding='utf-8')
+        source=source.replace(*AVATAR)
         source=JSREF.sub(lambda m:m['prefix']+assets[page]+'"',source)
         source=CSSREF.sub(lambda m:m['prefix']+cssname+'"',source)
         # Avoid lazy loading the hero or initial chapter art. Region pages already

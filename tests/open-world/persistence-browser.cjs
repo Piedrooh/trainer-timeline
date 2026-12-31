@@ -33,7 +33,8 @@ const doc=(id,o)=>({name:'synthetic/'+id,fields:Object.fromEntries(Object.entrie
  const snap=()=>p.evaluate(()=>ranchoV3Teste.snapshot()),go=async()=>{await p.reload();await ready();};
  await p.goto(url);await ready();assert((await snap()).residents['x-new']);
  phase='evolution';await go();assert.equal((await snap()).residents.dratini.home,'vale');await p.clock.runFor(1800);
- const diary=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('pokeranch-diario-v1:pokeranch-v3:A')||'{"events":[]}').events.filter(e=>e.type==='evolution'&&e.people.some(x=>x.id==='dratini')).length);
+ // o diário grava no formato v2: [tipo, [índices em ids], ...]
+ const diary=()=>p.evaluate(()=>{const v=JSON.parse(localStorage.getItem('pokeranch-diario-v2:pokeranch-v3:A')||'{"ids":[],"events":[]}');return v.events.filter(e=>e[0]==='evolution'&&e[1].some(i=>v.ids[i][0]==='dratini')).length;});
  assert.equal(await diary(),1);
  if(pwa){await p.waitForFunction(()=>!!navigator.serviceWorker.controller,undefined,{timeout:45000});assert.equal(await p.evaluate(async()=>!!(await caches.match('/rancho.html'))),true);await ctx.setOffline(true);}
  phase='offline';await go();assert((await snap()).residents['x-new']);assert.equal((await snap()).residents.dratini.home,'vale');assert.equal(await p.evaluate(()=>ranchoV3Teste.persistence().fresh),false);assert.equal(await diary(),1);

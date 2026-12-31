@@ -15,7 +15,7 @@ Teste: `node tools/test-ranch-ficha.cjs`.
 ## Retratos nos balões (31/12)
 
 - Pedido do Bruno: "ao invés dos pokémon se comunicarem por balões com emojis, vamos usar esses portraits". `ROSTO` em `tools/tt.js` liga cada emoção do balão a uma lista de expressões; `criaRetratos()` em `ficha/ficha.js` usa a mesma folha da ficha, baixada uma vez, 1,5 s depois de abrir a área (25 KB no Campo).
-- Continuam com ícone: gente (treinador e NPCs), goma, folha do jardim e o punho do treino e do torneio, que marca o tempo do toque. Também quem não tem retrato para aquela emoção (15 dos 84 moradores só têm o Normal) e quando a imagem não chegou.
+- Continuam com ícone: gente (treinador e NPCs), goma, folha do jardim e o punho do treino e do torneio, que marca o tempo do toque. Também quem não tem retrato para aquela emoção (13 dos 84 moradores só têm o Normal) e quando a imagem não chegou.
 - `cabeRosto()` empurra o balão para não sair do mapa nem cobrir o do vizinho. Tamanho em `RT` e `.balao.rt`.
 - Teste: `node tools/test-ranch-baloes.cjs`.
 
@@ -25,7 +25,7 @@ O retrato tem 40 × 40 pixels. Em `ladoRosto` (tools/tt.js), cada pixel dele ocu
 
 `sw.js` confere com o site todo arquivo sem hash no nome a cada versão nova. Sem isso, a versão nova guardava o `ficha/ficha.js` velho e os balões voltavam ao ícone.
 
-Quem só tem o rosto normal (15 moradores) mostra esse rosto com o ícone da emoção no canto (`.canto` em tools/tt.css).
+Quem só tem o rosto normal (13 moradores) mostra esse rosto com o ícone da emoção no canto (`.canto` em tools/tt.css).
 
 ## O que cada rosto quer dizer (revisão de 31/12)
 
