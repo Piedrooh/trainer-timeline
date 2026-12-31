@@ -26,7 +26,7 @@ jobs:
           case '${{ matrix.parte }}' in
             vinculada) export FOTO="$RUNNER_TEMP/telas"; mkdir -p "$FOTO"; node tests/beta/data.cjs && node tests/beta/vinculada-browser.cjs;;
             nuvem) export FOTO="$RUNNER_TEMP/telas"; mkdir -p "$FOTO"; node tools/test-ranch-nuvem.cjs && node tests/beta/nuvem-browser.cjs;;
-            avisos) node tests/open-world/update-browser.cjs && node tests/open-world/backup-browser.cjs;;
+            avisos) node tests/open-world/update-browser.cjs && node tests/open-world/backup-browser.cjs && node tests/open-world/expeditions-save-browser.cjs;;
             persistencia) node tests/open-world/persistence-browser.cjs && DESKTOP=1 node tests/open-world/persistence-browser.cjs && PWA=1 node tests/open-world/persistence-browser.cjs;;
             navegador) node tests/open-world/browser.cjs;;
           esac

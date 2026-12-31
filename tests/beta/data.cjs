@@ -95,6 +95,7 @@ async function main(){
   const u2=await k2.savePut('{"b":1}','piedro',u1);await assert.rejects(()=>k.savePut('{"velho":1}','piedro',u1),e=>e.code==='conflict');await assert.rejects(()=>k.savePut('{}','',null),e=>e.code==='conflict');
   assert.equal((await k.saveGet()).text,'{"b":1}');assert.equal((await k.saveGet()).updateTime,u2);
   f.version={integerValue:'2'};server.docs.get(server.nameBase+'/ranchSaves/k').fields.version={integerValue:'2'};await assert.rejects(()=>k.saveGet(),e=>e.code==='future-save');
+  await assert.rejects(()=>k.saveGet('outra'),e=>e.code==='account-changed');await assert.rejects(()=>k.savePut('{}','',null,false,'outra'),e=>e.code==='account-changed');
   await K.sair();await assert.rejects(()=>k.saveGet(),/Entre com/);}
  // Conta vinculada: só o e-mail verificado que está na lista (guardada como resumo SHA-256); ninguém mais.
  const {createHash}=require('node:crypto'),sum=createHash('sha256').update('dono@example.com').digest('hex');

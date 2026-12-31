@@ -27,7 +27,7 @@ const doc=(id,o)=>({name:'synthetic/'+id,fields:Object.fromEntries(Object.entrie
   if(u.hostname==='firestore.googleapis.com'){assert.equal(r.request().method(),'GET');if(phase==='offline')return r.abort();const isTime=u.pathname.endsWith('/time');return r.fulfill({headers:cors,json:{documents:isTime?[doc('new',{dex:114,nome:'Tangela',apelido:'Synthetic',area:'jardim',nature:'Timid',regiao:'kanto',tipos:['grass'],f:15})]:phase==='initial'?[]:[doc('evolution',{original:'Spyro',dex:149,nome:'Dragonite',apelido:'Synthetic Evo',area:'vale',nature:'Jolly',regiao:'kanto',tipos:['dragon','flying'],f:15})]}});}
   if(u.hostname==='raw.githubusercontent.com'&&u.pathname.startsWith('/PMDCollab/SpriteCollab/master/sprite/')){if(phase==='offline')return r.abort();return u.pathname.endsWith('.xml')?r.fulfill({headers:cors,contentType:'application/xml',body:xml}):r.fulfill({headers:cors,contentType:'image/png',body:png});}
   if(u.origin!==origin)return r.abort();if(pwa)return r.continue();const f=path.join(dir,u.pathname);if(fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f});return r.abort();});
- await p.addInitScript(()=>{window.TTFB={init(){},quem(cb){window.changeAccount=id=>cb({uid:id});cb({uid:'A'});}}});
+ await p.addInitScript(()=>{window.TTFB={init(){},quem(cb){const l=window.ouvem=window.ouvem||[];l.push(cb);window.changeAccount=id=>l.forEach(f=>f({uid:id}));cb({uid:'A'});}}});
  await p.clock.install({time:new Date('2026-12-31T12:00:00Z')});
  const url=origin+'/rancho.html?hora=9&clima=limpo&rancho-teste#jardim',ready=()=>p.waitForFunction(()=>window.ranchoV3Teste?.scope()==='pokeranch-v3:A');
  const snap=()=>p.evaluate(()=>ranchoV3Teste.snapshot()),go=async()=>{await p.reload();await ready();};

@@ -2020,6 +2020,7 @@ function RanchV3(profiles, options) {
      Só vale para quem é dono do rancho aberto: cada conta no beta e a conta vinculada. Regras em docs/save-na-conta.md. */
   var NUVEM={uid:null,chave:null,estado:'',hora:0,fila:null,parada:false},NUVEM_C=null,NUVEM_B=null;
   function nuvemPode(){return !DESC&&typeof PokeRanchBeta!=='undefined'&&typeof PokeRanchBeta.saveGet==='function';}
+  function nuvemDono(chave){return chave.replace(/^pokeranch-v3:(beta:)?/,'');}
   function nuvemOcupada(){return !!(JOGO||TOR||DOJO_MANUAL||EXPL||EU&&(EU.nav||EU.pulo));}
   function nuvemMeta(chave,v){var k='pokeranch-nuvem:'+chave;try{if(v){localStorage.setItem(k,JSON.stringify(v));return v;}v=JSON.parse(localStorage.getItem(k)||'null');return v&&typeof v.ut==='string'&&typeof v.marca==='string'?v:null;}catch(e){return null;}}
   function nuvemLocal(chave){
@@ -2037,13 +2038,13 @@ function RanchV3(profiles, options) {
     if(V3ready&&V3scope===chave){V3ready=false;diarioStore.descarta();if(quadroStore)quadroStore.conta(null);V3scope=null;contaV3(NUVEM.uid);}
     return true;}
   function nuvemSobe(chave,x,eu,ut,saindo){var m=NUVEM_C.marca(x.partes,eu);
-    return PokeRanchBeta.savePut(JSON.stringify(x),eu,ut,saindo).then(function(novo){if(!novo)throw new Error('sem confirmação');nuvemMeta(chave,{ut:novo,marca:m});nuvemMostra('ok');});}
+    return PokeRanchBeta.savePut(JSON.stringify(x),eu,ut,saindo,nuvemDono(chave)).then(function(novo){if(!novo)throw new Error('sem confirmação');nuvemMeta(chave,{ut:novo,marca:m});nuvemMostra('ok');});}
   /* le=false: só sobe o que mudou. le=true: confere antes se outro aparelho salvou */
   function nuvemRodada(chave,le,saindo,vez){
     var meta=nuvemMeta(chave),x,eu=nuvemEu();
     if(!le&&meta){x=nuvemLocal(chave);if(!x||NUVEM_C.marca(x.partes,eu)===meta.marca)return Promise.resolve();
       return nuvemSobe(chave,x,eu,meta.ut,saindo).catch(function(e){if(e&&e.code==='conflict'&&!saindo&&!vez)return nuvemRodada(chave,true,false,1);throw e;});}
-    return PokeRanchBeta.saveGet().then(function(c){
+    return PokeRanchBeta.saveGet(nuvemDono(chave)).then(function(c){
       if(NUVEM.chave!==chave)return;
       x=nuvemLocal(chave);meta=nuvemMeta(chave);eu=nuvemEu();   /* daqui até aplicar não há espera: nada muda no meio */
       if(!c)return x&&nuvemSobe(chave,x,eu,null);
@@ -2071,7 +2072,7 @@ function RanchV3(profiles, options) {
   /* antes de abrir o rancho da conta: até 6 s para a conta responder; depois disso abre com o do aparelho e junta quando chegar */
   function nuvemEntra(uid){
     NUVEM={uid:uid,chave:null,estado:'',hora:0,fila:null,parada:false};var eu=NUVEM;
-    return Promise.race([Promise.resolve().then(function(){return BETA_MODE||PokeRanchBeta.linked();}).then(function(sim){if(!sim||NUVEM!==eu)return;eu.chave='pokeranch-v3:'+uid;return nuvemSincroniza(true);}).catch(function(){}),
+    return Promise.race([Promise.resolve().then(function(){return BETA_MODE||PokeRanchBeta.linked(uid);}).then(function(sim){if(!sim||NUVEM!==eu)return;eu.chave='pokeranch-v3:'+uid;return nuvemSincroniza(true);}).catch(function(){}),
       new Promise(function(ok){setTimeout(ok,6000);})]);}
   setInterval(function(){if(!document.hidden&&V3ready&&NUVEM.chave===V3scope)nuvemSincroniza(false);},60000);
   var nuvemSaiu=0;

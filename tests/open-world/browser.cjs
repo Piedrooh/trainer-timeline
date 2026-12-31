@@ -4,7 +4,7 @@ const stage=path.resolve(__dirname,'../..');
 const ctx=await b.newContext({viewport:{width:1024,height:720},serviceWorkers:'block'}),p=await ctx.newPage(),errors=[];
 p.on('pageerror',e=>errors.push(e.message));
 await ctx.route('**/*',r=>{let u=new URL(r.request().url()),n=u.pathname.slice(1);if(u.hostname==='firestore.googleapis.com')return r.fulfill({json:{documents:[]},headers:{'access-control-allow-origin':'*'}});if(u.hostname!=='test.local')return r.abort();for(const d of [stage]){let f=path.join(d,n);if(n&&fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f});}return r.abort()});
-await p.clock.install();await p.addInitScript(()=>{let seed=91823;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);window.TTFB={init(){},quem(cb){window.changeAccount=uid=>cb({uid});cb({uid:'A'});}}});
+await p.clock.install();await p.addInitScript(()=>{let seed=91823;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);window.TTFB={init(){},quem(cb){const l=window.ouvem=window.ouvem||[];l.push(cb);window.changeAccount=uid=>l.forEach(f=>f({uid}));cb({uid:'A'});}}});
 const url='https://test.local/rancho.html?hora=9&clima=limpo&rancho-teste';
 const go=async a=>p.locator('[data-ir='+a+']').evaluate(x=>x.click()),read=()=>p.evaluate(()=>({s:ranchoV3Teste.snapshot(),v:ranchoV3Teste.visible()})),snap=async id=>(await read()).s.residents[id];
 await p.goto(url+'#campo');await p.waitForFunction(()=>ranchoV3Teste.scope()==='pokeranch-v3:A');

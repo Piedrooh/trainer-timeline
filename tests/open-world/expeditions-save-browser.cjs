@@ -5,7 +5,7 @@ const http=require('http'),dir=path.resolve(__dirname,'../..'),pwa=process.env.P
 const c=await b.newContext({viewport:{width:1280,height:720},serviceWorkers:pwa?'allow':'block'}),p=await c.newPage(),errors=[];
 p.on('pageerror',e=>errors.push(e.message));
 await c.route('**/*',r=>{let u=new URL(r.request().url());if(u.hostname==='firestore.googleapis.com')return r.fulfill({json:{documents:[]},headers:{'access-control-allow-origin':'*'}});if(u.origin!==origin)return r.abort();if(pwa)return r.continue();let f=path.join(dir,u.pathname);if(fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f});return r.abort();});
-await p.clock.install();await p.addInitScript(()=>{let seed=91823;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);localStorage.setItem('reserva-eu','piedro');window.TTFB={init(){},quem(cb){window.changeAccount=uid=>cb({uid});cb({uid:'A'});}};});
+await p.clock.install();await p.addInitScript(()=>{let seed=91823;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);localStorage.setItem('reserva-eu','piedro');window.TTFB={init(){},quem(cb){const l=window.ouvem=window.ouvem||[];l.push(cb);window.changeAccount=uid=>l.forEach(f=>f({uid}));cb({uid:'A'});}};});
 const url=origin+'/rancho.html?hora=9&clima=limpo&rancho-teste#vale',key=a=>'pokeranch-expedicoes-v1:pokeranch-v3:'+a;
 await p.goto(url);await p.waitForFunction(()=>ranchoV3Teste.scope()==='pokeranch-v3:A'&&ranchoV3Teste.entrada());if(pwa)await p.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:45000});
 async function entry(account,raw,wait=true){

@@ -20,7 +20,7 @@ const T='hora=9&clima=limpo&rancho-teste',cors={'access-control-allow-origin':'*
    if(f.endsWith('beta-data.js'))return r.fulfill({contentType:'application/javascript',body:fs.readFileSync(f,'utf8').replace(/new Set\(\['[0-9a-f]{64}'\]\)/,"new Set(['"+sum+"'])")});
    return r.fulfill({path:f});});
   const p=await ctx.newPage();p.on('pageerror',e=>erros.push(e.message));p.erros=erros;
-  if(opt.dica)await p.addInitScript(()=>localStorage.setItem('pokeranch-vinculada','1'));
+  if(opt.dica)await p.addInitScript(()=>{try{localStorage.setItem('pokeranch-vinculada','1');}catch(e){}});
   await p.addInitScript(w=>{const at=w.uid?{uid:w.uid,email:w.email,emailVerified:true,displayName:'X',getIdToken:async()=>'t-'+w.uid}:null;window.TTFB={init(){},quem(cb){setTimeout(()=>cb(at),0);},pronto:async()=>at,entrar:async()=>{},sair:async()=>{}};},who);
   p.abre=async()=>{await p.goto('about:blank');await p.goto(origin+'/rancho.html?'+(opt.beta?'beta=1&':'')+T+'#jardim');await p.waitForFunction(()=>window.ranchoV3Teste&&ranchoV3Teste.scope()&&ranchoV3Teste.persistence().fresh,undefined,{timeout:40000});if(opt.pronto)await p.waitForFunction(()=>ranchoV3Teste.nuvem().estado,undefined,{timeout:40000});};
   p.brinca=(id,n)=>p.evaluate(([i,n])=>{let a;while(n--)a=ranchoV3Teste.brinca(i);return a;},[id,n]);

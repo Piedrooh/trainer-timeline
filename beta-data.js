@@ -171,14 +171,14 @@
       return out.sort((a,b)=>a.createdAt.localeCompare(b.createdAt)||a.id.localeCompare(b.id));
     }
     // true quando a conta do Google já é dona do rancho anterior; guarda a marca no aparelho para o rancho juntar os cards novos.
-    async function linked(){
+    async function linked(who){
       await auth();
       const u=user,g=generation;let yes=false;
       if(u&&u.email&&u.emailVerified!==false&&root.crypto&&root.crypto.subtle){
         const sum=await root.crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(u.email).trim().toLowerCase()));
         yes=linkedSet.has(Array.from(new Uint8Array(sum),b=>b.toString(16).padStart(2,'0')).join(''));
       }
-      if(g!==generation)return false;
+      if(g!==generation||who&&(!u||u.uid!==who))return false;
       try{if(yes)root.localStorage.setItem(HINT,'1');else if(u)root.localStorage.removeItem(HINT);}catch(_){}
       return yes;
     }
@@ -263,8 +263,10 @@
     const b64=u8=>{let t='';for(let i=0;i<u8.length;i+=32768)t+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return root.btoa(t);};
     const un64=t=>Uint8Array.from(root.atob(t),c=>c.charCodeAt(0));
     const passa=async(u8,z)=>new Uint8Array(await new root.Response(new root.Blob([u8]).stream().pipeThrough(z)).arrayBuffer());
-    async function saveGet(){
-      const s=await session(),d=await request(s,uri(s,savePath(s)),{},true);
+    // who: a conta do rancho que está aberto. Se o login mudou no meio, nada é lido nem gravado.
+    const mesma=(s,who)=>{if(who&&s.uid!==who)throw err('A conta mudou.','account-changed');return s;};
+    async function saveGet(who){
+      const s=mesma(await session(),who),d=await request(s,uri(s,savePath(s)),{},true);
       if(!d)return null;
       const f=d.fields||{},raw=f.data&&f.data.bytesValue;
       if(untyped(f.version)!==1)throw err('O progresso desta conta é de uma versão mais nova do jogo.','future-save');
@@ -275,8 +277,8 @@
       return {text:new TextDecoder().decode(u8),updateTime:d.updateTime,trainer:String(untyped(f.trainer)||'')};
     }
     // before: updateTime lido antes, ou null quando ainda não há nada salvo. Devolve o novo updateTime.
-    async function savePut(text,trainer,before,leaving){
-      const s=await session();let u8=new TextEncoder().encode(text),gz=false;
+    async function savePut(text,trainer,before,leaving,who){
+      const s=mesma(await session(),who);let u8=new TextEncoder().encode(text),gz=false;
       if(root.CompressionStream){u8=await passa(u8,new root.CompressionStream('gzip'));gz=true;}
       if(u8.length>900000)throw err('O progresso ficou grande demais para a conta.','save-too-large');
       const data=b64(u8),doc={name:full(s,savePath(s)),fields:{...fields({version:1,gz,trainer:/^[a-z]{1,20}$/.test(trainer||'')?trainer:'',updatedAt:now()}),data:{bytesValue:data}}};

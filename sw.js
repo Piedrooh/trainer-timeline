@@ -2,7 +2,7 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-4b40f54a70',IMG='tt-img-1',PMD='tt-pmd-1';
+var CACHE='tt-abe536bbbb',IMG='tt-img-1',PMD='tt-pmd-1';
 var FILES=[
 "./",
 "app.js",
@@ -84,7 +84,7 @@ var FILES=[
 "tt.007e2fe5.home.js",
 "tt.afe1747e.card.js",
 "tt.bf8c5c60.css",
-"tt.c12a351c.ranch.js",
+"tt.d9fcf61f.ranch.js",
 "velocidade.json"
 ];
 self.addEventListener('install',function(e){
