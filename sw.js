@@ -2,7 +2,7 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-06d7d44d61',IMG='tt-img-1',PMD='tt-pmd-1';
+var CACHE='tt-083375e281',IMG='tt-img-1',PMD='tt-pmd-1';
 var FILES=[
 "./",
 "app.js",
@@ -10,6 +10,10 @@ var FILES=[
 "avulsas.json",
 "equipes.json",
 "especies.json",
+"expedicoes/aptidoes.json",
+"expedicoes/catalogo.json",
+"expedicoes/expedicoes.css",
+"expedicoes/expedicoes.js",
 "fb.js",
 "fit.js",
 "fonts/Lora-OFL.txt",
@@ -64,7 +68,7 @@ var FILES=[
 "torneio.json",
 "tt.20c129d5.css",
 "tt.41a626c7.card.js",
-"tt.aea0a3cc.ranch.js",
+"tt.5b8c08f7.ranch.js",
 "tt.b1ad19cd.home.js",
 "velocidade.json"
 ];

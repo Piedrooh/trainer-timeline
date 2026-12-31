@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'tt.js'),'utf8'),html=fs.readFileSync(path.join(__dirname,'../rancho.html'),'utf8');
 const code=source.slice(source.indexOf('/* GARDEN_V1_START'),source.indexOf('/* GARDEN_V1_END'));
-const events=[],doc={hidden:false,addEventListener(){}},ctx=vm.createContext({Math,document:doc,ATUAL:'jardim',DESC:false,calmo:false,V3ready:true,CEU:{dormir:false},ws:[],EU:null,JOGO:null,TECLA:{},diarioUI:null,podePlanejar:()=>true,pode:()=>true,perto:()=>false,coberto:()=>false,parados:()=>[],busca:(w,x,y)=>[[x,y]],livreP:w=>!w.jardinando&&!w.viagem&&!w.segue,folha(){},semBalao(){},balao(w,t){w.bubble=t},balaoEu(){},reto:()=>true,dirDe:()=>0,distEu:w=>Math.hypot(ctx.EU.x-w.x,ctx.EU.y-w.y),espacoEu:()=>24,desenhaEu(){},diarioEvento:(t,m,a)=>events.push([t,m[0].id,a])});
+const events=[],doc={hidden:false,addEventListener(){}},ctx=vm.createContext({Math,document:doc,ATUAL:'jardim',DESC:false,calmo:false,V3ready:true,CEU:{dormir:false},ws:[],EU:null,JOGO:null,TECLA:{},diarioUI:null,painelAberto:()=>false,podePlanejar:()=>true,pode:()=>true,perto:()=>false,coberto:()=>false,parados:()=>[],busca:(w,x,y)=>[[x,y]],livreP:w=>!w.jardinando&&!w.viagem&&!w.segue,folha(){},semBalao(){},balao(w,t){w.bubble=t},balaoEu(){},reto:()=>true,dirDe:()=>0,distEu:w=>Math.hypot(ctx.EU.x-w.x,ctx.EU.y-w.y),espacoEu:()=>24,desenhaEu(){},diarioEvento:(t,m,a)=>events.push([t,m[0].id,a])});
 vm.runInContext(source.slice(source.indexOf('var PERFIS = {'),source.indexOf('  var worldGraph='))+code,ctx);ctx.gardenRender=()=>{};
 assert.equal(Object.keys(ctx.PERFIS).length,25);
 for(const nature of Object.keys(ctx.PERFIS)){
