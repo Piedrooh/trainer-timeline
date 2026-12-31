@@ -252,7 +252,7 @@ html.modo-jogo .reserva .garden-close{width:44px;height:44px}
 html.modo-jogo .reserva .garden-action{min-height:44px}
 html.modo-jogo .ranch-save-warning{position:fixed;left:12px;right:12px;top:calc(66px + env(safe-area-inset-top));z-index:60}
 html.modo-jogo .medidor{bottom:calc(152px + env(safe-area-inset-bottom));max-width:calc(100vw - 82px)}
-html.modo-jogo .toast{left:12px;right:70px;bottom:calc(158px + env(safe-area-inset-bottom));max-width:none;transform:none}
+html.modo-jogo .toast{left:12px;right:70px;bottom:calc(158px + env(safe-area-inset-bottom));max-width:calc(100vw - 82px);transform:none}
 html.modo-jogo .rancho-diario .diario-x,html.modo-jogo .mapa-reserva .mapa-x{width:44px;height:44px}
 html.modo-jogo .mapa-reserva .mapa-zoom{min-height:44px}
 html.modo-jogo .fi-top{grid-template-columns:84px minmax(0,1fr) 44px}
