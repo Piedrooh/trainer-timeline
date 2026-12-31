@@ -504,7 +504,7 @@
     } catch(e) {
       if(current!==state.epoch||!state.user)return;
       setSaveBusy(false);errorBox('editor-error',errorText(e,'Não foi possível salvar. Suas alterações continuam nesta tela; tente novamente.'));
-      if(e?.code==='conflict') api.listCards().then(list=>{if(current===state.epoch&&Array.isArray(list))state.cards=list;}).catch(()=>{});
+      if(e?.code==='conflict') api.listCards().then(list=>{if(current===state.epoch&&Array.isArray(list)){state.cards=list;renderCatalog();}}).catch(()=>{});
     }
   }
   async function deleteCard() {
