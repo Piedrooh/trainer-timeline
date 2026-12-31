@@ -2,7 +2,7 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-96612bdbb4',IMG='tt-img-1',PMD='tt-pmd-1';
+var CACHE='tt-8de23415d2',IMG='tt-img-1',PMD='tt-pmd-1';
 var FILES=[
 "./",
 "app.js",
@@ -54,12 +54,8 @@ var FILES=[
 "manifest.webmanifest",
 "mapa-reserva/mapa.css",
 "mapa-reserva/mapa.js",
-"rancho-ui.6fb8b6fd.css",
-"rancho-ui.894f9de1.css",
-"rancho-ui.c2eb1741.css",
-"rancho-ui.css",
-"rancho-ui.db8ff5a9.css",
-"rancho-ui.js",
+"rancho-ui.6c2919df.css",
+"rancho-ui.d56a2c2f.js",
 "rancho.html",
 "regiao/alola.html",
 "regiao/champions.html",
@@ -79,8 +75,8 @@ var FILES=[
 "regiao/unova-white-2.html",
 "regiao/unova-white.html",
 "torneio.json",
-"tt.41bbadc6.ranch.js",
 "tt.54644430.card.js",
+"tt.6dabbc70.ranch.js",
 "tt.726e4e48.home.js",
 "tt.be54db6e.css",
 "velocidade.json"

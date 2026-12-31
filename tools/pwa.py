@@ -16,6 +16,8 @@ for d,_,fs in os.walk('.'):
         p=os.path.join(d,f)[2:]
         if p in('sw.js','README.md','site.css') or os.path.basename(p).startswith('.'):continue
         if re.fullmatch(r'tt\.[0-9a-f]{8}(?:\.(?:home|ranch|card))?\.(?:js|css)',p) and p not in page_assets:continue
+        # do rancho-ui só entra a cópia que a página usa; rancho-ui.css e rancho-ui.js são a fonte dela
+        if re.fullmatch(r'rancho-ui(?:\.[0-9a-f]{8})?\.(?:css|js)',p) and p not in page_assets:continue
         files.append(p)
 files.sort()
 # o service worker guarda na instalação só o essencial; imagens entram no cache quando usadas
