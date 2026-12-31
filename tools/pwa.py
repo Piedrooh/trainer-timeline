@@ -21,9 +21,9 @@ for d,_,fs in os.walk('.'):
         files.append(p)
 files.sort()
 # o service worker guarda na instalação só o essencial; imagens entram no cache quando usadas
-essencial=[p for p in files if not p.startswith('img/')]
+essencial=[p for p in files if not p.startswith(('img/','beta/'))]  # beta online: não baixa capas/retratos na instalação do rancho
 for p in files:
-    if not p.endswith('.html'):continue
+    if not p.endswith('.html') or p.startswith('beta/'):continue  # beta autenticado não instala uma shell offline
     pre='../'*p.count('/')
     h=open(p,encoding='utf-8').read()
     h=GF.sub('',h)

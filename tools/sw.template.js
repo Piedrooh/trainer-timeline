@@ -27,6 +27,8 @@ self.addEventListener('fetch',function(e){
   var u=new URL(e.request.url);
   if(u.origin!==location.origin)return;
   var rel=u.pathname.slice(new URL(self.registration.scope).pathname.length);
+  // O beta usa autenticação e gravação privadas; nunca cachear sua interface pelo SW legado.
+  if(rel==='beta'||rel.startsWith('beta/'))return;
   var page=e.request.mode==='navigate'||rel.slice(-5)==='.html'||rel===''||rel.slice(-1)==='/';
   if(page){
     // páginas: rede primeiro (sempre a versão nova), cache só sem internet

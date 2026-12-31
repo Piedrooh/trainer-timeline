@@ -1,0 +1,690 @@
+{
+  "note": "Arte original, personagens, marcas e jogos Pokémon pertencem aos seus respectivos titulares. PokéRanch é um projeto de fãs não afiliado à Nintendo, Game Freak ou The Pokémon Company.",
+  "covers": [
+    {
+      "gameId": "red",
+      "title": "Red",
+      "file": "assets/covers/red.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/pokemon-red-box-front-clean-300x300.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "green",
+      "title": "Green",
+      "file": "assets/covers/green.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/pkmn_green_jp_front-240x300.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "blue",
+      "title": "Blue",
+      "file": "assets/covers/blue.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/pokemon-blue-box-front-clean-300x300.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "yellow",
+      "title": "Yellow",
+      "file": "assets/covers/yellow.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/pokemon-yellow-box-front-clean-300x300.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "gold",
+      "title": "Gold",
+      "file": "assets/covers/gold.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/pokemon-gold-box-front-clean-300x300.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "silver",
+      "title": "Silver",
+      "file": "assets/covers/silver.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/pokemon-silver-box-front-clean-300x300.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "crystal",
+      "title": "Crystal",
+      "file": "assets/covers/crystal.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/pokemon-crystal-box-front-clean-300x300.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "ruby",
+      "title": "Ruby",
+      "file": "assets/covers/ruby.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/pokemon-ruby-box-front-clean-300x300.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "sapphire",
+      "title": "Sapphire",
+      "file": "assets/covers/sapphire.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/pokemon-sapphire-box-front-clean-300x300.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "emerald",
+      "title": "Emerald",
+      "file": "assets/covers/emerald.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/pokemon-emerald-box-front-clean-300x300.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "firered",
+      "title": "FireRed",
+      "file": "assets/covers/firered.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/pokemon-firered-box-front-clean-300x300.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "leafgreen",
+      "title": "LeafGreen",
+      "file": "assets/covers/leafgreen.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/pokemon-leafgreen-box-front-clean-300x300.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "diamond",
+      "title": "Diamond",
+      "file": "assets/covers/diamond.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/Diamond_EN_boxart-300x269.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "pearl",
+      "title": "Pearl",
+      "file": "assets/covers/pearl.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/Pearl_EN_boxart-300x270.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "platinum",
+      "title": "Platinum",
+      "file": "assets/covers/platinum.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/Platinum_EN_boxart-300x269.png",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "heartgold",
+      "title": "HeartGold",
+      "file": "assets/covers/heartgold.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/HeartGold_EN_boxart-300x274.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "soulsilver",
+      "title": "SoulSilver",
+      "file": "assets/covers/soulsilver.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/SoulSilver_EN_boxart-300x274.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "black",
+      "title": "Black",
+      "file": "assets/covers/black.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/Black_EN_boxart-300x269.png",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "white",
+      "title": "White",
+      "file": "assets/covers/white.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/White_EN_boxart-300x269.png",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "black-2",
+      "title": "Black 2",
+      "file": "assets/covers/black-2.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/Black_2_EN_boxart-300x274.png",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "white-2",
+      "title": "White 2",
+      "file": "assets/covers/white-2.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/White_2_EN_boxart-300x276.png",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "x",
+      "title": "X",
+      "file": "assets/covers/x.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/X_EN_boxart-300x274.png",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "y",
+      "title": "Y",
+      "file": "assets/covers/y.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/Y_EN_boxart-300x274.png",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "omega-ruby",
+      "title": "Omega Ruby",
+      "file": "assets/covers/omega-ruby.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/Omega_Ruby_EN_boxart-300x274.png",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "alpha-sapphire",
+      "title": "Alpha Sapphire",
+      "file": "assets/covers/alpha-sapphire.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/Alpha_Sapphire_EN_boxart-300x274.png",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "sun",
+      "title": "Sun",
+      "file": "assets/covers/sun.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/Sun_EN_boxart-300x274.png",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "moon",
+      "title": "Moon",
+      "file": "assets/covers/moon.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/Moon_EN_boxart-300x274.png",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "ultra-sun",
+      "title": "Ultra Sun",
+      "file": "assets/covers/ultra-sun.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/Ultra_Sun_EN_boxart-300x274.png",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "ultra-moon",
+      "title": "Ultra Moon",
+      "file": "assets/covers/ultra-moon.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/Ultra_Moon_EN_boxart-300x274.png",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "lets-go-pikachu",
+      "title": "Let's Go, Pikachu!",
+      "file": "assets/covers/lets-go-pikachu.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/r2_7a6b2944-b7df-4e26-bac1-7c30133c32e7-184x300.jpeg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "lets-go-eevee",
+      "title": "Let's Go, Eevee!",
+      "file": "assets/covers/lets-go-eevee.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/b2f0570f-6f7e-418e-b19a-5fd4f9d1fedd-186x300.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "sword",
+      "title": "Sword",
+      "file": "assets/covers/sword.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/f7b74a44-86aa-41d4-b1e2-f50d0c7d5ed7-185x300.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "shield",
+      "title": "Shield",
+      "file": "assets/covers/shield.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/be9c86d5-7ce9-455a-9c4d-f2e0185a91e5-185x300.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "brilliant-diamond",
+      "title": "Brilliant Diamond",
+      "file": "assets/covers/brilliant-diamond.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/5d23b35e-7611-4519-9072-d950fec78927-183x300.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "shining-pearl",
+      "title": "Shining Pearl",
+      "file": "assets/covers/shining-pearl.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/a3eec852-1694-4d21-8d8b-7afa8654ec19-184x300.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "legends-arceus",
+      "title": "Legends: Arceus",
+      "file": "assets/covers/legends-arceus.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/9600fee1-56bc-4a19-a17f-65fc85688aae-183x300.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "scarlet",
+      "title": "Scarlet",
+      "file": "assets/covers/scarlet.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/Scarlet_EN_boxart-185x300.png",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "violet",
+      "title": "Violet",
+      "file": "assets/covers/violet.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/93b1d9cd-d501-4717-bd88-5e45ba897192-182x300.jpg",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "legends-za",
+      "title": "Legends: Z-A",
+      "file": "assets/covers/legends-za.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/r2_edd0abd8-4865-42a5-a436-450778f24661-185x300.png",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "go",
+      "title": "GO",
+      "file": "assets/covers/go.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/08/PokC3A9mon_GO_logo-300x188.png",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    },
+    {
+      "gameId": "champions",
+      "title": "Champions",
+      "file": "assets/covers/champions.webp",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/09/PokC3A9mon_Champions_key_art-300x212.png",
+      "credit": "The Pokémon Company / Nintendo / Game Freak; acervo Pokémon Dungeon (capas e arte promocional oficial)"
+    }
+  ],
+  "portraits": [
+    {
+      "id": "red-rgb",
+      "label": "Red",
+      "file": "assets/portraits/red-rgb.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/red-gen1rb.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "red-yellow",
+      "label": "Red",
+      "file": "assets/portraits/red-yellow.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/red-gen1main.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "ethan-gs",
+      "label": "Ethan",
+      "file": "assets/portraits/ethan-gs.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/ethan-gen2.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "ethan-crystal",
+      "label": "Ethan",
+      "file": "assets/portraits/ethan-crystal.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/ethan-gen2c.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "kris-crystal",
+      "label": "Kris",
+      "file": "assets/portraits/kris-crystal.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/kris-gen2.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "brendan-rs",
+      "label": "Brendan",
+      "file": "assets/portraits/brendan-rs.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/brendan-gen3rs.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "may-rs",
+      "label": "May",
+      "file": "assets/portraits/may-rs.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/may-gen3rs.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "brendan-emerald",
+      "label": "Brendan",
+      "file": "assets/portraits/brendan-emerald.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/brendan-gen3.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "may-emerald",
+      "label": "May",
+      "file": "assets/portraits/may-emerald.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/may-gen3.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "red-frlg",
+      "label": "Red",
+      "file": "assets/portraits/red-frlg.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/red-gen3.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "leaf-frlg",
+      "label": "Leaf",
+      "file": "assets/portraits/leaf-frlg.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/leaf-gen3.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "lucas-dp",
+      "label": "Lucas",
+      "file": "assets/portraits/lucas-dp.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/lucas.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "dawn-dp",
+      "label": "Dawn",
+      "file": "assets/portraits/dawn-dp.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/dawn.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "lucas-platinum",
+      "label": "Lucas",
+      "file": "assets/portraits/lucas-platinum.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/lucas-gen4pt.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "dawn-platinum",
+      "label": "Dawn",
+      "file": "assets/portraits/dawn-platinum.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/dawn-gen4pt.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "ethan-hgss",
+      "label": "Ethan",
+      "file": "assets/portraits/ethan-hgss.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/ethan.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "lyra-hgss",
+      "label": "Lyra",
+      "file": "assets/portraits/lyra-hgss.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/lyra.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "hilbert-bw",
+      "label": "Hilbert",
+      "file": "assets/portraits/hilbert-bw.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/hilbert.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "hilda-bw",
+      "label": "Hilda",
+      "file": "assets/portraits/hilda-bw.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/hilda.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "nate-bw2",
+      "label": "Nate",
+      "file": "assets/portraits/nate-bw2.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/nate.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "rosa-bw2",
+      "label": "Rosa",
+      "file": "assets/portraits/rosa-bw2.png",
+      "source": "https://play.pokemonshowdown.com/sprites/trainers/rosa.png",
+      "credit": "Sprite original do jogo; acervo Pokémon Showdown (sem artista de remake indicado neste arquivo)"
+    },
+    {
+      "id": "calem-xy",
+      "label": "Calem",
+      "file": "assets/portraits/calem-xy.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/XY_Calem-424-317x1024.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    },
+    {
+      "id": "serena-xy",
+      "label": "Serena",
+      "file": "assets/portraits/serena-xy.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/xy-xy-serena-545x1024.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    },
+    {
+      "id": "brendan-oras",
+      "label": "Brendan",
+      "file": "assets/portraits/brendan-oras.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2017/04/Omega_Ruby_Alpha_Sapphire_Brendan-4156-800-600-100.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    },
+    {
+      "id": "may-oras",
+      "label": "May",
+      "file": "assets/portraits/may-oras.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/oras-omega-ruby-alpha-sapphire-may-oras.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    },
+    {
+      "id": "elio-sm",
+      "label": "Elio",
+      "file": "assets/portraits/elio-sm.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/sm-sun-moon-elio-sm.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    },
+    {
+      "id": "selene-sm",
+      "label": "Selene",
+      "file": "assets/portraits/selene-sm.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2017/05/Protagonist_F.gif",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    },
+    {
+      "id": "elio-usum",
+      "label": "Elio",
+      "file": "assets/portraits/elio-usum.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/usum-ultra-sun-ultra-moon-elio-224x300.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    },
+    {
+      "id": "selene-usum",
+      "label": "Selene",
+      "file": "assets/portraits/selene-usum.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/usum-ultra-sun-ultra-moon-selene-193x300.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    },
+    {
+      "id": "chase-lgpe",
+      "label": "Chase",
+      "file": "assets/portraits/chase-lgpe.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/lgpe-lets-go-pikachu-eevee-chase.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    },
+    {
+      "id": "elaine-lgpe",
+      "label": "Elaine",
+      "file": "assets/portraits/elaine-lgpe.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/lgpe-lets-go-pikachu-eevee-elaine.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    },
+    {
+      "id": "victor-swsh",
+      "label": "Victor",
+      "file": "assets/portraits/victor-swsh.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/swsh-sword-shield-victor.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    },
+    {
+      "id": "gloria-swsh",
+      "label": "Gloria",
+      "file": "assets/portraits/gloria-swsh.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/swsh-sword-shield-gloria.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    },
+    {
+      "id": "lucas-bdsp",
+      "label": "Lucas",
+      "file": "assets/portraits/lucas-bdsp.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/bdsp-lucas.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    },
+    {
+      "id": "dawn-bdsp",
+      "label": "Dawn",
+      "file": "assets/portraits/dawn-bdsp.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/bdsp-dawn.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    },
+    {
+      "id": "rei-pla",
+      "label": "Rei",
+      "file": "assets/portraits/rei-pla.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/pla-rei.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    },
+    {
+      "id": "akari-pla",
+      "label": "Akari",
+      "file": "assets/portraits/akari-pla.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/pla-akari.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    },
+    {
+      "id": "florian-sv",
+      "label": "Florian",
+      "file": "assets/portraits/florian-sv.png",
+      "source": "https://www.pokepedia.fr/images/f/f8/Florian_%28%C3%89carlate%29-EV.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Poképédia"
+    },
+    {
+      "id": "juliana-sv",
+      "label": "Juliana",
+      "file": "assets/portraits/juliana-sv.png",
+      "source": "https://www.pokepedia.fr/images/5/53/Juliana_%28%C3%89carlate%29-EV.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Poképédia"
+    },
+    {
+      "id": "florian-violet",
+      "label": "Florian",
+      "file": "assets/portraits/florian-violet.png",
+      "source": "https://www.pokepedia.fr/images/f/f6/Florian_%28Violet%29-EV.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Poképédia"
+    },
+    {
+      "id": "juliana-violet",
+      "label": "Juliana",
+      "file": "assets/portraits/juliana-violet.png",
+      "source": "https://www.pokepedia.fr/images/2/23/Juliana_%28Violet%29-EV.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Poképédia"
+    },
+    {
+      "id": "paxton-za",
+      "label": "Paxton",
+      "file": "assets/portraits/paxton-za.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/za-paxton.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    },
+    {
+      "id": "harmony-za",
+      "label": "Harmony",
+      "file": "assets/portraits/harmony-za.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/za-harmony.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    },
+    {
+      "id": "trainer-go",
+      "label": "Treinador",
+      "file": "assets/portraits/trainer-go.png",
+      "source": "https://www.pokepedia.fr/images/f/f2/Joueur-GO.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Poképédia"
+    },
+    {
+      "id": "trainerf-go",
+      "label": "Treinadora",
+      "file": "assets/portraits/trainerf-go.png",
+      "source": "https://www.pokepedia.fr/images/e/e8/Joueuse-GO.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Poképédia"
+    },
+    {
+      "id": "willem-champions",
+      "label": "Willem",
+      "file": "assets/portraits/willem-champions.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/champ-champions-player-male.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    },
+    {
+      "id": "becca-champions",
+      "label": "Becca",
+      "file": "assets/portraits/becca-champions.png",
+      "source": "https://pokemondungeon.com/wp-content/uploads/2026/10/champ-champions-player-female.png",
+      "credit": "Arte oficial ou render original do jogo; acervo Pokémon Dungeon"
+    }
+  ],
+  "maps": [
+    {
+      "region": "Kanto",
+      "file": "../img/286891b40a79485ed8c9c496cb0cea6f.png",
+      "credit": "Mapa de região já utilizado no projeto Trainer Timeline"
+    },
+    {
+      "region": "Johto",
+      "file": "../img/373c8647c9eb463256fe71d240f1c976.png",
+      "credit": "Mapa de região já utilizado no projeto Trainer Timeline"
+    },
+    {
+      "region": "Hoenn",
+      "file": "../img/a688d118b5e98cea19854ce40787d8b4.png",
+      "credit": "Mapa de região já utilizado no projeto Trainer Timeline"
+    },
+    {
+      "region": "Sinnoh",
+      "file": "../img/45473720b52bc744479ce7010e9ba143.png",
+      "credit": "Mapa de região já utilizado no projeto Trainer Timeline"
+    },
+    {
+      "region": "Unova",
+      "file": "../img/69da2163df84b401d8010031d65b9812.png",
+      "credit": "Mapa de região já utilizado no projeto Trainer Timeline"
+    },
+    {
+      "region": "Kalos",
+      "file": "../img/a9011970ebed6330fd2b7c78af93c1ff.png",
+      "credit": "Mapa de região já utilizado no projeto Trainer Timeline"
+    },
+    {
+      "region": "Alola",
+      "file": "../img/842bb2371628b65a5dd0f7b5202046f9.png",
+      "credit": "Mapa de região já utilizado no projeto Trainer Timeline"
+    },
+    {
+      "region": "Galar",
+      "file": "../img/0c68e7f7b3d62dbf4e571c7c96646132.png",
+      "credit": "Mapa de região já utilizado no projeto Trainer Timeline"
+    },
+    {
+      "region": "Hisui",
+      "file": "../img/d625ca6e9cb316d2d8e0d0a4caf9a3cc.png",
+      "credit": "Mapa de região já utilizado no projeto Trainer Timeline"
+    },
+    {
+      "region": "Paldea",
+      "file": "../img/954e8346e8fab3dd3fb7266612cffabe.png",
+      "credit": "Mapa de região já utilizado no projeto Trainer Timeline"
+    },
+    {
+      "region": "Lumiose",
+      "file": "../img/af0c5d56ab1c08888a3448e70c31395d.png",
+      "credit": "Mapa de região já utilizado no projeto Trainer Timeline"
+    },
+    {
+      "region": "Mundo",
+      "file": "../img/42a3859b0607fc00ba20e8f512d84f9e.png",
+      "credit": "Mapa de região já utilizado no projeto Trainer Timeline"
+    },
+    {
+      "region": "Champions",
+      "file": "../img/b506c192fd9f0bb8093a247f61ac7cae.png",
+      "credit": "Mapa de região já utilizado no projeto Trainer Timeline"
+    }
+  ]
+}

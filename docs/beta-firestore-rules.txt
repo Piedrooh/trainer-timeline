@@ -1,0 +1,50 @@
+// ADD ONLY this block INSIDE existing:
+// service cloud.firestore { match /databases/{database}/documents { ... } }
+// Do NOT replace existing production rules. Ensure no broader matching rule
+// grants access to betaUsers; Firestore overlapping allow statements are ORed.
+match /betaUsers/{uid}/cards/{cardId} {
+  function owner() {
+    return request.auth != null && request.auth.uid == uid;
+  }
+  function header(d) {
+    return d.keys().hasAll(['gameId','trainerName','trainerId','portrait','createdAt','updatedAt','revision','pokemonCount'])
+      && d.keys().hasOnly(['gameId','trainerName','trainerId','portrait','createdAt','updatedAt','revision','pokemonCount'])
+      && d.gameId in ['red','green','blue','yellow','gold','silver','crystal','ruby','sapphire','emerald','firered','leafgreen','diamond','pearl','platinum','heartgold','soulsilver','black','white','black-2','white-2','x','y','omega-ruby','alpha-sapphire','sun','moon','ultra-sun','ultra-moon','lets-go-pikachu','lets-go-eevee','sword','shield','brilliant-diamond','shining-pearl','legends-arceus','scarlet','violet','legends-za','go','champions']
+      && d.trainerName is string && d.trainerName.size() > 0 && d.trainerName.size() <= 120
+      && d.trainerId is string && d.trainerId.size() <= 50
+      && d.portrait is string && d.portrait.size() <= 96 && d.portrait.matches('[a-zA-Z0-9_-]*')
+      && d.createdAt is string && d.createdAt.size() <= 40
+      && d.updatedAt is string && d.updatedAt.size() <= 40
+      && d.revision is string && d.revision.matches('[a-zA-Z0-9_-]{1,64}')
+      && d.pokemonCount is int && d.pokemonCount >= 0;
+  }
+  allow get, list, delete: if owner();
+  allow create, update: if owner() && header(request.resource.data);
+
+  // Immutable revision marker: a card header points to one complete version.
+  match /versions/{revision} {
+    allow get, list, delete: if owner();
+    allow create: if owner()
+      && request.resource.data.keys().hasOnly(['createdAt'])
+      && request.resource.data.keys().hasAll(['createdAt'])
+      && request.resource.data.createdAt is string
+      && request.resource.data.createdAt.size() <= 40;
+    match /pokemon/{pokemonId} {
+      function validPokemon(d) {
+        return d.keys().hasAll(['id','dex','species','nickname','nature','shiny','habitat','form','order'])
+          && d.keys().hasOnly(['id','dex','species','nickname','nature','shiny','habitat','form','order'])
+          && d.id == pokemonId && d.id is string && d.id.matches('[a-zA-Z0-9_-]{1,64}')
+          && d.dex is int && d.dex >= 1
+          && d.species is string && d.species.size() <= 120
+          && d.nickname is string && d.nickname.size() <= 100
+          && d.nature in ['Hardy','Lonely','Brave','Adamant','Naughty','Bold','Docile','Relaxed','Impish','Lax','Timid','Hasty','Serious','Jolly','Naive','Modest','Mild','Quiet','Bashful','Rash','Calm','Gentle','Sassy','Careful','Quirky']
+          && d.shiny is bool
+          && d.habitat in ['auto','centro','floresta','campo','neve','jardim','dojo','usina','montanha','escura','lago','vale','vulcao','celeiro']
+          && d.form is string && d.form.size() <= 32 && d.form.matches('([a-z0-9]*)')
+          && d.order is int && d.order >= 0;
+      }
+      allow get, list, delete: if owner();
+      allow create: if owner() && validPokemon(request.resource.data);
+    }
+  }
+}

@@ -1,0 +1,1237 @@
+[
+  {
+    "id": "red",
+    "title": "Red",
+    "region": "Kanto",
+    "platform": "Game Boy",
+    "cover": "assets/covers/red.webp",
+    "portraits": [
+      {
+        "id": "red-rgb",
+        "label": "Red",
+        "src": "assets/portraits/red-rgb.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#d94348",
+      "panel": "#202820",
+      "text": "#fffbea",
+      "background": "#e4e4d4",
+      "map": "../img/286891b40a79485ed8c9c496cb0cea6f.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen1"
+    }
+  },
+  {
+    "id": "green",
+    "title": "Green",
+    "region": "Kanto",
+    "platform": "Game Boy",
+    "cover": "assets/covers/green.webp",
+    "portraits": [
+      {
+        "id": "red-rgb",
+        "label": "Red",
+        "src": "assets/portraits/red-rgb.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#47a875",
+      "panel": "#202820",
+      "text": "#fffbea",
+      "background": "#e4e4d4",
+      "map": "../img/286891b40a79485ed8c9c496cb0cea6f.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen1"
+    }
+  },
+  {
+    "id": "blue",
+    "title": "Blue",
+    "region": "Kanto",
+    "platform": "Game Boy",
+    "cover": "assets/covers/blue.webp",
+    "portraits": [
+      {
+        "id": "red-rgb",
+        "label": "Red",
+        "src": "assets/portraits/red-rgb.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#447cc9",
+      "panel": "#202820",
+      "text": "#fffbea",
+      "background": "#e4e4d4",
+      "map": "../img/286891b40a79485ed8c9c496cb0cea6f.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen1"
+    }
+  },
+  {
+    "id": "yellow",
+    "title": "Yellow",
+    "region": "Kanto",
+    "platform": "Game Boy",
+    "cover": "assets/covers/yellow.webp",
+    "portraits": [
+      {
+        "id": "red-yellow",
+        "label": "Red",
+        "src": "assets/portraits/red-yellow.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#e8b32d",
+      "panel": "#202820",
+      "text": "#fffbea",
+      "background": "#e4e4d4",
+      "map": "../img/286891b40a79485ed8c9c496cb0cea6f.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen1"
+    }
+  },
+  {
+    "id": "gold",
+    "title": "Gold",
+    "region": "Johto",
+    "platform": "Game Boy Color",
+    "cover": "assets/covers/gold.webp",
+    "portraits": [
+      {
+        "id": "ethan-gs",
+        "label": "Ethan",
+        "src": "assets/portraits/ethan-gs.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#c99d3b",
+      "panel": "#283648",
+      "text": "#f9faff",
+      "background": "#d4e4dc",
+      "map": "../img/373c8647c9eb463256fe71d240f1c976.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen2"
+    }
+  },
+  {
+    "id": "silver",
+    "title": "Silver",
+    "region": "Johto",
+    "platform": "Game Boy Color",
+    "cover": "assets/covers/silver.webp",
+    "portraits": [
+      {
+        "id": "ethan-gs",
+        "label": "Ethan",
+        "src": "assets/portraits/ethan-gs.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#8394af",
+      "panel": "#283648",
+      "text": "#f9faff",
+      "background": "#d4e4dc",
+      "map": "../img/373c8647c9eb463256fe71d240f1c976.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen2"
+    }
+  },
+  {
+    "id": "crystal",
+    "title": "Crystal",
+    "region": "Johto",
+    "platform": "Game Boy Color",
+    "cover": "assets/covers/crystal.webp",
+    "portraits": [
+      {
+        "id": "ethan-crystal",
+        "label": "Ethan",
+        "src": "assets/portraits/ethan-crystal.png",
+        "pixel": true
+      },
+      {
+        "id": "kris-crystal",
+        "label": "Kris",
+        "src": "assets/portraits/kris-crystal.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#5bbdc9",
+      "panel": "#283648",
+      "text": "#f9faff",
+      "background": "#d4e4dc",
+      "map": "../img/373c8647c9eb463256fe71d240f1c976.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen2"
+    }
+  },
+  {
+    "id": "ruby",
+    "title": "Ruby",
+    "region": "Hoenn",
+    "platform": "Game Boy Advance",
+    "cover": "assets/covers/ruby.webp",
+    "portraits": [
+      {
+        "id": "brendan-rs",
+        "label": "Brendan",
+        "src": "assets/portraits/brendan-rs.png",
+        "pixel": true
+      },
+      {
+        "id": "may-rs",
+        "label": "May",
+        "src": "assets/portraits/may-rs.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#be465c",
+      "panel": "#243746",
+      "text": "#fff",
+      "background": "#d6e5ed",
+      "map": "../img/a688d118b5e98cea19854ce40787d8b4.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen3"
+    }
+  },
+  {
+    "id": "sapphire",
+    "title": "Sapphire",
+    "region": "Hoenn",
+    "platform": "Game Boy Advance",
+    "cover": "assets/covers/sapphire.webp",
+    "portraits": [
+      {
+        "id": "brendan-rs",
+        "label": "Brendan",
+        "src": "assets/portraits/brendan-rs.png",
+        "pixel": true
+      },
+      {
+        "id": "may-rs",
+        "label": "May",
+        "src": "assets/portraits/may-rs.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#466ac3",
+      "panel": "#243746",
+      "text": "#fff",
+      "background": "#d6e5ed",
+      "map": "../img/a688d118b5e98cea19854ce40787d8b4.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen3"
+    }
+  },
+  {
+    "id": "emerald",
+    "title": "Emerald",
+    "region": "Hoenn",
+    "platform": "Game Boy Advance",
+    "cover": "assets/covers/emerald.webp",
+    "portraits": [
+      {
+        "id": "brendan-emerald",
+        "label": "Brendan",
+        "src": "assets/portraits/brendan-emerald.png",
+        "pixel": true
+      },
+      {
+        "id": "may-emerald",
+        "label": "May",
+        "src": "assets/portraits/may-emerald.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#42a888",
+      "panel": "#243746",
+      "text": "#fff",
+      "background": "#d6e5ed",
+      "map": "../img/a688d118b5e98cea19854ce40787d8b4.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen3"
+    }
+  },
+  {
+    "id": "firered",
+    "title": "FireRed",
+    "region": "Kanto",
+    "platform": "Game Boy Advance",
+    "cover": "assets/covers/firered.webp",
+    "portraits": [
+      {
+        "id": "red-frlg",
+        "label": "Red",
+        "src": "assets/portraits/red-frlg.png",
+        "pixel": true
+      },
+      {
+        "id": "leaf-frlg",
+        "label": "Leaf",
+        "src": "assets/portraits/leaf-frlg.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#e36d46",
+      "panel": "#243746",
+      "text": "#fff",
+      "background": "#d6e5ed",
+      "map": "../img/286891b40a79485ed8c9c496cb0cea6f.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen3"
+    }
+  },
+  {
+    "id": "leafgreen",
+    "title": "LeafGreen",
+    "region": "Kanto",
+    "platform": "Game Boy Advance",
+    "cover": "assets/covers/leafgreen.webp",
+    "portraits": [
+      {
+        "id": "red-frlg",
+        "label": "Red",
+        "src": "assets/portraits/red-frlg.png",
+        "pixel": true
+      },
+      {
+        "id": "leaf-frlg",
+        "label": "Leaf",
+        "src": "assets/portraits/leaf-frlg.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#84a744",
+      "panel": "#243746",
+      "text": "#fff",
+      "background": "#d6e5ed",
+      "map": "../img/286891b40a79485ed8c9c496cb0cea6f.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen3"
+    }
+  },
+  {
+    "id": "diamond",
+    "title": "Diamond",
+    "region": "Sinnoh",
+    "platform": "Nintendo DS",
+    "cover": "assets/covers/diamond.webp",
+    "portraits": [
+      {
+        "id": "lucas-dp",
+        "label": "Lucas",
+        "src": "assets/portraits/lucas-dp.png",
+        "pixel": true
+      },
+      {
+        "id": "dawn-dp",
+        "label": "Dawn",
+        "src": "assets/portraits/dawn-dp.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#70a0bc",
+      "panel": "#132849",
+      "text": "#fff",
+      "background": "#cddbe2",
+      "map": "../img/45473720b52bc744479ce7010e9ba143.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen4"
+    }
+  },
+  {
+    "id": "pearl",
+    "title": "Pearl",
+    "region": "Sinnoh",
+    "platform": "Nintendo DS",
+    "cover": "assets/covers/pearl.webp",
+    "portraits": [
+      {
+        "id": "lucas-dp",
+        "label": "Lucas",
+        "src": "assets/portraits/lucas-dp.png",
+        "pixel": true
+      },
+      {
+        "id": "dawn-dp",
+        "label": "Dawn",
+        "src": "assets/portraits/dawn-dp.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#c18bb8",
+      "panel": "#132849",
+      "text": "#fff",
+      "background": "#cddbe2",
+      "map": "../img/45473720b52bc744479ce7010e9ba143.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen4"
+    }
+  },
+  {
+    "id": "platinum",
+    "title": "Platinum",
+    "region": "Sinnoh",
+    "platform": "Nintendo DS",
+    "cover": "assets/covers/platinum.webp",
+    "portraits": [
+      {
+        "id": "lucas-platinum",
+        "label": "Lucas",
+        "src": "assets/portraits/lucas-platinum.png",
+        "pixel": true
+      },
+      {
+        "id": "dawn-platinum",
+        "label": "Dawn",
+        "src": "assets/portraits/dawn-platinum.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#8b8196",
+      "panel": "#132849",
+      "text": "#fff",
+      "background": "#cddbe2",
+      "map": "../img/45473720b52bc744479ce7010e9ba143.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen4"
+    }
+  },
+  {
+    "id": "heartgold",
+    "title": "HeartGold",
+    "region": "Johto",
+    "platform": "Nintendo DS",
+    "cover": "assets/covers/heartgold.webp",
+    "portraits": [
+      {
+        "id": "ethan-hgss",
+        "label": "Ethan",
+        "src": "assets/portraits/ethan-hgss.png",
+        "pixel": true
+      },
+      {
+        "id": "lyra-hgss",
+        "label": "Lyra",
+        "src": "assets/portraits/lyra-hgss.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#b48819",
+      "panel": "#132849",
+      "text": "#fff",
+      "background": "#cddbe2",
+      "map": "../img/373c8647c9eb463256fe71d240f1c976.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen4"
+    }
+  },
+  {
+    "id": "soulsilver",
+    "title": "SoulSilver",
+    "region": "Johto",
+    "platform": "Nintendo DS",
+    "cover": "assets/covers/soulsilver.webp",
+    "portraits": [
+      {
+        "id": "ethan-hgss",
+        "label": "Ethan",
+        "src": "assets/portraits/ethan-hgss.png",
+        "pixel": true
+      },
+      {
+        "id": "lyra-hgss",
+        "label": "Lyra",
+        "src": "assets/portraits/lyra-hgss.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#829cbe",
+      "panel": "#132849",
+      "text": "#fff",
+      "background": "#cddbe2",
+      "map": "../img/373c8647c9eb463256fe71d240f1c976.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen4"
+    }
+  },
+  {
+    "id": "black",
+    "title": "Black",
+    "region": "Unova",
+    "platform": "Nintendo DS",
+    "cover": "assets/covers/black.webp",
+    "portraits": [
+      {
+        "id": "hilbert-bw",
+        "label": "Hilbert",
+        "src": "assets/portraits/hilbert-bw.png",
+        "pixel": true
+      },
+      {
+        "id": "hilda-bw",
+        "label": "Hilda",
+        "src": "assets/portraits/hilda-bw.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#3f4656",
+      "panel": "#202b3e",
+      "text": "#fff",
+      "background": "#dfe6ed",
+      "map": "../img/23cfcb34138c7411de2629b85002e88f.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen5"
+    }
+  },
+  {
+    "id": "white",
+    "title": "White",
+    "region": "Unova",
+    "platform": "Nintendo DS",
+    "cover": "assets/covers/white.webp",
+    "portraits": [
+      {
+        "id": "hilbert-bw",
+        "label": "Hilbert",
+        "src": "assets/portraits/hilbert-bw.png",
+        "pixel": true
+      },
+      {
+        "id": "hilda-bw",
+        "label": "Hilda",
+        "src": "assets/portraits/hilda-bw.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#aaa3ad",
+      "panel": "#202b3e",
+      "text": "#fff",
+      "background": "#dfe6ed",
+      "map": "../img/23cfcb34138c7411de2629b85002e88f.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen5"
+    }
+  },
+  {
+    "id": "black-2",
+    "title": "Black 2",
+    "region": "Unova",
+    "platform": "Nintendo DS",
+    "cover": "assets/covers/black-2.webp",
+    "portraits": [
+      {
+        "id": "nate-bw2",
+        "label": "Nate",
+        "src": "assets/portraits/nate-bw2.png",
+        "pixel": true
+      },
+      {
+        "id": "rosa-bw2",
+        "label": "Rosa",
+        "src": "assets/portraits/rosa-bw2.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#414c73",
+      "panel": "#202b3e",
+      "text": "#fff",
+      "background": "#dfe6ed",
+      "map": "../img/69da2163df84b401d8010031d65b9812.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen5"
+    }
+  },
+  {
+    "id": "white-2",
+    "title": "White 2",
+    "region": "Unova",
+    "platform": "Nintendo DS",
+    "cover": "assets/covers/white-2.webp",
+    "portraits": [
+      {
+        "id": "nate-bw2",
+        "label": "Nate",
+        "src": "assets/portraits/nate-bw2.png",
+        "pixel": true
+      },
+      {
+        "id": "rosa-bw2",
+        "label": "Rosa",
+        "src": "assets/portraits/rosa-bw2.png",
+        "pixel": true
+      }
+    ],
+    "theme": {
+      "accent": "#bbaba9",
+      "panel": "#202b3e",
+      "text": "#fff",
+      "background": "#dfe6ed",
+      "map": "../img/69da2163df84b401d8010031d65b9812.png",
+      "font": "pixel",
+      "style": "pixel",
+      "generation": "gen5"
+    }
+  },
+  {
+    "id": "x",
+    "title": "X",
+    "region": "Kalos",
+    "platform": "Nintendo 3DS",
+    "cover": "assets/covers/x.webp",
+    "portraits": [
+      {
+        "id": "calem-xy",
+        "label": "Calem",
+        "src": "assets/portraits/calem-xy.png",
+        "pixel": false
+      },
+      {
+        "id": "serena-xy",
+        "label": "Serena",
+        "src": "assets/portraits/serena-xy.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#427fc2",
+      "panel": "#23374d",
+      "text": "#fff",
+      "background": "#e0ecf3",
+      "map": "../img/a9011970ebed6330fd2b7c78af93c1ff.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "gen6"
+    }
+  },
+  {
+    "id": "y",
+    "title": "Y",
+    "region": "Kalos",
+    "platform": "Nintendo 3DS",
+    "cover": "assets/covers/y.webp",
+    "portraits": [
+      {
+        "id": "calem-xy",
+        "label": "Calem",
+        "src": "assets/portraits/calem-xy.png",
+        "pixel": false
+      },
+      {
+        "id": "serena-xy",
+        "label": "Serena",
+        "src": "assets/portraits/serena-xy.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#be555a",
+      "panel": "#23374d",
+      "text": "#fff",
+      "background": "#e0ecf3",
+      "map": "../img/a9011970ebed6330fd2b7c78af93c1ff.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "gen6"
+    }
+  },
+  {
+    "id": "omega-ruby",
+    "title": "Omega Ruby",
+    "region": "Hoenn",
+    "platform": "Nintendo 3DS",
+    "cover": "assets/covers/omega-ruby.webp",
+    "portraits": [
+      {
+        "id": "brendan-oras",
+        "label": "Brendan",
+        "src": "assets/portraits/brendan-oras.png",
+        "pixel": false
+      },
+      {
+        "id": "may-oras",
+        "label": "May",
+        "src": "assets/portraits/may-oras.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#d15746",
+      "panel": "#23374d",
+      "text": "#fff",
+      "background": "#e0ecf3",
+      "map": "../img/a688d118b5e98cea19854ce40787d8b4.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "gen6"
+    }
+  },
+  {
+    "id": "alpha-sapphire",
+    "title": "Alpha Sapphire",
+    "region": "Hoenn",
+    "platform": "Nintendo 3DS",
+    "cover": "assets/covers/alpha-sapphire.webp",
+    "portraits": [
+      {
+        "id": "brendan-oras",
+        "label": "Brendan",
+        "src": "assets/portraits/brendan-oras.png",
+        "pixel": false
+      },
+      {
+        "id": "may-oras",
+        "label": "May",
+        "src": "assets/portraits/may-oras.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#426bc7",
+      "panel": "#23374d",
+      "text": "#fff",
+      "background": "#e0ecf3",
+      "map": "../img/a688d118b5e98cea19854ce40787d8b4.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "gen6"
+    }
+  },
+  {
+    "id": "sun",
+    "title": "Sun",
+    "region": "Alola",
+    "platform": "Nintendo 3DS",
+    "cover": "assets/covers/sun.webp",
+    "portraits": [
+      {
+        "id": "elio-sm",
+        "label": "Elio",
+        "src": "assets/portraits/elio-sm.png",
+        "pixel": false
+      },
+      {
+        "id": "selene-sm",
+        "label": "Selene",
+        "src": "assets/portraits/selene-sm.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#e69d43",
+      "panel": "#26455a",
+      "text": "#fff",
+      "background": "#e7ecdf",
+      "map": "../img/842bb2371628b65a5dd0f7b5202046f9.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "gen7"
+    }
+  },
+  {
+    "id": "moon",
+    "title": "Moon",
+    "region": "Alola",
+    "platform": "Nintendo 3DS",
+    "cover": "assets/covers/moon.webp",
+    "portraits": [
+      {
+        "id": "elio-sm",
+        "label": "Elio",
+        "src": "assets/portraits/elio-sm.png",
+        "pixel": false
+      },
+      {
+        "id": "selene-sm",
+        "label": "Selene",
+        "src": "assets/portraits/selene-sm.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#685ca8",
+      "panel": "#26455a",
+      "text": "#fff",
+      "background": "#e7ecdf",
+      "map": "../img/842bb2371628b65a5dd0f7b5202046f9.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "gen7"
+    }
+  },
+  {
+    "id": "ultra-sun",
+    "title": "Ultra Sun",
+    "region": "Alola",
+    "platform": "Nintendo 3DS",
+    "cover": "assets/covers/ultra-sun.webp",
+    "portraits": [
+      {
+        "id": "elio-usum",
+        "label": "Elio",
+        "src": "assets/portraits/elio-usum.png",
+        "pixel": false
+      },
+      {
+        "id": "selene-usum",
+        "label": "Selene",
+        "src": "assets/portraits/selene-usum.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#d98b3b",
+      "panel": "#26455a",
+      "text": "#fff",
+      "background": "#e7ecdf",
+      "map": "../img/842bb2371628b65a5dd0f7b5202046f9.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "gen7"
+    }
+  },
+  {
+    "id": "ultra-moon",
+    "title": "Ultra Moon",
+    "region": "Alola",
+    "platform": "Nintendo 3DS",
+    "cover": "assets/covers/ultra-moon.webp",
+    "portraits": [
+      {
+        "id": "elio-usum",
+        "label": "Elio",
+        "src": "assets/portraits/elio-usum.png",
+        "pixel": false
+      },
+      {
+        "id": "selene-usum",
+        "label": "Selene",
+        "src": "assets/portraits/selene-usum.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#7359ad",
+      "panel": "#26455a",
+      "text": "#fff",
+      "background": "#e7ecdf",
+      "map": "../img/842bb2371628b65a5dd0f7b5202046f9.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "gen7"
+    }
+  },
+  {
+    "id": "lets-go-pikachu",
+    "title": "Let's Go, Pikachu!",
+    "region": "Kanto",
+    "platform": "Nintendo Switch",
+    "cover": "assets/covers/lets-go-pikachu.webp",
+    "portraits": [
+      {
+        "id": "chase-lgpe",
+        "label": "Chase",
+        "src": "assets/portraits/chase-lgpe.png",
+        "pixel": false
+      },
+      {
+        "id": "elaine-lgpe",
+        "label": "Elaine",
+        "src": "assets/portraits/elaine-lgpe.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#d8a62f",
+      "panel": "#285664",
+      "text": "#fff",
+      "background": "#e1efdf",
+      "map": "../img/286891b40a79485ed8c9c496cb0cea6f.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "lgpe"
+    }
+  },
+  {
+    "id": "lets-go-eevee",
+    "title": "Let's Go, Eevee!",
+    "region": "Kanto",
+    "platform": "Nintendo Switch",
+    "cover": "assets/covers/lets-go-eevee.webp",
+    "portraits": [
+      {
+        "id": "chase-lgpe",
+        "label": "Chase",
+        "src": "assets/portraits/chase-lgpe.png",
+        "pixel": false
+      },
+      {
+        "id": "elaine-lgpe",
+        "label": "Elaine",
+        "src": "assets/portraits/elaine-lgpe.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#b28762",
+      "panel": "#285664",
+      "text": "#fff",
+      "background": "#e1efdf",
+      "map": "../img/286891b40a79485ed8c9c496cb0cea6f.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "lgpe"
+    }
+  },
+  {
+    "id": "sword",
+    "title": "Sword",
+    "region": "Galar",
+    "platform": "Nintendo Switch",
+    "cover": "assets/covers/sword.webp",
+    "portraits": [
+      {
+        "id": "victor-swsh",
+        "label": "Victor",
+        "src": "assets/portraits/victor-swsh.png",
+        "pixel": false
+      },
+      {
+        "id": "gloria-swsh",
+        "label": "Gloria",
+        "src": "assets/portraits/gloria-swsh.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#4d9cc6",
+      "panel": "#243650",
+      "text": "#fff",
+      "background": "#dbeaf0",
+      "map": "../img/0c68e7f7b3d62dbf4e571c7c96646132.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "gen8"
+    }
+  },
+  {
+    "id": "shield",
+    "title": "Shield",
+    "region": "Galar",
+    "platform": "Nintendo Switch",
+    "cover": "assets/covers/shield.webp",
+    "portraits": [
+      {
+        "id": "victor-swsh",
+        "label": "Victor",
+        "src": "assets/portraits/victor-swsh.png",
+        "pixel": false
+      },
+      {
+        "id": "gloria-swsh",
+        "label": "Gloria",
+        "src": "assets/portraits/gloria-swsh.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#ba4c79",
+      "panel": "#243650",
+      "text": "#fff",
+      "background": "#dbeaf0",
+      "map": "../img/0c68e7f7b3d62dbf4e571c7c96646132.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "gen8"
+    }
+  },
+  {
+    "id": "brilliant-diamond",
+    "title": "Brilliant Diamond",
+    "region": "Sinnoh",
+    "platform": "Nintendo Switch",
+    "cover": "assets/covers/brilliant-diamond.webp",
+    "portraits": [
+      {
+        "id": "lucas-bdsp",
+        "label": "Lucas",
+        "src": "assets/portraits/lucas-bdsp.png",
+        "pixel": false
+      },
+      {
+        "id": "dawn-bdsp",
+        "label": "Dawn",
+        "src": "assets/portraits/dawn-bdsp.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#81b5ca",
+      "panel": "#24344a",
+      "text": "#fff",
+      "background": "#e0e7ef",
+      "map": "../img/45473720b52bc744479ce7010e9ba143.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "bdsp"
+    }
+  },
+  {
+    "id": "shining-pearl",
+    "title": "Shining Pearl",
+    "region": "Sinnoh",
+    "platform": "Nintendo Switch",
+    "cover": "assets/covers/shining-pearl.webp",
+    "portraits": [
+      {
+        "id": "lucas-bdsp",
+        "label": "Lucas",
+        "src": "assets/portraits/lucas-bdsp.png",
+        "pixel": false
+      },
+      {
+        "id": "dawn-bdsp",
+        "label": "Dawn",
+        "src": "assets/portraits/dawn-bdsp.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#cf9fb6",
+      "panel": "#24344a",
+      "text": "#fff",
+      "background": "#e0e7ef",
+      "map": "../img/45473720b52bc744479ce7010e9ba143.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "bdsp"
+    }
+  },
+  {
+    "id": "legends-arceus",
+    "title": "Legends: Arceus",
+    "region": "Hisui",
+    "platform": "Nintendo Switch",
+    "cover": "assets/covers/legends-arceus.webp",
+    "portraits": [
+      {
+        "id": "rei-pla",
+        "label": "Rei",
+        "src": "assets/portraits/rei-pla.png",
+        "pixel": false
+      },
+      {
+        "id": "akari-pla",
+        "label": "Akari",
+        "src": "assets/portraits/akari-pla.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#738b7a",
+      "panel": "#3d4a45",
+      "text": "#fff8e5",
+      "background": "#e6dfca",
+      "map": "../img/d625ca6e9cb316d2d8e0d0a4caf9a3cc.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "hisui"
+    }
+  },
+  {
+    "id": "scarlet",
+    "title": "Scarlet",
+    "region": "Paldea",
+    "platform": "Nintendo Switch",
+    "cover": "assets/covers/scarlet.webp",
+    "portraits": [
+      {
+        "id": "florian-sv",
+        "label": "Florian",
+        "src": "assets/portraits/florian-sv.png",
+        "pixel": false
+      },
+      {
+        "id": "juliana-sv",
+        "label": "Juliana",
+        "src": "assets/portraits/juliana-sv.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#d86c4f",
+      "panel": "#343346",
+      "text": "#fff",
+      "background": "#ece3e7",
+      "map": "../img/954e8346e8fab3dd3fb7266612cffabe.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "gen9"
+    }
+  },
+  {
+    "id": "violet",
+    "title": "Violet",
+    "region": "Paldea",
+    "platform": "Nintendo Switch",
+    "cover": "assets/covers/violet.webp",
+    "portraits": [
+      {
+        "id": "florian-violet",
+        "label": "Florian",
+        "src": "assets/portraits/florian-violet.png",
+        "pixel": false
+      },
+      {
+        "id": "juliana-violet",
+        "label": "Juliana",
+        "src": "assets/portraits/juliana-violet.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#8a63af",
+      "panel": "#343346",
+      "text": "#fff",
+      "background": "#ece3e7",
+      "map": "../img/954e8346e8fab3dd3fb7266612cffabe.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "gen9"
+    }
+  },
+  {
+    "id": "legends-za",
+    "title": "Legends: Z-A",
+    "region": "Lumiose",
+    "platform": "Nintendo Switch",
+    "cover": "assets/covers/legends-za.webp",
+    "portraits": [
+      {
+        "id": "paxton-za",
+        "label": "Paxton",
+        "src": "assets/portraits/paxton-za.png",
+        "pixel": false
+      },
+      {
+        "id": "harmony-za",
+        "label": "Harmony",
+        "src": "assets/portraits/harmony-za.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#81a956",
+      "panel": "#1e3b3c",
+      "text": "#fff",
+      "background": "#dfe8dc",
+      "map": "../img/af0c5d56ab1c08888a3448e70c31395d.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "za"
+    }
+  },
+  {
+    "id": "go",
+    "title": "GO",
+    "region": "Mundo",
+    "platform": "Android / iOS",
+    "cover": "assets/covers/go.webp",
+    "portraits": [
+      {
+        "id": "trainer-go",
+        "label": "Treinador",
+        "src": "assets/portraits/trainer-go.png",
+        "pixel": false
+      },
+      {
+        "id": "trainerf-go",
+        "label": "Treinadora",
+        "src": "assets/portraits/trainerf-go.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#5695b4",
+      "panel": "#21465a",
+      "text": "#fff",
+      "background": "#dceef4",
+      "map": "../img/42a3859b0607fc00ba20e8f512d84f9e.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "go"
+    }
+  },
+  {
+    "id": "champions",
+    "title": "Champions",
+    "region": "Champions",
+    "platform": "Nintendo Switch / mobile",
+    "cover": "assets/covers/champions.webp",
+    "portraits": [
+      {
+        "id": "willem-champions",
+        "label": "Willem",
+        "src": "assets/portraits/willem-champions.png",
+        "pixel": false
+      },
+      {
+        "id": "becca-champions",
+        "label": "Becca",
+        "src": "assets/portraits/becca-champions.png",
+        "pixel": false
+      }
+    ],
+    "theme": {
+      "accent": "#527d9c",
+      "panel": "#202f51",
+      "text": "#fff",
+      "background": "#e2e5f3",
+      "map": "../img/b506c192fd9f0bb8093a247f61ac7cae.png",
+      "font": "round",
+      "style": "modern",
+      "generation": "champions"
+    }
+  }
+]

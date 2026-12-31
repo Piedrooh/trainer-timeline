@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e6f3e9">
+<title>PokéRanch · Trainer Cards</title>
+<link rel="icon" href="../icons/favicon-64.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body><section class="login" id="login-screen" aria-labelledby="login-title"><div class="label">POKÉRANCH <span class="beta">BETA</span></div><img alt="" aria-hidden="true" class="floater" src="assets/1.png" style="left:13%;top:15%;transform:rotate(-5deg)"><img alt="" aria-hidden="true" class="floater" src="assets/133.png" style="right:13%;top:14%"><img alt="" aria-hidden="true" class="floater" src="assets/25.png" style="left:24%;bottom:12%"><img alt="" aria-hidden="true" class="floater" src="assets/155.png" style="right:24%;bottom:12%"><img alt="" aria-hidden="true" class="floater" src="assets/175.png" style="left:5%;bottom:36%;width:96px;height:96px"><img alt="" aria-hidden="true" class="floater" src="assets/280.png" style="right:5%;bottom:36%;width:96px;height:96px"><div class="login-box"><img alt="PokéRanch" class="login-logo" src="../img/ranch-logo.webp"><h1 id="login-title">Bem-vindo ao PokéRanch!</h1><p>Entre para acessar seu rancho e suas Trainer Cards.</p><button id="google-login" class="google" type="button" disabled><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5h6.7c3.9-3.6 6-8.7 6-14.9z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.6l-6.7-5c-1.8 1.2-4.1 2-6.8 2-5.3 0-9.8-3.6-11.4-8.4H5.7v5.2A20.3 20.3 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.6 28a12.3 12.3 0 0 1 0-8v-5.2H5.7a20 20 0 0 0 0 18.4z"/><path fill="#EA4335" d="M24 11.6c3 0 5.6 1 7.7 3l5.7-5.7A19.2 19.2 0 0 0 24 4 20.3 20.3 0 0 0 5.7 14.8l6.9 5.2c1.6-4.8 6.1-8.4 11.4-8.4z"/></svg> <span id="login-button-text">Verificando sua conta…</span></button><p id="login-error" class="auth-error" role="alert" hidden></p><p class="login-foot">Sua jornada, sua conta.</p></div><span class="version">PokéRanch · Beta</span></section><div id="signed-in" hidden><header class="top"><div class="brand"><img src="../img/ranch-logo.webp" alt=""><span>PokéRanch</span><span class="beta">BETA</span></div><div class="right"><a href="../rancho.html?beta=1" id="ranch-link" class="ranch"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 3l9 8v10H3z"/><path d="M9 21v-7h6v7"/></svg> Meu rancho</a><details id="account-menu" class="account-menu"><summary class="avatar" aria-label="Conta"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#648e78" stroke-width="1.9"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2.5a7.5 7.5 0 0 1 15 0V21"/></svg></summary><div class="account-pop"><b id="account-name"></b><button id="logout" type="button">Sair da conta</button></div></details></div></header><main id="app-main" class="main">
+<section id="catalog-screen">
+  <header class="headline"><h2 id="catalog-heading">Trainer Cards</h2><div class="controls">
+  <div class="tabs" role="group" aria-label="Filtrar cards"><button id="show-games" class="tab active" type="button" aria-pressed="true">Todos os jogos</button><button type="button" id="show-mine" class="tab" aria-pressed="false">Meus cards</button></div>
+  <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#81a08d" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="game-search" type="search" placeholder="Buscar jogo" aria-label="Buscar jogo"></label></div></header>
+  <p id="catalog-status" class="catalog-status" role="status"></p>
+  <div id="games-grid" class="grid" aria-labelledby="catalog-heading"></div>
+  <p class="small" style="margin-top:24px;text-align:center"><a href="credits.html" style="color:inherit">Créditos das imagens</a></p>
+</section>
+<section id="editor-screen" class="builder" hidden>
+  <button type="button" id="back-to-catalog" class="breadcrumb plain-button">‹ &nbsp; Trainer Cards</button>
+  <div class="build-title"><img id="selected-cover" class="cover-thumb" alt=""><div><h2 id="editor-heading">Criar Trainer Card</h2><p id="selected-game-name"></p></div></div>
+  <form id="card-form">
+    <div class="columns">
+      <section class="box"><h3>Seu treinador</h3>
+        <div class="one portrait-row"><div class="upload"><img id="selected-portrait" alt="Retrato do protagonista"></div><div class="portrait-options"><label class="label-form" for="portrait-choice">Retrato do protagonista</label><select class="input" id="portrait-choice" required></select><p class="small portrait-help">Escolha o sprite padrão do seu jogo.</p></div></div>
+        <div class="fields"><div><label class="label-form" for="trainer-name">Nome do treinador</label><input id="trainer-name" class="input" required maxlength="64" placeholder="Seu nome" autocomplete="off"></div><div><label class="label-form" for="trainer-id">ID do treinador (opcional)</label><input id="trainer-id" class="input" maxlength="20" placeholder="00000" autocomplete="off"></div></div>
+        <div class="divider"></div>
+        <div class="teamhead"><h3>Pokémon da jornada</h3><span id="roster-count" class="small">0 registrados</span></div>
+        <p id="roster-empty" class="small empty-roster">Adicione os Pokémon que participaram da sua aventura.</p>
+        <div id="pokemon-rows"></div>
+        <button type="button" id="add-pokemon" class="add">+ Adicionar Pokémon</button>
+      </section>
+      <section class="box"><div class="preview-label"><h3>Prévia do Trainer Card</h3><span id="theme-badge" class="badge"></span></div>
+        <div id="card-preview" class="card">
+          <div class="crow card-header"><div class="win gold">TRAINER CARD</div><div id="preview-id" class="win">ID No. —</div></div>
+          <div class="crow cprofile"><div class="win cinfo"><span id="preview-name" class="name">TREINADOR</span><span id="preview-version" class="version-name"></span><div class="region"><span>REGION</span><span id="preview-region"></span></div></div><div class="win portrait"><img id="preview-portrait" alt=""></div></div>
+          <div class="win gold team-tag">TEAM</div><div id="preview-team" class="card-team"></div>
+        </div>
+        <p class="preview-note">O visual é definido pelo jogo. Adicione quantos Pokémon participaram da jornada; todos podem ir para o seu rancho.</p>
+      </section>
+    </div>
+    <p id="editor-error" class="auth-error" role="alert" hidden></p>
+    <div class="footerbar"><button type="button" id="cancel-editor" class="text-button">Cancelar</button><button type="button" id="delete-card" class="delete-card" hidden>Excluir card</button><button type="submit" id="save-card" class="save">Salvar Trainer Card</button></div>
+  </form>
+</section>
+</main>
+<dialog id="pokemon-dialog" aria-labelledby="pokemon-dialog-title">
+  <div class="dialog-top"><h2 id="pokemon-dialog-title">Adicionar Pokémon</h2><button id="close-pokemon" type="button" aria-label="Fechar" class="plain-button close">×</button></div>
+  <form id="pokemon-form">
+    <label class="label-form" for="species-search">Encontre a espécie ou forma</label>
+    <input id="species-search" class="input search-species" type="search" placeholder="Nome ou número da Pokédex" autocomplete="off">
+    <p id="species-count" class="small"></p>
+    <div id="species-results" class="species-results" aria-label="Resultados da Pokédex"></div>
+    <div id="species-picked" class="species-picked" hidden><span id="picked-icon" class="sprite-tile"></span><div><b id="picked-name"></b><p id="picked-types" class="small"></p></div></div>
+    <div class="fields dialog-fields"><div><label class="label-form" for="nickname">Apelido (opcional)</label><input class="input" id="nickname" maxlength="64" placeholder="Nome original"></div>
+    <div><label class="label-form" for="nature">Nature</label><select class="input" id="nature"></select></div></div>
+    <label class="label-form" for="habitat">Habitat</label><select id="habitat" class="input"></select>
+    <label class="shiny"><input type="checkbox" id="shiny"> Shiny ✦</label>
+    <p id="pokemon-error" class="auth-error" role="alert" hidden></p>
+    <div class="dialog-footer"><button id="remove-pokemon" type="button" class="delete-card" hidden>Remover Pokémon</button><button type="submit" id="commit-pokemon" class="save">Adicionar Pokémon</button></div>
+  </form>
+</dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</div>
+<script src="../tt.007e2fe5.home.js"></script>
+<script src="../beta-data.js"></script>
+<script src="app.js"></script>
+</body></html>

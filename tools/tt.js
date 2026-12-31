@@ -555,6 +555,41 @@ function RanchV3(profiles, options) {
 }
 
   var D=JSON.parse(el.textContent),box=document.querySelector('.reserva .mapa-box'),mapa=box.querySelector('.mapa'),chaoImg=mapa.querySelector('img.chao'),T=D.t,u=D.u;
+  /* BETA_RANCH_START: opt-in authenticated ranch. The historical direct URL
+     continues to be its public legacy ranch; the beta route never reads it. */
+  var BETA_MODE=new URLSearchParams(location.search).get('beta')==='1',BetaUID=null,BetaExiting=false,BetaFailed=false,BetaNames=Object.create(null),BetaStatus=null,BetaMain=null;
+  if(BETA_MODE){
+    D.mons=D.mons.filter(function(m){return !!m.npc;});
+    Object.keys(D.cenas).forEach(function(k){D.cenas[k].baias=[];});
+    el.textContent=JSON.stringify(D);  // keep the private run's active DOM roster empty on init
+    BetaMain=document.querySelector('.reserva main');
+    if(BetaMain){BetaMain.inert=true;BetaMain.setAttribute('aria-busy','true');}
+    var back=document.querySelector('.reserva .voltar');
+    if(back){back.href=u+'beta/';var text=back.querySelector('span');if(text)text.textContent='Trainer Cards';}
+    var profile=document.querySelector('.reserva .perfil');
+    if(profile)profile.textContent='Seu rancho';
+    BetaStatus=document.createElement('p');BetaStatus.setAttribute('role','status');BetaStatus.style.cssText='margin:8px 0 12px;padding:10px 14px;border-radius:10px;background:#eef9ef;color:#24563f;font:700 14px/1.4 Nunito,sans-serif';
+    BetaStatus.textContent='Carregando seu rancho…';
+    var parent=BetaMain&&BetaMain.parentNode;
+    if(parent)parent.insertBefore(BetaStatus,BetaMain);
+  }
+  function betaNotice(msg,error){
+    if(!BetaStatus)return;
+    BetaStatus.hidden=false;BetaStatus.textContent=msg;
+    if(error){BetaStatus.setAttribute('role','alert');BetaStatus.style.background='#fff1cc';BetaStatus.style.color='#593600';var a=document.createElement('a');a.href=u+'beta/';a.textContent=' Voltar aos Trainer Cards';BetaStatus.appendChild(a);}
+  }
+  function betaExit(){
+    if(BetaExiting)return;BetaExiting=true;
+    if(V3ready){try{fechaDojoManual();fechaExpedConta();posicoesV3();salvaV3();diarioStore.flush();}catch(e){}}
+    V3ready=false;V3rosterReady=false;V3pendingUid=undefined;
+    D.mons=D.mons.filter(function(m){return !!m.npc;});
+    if(BetaMain){BetaMain.inert=true;BetaMain.style.display='none';}
+    betaNotice('A conta mudou. Voltando ao login…');
+    location.replace(u+'beta/');
+  }
+  function betaTrainerKey(){return BETA_MODE?'reserva-eu:beta:'+(BetaUID||'sem-conta'):'reserva-eu';}
+  /* BETA_RANCH_END */
+
   /* calmo (Reduzir movimento no sistema) tira só enfeite: clima, ondas, água viva, quadros dos objetos, estalos, efeitos de golpe, bandos, balanço da lancha.
      Jogo, simulação, opções, viagens, jardim, torneio, eventos, expedições e save nunca dependem dele (PR-009, tests/open-world/reduced-motion*.cjs). */
   var calmo=matchMedia('(prefers-reduced-motion: reduce)').matches,NS='http://www.w3.org/2000/svg';
@@ -588,7 +623,7 @@ function RanchV3(profiles, options) {
     return Promise.all(Array.from(urls,carrega));
   }
   var S=1,Z=1,C=null,ws=[],camada=null,MB=null,MA=null,MF=null,ML=null,LAVA=[],MK=null,terra=[],agua=[],TD=null;
-  var DESC=new URLSearchParams(location.search).get('descanso')!==null;   /* descanso de tela: mapa na tela toda, sem botões nem treinador, trocando de área sozinho (Bruno, 29/12) */
+  var DESC=!BETA_MODE&&new URLSearchParams(location.search).get('descanso')!==null;   /* descanso de tela: mapa na tela toda, sem botões nem treinador, trocando de área sozinho (Bruno, 29/12) */
   if(DESC)document.documentElement.classList.add('descanso');
   function VW(){return innerWidth||document.documentElement.clientWidth||screen.width;}function VH(){return innerHeight||document.documentElement.clientHeight||screen.height;}   /* papel de parede (Lively): a página pode abrir com a janela ainda sem tamanho */
   var VISW=704,VISH=416,OX=0,OY=0;
@@ -1449,7 +1484,10 @@ function RanchV3(profiles, options) {
     var knownCards=new Set(Object.keys(names));
     function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
     function append(parent,children){children.forEach(function(e){if(e)parent.appendChild(e);});return parent;}
-    function cardLink(p){if(!p||!knownCards.has(p.card))return null;var a=el('a','diario-card',names[p.card]+' · Ver card ›');a.href='regiao/'+p.card+'.html';return a;}
+    function cardLink(p){
+      if(BETA_MODE){if(!p||!Object.prototype.hasOwnProperty.call(BetaNames,p.card))return null;var b=el('a','diario-card',BetaNames[p.card]+' · Ver card ›');b.href=u+'beta/?card='+encodeURIComponent(p.card);return b;}
+      if(!p||!knownCards.has(p.card))return null;var a=el('a','diario-card',names[p.card]+' · Ver card ›');a.href='regiao/'+p.card+'.html';return a;
+    }
     function localName(p){return (p.name||'Pokémon').split(' · ')[0];}
     function person(m){return diarioStore.identity(m);}
     function sprite(p,m){
@@ -1610,7 +1648,7 @@ function RanchV3(profiles, options) {
     dialog.querySelectorAll('[data-dia]').forEach(function(b){b.onclick=function(){var d=shift(date,+b.dataset.dia);if(d<=diarioStore.day(Date.now())){date=d;offset=0;render();content.scrollTop=0;}};});
     search.addEventListener('input',function(){rivalQuery=search.value;rivalOffset=0;render();content.scrollTop=0;});
     addEventListener('resize',place,{passive:true});addEventListener('scroll',place,{passive:true});
-    return {frase:function(e){return titleFor(e)[1];},card:function(s){return names[s]||'';},retratoCru:function(m){return sprite(person(m),m);},schedule:schedule,refreshRivals:function(){if(shown&&tab==='rival')schedule();},open:open,close:close,shown:function(){return shown;},scopeChanged:function(hadScope){if(shown&&hadScope)close();date=diarioStore.day(Date.now());offset=rivalOffset=0;rivalQuery='';search.value='';render();}};
+    return {frase:function(e){return titleFor(e)[1];},card:function(s){return BETA_MODE?(BetaNames[s]||''):(names[s]||'');},retratoCru:function(m){return sprite(person(m),m);},schedule:schedule,refreshRivals:function(){if(shown&&tab==='rival')schedule();},open:open,close:close,shown:function(){return shown;},scopeChanged:function(hadScope){if(shown&&hadScope)close();date=diarioStore.day(Date.now());offset=rivalOffset=0;rivalQuery='';search.value='';render();}};
   }
   /* DIARY_UI_END */
 
@@ -2640,7 +2678,7 @@ function RanchV3(profiles, options) {
     if(EU&&C){var r=mapa.getBoundingClientRect(),x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;if(JOGO&&JOGO.w==='mira'){joga(x,y);return;}if(EU.pulo||JOGO&&JOGO.w==='treino'||correndo()||TOR)return;if(MJ)return;   /* no modo jogo quem anda (e navega) é o joystick: o toque fica para os Pokémon, as placas e a câmera */
       if(EU.nav){tocaNoBarco(x,y);return;}if(JOGO&&JOGO.alvo)JOGO.alvo=null;EU.querBarco=0;EU.rota=caminho(EU,x,y,{aproximar:true});EU.desvios=0;EU.alvoT=1;}});
   /* treinador (menino ou menina): setas/WASD ou toque no mapa para andar */
-  var EU=null,TECLA={},GEN=null;try{GEN=localStorage.getItem('reserva-eu');}catch(e){}if(DESC)GEN='piedro';
+  var EU=null,TECLA={},GEN=null;try{if(!BETA_MODE)GEN=localStorage.getItem(betaTrainerKey());}catch(e){}if(DESC)GEN='piedro';
   if(GEN==='menino'||GEN==='lunick')GEN='piedro';else if(GEN==='menina')GEN='solana';
   /* folha do treinador: uma linha por direção (mesma ordem de DIR), coluna 0 parado, depois a corrida */
   var EUK=1.15,EUF=[24,32],EUN={};document.querySelectorAll('.reserva .eu-bt').forEach(function(b){EUN[b.dataset.eu]=(b.dataset.n||'').split(',').map(Number);});
@@ -2760,7 +2798,7 @@ function RanchV3(profiles, options) {
   function gardenJoin(){
     var g=garden;if(!g||g.phase!=='care'||g.done||JOGO||!gardenReady())return;
     if(g.help||g.approach){gardenCancelHelp();gardenRender();return;}
-    if(!EU){GEN='piedro';try{localStorage.setItem('reserva-eu',GEN);}catch(e){}marcaEu();criaEu();}
+    if(!EU){GEN='piedro';try{localStorage.setItem(betaTrainerKey(),GEN);}catch(e){}marcaEu();criaEu();}
     if(!EU||EU.nav||EU.pulo)return;
     g.error='';g.helper=EU;g.limit=Math.max(g.limit,g.time+35);
     if(gardenNear(g.W)){EU.rota=[];EU.d=dirDe(g.W.x-EU.x,g.W.y-EU.y);g.help=4;desenhaEu();balaoEu('jardim');}
@@ -2840,7 +2878,7 @@ function RanchV3(profiles, options) {
     MENU.el.style.transformOrigin=baixo?'50% 0':'50% 100%';
     MENU.el.style.transform='translate3d('+x.toFixed(1)+'px,'+(baixo?W.y+8:y).toFixed(1)+'px,0) translate(-50%,'+(baixo?'0':'-100%')+') scale('+(1/S).toFixed(4)+')';}
   function faz(W,n){
-    if(!EU){GEN='piedro';try{localStorage.setItem('reserva-eu',GEN);}catch(e){}marcaEu();criaEu();}   /* sem treinador escolhido: entra o Piedro para chamar */
+    if(!EU){GEN='piedro';try{localStorage.setItem(betaTrainerKey(),GEN);}catch(e){}marcaEu();criaEu();}   /* sem treinador escolhido: entra o Piedro para chamar */
     if(!EU||ws.indexOf(W)<0)return;
     if(n==='chamar')chama(W);else if(n==='seguir')segue(W);else if(n==='soltar')solta(W);else if(n==='brincar')brincar(W);else if(n==='treinar')treinar(W);else if(n==='correr')correr(W);else if(n==='reunir')pedeReuniao(W);else if(/^ataque/.test(n))usaAtaque(W);}
   /* caminho até um ponto: com o corpo dele e, se não couber, pelo caminho do treinador; termina no lugar mais perto que der */
@@ -3547,7 +3585,7 @@ function RanchV3(profiles, options) {
     MURAL.el.style.transformOrigin=b?'50% 0':'50% 100%';MURAL.el.style.transform='translate3d('+x.toFixed(1)+'px,'+(b?K[1]+6:y).toFixed(1)+'px,0) translate(-50%,'+(b?'0':'-100%')+') scale('+(1/S).toFixed(4)+')';}
   /* ---- começar, parar e ir embora ---- */
   function comecaT(){if(TOR||DOJO_MANUAL||DESC||!C.torneio||!V3ready)return;var s=sceneSerial;Promise.resolve(dadosT()).then(function(){if(TOR||DOJO_MANUAL||s!==sceneSerial)return;
-      if(!EU){GEN='piedro';try{localStorage.setItem('reserva-eu',GEN);}catch(e){}marcaEu();criaEu();}
+      if(!EU){GEN='piedro';try{localStorage.setItem(betaTrainerKey(),GEN);}catch(e){}marcaEu();criaEu();}
       var E=lembraT().at||sorteiaT();if(!E){avisoJogo('O torneio precisa de oito Pokémon no rancho',1,'punho');return;}
       acabaJogo();limpaCenas();fechaMenu();guardaT(E);bandeiraT(true);
       TOR={E:E,f:'chega',t:0,tc:0,vem:[],lug:[],dentro:[],L:null,dica:pilula('dica-jogo'),painel:null,med:null};
@@ -4231,7 +4269,7 @@ function RanchV3(profiles, options) {
   function distBarco(){return BARCO&&EU?Math.hypot(BARCO.x-EU.x,BARCO.y-EU.y):1e9;}
   function barcoEmCasa(){var B=BARCO;if(!B)return;if(COMP&&COMP.bordo)saiBordo(COMP);B.x=B.c.x;B.y=B.c.y;B.ang=B.c.f*7.5;B.v=0;desenhaBarco(0);}
   function embarca(){if(!BARCO||DESC)return;
-    if(!EU){GEN='piedro';try{localStorage.setItem('reserva-eu',GEN);}catch(e){}marcaEu();criaEu();}
+    if(!EU){GEN='piedro';try{localStorage.setItem(betaTrainerKey(),GEN);}catch(e){}marcaEu();criaEu();}
     if(!EU||EU.nav||EU.pulo)return;
     if(distBarco()<58){acabaJogo();EU.rota=[];EU.querBarco=0;pulaEu(BARCO.x,BARCO.y,1);return;}
     EU.rota=caminho(EU,BARCO.x,BARCO.y,{aproximar:true});EU.desvios=0;EU.querBarco=1;}
@@ -4436,7 +4474,7 @@ function RanchV3(profiles, options) {
   addEventListener('blur',function(){TECLA={};});
   var EUB=document.querySelectorAll('.reserva .eu-bt');
   function marcaEu(){EUB.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.eu===GEN);});}
-  EUB.forEach(function(b){b.addEventListener('click',function(){GEN=GEN===b.dataset.eu?null:b.dataset.eu;try{GEN?localStorage.setItem('reserva-eu',GEN):localStorage.removeItem('reserva-eu');}catch(e){}marcaEu();criaEu();poeCompanheiro();});});
+  EUB.forEach(function(b){b.addEventListener('click',function(){GEN=GEN===b.dataset.eu?null:b.dataset.eu;try{GEN?localStorage.setItem(betaTrainerKey(),GEN):localStorage.removeItem(betaTrainerKey());}catch(e){}marcaEu();criaEu();poeCompanheiro();});});
   try{diarioUI=criaDiario();}catch(e){console.warn('Diário indisponível',e);}
   try{FICHA=criaFichaRancho();}catch(e){console.warn('Ficha indisponível',e);}
   try{expedUI=criaExpedicoesRancho();}catch(e){console.warn('Expedições indisponíveis',e);}
@@ -4444,7 +4482,7 @@ function RanchV3(profiles, options) {
   marcaEu();
   escala();var h=location.hash.slice(1);abre(D.cenas[h]?h:'centro');
   if(DESC)contaV3(null);
-  else {ttFb().then(function(F){F.quem(function(u){contaV3(u&&u.uid);});}).catch(function(){contaV3(null);});setTimeout(function(){if(!V3ready&&V3pendingUid===undefined)contaV3(null);},6000);}
+  else if(!BETA_MODE){ttFb().then(function(F){F.quem(function(u){contaV3(u&&u.uid);});}).catch(function(){contaV3(null);});setTimeout(function(){if(!V3ready&&V3pendingUid===undefined)contaV3(null);},6000);}
   setInterval(atualizaMundoV3,5000);
   addEventListener('pagehide',function(){fechaDojoManual();posicoesV3();salvaV3();diarioStore.flush();});
   document.addEventListener('visibilitychange',function(){if(document.hidden){posicoesV3();salvaV3();diarioStore.flush();}else if(V3ready){D.mons.forEach(function(m){V3.tick(m,{offline:true,activity:'rest'});});}});
@@ -4507,9 +4545,108 @@ function RanchV3(profiles, options) {
           var tam=ttEspecies().then(function(L){var e=null;(L||[]).forEach(function(v){if(v[0]===+p.dex&&(!e||(p.fm?v[6]&&String(v[6]).split('/').pop()===String(p.fm).split('/').pop().padStart(4,'0'):!v[6])))e=v;});
             if(e&&e[3]&&!({149:1})[+p.dex])m.k=+p.dex===26&&!p.fm?1.1:ttTamK(e[3]/10,m.ch);}).catch(function(){});
           return tam.then(function(){return new Promise(function(ok){at.toBlob(function(bl){m.at=[URL.createObjectURL(bl),at.width,at.height];ok(m);});});});});});}
-    var TDX=(location.search.match(/[?&]tt-dex=(\d+)/)||[])[1];   /* teste: simula um Pokémon novo no rancho */
-    var EQ_P=fetch(u+'equipes.json').then(function(x){if(!x.ok)throw 0;return x.json();}).catch(function(){return {};});   /* times dos cards, gerado por tools/equipes.py */
-    Promise.all([ttRoster(),ttAvulsas(),EQ_P]).then(function(result){var r=[result[0][0],result[0][1],result[1],result[2]],muda={};V3rosterFresh=result[0].fresh;
+
+    /* Beta residents: accept authenticated private cards only. A switch or
+       logout hides the old ranch and returns to the catalog before any new
+       data can be rendered or saved under another account. */
+    function betaPrivate(){
+      return new Promise(function(ok,no){
+        var started=false;
+        if(!window.PokeRanchBeta)return no(new Error('Adaptador do beta indisponível. Recarregue a página.'));
+        PokeRanchBeta.onAuth(function(user,error){
+          if(BetaExiting)return;
+          if(error){if(!started)no(error);else betaExit();return;}
+          if(!user){betaExit();if(!started)no(new Error('Entre com sua conta Google.'));return;}
+          if(BetaUID&&BetaUID!==user.uid){betaExit();return;}
+          if(started)return;
+          started=true;BetaUID=user.uid;
+          var profile=document.querySelector('.reserva .perfil');
+          if(profile)profile.textContent=user.displayName||'Seu rancho';
+          try{GEN=localStorage.getItem(betaTrainerKey())||'piedro';if(GEN!=='piedro'&&GEN!=='solana')GEN='piedro';}catch(e){GEN='piedro';}
+          marcaEu();criaEu();
+          PokeRanchBeta.ranchRoster().then(function(data){
+            if(BetaExiting||data.uid!==BetaUID)throw new Error('A conta mudou.');
+            var eq=Object.create(null),names={heartgold:'HeartGold',soulsilver:'SoulSilver','firered':'FireRed','leafgreen':'LeafGreen','lets-go-pikachu':"Let's Go, Pikachu!",'lets-go-eevee':"Let's Go, Eevee!",'legends-za':'Legends: Z-A','legends-arceus':'Legends: Arceus',go:'Pokémon GO',champions:'Pokémon Champions'};
+            data.cards.forEach(function(card){
+              var name=names[card.gameId]||String(card.gameId).split('-').map(function(p){return p.charAt(0).toUpperCase()+p.slice(1);}).join(' ');
+              BetaNames[card.id]=name;
+              eq[card.id]={n:name,m:[]};
+            });
+            var pair=[data.rows,[]];pair.fresh=true;
+            contaV3('beta:'+BetaUID);
+            ok({pair:pair,teams:eq});
+          }).catch(no);
+        });
+      });
+    }
+    function betaLoadSprites(list,fn){
+      var out=new Array(list.length),i=0,done=0;
+      function worker(){var at=i++;
+        if(BetaExiting||at>=list.length)return Promise.resolve();
+        return Promise.resolve(fn(list[at])).then(function(m){out[at]=m;done++;if(!BetaExiting)betaNotice('Carregando seus Pokémon… '+done+' / '+list.length);return worker();});
+      }
+      return Promise.all(Array.from({length:Math.min(5,list.length)},worker)).then(function(){if(BetaExiting)throw new Error('A conta mudou.');return out;});
+    }
+    // Some catalog forms have no full PMD walk sheet. Use an actual game sprite
+    // as the visual fallback, not a skipped resident. If remote art is offline,
+    // keep an identified neutral placeholder with the full gameplay identity.
+    function betaFallback(p){
+      var sources=[ttSprite3(p,p.shiny?'ani-shiny':'ani')];
+      if(!p.fm)sources.push('https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+(p.shiny?'shiny/':'')+(+p.dex)+'.png');
+      function tryImg(i){return i>=sources.length?Promise.resolve(null):img(sources[i]).catch(function(){return tryImg(i+1);});}
+      return tryImg(0).then(function(im){
+        var c=document.createElement('canvas'),g=c.getContext('2d'),W=48,H=48,ch=22,lw=22,ret=im?im.src:null;
+        c.width=W;c.height=H*12;g.imageSmoothingEnabled=false;
+        var one=document.createElement('canvas'),og=one.getContext('2d');one.width=W;one.height=H;og.imageSmoothingEnabled=false;
+        if(im)try{
+          // Crop transparent margins for native-looking, nearest-neighbor sprite.
+          var raw=document.createElement('canvas');raw.width=im.naturalWidth;raw.height=im.naturalHeight;
+          var rg=raw.getContext('2d');rg.drawImage(im,0,0);var d=rg.getImageData(0,0,raw.width,raw.height).data,x0=raw.width,y0=raw.height,x1=-1,y1=-1;
+          for(var y=0;y<raw.height;y++)for(var x=0;x<raw.width;x++)if(d[(y*raw.width+x)*4+3]){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
+          if(x1>=x0&&y1>=y0){
+            var sw=x1-x0+1,sh=y1-y0+1,k=Math.min(1,44/sw,43/sh);lw=Math.max(1,Math.round(sw*k));ch=Math.max(1,Math.round(sh*k));
+            og.drawImage(raw,x0,y0,sw,sh,Math.floor((W-lw)/2),H-ch-3,lw,ch);
+          }else im=null;
+        }catch(e){im=null;}
+        if(!im){
+          ret=null;og.fillStyle='#547067';og.fillRect(13,22,22,22);og.fillStyle='#a4c0ae';og.fillRect(16,25,16,16);og.fillStyle='#244b42';og.font='bold 14px monospace';og.textAlign='center';og.fillText('?',24,38);
+        }
+        for(var row=0;row<12;row++){
+          g.save();
+          if(row===5||row===6||row===7||row===9||row===11){g.translate(W,row*H);g.scale(-1,1);g.drawImage(one,0,0);}else g.drawImage(one,0,row*H);
+          g.restore();
+        }
+        var w=[W,H,1,[12],Array(8).fill(3),0],idle=[W,H,1,[12],Array(4).fill(3),H*8];
+        var m={a:p.area,r:(p.apelido?p.apelido+' · ':'')+p.nome,id:'x-'+p._id,ret:ret||ttRetrato(p),dex:+p.dex,nature:p.nature,pe:TT_FAM[p.nature]||'ge',eq:p.regiao,k:1,diarySpecies:p.nome,tipos:p.tipos,tp:p.tipos[0],fm:p.fm||'',w:w,i:idle,ba:idle.slice(),hu:idle.slice(),x:[],ch:ch,lw:lw};
+        if(p.shiny)m.sh=1;if(p.tipos.indexOf('dragon')>=0)m.dr=1;
+        if(p.tipos[0]==='water'&&p.area==='lago'){m.n=1;m.meio=.35;}
+        m._betaPlaceholder=!im;
+        m.gr='https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/'+(+p.dex)+'.ogg';
+        return ttEspecies().then(function(L){var sp=L.find(function(x){return x[0]===+p.dex&&(x[6]||'')===(p.fm||'');});if(sp&&sp[3])m.k=ttTamK(sp[3]/10,ch);}).catch(function(){}).then(function(){return new Promise(function(ok,no){c.toBlob(function(blob){if(!blob)return no(new Error('Sprite indisponível.'));m.at=[URL.createObjectURL(blob),c.width,c.height];ok(m);});});});
+      });
+    }
+    var betaSheets=new Map();
+    function betaMonta(p){
+      // Share only public sprite art for duplicate species in the same habitat;
+      // no personality, id, nickname or account state is reused.
+      var key=[p.dex,p.fm||'',!!p.shiny,p.area].join('|'),sheet=betaSheets.get(key);
+      if(!sheet){
+        sheet=monta(p).then(function(m){if(!m.ret)m.ret=ttRetrato(p);return m;}).catch(function(){return betaFallback(p);});
+        betaSheets.set(key,sheet);
+      }
+      return sheet.then(function(m){return Object.assign({},m,{a:p.area,r:(p.apelido?p.apelido+' · ':'')+p.nome,id:'x-'+p._id,dex:+p.dex,diarySpecies:p.nome,nature:p.nature,pe:TT_FAM[p.nature]||'ge',eq:p.regiao});});
+    }
+    var TDX=BETA_MODE?null:(location.search.match(/[?&]tt-dex=(\d+)/)||[])[1];   /* teste: simula um Pokémon novo no rancho */
+    var privateBeta=BETA_MODE?betaPrivate():null;
+    var EQ_P=BETA_MODE?privateBeta.then(function(data){return data.teams;}):fetch(u+'equipes.json').then(function(x){if(!x.ok)throw 0;return x.json();}).catch(function(){return {};});   /* times dos cards, gerado por tools/equipes.py */
+    Promise.all([BETA_MODE?privateBeta.then(function(data){return data.pair;}):ttRoster(),ttAvulsas(),EQ_P]).then(function(result){var r=[result[0][0],result[0][1],result[1],result[2]],muda={};V3rosterFresh=result[0].fresh;
+      if(BETA_MODE){
+        return betaLoadSprites(r[0],betaMonta).then(function(ms){
+          if(BetaExiting)throw new Error('A conta mudou.');
+          D.mons=D.mons.filter(function(m){return !!m.npc;}).concat(ms);
+          montaTimes(r[3],[],r[0]);
+        });
+      }
       function marcaHabitat(m,destino){muda[m.a]=1;if(ttAreaValida(destino))muda[destino]=1;
         Object.keys(D.cenas).forEach(function(k){if((D.cenas[k].baias||[]).some(function(b){return b[0]===m.r;}))muda[k]=1;});}
       function mudaHabitat(m,destino){if(!ttPodeMudarHabitat(m,destino)||destino===m.a)return;
@@ -4537,7 +4674,20 @@ function RanchV3(profiles, options) {
       return Promise.all(evos.concat(r[0].filter(function(p){return p.f&1;}).map(function(p){return monta(p).then(function(m){D.mons.push(m);muda[m.a]=1;}).catch(function(){});}))).then(function(){
         try{montaTimes(r[3],r[1],r[0]);}catch(e){console.warn('Times indisponíveis',e);}
         if(ATUAL&&(muda[ATUAL]||ATUAL==='centro')&&Object.keys(muda).length){var euAntes=EU&&{x:EU.x,y:EU.y,d:EU.d};abre(ATUAL);
-          if(euAntes&&EU&&pode(EU,euAntes.x,euAntes.y)){EU.x=euAntes.x;EU.y=euAntes.y;EU.d=euAntes.d;desenhaEu();centraEu();}}});}).catch(function(){V3rosterFresh=false;}).finally(function(){V3rosterReady=true;if(V3pendingUid!==undefined){var uid=V3pendingUid;V3pendingUid=undefined;contaV3(uid);}});
+          if(euAntes&&EU&&pode(EU,euAntes.x,euAntes.y)){EU.x=euAntes.x;EU.y=euAntes.y;EU.d=euAntes.d;desenhaEu();centraEu();}}});}).catch(function(error){V3rosterFresh=false;if(BETA_MODE){BetaFailed=true;if(!BetaExiting)betaNotice((error&&error.message||'Não foi possível carregar o seu rancho.')+' O progresso anterior não foi alterado.',true);}}).finally(function(){
+      if(BETA_MODE&&(BetaFailed||BetaExiting||!V3rosterFresh))return;
+      V3rosterReady=true;
+      if(V3pendingUid!==undefined){var uid=V3pendingUid;V3pendingUid=undefined;contaV3(uid);}
+      if(BETA_MODE){
+        if(BetaMain){BetaMain.inert=false;BetaMain.removeAttribute('aria-busy');}
+        var count=D.mons.filter(function(m){return !m.npc;}).length;
+        var placeholders=D.mons.filter(function(m){return !!m._betaPlaceholder;}).length;
+        if(placeholders)betaNotice('Não foi possível carregar '+placeholders+' sprite(s). Seus Pokémon continuam registrados; tente recarregar a página.');
+        else if(count)BetaStatus.hidden=true;
+        else betaNotice('Seu rancho está vazio. Crie um Trainer Card e adicione seus Pokémon.');
+        escala();
+      }
+    });
   })();
   if(DESC){var ORD=[].map.call(document.querySelectorAll('.reserva .ir'),function(b){return b.dataset.ir;}).filter(function(n){return n!=='celeiro'&&D.cenas[n];}),
       SEG=Math.max(10,+(new URLSearchParams(location.search).get('t'))||45),ia=Math.max(0,ORD.indexOf(location.hash.slice(1))),II=new URLSearchParams(location.search).get('i');

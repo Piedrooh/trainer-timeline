@@ -1,0 +1,19 @@
+# Isolamento de contas do beta PokéRanch
+
+- A entrada do beta é `beta/`; a área autenticada abre `rancho.html?beta=1`.
+- O beta não toca nas coleções públicas do legado (`time`, `edicoes`), não usa a equipe histórica e não grava o save do rancho legado. A página antiga e `rancho.html` sem parâmetro continuam iguais.
+- `beta-data.js` reutiliza o Firebase Auth já configurado pelo site e envia o token do usuário atual para o Firestore REST. Cada caminho contém o UID autenticado; nunca recebe UID livre da interface. Não existe fallback silencioso, cache local privado compartilhado ou leitura pública do beta.
+- Cards e Pokémon: `betaUsers/{uid}/cards/{cardId}`; cada versão é um marcador `versions/{revision}` com documentos `pokemon/{pokemonId}`. A versão é escrita em lotes de 200, e a troca atômica do cabeçalho só ocorre depois da versão inteira. Sem limite artificial de seis Pokémon. O cabeçalho é protegido por precondição de versão para evitar desfazer edições concorrentes.
+- Rancho: o beta inicia com apenas NPCs, usa exclusivamente as espécies dos cards do UID atual e mantém estado local em `pokeranch-v3:beta:<uid>`. A troca de conta ou logout fecha a tela antiga e volta à entrada; falha de acesso privado bloqueia a área e não escreve o save anterior. A interface de Pokémon e o motor original continuam iguais.
+
+## Regras do Firestore (necessárias antes de abrir o beta a testadores)
+
+O repositório não contém o arquivo de regras ativo do Firebase, e não se deve substituir as regras existentes por este fragmento. A leitura REST **anônima** de um caminho de sonda não existente em `betaUsers` retornou 403; isso não comprova permissão do próprio UID.
+
+1. Um administrador do projeto Firebase abre [Console do Firestore](https://console.firebase.google.com/project/pokeranch-521a1/firestore/rules). Guardar uma cópia das regras atuais antes de editar.
+2. Adicionar somente o bloco de `docs/beta-firestore-rules.txt` dentro de `match /databases/{database}/documents`; não alterar regras do legado. Revisar **todas as regras que podem casar simultaneamente**, especialmente curingas recursivos: nenhuma pode conceder leitura ou escrita a `betaUsers` sem verificar UID. As condições de `allow` sobrepostas operam como OU.
+3. No simulador de regras ou Firebase Emulator Suite: testar visitante anônimo (get/list/create/update/delete negados), UID A (CRUD dos cards e versões próprios permitido), UID B (qualquer acesso à árvore de A negado), e verificar que o legado tem exatamente as permissões anteriores. Verificar formas e lotes, em especial exclusão e substituição de card.
+4. Publicar as regras só após essa revisão e teste. Depois, duas contas Google de teste devem validar ponta a ponta (criar/editar/excluir cards, acessar seus ranchos, alternar conta e dispositivo). Não usar a conta de Bruno para teste destrutivo.
+5. Se o Firestore negar acesso, a aplicação mostra erro explícito e não declara que salvou. Só abrir o beta público depois da prova de isolamento no ambiente ativo.
+
+31/12/2026: o bloco foi publicado pelo administrador no Firebase Console, preservando literalmente as permissões legadas. O simulador do Firebase confirmou leitura e criação pelo proprietário, bloqueio de leitura e gravação cruzadas, acesso anônimo negado no beta e leitura legada preservada. O teste automatizado de duas contas usa transporte Firestore simulado; a validação ponta a ponta de duas contas Google reais é parte do beta.
