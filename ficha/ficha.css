@@ -1,0 +1,42 @@
+/* Ficha do morador. O painel herda o molde do Diário (.rancho-diario em rancho-ui.css); aqui só o que é próprio. */
+.rancho-ficha{width:min(400px,40vw);height:fit-content;padding:18px 20px 16px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.rancho-ficha[open]{gap:0}
+.fi-top{display:grid;grid-template-columns:84px minmax(0,1fr) 34px;gap:14px;align-items:center}
+.fi-ret{display:block;width:84px;height:84px;box-sizing:border-box;border:2px solid #42a99b;border-radius:14px;overflow:hidden;background:#eaf3e1}
+.fi-ret img,.fi-ret i{display:block;width:100%;height:100%;image-rendering:pixelated}
+.fi-ret i{background-size:400% 400%;background-repeat:no-repeat}
+.fi-ret.cru{display:grid;place-items:center}
+.fi-ret.cru .diario-sprite{border:0;background:none}
+.fi-top h2{margin:0;font:800 23px/1.1 Round,Nunito,sans-serif;color:var(--diario-ink);overflow-wrap:anywhere}
+.fi-top p{margin:3px 0 7px;font-size:13px;font-weight:500;color:#4f6f68}
+.fi-hum{display:inline-block;background:#dff2e7;color:#0f6a62;border-radius:20px;padding:3px 12px 4px;font-size:13px}
+.rancho-ficha .diario-x{align-self:start}
+.fi-bl{border-top:1px solid #d7e7da;margin-top:13px;padding-top:11px}
+.fi-lin{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:26px}
+.fi-t{font:800 14px/1.2 Round,Nunito,sans-serif;color:var(--diario-ink);margin:0}
+.fi-cor{display:flex;gap:3px}
+.fi-cor i{width:24px;height:24px;background:url(../img/reserva/fx/itens.png?v=1) -24px 0/96px 24px no-repeat;image-rendering:pixelated}
+.fi-cor i.v{filter:grayscale(1) brightness(1.15);opacity:.28}
+.fi-lug{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
+.fi-lug>div{display:flex;align-items:center;gap:9px;background:#edf6eb;border-radius:12px;padding:6px 9px 6px 6px;min-width:0}
+.fi-lug img{width:44px;height:36px;object-fit:cover;border-radius:8px;flex:none}
+.fi-lug small{display:block;font-size:11px;font-weight:500;color:#57756d;line-height:1.2}
+.fi-lug b{display:block;font-size:14px;line-height:1.2;white-space:nowrap}
+.fi-lug .um{grid-column:1/-1}
+.fi-gente{display:grid;gap:10px}
+.fi-gr{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:6px}
+.fi-gr ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.fi-q{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.fi-q .fi-ret{width:42px;height:42px;border-width:1px;border-color:#cfe3d3;border-radius:9px}
+.fi-q>span:last-child{font-size:12px;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fi-dj{font-size:13px;font-weight:700}
+.fi-mem{list-style:none;margin:6px 0 0;padding:0}
+.fi-mem li{display:grid;grid-template-columns:50px minmax(0,1fr);gap:8px;font-size:13px;line-height:1.35;font-weight:500;color:#294b44;padding:4px 0}
+.fi-mem time{color:#57756d;font-size:12px;line-height:1.46}
+.fi-nota{margin:6px 0 0;font-size:13px;font-weight:500;color:#57756d}
+.fi-card{margin-top:13px;display:flex;justify-content:center;align-items:center;min-height:40px;border-radius:22px;background:#e4f3e9;color:var(--diario-accent);font-size:14px;text-decoration:none}
+@media(max-width:700px){.rancho-ficha{width:100%;height:auto;max-height:94dvh;padding:16px 18px 18px}}
+/* o nome da plaquinha abre a ficha, com o mesmo desenho de antes */
+.reserva .acoes .nm[role=button]{cursor:pointer;touch-action:manipulation}
+.reserva .acoes .nm[role=button]:focus-visible{outline:2px solid #128477;outline-offset:-2px;border-radius:9px}
+.reserva .acoes .ops[hidden]{display:none}
