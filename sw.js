@@ -2,7 +2,7 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-2796ee2542',IMG='tt-img-1',PMD='tt-pmd-1';
+var CACHE='tt-41662eabd3',IMG='tt-img-1',PMD='tt-pmd-1';
 var FILES=[
 "./",
 "app.js",
@@ -77,7 +77,9 @@ self.addEventListener('install',function(e){
     // Prioritize app shell, then download the remaining offline pages in small batches.
     var first=FILES.filter(function(p){return p==='./'||p==='index.html'||p==='rancho.html'||/^tt\./.test(p)||p==='app.js';});
     var queue=first.concat(FILES.filter(function(p){return first.indexOf(p)<0;}));
-    function batch(){if(!queue.length)return Promise.resolve();return c.addAll(queue.splice(0,4)).then(batch);}
+    function batch(){if(!queue.length)return Promise.resolve();return c.addAll(queue.splice(0,4).map(nova)).then(batch);}
+    // A aba Expedições muda sem trocar de nome: confere com o site em vez de reaproveitar a cópia de até 10 minutos.
+    function nova(p){return /^expedicoes\//.test(p)?new Request(p,{cache:'no-cache'}):p;}
     return batch();
   }).then(function(){
     // Atualiza apenas o treinador, sem apagar os mapas já baixados.
