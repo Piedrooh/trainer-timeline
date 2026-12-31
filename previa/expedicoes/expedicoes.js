@@ -99,14 +99,11 @@ trechos: e.carta.trechos.filter(function (t) { return r && r.trechos.indexOf(t.i
     function junta(pai) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) pai.appendChild(arguments[i]); return pai; }
     function dia(t) { return new Date(t).toLocaleDateString('pt-BR', {day: 'numeric', month: 'long'}); }
     function img(n) { var i = IMG[n]; if (!i) { i = IMG[n] = new Image(); i.onload = function () { i.ok = true; if (calmo) pinta(performance.now()); }; i.src = base + n; } return i.ok ? i : null; }
-    function lista(l) { return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1]; }
+    /* a tela só mostra o selo; a frase inteira fica para quem usa leitor de tela */
     function estado(e, c) {
-      var r = regras.elegibilidade(e.id, c), g = e.requisito.habilidade.nome, podem = regras.quemPode(e.id, op.moradores()).map(function (m) { return m.nome; }), quem = podem.length ? lista(podem.slice(0, 3)) + (podem.length > 3 ? ' e mais ' + (podem.length - 3) : '') : '';
-      var chama = !quem ? 'Ninguém do rancho aprende ' + g + ' ainda.' : podem.length === 1 ? quem + ' aprende.' : quem + ' aprendem.';
-      if (r.pode) return {ok: true, selo: 'Compatível', titulo: c.nome + ' leva você até lá', frase: 'A entrada fica na ' + e.entrada.onde + '. ' + e.entrada.pista};
-      if (r.motivo === 'sem-companheiro') return {selo: 'Sem companheiro', titulo: 'Vá com alguém que aprenda ' + g, frase: chama};
-      if (r.motivo === 'sem-dados') return {selo: 'Incompatível', titulo: 'Ainda não há a lista de golpes de ' + c.nome, frase: chama};
-      return {selo: 'Incompatível', titulo: c.nome + ' não aprende ' + g + (r.motivo === 'outra-forma' ? ' nesta forma' : ''), frase: chama};
+      var r = regras.elegibilidade(e.id, c), g = e.requisito.habilidade.nome;
+      if (r.pode) return {ok: true, selo: g, frase: c.nome + ' aprende ' + g + ' e pode ir'};
+      return {selo: 'Precisa de ' + g, frase: r.motivo === 'sem-companheiro' ? 'Precisa de um companheiro que aprenda ' + g : r.motivo === 'sem-dados' ? 'Sem a lista de golpes de ' + c.nome : c.nome + ' não aprende ' + g + (r.motivo === 'outra-forma' ? ' nesta forma' : '')};
     }
 
     /* ---- a cena: em cima o rancho, embaixo o lugar escondido ---- */
@@ -167,26 +164,25 @@ trechos: e.carta.trechos.filter(function (t) { return r && r.trechos.indexOf(t.i
     function selo(s, c) { return el('span', 'exped-selo ' + (s.ok ? 'ok' : c ? 'nao' : 'vazio'), s.selo); }
     function cabeca(t, p, dentro) { painel.querySelector('h2').textContent = t; painel.querySelector('.diario-titles p').textContent = p; volta.hidden = !dentro; painel.querySelector('.exped-emblema').hidden = dentro; }
     function desenhaLista(c) {
-      cabeca('Expedições', 'Lugares escondidos no rancho', false);
+      cabeca('Expedições', 'Explore e descubra', false);
       regras.lista().forEach(function (e) {
         var s = estado(e, c), p = regras.progresso(e.id), b = el('button', 'exped-card' + (s.ok ? ' ok' : '')), f = el('div', 'exped-cena'); b.type = 'button'; b.dataset.expedicao = e.id;
         junta(f, cena(e, c, s), selo(s, c), junta(el('div', 'exped-nome'), el('strong', '', e.nome), el('span', '', e.lugar)));
-        var pe = junta(el('div', 'exped-pe'), junta(el('div'), el('strong', '', s.titulo), el('span', '', s.frase))); if (p.completa) p.descobertas.forEach(function (d) { pe.appendChild(figura(d.sprite)); });
-        junta(b, f, pe, el('div', 'exped-abre', p.completa ? 'Ver a carta completa' : p.visitou ? 'Continuar a carta' : 'Abrir a carta'));
+        if (p.completa) p.descobertas.forEach(function (d) { f.appendChild(figura(d.sprite)); });
+        b.setAttribute('aria-label', e.nome + ', ' + e.lugar.toLowerCase() + '. ' + s.frase + '.'); b.appendChild(f);
         b.onclick = function () { aberta = e.id; desenha(); corpo.scrollTop = 0; volta.focus({preventScroll: true}); };
         corpo.appendChild(b);
       });
     }
     function desenhaUma(e, c) {
-      var s = estado(e, c), p = regras.progresso(e.id), h = e.requisito.habilidade.nome, m = el('div', 'exped-carta'), podem = regras.quemPode(e.id, op.moradores());
-      cabeca(e.nome, e.lugar, true); junta(m, carta(e, p));
-      if (!p.visitou) m.appendChild(el('p', 'exped-vazia', 'A carta se desenha enquanto vocês exploram.'));
-      var fila = el('div', 'exped-fila'), dica = el('p', 'exped-dica', s.titulo + '. ' + s.frase); dica.setAttribute('aria-live', 'polite');
-      podem.slice(0, 12).forEach(function (r) { var b = el('button', 'exped-mon' + (c && c.id === r.id ? ' com' : '')); b.type = 'button'; b.setAttribute('aria-label', r.nome + (c && c.id === r.id ? ', está com você' : '')); junta(b, op.retrato(r), el('span', '', r.nome)); b.onclick = function () { dica.textContent = c && c.id === r.id ? r.nome + ' está com você. A entrada fica na ' + e.entrada.onde + '.' : r.nome + ' está no ' + op.onde(r) + '. Chegue perto, toque em ' + r.nome + ' e escolha Vem comigo.'; }; fila.appendChild(b); });
-      junta(corpo, m, junta(el('section', 'exped-parte'), el('h3', '', 'Quem sabe o caminho'), podem.length ? fila : null, dica));
-      if (p.anotacoes.length) { var n = el('section', 'exped-parte'); n.appendChild(el('h3', '', 'O que vocês notaram')); p.anotacoes.forEach(function (t) { n.appendChild(el('p', 'exped-nota', t)); }); corpo.appendChild(n); }
-      p.descobertas.forEach(function (d) { if (d.achada) corpo.insertBefore(junta(el('div', 'exped-item'), figura(d.sprite), junta(el('div'), el('strong', '', d.nome), el('p', '', d.texto), el('small', '', (d.com ? 'Encontrada com ' + d.com.nome + ', ' : '') + dia(d.em)))), m.nextSibling); });
-      if (!p.completa && p.visitou) corpo.appendChild(el('p', 'exped-falta', 'Ainda há um segredo escondido aqui.'));
+      var p = regras.progresso(e.id), m = el('div', 'exped-carta'), podem = regras.quemPode(e.id, op.moradores());
+      cabeca(e.nome, e.lugar, true); corpo.appendChild(junta(m, carta(e, p)));
+      if (!p.visitou) m.appendChild(el('p', 'exped-vazia', 'Explore e descubra'));
+      p.descobertas.forEach(function (d) { if (d.achada) corpo.appendChild(junta(el('div', 'exped-item'), figura(d.sprite), junta(el('div'), el('strong', '', d.nome), el('small', '', (d.com ? 'com ' + d.com.nome + ', ' : '') + dia(d.em))))); });
+      if (!podem.length) return;
+      var fila = el('ul', 'exped-fila'); fila.setAttribute('aria-label', 'Quem aprende ' + e.requisito.habilidade.nome);
+      podem.slice(0, 12).forEach(function (r) { var com = c && c.id === r.id, li = junta(el('li', 'exped-mon' + (com ? ' com' : '')), op.retrato(r), el('span', '', r.nome), el('small', '', com ? 'com você' : op.onde(r))); fila.appendChild(li); });
+      corpo.appendChild(fila);
     }
     function pinta(ms) { telas.forEach(function (f) { f(ms / 1000 - relogio); }); }
     function gira(ms) { if (!mostrando) return; if (!gira.u || ms - gira.u > 40) { gira.u = ms; pinta(ms); } requestAnimationFrame(gira); }

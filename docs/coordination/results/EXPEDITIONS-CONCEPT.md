@@ -1,10 +1,8 @@
 # Aba Expedições: concept, protótipo e especificação
 
-**Versão 2**, depois da primeira revisão. A aba deixou de ser uma ficha: o card virou uma cena viva e o detalhe virou a carta da Gruta, que se desenha com a exploração.
+**Versão 3.** A versão 2 trocou a ficha por uma cena viva e uma carta que se desenha. O Bruno achou explicativa demais e pediu algo como "explore e descubra", então a versão 3 tira as frases: sobram a cena, o nome do lugar, o selo da habilidade e os retratos.
 
-Só concept. Nenhum arquivo do jogo mudou: main, motor, mapas, Dojo, golpes úteis, Firebase, Trainer Cards e Android ficam como estão.
-
-- **Base:** `main` em `0f64f4fb5fc53016253d0af603a1fdec15d41520`. No envio da versão 2 a `main` estava em `58033a3`, só com a página de teste dos ataques (`previa/ataques`) a mais; nenhum arquivo em comum.
+- **Base:** `main` em `0f64f4fb5fc53016253d0af603a1fdec15d41520`. A `main` atual (`dcadc46`) já tem os ataques e a prévia dos mapas (`previa/expedicoes-mapas`); nenhum arquivo em comum com esta branch.
 - **Branch:** `duet/expeditions-concept`. Data: 31/12/2026.
 - **Concept:** [concept.png](../../../previa/expedicoes/concept/concept.png) e [expedicoes.gif](../../../previa/expedicoes/concept/expedicoes.gif), tirados da tela do protótipo.
 - **Protótipo:** `previa/expedicoes/index.html`. Precisa de um servidor simples na raiz do repositório, por exemplo `http-server -p 8123`, e abre em `/previa/expedicoes/`.
@@ -13,24 +11,25 @@ Só concept. Nenhum arquivo do jogo mudou: main, motor, mapas, Dojo, golpes úte
 
 - **Onde fica:** um botão ao lado do nome da área, com o mesmo desenho dos outros. O Diário e os demais botões não saem do lugar no computador. No celular ele é só o ícone; em telas de até 389 px o alfinete ao lado do nome some, e até 350 px os botões ficam 6 px mais estreitos, para o nome da área caber. Não entrou na lista de Áreas porque ali cada toque leva direto ao mapa.
 - **Painel:** o mesmo molde do Diário, da altura do conteúdo.
-- **Card:** uma cena viva. Em cima, o deque do Lago; embaixo, a chegada da Gruta. Se o companheiro aprende Dive, ele pula, mergulha e nada, e a Gruta acende. Se não aprende, ele para no deque com o balão de dúvida e a Gruta fica no escuro. Nome, estado e uma linha com o próximo passo.
+- **Card:** uma cena viva. Em cima, o deque do Lago; embaixo, a chegada da Gruta. Se o companheiro aprende Dive, ele pula, mergulha e nada, e a Gruta acende. Se não aprende, ele para no deque com o balão de dúvida e a Gruta fica no escuro. De texto, só o nome, "Embaixo do Lago" e o selo.
 - **Qualquer Pokémon:** a cena usa a folha de andar que cada um já tem, com um tom azul embaixo da água. Nenhum desenho próprio por espécie.
-- **Carta:** o mapa da expedição coberto de névoa. Cada trecho visitado aparece e fica. Sem porcentagem e sem lista de tarefas.
-- **Quem sabe o caminho:** retratos de quem no rancho aprende a habilidade. Tocar num deles diz em que área ele está.
-- **O que vocês notaram:** as anotações dos trechos visitados. Os textos são os mesmos das pistas do mapa.
+- **Carta:** o mapa da expedição coberto de névoa, com "Explore e descubra" até a primeira visita. Cada trecho visitado aparece e fica. Sem porcentagem e sem lista de tarefas.
+- **Retratos:** quem no rancho aprende a habilidade, com o nome e a área em que está.
+- **Pistas:** ficam no mapa da Gruta, não na aba. O catálogo ainda guarda as anotações por trecho, mas a tela não usa.
 - **Movimento reduzido:** com essa opção ligada no aparelho, a cena e a carta mostram um quadro parado.
 - **Sem atalho:** nenhum botão ou link leva à expedição. O teste de navegador confere isso.
 
-| Estado | Quando | O que aparece |
+| Quando | Selo | Cena |
 | --- | --- | --- |
-| Compatível | o companheiro aprende a habilidade | "Neblina leva você até lá" e onde fica a entrada |
-| Incompatível | não aprende | "Fita não aprende Dive" e quem aprende |
-| Incompatível | outra forma da espécie aprende | "... não aprende Dive nesta forma" |
-| Incompatível | espécie sem lista de golpes | "Ainda não há a lista de golpes de ..." |
-| Sem companheiro | ninguém está seguindo | "Vá com alguém que aprenda Dive" |
-| Descoberta feita | todas as descobertas achadas | carta completa, nome, figura, com quem e quando |
+| o companheiro aprende | verde, "Dive" | ele mergulha e a Gruta acende |
+| não aprende, ou só outra forma aprende | laranja, "Precisa de Dive" | ele para no deque, com dúvida |
+| espécie sem lista de golpes | laranja, "Precisa de Dive" | igual |
+| ninguém está seguindo | cinza, "Precisa de Dive" | só o treinador no deque |
+| todas as descobertas achadas | o mesmo do companheiro | a figura da descoberta no card e a carta completa |
 
-Antes de achar, a tela mostra só "Ainda há um segredo escondido aqui.", e só depois da primeira visita. O nome e a figura não vão para a página nem escondidos, e a carta com as passagens abertas só é carregada depois da descoberta. O catálogo é um arquivo público, então quem abrir o código encontra.
+O motivo por extenso ("Fita não aprende Dive") fica na descrição do card para leitor de tela.
+
+Antes de achar, a tela não dá nenhum sinal. O nome e a figura não vão para a página nem escondidos, e a carta com as passagens abertas só é carregada depois da descoberta. O catálogo é um arquivo público, então quem abrir o código encontra.
 
 ## Gruta da Nascente
 
@@ -54,7 +53,7 @@ Tudo ao mesmo tempo:
 2. O companheiro está seguindo e ao lado dele (`W.segue`, a mesma regra de proximidade do menu).
 3. A forma exata do companheiro aprende Dive.
 
-Com isso aparece "Mergulhar" na mesma plaquinha usada pela lancha. Se o companheiro não puder, um aviso curto diz o motivo com as frases da aba.
+Com isso aparece "Mergulhar" na mesma plaquinha usada pela lancha. Se o companheiro não puder, um aviso curto diz o motivo.
 
 ### Learnset e forma
 
