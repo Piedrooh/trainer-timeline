@@ -122,10 +122,26 @@ function criaFicha(o){
       junta(el('div','fi-top'),retrato(m,f.rosto,diz),junta(el('div'),h,sub?el('p','',sub):null,hum),x),
       f.emCasa?junta(el('div','fi-lug'),lugar('Em casa',f.casa,'um')):junta(el('div','fi-lug'),lugar('Mora em',f.casa),lugar('Agora em',f.agora)),
       junta(el('div','fi-bl fi-lin'),el('h3','fi-t','Amizade com você'),cor));
+    evoBotao(m,f);
     if(amg||riv)dialog.appendChild(junta(el('div','fi-bl fi-gente'),amg,riv));
     /* o meio desta linha é o lugar da medalha individual do Dojo (Fase 4) */
     junta(dialog,junta(el('div','fi-bl fi-lin fi-dojo'),el('h3','fi-t','Dojo'),el('span','fi-dj',total?n(f.vitorias,'vitória','vitórias')+' · '+n(f.derrotas,'derrota','derrotas'):'Ainda não lutou')),lem,a);
     dialog.scrollTop=0;return true;
+  }
+  /* Evoluir (pedido do Bruno, 31/12): só aparece em quem tem para onde evoluir. o.evolucoes(m) -> [{nome, ret}]; o.evolui(m, opção) -> a cena, já guardada */
+  function evoBotao(m,f){if(!o.evolucoes)return;
+    o.evolucoes(m).then(function(l){if(!l.length||quem!==m||!aberta||dialog.querySelector('.fi-evoluir'))return;var b=el('button','fi-evoluir','Evoluir');b.type='button';b.onclick=function(){evoTela(m,f,l);};
+      dialog.insertBefore(b,dialog.querySelector('.fi-lug').nextSibling);});}
+  function evoTela(m,f,l){
+    var op=l.length===1?l[0]:null,x=el('button','diario-x','×'),h=el('h2','',l.length>1?'Escolha a evolução de '+f.nome:'Evoluir '+f.nome+'?'),cx=el('div','fi-evo'+(l.length>2?' muitos':'')),nao=el('button','','Agora não'),sim=el('button','sim','Evoluir'),av=el('p','fi-nota');
+    x.type=nao.type=sim.type='button';x.setAttribute('aria-label','Fechar ficha');x.onclick=fecha;h.id='ficha-nome';av.setAttribute('role','status');av.hidden=true;
+    function cara(r,n){return junta(el('span','fi-q'),r,el('span','',n));}
+    var de=cara(retrato(m,['Normal']),f.especie||f.nome),seta=el('i','fi-seta'),para=el('div','fi-para');seta.setAttribute('aria-hidden','true');
+    l.forEach(function(q){var c=cara(retrato({ret:q.ret},['Happy','Joyous']),q.nome);if(l.length>1){var b=el('button');b.type='button';b.setAttribute('aria-pressed','false');b.appendChild(c);b.onclick=function(){op=q;sim.disabled=false;[].forEach.call(para.children,function(z){z.setAttribute('aria-pressed',z===b);});};c=b;}para.appendChild(c);});
+    sim.disabled=!op;nao.onclick=function(){monta(m);};
+    sim.onclick=function(){if(!op)return;sim.disabled=nao.disabled=true;sim.textContent='Evoluindo…';av.hidden=true;
+      o.evolui(m,op).then(function(cena){if(quem===m)fecha();cena();},function(e){sim.disabled=nao.disabled=false;sim.textContent='Evoluir';av.textContent=e&&e.message||'Não deu para evoluir agora.';av.hidden=false;});};
+    dialog.replaceChildren(junta(el('div','fi-evo-top'),h,x),junta(cx,de,seta,para),av,junta(el('div','fi-evo-bts'),nao,sim));dialog.scrollTop=0;(l.length>1?para.firstChild:sim).focus({preventScroll:true});
   }
   function poe(){if(aberta)dialog.style.setProperty('--diario-top',Math.max(12,Math.min(o.mapa.getBoundingClientRect().top,innerHeight-380))+'px');}
   function abre(m){

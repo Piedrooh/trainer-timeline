@@ -40,3 +40,24 @@
 .reserva .acoes .nm[role=button]{cursor:pointer;touch-action:manipulation}
 .reserva .acoes .nm[role=button]:focus-visible{outline:2px solid #128477;outline-offset:-2px;border-radius:9px}
 .reserva .acoes .ops[hidden]{display:none}
+/* Evoluir (31/12) */
+.rancho-ficha .fi-evoluir,.rancho-ficha .fi-evo-bts button{font:800 15px/1 Round,Nunito,sans-serif;min-height:42px;border:0;border-radius:22px;cursor:pointer}
+.rancho-ficha .fi-evoluir{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;background:var(--diario-accent);color:#fff}
+.fi-evoluir::before{content:"";width:15px;height:11px;background:url(../img/reserva/fx/at-estrela-cd8126db.webp) no-repeat;image-rendering:pixelated}
+.fi-evo-top{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:12px;align-items:center}
+.fi-evo-top h2{margin:0;font:800 21px/1.15 Round,Nunito,sans-serif;color:var(--diario-ink)}
+.fi-evo{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);align-items:center;gap:6px;margin:18px 0 16px}
+.fi-evo .fi-q .fi-ret{width:84px;height:84px;border:2px solid #42a99b;border-radius:14px}
+.fi-evo .fi-q>span:last-child{font-size:13px;font-weight:700;margin-top:3px;white-space:normal;text-align:center}
+.fi-seta{width:0;height:0;border:9px solid transparent;border-left:13px solid var(--diario-accent);border-right:0;justify-self:center}
+.fi-para{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+.fi-evo.muitos{grid-template-columns:1fr}
+.fi-evo.muitos .fi-seta{transform:rotate(90deg)}
+.fi-evo.muitos .fi-para{grid-template-columns:repeat(auto-fit,minmax(74px,1fr))}
+.fi-evo.muitos .fi-para .fi-ret{width:62px;height:62px}
+.rancho-ficha .fi-para button{border:2px solid transparent;border-radius:16px;background:none;padding:7px 4px;cursor:pointer;color:inherit;font:inherit}
+.rancho-ficha .fi-para button[aria-pressed=true]{background:#dff2e7;border-color:var(--diario-accent)}
+.fi-evo-bts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rancho-ficha .fi-evo-bts button{background:#e4f3e9;color:var(--diario-accent)}
+.rancho-ficha .fi-evo-bts .sim{background:var(--diario-accent);color:#fff}
+.fi-evo-bts button:disabled{opacity:.5;cursor:default}
