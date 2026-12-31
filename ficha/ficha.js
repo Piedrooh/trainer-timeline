@@ -2,15 +2,16 @@
    Abre pelo nome na plaquinha. As ligações com o rancho ficam em tools/tt.js (FICHA); o molde do painel é o do Diário (.rancho-diario). */
 /* mesma ordem dos quadros em tools/retratos.py */
 var FICHA_EMO=['Normal','Happy','Joyous','Inspired','Surprised','Determined','Shouting','Angry','Sigh','Dizzy','Worried','Stunned','Sad','Pain','Teary-Eyed','Crying'];
-/* humor ruim suavizado (escolha dele, 31/12): conta como o Pokémon está sem soar como pedido de cuidado */
-var FICHA_HUMOR={calm:'Tranquilo',happy:'Feliz',curious:'Curioso',excited:'Animado',lonely:'Quieto',tired:'Sonolento',uncomfortable:'Inquieto',frustrated:'Emburrado'};
-/* rosto pelo humor e pelo que acabou de acontecer; se faltar essa expressão, vale a seguinte da lista e por fim a normal.
+/* uma palavra para cada rosto (revisão dele, 31/12): o mesmo nome nunca aparece com dois rostos.
+   Humor ruim suavizado (escolha dele, 31/12): conta como o Pokémon está sem soar como pedido de cuidado. */
+var FICHA_HUMOR={Normal:'Tranquilo',Happy:'Feliz',Joyous:'Animado',Inspired:'Curioso',Surprised:'Surpreso',Determined:'Determinado',Shouting:'Empolgado',Sigh:'Sonolento',Dizzy:'Zonzo de sono',Worried:'Quieto',Stunned:'Inquieto',Angry:'Emburrado'};
+/* rosto pelo humor e pelo que acabou de acontecer: o primeiro da lista dá o nome; se o Pokémon não tiver esse retrato, vale o seguinte e por fim o normal.
    Tristeza, dor e choro (Sad, Pain, Teary-Eyed, Crying) ficam de fora pelo mesmo motivo dos nomes suavizados. */
 function fichaRosto(r){
   var h=r.mood,e=r.lastEvent;
-  if(h==='happy')return r.affinity>=80?['Joyous','Happy','Inspired']:['Happy','Joyous','Inspired'];
+  if(h==='happy')return ['Happy','Joyous','Inspired'];
   if(h==='curious')return r.area!==r.home?['Surprised','Inspired']:['Inspired','Surprised'];
-  if(h==='excited')return e==='dojo'?['Determined','Inspired','Joyous','Happy']:e==='encounter'?['Shouting','Inspired','Happy']:['Joyous','Happy','Inspired'];
+  if(h==='excited')return e==='dojo'?['Determined','Inspired','Joyous','Happy']:e==='encounter'?['Shouting','Joyous','Happy']:['Joyous','Happy','Inspired'];
   if(h==='tired')return r.energy<12?['Dizzy','Sigh']:['Sigh','Dizzy'];
   if(h==='lonely')return ['Worried','Sigh'];
   if(h==='uncomfortable')return ['Stunned','Worried'];
@@ -40,7 +41,7 @@ function fichaDoMorador(m,d){
   var lem=(d.entradas||[]).filter(function(e){return e&&Array.isArray(e.people)&&e.people.some(function(p){return p&&p.id===m.id;});})
     .sort(function(a,b){return b.time-a.time;}).slice(0,5).map(function(e){return {dia:fichaDia(e.day,d.hoje),data:e.day,texto:d.frase?d.frase(e):''};});
   return {id:m.id,nome:n,especie:esp===n?'':esp,nature:m.nature||'',casa:r.home,agora:r.area||r.home,emCasa:(r.area||r.home)===r.home,
-    humor:FICHA_HUMOR[r.mood]||FICHA_HUMOR.calm,rosto:fichaRosto(r),coracoes:Math.max(0,Math.min(5,Math.floor((+r.affinity||0)/20))),
+    humor:FICHA_HUMOR[fichaRosto(r)[0]],rosto:fichaRosto(r),coracoes:Math.max(0,Math.min(5,Math.floor((+r.affinity||0)/20))),
     amigos:tres(amigos,1),rivais:tres(rivais,-1),vitorias:r.wins||0,derrotas:r.losses||0,lembrancas:lem,card:/^[a-z0-9-]+$/.test(m.eq||'')?m.eq:''};
 }
 function fichaDia(dia,hoje){

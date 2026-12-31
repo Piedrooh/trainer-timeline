@@ -7,7 +7,7 @@ Um painel por Pokémon, só para leitura, aberto pelo nome na plaquinha. Quem do
 - Corações: afinidade em faixas de 20. Amigos e rivais seguem `amigo()` e `rival()`; o declarado vem antes, depois o vínculo mais forte, até 3 de cada.
 - Humor ruim suavizado (escolha do Bruno): Solitário = Quieto, Cansado = Sonolento, Desconfortável = Inquieto, Frustrado = Emburrado.
 - Retratos: `python3 tools/retratos.py PASTA_DO_SPRITECOLLAB` gera `img/ficha/` (uma folha 4x4 por morador), `ficha/retratos.json` e `docs/retratos-creditos.md`. Só são baixados quando uma ficha abre e ficam fora da instalação do `sw.js`. Rodar de novo quando um morador novo entrar em `rancho.html`. Quem entra pelo [+] ou evolui no card usa o endereço do SpriteCollab (`m.ret`).
-- `fichaRosto()` escolhe a expressão pelo humor e pelo que acabou de acontecer. Sad, Pain, Teary-Eyed e Crying estão nas folhas, mas não são usadas, para não soar como pedido de cuidado.
+- `fichaRosto()` escolhe a expressão pelo humor e pelo que acabou de acontecer, e cada expressão tem uma palavra só (`FICHA_HUMOR`): 12 rostos, 12 nomes. Quem não tem o retrato pedido usa o mais próximo, com a palavra certa. Sad, Pain, Teary-Eyed e Crying estão nas folhas, mas não são usadas, para não soar como pedido de cuidado.
 - A linha do Dojo guarda, no meio, o lugar da medalha individual da Fase 4.
 
 Teste: `node tools/test-ranch-ficha.cjs`.
