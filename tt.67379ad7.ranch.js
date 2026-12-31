@@ -1366,9 +1366,9 @@ function RanchV3(profiles, options) {
       if(!scope)return;
       mons.forEach(function(m){var p=identity(m);if(!p||!p.species)return;
         var previous=roster[p.id];
-        // Same resident object, same account: what changed was the memory (evolved on another device), not the Pokémon. This page is just behind.
-        if(previous&&previous!==p.species&&vistos.get(m)===scope)return;
-        vistos.set(m,scope);
+        // Same resident object, species and account as last time: what changed was the memory (evolved on another device), not the Pokémon. This page is just behind.
+        if(previous&&previous!==p.species&&vistos.get(m)===scope+'|'+p.species)return;
+        vistos.set(m,scope+'|'+p.species);
         // Never invent history on the first observation. Only an explicit evolution
         // or a changed species on an editable resident counts, not a nickname edit.
         if(previous&&previous!==p.species&&(m.diarySpecies||m._diaryEvo))record('evolution',[m],m.a,{from:previous,to:p.species});
