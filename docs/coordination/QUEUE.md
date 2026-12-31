@@ -48,3 +48,23 @@ Se autorizado, salvar apenas `docs/coordination/results/PR-001.md` na branch de 
 ### Estado após PR-003
 
 O ajuste `d14a67bc3b24d5c599fafc6d4f9cd09d6ceafa1f` passou nos oito conjuntos de testes locais, com casos adicionais de aviso persistente, cópias deduplicadas e quota. Nenhum agente conseguiu executar Chromium no ambiente atual; a tentativa de abrir localhost no navegador remoto também falhou. Antes de publicação, permanece pendente um teste de navegador em ambiente com Chromium e smoke test da PWA em Android. Não iniciar nova tarefa ou merge somente por esta anotação.
+
+
+## PR-004 — Navegação entre habitats e rotinas (Claude Duet)
+
+- **Status:** aguardando autorização de execução pelo mantenedor.
+- **Base:** main no SHA `558fea3784fab9e54f8c1268527f7bb0f687b616`. Não partir da PR-002; tarefas independentes.
+- **Escopo:** diagnóstico e proposta testável para tornar visitas a habitats mais naturais, inclusive trajetos de dois ou mais saltos, sem trocar o habitat de origem definido pelo jogador. Avaliar rotina diária, horários, atividades e elegibilidade por Nature/espécie, sem adicionar visitas a amigos, novos mapas ou limites à coleção. Priorizar preservar V3, atividades existentes, interface e jogo publicado.
+- **Entrega:** somente `docs/coordination/results/PR-004.md` em `duet/pr-004-navigation`, se o mantenedor autorizar escrevê-la. Incluir SHA base, evidências no código, testes sintéticos para 13 mapas, proposta de patch e critérios de aceitação. Nenhum acesso ou escrita ao Firebase real; nenhuma edição de fontes, main, deploy ou merge. A implementação será decidida após revisão para evitar conflitos com otimização e persistência.
+
+## PR-005 — Validação de persistência com Chromium (Codex)
+
+- **Base:** PR-002 atual, SHA `d14a67bc3b24d5c599fafc6d4f9cd09d6ceafa1f`.
+- **Escopo:** executar teste real de Chromium e viewport mobile exclusivamente com dados sintéticos em branch de QA; sem deploy ou merge. Android físico será uma validação separada.
+- **Status:** em preparação.
+
+## PR-006 — Diagnóstico de desempenho (Codex)
+
+- **Base:** main no SHA `558fea3784fab9e54f8c1268527f7bb0f687b616`.
+- **Escopo:** diagnóstico independente de gargalos com muitas entidades, medições sintéticas quando possíveis, plano de otimização sem alterar o comportamento do rancho ou reduzir a coleção. Somente leitura; evitar tocar nas fontes simultaneamente com PR-004.
+- **Status:** em andamento.
