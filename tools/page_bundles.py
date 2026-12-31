@@ -12,7 +12,12 @@ CSSREF=re.compile(r'(?P<prefix>href="(?:\.\./)?)tt\.[0-9a-f]{8}\.css"')
 IMG=re.compile(r'<img\b[^>]*>',re.I)
 # Trechos do rancho.html que mudaram em tools/paginas.py depois que os mapas novos entraram à mão na página
 RANCH_HTML=[('<small>Use as setas, WASD ou toque no mapa.</small>',
-  '<small><span class="dica-pc">Use as setas, WASD ou toque no mapa.</span><span class="dica-toque">Toque no mapa para andar.</span></small>')]
+  '<small><span class="dica-pc">Use as setas, WASD ou toque no mapa.</span><span class="dica-toque">Toque no mapa para andar.</span></small>'),
+ ('<span class="dica-toque">Toque no mapa para andar.</span></small>','<span class="dica-toque">Toque no mapa para andar.</span><span class="dica-mj">Ande com o joystick. Dois dedos movem a câmera.</span></small>'),
+ ('redblueyellow. Quique da bolinha: Impact Sounds, de Kenney (CC0)','redblueyellow. Joystick do celular: Onscreen Controls, de Kenney (CC0). Quique da bolinha: Impact Sounds, de Kenney (CC0)')]
+# Modo jogo (PR-010): decide antes do primeiro desenho, para o celular não mostrar a tela antiga e depois trocar
+MODO_JOGO='<script>if((matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<700||/[?&]modo-jogo\\b/.test(location.search))&&!/[?&]descanso\\b/.test(location.search))document.documentElement.classList.add("modo-jogo")</script>\n'
+UIJS=re.compile(r'(?:<script>if\(\(matchMedia[^\n]*classList\.add\("modo-jogo"\)</script>\n)?<script defer src="((?:\.\./)?)rancho-ui(?:\.[0-9a-f]{8})?\.js"></script>')
 # Avatar do cabeçalho (uns 40 px): cópia de 96 px. A original fica nos lugares em que o retrato aparece grande.
 AVATAR=('img/retrato-piedro-2.png" alt=""></s','img/retrato-piedro-avatar-96.webp" alt=""></s')
 UIREF=re.compile(r'(?P<prefix>href="(?:\.\./)?)rancho-ui\.[0-9a-f]{8}\.css"')
@@ -21,6 +26,12 @@ def ranch_css(root):
     css=(root/'rancho-ui.css').read_bytes()
     name='rancho-ui.'+hashlib.sha256(css).hexdigest()[:8]+'.css'
     if not (root/name).is_file():(root/name).write_bytes(css)
+    return name
+def ranch_js(root):
+    # Igual ao estilo: página nova nunca roda com o rancho-ui.js velho guardado no aparelho.
+    js=(root/'rancho-ui.js').read_bytes()
+    name='rancho-ui.'+hashlib.sha256(js).hexdigest()[:8]+'.js'
+    if not (root/name).is_file():(root/name).write_bytes(js)
     return name
 def ranch_thumbs(root, html):
     # Derivative of the exact current map; never replace the playable full-size art.
@@ -61,6 +72,7 @@ def bundles(root):
         name='tt.'+hashlib.md5(payload).hexdigest()[:8]+'.'+page+'.js'
         (root/name).write_bytes(payload);assets[page]=name
     uiname=ranch_css(root)
+    uijs=ranch_js(root)
     pages=[root/'index.html',root/'rancho.html']+sorted((root/'regiao').glob('*.html'))
     for p in pages:
         if not p.exists():continue
@@ -85,11 +97,12 @@ def bundles(root):
         if page=='ranch':
             for old,new in RANCH_HTML:source=source.replace(old,new)
             source=UIREF.sub(lambda m:m['prefix']+uiname+'"',source)
+            source=UIJS.sub(lambda m:MODO_JOGO+'<script defer src="'+m[1]+uijs+'"></script>',source)
             source=ranch_thumbs(root,source)
             # The script selects the current hash; avoid fetching Posto first on direct habitat links.
             source=re.sub(r'(<img class="chao") src="img/reserva/[^"]+"',r'\1 fetchpriority="high" decoding="async"',source)
         # Expedições (aba e mapas), Mapa da reserva e ficha do morador: arquivos próprios, com a versão no endereço
         source=re.sub(r'((?:expedicoes/(?:expedicoes|explorar)|mapa-reserva/mapa|ficha/ficha)\.(?:js|css))(?:\?v=[0-9a-f]+)?"',lambda m:m[1]+'?v='+hashlib.md5((root/m[1]).read_bytes()).hexdigest()[:8]+'"',source)
         p.write_text(source,encoding='utf-8')
-    return {cssname,uiname,*assets.values()}
+    return {cssname,uiname,uijs,*assets.values()}
 if __name__=='__main__':print('Page bundles:',', '.join(sorted(bundles(Path(__file__).resolve().parent.parent))))
