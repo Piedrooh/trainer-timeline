@@ -22,7 +22,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen1"
-    }
+    },
+    "art": "assets/art/red.webp"
   },
   {
     "id": "green",
@@ -47,7 +48,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen1"
-    }
+    },
+    "art": "assets/art/green.webp"
   },
   {
     "id": "blue",
@@ -72,7 +74,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen1"
-    }
+    },
+    "art": "assets/art/blue.webp"
   },
   {
     "id": "yellow",
@@ -97,7 +100,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen1"
-    }
+    },
+    "art": "assets/art/yellow.webp"
   },
   {
     "id": "gold",
@@ -122,7 +126,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen2"
-    }
+    },
+    "art": "assets/art/gold.webp"
   },
   {
     "id": "silver",
@@ -147,7 +152,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen2"
-    }
+    },
+    "art": "assets/art/silver.webp"
   },
   {
     "id": "crystal",
@@ -178,7 +184,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen2"
-    }
+    },
+    "art": "assets/art/crystal.webp"
   },
   {
     "id": "ruby",
@@ -209,7 +216,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen3"
-    }
+    },
+    "art": "assets/art/ruby.webp"
   },
   {
     "id": "sapphire",
@@ -240,7 +248,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen3"
-    }
+    },
+    "art": "assets/art/sapphire.webp"
   },
   {
     "id": "emerald",
@@ -271,7 +280,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen3"
-    }
+    },
+    "art": "assets/art/emerald.webp"
   },
   {
     "id": "firered",
@@ -302,7 +312,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen3"
-    }
+    },
+    "art": "assets/art/firered.webp"
   },
   {
     "id": "leafgreen",
@@ -333,7 +344,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen3"
-    }
+    },
+    "art": "assets/art/leafgreen.webp"
   },
   {
     "id": "diamond",
@@ -364,7 +376,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen4"
-    }
+    },
+    "art": "assets/art/diamond.webp"
   },
   {
     "id": "pearl",
@@ -395,7 +408,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen4"
-    }
+    },
+    "art": "assets/art/pearl.webp"
   },
   {
     "id": "platinum",
@@ -426,7 +440,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen4"
-    }
+    },
+    "art": "assets/art/platinum.webp"
   },
   {
     "id": "heartgold",
@@ -457,7 +472,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen4"
-    }
+    },
+    "art": "assets/art/heartgold.webp"
   },
   {
     "id": "soulsilver",
@@ -488,7 +504,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen4"
-    }
+    },
+    "art": "assets/art/soulsilver.webp"
   },
   {
     "id": "black",
@@ -519,7 +536,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen5"
-    }
+    },
+    "art": "assets/art/black.webp"
   },
   {
     "id": "white",
@@ -550,7 +568,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen5"
-    }
+    },
+    "art": "assets/art/white.webp"
   },
   {
     "id": "black-2",
@@ -581,7 +600,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen5"
-    }
+    },
+    "art": "assets/art/black-2.webp"
   },
   {
     "id": "white-2",
@@ -612,7 +632,8 @@
       "font": "pixel",
       "style": "pixel",
       "generation": "gen5"
-    }
+    },
+    "art": "assets/art/white-2.webp"
   },
   {
     "id": "x",
@@ -643,7 +664,8 @@
       "font": "round",
       "style": "modern",
       "generation": "gen6"
-    }
+    },
+    "art": "assets/art/x.webp"
   },
   {
     "id": "y",
@@ -674,7 +696,8 @@
       "font": "round",
       "style": "modern",
       "generation": "gen6"
-    }
+    },
+    "art": "assets/art/y.webp"
   },
   {
     "id": "omega-ruby",
@@ -705,7 +728,8 @@
       "font": "round",
       "style": "modern",
       "generation": "gen6"
-    }
+    },
+    "art": "assets/art/omega-ruby.webp"
   },
   {
     "id": "alpha-sapphire",
@@ -736,7 +760,8 @@
       "font": "round",
       "style": "modern",
       "generation": "gen6"
-    }
+    },
+    "art": "assets/art/alpha-sapphire.webp"
   },
   {
     "id": "sun",
@@ -767,7 +792,8 @@
       "font": "round",
       "style": "modern",
       "generation": "gen7"
-    }
+    },
+    "art": "assets/art/sun.webp"
   },
   {
     "id": "moon",
@@ -798,7 +824,8 @@
       "font": "round",
       "style": "modern",
       "generation": "gen7"
-    }
+    },
+    "art": "assets/art/moon.webp"
   },
   {
     "id": "ultra-sun",
@@ -829,7 +856,8 @@
       "font": "round",
       "style": "modern",
       "generation": "gen7"
-    }
+    },
+    "art": "assets/art/ultra-sun.webp"
   },
   {
     "id": "ultra-moon",
@@ -860,7 +888,8 @@
       "font": "round",
       "style": "modern",
       "generation": "gen7"
-    }
+    },
+    "art": "assets/art/ultra-moon.webp"
   },
   {
     "id": "lets-go-pikachu",
@@ -891,7 +920,8 @@
       "font": "round",
       "style": "modern",
       "generation": "lgpe"
-    }
+    },
+    "art": "assets/art/lets-go-pikachu.webp"
   },
   {
     "id": "lets-go-eevee",
@@ -922,7 +952,8 @@
       "font": "round",
       "style": "modern",
       "generation": "lgpe"
-    }
+    },
+    "art": "assets/art/lets-go-eevee.webp"
   },
   {
     "id": "sword",
@@ -953,7 +984,8 @@
       "font": "round",
       "style": "modern",
       "generation": "gen8"
-    }
+    },
+    "art": "assets/art/sword.webp"
   },
   {
     "id": "shield",
@@ -984,7 +1016,8 @@
       "font": "round",
       "style": "modern",
       "generation": "gen8"
-    }
+    },
+    "art": "assets/art/shield.webp"
   },
   {
     "id": "brilliant-diamond",
@@ -1015,7 +1048,8 @@
       "font": "round",
       "style": "modern",
       "generation": "bdsp"
-    }
+    },
+    "art": "assets/art/brilliant-diamond.webp"
   },
   {
     "id": "shining-pearl",
@@ -1046,7 +1080,8 @@
       "font": "round",
       "style": "modern",
       "generation": "bdsp"
-    }
+    },
+    "art": "assets/art/shining-pearl.webp"
   },
   {
     "id": "legends-arceus",
@@ -1077,7 +1112,8 @@
       "font": "round",
       "style": "modern",
       "generation": "hisui"
-    }
+    },
+    "art": "assets/art/legends-arceus.webp"
   },
   {
     "id": "scarlet",
@@ -1108,7 +1144,8 @@
       "font": "round",
       "style": "modern",
       "generation": "gen9"
-    }
+    },
+    "art": "assets/art/scarlet.webp"
   },
   {
     "id": "violet",
@@ -1139,7 +1176,8 @@
       "font": "round",
       "style": "modern",
       "generation": "gen9"
-    }
+    },
+    "art": "assets/art/violet.webp"
   },
   {
     "id": "legends-za",
@@ -1170,7 +1208,8 @@
       "font": "round",
       "style": "modern",
       "generation": "za"
-    }
+    },
+    "art": "assets/art/legends-za.webp"
   },
   {
     "id": "go",
@@ -1201,7 +1240,8 @@
       "font": "round",
       "style": "modern",
       "generation": "go"
-    }
+    },
+    "art": "assets/art/go.webp"
   },
   {
     "id": "champions",
@@ -1232,6 +1272,7 @@
       "font": "round",
       "style": "modern",
       "generation": "champions"
-    }
+    },
+    "art": "assets/art/champions.webp"
   }
 ]

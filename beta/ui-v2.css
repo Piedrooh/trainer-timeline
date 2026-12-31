@@ -228,3 +228,9 @@ dialog::backdrop{background:#184d3c77;backdrop-filter:blur(2px)}
 }
 @media(max-width:350px){.home .grid{gap:10px 8px}.home .tile .name,.home .tile.mine .name{font-size:11px}.home .tile.mine .card-meta{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.home .alpha-bg:after{will-change:auto}}
+
+/* Square promotional artwork replaces the small boxed covers. Title remains in a separate white row. */
+.home .tile img,.home .tile.mine img{padding:0;aspect-ratio:1/1;object-fit:cover;border-radius:8px;}
+.home .tile .plus,.home .tile .existing-count{box-shadow:0 1px 3px #18423755;}
+.home .tile .plus{background:#fffffff0}
+.cover-thumb{aspect-ratio:1/1;object-fit:cover;border-radius:8px}
