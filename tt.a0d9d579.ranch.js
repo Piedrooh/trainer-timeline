@@ -542,33 +542,17 @@ function RanchV3(profiles, options) {
   if(DESC)document.documentElement.classList.add('descanso');
   function VW(){return innerWidth||document.documentElement.clientWidth||screen.width;}function VH(){return innerHeight||document.documentElement.clientHeight||screen.height;}   /* papel de parede (Lively): a página pode abrir com a janela ainda sem tamanho */
   var VISW=704,VISH=416,OX=0,OY=0;
-  /* modo jogo (celular): ZT afasta a câmera, de 0 (o mapa cobre a tela) a 1. Quando o mapa fica menor que a tela, em volta aparecem as áreas vizinhas, do mapa-múndi (Bruno, 31/12: "a câmera ficou muito próxima") */
-  var MJ=document.documentElement.classList.contains('modo-jogo'),ZT=0,ZPERTO=1,ZLONGE=1,VOLTA=null,VNOME='',ZANIM=0;if(MJ)try{ZT=Math.max(0,Math.min(1,+localStorage.getItem('reserva-zoom')||0));}catch(e){}
-  function vizinhos(){if(!MJ)return;var F=typeof criaMapaReserva==='function'&&criaMapaReserva.fundo,L=F&&F.LUGAR[VNOME],on=!!L&&(OX>1||OY>1);
-    if(!VOLTA){if(!on)return;VOLTA=document.createElement('div');VOLTA.className='mj-volta';VOLTA.innerHTML='<i class="noite"></i>';box.insertBefore(VOLTA,mapa);VOLTA.style.backgroundImage='linear-gradient(rgba(8,26,20,.5),rgba(8,26,20,.5)),url('+u+F.MUNDO+')';VOLTA.style.backgroundSize='auto,'+F.W+'px '+F.H+'px';noiteVolta();}
-    VOLTA.style.display=on?'':'none';if(!on)return;var x=OX/S,y=OY/S;   /* do tamanho exato da tela, para não criar rolagem */
-    VOLTA.style.width=Math.floor(D.w*S+2*OX)/S+'px';VOLTA.style.height=Math.floor(D.h*S+2*OY)/S+'px';VOLTA.style.backgroundPosition='0 0,'+(x-L[0])+'px '+(y-L[1])+'px';VOLTA.style.transform='scale('+S+')';}
-  function noiteVolta(){var n=VOLTA&&camada&&camada.querySelector('.noite');if(n){var q=VOLTA.firstChild.style;q.display=n.style.display;q.backgroundColor=n.style.backgroundColor;}}
-  /* p: ponto da tela que fica parado; q: ponto do mapa que está nele. Sem os dois, a câmera fica no treinador */
-  if(MJ){box.telaMJ=function(){return {S:S,OX:OX,OY:OY,perto:ZPERTO,longe:ZLONGE,t:ZT};};
-    box.zoomMJ=function(t,p,q){cancelAnimationFrame(ZANIM);ZT=Math.max(0,Math.min(1,t));escala();if(p){box.scrollLeft=q[0]*S+OX-p[0];box.scrollTop=q[1]*S+OY-p[1];ajusta();}};
-    box.guardaZoomMJ=function(){try{localStorage.setItem('reserva-zoom',ZT.toFixed(3));}catch(e){}marcaZoom();};}
-  function marcaZoom(){var b=document.querySelector('.reserva .zm');if(!b)return;var longe=ZT>.75;b.classList.toggle('longe',longe);b.removeAttribute('aria-pressed');b.textContent=longe?'Aproximar a câmera':'Afastar a câmera';b.title=b.textContent;}
-  /* o botão: perto, meio, longe e volta */
-  function passaZoom(){var de=ZT,ate=ZT<.25?.5:ZT<=.75?1:0,t0=performance.now();cancelAnimationFrame(ZANIM);
-    (function q(){var k=calmo?1:Math.min(1,(performance.now()-t0)/240);ZT=de+(ate-de)*k*(2-k);escala();if(k<1)ZANIM=requestAnimationFrame(q);else box.guardaZoomMJ();})();}
-  function escala(){var fs=document.fullscreenElement===box||DESC||MJ,pw=fs?VW():box.parentNode.clientWidth-6,wS=pw/VISW,top=box.getBoundingClientRect().top+scrollY,hS=fs?VH()/VISH:(innerHeight-Math.min(top,innerHeight*.45)-16)/VISH,base=DESC?Math.max(wS,hS):fs?Math.max(wS,VH()/D.h):Math.min(wS,hS),antes=S;if(base<1)base=1;   /* descanso e tela cheia: o mapa cobre a tela toda, sem faixas (Bruno, 30/12) */
-    var zf=1;if(MJ){ZPERTO=base;ZLONGE=Math.min(base,Math.max(Math.min(wS*VISW/D.w,VH()/D.h),Math.min(1,base*.78)));zf=Math.pow(ZLONGE/base,ZT);}
-    var cabe=zf===1&&Z===1&&wS>=base&&(fs?D.w*base<=VW()+1&&D.h*base<=VH()+1:D.w<=VISW&&D.h<=VISH);
-    box.style.width=Math.min(pw,Math.round(VISW*base))+6+'px';box.style.overflow=cabe?'hidden':'auto';S=base*Z*zf;
+  function escala(){var fs=document.fullscreenElement===box||DESC||document.documentElement.classList.contains('modo-jogo'),pw=fs?VW():box.parentNode.clientWidth-6,wS=pw/VISW,top=box.getBoundingClientRect().top+scrollY,hS=fs?VH()/VISH:(innerHeight-Math.min(top,innerHeight*.45)-16)/VISH,base=DESC?Math.max(wS,hS):fs?Math.max(wS,VH()/D.h):Math.min(wS,hS),antes=S;if(base<1)base=1;   /* descanso e tela cheia: o mapa cobre a tela toda, sem faixas (Bruno, 30/12) */
+    var cabe=Z===1&&wS>=base&&(fs?D.w*base<=VW()+1&&D.h*base<=VH()+1:D.w<=VISW&&D.h<=VISH);
+    box.style.width=Math.min(pw,Math.round(VISW*base))+6+'px';box.style.overflow=cabe?'hidden':'auto';S=base*Z;
     mapa.style.width=D.w+'px';mapa.style.height=D.h+'px';
     OX=fs?(VW()-D.w*S)/2:0;OY=fs?(VH()-D.h*S)/2:0;if(!DESC){OX=Math.max(0,OX);OY=Math.max(0,OY);}
-    mapa.style.transform='translate('+OX+'px,'+OY+'px) scale('+S+')';box.style.height=(Math.round(VISH*base)+(box.style.overflow==='auto'&&Z===1&&D.w<=VISW?Math.max(0,box.offsetHeight-box.clientHeight-6):0))+'px';if(MJ){mapa.style.marginRight=Math.min(0,Math.ceil((S-1)*D.w))+'px';mapa.style.marginBottom=Math.min(0,Math.ceil((S-1)*D.h))+'px';vizinhos();}ajusta();if(DESC)panDescanso(1);else if(fs&&S!==antes)centraEu();}
+    mapa.style.transform='translate('+OX+'px,'+OY+'px) scale('+S+')';box.style.height=(Math.round(VISH*base)+(box.style.overflow==='auto'&&Z===1&&D.w<=VISW?Math.max(0,box.offsetHeight-box.clientHeight-6):0))+'px';ajusta();if(DESC)panDescanso(1);else if(fs&&S!==antes)centraEu();}
   /* descanso em mapa maior que a tela: a vista acompanha o Piedro devagar */
   function panDescanso(dt){if(!EU)return;var a=VW(),b=VH(),fx=Math.min(0,Math.max(a-D.w*S,a/2-EU.x*S)),fy=Math.min(0,Math.max(b-D.h*S,b/2-EU.y*S)),k=Math.min(1,dt*1.5),nx=OX+(fx-OX)*k,ny=OY+(fy-OY)*k;
     if(D.w*S<=a+1)nx=(a-D.w*S)/2;if(D.h*S<=b+1)ny=(b-D.h*S)/2;
     if(Math.abs(nx-OX)<.05&&Math.abs(ny-OY)<.05)return;OX=nx;OY=ny;mapa.style.transform='translate('+OX.toFixed(1)+'px,'+OY.toFixed(1)+'px) scale('+S+')';ajusta();}
-  var vx0=0,vy0=0,vw=0,vh=0;function ajusta(){vx0=(box.scrollLeft-OX)/S;vy0=(box.scrollTop-OY)/S;vw=box.clientWidth/S;vh=box.clientHeight/S;if(MJ){if(OX>0){vx0=0;vw=D.w;}if(OY>0){vy0=0;vh=D.h;}}}   /* com vizinhas em volta, a vista do jogo é só o mapa: a plaquinha não passa da beirada */
+  var vx0=0,vy0=0,vw=0,vh=0;function ajusta(){vx0=(box.scrollLeft-OX)/S;vy0=(box.scrollTop-OY)/S;vw=box.clientWidth/S;vh=box.clientHeight/S;}
   /* arrastando depressa, chuva e cenário são desenhados com folga em volta da tela, para nada aparecer vazio (Bruno, 30/12) */
   var ROLOU=-1e9;function folga(m){return performance.now()-ROLOU<700?Math.max(m,160):m;}
   box.addEventListener('scroll',function(){var x=vx0,y=vy0;ajusta();if(Math.abs(vx0-x)>5||Math.abs(vy0-y)>5)ROLOU=performance.now();},{passive:true});addEventListener('resize',escala);
@@ -1795,6 +1779,7 @@ function RanchV3(profiles, options) {
   function criaFichaRancho(){
     if(DESC||typeof criaFicha==='undefined'||!diarioUI)return null;
     return criaFicha({base:u,nomes:NOMES,mapa:box,pronto:function(){return V3ready;},retratoCru:diarioUI.retratoCru,card:diarioUI.card,
+      link:function(c){return BETA_MODE?u+'beta/?card='+encodeURIComponent(c):u+'regiao/'+c+'.html';},   /* no rancho de cada conta o card fica na página Beta, como no Diário */
       dados:function(){return {foto:V3.snapshot(),mons:D.mons,entradas:diarioStore.entries(),hoje:diarioStore.day(Date.now()),frase:diarioUI.frase};},
       aoAbrir:function(){TECLA={};if(EU)EU.rota=[];if(MENU)MENU.t=1e9;},aoFechar:function(m){if(MENU&&MENU.W.m===m){MENU.t=7;return MENU.el.querySelector('.nm[role=button]');}var W=ws.find(function(o){return o.m===m;});return W&&W.el;}});   /* devolve onde o foco volta */
   }
@@ -2203,6 +2188,7 @@ function RanchV3(profiles, options) {
       if(!W.rota.length&&ed>14&&!reto(W,W.x,W.y,W.tx,W.ty)){W.some=.4;W.el.style.opacity='0';return;}   /* o último passo é dentro da copa: some e aparece lá */
       var st=Math.min(ed,26*(W.vv||1)*dt);W.d=dirDe(ex,ey);W.x+=ex/ed*st;W.y+=ey/ed*st;W.vt=(W.vt||0)+dt;if(W.vt>120){W.some=.4;W.el.style.opacity='0';}return;}
     procura(W,dt);
+    if(W.st==='fila'||W.st==='vai')return;   /* começou um encontro: quem estava parado no próprio destino caía em "chegou", largava o encontro e ficava com o balão preso (31/12) */
     if(W.st==='acao'){if(W.volta>=W.vezes){W.st='para';folha(W);W.tt=1+Math.random()*3;}return;}
     if(W.st==='dorme'){if(W.tt<=0){W.st='para';folha(W);W.tt=2+Math.random()*3;}return;}
     if(W.st==='para'&&W.tt<=0&&(W.tt>-.3&&BUSCAS||W.tt>-2.5&&esperaGrade(W)))return;
@@ -2369,7 +2355,7 @@ function RanchV3(profiles, options) {
     C.lava.forEach(function(v){var l=document.createElement('i');l.className='luz';l.style.cssText='left:'+(v[0]-16)+'px;top:'+(v[1]-16)+'px;width:'+(v[2]+32)+'px;height:'+(v[3]+32)+'px';camada.appendChild(l);luzes.push(l);});
     if(JUNTA_LUZ&&luzes.length){var cvL=juntaLuzes(luzes,'luz');luzes.length=0;luzes.push(cvL);}
     function pinta(){var c=corDia(hora());if(tipo==='chuva'||tipo==='tempestade'||tipo==='granizo')c=c.map(function(v,k){return v*[.68,.72,.82][k];});else if(tipo==='areia')c=c.map(function(v,k){return v*[1,.86,.66][k];});else if(tipo==='neve')c=c.map(function(v,k){return v*[.8,.84,.94][k];});else if(tipo==='neblina')c=c.map(function(v,k){return v*[.9,.92,.95][k];});
-      var esc=1-(c[0]+c[1]+c[2])/765,claro=esc<.012;noite.style.display=claro?'none':'';if(!claro)noite.style.backgroundColor=LEVE>1?'rgba('+c.map(function(v){return Math.round(v*.3);}).join(',')+','+(esc*.82).toFixed(2)+')':'rgb('+c.map(Math.round).join(',')+')';var hh=hora();CEU&&(CEU.dormir=hh>=20.5||hh<5.5);   /* hora de dormir pelo relógio (Bruno, 29/12: às 18h com chuva já dormiam) */luzes.forEach(function(l){l.style.opacity=Math.min(1,Math.max(0,(esc-.18)*2.2)).toFixed(2);});if(cv)cv.style.opacity=(1-esc*.55).toFixed(2);CEU&&(CEU.escuro=esc);noiteVolta();}
+      var esc=1-(c[0]+c[1]+c[2])/765,claro=esc<.012;noite.style.display=claro?'none':'';if(!claro)noite.style.backgroundColor=LEVE>1?'rgba('+c.map(function(v){return Math.round(v*.3);}).join(',')+','+(esc*.82).toFixed(2)+')':'rgb('+c.map(Math.round).join(',')+')';var hh=hora();CEU&&(CEU.dormir=hh>=20.5||hh<5.5);   /* hora de dormir pelo relógio (Bruno, 29/12: às 18h com chuva já dormiam) */luzes.forEach(function(l){l.style.opacity=Math.min(1,Math.max(0,(esc-.18)*2.2)).toFixed(2);});if(cv)cv.style.opacity=(1-esc*.55).toFixed(2);CEU&&(CEU.escuro=esc);}
     pinta();
     CEU={escuro:0,tipo:tipo,t:0,pinta:pinta,passo:function(dt){this.t+=dt;if(this.t>(QS.get('rapido')!==null?2:30)){this.t=0;pinta();}if(g){anima(dt);furaClima(g);}}};pinta();
     if(!tipo||calmo)return;
@@ -2492,7 +2478,7 @@ function RanchV3(profiles, options) {
     if(camada)camada.remove();camada=document.createElement('div');camada.className='cena';mapa.appendChild(camada);
     var troca=D.w!==C.w||D.h!==C.h;D.w=C.w;D.h=C.h;chaoImg.width=C.w;chaoImg.height=C.h;
     poeChao(u+'img/reserva/cena/'+C.chao);
-    VNOME=nome;if(troca||!mapa.style.width)escala();else vizinhos();
+    if(troca||!mapa.style.width)escala();
     var mb=atob(C.m.b);MB=new Uint8Array(mb.length);for(var i=0;i<mb.length;i++)MB[i]=mb.charCodeAt(i);MK=C.m;MA=null;if(C.m.a){var ma=atob(C.m.a);MA=new Uint8Array(ma.length);for(var j=0;j<ma.length;j++)MA[j]=ma.charCodeAt(j);}MF=C.rasa?null:MA;if(C.m.f){var mf=atob(C.m.f);MF=new Uint8Array(mf.length);for(var q=0;q<mf.length;q++)MF[q]=mf.charCodeAt(q);}ML=null;LAVA=[];if(C.m.l){var ml=atob(C.m.l);ML=new Uint8Array(ml.length);for(var ql=0;ql<ml.length;ql++)ML[ql]=ml.charCodeAt(ql);}
     /* objetos; os animados (fogo, tochas, máquinas) vêm numa tira de quadros [largura, altura, quadros, ms] */
     ALVOS_Q=[];montaCenario();poeAgua();
@@ -2602,7 +2588,7 @@ function RanchV3(profiles, options) {
     document.addEventListener('fullscreenchange',function(){var on=document.fullscreenElement===box;tc.textContent=on?'Sair da tela cheia':'Tela cheia';box.classList.toggle('cheia',on);setTimeout(escala,60);});}}
   var sb=document.querySelector('.reserva .som');if(sb){if(DESC)sb.hidden=true;var marcaSom=function(){sb.setAttribute('aria-pressed',SOM);sb.textContent=SOM?'Som ligado':'Som desligado';};marcaSom();
     sb.addEventListener('click',function(){SOM=!SOM;if(SOM)stepAudio.warm();else{stepAudio.reset();waterAudio.reset();motorAudio.reset();}try{localStorage.setItem('reserva-som',SOM?'1':'0');}catch(e){}marcaSom();if(typeof ambiente==='function')ambiente();});}
-  var z=document.querySelector('.reserva .zm');if(MJ)marcaZoom();z.addEventListener('click',function(){if(MJ){passaZoom();return;}var cx=(box.scrollLeft+box.clientWidth/2)/S,cy=(box.scrollTop+box.clientHeight/2)/S;Z=Z===1?2:1;escala();z.setAttribute('aria-pressed',Z===2);z.textContent=Z===2?'Afastar':'Aproximar';box.scrollLeft=cx*S-box.clientWidth/2;box.scrollTop=cy*S-box.clientHeight/2;ajusta();});
+  var z=document.querySelector('.reserva .zm');z.addEventListener('click',function(){var cx=(box.scrollLeft+box.clientWidth/2)/S,cy=(box.scrollTop+box.clientHeight/2)/S;Z=Z===1?2:1;escala();z.setAttribute('aria-pressed',Z===2);z.textContent=Z===2?'Afastar':'Aproximar';box.scrollLeft=cx*S-box.clientWidth/2;box.scrollTop=cy*S-box.clientHeight/2;ajusta();});
   mapa.addEventListener('click',function(e){var bt=botaoPerto(e);if(bt){bt.click();return;}var pk=rkPerto(e);if(pk){pk.el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:e.clientX,clientY:e.clientY}));return;}
     mapa.querySelectorAll('.rk.on').forEach(function(o){o.classList.remove('on');});
     fechaMenu();
@@ -3440,6 +3426,7 @@ function RanchV3(profiles, options) {
   function obstaculosEu(exc){var o=[];ws.forEach(function(O){if(O===EU||O===exc||O.fora||O.segue||O.vem||O.brinca||O.voa&&O.alt>0||O.emCasa&&O.el.style.visibility==='hidden')return;
       if(O.st==='para'||O.dormindo||O.st==='dorme'||O.luta||O.treinando)o.push({x:O.x,y:O.y,r:(EU.r+O.r)*1.1});});return o;}
   /* no modo jogo a câmera é livre (Bruno, 31/12): enquanto o dedo a arrasta ela não é puxada, e quando o treinador anda ela volta até ele deslizando */
+  var MJ=document.documentElement.classList.contains('modo-jogo');
   function segueCamera(){if(box.style.overflow==='auto'&&!box.camLivre){var bx=EU.x*S-box.scrollLeft,by=EU.y*S-box.scrollTop;var cw=box.clientWidth,ch=box.clientHeight,dx=bx<cw*.38?bx-cw*.38:bx>cw*.62?bx-cw*.62:0,dy=by<ch*.4?by-ch*.4:by>ch*.6?by-ch*.6:0;
     if(MJ){var p=function(d){var a=Math.abs(d);return a>10?d/a*Math.max(10,a*.14):d;};dx=p(dx);dy=p(dy);}if(dx)box.scrollLeft+=dx;if(dy)box.scrollTop+=dy;}}
   /* ---- torneio do Dojo (Bruno, 31/12; conceito aprovado em imagem, "Levar para o jogo") ----
