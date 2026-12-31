@@ -50,6 +50,24 @@ function fichaDia(dia,hoje){
   var n=Math.round((Date.UTC(h[0],h[1]-1,h[2])-Date.UTC(a[0],a[1]-1,a[2]))/864e5);
   return n===0?'Hoje':n===1?'Ontem':a[2]+' '+['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][a[1]-1]+(a[0]!==h[0]?' '+a[0]:'');
 }
+/* retratos nos balões (Bruno, 31/12: "ao invés dos pokémon se comunicarem por balões com emojis, vamos usar esses portraits").
+   Uma folha por morador, a mesma da ficha, baixada uma vez. agora(m,lista) responde na hora: {css, nome} se o retrato já chegou; senão null, e avisa em depois(). */
+function criaRetratos(base){
+  var RET=null,DADOS=null,IMG={};
+  function indice(){if(!RET)RET=fetch(base+'ficha/retratos.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(t){DADOS=t;return t;}).catch(function(){RET=null;return {};});return RET;}
+  function img(u,f){var g=IMG[u];if(!g){g=IMG[u]={ok:0,l:[]};var i=new Image();i.onload=function(){g.ok=1;fim();};i.onerror=function(){g.ok=-1;fim();};i.src=u;}
+    function fim(){var l=g.l;g.l=[];l.forEach(function(x){x();});}
+    if(f&&!g.ok)g.l.push(f);return g.ok;}
+  function urls(m,lista){return (/\/Normal\.png$/.test(m.ret)?lista.concat('Normal'):['']).map(function(e){return [e?m.ret.replace(/Normal\.png$/,e+'.png'):m.ret,e||'Normal'];});}
+  function agora(m,lista,depois){
+    if(m.ret){var l=urls(m,lista);for(var i=0;i<l.length;i++){var k=img(l[i][0],depois);if(!k)return null;if(k>0)return {css:'background-image:url('+l[i][0]+');background-size:100% 100%',nome:l[i][1]};}return null;}
+    if(!DADOS){indice().then(function(){if(depois&&DADOS)depois();});return null;}
+    var q=Object.prototype.hasOwnProperty.call(DADOS,m.id)&&DADOS[m.id];if(!q)return null;
+    var u=base+'img/ficha/'+q[0];if(img(u,depois)<1)return null;
+    var e=fichaTem(lista,q[1]),n=FICHA_EMO.indexOf(e);return {css:'background-image:url('+u+');background-size:400% 400%;background-position:'+(n%4)*100/3+'% '+Math.floor(n/4)*100/3+'%',nome:e};
+  }
+  return {agora:agora,pede:function(m){if(m.ret)img(m.ret);else if(DADOS)agora(m,['Normal']);else indice().then(function(){if(DADOS)agora(m,['Normal']);});}};
+}
 /* o painel. o = {base, nomes, mapa, pronto(), dados(), retratoCru(m), card(slug), aoAbrir(m), aoFechar(m)} */
 function criaFicha(o){
   var dialog=document.createElement('dialog'),aberta=false,quem=null,RET=null;
@@ -114,4 +132,4 @@ function criaFicha(o){
   addEventListener('resize',poe,{passive:true});addEventListener('scroll',poe,{passive:true});
   return {abre:abre,fecha:fecha,aberta:function(){return aberta;},quem:function(){return quem;}};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={fichaDoMorador:fichaDoMorador,fichaRosto:fichaRosto,fichaDia:fichaDia,fichaTem:fichaTem,NOME:FICHA_NOME,EMO:FICHA_EMO};
+if(typeof module!=='undefined'&&module.exports)module.exports={fichaDoMorador:fichaDoMorador,fichaRosto:fichaRosto,fichaDia:fichaDia,fichaTem:fichaTem,NOME:FICHA_NOME,criaRetratos:criaRetratos,EMO:FICHA_EMO};

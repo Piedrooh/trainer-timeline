@@ -11,3 +11,10 @@ Um painel por Pokémon, só para leitura, aberto pelo nome na plaquinha. Quem do
 - A linha do Dojo guarda, no meio, o lugar da medalha individual da Fase 4.
 
 Teste: `node tools/test-ranch-ficha.cjs`.
+
+## Retratos nos balões (31/12)
+
+- Pedido do Bruno: "ao invés dos pokémon se comunicarem por balões com emojis, vamos usar esses portraits". `ROSTO` em `tools/tt.js` liga cada emoção do balão a uma lista de expressões; `criaRetratos()` em `ficha/ficha.js` usa a mesma folha da ficha, baixada uma vez, 1,5 s depois de abrir a área (25 KB no Campo).
+- Continuam com ícone: gente (treinador e NPCs), goma, folha do jardim e o punho do treino e do torneio, que marca o tempo do toque. Também quem não tem retrato para aquela emoção (15 dos 84 moradores só têm o Normal) e quando a imagem não chegou.
+- `cabeRosto()` empurra o balão para não sair do mapa nem cobrir o do vizinho. Tamanho em `RT` e `.balao.rt`.
+- Teste: `node tools/test-ranch-baloes.cjs`.
