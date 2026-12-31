@@ -57,7 +57,8 @@
 .fi-evo.muitos .fi-para .fi-ret{width:62px;height:62px}
 .rancho-ficha .fi-para button{border:2px solid transparent;border-radius:16px;background:none;padding:7px 4px;cursor:pointer;color:inherit;font:inherit}
 .rancho-ficha .fi-para button[aria-pressed=true]{background:#dff2e7;border-color:var(--diario-accent)}
-.fi-evo-bts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fi-evo-bts{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:-16px;margin-bottom:-16px;padding:8px 0 16px;background:inherit}
 .rancho-ficha .fi-evo-bts button{background:#e4f3e9;color:var(--diario-accent)}
 .rancho-ficha .fi-evo-bts .sim{background:var(--diario-accent);color:#fff}
 .fi-evo-bts button:disabled{opacity:.5;cursor:default}
+.fi-evo~.fi-nota{margin:-6px 0 12px;text-align:center;color:#8a3b1f}
