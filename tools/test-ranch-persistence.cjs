@@ -1,0 +1,34 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'tt.js'),'utf8');
+const section=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b));
+function memory(){const m=new Map();return {m,getItem(k){return m.has(k)?m.get(k):null;},setItem(k,v){m.set(k,String(v));}};}
+const store=memory(),cache=new Map();let mode='good',project='synthetic',requests=0;
+const makeDoc=(id,key,value)=>({name:'synthetic/'+id,fields:{[key]:{stringValue:value}}});
+const sprite='https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/sprite/0001/AnimData.xml';
+function ctx(){return vm.createContext({TT_FB:{projectId:project,apiKey:'synthetic'},localStorage:store,URL,Response,fetch:async url=>{
+ const u=new URL(url);requests++;
+ if(u.hostname==='raw.githubusercontent.com'){if(mode==='offline')throw Error('offline');return new Response('<AnimData/>');}
+ assert.equal(u.hostname,'firestore.googleapis.com');const col=u.pathname.split('/').pop(),page=u.searchParams.has('pageToken');
+ if(mode==='offline'||mode==='partial'&&col==='time'&&page||mode==='editFail'&&col==='edicoes')throw Error('offline');
+ if(mode==='empty')return Response.json({});
+ if(col==='time')return Response.json(page?{documents:[makeDoc('second','nome','Bulbasaur')]}:{documents:[makeDoc('one','nome','Tangela')],nextPageToken:'next'});
+ return Response.json({documents:[makeDoc('edit','original','Dratini')]});
+},caches:{async open(name){assert.equal(name,'tt-pmd-1');return {async put(k,v){cache.set(k,v);},async match(k){return cache.get(k)?.clone();}};}}});}
+(async()=>{
+ let c=ctx();vm.runInContext(section('/* ROSTER_CACHE_START */','/* ROSTER_CACHE_END */'),c);
+ let r=await c.ttRoster();assert(r.fresh&&!r.cached);assert.equal(r[0].length,2);assert.equal(r[1][0].original,'Dratini');assert.equal(requests,3);
+ const key='pokeranch-public-roster-v1:synthetic',before=store.getItem(key);
+ for(const fail of ['partial','editFail','offline']){mode=fail;c=ctx();vm.runInContext(section('/* ROSTER_CACHE_START */','/* ROSTER_CACHE_END */'),c);r=await c.ttRoster();assert(!r.fresh&&r.cached);assert.equal(r[0].length,2);assert.equal(r[1][0].original,'Dratini');assert.equal(store.getItem(key),before);}
+ project='other';mode='offline';c=ctx();vm.runInContext(section('/* ROSTER_CACHE_START */','/* ROSTER_CACHE_END */'),c);r=await c.ttRoster();assert(!r.fresh&&!r.cached);assert.equal(r[0].length,0);assert.equal(r[1].length,0);
+ project='synthetic';mode='empty';c=ctx();vm.runInContext(section('/* ROSTER_CACHE_START */','/* ROSTER_CACHE_END */'),c);r=await c.ttRoster();assert(r.fresh);assert.equal(r[0].length,0);mode='offline';r=await c.ttRoster();assert(r.cached);assert.equal(r[0].length,0);
+ mode='good';assert(c.ttPmdAsset(sprite));assert(!c.ttPmdAsset('https://example.com/secret.png'));assert.equal(await (await c.ttPmdFetch(sprite)).text(),'<AnimData/>');mode='offline';assert.equal(await(await c.ttPmdFetch(sprite)).text(),'<AnimData/>');assert.equal(cache.size,1);
+ const S=memory(),k='pokeranch-v3:A',valid={version:3,residents:{one:{xp:12}},bonds:{},dojo:[]},later={...valid,residents:{one:{xp:15}}};
+ vm.runInContext(section('/* V3_SAVE_GUARD_START */','/* V3_SAVE_GUARD_END */'),c);
+ assert(c.loadV3Protected(S,k).writable);assert(c.writeV3Protected(S,k,valid));assert(c.writeV3Protected(S,k,later));assert.deepEqual(JSON.parse(S.getItem(k+':last-good')),valid);
+ S.setItem(k,'{"version":3,');const bad=S.getItem(k);const recovery=c.loadV3Protected(S,k);assert(recovery.writable);assert.equal(recovery.data.residents.one.xp,12);assert([...S.m].some(([key,val])=>key.startsWith(k+':recovery:')&&val===bad));assert(c.writeV3Protected(S,k,later));assert.equal(JSON.parse(S.getItem(k)).residents.one.xp,15);
+ const foreign='{"version":4,"residents":{"one":{"xp":90}}}';S.setItem(k,foreign);assert(!c.loadV3Protected(S,k).writable);assert(!c.writeV3Protected(S,k,later));assert.equal(S.getItem(k),foreign);assert([...S.m].some(([key,val])=>key.startsWith(k+':recovery:')&&val===foreign));
+ const blocked={getItem(key){return key===k?foreign:null;},setItem(){throw Error('quota');}};assert(!c.loadV3Protected(blocked,k).writable);assert(!c.writeV3Protected(blocked,k,later));assert.equal(blocked.getItem(k),foreign);
+ assert.equal(c.loadV3Protected(S,'pokeranch-v3:B').data,null);
+ const engine=fs.readFileSync(path.join(__dirname,'ranch-v3-engine.js'),'utf8');vm.runInContext(engine,c);let sim=c.RanchV3({},{});const a={id:'active',a:'campo'},b={id:'removed',a:'campo'},d={id:'other',a:'lago'};sim.state(a);sim.state(b).xp=42;sim.state(d);assert.equal(sim.pop('campo'),2);sim.setRoster([a,d]);assert.equal(sim.pop('campo'),1);assert.equal(sim.snapshot().residents.removed.xp,42);sim.setRoster([a,b,d]);assert.equal(sim.pop('campo'),2);assert.equal(sim.state(b).xp,42);
+ console.log('OK: complete roster pair, pagination failure, offline/reload, genuine empty roster, project separation, cache PMD, valid/invalid/versioned saves, quota fails closed, removed residents preserve history.');
+})().catch(e=>{console.error(e);process.exitCode=1});

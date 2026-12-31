@@ -2,7 +2,7 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-__VERSION__',IMG='tt-img-1';
+var CACHE='tt-__VERSION__',IMG='tt-img-1',PMD='tt-pmd-1';
 var FILES=__FILES__;
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){
@@ -16,7 +16,7 @@ self.addEventListener('install',function(e){
     return caches.open(IMG).then(function(c){return c.add(new Request('img/reserva/treinador/piedro.png?v=5',{cache:'reload'}));});}).then(function(){return self.skipWaiting();}));
 });
 self.addEventListener('activate',function(e){
-  e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('tt-')===0&&k!==CACHE&&k!==IMG;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));
+  e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('tt-')===0&&k!==CACHE&&k!==IMG&&k!==PMD;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));
 });
 function rede(req,nome){return fetch(req).then(function(res){if(res.ok){var cp=res.clone();caches.open(nome).then(function(c){c.put(req,cp);});}return res;});}
 self.addEventListener('fetch',function(e){
