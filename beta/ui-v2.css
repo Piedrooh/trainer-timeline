@@ -277,3 +277,26 @@ dialog::backdrop{background:#184d3c77;backdrop-filter:blur(2px)}
 }
 @media(max-height:500px) and (min-aspect-ratio:4/5){#login-screen .login-logo{width:min(265px,37vw,68vh);margin-bottom:-20px}#login-screen .google{height:46px;min-height:46px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){#login-screen .title-actor,#login-screen .title-creature{animation:none!important;transition:none}}
+
+/* Random mascots stand on the ranch button's base line, whole body on screen. */
+.ranch-mascot{--mascot-size:1;bottom:26px;transform:scale(var(--mascot-size)) translate(var(--mascot-x,0px),var(--mascot-y,0px))!important}
+.ranch-mascot.mascot-pikachu{left:calc(50% - 190px - var(--mascot-body,72px));transform-origin:left bottom}
+.ranch-mascot.mascot-sprigatito{right:calc(50% - 190px - var(--mascot-body,72px));transform-origin:right bottom}
+@media(max-width:680px){.ranch-mascot{--mascot-size:.65;bottom:20px}.ranch-mascot.mascot-pikachu{left:max(4px,calc(50% - 165px - var(--mascot-body,72px)*.65))}.ranch-mascot.mascot-sprigatito{right:max(4px,calc(50% - 165px - var(--mascot-body,72px)*.65))}}
+
+@media(max-aspect-ratio:4/5){#login-screen .login-box{bottom:clamp(26px,6vh,72px)}#login-screen .get-app{margin-top:14px!important}}
+
+/* Install option: quiet link on the opening, first item in the account menu. */
+.get-app[hidden]{display:none!important}
+#login-screen .get-app{margin-top:20px;min-height:44px;padding:0 16px;border:0;background:transparent;color:#fff8df;font:800 14px/1 Round,sans-serif;display:inline-flex;align-items:center;gap:9px;cursor:pointer;text-shadow:0 1px 2px #06190ecc}
+.get-app img{width:26px;height:26px;border-radius:7px;flex:none;box-shadow:0 1px 4px #06190e66}
+#login-screen .get-app:hover{text-decoration:underline;text-underline-offset:4px}
+#login-screen .get-app:focus-visible{outline:3px solid white;outline-offset:2px;border-radius:10px}
+.account-pop .get-app{display:flex;align-items:center;gap:9px}
+.app-dialog{width:min(350px,calc(100vw - 32px));text-align:center;padding:24px 22px 20px}
+.app-dialog>img{width:84px;height:84px;border-radius:20px;box-shadow:0 4px 12px #1d3e3340}
+.app-dialog h2{margin:12px 0 14px;font-size:20px}
+.app-dialog ol{margin:0 0 18px;padding:0;list-style:none;counter-reset:passo;text-align:left;display:grid;gap:9px}
+.app-dialog li{counter-increment:passo;display:flex;align-items:center;gap:11px;font-size:14px;line-height:1.4;background:#eef8f1;border-radius:11px;padding:10px 12px}
+.app-dialog li:before{content:counter(passo);flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#17806c;color:white;font-weight:800;font-size:12px}
+.app-dialog .save{width:100%}

@@ -6,23 +6,48 @@ if(!login||!scene||!actors)return;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const GRID=["..........................................##", "..#...........###..........................#", ".###..........###..........................#", "..##...........##...........###########..###", ".......................####.###########...##", "........................##..############..##", "............................############..##", ".........................###############...#", ".......................#################....", ".......................################.....", ".......................###..################", "...............###..###....###........######", "###............###..#####.###........#####..", "###.............##..#########........###....", "##..............##....#######.........##....", "........................#...........###.....", ".....................................##.....", "............................................", "............................................", "............................................", "............###.............................", "........#...#####...........................", "......#~~~#....##............##########.....", "....#~~~~~~#.................###############", "#...#~~~~~~#...............#################", "#....#####........##########################"];
 const HOUSE={left:481,top:53,right:663,bottom:176}; // Campo house + 32px title padding
-const ZONES=[
- {home:[158,216],bounds:[80,176,256,312]},
- {home:[397,285],bounds:[316,244,472,320]},
+// Every visitor's patch stays in view: beside the sign in landscape, above it in portrait.
+// y stops at 300: below that the field is already treetops.
+const WIDE=[
+ {home:[440,290],bounds:[396,274,505,300]},
+ {home:[430,264],bounds:[400,236,480,300]},
  {home:[540,235],bounds:[480,212,563,288]},
- {home:[597,242],bounds:[564,218,629,304]},
- {home:[642,280],bounds:[630,270,710,320]},
- {home:[570,306],bounds:[500,288,615,334]},
+ {home:[597,242],bounds:[564,218,629,300]},
+ {home:[642,280],bounds:[630,270,710,300]},
+ {home:[570,290],bounds:[505,276,615,300]},
 ];
+// A phone on its side shows a short, narrow strip of the same field.
+const SHORT=[
+ {home:[472,290],bounds:[452,274,508,300]},
+ {home:[470,250],bounds:[448,228,500,270]},
+ {home:[540,235],bounds:[500,212,563,272]},
+ {home:[597,242],bounds:[564,218,629,268]},
+ {home:[642,280],bounds:[616,270,654,300]},
+ {home:[568,288],bounds:[516,274,608,300]},
+];
+const TALL=[
+ {home:[512,232],bounds:[480,210,546,270]},
+ {home:[568,228],bounds:[540,210,612,250]},
+ {home:[562,264],bounds:[536,246,608,282]},
+ {home:[632,280],bounds:[604,268,668,284]},
+];
+const isTall=()=>login.clientWidth/login.clientHeight<.8;
+const pick=()=>isTall()?TALL:login.clientHeight<520?SHORT:WIDE;
+let ZONES=pick();
 const anchor=document.querySelector('.beta-walker-anchor');
 const local=(anchor?.dataset.walk||'').split(',').filter(Boolean).map(v=>{
  const p=v.split('|'),id=p[0].split('/').pop().replace(/\.png$/,'');return {id,walk:p[0],ww:+p[1],wh:+p[2],wn:+p[3]};
 }).filter(p=>p.ww&&p.wh&&p.wn&&!/^(carvanha|clawitzer|wishiwashi|miraidon|darmanitan|cetitan|mamoswine|melmetal|kingambit|salamence)/.test(p.id));
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const rnd=(a,b)=>a+Math.random()*(b-a);
-function layout(){const w=login.clientWidth,h=login.clientHeight;if(!w||!h)return;const portrait=w/h<.8,s=Math.ceil(Math.max(w/768,h/480));const x=portrait?Math.round(w/2-562*s):Math.round((w-768*s)/2),y=Math.round((h-480*s)*(portrait?.15:.24));scene.style.transform='translate('+x+'px,'+y+'px) scale('+s+')';}
-if(typeof ResizeObserver!=='undefined')new ResizeObserver(layout).observe(login);
+function layout(){const w=login.clientWidth,h=login.clientHeight;if(!w||!h)return;const portrait=isTall(),s=Math.ceil(Math.max(w/768,h/480)),fit=(v,min)=>Math.round(Math.max(min,Math.min(0,v)));
+ const sign=login.querySelector('.login-logo').getBoundingClientRect().top-login.getBoundingClientRect().top;
+ const x=portrait?Math.round(w/2-574*s):fit(Math.min((w-768*s)/2,w-672*s),w-768*s),y=portrait?fit(sign-286*s,h-480*s):fit(Math.min((h-480*s)*.24,h-322*s),h-480*s);
+ const zones=pick();if(zones!==ZONES){ZONES=zones;if(active)play();}
+ scene.style.transform='translate('+x+'px,'+y+'px) scale('+s+')';}
 let generation=0,active=false,states=[],raf=0,last=0;
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(layout).observe(login);
+login.querySelector('.login-logo').addEventListener('load',layout);
 function visible(){return !login.hidden&&login.getClientRects().length>0;}
 function stillCurrent(g){return g===generation&&visible();}
 async function decode(url,isRemote){
@@ -155,14 +180,14 @@ async function play(){
  await new Promise(r=>setTimeout(r,600));
  if(!stillCurrent(g)||typeof ttEspecies!=='function'||typeof ttPmdFetch!=='function')return;
  try{
-  const fish=new Set([118,119,129,170,171,223,224,226,318,319,320,321,339,340,349,350,366,367,368,369,370,456,457,550,594,602,603,604,690,691,746,779,846,847,976]);
+  const fish=new Set([72,73,116,117,118,119,129,131,170,171,211,223,224,226,230,318,319,320,321,339,340,349,350,366,367,368,369,370,456,457,458,535,550,592,593,594,602,603,604,690,691,692,693,746,779,846,847,883,902,904,963,964,976,978]);
   const all=await ttEspecies();if(!stillCurrent(g)||!Array.isArray(all))return;
-  const universe=shuffle(all.filter(r=>Array.isArray(r)&&Number.isInteger(r[0])&&r[3]>0&&r[3]<=28&&(!r[6]||/^\d{4}$/.test(r[6]))&&!fish.has(r[0])));
+  const universe=shuffle(all.filter(r=>Array.isArray(r)&&Number.isInteger(r[0])&&r[5]&1&&r[3]>0&&r[3]<=28&&(!r[6]||/^\d{4}$/.test(r[6]))&&!fish.has(r[0])));
   let cursor=0;const selected=new Set();
   const next=()=>{while(cursor<universe.length){const r=universe[cursor++],id=String(r[4]||'');if(id&&!ids.has(id)&&!selected.has(r[0])){selected.add(r[0]);return r;}}return null;};
   await ready;
   await Promise.all(states.map(async(a)=>{
-   for(let attempt=0;attempt<2&&stillCurrent(g);attempt++){
+   for(let attempt=0;attempt<3&&stillCurrent(g);attempt++){
     const row=next();if(!row)return;
     try{
      const s=await deadline(remoteSprite(row),9000);if(!stillCurrent(g))return;const id=row[4];if(states.some(o=>o!==a&&o.el.dataset.species===id))continue;

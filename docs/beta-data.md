@@ -30,3 +30,7 @@ O repositório não contém o arquivo de regras ativo do Firebase, e não se dev
 5. Se o Firestore negar acesso, a aplicação mostra erro explícito e não declara que salvou. Só abrir o beta público depois da prova de isolamento no ambiente ativo.
 
 31/12/2026: o bloco foi publicado pelo administrador no Firebase Console, preservando literalmente as permissões legadas. O simulador do Firebase confirmou leitura e criação pelo proprietário, bloqueio de leitura e gravação cruzadas, acesso anônimo negado no beta e leitura legada preservada. O teste automatizado de duas contas usa transporte Firestore simulado; a validação ponta a ponta de duas contas Google reais é parte do beta.
+
+## App do beta
+
+"Baixar o app" (abertura e menu da conta) instala o PokéRanch por `beta/manifest.webmanifest`: abre em `beta/`, com escopo no site inteiro para o rancho e os cards ficarem dentro do app. É outro app, diferente do Trainer Timeline (`manifest.webmanifest`). Páginas abertas pelo beta trocam o manifesto em `app.js`. O botão usa a janela do navegador quando ela existe e, nos outros casos, mostra os passos (`beta/app-install.js`). Ícones montados com a placa do rancho e o mapa do Campo.
