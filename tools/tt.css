@@ -1090,9 +1090,7 @@ html.descanso .reserva .acoes{display:none!important}
   .home .chap.g-hisui .bar .age{height:25px;padding:0 13px 1px;font-size:13px}
 }
 .medidor{position:fixed;left:8px;bottom:8px;max-width:calc(100vw - 16px);word-break:break-all;z-index:99;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.75);color:#fff;font:12px/1.4 system-ui,sans-serif;pointer-events:none}
-.reserva .surfe{position:absolute;left:0;top:0;width:88px;height:16px;transform-origin:44px 10px;pointer-events:none;image-rendering:pixelated;background-repeat:no-repeat;animation:surfe .94s steps(4) infinite}
-@keyframes surfe{from{background-position-x:0}to{background-position-x:-352px}}
-@media (prefers-reduced-motion:reduce){.reserva .surfe{animation:none;background-position-x:-88px}}
+.reserva .surfe{position:absolute;left:0;top:0;width:70px;height:8px;transform-origin:35px 6px;pointer-events:none;image-rendering:pixelated;background-repeat:no-repeat}
 .reserva .vau{position:absolute;left:0;top:0;z-index:0;pointer-events:none;image-rendering:pixelated}
 /* clicar num Pokémon não desenha a moldura de foco; quem navega pelo teclado vê a plaquinha do nome */
 .reserva .rk:focus,.reserva .rk:focus-visible{outline:none}

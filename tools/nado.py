@@ -125,9 +125,9 @@ for dex, (nome, ids, onde, k) in QUEM.items():
     print(nome, fw, fh, n, len(b.getvalue()), arq)
 # efeito de surfe (SurfEffect, da mesma folha; Bruno, 31/12): a ondinha dos outros Pokémon de Água, que nadam com a folha do PMD.
 # Só a curva da frente da quarta linha da folha, encostada no corpo. O anel fechado parecia "um portal" e os braços soltos deixavam uma fresta de água do lado (Bruno, 31/12), então saíram.
-# Uma versão por largura de corpo, no tamanho de pixel original: só o miolo da curva estica, então a espuma não engrossa nos grandes. Folha: 4 quadros de 88x16 por linha, meio em x=44 e base em y=10.
+# Uma versão por largura de corpo, no tamanho de pixel original: só o miolo da curva estica, então a espuma não engrossa nos grandes. Folha: 4 quadros de 70x8 por linha (sem sobra em volta, para pesar pouco na memória), meio em x=35 e base em y=6.
 E = np.array(Image.open('tools/nado_src/surf-ranger2.png').convert('RGBA')); E[(E[..., :3] == [111, 159, 191]).all(-1)] = 0
-VAOS = [(0, 32), (32, 63), (63, 95), (95, 128)]; y0, y1 = 60, 80; CW, CH, CX, CY = 88, 16, 44, 10; LARG = list(range(8, 71)); FR = 6
+VAOS = [(0, 32), (32, 63), (63, 95), (95, 128)]; y0, y1 = 60, 80; CW, CH, CX, CY = 70, 8, 35, 6; LARG = list(range(8, 71)); FR = 6
 def eixo(n, m, a):   # destino -> origem: as pontas ficam iguais, o miolo estica ou encolhe
     a = min(a, n // 2); return [t if t < a else m - (n - t) if t >= n - a else a + int((t - a + .5) * (m - 2 * a) / (n - 2 * a)) for t in range(n)]
 linhas = []

@@ -2153,7 +2153,7 @@ function RanchV3(profiles, options) {
       if(W.casa&&CEU&&CEU.dormir){if(W.saiPor){var q0=W.saiPor();if(q0)W.casa=[m.r,q0[1],q0[2],'sai'];}emCasa(W);}   /* aberta à noite: já estão nas camas (ou foram embora) */
       else if(W.est){W.fora=1;b.style.visibility='hidden';}   /* mapa de dormir de dia: vazio */
       if(mem){b.dataset.humor=mem.mood;b.dataset.morador=m.id;b.title=(m.nm||m.r)+' — '+V3moods[mem.mood];}
-      folha(W);if(W.st==='voo')alvo(W);desenha(W);ws.push(W);gradeProxima=null;return true;
+      folha(W);if(W.st==='voo')alvo(W);if(W.nada)aqueceSurfe(W);desenha(W);ws.push(W);gradeProxima=null;return true;
     }
     criaMoradorAtual=criaMorador;lista.forEach(function(m){criaMorador(m);});
     if(C.faisca){var FZ=[];   /* Pikachu, Minun e Dynamot dormindo: estática estalando em volta do corpo */
@@ -2432,33 +2432,50 @@ function RanchV3(profiles, options) {
   /* todos os Pokémon de Água nadam no Lago (Bruno, 31/12: "todos os pokémon de água"): quem não tem folha de nado própria usa a do PMD com a parte de baixo dentro da água
      e, em volta, a ondinha de surfe do Ranger 2 que ele mandou (D.nado.surfe). A largura da onda é a do corpo na linha d'água, lida do próprio quadro, então serve para qualquer espécie. */
   function deAgua(m){return !!(m&&D.nado&&!m.npc&&(m.tipos&&m.tipos.length?m.tipos.indexOf('water')>=0:D.nado.agua[m.id]));}
-  var LINHAG=new WeakMap();
-  function linhaDagua(m,s,ln,y,c){var C1=LINHAG.get(s),k=ln+','+y;if(!C1)LINHAG.set(s,C1={});if(C1[k])return C1[k];var im=imgG(m.at[0]),w=s[0],h=s[1],n=s[2],pad=[];if(!im.complete||!im.naturalWidth)return pad;
+  /* medidas de cada linha de folha, guardadas por imagem: dois Pokémon da mesma espécie dividem a conta */
+  var LINHAG=new Map(),LTELA=null,LFILA=[],LVEZ=0,LBMP={};
+  function linhaDagua(m,s,ln,y,c){var k=m.at[0]+'|'+(s[5]||0)+'|'+s[0]+'|'+ln+'|'+y+'|'+c,R=LINHAG.get(k);if(R)return R;var im=imgG(m.at[0]);if(!im.complete||!im.naturalWidth)return [];
     /* de cada quadro: [começo, fim, altura da água]. O corpo é medido logo acima das pontas da onda, para não sobrar fresta de água do lado (Bruno, 31/12); nadadeira já dentro da água e traço fino não contam.
        A altura da água acompanha o quadro: no pulinho ou quando ele se estica o corpo afunda junto, senão os pés sairiam da água (o Politoed parecia em pé na espuma) */
-    try{var cv=document.createElement('canvas');cv.width=w*n;cv.height=h;var g=cv.getContext('2d',{willReadFrequently:true}),R=[],Q=[],f,i,j,a,b;g.drawImage(im,0,(s[5]||0)+ln*h,w*n,h,0,0,w*n,h);var d=g.getImageData(0,0,w*n,h).data;
-      function px(f,x,l){return d[(l*w*n+f*w+x)*4+3]>100;}function meio(l){l.sort(function(a,b){return a-b;});return l[l.length>>1]||0;}
-      for(f=0;f<n;f++){a=-1;b=0;for(j=0;j<h;j++){var q=0;for(i=0;i<w&&q<2;i++)if(px(f,i,j))q++;if(q>1){if(a<0)a=j;b=j+1;}}Q[f]=a<0?null:[a,b,Math.min(y+c,b)-Math.min(c,Math.round((b-a)*.4))];}
+    R=[];LINHAG.set(k,R);
+    try{var w=s[0],h=s[1],n=s[2],W0=w*n,cv=LTELA||(LTELA=document.createElement('canvas'));if(cv.width<W0)cv.width=W0;if(cv.height<h)cv.height=h;
+      var g=cv.getContext('2d',{willReadFrequently:true}),Q=[],f,i,j,a,b,q,x0;g.clearRect(0,0,W0,h);g.drawImage(LBMP[m.at[0]]||im,0,(s[5]||0)+ln*h,W0,h,0,0,W0,h);var d=g.getImageData(0,0,W0,h).data;   /* só o alfa interessa: d[4*i+3] */
+      function linha(j){for(var p=(j*W0+x0)*4+3,z=p+w*4,q=0;p<z;p+=4)if(d[p]>100&&++q>1)return true;return false;}
+      function meio(l){l.sort(function(a,b){return a-b;});return l[l.length>>1]||0;}
+      for(f=0;f<n;f++){x0=f*w;for(a=0;a<h&&!linha(a);)a++;if(a===h){Q[f]=null;continue;}for(b=h;!linha(b-1);)b--;Q[f]=[a,b,Math.min(y+c,b)-Math.min(c,Math.round((b-a)*.4))];}
       var alto=meio(Q.filter(Boolean).map(function(q){return q[2]-q[0];}))+2;Q.forEach(function(q){if(q&&q[2]-q[0]>alto)q[2]-=Math.min(q[2]-q[0]-alto,Math.round((q[1]-q[0])*.3));});
-      for(f=0;f<n;f++){if(!Q[f])continue;var yf=Q[f][2];a=-1;b=0;for(i=0;i<w;i++){var t=0;for(j=Math.max(0,yf-10);j<yf-4;j++)if(px(f,i,j))t++;if(t>3){if(a<0)a=i;b=i+1;}}R[f]=a>=0?[a,b,yf]:[Math.round(w/2-(m.lw||20)*.3),Math.round(w/2+(m.lw||20)*.3),yf];}
+      for(f=0;f<n;f++){if(!(q=Q[f]))continue;var yf=q[2],de=Math.max(0,yf-10),lw=m.lw||20;x0=f*w;a=-1;b=0;for(i=0;i<w;i++){var t=0;for(j=de;j<yf-4;j++)if(d[(j*W0+x0+i)*4+3]>100)t++;if(t>3){if(a<0)a=i;b=i+1;}}R[f]=a>=0?[a,b,yf]:[Math.round(w/2-lw*.3),Math.round(w/2+lw*.3),yf];}
       var md=meio(R.filter(Boolean).map(function(q){return q[1]-q[0];}));for(f=0;f<n;f++){var z=R[f];if(z&&z[1]-z[0]<md*.5)R[f]=[Math.round((z[0]+z[1]-md*.6)/2),Math.round((z[0]+z[1]+md*.6)/2),z[2]];}
-      return C1[k]=R;}catch(e){return C1[k]=pad;}}
-  function tiraSurfe(W){if(!W.sfOn)return;W.sfOn=0;W.sfC='';W.el.style.clipPath='';W.sfe.style.display='none';W.renderY=null;}
-  /* a onda encosta no corpo de um lado ao outro e o corte do corpo segue a curva dela. Devolve quanto o corpo desce para a linha d'água ficar em W.y */
+    }catch(e){R.length=0;}return R;}
+  function fundoDe(m){var ch=m.ch||24,lw=m.lw||20;return Math.max(3,Math.min(16,Math.round(ch*(ch>lw*1.1?.32:.24))));}
+  /* antes de ele entrar na água: mede as folhas de andar e de ficar parado uma linha por vez, nas folgas do navegador, para a entrada não travar a tela */
+  function aqueceSurfe(W){var m=W.m,F=D.nado&&D.nado.surfe;if(!F||m.sfq||m.sub||!m.at||nadoDe(m)||!deAgua(m))return;m.sfq=1;imgG(u+F.at);var c=fundoDe(m);
+    var im=imgG(m.at[0]),at=m.at[0],vai=function(b){if(b&&b.width)LBMP[at]=b;[m.w,m.i].forEach(function(s){if(s&&s[4])for(var ln=0;ln<8&&ln<s[4].length;ln++)LFILA.push([m,s,ln,s[1]-(s[4][ln]||0)-c,c]);});LFILA.push([at]);if(!LVEZ){LVEZ=1;folgaSurfe();}};
+    var pronto=function(){if(window.createImageBitmap)createImageBitmap(im).then(vai,function(){vai();});else vai();};   /* a imagem é aberta fora da linha principal e solta quando a medida acaba */
+    if(im.complete&&im.naturalWidth)pronto();else im.addEventListener('load',pronto,{once:true});}
+  function folgaSurfe(){var pede=window.requestIdleCallback||function(f){return setTimeout(f,60);};pede(function(z){do{var q=LFILA.shift();if(q&&q.length<2){var b=LBMP[q[0]];if(b){delete LBMP[q[0]];b.close();}}else if(q)linhaDagua(q[0],q[1],q[2],q[3],q[4]);}while(LFILA.length&&z&&z.timeRemaining&&z.timeRemaining()>4);if(LFILA.length)folgaSurfe();else LVEZ=0;},{timeout:300});}
+  function tiraSurfe(W){if(!W.sfOn)return;W.sfOn=0;W.sfQ=null;W.el.style.clipPath='';W.sfe.style.display='none';W.renderY=null;}
+  /* o que um quadro precisa: linha da onda na folha, meio dela, quanto o corpo desce e o corte do corpo, que segue a curva da onda de um lado ao outro. Feito uma vez por quadro de folha */
+  function corteSurfe(q,s,o,F,k){var n=Math.max(F.l0,Math.min(F.l1,q[1]-q[0]+2)),x0=Math.round((q[0]+q[1]-n)/2),h=n/2,sobe=n<18?2:n<28?3:4,y=q[2],l=(y-sobe-7)+'px',p='polygon(-300px -300px,'+(s[0]+300)+'px -300px,'+(s[0]+300)+'px '+l+','+(x0+n)+'px '+l;
+    for(var i=6;i>=-6;i--)p+=','+(x0+h+h*i/6).toFixed(1)+'px '+(y-1-sobe*(1-Math.sqrt(1-i*i/36))).toFixed(1)+'px';
+    return {n:n,k:k,clip:p+','+x0+'px '+l+',-300px '+l+')',fy:'-'+8*(n-F.l0)+'px',mx:s[0]/2+(x0+(n>>1)-s[0]/2)*k-35,desce:Math.round((s[1]-o-y)*k)};}
   function surfe(W,s,ln,o){var m=W.m,F=D.nado&&D.nado.surfe,on=F&&W.nada&&!W.nd&&!m.sub&&!W.bordo&&!W.pulo&&!(W.alt>0)&&!W.emCasa&&!W.fora&&!(m.n&&W.st==='dorme')&&deAgua(m);
     if(!on){tiraSurfe(W);return 0;}
-    var k=m.k||1,ch=m.ch||24,lw=m.lw||20,c=Math.max(3,Math.min(16,Math.round(ch*(ch>lw*1.1?.32:.24)))),y=s[1]-o-c,L=linhaDagua(m,s,ln,y,c)[W.f]||[Math.round(s[0]/2-lw*.4),Math.round(s[0]/2+lw*.4),y],n=Math.max(F.l0,Math.min(F.l1,L[1]-L[0]+2)),x0=Math.round((L[0]+L[1]-n)/2),mx=x0+(n>>1),h=n/2,sobe=n<18?2:n<28?3:4;y=L[2];
-    var chave=y+'|'+x0+'|'+n+'|'+s[0];if(!W.sfOn||W.sfC!==chave){W.sfC=chave;var p=['-300px -300px',(s[0]+300)+'px -300px',(s[0]+300)+'px '+(y-sobe-7)+'px',(x0+n)+'px '+(y-sobe-7)+'px'];for(var i=6;i>=-6;i--)p.push((x0+h+h*i/6).toFixed(1)+'px '+(y-1-sobe*(1-Math.sqrt(1-i*i/36))).toFixed(1)+'px');p.push(x0+'px '+(y-sobe-7)+'px','-300px '+(y-sobe-7)+'px');W.el.style.clipPath='polygon('+p.join(',')+')';}
+    if(W.sfS!==s||W.sfL!==ln||!W.sfR.length){var c=fundoDe(m);W.sfS=s;W.sfL=ln;W.sfR=linhaDagua(m,s,ln,s[1]-o-c,c);}
+    var k=m.k||1,q=W.sfR[W.f],g=q&&q.g;if(!g||g.k!==k){var lw=m.lw||20;if(!q)q=[Math.round(s[0]/2-lw*.4),Math.round(s[0]/2+lw*.4),s[1]-o-fundoDe(m)];g=corteSurfe(q,s,o,F,k);if(W.sfR[W.f])q.g=g;}
     var e=W.sfe;if(!e){e=W.sfe=document.createElement('i');e.className='surfe';e.style.backgroundImage='url('+u+F.at+')';}
-    if(e.parentNode!==camada)camada.appendChild(e);if(!W.sfOn){W.sfOn=1;e.style.display='';W.sfT='';}
-    if(e._n!==n){e._n=n;e.style.backgroundPositionY=-16*(n-F.l0)+'px';}
-    var t='translate3d('+Math.round(Math.round(W.x+(W.gdx||0)-s[0]/2)+s[0]/2+(mx-s[0]/2)*k-44)+'px,'+Math.round(W.y-10)+'px,0) scale('+k+')',z=Math.round(W.y)+(W.zg||0);
-    if(W.sfT!==t+z){W.sfT=t+z;e.style.transform=t;e.style.zIndex=z;}
-    return Math.round((s[1]-o-y)*k);}
+    if(e.parentNode!==camada)camada.appendChild(e);if(!W.sfOn){W.sfOn=1;e.style.display='';W.sfX=null;}
+    if(W.sfQ!==g){if(!W.sfQ||W.sfQ.clip!==g.clip)W.el.style.clipPath=g.clip;W.sfQ=g;}
+    /* o passo da espuma anda aqui e não numa animação de CSS: só mexe na tela quando muda, 4 vezes por segundo */
+    var t=calmo?1:Math.floor(performance.now()/235)&3,x=Math.round(Math.round(W.x+(W.gdx||0)-s[0]/2)+g.mx),y=Math.round(W.y-6),z=Math.round(W.y)+(W.zg||0);
+    if(e._t!==t||e._fy!==g.fy){e._t=t;e._fy=g.fy;e.style.backgroundPosition=-70*t+'px '+g.fy;}
+    if(W.sfX!==x||W.sfY!==y||W.sfK!==k){W.sfX=x;W.sfY=y;W.sfK=k;e.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+k+')';}
+    if(W.sfZ!==z){W.sfZ=z;e.style.zIndex=z;}
+    return g.desce;}
   function comecaBanho(W){if(W.nada||W.m.n||!C.m.f||!agua.length||CEU&&CEU.dormir||(W.banhoCd||0)>Date.now()||!nadador(W.m)||!livreP(W))return false;
     var B={m:W.m,r:W.r,h:W.h,nada:true},l=agua.filter(function(c){return Math.hypot(c[0]*T-W.x,c[1]*T-W.y)<420;}).map(function(c){var x=c[0]*T+T/2,y=c[1]*T+T-3;return [Math.hypot(x-W.x,y-W.y)+Math.random()*50,x,y];}).sort(function(a,b){return a[0]-b[0];}),p=null;
     for(var i=0;i<l.length&&!p;i++)if(noMapa(MF,l[i][1],l[i][2])&&pode(B,l[i][1],l[i][2]))p=l[i];
-    if(!p)return false;W.banhoCd=Date.now()+40000;W.banho={x:p[1],y:p[2],t:16};return true;}
+    if(!p)return false;aqueceSurfe(W);W.banhoCd=Date.now()+40000;W.banho={x:p[1],y:p[2],t:16};return true;}
   /* margem mais perto de onde dá para voltar a pé até o ponto em que ele entrou (não vale ilhota) */
   function margemDe(W,ox,oy){var B={m:W.m,r:W.r,h:W.h,nada:false,x:0,y:0},l=terra.map(function(c){var x=c[0]*T+T/2,y=c[1]*T+T-3;return [Math.hypot(x-W.x,y-W.y),x,y];}).sort(function(a,b){return a[0]-b[0];});
     for(var i=0,n=0;i<l.length&&n<8;i++){var x=l[i][1],y=l[i][2];if(!pode(B,x,y)||coberto(x,y)||tapaTrilha(x,y)||perto(W,x,y))continue;n++;B.x=x;B.y=y;if(ox==null||Math.hypot(x-ox,y-oy)<12||busca(B,ox,oy).length)return [x,y];}
@@ -4081,7 +4098,7 @@ function RanchV3(profiles, options) {
   function vadeia(t){if(!VAU){VAU=new Image();VAU.src=u+'img/reserva/fx/agua.png?v=1';}
     var fr=calmo||LEVE>1?1:Math.floor(t/400)%3;for(var i=0;i<ws.length;i++){var W=ws[i];if(W.bordo)continue;var lado=W.eu?0:(W.m.lw||20)*(W.m.k||1)*.3;
       var m=(MF!==MA||W.atRaso)&&!W.nada&&!W.nav&&!W.pulo&&!(W.cena&&W.alt>0)&&!W.fora&&!W.emCasa&&!(W.voa&&W.alt>0)&&!W.m.sub&&W.el.style.visibility!=='hidden'&&molha(W.x,W.y-1)&&(!lado||molha(W.x-lado,W.y-1)&&molha(W.x+lado,W.y-1));
-      if(!m){if(W.raso){W.raso=0;W.el.style.clipPath='';W.sfC='';if(W.vau)W.vau.style.display='none';W.renderY=null;W.eu?desenhaEu():desenha(W);}continue;}
+      if(!m){if(W.raso){W.raso=0;W.el.style.clipPath='';W.sfQ=null;if(W.vau)W.vau.style.display='none';W.renderY=null;W.eu?desenhaEu():desenha(W);}continue;}
       var k=W.eu?EUK:W.m.k||1,o=W.eu?0:W.s[4][W.lin===8?W.d:W.lin===2?W.lado+(W.perfil&&W.s[4].length>=4?2:0):0]||0,corte=W.eu?5:Math.max(2,Math.min(9,Math.round((W.m.ch||24)*.17)));
       if(!W.vau){W.vau=document.createElement('canvas');W.vau.className='vau';W.vaL=Math.round((W.m.lw||20)*k*.95)+6;if(W.eu||W.vaL<36)W.vaL=24;W.vau.width=W.vaL;W.vau.height=10;W.vaF=-1;}
       if(W.vaF!==fr&&VAU.naturalWidth){W.vaF=fr;var g=W.vau.getContext('2d'),L=W.vaL;g.imageSmoothingEnabled=false;g.clearRect(0,0,L,10);for(var a=0;a<=L-24;a+=Math.max(1,L-24))g.drawImage(VAU,fr*24,0,24,10,a,0,24,10);}
