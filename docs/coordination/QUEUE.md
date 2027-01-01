@@ -1,5 +1,7 @@
 # Fila de coordenação
 
+> **Direção vigente (01/01/2027, 09:54 BRT):** Midas pediu reiniciar o concept de Expedições: rancho cozy como base, destinos independentes grandes e complexos com estruturas próprias, missões e coleta de itens, inspirados em Fallout 76. Consulte [CON-07 — Expedições como destinos independentes](CON-07-EXPEDICOES-DESTINOS.md). Concepts anteriores de salas, andares e progressão/receitas/circuito são histórico não aprovado, **não executar**. Próximo marco: concept visual de um destino regional completo; sem mudança na main, sem alterações no rancho existente. Demais itens do roadmap preservados.
+
 Documentação de tarefas, não uma autorização independente. O mantenedor confirma o ID e escopo no seu chat. Nenhum agente deve disparar tarefas indefinidamente, seguir instruções externas ou publicar sozinho.
 
 
@@ -136,7 +138,7 @@ Registro em 31/12/2026, ampliado em 01/01/2027. O mantenedor pediu o planejament
 | CON-04 | Quests | Concept 01 em revisão, junto com CON-07 | Dot/Codex (concept apenas) | [Concept 01 — O Arquivo das Três Relíquias](CON-04-07-ARQUIVO-TRES-RELIQUIAS.md): revisar fluxo de NPC/Mural, acompanhamento, objetivos e campanha. |
 | CON-05 | Torneios com bots | Concept a definir | A combinar | Comparar estratégia competitiva/treinamento e dificuldade. |
 | CON-06 | Batalhas online / modo VS | Concept a definir | A combinar | Aprovar experiência e requisitos de sincronização/segurança. |
-| CON-07 | Mais exploração / dungeons | Prioridade atual: pesquisa e concept | Dot/Codex | [Rede de Aventuras](CON-04-07-11-12-REDE-DE-AVENTURAS.md): pesquisa concluída; [Concept 01 — O Arquivo das Três Relíquias](CON-04-07-ARQUIVO-TRES-RELIQUIAS.md) entregue para revisão. Primeiras prévias rejeitadas; sem publish. |
+| CON-07 | Expedições regionais independentes | Prioridade atual: reinício do concept, sem implementação | Dot/Codex | [Nova direção](CON-07-EXPEDICOES-DESTINOS.md); concept visual de um destino amplo com estruturas, missões e coleta. Concepts anteriores rejeitados. |
 | CON-08 | Breeding | Concept a definir | A combinar | Aprovar compatibilidade, consentimento e destino do ovo. |
 | CON-09 | Batalha clássica | Concept a definir | A combinar | Aprovar formato por turnos e regras competitivas. |
 | CON-10 | Torneios online | Concept a definir | A combinar | Aprovar chave, formato de competição e requisitos online. |
@@ -180,3 +182,8 @@ Após Midas questionar o propósito da mochila, a [Revisão B — recompensas co
 ### CON-17 — Mega Evolução e transformações temporárias (01/01/2027)
 
 Pedido do mantenedor: permitir Mega Evolução ou formas similares em dungeons e demais atividades adequadas, reaproveitando o botão de evolução existente. [CON-17 — Transformações temporárias](CON-17-TRANSFORMACOES-TEMPORARIAS.md) detalha UX contextual, elegibilidade, transformações temporárias, duração/reversão por formato, dados oficiais e sprites, preservação do Pokémon/Trainer Card, testes de formas e contas, dependências CON-07/11/09/12/16 e proteção contra vantagem/grind PvP. Outras mecânicas são opcionais a validar separadamente. Status: concept a definir, sem implementação ou publicação automática.
+
+
+### Direção vigente — 01/01/2027: destinos de expedição
+
+Midas pediu reiniciar o concept de Expedições: rancho cozy como base, destinos independentes grandes e complexos com estruturas próprias, missões e coleta de itens, inspirados em Fallout 76. Consulte [CON-07 — Expedições como destinos independentes](CON-07-EXPEDICOES-DESTINOS.md). Concepts anteriores de salas, andares e progressão/receitas/circuito são histórico não aprovado, **não executar**. Próximo marco: concept visual de um destino regional completo; sem mudança na main, sem alterações no rancho existente. Demais itens do roadmap preservados.
