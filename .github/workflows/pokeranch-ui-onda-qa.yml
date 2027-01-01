@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [roda-em-pe, roda-android, roda-deitado, roda-pequeno, roda-tablet, roda-pc, em-pe, deitado, pequeno, resto, joy-em-pe, joy-deitado, zoom-em-pe, zoom-deitado, node, rancho, beta, nav-touch, nav-persistence, nav-navegacao, nav-calmo, nav-lembra, nav-geral, nav-evoluir, deitado-3x, deitado-3x-main]
+        parte: [roda-em-pe, roda-android, roda-deitado, roda-pequeno, roda-tablet, roda-pc, em-pe, deitado, pequeno, resto, joy-em-pe, joy-deitado, zoom-em-pe, zoom-deitado, node, rancho, beta, nav-touch, nav-persistence, nav-navegacao, nav-calmo, nav-lembra, nav-geral, nav-evoluir, deitado-3x, deitado-3x-main, luta-3x, luta-3x-main]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -47,6 +47,9 @@ jobs:
             # a câmera deitada falhou uma vez em três: conta quantas vezes acontece aqui e na main
             deitado-3x) unset FOTO; for i in 1 2 3; do SO=deitado roda node tests/open-world/modo-jogo-browser.cjs; done;;
             deitado-3x-main) unset FOTO; git fetch -q --depth 1 origin main && git worktree add -q --detach "$RUNNER_TEMP/base" FETCH_HEAD; for i in 1 2 3; do SO=deitado RAIZ="$RUNNER_TEMP/base" roda node tests/open-world/modo-jogo-browser.cjs; done;;
+            # mesma conta para a evolução no meio da luta
+            luta-3x) unset FOTO; for i in 1 2 3; do roda node tests/open-world/evoluir-browser.cjs lutando; done;;
+            luta-3x-main) unset FOTO; git fetch -q --depth 1 origin main && git worktree add -q --detach "$RUNNER_TEMP/base" FETCH_HEAD; for i in 1 2 3; do roda node "$RUNNER_TEMP/base/tests/open-world/evoluir-browser.cjs" lutando; done;;
             rancho)
               python3 -m http.server 8140 >/dev/null 2>&1 & sleep 1
               SITE=http://localhost:8140/ roda node tools/test-ranch-mapa-navegador.mjs
