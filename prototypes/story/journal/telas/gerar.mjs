@@ -39,21 +39,24 @@ async function quadro({w, h, toque, cenario = 'exemplo', joga, foco}) {
   s.desmonta(); win.close();
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><style>${esc(fontes + css(toque))} *{animation:none!important;transition:none!important}</style><image href="${fundo(w, h)}" width="${w}" height="${h}"/><foreignObject width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:${w}px;height:${h}px">${corpo.replace('<main', '<main style="position:absolute;inset:0"')}</div></foreignObject></svg>`;
 }
+/* Ampliada, a tela vai como imagem dentro de outra: assim as media queries continuam medindo o tamanho de verdade. */
+const solto = (t) => t.replace(/[%#<>"&\n]/g, (c) => '%' + c.charCodeAt(0).toString(16).padStart(2, '0'));
 async function guarda(nome, q, escala = 1) {
-  const svg = (await quadro(q)).replace(`width="${q.w}" height="${q.h}"`, `width="${q.w * escala}" height="${q.h * escala}"`);
+  const um = await quadro(q), {w, h} = q;
+  const svg = escala === 1 ? um : `<svg xmlns="http://www.w3.org/2000/svg" width="${w * escala}" height="${h * escala}" viewBox="0 0 ${w} ${h}"><image width="${w}" height="${h}" href="data:image/svg+xml,${solto(um)}"/></svg>`;
   writeFileSync(join(aqui, nome + '.svg'), svg + '\n');
   console.log(nome, q.w + 'x' + q.h, Math.round(svg.length / 1024) + ' KB');
 }
 
 const cel = (joga, mais) => ({w: 390, h: 844, toque: true, joga, ...mais}), pc = (joga) => ({w: 1280, h: 800, toque: false, joga}), deitado = (joga) => ({w: 844, h: 390, toque: true, joga});
 const lado = async ({toca}) => { await toca('Side Quests'); };
-await guarda('celular-historia', cel(), 2);
-await guarda('celular-side', cel(lado), 2);
-await guarda('celular-pausada', cel(async (t) => { await lado(t); await t.toca('A pedra que brilha'); }), 2);
-await guarda('celular-abandonar', cel(async (t) => { await lado(t); await t.toca('Espinhos'); await t.toca('Abandonar'); }), 2);
-await guarda('celular-pequeno-64', cel(lado, {cenario: 'cheio', w: 360, h: 640}), 2);
-await guarda('celular-pequeno-vazio', cel(null, {cenario: 'vazio', w: 360, h: 640}), 2);
-await guarda('deitado', deitado());
-await guarda('computador-historia', pc());
-await guarda('computador-side', pc(async (t) => { await lado(t); await t.toca('Espinhos'); }));
+await guarda('1-celular-historia', cel(), 2);
+await guarda('2-celular-side', cel(lado), 2);
+await guarda('3-celular-pausada', cel(async (t) => { await lado(t); await t.toca('A pedra que brilha'); }), 2);
+await guarda('4-celular-abandonar', cel(async (t) => { await lado(t); await t.toca('Espinhos'); await t.toca('Abandonar'); }), 2);
+await guarda('5-celular-pequeno-64', cel(lado, {cenario: 'cheio', w: 360, h: 640}), 2);
+await guarda('6-celular-pequeno-vazio', cel(null, {cenario: 'vazio', w: 360, h: 640}), 2);
+await guarda('7-deitado', deitado());
+await guarda('8-computador-historia', pc());
+await guarda('9-computador-side', pc(async (t) => { await lado(t); await t.toca('Espinhos'); }));
 process.exit(0);
