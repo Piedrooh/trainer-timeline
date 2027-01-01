@@ -81,7 +81,7 @@
 .t-expnome small{display:block;font-size:13px;font-weight:500}
 .t-expmais{padding:12px}
 .t-achado{background:#fff1f7;border:1px solid #f0bcd3}.t-achado small{color:#7c4a60}
-.t-fila{display:flex;gap:12px;margin-top:12px;overflow:hidden}
+.t-fila{display:flex;gap:12px;margin:9px -3px 0;padding:3px;overflow:hidden}
 .t-fila>span{flex:none;display:grid;justify-items:center;min-width:62px;font-size:13px}
 .t-fila .t-tira{width:54px;height:54px;margin-bottom:4px}
 .t-fila .com .t-tira{outline:3px solid var(--pr-sol)}
@@ -161,7 +161,7 @@
 @container pr (min-width:900px){
   .t-cel{display:none}
   .t-pc{position:absolute;inset:0;display:flex;flex-direction:column}
-  .t-logo{position:absolute;left:50%;top:-4px;width:96px;transform:translateX(-50%);filter:drop-shadow(0 3px 2px #20332544)}
+  .t-logo{position:absolute;left:50%;top:-2px;width:80px;transform:translateX(-50%);filter:drop-shadow(0 3px 2px #20332544)}
   .t-rancho{flex:1;min-height:0;display:grid;grid-template-columns:184px minmax(0,1fr);gap:24px;padding:12px 26px 22px}
   .t-rancho nav{display:flex;flex-direction:column;min-height:0}
   .t-rancho nav .pr-linhaTitulo{min-height:44px;margin:0 0 6px}
