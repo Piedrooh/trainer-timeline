@@ -1,5 +1,7 @@
 # Fila de coordenação
 
+**13h02 BRT — frentes adicionais:** [SPRINT STORY 03](SPRINT-STORY-PARALELO-03.md), STORY-A (concept original da campanha) e STORY-B (progresso multiquest V2 isolado). Briefings enviados para Midas encaminhar ao Duet; não interferir em FIELD-A/B/C, F03 nem D01/D03 aprovados para protótipo. Sem merge/deploy.
+
 **12h48 BRT — novas frentes:** [SPRINT FIELD PARALELO 02](SPRINT-FIELD-PARALELO-02.md). Midas pediu mais atividades para o Duet; os três briefings FIELD-A renderer / FIELD-B movimento / FIELD-C host foram enviados, contrato congelado e arquivos exclusivos. Dot conduz FIELD-01 e QA. Fable F02 permanece combate. Não refazer a Ilha grande antes de aprovar a prova de campo; não modificar main/beta.
 
 > **12h42 BRT — Nova prioridade de campo (CON-18):** Midas rejeitou D02 visualmente e solicitou recomeçar do zero, com comportamento fiel ao motor de campo Ranger. [CON-18 — Motor de campo estilo Ranger](CON-18-MOTOR-CAMPO-RANGER.md) define FIELD-01 (estudo de planos), FIELD-02 (protótipo original pequeno), FIELD-03 (playtest/fidelidade) e FIELD-04 (só depois novo mapa regional). D02 apenas blockout/IDs/testes, não renderer nem arte final; D01/D03 e Fable continuam independentes. Sem alterar main/beta.
