@@ -26,3 +26,7 @@ Missão exemplo “O companheiro desaparecido”: aceitar chamado no laboratóri
 
 ## Decisão pendente
 Preferência de design: Renbow como referência visual, Tuxemon e mapas originais de fãs com autorização expressa como candidatos de base editável. Apresentar uma seleção de mapas locais em escala e um caminho de conexão antes de escolher. Não mudar para outra engine, não importar arquivos externos sem licença/revisão, não publicar. Mapa próprio anterior preservado como fallback e estudo de navegação. O conceito de **expedições independentes amplas** permanece.
+
+
+## Feedback 01/01, 10:24 BRT
+Midas considerou muito boa a ideia de usar mapas de Ranger e também aprovou explorar a possibilidade de Mystery Dungeon; ainda não escolheu ou autorizou importar uma região específica. Foram mostrados exemplos reais de [Tuxemon: mapa regional compilado](https://wiki.tuxemon.org/index.php?title=File:Compiled_map.png) (Sanglorian, 2880×3200) e [Route 3](https://wiki.tuxemon.org/index.php?title=File:Route_3.png) (640×640). Propor Ranger como referência de exteriores e PMD como referência de dungeons, Tuxemon como alternativa editável; verificar origem e permissão para cada asset e formato. Nenhum mapa externo foi integrado no jogo.
