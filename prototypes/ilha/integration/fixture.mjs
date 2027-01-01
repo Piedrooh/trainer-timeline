@@ -26,9 +26,9 @@ export const facts = {
   restaurar:['interact','farol-interior','mecanismo-farol'],
   relato:['dialogue','observatorio-mare','npc-pesquisador'],
   claim:['claim','observatorio-mare','npc-pesquisador'],
-  pause:['pause','vila-mares','npc-pescador'],
-  resume:['resume','vila-mares','npc-pescador'],
-  abandon:['abandon','vila-mares','npc-pescador']
+  pause:['pause','vila-mares','ilha-farol'],
+  resume:['resume','vila-mares','ilha-farol'],
+  abandon:['abandon','vila-mares','ilha-farol']
 };
 export const scope='qa-account-a',actorId='qa-player-a',runId='qa-run-a';
 export const key=scope=>'pokeranch-quests-v1:'+scope;
