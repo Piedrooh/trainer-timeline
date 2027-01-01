@@ -12,13 +12,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [geral, geral-main, joy-em-pe, joy-pequeno, joy-em-peB, joy-pequenoB, joy-em-peM, joy-pequenoM, joy-em-peN, joy-pequenoN]
+        parte: [joy-em-peB0, joy-em-peB1, joy-em-peB2, joy-em-peB3, joy-em-peB4, joy-em-peM0, joy-em-peM1, joy-em-peM2, joy-em-peM3, joy-em-peM4, joy-pequenoB0, joy-pequenoB1, joy-pequenoB2, joy-pequenoB3, joy-pequenoB4, joy-pequenoM0, joy-pequenoM1, joy-pequenoM2, joy-pequenoM3, joy-pequenoM4]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        if: ${{ matrix.parte == 'geral-main' || endsWith(matrix.parte, 'M') || endsWith(matrix.parte, 'N') }}
+        if: ${{ matrix.parte == 'geral-main' || contains(matrix.parte, 'M') }}
         with:
           persist-credentials: false
           ref: main
@@ -52,7 +52,7 @@ jobs:
             quadros) ROSTER=100 node $O/performance-browser.cjs;;
             troca) VELHA="$RUNNER_TEMP/base-main" node $O/upgrade-browser.cjs;;
             mj-*) SO="${P#mj-}" node $O/modo-jogo-browser.cjs;;
-            joy-*) S="${P#joy-}"; case "$S" in *M|*N) export RAIZ="$RUNNER_TEMP/base-main";; esac; SO="${S%[BMN]}" node $O/modo-jogo-joystick.cjs;;
+            joy-*) S="${P#joy-}"; case "$S" in *M?) export RAIZ="$RUNNER_TEMP/base-main";; esac; SO="${S%[BM]?}" node $O/modo-jogo-joystick.cjs;;
             zoom-*) SO="${P#zoom-}" node $O/modo-jogo-zoom.cjs;;
           esac
       - name: Telas no registro
