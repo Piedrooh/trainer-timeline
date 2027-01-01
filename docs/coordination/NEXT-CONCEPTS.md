@@ -28,6 +28,8 @@ O grupo de Follow Me não é uma segunda coleção, não muda o habitat de orige
 
 ## 02 — Compêndio do Rancho
 
+Prévia visual e briefing atualizado: [CON-02-COMPENDIO.md](CON-02-COMPENDIO.md). Concept apresentado ao mantenedor; aguardar revisão antes de implementar.
+
 **Direção confirmada:** o Compêndio de colecionista reúne descobertas de Expedições, troféus e medalhas individuais conquistadas jogando. Diário passivo e conquistas triviais, como visitar 13 habitats clicando em botões, foram rejeitados. Não criar tarefas diárias, manutenção, grind, repetição obrigatória ou recompensas por cliques. Recompensas devem exigir escolha, exploração significativa ou habilidade. Persistir com IDs estáveis, deduplicação e isolamento por conta; evolução não apaga o histórico. Exibição dos troféus e categorias exatas ainda em concept.
 
 ## 03 — Pequenos acontecimentos
