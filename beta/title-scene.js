@@ -42,7 +42,7 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function layout(){const w=login.clientWidth,h=login.clientHeight;if(!w||!h)return;const portrait=isTall(),s=Math.ceil(Math.max(w/768,h/480)),fit=(v,min)=>Math.round(Math.max(min,Math.min(0,v)));
  const sign=login.querySelector('.login-logo').getBoundingClientRect().top-login.getBoundingClientRect().top;
- const x=portrait?Math.round(w/2-574*s):fit(Math.min((w-768*s)/2,w-672*s),w-768*s),y=portrait?fit(sign-286*s,h-480*s):fit(Math.min((h-480*s)*.24,h-322*s),h-480*s);
+ const x=portrait?Math.round(w/2-568*s):fit(Math.min((w-768*s)/2,w-672*s),w-768*s),y=portrait?Math.max(h-480*s,6-53*s,Math.round((h-480*s)*.15-31*s)):fit(Math.min((h-480*s)*.24,h-322*s),h-480*s);
  const zones=pick();if(zones!==ZONES){ZONES=zones;if(active)play();}
  scene.style.transform='translate('+x+'px,'+y+'px) scale('+s+')';}
 let generation=0,active=false,states=[],raf=0,last=0;
