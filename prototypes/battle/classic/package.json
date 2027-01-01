@@ -1,0 +1,14 @@
+{
+  "name": "pokeranch-battle-classic",
+  "version": "0.1.0",
+  "description": "Protótipo isolado: núcleo de batalha clássica por turnos (CLASSIC-01)",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./adapters/dojo-data.js": "./adapters/dojo-data.js"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  }
+}
