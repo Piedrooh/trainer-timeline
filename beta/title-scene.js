@@ -47,16 +47,16 @@ const above=f=>f>=284?TALL:f<FRONT?[
 let floor=284;
 const pick=()=>isTall()?above(floor):login.clientHeight<520?SHORT:WIDE;
 let ZONES=pick();
-const anchor=document.querySelector('.beta-walker-anchor');
-const local=(anchor?.dataset.walk||'').split(',').filter(Boolean).map(v=>{
- const p=v.split('|'),id=p[0].split('/').pop().replace(/\.png$/,'');return {id,walk:p[0],ww:+p[1],wh:+p[2],wn:+p[3]};
-}).filter(p=>p.ww&&p.wh&&p.wn&&!/^(carvanha|clawitzer|wishiwashi|miraidon|darmanitan|cetitan|mamoswine|melmetal|kingambit|salamence)/.test(p.id));
+// Independent local reserve, used only for unfilled slots if the public catalog is slow/offline.
+const FALLBACK=[[1,"bulbasaur",0,0,40,40,[4,4,4,4,4,4]],[4,"charmander",240,0,32,32,[6,8,6,8]],[7,"squirtle",368,0,32,32,[12,8,12,8]],[10,"caterpie",496,0,32,32,[10,10,10]],[16,"pidgey",592,0,32,32,[6,4,4,4,4]],[37,"vulpix",752,0,32,40,[6,4,4,4,6]],[39,"jigglypuff",0,320,32,40,[6,4,4,4,6]],[52,"meowth",160,320,24,32,[6,10,6,10]],[133,"eevee",256,320,40,48,[4,4,4,4,6,2,2]],[152,"chikorita",536,320,24,32,[8,10,8,10]]];
+const FALLBACK_URL='assets/title/visitors.webp?v=b3feccf6';
+let fallbackImage;
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const rnd=(a,b)=>a+Math.random()*(b-a);
-function layout(){const w=login.clientWidth,h=login.clientHeight;if(!w||!h)return;const portrait=isTall(),s=Math.ceil(Math.max(w/768,h/480)),fit=(v,min)=>Math.round(Math.max(min,Math.min(0,v)));
+function layout(rebuild=true){const w=login.clientWidth,h=login.clientHeight;if(!w||!h)return;const portrait=isTall(),s=Math.ceil(Math.max(w/768,h/480)),fit=(v,min)=>Math.round(Math.max(min,Math.min(0,v)));
  const sign=login.querySelector('.login-logo').getBoundingClientRect().top-login.getBoundingClientRect().top;
  const x=portrait?Math.round(w/2-568*s):fit(Math.min((w-768*s)/2,w-672*s),w-768*s),y=portrait?Math.max(h-480*s,6-53*s,Math.round((h-480*s)*.15-31*s)):fit(Math.min((h-480*s)*.24,h-322*s),h-480*s);
- const f=portrait?Math.min(284,Math.floor((sign+12-y)/s)):284,moved=f!==floor;floor=f;const zones=pick();if(portrait&&moved||zones.length!==ZONES.length||!portrait&&zones!==ZONES){ZONES=zones;if(active)play();}
+ const f=portrait?Math.min(284,Math.floor((sign+12-y)/s)):284,moved=f!==floor;floor=f;const zones=pick();if(portrait&&moved||zones.length!==ZONES.length||!portrait&&zones!==ZONES){ZONES=zones;if(active&&rebuild)play();}
  scene.style.transform='translate('+x+'px,'+y+'px) scale('+s+')';}
 let generation=0,active=false,states=[],raf=0,last=0;
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(layout).observe(login);
@@ -70,10 +70,10 @@ async function decode(url,isRemote){
  finally{if(isRemote)URL.revokeObjectURL(src);}
 }
 /* Keep the eight real Walk rows and the per-direction feet pivot. Never stretch pixels. */
-function pack(im,w,h,n,dur){
- if(!Number.isInteger(w)||!Number.isInteger(h)||!Number.isInteger(n)||w<8||h<8||w>104||h>112||n<1||n>40||im.naturalWidth<w*n||im.naturalHeight<h*8)throw Error('sheet');
+function pack(im,w,h,n,dur,sx=0,sy=0){
+ if(!Number.isInteger(w)||!Number.isInteger(h)||!Number.isInteger(n)||w<8||h<8||w>104||h>112||n<1||n>40||im.naturalWidth<sx+w*n||im.naturalHeight<sy+h*8)throw Error('sheet');
  const c=document.createElement('canvas');c.width=w*n;c.height=h*8;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=false;
- ctx.drawImage(im,0,0,w*n,h*8,0,0,w*n,h*8);
+ ctx.drawImage(im,sx,sy,w*n,h*8,0,0,w*n,h*8);
  const px=ctx.getImageData(0,0,c.width,c.height).data;
  const pads=[];let maxHalf=2,maxHeight=2;
  for(let row=0;row<8;row++){
@@ -85,7 +85,7 @@ function pack(im,w,h,n,dur){
  return {url:c.toDataURL('image/png'),w,h,n,pads,half:Math.ceil(maxHalf),bodyH:maxHeight,
   radius:Math.min(9,Math.max(4,Math.ceil(maxHalf*.48))),dur:dur.map(v=>Math.max(45,Math.min(500,v)))};
 }
-async function localSprite(p){return pack(await decode(p.walk,false),p.ww,p.wh,p.wn,Array(p.wn).fill(135));}
+async function reserveSprite(p){const im=await (fallbackImage||(fallbackImage=decode(FALLBACK_URL,false).catch(e=>{fallbackImage=null;throw e;})));const [,,x,y,w,h,d]=p;return pack(im,w,h,d.length,d.map(v=>v*1000/60),x,y);}
 function parseAnimations(xml){
  const doc=new DOMParser().parseFromString(xml,'text/xml');if(doc.querySelector('parsererror'))throw Error('xml');
  const anims={};for(const e of doc.querySelectorAll('Anim')){const t=k=>e.querySelector(k)?.textContent||'',name=t('Name');if(!name)continue;
@@ -185,35 +185,44 @@ function tick(t){
   render(a);
  }
 }
-function deadline(p,ms){return Promise.race([p,new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),ms))]);}
+function deadline(p,ms){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),ms);})]).finally(()=>clearTimeout(timer));}
 async function play(){
  const g=++generation;actors.replaceChildren();
- states=ZONES.map(zone=>{const el=document.createElement('div');el.className='title-actor';const inner=document.createElement('i');inner.className='title-creature';el.append(inner);actors.append(el);return {el,inner,zone,x:0,y:0,s:null,assigned:false,path:[],dir:Math.floor(Math.random()*8),frame:0,frameTime:0,wait:0,speed:rnd(11,18),moving:false,stuck:0};});
- const unused=shuffle(local),ids=new Set();
- // The local lottery is instant and independent of the player's account.
- const ready=Promise.all(states.map(async(a)=>{
-  for(let j=0;j<4&&stillCurrent(g);j++){const p=unused.shift();if(!p)return;try{const s=await localSprite(p);if(stillCurrent(g)&&paint(a,s,p.id,false)){ids.add(p.id.replace(/-s$/,''));return;}}catch{}}
- }));
- await new Promise(r=>setTimeout(r,600));
- if(!stillCurrent(g)||typeof ttEspecies!=='function'||typeof ttPmdFetch!=='function')return;
+ const batch=ZONES.map(zone=>{const el=document.createElement('div');el.className='title-actor';const inner=document.createElement('i');inner.className='title-creature';el.append(inner);actors.append(el);return {el,inner,zone,x:0,y:0,s:null,assigned:false,path:[],dir:Math.floor(Math.random()*8),frame:0,frameTime:0,wait:0,speed:rnd(11,18),moving:false,stuck:0};});
+ states=batch;
+ const used=new Set(),claimed=new Set(),end=performance.now()+3500;
+ // Select from the public Pokédex first. A visitor is painted exactly once;
+ // a slower request never replaces an already visible visitor.
  try{
-  const fish=new Set([72,73,116,117,118,119,129,131,170,171,211,223,224,226,230,318,319,320,321,339,340,349,350,366,367,368,369,370,456,457,458,535,550,592,593,594,602,603,604,690,691,692,693,746,779,846,847,883,902,904,963,964,976,978]);
-  const all=await ttEspecies();if(!stillCurrent(g)||!Array.isArray(all))return;
-  const universe=shuffle(all.filter(r=>Array.isArray(r)&&Number.isInteger(r[0])&&r[5]&1&&r[3]>0&&r[3]<=28&&(!r[6]||/^\d{4}$/.test(r[6]))&&!fish.has(r[0])));
-  let cursor=0;const selected=new Set();
-  const next=()=>{while(cursor<universe.length){const r=universe[cursor++],id=String(r[4]||'');if(id&&!ids.has(id)&&!selected.has(r[0])){selected.add(r[0]);return r;}}return null;};
-  await ready;
-  await Promise.all(states.map(async(a)=>{
-   for(let attempt=0;attempt<3&&stillCurrent(g);attempt++){
-    const row=next();if(!row)return;
-    try{
-     const s=await deadline(remoteSprite(row),9000);if(!stillCurrent(g))return;const id=row[4];if(states.some(o=>o!==a&&o.el.dataset.species===id))continue;
-     a.el.classList.remove('ready');await new Promise(r=>setTimeout(r,reduced.matches?0:250));if(stillCurrent(g)){if(!paint(a,s,id,true))a.el.classList.add('ready');else return;}
-    }catch{}
-   }
-  }));
+  if(typeof ttEspecies==='function'&&typeof ttPmdFetch==='function'){
+   const all=await deadline(ttEspecies(),1500);if(!stillCurrent(g))return;
+   const fish=new Set([72,73,116,117,118,119,129,131,170,171,211,223,224,226,230,318,319,320,321,339,340,349,350,366,367,368,369,370,456,457,458,535,550,592,593,594,602,603,604,690,691,692,693,746,779,846,847,883,902,904,963,964,976,978]);
+   const universe=shuffle((Array.isArray(all)?all:[]).filter(r=>Array.isArray(r)&&Number.isInteger(r[0])&&r[5]&1&&r[3]>0&&r[3]<=28&&(!r[6]||/^\d{4}$/.test(r[6]))&&!fish.has(r[0])));
+   let cursor=0;
+   const next=()=>{while(cursor<universe.length){const r=universe[cursor++];if(r[4]&&!claimed.has(r[0])){claimed.add(r[0]);return r;}}return null;};
+   await Promise.all(batch.map(async(a)=>{
+    for(let attempt=0;attempt<3&&stillCurrent(g)&&performance.now()<end;attempt++){
+     const row=next();if(!row)return;
+     try{
+      const s=await deadline(remoteSprite(row),Math.max(1,Math.min(1800,end-performance.now())));
+      if(!stillCurrent(g))return;
+      if(paint(a,s,row[4],true)){used.add(row[0]);return;}
+     }catch{}
+    }
+   }));
+  }
  }catch{}
+ if(!stillCurrent(g))return;
+ // Fall back only for empty slots, from a separate generic reserve. No personal
+ // roster, no fade-out/swap, and no duplicate species across remote/local sources.
+ const unused=shuffle(FALLBACK).filter(p=>!used.has(p[0]));
+ await Promise.all(batch.filter(a=>!a.assigned).map(async(a)=>{
+  while(unused.length&&stillCurrent(g)){
+   const p=unused.shift();
+   try{const s=await reserveSprite(p);if(stillCurrent(g)&&paint(a,s,p[1],false))return;}catch{}
+  }
+ }));
 }
-function sync(){const v=visible();if(v&&!active){active=true;layout();last=0;play();raf=requestAnimationFrame(tick);}else if(!v&&active){active=false;generation++;cancelAnimationFrame(raf);raf=0;states=[];actors.replaceChildren();}}
+function sync(){const v=visible();if(v&&!active){active=true;layout(false);last=0;play();raf=requestAnimationFrame(tick);}else if(!v&&active){active=false;generation++;cancelAnimationFrame(raf);raf=0;states=[];actors.replaceChildren();}}
 new MutationObserver(sync).observe(login,{attributes:true,attributeFilter:['hidden','style']});addEventListener('resize',layout,{passive:true});sync();
 })();
