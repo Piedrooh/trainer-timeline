@@ -25,7 +25,7 @@
 | F5 | Arte, sprites, animações, efeitos, áudio, mapas, UI e acessibilidade | Melhorias publicadas; polimento contínuo |
 | F6 | Simulação limitada durante ausência do jogador | Opcional; concept/decisão pendente |
 | F7 | Beta: login, isolamento de contas, Trainer Cards, rancho pessoal, evolução e PWA | Base publicada; beta-teste e validação em dispositivos reais contínuos |
-| F8 | Novos sistemas: CON-04 a CON-14 | Concepts a definir, vide tabela abaixo |
+| F8 | Novos sistemas: CON-04 a CON-15 | Concepts a definir, vide tabela abaixo |
 | AND | Reformulação Android | Adiada; tarefa nova e independente |
 
 ## Fase 0 — Fundação, testes e desempenho
@@ -121,7 +121,7 @@
 
 ## Próximas etapas — concepts a definir (31/12/2026)
 
-Pedido do mantenedor: definir as onze ideias abaixo antes de implementar. São adicionais às fases 0–6 e aos itens CON-01 a CON-03, não os substituem. A ordem das numerações registra a história das decisões; a prioridade depende de validação e dependências. Nenhum concept libera desenvolvimento, merge ou publicação de gameplay.
+Pedido do mantenedor: definir as doze ideias abaixo antes de implementar. São adicionais às fases 0–6 e aos itens CON-01 a CON-03, não os substituem. A ordem das numerações registra a história das decisões; a prioridade depende de validação e dependências. Nenhum concept libera desenvolvimento, merge ou publicação de gameplay.
 
 | ID | Etapa | Status | Dependência / decisão principal |
 | --- | --- | --- | --- |
@@ -136,6 +136,7 @@ Pedido do mantenedor: definir as onze ideias abaixo antes de implementar. São a
 | CON-12 | Raids | Concept a definir | Desafios cooperativos online contra chefes; depende de CON-06/11 e infraestrutura multiplayer. |
 | CON-13 | Mais atividades online | Concept a definir | Atividades cooperativas e sociais entre jogadores, com consentimento e identidade de conta; sem visitas automáticas. |
 | CON-14 | Emojis / expressões online | Concept a definir | Reações e balões predefinidos entre jogadores; comunicação leve, controles de abuso e acessibilidade. |
+| CON-15 | Customização do rancho | Concept a definir | Personalizar espaços e exibir objetos/relíquias/conquistas; conectar recompensas das dungeons ao mundo do jogador, sem vantagens competitivas. |
 
 Os briefings, critérios de aprovação e dependências estão em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). A [QUEUE.md](QUEUE.md#pr%C3%B3ximos-concepts--status-e-coordena%C3%A7%C3%A3o-dot--claude-duet) acompanha o status de cada item, sem abrir tarefas automaticamente.
 
@@ -143,17 +144,19 @@ Os briefings, critérios de aprovação e dependências estão em [NEXT-CONCEPTS
 ### Detalhamento da nova frente de dungeons e multiplayer
 
 - **CON-07A — Mais dungeons:** novos mapas de expedição com identidade, entrada física/aptidão, rotas, pistas, segredos e desafios próprios. Manter as três já publicadas e seus saves.
-- **CON-07B — Melhores recompensas nas dungeons:** recompensas concretas e colecionáveis que façam a descoberta valer a pena, integradas ao Compêndio e troféus. Avaliar relíquias raras, cosméticos ou decoração de exposição, recompensas únicas e progressão opcional; não prometer bônus ou vantagens antes de decidir o formato.
+- **CON-07B — Melhores recompensas nas dungeons:** recompensas concretas e colecionáveis que façam a descoberta valer a pena, integradas ao Compêndio e troféus. Avaliar relíquias raras, cosméticos ou decoração de exposição, recompensas únicas e progressão opcional; direção aprovada em 01/01/2027: recompensas diversas, concretas e opcionais (personalização, pistas e segredos desbloqueáveis, troféus e possíveis cosméticos/interações), ligadas ao CON-15. Exemplos para concept: Gruta — decoração aquática; Galerias — acesso a uma câmara fóssil secreta; Bosque — árvore ornamental rara. Os exemplos não são assets ou mapas aprovados para produção. Não oferecer bônus compulsórios para competir online.
 - **CON-07C — Mais motivos para explorar:** pistas ambientais, segredos, escolhas de companheiro, rotas alternativas, objetivos opcionais e desafios diferenciados. Evitar tarefas triviais, grind/dailies, manutenção ou colecionar por mero percentual.
 - **CON-11 — Boss Battles:** bosses específicos de dungeons, com identidade, padrões legíveis, fases que mudam comportamento, preparação/recuperação, posicionamento e counterplay. Explorar formatos de ação ou turno antes de decidir; não transformar toda expedição pacífica em combate.
 - **CON-12 — Raids:** desafio coletivo contra chefes, preferencialmente cooperativo online (formato, quantidade de participantes e recompensas a definir). Depende de regras de boss e multiplayer estáveis, validação autoritativa, lobby/convite, desconexão/reentrada e recompensa única por conquista legítima.
 - **CON-13 — Atividades online:** conceitualizar visitas consensuais a ranchos, exploração/atividades cooperativas e experiências sociais; avaliar o que faz sentido com breeding e raids. A infraestrutura deve validar conta, permissões e estado de sessão; nenhuma alteração automática do rancho alheio, transferência de Pokémon ou obrigação de participar.
 - **CON-14 — Emojis no online:** reações/balões, biblioteca visual de expressões predefinidas no estilo PMD, uso opcional, destinatário/contexto claros, cooldown, silenciar/bloquear e movimento reduzido. Sem chat aberto ou exposição de dados por padrão. Depende de uma sessão online existente.
 
+- **CON-15 — Customização do rancho:** possibilidade de personalizar espaços próprios com decorações, objetos ornamentais, temas/cosméticos e exposição de relíquias e troféus. Itens exclusivos podem ser obtidos ao superar dungeons, quests e bosses, com identidade visual PMD, sem grind ou vantagem competitiva. Definir áreas editáveis, catálogo, encaixe, preview, mover/remover, limites técnicos, colisões, pathfinding, save por conta e experiência mobile. Preservar os 13 habitats, a navegação e mapas atuais; não assumir construção livre ou redesign de toda a engine.
+
 ## Ordem recomendada de execução — a validar com o mantenedor
 
 1. Fechar as lacunas do **roadmap original**: revisar CON-01/03 e principalmente a integração do torneio comandado, medalhas individuais e Compêndio (CON-02). A base do rancho, Diário, treino de ação e três expedições já existe; não refazer.
-2. Em paralelo, conceitualizar **quests opcionais (CON-04)**, **novos modos de exploração (CON-07)** e **breeding local (CON-08)**, com recompensas e regras aprovadas. Breeding entre amigos depende de consentimento, infraestrutura social e acordo de propriedade antes de gerar ovo.
+2. Em paralelo, conceitualizar **quests opcionais (CON-04)**, **novos modos de exploração (CON-07)**, **customização do rancho (CON-15)** e **breeding local (CON-08)**, com recompensas e regras aprovadas. Breeding entre amigos depende de consentimento, infraestrutura social e acordo de propriedade antes de gerar ovo.
 3. **Batalha clássica (CON-09)**: concept, duelo local e testes de regras reais, depois equipes. **Bots/dificuldade (CON-05)**: conceitualizar dentro de cada modalidade e validar estratégia, não força artificial; pode ser trabalhado sem online.
 4. **Batalhas online (CON-06)** somente com regras estáveis e arquitetura de contas, sincronização, segurança/desconexão aprovadas. Depois **torneios online (CON-10)**, com chaves, validação de resultados e troféus. **Boss Battles (CON-11)** podem ser prototipadas localmente após os concepts de dungeons/combate; **raids (CON-12)** dependem de boss + multiplayer. **Mais atividades online (CON-13)** e **emojis (CON-14)** podem ser conceitualizados em paralelo; implementar após fundação online.
 5. Arte/UI/QA/performance continuam em paralelo e a etapa opcional de ausência (F6) só entra se houver propósito aprovado. Android é uma frente separada quando solicitado.
