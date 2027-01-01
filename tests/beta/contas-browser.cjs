@@ -14,16 +14,20 @@ const CONTAS={D:{uid:'D',email:'Dono@example.com',emailVerified:true,displayName
 const T='hora=9&clima=limpo&rancho-teste';
 (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});let falhas=0;
  async function cena(nome,inicio,fn){
-  const ctx=await browser.newContext({viewport:{width:1180,height:820},serviceWorkers:'block'}),erros=[],B={docs:new Map(),n:0,legado:0};
+  const ctx=await browser.newContext({viewport:{width:1180,height:820},serviceWorkers:'block'}),erros=[],B={docs:new Map(),n:0,legado:0,apagados:[]};
   await ctx.route('**/*',async r=>{const q=r.request(),u=new URL(q.url());
    if(u.hostname==='firestore.googleapis.com'){if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
     const p=decodeURIComponent(u.pathname).split('/documents')[1]||'',tk=(q.headers().authorization||'').replace(/^Bearer t-/,'');
-    if(q.method()==='POST'){const w=q.postDataJSON().writes[0],k=w.update.name.split('/documents')[1],o=B.docs.get(k),c=w.currentDocument;assert.equal(k,'/ranchSaves/'+tk,'gravou fora da própria conta');
+    if(q.method()==='POST'){const ws=q.postDataJSON().writes;if(ws.every(w=>w.delete)){for(const w of ws){const k=w.delete.split('/documents')[1];assert(k.startsWith('/betaUsers/'+tk+'/cards/'+donos[tk][0]),'apagou fora do card: '+k);B.apagados.push(k);}return r.fulfill({headers:cors,json:{}});}
+     const w=ws[0],k=w.update.name.split('/documents')[1],o=B.docs.get(k),c=w.currentDocument;assert.equal(k,'/ranchSaves/'+tk,'gravou fora da própria conta');
      if(c.exists===false&&o)return r.fulfill({status:409,headers:cors,json:{}});if(c.updateTime&&(!o||o.updateTime!==c.updateTime))return r.fulfill({status:400,headers:cors,json:{}});
      const ut='2026-12-31T00:00:'+String(++B.n).padStart(2,'0')+'Z';B.docs.set(k,{...w.update,updateTime:ut});return r.fulfill({headers:cors,json:{writeResults:[{updateTime:ut}]}});}
     if(q.method()!=='GET'){B.legado++;return r.abort();}
     if(p.startsWith('/ranchSaves/')){assert.equal(p,'/ranchSaves/'+tk,'leu o progresso de outra conta');const o=B.docs.get(p);return o?r.fulfill({headers:cors,json:o}):r.fulfill({status:404,headers:cors,json:{}});}
-    if(p.startsWith('/betaUsers/')){assert(p.startsWith('/betaUsers/'+tk+'/'),'leu os cards de outra conta: '+p);return r.fulfill({headers:cors,json:{documents:[p.endsWith('/pokemon')?bicho(tk):cartao(tk)]}});}
+    if(p.startsWith('/betaUsers/')){assert(p.startsWith('/betaUsers/'+tk+'/'),'leu os cards de outra conta: '+p);const some=k=>B.apagados.includes(k),base='/betaUsers/'+tk+'/cards/'+donos[tk][0];
+     if(p===base)return some(base)?r.fulfill({status:404,headers:cors,json:{}}):r.fulfill({headers:cors,json:cartao(tk)});
+     const l=p.endsWith('/pokemon')?[bicho(tk)]:p.endsWith('/versions')?[doc('betaUsers/'+tk+'/cards/'+donos[tk][0]+'/versions/r1',{createdAt:'x'})]:[cartao(tk)];
+     return r.fulfill({headers:cors,json:{documents:l.filter(d=>!some(d.name.split('/documents')[1]))}});}
     return r.fulfill({headers:cors,json:{documents:[]}});}
    if(u.hostname==='raw.githubusercontent.com'&&u.pathname.includes('/SpriteCollab/master/sprite/'))return u.pathname.endsWith('.xml')?r.fulfill({headers:cors,contentType:'text/xml',body:xml}):r.fulfill({headers:cors,contentType:'image/png',body:png});
    if(u.origin!==origin)return r.abort();let f=path.join(dir,decodeURIComponent(u.pathname));if(f.endsWith('/'))f+='index.html';if(!fs.existsSync(f)||!fs.statSync(f).isFile())return r.abort();
@@ -77,5 +81,14 @@ const T='hora=9&clima=limpo&rancho-teste';
   await p.goto(origin+'/index.html');await p.waitForFunction(()=>/Estes cards são de outra conta/.test(document.querySelector('.tt-st').textContent));assert.match(await p.evaluate(()=>document.querySelector('.tt-st a').href),/\/beta\/$/);await p.evaluate(()=>{const d=document.querySelector('.tt-central').closest('details');if(d)d.open=true;});await tira(p,'inicio-conta-de-teste');
   await p.evaluate(()=>troca('D'));await p.waitForFunction(()=>/já aparecem nos cards/.test(document.querySelector('.tt-st').textContent));
   await p.goto(origin+'/regiao/johto.html');await p.waitForSelector('.tt-lapis',{state:'attached'});assert.match(await p.textContent('.tt-quem'),/Editando como Dono/);});
+ // o caso do Bruno: a mesma conta, com um card de teste criado no beta antes do vínculo
+ for(const junto of [false,true])await cena('excluir o card de teste da própria conta'+(junto?', com o Pokémon dele de companheiro':'')+': os 17 e o progresso ficam','D',async(nova,B)=>{const p=await nova();p.on('dialog',d=>d.accept());
+  await p.goto(origin+'/beta/');await p.waitForSelector('a.chap[data-legacy-id]');await abre(p,'conta=beta');await daConta(p,'D');
+  await p.evaluate(j=>{for(let i=0;i<4;i++)ranchoV3Teste.brinca('umbreon');ranchoV3Teste.brinca('x-novo1:p1');ranchoV3Teste.treina('ampharos','umbreon');ranchoV3Teste.treina('x-novo1:p1','togekiss');if(j)ranchoV3Teste.segue('x-novo1:p1');},junto);await p.evaluate(()=>ranchoV3Teste.sincroniza());
+  const le=()=>p.evaluate(()=>{const s=ranchoV3Teste.snapshot(),f=x=>!x.startsWith('x-novo1');return JSON.stringify([Object.keys(s.residents).filter(f).sort().map(k=>{const r=s.residents[k];return [k,r.home,r.plays,r.wins,r.losses];}),s.residents.umbreon.plays,Object.values(s.bonds).filter(b=>f(b.a)&&f(b.b)).map(b=>[b.a,b.b,b.value>0])]);});const antes=await le();
+  await p.goto(origin+'/beta/');await p.waitForSelector('a.chap[data-legacy-id]');await p.click('button.tile[data-card-id="novo1"]');await p.click('#delete-card');await p.waitForFunction(()=>!document.querySelector('button.tile[data-card-id]')&&!document.querySelector('#catalog-screen').hidden);
+  assert.equal(await p.locator('a.chap[data-legacy-id]').count(),17);assert(B.apagados.includes('/betaUsers/D/cards/novo1'));
+  for(let i=0;i<2;i++){await abre(p,'conta=beta');await scope(p,'pokeranch-v3:D');await p.evaluate(()=>ranchoV3Teste.sincroniza());assert.equal(await le(),antes,'mudou algo dos 17 cards');assert.deepEqual(await p.evaluate(()=>ranchoV3Teste.visible().filter(w=>/^x-novo1/.test(w.id)||w.follow)),[]);assert.equal(await p.evaluate(()=>ranchoV3Teste.morador('x-novo1:p1')||null),null);}
+  await p.evaluate(()=>ranchoV3Teste.brinca('umbreon'));assert.equal(await p.evaluate(()=>ranchoV3Teste.segue('togekiss')),true,'não dá para chamar outro companheiro');await tira(p,'depois-de-excluir');});
  await browser.close();process.exitCode=falhas?1:0;
 })().catch(e=>{console.error(e);process.exitCode=1;});
