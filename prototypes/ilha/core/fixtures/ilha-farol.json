@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "ilha-farol",
+  "revision": 1,
+  "destinationId": "ilha-das-mares",
+  "title": "O Farol Adormecido",
+  "giverId": "npc-pescador",
+  "availability": {"type": "always"},
+  "repeatPolicy": "once",
+  "accept": {"targetId": "npc-pescador", "mapId": "vila-mares"},
+  "steps": [
+    {"id": "pista", "type": "dialogue", "policy": "any", "targets": ["npc-pescador"], "mapId": "vila-mares", "requires": [], "text": "Ouvir o pescador sobre a tempestade"},
+    {"id": "peca-a", "type": "inspect", "policy": "any", "targets": ["caixa-praia"], "mapId": "costa-piscinas", "requires": ["pista"], "text": "Procurar uma peça do farol na praia"},
+    {"id": "peca-b", "type": "collect", "policy": "any", "targets": ["componente-litoral", "componente-dive"], "mapId": "costa-piscinas", "requires": ["pista"], "text": "Encontrar a outra peça pela costa"},
+    {"id": "restaurar", "type": "interact", "policy": "any", "targets": ["mecanismo-farol"], "mapId": "farol-interior", "requires": ["peca-a", "peca-b"], "text": "Consertar o mecanismo do farol"},
+    {"id": "relato", "type": "dialogue", "policy": "any", "targets": ["npc-pesquisador"], "mapId": "observatorio-mare", "requires": ["restaurar"], "text": "Contar ao pesquisador do observatório"}
+  ],
+  "claim": {"targetId": "npc-pesquisador", "mapId": "observatorio-mare"},
+  "reward": {"id": "recompensa-farol-v1", "kind": "decorationUnlock", "itemId": "luminaria-maritima"}
+}

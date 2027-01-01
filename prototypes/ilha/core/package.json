@@ -1,0 +1,11 @@
+{
+  "name": "pokeranch-ilha-quest-core",
+  "version": "0.1.0",
+  "description": "Protótipo isolado: motor de quests da Ilha das Marés (D01)",
+  "private": true,
+  "type": "module",
+  "exports": "./index.js",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  }
+}
