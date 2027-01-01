@@ -224,3 +224,7 @@ Midas pediu reiniciar o concept de Expedições: rancho cozy como base, destinos
 
 ### Sprint paralelo 04 — 01/01 13h55 BRT
 [Contrato FIELD-D/E e STORY-C](SPRINT-PARALELO-04-GEOMETRIA-MAPA-HOST.md). FIELD-B-R2, FIELD-C-R1 e STORY-B-R1 aprovados isoladamente. Adaptador Dot B/C corrige coleta sem acesso e limite de mapa com 11/11 provas em B/C/D01 reais (UI sintética), sem release. Novas frentes: geometria circular/poligonal FIELD-D, contrato/validador editorial FIELD-E, host multiquest/cutover STORY-C. A-R1 e Fable F04 continuam independentes. Não alterar main/beta/Firebase ou arte/dados aprovados; integração de campo e expansão regional permanecem os próximos marcos de validação. 
+
+
+### Sprint paralelo 05 — 01/01 14h54 BRT
+[Contrato micro de movimentação local e diário](SPRINT-RANCH-MICRO-05.md), fundamentado em F06 e auditoria real de tools/tt.js/ranch-v3-engine.js. Campo V2 já integrado tecnicamente (2827 frames, duas quests) sem navegador/arte final. MICRO-A scheduler+índice; MICRO-B navegação compartilhada/seguidores; STORY-D interface do diário multiquest; Fable F07 pesquisa combate Guardian/raids. Preservar macro BHVV3, Natures, 13 habitats, origem/atividade/contas/população sem cap, e não migrar engine publicada até prova visual/funcional e aprovação do Midas. FIELD-E segue independente. 
