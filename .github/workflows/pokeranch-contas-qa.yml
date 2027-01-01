@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [contas, vinculada, nuvem, evoluir, persistencia, navegador, avisos, dojo, geral, boca, toque, modo, calmo]
+        parte: [contas, excluir, vinculada, nuvem, evoluir, persistencia, navegador, avisos, dojo, geral, boca, toque, modo, calmo]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -33,6 +33,7 @@ jobs:
           case '${{ matrix.parte }}' in
             contas) node tests/beta/contas-browser.cjs && node tests/beta/contas-browser.cjs;;
             contas-main) RAIZ="$PWD/base-main" node tests/beta/contas-browser.cjs;;
+            excluir) SO=excluir node tests/beta/contas-browser.cjs;;
             vinculada) node tests/beta/data.cjs && node tests/beta/vinculada-browser.cjs;;
             evoluir) unset FOTO; node tests/open-world/evoluir-browser.cjs;;
             nuvem) node tests/beta/nuvem-browser.cjs;;

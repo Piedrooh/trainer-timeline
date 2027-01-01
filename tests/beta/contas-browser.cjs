@@ -12,8 +12,9 @@ const cartao=u=>doc('betaUsers/'+u+'/cards/'+donos[u][0],{gameId:'platinum',trai
 const bicho=u=>doc('betaUsers/'+u+'/cards/'+donos[u][0]+'/versions/r1/pokemon/'+donos[u][1],{id:donos[u][1],dex:donos[u][2],species:donos[u][3],nickname:donos[u][4],nature:'Timid',shiny:false,habitat:'jardim',form:'',order:0});
 const CONTAS={D:{uid:'D',email:'Dono@example.com',emailVerified:true,displayName:'Dono'},C:{uid:'C',email:'teste@example.com',emailVerified:true,displayName:'Teste'}};
 const T='hora=9&clima=limpo&rancho-teste';
+const SO=process.env.SO;
 (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});let falhas=0;
- async function cena(nome,inicio,fn){
+ async function cena(nome,inicio,fn){if(SO&&!nome.startsWith(SO))return;
   const ctx=await browser.newContext({viewport:{width:1180,height:820},serviceWorkers:'block'}),erros=[],B={docs:new Map(),n:0,legado:0,apagados:[]};
   await ctx.route('**/*',async r=>{const q=r.request(),u=new URL(q.url());
    if(u.hostname==='firestore.googleapis.com'){if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
@@ -82,13 +83,13 @@ const T='hora=9&clima=limpo&rancho-teste';
   await p.evaluate(()=>troca('D'));await p.waitForFunction(()=>/já aparecem nos cards/.test(document.querySelector('.tt-st').textContent));
   await p.goto(origin+'/regiao/johto.html');await p.waitForSelector('.tt-lapis',{state:'attached'});assert.match(await p.textContent('.tt-quem'),/Editando como Dono/);});
  // o caso do Bruno: a mesma conta, com um card de teste criado no beta antes do vínculo
- for(const junto of [false,true])await cena('excluir o card de teste da própria conta'+(junto?', com o Pokémon dele de companheiro':'')+': os 17 e o progresso ficam','D',async(nova,B)=>{const p=await nova();p.on('dialog',d=>d.accept());
+ for(const junto of [false,true])await cena('excluir o card de teste da própria conta'+(junto?', com o Pokémon dele de companheiro':'')+': os 17 e o progresso ficam','D',async(nova,B)=>{const p=await nova();p.on('dialog',d=>d.accept());await p.addInitScript(()=>localStorage.setItem('reserva-eu','piedro'));
   await p.goto(origin+'/beta/');await p.waitForSelector('a.chap[data-legacy-id]');await abre(p,'conta=beta');await daConta(p,'D');
-  await p.evaluate(j=>{for(let i=0;i<4;i++)ranchoV3Teste.brinca('umbreon');ranchoV3Teste.brinca('x-novo1:p1');ranchoV3Teste.treina('ampharos','umbreon');ranchoV3Teste.treina('x-novo1:p1','togekiss');if(j)ranchoV3Teste.segue('x-novo1:p1');},junto);await p.evaluate(()=>ranchoV3Teste.sincroniza());
+  await p.evaluate(j=>{for(let i=0;i<4;i++)ranchoV3Teste.brinca('umbreon');ranchoV3Teste.brinca('x-novo1:p1');ranchoV3Teste.treina('ampharos','umbreon');ranchoV3Teste.treina('x-novo1:p1','togekiss');if(j&&!ranchoV3Teste.segue('x-novo1:p1'))throw new Error('não virou companheiro');},junto);await p.evaluate(()=>ranchoV3Teste.sincroniza());
   const le=()=>p.evaluate(()=>{const s=ranchoV3Teste.snapshot(),f=x=>!x.startsWith('x-novo1');return JSON.stringify([Object.keys(s.residents).filter(f).sort().map(k=>{const r=s.residents[k];return [k,r.home,r.plays,r.wins,r.losses];}),s.residents.umbreon.plays,Object.values(s.bonds).filter(b=>f(b.a)&&f(b.b)).map(b=>[b.a,b.b,b.value>0])]);});const antes=await le();
   await p.goto(origin+'/beta/');await p.waitForSelector('a.chap[data-legacy-id]');await p.click('button.tile[data-card-id="novo1"]');await p.click('#delete-card');await p.waitForFunction(()=>!document.querySelector('button.tile[data-card-id]')&&!document.querySelector('#catalog-screen').hidden);
   assert.equal(await p.locator('a.chap[data-legacy-id]').count(),17);assert(B.apagados.includes('/betaUsers/D/cards/novo1'));
   for(let i=0;i<2;i++){await abre(p,'conta=beta');await scope(p,'pokeranch-v3:D');await p.evaluate(()=>ranchoV3Teste.sincroniza());assert.equal(await le(),antes,'mudou algo dos 17 cards');assert.deepEqual(await p.evaluate(()=>ranchoV3Teste.visible().filter(w=>/^x-novo1/.test(w.id)||w.follow)),[]);assert.equal(await p.evaluate(()=>ranchoV3Teste.morador('x-novo1:p1')||null),null);}
-  await p.evaluate(()=>ranchoV3Teste.brinca('umbreon'));assert.equal(await p.evaluate(()=>ranchoV3Teste.segue('togekiss')),true,'não dá para chamar outro companheiro');await tira(p,'depois-de-excluir');});
+  await p.evaluate(()=>ranchoV3Teste.brinca('umbreon'));assert.equal(await p.evaluate(()=>ranchoV3Teste.segue(ranchoV3Teste.visible().find(w=>w.id&&!w.hidden).id)),true,'não dá para chamar outro companheiro');await tira(p,'depois-de-excluir');});
  await browser.close();process.exitCode=falhas?1:0;
 })().catch(e=>{console.error(e);process.exitCode=1;});
