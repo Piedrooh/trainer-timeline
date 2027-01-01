@@ -58,3 +58,8 @@ Jogadores simulados, 400 lutas cada: quem só ataca vence perto de 4 em 10, quem
 - Os nomes dos golpes ficam em uma linha e não encostam um no outro, mesmo os mais longos.
 - No tablet em pé o painel fica do tamanho de um painel, no meio, em vez de esticar de ponta a ponta.
 - App instalado: conferido que quem está com a versão anterior guardada abre a nova sem erro, antes e depois de recarregar, e também sem internet.
+
+## Quinta revisão (31/12, à noite)
+- Navegador que não conhece `dvh` (Chrome de antes do fim de 2022): o treino abria numa faixa de 150 px. Agora a tela tem 100% de altura e só depois pede 100dvh.
+- No teclado, o foco entra na grade e na troca de golpe, em vez de se perder.
+- Conferidos sem mudança: noite, Reduzir movimento, girar o aparelho com cada painel aberto, tela dividida, Transform (os botões viram os golpes copiados), o beta (conta com cards, conta vinculada e rancho vazio) e o joystick, 577 toques com o aparelho até seis vezes mais lento, sem falha.

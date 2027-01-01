@@ -1930,7 +1930,7 @@ function RanchV3(profiles, options) {
     var eu=COMP&&COMP.segue&&!COMP.m.npc?String(COMP.m.id):null;
     if(!eu){var foto=V3.snapshot().residents||{},mais=-1;por.forEach(function(m,id){var a=foto[id]?+foto[id].affinity||0:0;if(a>mais){mais=a;eu=id;}});}
     var el=document.createElement('dialog');el.className='dojo-manual-dialog';el.setAttribute('aria-label','Treino de ação do Dojo');
-    Object.assign(el.style,{position:'fixed',inset:'0',margin:'0',padding:'0',border:'0',maxHeight:'none',maxWidth:'none',width:'100vw',height:'100dvh',overflow:'hidden',background:'#0d1a10'});
+    Object.assign(el.style,{position:'fixed',left:'0',top:'0',margin:'0',padding:'0',border:'0',maxHeight:'none',maxWidth:'none',width:'100vw',height:'100%',overflow:'hidden',background:'#0d1a10'});el.style.height='100dvh';   /* navegador de antes de 2022 não conhece dvh e fica com os 100% */
     var frame=document.createElement('iframe');frame.title='Dojo de ação';frame.referrerPolicy='no-referrer';frame.setAttribute('sandbox','allow-scripts allow-same-origin');
     Object.assign(frame.style,{border:'0',display:'block',width:'100%',height:'100%',background:'#0d1a10'});
     /* bordas do aparelho (recorte da câmera, barra de baixo): a página de dentro não as conhece */

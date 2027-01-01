@@ -199,6 +199,8 @@ function pintaHud(){
 /* quem ainda está batendo quando a luta acaba não pode apertar sem querer o botão que surgiu debaixo do dedo */
 let trava=0,travaMax=0;const segurar=ms=>{trava=performance.now()+ms;travaMax=trava+900;};
 addEventListener('click',e=>{const t=performance.now();if(!e.isTrusted||t>=trava)return;e.preventDefault();e.stopImmediatePropagation();trava=Math.min(travaMax,Math.max(trava,t+350));},true);
+/* no teclado, o foco entra no painel que abriu, em vez de se perder */
+const foca=n=>{if(n&&TECLADO())n.focus({preventScroll:true});};
 function painel(titulo,cl='',titulado=true){hud.replaceChildren();const n=no('section','pn '+cl);n.setAttribute('aria-label',titulo);if(titulado)n.append(no('h3','',titulo));hud.append(n);return n;}
 /* sair fica no canto do painel, como na Ficha e no Diário: × fecha, ‹ volta um passo */
 function botaoSai(n){const s=no('button',sub?'v':'',sub?'':'×');s.id='sai';s.setAttribute('aria-label',sub?'Voltar':'Voltar ao rancho');s.addEventListener('click',volta);n.append(s);}
@@ -218,15 +220,15 @@ function escolha(){
  meu().forEach((k,i)=>gs.append(ficha(k,muda&&(()=>troca(i)),muda?`Trocar ${NOME(k)}`:NOME(k))));q.append(quem,gs);
  if(!l.length)fs.append(cartao(eu,['Determined'],()=>comeca(eu,true),false));s.forEach(id=>fs.append(cartao(id,cara(id),comeca)));
  if(l.length>3){const m=no('button','f'),r=no('span','rq');r.append(no('span','ro mais','+'+(l.length-3)));m.append(r,no('span','nm','Outro'));m.addEventListener('click',()=>grade('Contra quem?',l,comeca,cara));fs.append(m);}
- n.append(q,no('h3','','Contra quem?'),fs);botaoSai(n);encaixa(n);if(TECLADO())fs.firstChild.focus({preventScroll:true});
+ n.append(q,no('h3','','Contra quem?'),fs);botaoSai(n);encaixa(n);foca(fs.firstChild);
 }
 function grade(titulo,l,acao,cara,marca=true){sub=true;const n=painel(titulo,'sub'),q=no('div','gr');const ord=marca?[...l].sort((x,y)=>(lacos[y]&&lacos[y][0]?1:0)-(lacos[x]&&lacos[x][0]?1:0)):l;
  /* rosto só de quem está à vista: um rancho pode ter centenas */
  const ver=typeof IntersectionObserver==='function'?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){ver.unobserve(e.target);poeRosto(e.target,e.target.dataset.id,JSON.parse(e.target.dataset.cara));}}),{root:q,rootMargin:'120px'}):null;
  for(const id of ord){const r=no('span','ro');r.dataset.id=id;r.dataset.cara=JSON.stringify(cara(id));const f=cartao(id,null,acao,marca,r);if(!marca&&id===eu)f.classList.add('ja');q.append(f);if(ver)ver.observe(r);else poeRosto(r,id,cara(id));}
- n.append(q);botaoSai(n);encaixa(n);}
+ n.append(q);botaoSai(n);encaixa(n);foca(q.firstChild);}
 let sub=false;
-function troca(i){sub=true;const l=meu().slice(),n=painel('No lugar de '+NOME(l[i]),'sub'),q=no('div','gs gt');for(const k of outros())q.append(ficha(k,()=>{l[i]=k;golpes[eu]=l;escolha();}));n.append(q);botaoSai(n);encaixa(n);}
+function troca(i){sub=true;const l=meu().slice(),n=painel('No lugar de '+NOME(l[i]),'sub'),q=no('div','gs gt');for(const k of outros())q.append(ficha(k,()=>{l[i]=k;golpes[eu]=l;escolha();}));n.append(q);botaoSai(n);encaixa(n);foca(q.firstChild);}
 function comeca(id,esp){
  rival=id;espelho=esp===true;sub=false;veu.classList.add('on');hud.replaceChildren();setTimeout(()=>{
   b=new E.Battle(D,{player:eu,playerMoves:meu(),playerNature:POR.get(eu).nature,enemy:id,enemyNature:POR.get(id).nature,corpos:[eu,id].map(k=>{const a=POR.get(k).folha;return clamp(a.width*a.scale*.24,5.5,15);}),rival:!!(lacos[id]&&lacos[id][0]==='rival'),seed:sorte=(sorte*48271+11)%2147483647});
@@ -242,7 +244,7 @@ function fim(){
  tela='fim';solta();segurar(500);const v=b.result.winner,a=b.p[v],o=b.p[1-v],n=painel(a.name+' venceu','fim'),l=no('div','venc'),f=(p,c,k)=>{const q=no('div','lu '+k+(p.side?' d':' e'));q.append(retrato(p.key,c),no('span','nm',p.name));return q;},t=lacos[rival]&&lacos[rival][0];
  l.append(f(b.p[0],v===0?['Joyous','Happy']:['Determined'],v===0?'g':''),t==='amigo'?laco(2):espada(2),f(b.p[1],v===1?['Joyous','Happy']:['Determined'],v===1?'g':''));
  const linhas=no('div','lins'+(espelho?' so':'')),bs=no('div','bs'),bt=(txt,fn)=>{const q=no('button','',txt);q.addEventListener('click',fn);bs.append(q);return q;};const de=bt('De novo',()=>comeca(rival,espelho));bt('Outro',()=>escolha());bt('Sair',()=>X.manda({type:'pokeranch-dojo-close-v1'}));
- n.append(l,linhas,bs);encaixa(n);if(TECLADO())de.focus({preventScroll:true});if(quadroFim){quadroFim.linhas=linhas;pintaLinhas();}
+ n.append(l,linhas,bs);encaixa(n);foca(de);if(quadroFim){quadroFim.linhas=linhas;pintaLinhas();}
 }
 function gravou(m){const q=quadroFim;if(!q||m.luta!==q.luta||!Array.isArray(m.depois))return;if(eu===q.eu)lacos[q.rival]=m.depois;q.volta=m;pintaLinhas();}
 /* amizade com você em corações, como na Ficha; a relação entre os dois em barra */
