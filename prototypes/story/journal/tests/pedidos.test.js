@@ -100,3 +100,26 @@ test('o que outra aba fez aparece com o painel aberto, sem perder o foco', async
   await s.x.anda('ponte'); s.acompanha(); assert.deepEqual(s.grupos(), ['Em andamento', 'Concluídas']); assert.equal(s.missao('trancada').status, 'available');
   assert.doesNotMatch(s.corpo(), /NÃO PODE/);
 });
+
+/* Achado da revisão do Dot na R1: a outra aba termina as etapas com a confirmação de abandonar aberta. */
+async function confirmandoAPonte() {
+  const s = await abre(); await s.toca('Abandonar'); s.passa(1000);
+  const sim = s.todos('.jq-bt').find((b) => b.className.includes('perigo'));
+  assert.ok(sim, 'a confirmação está aberta');
+  await s.x.anda('ponte', 2); assert.equal(s.x.de('ponte').rewardClaimable, true);
+  return {s, sim, cru: () => JSON.stringify([...s.storage.map])};
+}
+test('terminar as etapas em outra aba fecha a confirmação de abandonar', async () => {
+  const {s, sim, cru} = await confirmandoAPonte(), antes = cru();
+  s.acompanha();
+  assert.equal(s.todos('.jq-bt').some((b) => b.className.includes('perigo')), false); assert.equal(s.botoes().includes('Abandonar'), false);
+  sim.click(); await respira();
+  assert.equal(cru(), antes); assert.equal(s.x.de('ponte').rewardClaimable, true);
+});
+test('confirmar com a tela atrasada não abandona quem só falta receber', async () => {
+  const {s, sim, cru} = await confirmandoAPonte(), antes = cru();
+  s.host.sync();                                        // o host já sabe, o painel ainda não
+  sim.click(); await respira();
+  assert.equal(cru(), antes, 'nada foi gravado'); assert.equal(s.x.de('ponte').rewardClaimable, true);
+  assert.equal(s.todos('.jq-bt').some((b) => b.className.includes('perigo')), false); assert.match(s.aviso(), /A lista mudou/);
+});

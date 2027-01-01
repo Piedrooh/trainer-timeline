@@ -23,6 +23,8 @@ const AVISO_MS = 4200, FIRME_MS = 450;               // FIRME_MS: um toque dobra
 const SETA = {ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0]};
 
 const texto = (x) => (typeof x === 'string' ? x : '');
+/* Quem já terminou as etapas só falta receber: como na D03, aí abandonar não vale, nem com a confirmação aberta. */
+const pode = (q, type) => Boolean(q?.can?.[type]) && !(type === 'abandon' && q.rewardClaimable);
 const lista = (x) => (Array.isArray(x) ? x : []);
 
 export function mountJournalUI(root, {journal, command, places = {}, onOpenChange, report, now = () => performance.now()} = {}) {
@@ -173,7 +175,7 @@ export function mountJournalUI(root, {journal, command, places = {}, onOpenChang
     }
     if (q.outdated) diz(el('p', 'jq-nota', meio), 'Esta missão mudou. Abandone e aceite de novo.');
 
-    const pode = q.can ?? {}, pe = el('div', 'jq-pe', det);
+    const pe = el('div', 'jq-pe', det);
     if (certeza?.questId === q.questId) {
       pe.classList.add('certeza');
       diz(el('p', '', pe, {id: id('certeza')}), 'Abandonar? As etapas feitas se perdem.');
@@ -183,11 +185,10 @@ export function mountJournalUI(root, {journal, command, places = {}, onOpenChang
       return;
     }
     const poe = (type, classe, fn = () => pede(type, q.questId)) => { const b = diz(botao(type + '-' + q.questId, 'jq-bt ' + classe, pe, fn), PEDIDOS[type]); if (ocupado) b.setAttribute('aria-disabled', 'true'); };
-    if (pode.select && !q.selected) poe('select', 'forte');
-    if (pode.resume) poe('resume', 'forte');
-    if (pode.pause) poe('pause', '');
-    /* quem já terminou as etapas só falta receber: como na D03, aí não se oferece abandonar */
-    if (pode.abandon && !q.rewardClaimable) poe('abandon', 'leve', () => { if (!ocupado) { certeza = {questId: q.questId, runId: q.runId, em: now()}; desenha('fica'); } });
+    if (pode(q, 'select') && !q.selected) poe('select', 'forte');
+    if (pode(q, 'resume')) poe('resume', 'forte');
+    if (pode(q, 'pause')) poe('pause', '');
+    if (pode(q, 'abandon')) poe('abandon', 'leve', () => { if (!ocupado) { certeza = {questId: q.questId, runId: q.runId, em: now()}; desenha('fica'); } });
     if (!pe.children.length) pe.remove();
   }
 
@@ -214,7 +215,7 @@ export function mountJournalUI(root, {journal, command, places = {}, onOpenChang
     const c = carimbo(novo);
     if (c === marca) return true;
     visto = novo; marca = c;
-    if (certeza && (linha(certeza.questId)?.runId !== certeza.runId || !linha(certeza.questId).can?.abandon)) certeza = null;
+    if (certeza && (linha(certeza.questId)?.runId !== certeza.runId || !pode(linha(certeza.questId), 'abandon'))) certeza = null;
     if (aberta && !visto[aba].some((q) => q.questId === aberta)) aberta = primeira(aba);
     desenha();
     return true;
@@ -226,7 +227,7 @@ export function mountJournalUI(root, {journal, command, places = {}, onOpenChang
     const antes = linha(questId);
     if (!sync()) return;
     const q = linha(questId);
-    if (!antes || !q || q.runId !== antes.runId || !q.can?.[type]) { avisa(MUDOU); return; }
+    if (!antes || !q || q.runId !== antes.runId || !pode(q, type)) { avisa(MUDOU); return; }
     const vez = ++pedido;
     ocupado = true; certeza = null;
     desenha(type + '-' + questId);

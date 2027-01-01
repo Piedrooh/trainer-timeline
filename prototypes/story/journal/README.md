@@ -1,6 +1,6 @@
 # STORY-D · painel de missões
 
-Protótipo isolado da lista de missões, com Main Story e Side Quests ao mesmo tempo. Branch `duet/story-journal-ui`, a partir da main `bf9b922`. Só `prototypes/story/journal/`. Nada foi juntado, publicado no site ou ligado ao rancho. **O visual espera a aprovação do Bruno.**
+Protótipo isolado da lista de missões, com Main Story e Side Quests ao mesmo tempo. Branch `duet/story-journal-ui`, a partir da main `bf9b922`. Só `prototypes/story/journal/`. Nada foi juntado, publicado no site ou ligado ao rancho. **O visual desta versão não foi aprovado** e está sendo refeito; a lógica vale para o próximo.
 
 Imagens de celular e computador: [`telas/`](telas/README.md).
 
@@ -49,10 +49,16 @@ As missões em `fixtures/` são exemplo para encher a tela, não proposta de his
 
 ## Testes
 
-- 43 de 43 no Node 22.24 com a árvore mínima da FIELD-C, 43 de 43 com jsdom e 43 de 43 no Node 24.24, com o host real da STORY-C-R1.
-- 31 regras quebradas de propósito, uma por vez, antes do último teste: 29 foram pegas. Uma das outras virou teste (nome de capítulo trancado). A outra é uma segunda trava em `destroy()`, sem efeito visível.
+- 45 de 45 no Node 22.24 com a árvore mínima da FIELD-C, 45 de 45 com jsdom e 45 de 45 no Node 24.24, com o host real da STORY-C-R1.
+- 31 regras quebradas de propósito, uma por vez, na R1: 29 foram pegas. Uma das outras virou teste (nome de capítulo trancado). A outra é uma segunda trava em `destroy()`, sem efeito visível.
 - Com 64 missões, `journal()` leva cerca de 0,3 ms e `ui.sync()` cerca de 0,35 ms, medido no Node. Não é número de celular.
 - As telas de `telas/` foram vistas em um navegador real, como imagem parada: layout, letras e recortes.
+
+### Achado da revisão (R2)
+
+Com a confirmação de abandonar aberta, outra aba podia terminar as etapas e o "Abandonar" ainda saía, perdendo a recompensa. Agora uma regra só, `pode(q, type)`, vale para mostrar o botão, manter a confirmação e mandar o pedido. Dois testes cobrem o caso.
+
+**Ainda aberto, fora desta pasta:** se a outra aba terminar e o host ainda não tiver relido o save, o painel não tem como saber, e a STORY-C-R1 aceita o abandono. A trava final precisa ficar no host ou no motor.
 
 ### Não testado
 
@@ -62,9 +68,9 @@ As missões em `fixtures/` são exemplo para encher a tela, não proposta de his
 
 ## Decisões para revisar
 
-1. **Região:** o `journal()` da STORY-C-R1 não traz região. Ela vem do catálogo por `places`, só para leitura.
+1. **Região:** o `journal()` da STORY-C-R1 não traz região. Ela vem do catálogo por `places`, só para leitura. O Dot confirmou que fica assim por enquanto.
 2. **Nome "Missões":** "Diário" já é o Diário do rancho.
-3. **"Abandonar":** palavra do pedido. O cartão da D03 usa "Largar"; falta escolher uma só.
+3. **"Abandonar":** vale para a interface nova, por decisão do Dot. A D03 não muda nesta tarefa.
 4. Missão disponível e ainda não aceita não entra na lista.
 5. Com recompensa esperando, Abandonar não aparece, igual à D03.
 6. Não há "parar de acompanhar"; acompanha-se outra no lugar.
