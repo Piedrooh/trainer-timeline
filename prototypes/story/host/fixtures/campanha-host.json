@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "id": "campanha-host",
+  "flags": ["ponte-aberta", "sino-tocou", "horta-viva"],
+  "chapters": [
+    {"id": "capitulo-teste-um", "title": "Capítulo de teste 1", "requires": {"quests": [], "flags": []}},
+    {"id": "capitulo-teste-dois", "title": "Capítulo de teste 2", "requires": {"quests": [], "flags": ["ponte-aberta", "sino-tocou"]}}
+  ],
+  "quests": [
+    {
+      "id": "main-ponte",
+      "revision": 1,
+      "kind": "main",
+      "chapterId": "capitulo-teste-um",
+      "title": "Principal de teste: ponte",
+      "requires": {"quests": [], "flags": []},
+      "repeatPolicy": "once",
+      "accept": {"targetId": "npc-guia", "mapId": "praca-teste"},
+      "steps": [
+        {"id": "ouvir", "type": "dialogue", "targets": ["npc-guia"], "mapId": "praca-teste", "requires": [], "text": "Ouvir o pedido"},
+        {"id": "olhar", "type": "inspect", "targets": ["tronco-oco"], "mapId": "mata-teste", "requires": ["ouvir"], "text": "Olhar o tronco"},
+        {"id": "corda", "type": "collect", "targets": ["corda-margem", "corda-funda"], "mapId": "mata-teste", "requires": ["ouvir"], "text": "Pegar uma corda"},
+        {"id": "consertar", "type": "interact", "targets": ["ponte-caida"], "mapId": "mata-teste", "requires": ["olhar", "corda"], "text": "Consertar a ponte"}
+      ],
+      "claim": {"targetId": "npc-guia", "mapId": "praca-teste"},
+      "rewards": [
+        {"id": "premio-ponte", "kind": "decorationUnlock", "itemId": "placa-da-ponte", "grant": "once"},
+        {"id": "premio-corda", "kind": "decorationUnlock", "itemId": "rolo-de-corda", "grant": "once"}
+      ],
+      "setsFlags": ["ponte-aberta"]
+    },
+    {
+      "id": "main-sino",
+      "revision": 1,
+      "kind": "main",
+      "chapterId": "capitulo-teste-um",
+      "title": "Principal de teste: sino",
+      "requires": {"quests": [], "flags": []},
+      "repeatPolicy": "once",
+      "accept": {"targetId": "npc-sineira", "mapId": "praca-teste"},
+      "steps": [
+        {"id": "olhar", "type": "inspect", "targets": ["tronco-oco"], "mapId": "mata-teste", "requires": [], "text": "Procurar o badalo"},
+        {"id": "tocar", "type": "interact", "targets": ["sino-antigo"], "mapId": "torre-teste", "requires": ["olhar"], "text": "Tocar o sino"}
+      ],
+      "claim": {"targetId": "npc-sineira", "mapId": "praca-teste"},
+      "rewards": [{"id": "premio-sino", "kind": "decorationUnlock", "itemId": "sino-pequeno", "grant": "once"}],
+      "setsFlags": ["sino-tocou"]
+    },
+    {
+      "id": "main-festa",
+      "revision": 1,
+      "kind": "main",
+      "chapterId": "capitulo-teste-dois",
+      "title": "Principal de teste: encerramento",
+      "requires": {"quests": [], "flags": []},
+      "repeatPolicy": "once",
+      "accept": {"targetId": "npc-guia", "mapId": "praca-teste"},
+      "steps": [{"id": "contar", "type": "dialogue", "targets": ["npc-sineira"], "mapId": "praca-teste", "requires": [], "text": "Contar à sineira"}],
+      "claim": {"targetId": "npc-guia", "mapId": "praca-teste"},
+      "rewards": [],
+      "setsFlags": []
+    },
+    {
+      "id": "side-horta",
+      "revision": 1,
+      "kind": "side",
+      "chapterId": null,
+      "title": "Secundária de teste: horta",
+      "requires": {"quests": [], "flags": []},
+      "repeatPolicy": "once",
+      "accept": {"targetId": "npc-guia", "mapId": "praca-teste"},
+      "steps": [
+        {"id": "sementes", "type": "collect", "targets": ["saco-sementes"], "mapId": "mata-teste", "requires": [], "text": "Achar sementes"},
+        {"id": "plantar", "type": "interact", "targets": ["canteiro"], "mapId": "praca-teste", "requires": ["sementes"], "text": "Plantar"}
+      ],
+      "claim": {"targetId": "npc-guia", "mapId": "praca-teste"},
+      "rewards": [{"id": "premio-horta", "kind": "decorationUnlock", "itemId": "vaso-florido", "grant": "once"}],
+      "setsFlags": ["horta-viva"]
+    },
+    {
+      "id": "side-ronda",
+      "revision": 1,
+      "kind": "side",
+      "chapterId": null,
+      "title": "Secundária repetível de teste: ronda",
+      "requires": {"quests": [], "flags": []},
+      "repeatPolicy": "repeatable",
+      "accept": {"targetId": "npc-guarda", "mapId": "praca-teste"},
+      "steps": [{"id": "lampiao", "type": "interact", "targets": ["lampiao"], "mapId": "praca-teste", "requires": [], "text": "Acender o lampião"}],
+      "claim": {"targetId": "npc-guarda", "mapId": "praca-teste"},
+      "rewards": [
+        {"id": "premio-ronda", "kind": "decorationUnlock", "itemId": "lampiao-decorativo", "grant": "once"},
+        {"id": "lembranca-ronda", "kind": "souvenir", "itemId": "fosforo-guardado", "grant": "perRun"}
+      ],
+      "setsFlags": []
+    },
+    {
+      "id": "side-espinhos",
+      "revision": 1,
+      "kind": "side",
+      "chapterId": null,
+      "title": "Secundária de teste: espinhos",
+      "requires": {"quests": [], "flags": []},
+      "repeatPolicy": "once",
+      "accept": {"targetId": "npc-pastora", "mapId": "praca-teste"},
+      "steps": [
+        {"id": "moita-a", "type": "interact", "targets": ["espinho-a"], "mapId": "mata-teste", "requires": [], "text": "Abrir a primeira moita"},
+        {"id": "moita-b", "type": "interact", "targets": ["espinho-b"], "mapId": "mata-teste", "requires": [], "text": "Abrir a segunda moita"},
+        {"id": "moita-c", "type": "interact", "targets": ["espinho-c"], "mapId": "mata-teste", "requires": [], "text": "Abrir a terceira moita"}
+      ],
+      "claim": {"targetId": "npc-pastora", "mapId": "praca-teste"},
+      "rewards": [{"id": "premio-espinhos", "kind": "decorationUnlock", "itemId": "cerca-viva", "grant": "once"}],
+      "setsFlags": []
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "pokeranch-story-host",
+  "version": "0.1.0",
+  "description": "Protótipo isolado: host de várias quests e corte V1/V2 (STORY-C)",
+  "private": true,
+  "type": "module",
+  "exports": "./index.js",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  }
+}
