@@ -26,7 +26,7 @@ const NAT={Lonely:'attack defense',Brave:'attack speed',Adamant:'attack special-
 const BASE={perto:28,pausa:.85,gap:2.9,seq:2,esq:.22,esp:1,aviso:1,anda:1,foge:.15,contra:.15,fim:0,finta:0,tonto:0,ritmo:0,sorte:0};
 function temper(nature){const n=Object.prototype.hasOwnProperty.call(NAT,nature)?nature:'Hardy',r={...BASE,...(NEUTRAL[n]||{})};if(NAT[n]){const [u,d]=NAT[n].split(' ');Object.assign(r,UP[u]);for(const k in DOWN[d])r[k]+=DOWN[d][k];}
  r.seq=clamp(r.seq,1,3);r.gap=Math.max(1.6,r.gap);r.esq=Math.max(.05,r.esq);r.contra=Math.max(0,r.contra);return r;}
-function natureMult(nature,k){const v=NAT[nature];if(!v)return 1;const [u,d]=v.split(' ');return k===u?1.1:k===d?.9:1;}
+function natureMult(nature,k){const v=Object.prototype.hasOwnProperty.call(NAT,nature)?NAT[nature]:'';if(!v)return 1;const [u,d]=v.split(' ');return k===u?1.1:k===d?.9:1;}
 
 /* Conta dos jogos (Bruno, 01/01: "Tem que ser balanceado com os jogos"): todos no nível 50, com os atributos oficiais, IV 31 e a Nature valendo 10%.
    Ninguém é aproximado: quem é forte nos jogos é forte aqui. VIDA só estica a luta, igual para os dois. Shedinja teria 1 de vida, e sem o Wonder Guard não lutaria */
@@ -211,7 +211,7 @@ class Battle{
  step(dt,input={}){
   if(this.result)return;if(!Number.isFinite(dt)||dt<=0||dt>.1001)throw Error('Invalid step');this.time+=dt;
   for(const f of this.p)if(f.lastDamage&&f.lastDamage.expires<this.time)f.lastDamage=null;
-  const p=this.p[0],o=this.p[1],vec=V(Number(input.dx)||0,Number(input.dy)||0);
+  const p=this.p[0],o=this.p[1],num=v=>Number.isFinite(+v)?clamp(+v,-1,1):0,vec=V(num(input.dx),num(input.dy));
   /* toque adiantado: vale por um instante, até a ação ser possível */
   const a=input.dash?{k:'dash',v:cp(vec)}:input.soco?{k:'soco'}:input.attack!=null?{k:'move',i:input.attack}:null;if(a)p.buf={...a,until:this.time+.17};
   if(p.buf){if(this.act(p,p.buf,vec))p.buf=null;else if(p.buf.until<this.time)p.buf=null;}

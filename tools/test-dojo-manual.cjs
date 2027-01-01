@@ -33,6 +33,8 @@ for(const [a,na,g,z,nz,min,max] of [['445','Jolly','earthquake','485','Hardy',26
  const b=new E.Battle(D,{player:a,enemy:z,playerNature:na,enemyNature:nz}),m=D.moves[g];assert.deepEqual([E.damage(m,b.p[0],b.p[1],D,85),E.damage(m,b.p[0],b.p[1],D,100)],[min,max],g+' de '+a);}
 assert.deepEqual(E.baseStats(D.species['445'],'Jolly'),{hp:183,attack:150,defense:115,'special-attack':90,'special-defense':105,speed:134},'Garchomp Jolly, nível 50');
 {const b=new E.Battle(D,{player:'57',enemy:'6',ai:false}),[p,o]=b.p,soma=[0,1,2].reduce((t,n)=>t+E.socoDamage(n,p,o,100),0),tackle=E.damage({...D.moves.tackle,type:'nada'},{...p,types:[]},o,D,100);assert(Math.abs(soma-tackle)<=2,'três socos valem um Tackle '+soma+' '+tackle);}
+/* entrada quebrada não estraga a luta: direção sem número, botão que não existe, Nature desconhecida */
+for(const nat of ['toString','__proto__','',undefined]){const b=new E.Battle(D,{player:'445',enemy:'130',playerNature:nat,enemyNature:nat,corpos:[NaN,1e9]});for(let i=0;i<600&&!b.result;i++)b.step(E.DT,{dx:[NaN,Infinity,1e9,'x',null][i%5],dy:[-Infinity,undefined,1][i%3],attack:[9,-1,null][i%3],dash:i%40===0});for(const p of b.p)assert([p.pos.x,p.pos.y,p.hp].every(Number.isFinite)&&E.inside(p.pos),'entrada quebrada '+nat);}
 /* ---- regras, uma a uma ---- */
 const faz=(p,o,m,mo,x={})=>{const b=new E.Battle(D,{player:p,enemy:o,playerMoves:m,enemyMoves:mo,ai:false,seed:44,...x});b.p[0].pos={x:348,y:232};b.p[1].pos={x:372,y:232};return b;},roda=(b,t,i={})=>{for(let k=0;k<Math.ceil(t/E.DT)&&!b.result;k++)b.step(E.DT,i);};
 { /* sequência: três golpes, o terceiro é mais forte e empurra */
