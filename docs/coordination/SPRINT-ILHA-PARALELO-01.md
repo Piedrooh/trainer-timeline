@@ -38,3 +38,9 @@ O objetivo é que três peças funcionem isoladamente e que Dot faça o adaptado
 
 ## Estado 
 Fable 01 lido pelo Dot (35b4fd3; dois commits, só documentos/ferramentas). Pontos Guardian são de fuga, não navegação geral. VM compartilhada e 1.695 contêineres Guardian são achados de estudo; tempo, dano, protocolo e semântica de nativas continuam hipóteses. Segunda rodada solicitada, ainda sem entrega. D01/D02/D03 briefings preparados para encaminhamento. Dot verifica a conformidade e resolve discrepâncias antes do candidato jogável.
+
+
+### Atualização 12h21 BRT
+Midas confirmou que encaminhou os quatro briefings. Dot iniciou a preparação do harness de integração em `codex/ilha-integration`, restrito a `prototypes/ilha/integration/**`. Os testes serão primeiro verificados com dados sintéticos, com casos positivos e negativos; execução contra módulos Duet só quando houver entregas revisadas. Não confundir mock aprovado com protótipo integrado aprovado.
+Fable reportou que dispõe das ROMs locais, mas não dos ZIPs; pode continuar com as ROMs e sinalizar o que não consegue reproduzir. Pediu ao mantenedor autorização para testes em emulador privado; recomendação do Dot: testar cadência em tela de título e combate quando autorizado e viável. Nenhuma autorização é presumida a partir da proposta do Fable.
+Glossário corrigido em [GAMEPLAY-STUDY](ranger-tools/GAMEPLAY-STUDY.md): fuga de Pokémon selvagens não é pathfinding geral. Não alterar o contrato de protótipo durante as entregas.
