@@ -15,8 +15,18 @@ export function readBody(body) {
   if (!isBits(mask)) return {error: 'bad-mask'};
   if (!isLevel(level)) return {error: 'bad-level'};
   if (skip !== null && !(skip instanceof Set)) return {error: 'bad-skip'};
-  if (extra !== null && !(Array.isArray(extra) && extra.every(isShape))) return {error: 'bad-extra'};
-  return {q: {radius, mask, level, skip, extra}};
+  let moving = null;
+  if (extra !== null) {
+    if (!Array.isArray(extra)) return {error: 'bad-extra'};
+    /* Por posição, porque `every` e `forEach` pulam buracos. A lista conferida é copiada: é ela que a consulta usa. */
+    moving = [];
+    for (let i = 0; i < extra.length; i++) {
+      const s = extra[i];
+      if (!isShape(s)) return {error: 'bad-extra'};
+      moving.push(s);
+    }
+  }
+  return {q: {radius, mask, level, skip, extra: moving}};
 }
 
 export function counts(q, s) {

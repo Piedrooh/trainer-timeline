@@ -26,7 +26,10 @@ export function compileShape(source) {
   const thin = source.segment !== undefined;
   need(thin !== (source.points !== undefined), 'bad-shape', id + ': use points ou segment');
   let points = thin ? source.segment : source.points;
-  need(Array.isArray(points) && (thin ? points.length === 2 : points.length >= 3) && points.length <= MAX_POINTS, 'bad-points', id);
+  need(Array.isArray(points) && points.length <= MAX_POINTS, 'bad-points', id);
+  /* Array.from troca buraco por undefined, que a conferência recusa. */
+  points = Array.from(points);
+  need(thin ? points.length === 2 : points.length >= 3, 'bad-points', id);
   need(points.every((p) => isPoint(p) && Math.abs(p.x) <= LIMIT && Math.abs(p.y) <= LIMIT), 'bad-points', id);
   points = points.map(({x, y}) => ({x, y}));
 
@@ -78,7 +81,7 @@ export function compileShape(source) {
 
 /* Peças vindas de uma grade de caracteres: cada letra da legenda é uma peça ou `null` (vazio). */
 function readCells({rows, legend}, cols, count, cell) {
-  need(Array.isArray(rows) && rows.length === count && rows.every((r) => typeof r === 'string' && r.length === cols),
+  need(Array.isArray(rows) && rows.length === count && Array.from(rows).every((r) => typeof r === 'string' && r.length === cols),
     'bad-rows', 'a grade precisa de ' + count + ' linhas de ' + cols);
   need(legend !== null && typeof legend === 'object', 'bad-legend');
   const list = [];

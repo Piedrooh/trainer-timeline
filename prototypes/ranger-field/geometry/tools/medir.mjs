@@ -64,3 +64,16 @@ console.log(`Node ${process.version}, ${process.platform} ${process.arch}, ${cpu
 console.log(`Mundo: ${COLS} × ${ROWS} células, ${world.shapes.length} peças, montado em ${f(built, 1)} ms. ${STEPS} passos por linha.`);
 console.log('| Corpos | px por passo | Passo, mediana | p95 | Pior | Por corpo | Encostando | Células | Peças |\n|---|---|---|---|---|---|---|---|---|');
 for (const distance of [1.5, 16, 200]) for (const actors of [100, 500]) run(actors, distance);
+
+/* Quem começa apertado custa mais: é medido de novo a cada trecho curto até caber. */
+const hall = createWorld({width: 640, height: 320, cells: {rows: Array.from({length: 20}, (_, i) => (i === 10 ? '#' : '.').repeat(40)), legend: {'.': null, '#': 'full'}}});
+console.log('\n| Um corpo de raio 7 ao lado de uma parede reta | px por passo | Tempo |\n|---|---|---|');
+for (const [name, y, distance, n] of [['com espaço', 100, 1.5, 20000], ['2 px da parede (apertado)', 158, 1.5, 4000], ['2 px da parede (apertado)', 158, 90, 200]]) {
+  const all = [];
+  for (let round = 0; round < 9; round++) {
+    const start = performance.now();
+    for (let i = 0; i < n; i++) moveCircle(hall, {radius: 7}, {x: 50 + i % 200, y}, {x: distance, y: 0});
+    all.push((performance.now() - start) * 1000 / n);
+  }
+  console.log(['', name, distance, f(at(all, 0.5), 1) + ' µs', ''].join(' | ').trim());
+}

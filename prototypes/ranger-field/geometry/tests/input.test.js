@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {clearanceAt, createWorld, moveCircle, sweepCircle} from '../index.js';
+import {clearanceAt, compileShape, createWorld, moveCircle, sweepCircle} from '../index.js';
 import {open} from './helpers.js';
 
 const w = open(10, 10, [{id: 'muro', points: [{x: 80, y: 0}, {x: 96, y: 0}, {x: 96, y: 160}, {x: 80, y: 160}]}]);
@@ -47,4 +47,51 @@ test('a mesma pergunta dá sempre a mesma resposta, bit a bit, em outro mundo ig
     const d = {x: Math.cos(i) * 77, y: Math.sin(i) * 77};
     assert.deepEqual(moveCircle(w, body, from, d), moveCircle(again, body, from, d));
   }
+});
+
+test('extra esparso ou inválido é recusado sem lançar, e nunca devolve posição ruim', () => {
+  const npc = compileShape({id: 'npc', points: [{x: 50, y: 30}, {x: 60, y: 30}, {x: 60, y: 50}]});
+  const hole = [npc, npc, npc];
+  delete hole[1];
+  const broken = [npc];
+  Object.defineProperty(broken, 0, {get() { throw new Error('lido'); }});
+  const {proxy, revoke} = Proxy.revocable([], {});
+  revoke();
+  const lists = [[, ], new Array(3), hole, Object.assign([npc], {length: 2}), new Array(4294967295), [null], [undefined], [npc, null], [{...npc}], ['npc'], [NaN], [[npc]], {0: npc, length: 1}, new Set([npc]), 'npc', 7, true];
+  for (const extra of lists) {
+    for (const fn of [moveCircle, sweepCircle]) {
+      const r = fn(w, {...body, extra}, from, delta);
+      assert.deepEqual([r.status, r.reason, r.x, r.y], ['invalid', 'bad-extra', 40, 40]);
+    }
+    const c = clearanceAt(w, {...body, extra}, from);
+    assert.deepEqual([c.status, c.reason, c.fits], ['invalid', 'bad-extra', false]);
+  }
+  for (const extra of [broken, proxy]) for (const fn of [moveCircle, sweepCircle, clearanceAt]) assert.deepEqual([fn(w, {...body, extra}, from, delta).status, fn(w, {...body, extra}, from, delta).reason], ['invalid', 'bad-input']);
+  /* Lista que muda depois de conferida: vale o que foi conferido. */
+  const shifty = [npc];
+  let reads = 0;
+  Object.defineProperty(shifty, 0, {get: () => (reads++ ? null : npc)});
+  assert.equal(moveCircle(w, {...body, extra: shifty}, from, {x: 9, y: 0}).contacts[0].id, 'npc');
+  assert.equal(moveCircle(w, {...body, extra: []}, from, delta).status, 'free');
+  assert.ok(moveCircle(w, {...body, extra: [npc]}, from, {x: 9, y: 0}).contacts.length > 0);
+});
+
+test('posição recusada volta como null, nunca NaN, infinito ou texto', () => {
+  for (const p of [null, undefined, {}, {x: NaN, y: 1}, {x: '1', y: 1}, {x: 1, y: Infinity}, {get x() { throw new Error('lido'); }, y: 1}]) {
+    for (const fn of [moveCircle, sweepCircle]) {
+      const r = fn(w, body, p, delta);
+      assert.deepEqual([r.status, r.x, r.y], ['invalid', null, null]);
+    }
+  }
+});
+
+test('buraco em points, segment ou rows é erro de montagem, não peça que some', () => {
+  const a = {x: 0, y: 0};
+  const b = {x: 20, y: 0};
+  const c = {x: 0, y: 20};
+  assert.throws(() => compileShape({id: 'p', points: [a, b, , c]}), {name: 'GeometryError', code: 'bad-points'});
+  assert.throws(() => compileShape({id: 'p', points: new Array(3)}), {code: 'bad-points'});
+  assert.throws(() => compileShape({id: 'p', segment: [a, , ]}), {code: 'bad-points'});
+  assert.throws(() => createWorld({width: 32, height: 32, cells: {rows: ['##', , ], legend: {'#': 'full'}}}), {code: 'bad-rows'});
+  assert.throws(() => createWorld({width: 32, height: 32, shapes: [, ]}), {code: 'bad-shape'});
 });

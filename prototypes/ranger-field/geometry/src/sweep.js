@@ -2,7 +2,7 @@
    O instante do contato sai de uma conta direta, não de passos curtos, então distância nenhuma pula uma parede.
 
    Regra única do arquivo: uma parede só barra se o trecho levaria o centro para mais perto dela do que
-   `gap - slack`. Quem anda encostado e paralelo não é barrado, nem na emenda entre duas peças. */
+   `gap - slack`, onde `gap` é a folga daquela parede. Quem anda encostado e paralelo não é barrado, nem na emenda entre duas peças. */
 import {MAX_DELTA, SKIN, SLOP, TINY, isPoint} from './common.js';
 import {counts, readBody} from './query.js';
 import {isWorld} from './world.js';
@@ -12,51 +12,91 @@ const PAD = 1 / 64;
 
 /* ---- Distância ---- */
 
-/* Distância do ponto à peça; 0 quando o ponto está dentro dela. */
-function distanceTo(s, x, y) {
+/* Distância do ponto à peça (0 quando está dentro dela) e a normal da parede nesse lugar. */
+function nearest(s, x, y) {
   if (s.n > 2) {
     let inside = true;
     for (let i = 0; i < s.n && inside; i++) inside = (x - s.px[i]) * s.nx[i] + (y - s.py[i]) * s.ny[i] <= 0;
-    if (inside) return 0;
+    if (inside) return {d: 0, nx: 0, ny: 0};
   }
-  let best = Infinity;
+  let d = Infinity;
+  let nx = 0;
+  let ny = 0;
   for (let i = 0; i < s.n; i++) {
     const rx = x - s.px[i];
     const ry = y - s.py[i];
-    const u = Math.min(s.len[i], Math.max(0, rx * s.ex[i] + ry * s.ey[i]));
-    best = Math.min(best, Math.hypot(rx - s.ex[i] * u, ry - s.ey[i] * u));
+    const along = rx * s.ex[i] + ry * s.ey[i];
+    const u = Math.min(s.len[i], Math.max(0, along));
+    const qx = rx - s.ex[i] * u;
+    const qy = ry - s.ey[i] * u;
+    const far = Math.hypot(qx, qy);
+    if (far >= d) continue;
+    d = far;
+    /* De frente para o lado, a normal é a dele, sem arredondar; na ponta, aponta do vértice para o centro. */
+    const face = along === u && qx * s.nx[i] + qy * s.ny[i] > 0;
+    nx = face ? s.nx[i] : qx / far;
+    ny = face ? s.ny[i] : qy / far;
   }
-  return best;
+  return {d, nx, ny};
 }
 
-/* Distância até a parede mais próxima, ou `max` se não houver nenhuma antes disso. A borda do mundo conta como parede. */
-export function clearance(world, q, x, y, max) {
-  let best = Math.max(0, Math.min(max, x, y, world.width - x, world.height - y));
-  const look = (s) => {
-    if (counts(q, s)) best = Math.min(best, distanceTo(s, x, y));
-  };
+/* Passa por toda peça que conta e tem alguma célula a até `reach` do ponto. Uma peça pode vir mais de uma vez. */
+function around(world, q, x, y, reach, visit) {
   const {cellSize: cell, cols, rows, bins} = world;
-  const reach = best;
   const c1 = Math.min(cols - 1, Math.floor((x + reach) / cell));
   const r1 = Math.min(rows - 1, Math.floor((y + reach) / cell));
   for (let cy = Math.max(0, Math.floor((y - reach) / cell)); cy <= r1; cy++) {
     for (let cx = Math.max(0, Math.floor((x - reach) / cell)); cx <= c1; cx++) {
       const bin = bins[cy * cols + cx];
-      if (bin) for (const s of bin) look(s);
+      if (bin) for (const s of bin) if (counts(q, s)) visit(s);
     }
   }
-  if (q.extra) for (const s of q.extra) look(s);
+  if (q.extra) for (const s of q.extra) if (counts(q, s)) visit(s);
+}
+
+const borders = (world, x, y) => [{d: x, nx: 1, ny: 0}, {d: world.width - x, nx: -1, ny: 0}, {d: y, nx: 0, ny: 1}, {d: world.height - y, nx: 0, ny: -1}];
+
+/* Distância até a parede mais próxima, ou `max` se não houver nenhuma antes disso. A borda do mundo conta como parede. */
+export function clearance(world, q, x, y, max) {
+  let best = Math.max(0, Math.min(max, x, y, world.width - x, world.height - y));
+  around(world, q, x, y, best, (s) => { best = Math.min(best, nearest(s, x, y).d); });
   return best;
 }
 
-/* Quanto o corpo pode chegar perto das paredes neste movimento.
-   Normal: raio + SKIN. Se ele já começa mais perto que isso, vale a distância que tem agora: pode sair e
-   andar ao lado, nunca entrar mais. Nada o empurra, então também não há salto. */
-export function startGap(world, q, x, y) {
+/* ---- Folga de cada parede ---- */
+
+/* Folga igual para todas as paredes. */
+const even = (want, slack) => ({want, slack, fronts: null});
+
+/* Folga para quem está mais perto que o normal de alguma parede. Cada parede em que ele já está encostado demais
+   vale a distância de agora: pode sair e andar ao lado, nunca entrar mais. O resto da mesma parede (peças que não
+   passam da frente dela) vale o mesmo, para a emenda não prender. Qualquer outra parede cobra o raio inteiro. */
+function tight(world, q, x, y) {
   const want = q.radius + SKIN;
-  const c = clearance(world, q, x, y, want);
-  if (c >= want - SLOP) return {gap: want, slack: SLOP, distance: c};
-  return {gap: c, slack: TINY, distance: c};
+  const fronts = borders(world, x, y).filter((f) => f.d < want);
+  around(world, q, x, y, want, (s) => {
+    const f = nearest(s, x, y);
+    if (f.d < want) fronts.push(f);
+  });
+  let c = want;
+  for (const f of fronts) {
+    c = Math.min(c, f.d);
+    f.at = (x - f.nx * f.d) * f.nx + (y - f.ny * f.d) * f.ny;
+  }
+  return {want, slack: TINY, fronts, c};
+}
+
+const behind = (s, f) => {
+  for (let i = 0; i < s.n; i++) if (s.px[i] * f.nx + s.py[i] * f.ny - f.at > SLOP) return false;
+  return true;
+};
+
+function gapOf(room, s) {
+  let gap = room.want;
+  if (room.fronts === null) return gap;
+  /* Uma peça convexa nunca passa da própria frente, então a regra vale também para a peça em que ele encosta. */
+  for (const f of room.fronts) if (f.d < gap && behind(s, f)) gap = f.d;
+  return gap;
 }
 
 /* ---- Contato ---- */
@@ -79,8 +119,9 @@ function offer(best, t, nx, ny, x, y, id, feature, vn) {
   best.feature = feature;
 }
 
-function hitShape(best, s, x, y, dx, dy, size, gap, slack) {
-  const deep = gap - slack;
+function hitShape(best, s, x, y, dx, dy, size, room) {
+  const gap = gapOf(room, s);
+  const deep = gap - room.slack;
   for (let i = 0; i < s.n; i++) {
     const rx = x - s.px[i];
     const ry = y - s.py[i];
@@ -128,29 +169,28 @@ function hitShape(best, s, x, y, dx, dy, size, gap, slack) {
   }
 }
 
-function hitEdgeOfWorld(best, world, x, y, dx, dy, gap, slack) {
-  const side = (s0, vn, nx, ny, id) => {
-    if (vn < 0 && s0 + vn < gap - slack) offer(best, Math.max(0, (gap - s0) / vn), nx, ny, null, null, id, 'side', vn);
-  };
-  side(x, dx, 1, 0, 'world-w');
-  side(world.width - x, -dx, -1, 0, 'world-e');
-  side(y, dy, 0, 1, 'world-n');
-  side(world.height - y, -dy, 0, -1, 'world-s');
-  if (best.px === null) {
-    best.px = x + dx * best.t - best.nx * gap;
-    best.py = y + dy * best.t - best.ny * gap;
-  }
+const BORDER = ['world-w', 'world-e', 'world-n', 'world-s'];
+
+function hitEdgeOfWorld(best, world, x, y, dx, dy, room) {
+  borders(world, x, y).forEach(({d, nx, ny}, i) => {
+    const gap = room.fronts === null ? room.want : Math.min(room.want, d);
+    const vn = dx * nx + dy * ny;
+    if (vn < 0 && d + vn < gap - room.slack) {
+      const t = Math.max(0, (gap - d) / vn);
+      offer(best, t, nx, ny, x + dx * t - nx * gap, y + dy * t - ny * gap, BORDER[i], 'side', vn);
+    }
+  });
 }
 
 /* Primeiro contato do centro indo de (x, y) por (dx, dy), ou null. Visita só as células por onde o círculo
    passa, na ordem do caminho, e para assim que o contato achado vem antes da próxima coluna. */
-export function cast(world, q, x, y, dx, dy, gap, slack, probe) {
+function cast(world, q, x, y, dx, dy, room, probe) {
   const size = Math.hypot(dx, dy);
   const best = {t: Infinity, vn: 0, nx: 0, ny: 0, px: 0, py: 0, id: null, feature: null};
-  hitEdgeOfWorld(best, world, x, y, dx, dy, gap, slack);
+  hitEdgeOfWorld(best, world, x, y, dx, dy, room);
   const test = (s) => {
     if (probe) probe.shapes++;
-    if (counts(q, s)) hitShape(best, s, x, y, dx, dy, size, gap, slack);
+    if (counts(q, s)) hitShape(best, s, x, y, dx, dy, size, room);
   };
   if (q.extra) for (const s of q.extra) test(s);
 
@@ -158,7 +198,7 @@ export function cast(world, q, x, y, dx, dy, gap, slack, probe) {
   const wide = Math.abs(dx) >= Math.abs(dy);
   /* a = eixo em que o caminho anda mais; b = o outro. */
   const [a0, da, na, b0, db, nb] = wide ? [x, dx, cols, y, dy, world.rows] : [y, dy, world.rows, x, dx, cols];
-  const pad = gap + PAD;
+  const pad = room.want + PAD;
   const step = da < 0 ? -1 : 1;
   const clamp = (v, n) => Math.min(n - 1, Math.max(0, v));
   const end = clamp(Math.floor((a0 + da + step * pad) / cell), na);
@@ -181,14 +221,80 @@ export function cast(world, q, x, y, dx, dy, gap, slack, probe) {
   return best.t <= 1 ? best : null;
 }
 
+/* ---- Trecho reto, com saída de aperto ---- */
+
+/* Menor e maior avanço antes de medir de novo, enquanto ele está apertado. */
+const RECOVER_MIN = 1 / 16;
+const RECOVER_MAX = 1 / 4;
+/* Quantas vezes uma chamada mede de novo: garante ao menos 128 px de saída. Depois para e avisa. */
+const RECOVER_LIMIT = 2048;
+
+/* Começo de uma chamada: distância até a parede mais próxima, e a conta das medidas dela inteira.
+   `room` é a folga normal (raio + SKIN), ou a distância exata de quem foi posto entre o raio e ela, como uma
+   posição arredondada: o raio dele já cabe, então não está apertado. Fica null enquanto o raio não couber. */
+export function startTrip(world, q, x, y) {
+  const want = q.radius + SKIN;
+  const distance = clearance(world, q, x, y, want);
+  let room = null;
+  if (distance >= want - SLOP) room = even(want, SLOP);
+  else if (distance >= q.radius - SLOP) room = even(distance, TINY);
+  return {distance, room, left: RECOVER_LIMIT};
+}
+
+/* Vai de (x, y) por (dx, dy) até o fim ou o primeiro contato.
+   Com espaço, é uma varredura só. Apertado, avança em trechos curtos, menores que o que falta para caber (antes disso
+   ele não tem como sair do aperto), e mede de novo. Assim o raio inteiro volta no meio do caminho, e um movimento longo encontra as
+   mesmas paredes que vários curtos.
+   Devolve {x, y, t, hit, cut}: fração andada, contato ou null, e se parou por limite de medidas. */
+export function travel(world, q, trip, x, y, dx, dy, probe) {
+  const size = Math.hypot(dx, dy);
+  let gone = 0;
+  for (;;) {
+    let room = trip.room;
+    let part = size - gone;
+    let last = true;
+    if (room === null) {
+      const now = tight(world, q, x, y);
+      if (now.c >= now.want - SLOP) room = trip.room = even(now.want, SLOP);
+      else {
+        if (trip.left-- === 0) return {x, y, t: gone / size, hit: null, cut: true};
+        room = now;
+        const step = Math.min(RECOVER_MAX, Math.max(RECOVER_MIN, now.want - now.c));
+        last = step >= part;
+        if (!last) part = step;
+      }
+    }
+    const k = gone === 0 && last ? 1 : part / size;
+    const hit = cast(world, q, x, y, dx * k, dy * k, room, probe);
+    const t = hit ? hit.t : 1;
+    x += dx * k * t;
+    y += dy * k * t;
+    if (hit || last) return {x, y, t: hit ? (gone === 0 && last ? t : (gone + part * t) / size) : 1, hit, cut: false};
+    gone += part;
+  }
+}
+
 /* ---- Consultas prontas ---- */
 
 /* Confere mundo, corpo, ponto e, se `moves`, deslocamento. Devolve {q} ou {error}; nunca lança. */
 export function readQuery(world, body, from, delta, moves = true) {
-  if (!isWorld(world)) return {error: 'bad-world'};
-  if (!isPoint(from)) return {error: 'bad-position'};
-  if (moves && !(isPoint(delta) && Math.abs(delta.x) <= MAX_DELTA && Math.abs(delta.y) <= MAX_DELTA)) return {error: 'bad-delta'};
-  return readBody(body);
+  try {
+    if (!isWorld(world)) return {error: 'bad-world'};
+    if (!isPoint(from)) return {error: 'bad-position'};
+    if (moves && !(isPoint(delta) && Math.abs(delta.x) <= MAX_DELTA && Math.abs(delta.y) <= MAX_DELTA)) return {error: 'bad-delta'};
+    return readBody(body);
+  } catch {
+    /* Só chega aqui um objeto que lança ao ser lido. */
+    return {error: 'bad-input'};
+  }
+}
+
+/* Posição que volta numa recusa: a própria, se for um ponto de verdade; senão null. Nunca NaN nem texto. */
+export function samePlace(from) {
+  try {
+    if (isPoint(from)) return {x: from.x, y: from.y};
+  } catch { /* objeto que lança ao ser lido */ }
+  return {x: null, y: null};
 }
 
 export const contactOf = (hit, x, y) => ({id: hit.id, feature: hit.feature, normal: {x: hit.nx, y: hit.ny}, point: {x: hit.px, y: hit.py}, at: {x, y}});
@@ -206,15 +312,17 @@ export function clearanceAt(world, body, from, max = 64) {
 export function sweepCircle(world, body, from, delta) {
   const {q, error} = readQuery(world, body, from, delta);
   const zero = {x: 0, y: 0};
-  if (error) return {status: 'invalid', reason: error, x: from?.x ?? null, y: from?.y ?? null, t: 0, contact: null, remaining: zero, slide: zero};
+  if (error) return {status: 'invalid', reason: error, ...samePlace(from), t: 0, contact: null, remaining: zero, slide: zero};
   const {x, y} = from;
-  const {gap, slack, distance} = startGap(world, q, x, y);
-  if (distance <= TINY) return {status: 'inside', reason: null, x, y, t: 0, contact: null, remaining: {x: delta.x, y: delta.y}, slide: zero};
-  const hit = Math.hypot(delta.x, delta.y) <= TINY ? null : cast(world, q, x, y, delta.x, delta.y, gap, slack);
-  if (!hit) return {status: 'free', reason: null, x: x + delta.x, y: y + delta.y, t: 1, contact: null, remaining: zero, slide: zero};
-  const at = {x: x + delta.x * hit.t, y: y + delta.y * hit.t};
-  const remaining = {x: delta.x * (1 - hit.t), y: delta.y * (1 - hit.t)};
-  const vn = remaining.x * hit.nx + remaining.y * hit.ny;
-  return {status: 'hit', reason: null, ...at, t: hit.t, contact: contactOf(hit, at.x, at.y), remaining,
-    slide: {x: remaining.x - hit.nx * vn, y: remaining.y - hit.ny * vn}};
+  const trip = startTrip(world, q, x, y);
+  if (trip.distance <= TINY) return {status: 'inside', reason: null, x, y, t: 0, contact: null, remaining: {x: delta.x, y: delta.y}, slide: zero};
+  if (Math.hypot(delta.x, delta.y) <= TINY) return {status: 'free', reason: null, x, y, t: 1, contact: null, remaining: zero, slide: zero};
+  const leg = travel(world, q, trip, x, y, delta.x, delta.y);
+  const at = {x: leg.x, y: leg.y};
+  if (!leg.hit && !leg.cut) return {status: 'free', reason: null, ...at, t: 1, contact: null, remaining: zero, slide: zero};
+  const remaining = {x: delta.x * (1 - leg.t), y: delta.y * (1 - leg.t)};
+  if (leg.cut) return {status: 'limit', reason: null, ...at, t: leg.t, contact: null, remaining, slide: remaining};
+  const {nx, ny} = leg.hit;
+  const vn = remaining.x * nx + remaining.y * ny;
+  return {status: 'hit', reason: null, ...at, t: leg.t, contact: contactOf(leg.hit, leg.x, leg.y), remaining, slide: {x: remaining.x - nx * vn, y: remaining.y - ny * vn}};
 }
