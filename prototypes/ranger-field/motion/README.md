@@ -1,11 +1,11 @@
-# Movimento de campo (FIELD-B, revisão R1)
+# Movimento de campo (FIELD-B, revisão R2)
 
 Protótipo isolado do sprint paralelo 02. É JavaScript puro em módulos ES: sem tela, sem rede, sem salvamento, sem dependências e sem ligação com o rancho. Tudo aqui é original, com mapas sintéticos em células de 16 px. Nenhum dado, código ou arte dos jogos Ranger foi usado, e nenhum número daqui foi medido neles.
 
 - **Branch:** `duet/ranger-field-motion`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `d235457f646c0be0a06ded43e5ed590e02dfbecf` (o commit seguinte só põe este SHA no README)
-- **Entrega anterior:** `6917916f3c2e7a727a0dbb27e0f7dc849c2eadc4`
+- **Código e testes:** commit `@@SHA@@` (o commit seguinte só põe este SHA no README)
+- **Entregas anteriores:** `6917916f3c2e7a727a0dbb27e0f7dc849c2eadc4` e a R1 em `b3774d39cce14c19a0ab1aae265b049e8ec2e32f`
 - **Contrato:** `docs/coordination/SPRINT-FIELD-PARALELO-02.md` e `FIELD-B-C-INTEGRACAO-REVISAO.md`, na branch `coordination/pokeranch`
 
 ## Rodar os testes
@@ -16,7 +16,7 @@ Na raiz do repositório, com Node 22 ou mais novo e sem instalar nada:
 node --test "prototypes/ranger-field/motion/tests/*.test.js"
 ```
 
-Resultado com Node 22.24: 103 testes, 103 passaram. São os 73 da primeira entrega, sem nenhuma linha alterada, e 30 novos.
+Resultado com Node 22.24: 127 testes, 127 passaram. São os 103 da R1, sem nenhuma linha alterada, e 24 da R2: 14 da consulta de interação e 10 das três travas.
 
 | Arquivo | O que prova |
 |---|---|
@@ -29,11 +29,13 @@ Resultado com Node 22.24: 103 testes, 103 passaram. São os 73 da primeira entre
 | `companion.test.js` | Trilha, desvio, espera, porta, água |
 | `evacuation.test.js` | Retorno seguro: ilhotas, mapas sem portas, outra porta fechada, save restaurado, 40 lagos sorteados |
 | `gates.test.js` | Habilidade e etapas separadas, portão fechado sem resposta do host, escadas repetidas, entradas inválidas |
+| `interaction.test.js` | `clearInteractionPath`: paredes, diagonais, quinas, níveis, portas, retorno, e 4000 pares conferidos por outro cálculo |
+| `hardening.test.js` | R2: obstáculo mexido de dentro do portão, promessa rejeitada, `safePoints` inválidos |
 | `random-walk.test.js` | 60 passeios sorteados, com todas as regras conferidas a cada quadro |
 
-O fiscal de colisão dos testes (`tests/helpers.js`) lê a fixture por conta própria, sem usar nada de `src/`. Também quebrei o código de propósito em mais de 40 pontos, somando as duas entregas. Onde nenhum teste reclamou, acrescentei um teste ou tirei o código que sobrava; restaram três atalhos internos que não mudam o resultado.
+O fiscal de colisão dos testes (`tests/helpers.js`) lê a fixture por conta própria, sem usar nada de `src/`. Também quebrei o código de propósito em mais de 50 pontos, somando as entregas. Onde nenhum teste reclamou, acrescentei um teste ou tirei o código que sobrava; restaram três atalhos internos que não mudam o resultado.
 
-As contraprovas do Dot (`field-b-probes.mjs` em `b4e4692`) rodaram sem mudança: eram 10 certas e 4 falhas, agora são 14 certas. O harness genérico dele continua em 5 certas, 4 falhas e 12 puladas; ele já registrou que essas 4 vêm do teto de 0,25 s por tick, e não da física.
+As contraprovas do Dot (`field-b-probes.mjs` em `b4e4692`) rodaram sem mudança: eram 10 certas e 4 falhas na primeira entrega, agora são 14 certas. As 6 extras dele sobre a R1 (`field-b-r1-extra.mjs`) também passam. O harness genérico dele continua em 5 certas, 4 falhas e 12 puladas; ele já registrou que essas 4 vêm do teto de 0,25 s por tick, e não da física.
 
 **Não testado:** navegador, celular, toque real, a junção com FIELD-A e FIELD-C, e qualquer comparação com o movimento dos jogos Ranger.
 
@@ -71,7 +73,8 @@ renderer.draw(field.snapshotView());
 | `moveTo({x, y})` ou `moveTo({doorId})` | Toque: anda até lá. `complete: false` quer dizer que só chega perto |
 | `cancelMove()` | Para o caminho do toque |
 | `setAbilities(lista)` | Troca as habilidades confirmadas. Só o host chama |
-| `setBlocker(id, {x, y, w, h}, mapId?)` | Põe ou move um obstáculo (NPC, pedra). `null` tira |
+| `setBlocker(id, {x, y, w, h}, mapId?)` | Põe ou move um obstáculo (NPC, pedra). `null` tira. De dentro da resposta do portão, tudo responde `busy` |
+| `clearInteractionPath({mapId, from, to, targetId})` | `true` se dá para interagir daqui até ali. `from` e `to` são pés: `{x, y, level}` |
 | `regroupCompanion()` | Junta o companheiro ao treinador. Só a pedido do host |
 | `snapshotView()` | Estado para desenhar, no formato do contrato |
 | `status()` | Habilidades, `returnPermit`, `returnPath` (células do corredor), `returnDoorId` e caminho atual |
@@ -93,7 +96,14 @@ Erro de montagem lança `FieldError` com `code`. Entrada ruim durante o jogo nun
 - **Retorno seguro:** se, ao perder uma habilidade já confirmada, não há caminho a pé e por portas abertas até o chão normal, abre um corredor até lá: o caminho mais curto e o de volta por onde veio, com uma célula de folga na água. Outras ilhas ficam fechadas. Quando o único caminho passa por uma delas, dá para atravessar, mas a porta dela não abre.
 - **Save restaurado:** dentro da água ou numa ilha cercada só por água, a volta abre sozinha. Nos outros casos o núcleo não adivinha: passe `start.restored: true` se o save foi feito com `returnPermit` ativo ou se a habilidade sumiu depois, e `start.returnDoorId` com o valor que estava em `status()`.
 - **Saída não herda a entrada:** quem entrou cumprindo o requisito volta sempre pela mesma porta, mesmo sem ele. Ao sair, a entrada pede tudo de novo. As outras portas do lugar não mudam.
-- **Portão de missão:** sem callback, com erro, promessa ou qualquer resposta diferente de `true`, fica fechado. Enquanto a pessoa empurra, a pergunta se repete a cada 0,5 s e nada fica guardado. De dentro da resposta não dá para mexer no campo.
+- **Portão de missão:** sem callback, com erro, promessa ou qualquer resposta diferente de `true`, fica fechado. Promessa nunca abre, nem quando termina em `true`; se for rejeitada, a falha é consumida e não vira erro solto na página. Enquanto a pessoa empurra, a pergunta se repete a cada 0,5 s e nada fica guardado. De dentro da resposta não dá para mexer no campo.
+- **Interação:** `clearInteractionPath` traça a linha entre os dois pés, com 2 px de folga de cada lado. A conta é exata e não muda nada no campo.
+  - Barram: parede, objeto sólido, obstáculo móvel, atalho fechado, penhasco, lateral de escada e a soleira de uma porta fechada (o lado do `trigger` na direção `enter`).
+  - Não barram: água funda, grama, copa e camada. Alvo na água ou do outro lado dela precisa de `requiresAbility`, que o host confere.
+  - Os dois pés precisam estar no mesmo nível, e o nível informado precisa ser o do mapa naquele ponto.
+  - O corpo do próprio alvo (obstáculo ou objeto com o mesmo `targetId`) não conta, desde que o pé do alvo esteja nele.
+  - Enquanto `returnPermit` não estiver vazio, a resposta é sempre `false`, também para alvo sem requisito.
+  - Distância não entra na conta: o alcance é do host. Pergunta inválida responde `false`, sem lançar.
 - **Portas:** abrem ao empurrar na direção `enter` com o pé no `trigger`. Depois de chegar há 0,25 s de espera, e a porta de chegada só abre de novo se a direção for solta ou mudada. O resto do tick é descartado. Toda porta precisa de volta, e toda chegada precisa estar livre: senão o mundo é recusado.
 - **Toque:** A* comum em 8 direções. Se o caminho fecha, recalcula de onde o pé está; sem rota, espera e depois termina como `blocked`.
 - **Companheiro:** anda pela trilha real do treinador, com colisão. Não bloqueia o treinador. Se a trilha fecha, procura outro caminho; sem nenhum, espera (`waiting: true`). Ao trocar de mapa ele chega no mesmo ponto que o treinador e fica com `together: true` até andar.
@@ -108,14 +118,17 @@ Erro de montagem lança `FieldError` com `code`. Entrada ruim durante o jogo nun
 - `access`: material → habilidade
 - `objects`: `solid` em pixels, livre da grade, e `requiresAbility` opcional
 - `doors`: `trigger`, `enter`, `arrival`, `to`, e opcionais `requiresAbility` (texto) e `requiresSteps` (lista)
-- `safePoints`: opcional, pontos de chão normal. Vale declarar quando o maior chão do mapa não é o certo
+- `safePoints`: opcional, pontos de chão normal. Vale declarar quando o maior chão do mapa não é o certo. São conferidos ao abrir, como se ninguém tivesse habilidade nem etapa; ponto ruim recusa o mapa com `bad-world` e diz qual é:
+  - a base de quem joga precisa caber inteira ali: fora de parede, objeto sólido, borda, água funda e atalho fechado;
+  - ilha cercada de água não serve;
+  - trecho separado do chão principal só serve com uma porta livre nele. Num mapa sem nenhuma porta livre, a margem declarada vale, desde que só a água (ou outro material com habilidade) separe as duas; bolsão fechado por parede não
 
 Os códigos são nossos. Nada foi deduzido dos bytes de colisão ou atributos dos jogos.
 
 ## Para a integração
 
-1. **`returnPermit` não é habilidade.** Enquanto a lista não estiver vazia, o adaptador deve barrar item, missão e qualquer interação, inclusive com alvos sem requisito. O evento `return-permit` avisa quando muda.
-2. **`clearInteractionPath` não está aqui.** A FIELD-C-R1 pede ao mundo essa consulta de parede entre os pés e o alvo. Ela não estava na lista da R1 do movimento, e sem ela o host recusa todos os alvos.
+1. **`returnPermit` não é habilidade.** Enquanto a lista não estiver vazia, `clearInteractionPath` recusa tudo. O adaptador só precisa repassar a consulta ao host.
+2. **`clearInteractionPath`** usa o mesmo formato da FIELD-C-R1 e pode ser ligada direto: `world.clearInteractionPath = field.clearInteractionPath`. Alvo apoiado numa célula `#` é recusado: nesse caso, o móvel precisa ser um objeto sólido com o ID do alvo.
 3. **`loadMap`** também não existe: todos os mapas entram no `createField`.
 4. **`zOffset`** vai de 0 a 16 por nível. Se a arte já desenha o platô mais alto, o FIELD-A não deve somar de novo.
 

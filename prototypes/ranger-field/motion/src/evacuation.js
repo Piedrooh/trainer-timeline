@@ -46,11 +46,10 @@ export function createAtlas(maps, f) {
     return found;
   }
 
-  /* Ilha: região cercada só por área que pede habilidade, sem porta e sem ponto seguro declarado. */
-  function isIslet(mapId, region) {
+  /* Região cercada só por área que pede habilidade. */
+  function isSurrounded(mapId, region) {
     const map = maps.get(mapId);
     const dry = regions(mapId, NONE);
-    if (map.doors.some((d) => dry.at(d.arrival) === region) || map.safePoints.some((p) => dry.at(p) === region)) return false;
     return dry.cells[region].every((i) => {
       const cx = i % map.cols;
       const cy = (i - cx) / map.cols;
@@ -60,6 +59,34 @@ export function createAtlas(maps, f) {
         return dry.label[j] === region || map.cellGate[j] !== null;
       });
     });
+  }
+
+  /* Ilha: região cercada, sem porta e sem ponto seguro declarado. */
+  function isIslet(mapId, region) {
+    const map = maps.get(mapId);
+    const dry = regions(mapId, NONE);
+    const has = (p) => dry.at(p) === region;
+    return !map.doors.some((d) => has(d.arrival)) && !map.safePoints.some(has) && isSurrounded(mapId, region);
+  }
+
+  /* O que há de errado em chamar este ponto de chão seguro, ou null. Ninguém pode ficar preso nele sem habilidade. */
+  function safePointProblem(mapId, p) {
+    const map = maps.get(mapId);
+    if (!hullFree({map, pass: NONE, blockers: []}, f, p.x, p.y, p.x, p.y)) return 'a base não cabe: parede, obstáculo, borda ou área com habilidade';
+    const dry = regions(mapId, NONE);
+    const region = dry.at(p);
+    if (region < 0) return 'não dá para sair dele andando';
+    const free = (d) => !d.requiresAbility && !d.requiresSteps.length;
+    if (levels({held: NONE, lent: NONE, mains: [largest()], doorOpen: (_, d) => free(d)})(mapId, region) === 0) return null;
+    if (isSurrounded(mapId, region)) return 'fica numa ilha, sem caminho a pé até o chão principal';
+    const doors = map.doors.filter(free);
+    if (doors.some((d) => dry.at(d.arrival) === region)) return null;
+    /* Se o mapa tem porta livre, mas em outro trecho, a saída está do outro lado. Sem porta livre nenhuma, a margem
+       declarada vale, desde que não seja um bolsão entre paredes. */
+    const wide = regions(mapId, new Set(map.required));
+    const main = dry.cells.reduce((a, b) => (b.length > a.length ? b : a));
+    if (doors.length || wide.label[dry.cells[region][0]] !== wide.label[main[0]]) return 'fica num trecho isolado, sem porta livre';
+    return null;
   }
 
   /* O maior chão livre do mundo. Só serve quando não se sabe de onde o jogador veio e nenhum safePoint foi declarado. */
@@ -183,5 +210,5 @@ export function createAtlas(maps, f) {
       cells: [...onPath].sort((a, b) => a - b).map((i) => centre(map, i))};
   }
 
-  return {regions, isIslet, largest, levels, route, corridor};
+  return {regions, isIslet, safePointProblem, largest, levels, route, corridor};
 }

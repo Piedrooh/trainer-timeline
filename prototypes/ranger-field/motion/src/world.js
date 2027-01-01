@@ -1,5 +1,6 @@
 /* Confere um conjunto de mapas ligados por portas: toda entrada tem volta e toda chegada é segura. */
 import {CARDINAL, FieldError} from './common.js';
+import {createAtlas} from './evacuation.js';
 import {moveBody, overlapsSolid, readFootprint} from './collision.js';
 
 const DOOR_REACH = 64;
@@ -26,6 +27,13 @@ export function worldProblems(maps, footprint) {
         moveBody(space, f, d.arrival, e.x * DOOR_REACH, e.y * DOOR_REACH, (p) => (reached = inRect(d, p)));
         if (!reached) problems.push(where + ': da chegada não dá para voltar andando até a porta');
       }
+    }
+  }
+  const atlas = createAtlas(maps, f);
+  for (const map of maps.values()) {
+    for (const p of map.safePoints) {
+      const wrong = atlas.safePointProblem(map.id, p);
+      if (wrong) problems.push(map.id + '/safePoint ' + p.x + ',' + p.y + ': ' + wrong);
     }
   }
   return problems;

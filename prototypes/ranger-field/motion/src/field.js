@@ -5,6 +5,7 @@ import {compileMap} from './map.js';
 import {DEFAULT_FOOTPRINT, hullFree, moveBody, overlapsSolid, readFootprint, stepToward} from './collision.js';
 import {cellsAround, centre, findPath} from './path.js';
 import {checkWorld, inRect} from './world.js';
+import {lineClear, lineHalf} from './interaction.js';
 import {createAtlas} from './evacuation.js';
 import {createFollower, restartFollower, stepFollower} from './companion.js';
 
@@ -291,7 +292,10 @@ export function createField({maps: sources, start, player = {}, companion = {}, 
     if (!canPassQuestGate || busy) return false;
     busy = true;
     try {
-      return canPassQuestGate({mapId, doorId: d.id, requiresSteps: [...d.requiresSteps]}) === true;
+      const answer = canPassQuestGate({mapId, doorId: d.id, requiresSteps: [...d.requiresSteps]});
+      /* Promessa nunca abre. Se ela falhar depois, a falha morre aqui em vez de virar erro solto na página. */
+      if (typeof answer?.then === 'function') Promise.resolve(answer).catch(() => {});
+      return answer === true;
     } catch {
       return false;
     } finally {
@@ -472,10 +476,10 @@ export function createField({maps: sources, start, player = {}, companion = {}, 
 
   /* Obstáculo móvel (NPC, pedra). Não empurra ninguém nem fecha porta: nesses casos é recusado. */
   function setBlocker(id, rect, mapId = map.id) {
+    if (busy) return {ok: false, reason: 'busy'};
     const list = blockersByMap.get(mapId);
     if (!list || !isId(id)) return {ok: false, reason: 'bad-blocker'};
     if (rect === null) return {ok: list.delete(id)};
-    if (busy) return {ok: false, reason: 'busy'};
     if (!rect || ![rect.x, rect.y, rect.w, rect.h].every((v) => Number.isFinite(v) && Math.abs(v) <= FAR) || rect.w <= 0 || rect.h <= 0) return {ok: false, reason: 'bad-blocker'};
     const b = {x0: rect.x, y0: rect.y, x1: rect.x + rect.w, y1: rect.y + rect.h, requires: null};
     const hits = (g, ax, ay, bx, by) => Math.max(ax, bx) + g.right > b.x0 && Math.min(ax, bx) - g.left < b.x1
@@ -488,6 +492,22 @@ export function createField({maps: sources, start, player = {}, companion = {}, 
     }
     list.set(id, b);
     return {ok: true};
+  }
+
+  /* Alguém com pé e nível possíveis neste mapa? O nível vem do mapa: um alvo anotado no nível errado não vale. */
+  const standsAt = (p) => !!p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.y >= 0 && p.x <= map.width && p.y <= map.height
+    && Number.isInteger(p.level) && map.ground(p.x, p.y).level === p.level;
+
+  const doorClosed = (d) => !isReturn(map.id, d.id) && ((d.requiresAbility !== null && !held.has(d.requiresAbility)) || !stepsOpen(map.id, d));
+
+  /* Pergunta do host: dá para interagir daqui até ali? `true` só com a linha livre; qualquer dúvida é `false`.
+     Durante a volta de emergência nada se alcança, nem alvo sem requisito. Não muda nada no campo. */
+  function clearInteractionPath(query) {
+    const {mapId, from, to, targetId} = query ?? {};
+    if (mapId !== map.id || !standsAt(from) || !standsAt(to) || from.level !== to.level || returnPermit().length) return false;
+    /* Água funda não é parede: se o alvo pede habilidade, quem confere é o host. Atalho fechado é obstáculo de verdade. */
+    const barred = (box) => box.requires === null || (box.id !== null && !held.has(box.requires));
+    return lineClear({map, half: lineHalf(f), bodies: [...blockersByMap.get(map.id)], doorClosed, barred}, from, to, targetId);
   }
 
   /* Junta o companheiro ao treinador. Só por pedido do host; o núcleo nunca faz isso sozinho. */
@@ -522,5 +542,5 @@ export function createField({maps: sources, start, player = {}, companion = {}, 
   remember();
   startEvacuation();
   place = placeOf(hero, f);
-  return Object.freeze({tick, moveTo, cancelMove: () => { if (!busy) endRoute('cancelled'); }, setAbilities, setBlocker, regroupCompanion, snapshotView, status});
+  return Object.freeze({tick, moveTo, cancelMove: () => { if (!busy) endRoute('cancelled'); }, setAbilities, setBlocker, regroupCompanion, clearInteractionPath, snapshotView, status});
 }
