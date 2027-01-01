@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Contrato UI — mock sintético</title></head>
+<body><h1>Teste UI isolado — somente mock sintético</h1><main id="root"></main><pre id="results" aria-live="polite">Executando…</pre>
+<script type="module">
+import {runUiContract,syntheticUI,syntheticView,syntheticIntent} from './ui-contract.mjs';
+const results=document.querySelector('#results');
+try {
+ const result=await runUiContract({root:document.querySelector('#root'),mountQuestUI:syntheticUI,view:syntheticView,locate:r=>r.querySelector('button'),expectedIntent:syntheticIntent});
+ results.textContent='PASS (mock sintético, não Duet)\n'+JSON.stringify(result,null,2);
+ results.dataset.status='pass';
+}catch(e){results.textContent='FAIL '+e.message;results.dataset.status='fail';}
+</script></body></html>
