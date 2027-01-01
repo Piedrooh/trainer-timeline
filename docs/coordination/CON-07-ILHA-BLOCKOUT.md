@@ -34,3 +34,7 @@ Midas considerou muito boa a ideia de usar mapas de Ranger e também aprovou exp
 
 ## Comparação de arte, 10:26 BRT
 Midas rejeitou Tuxemon por não combinar com o estilo visual do PokéRanch; não adotar sua arte (referência técnica permanece). Para comparação, renderizei diretamente o terreno/camadas de mapas de Hoenn RSE do [Pokémon World Project](https://github.com/SocomSeal/The-PMon-World-Project), sem executar jogos, sem trazer música e sem alterações em runtime: Petalburg Woods (Map156, 58×46 tiles), Slateport (Map032, 40×60), Lilycove (Map069, 80×40). Prévias originais dos mapas foram enviadas no chat, sem NPCs ou eventos. As imagens mostram o estilo do projeto, não uma adaptação ou autorização de redistribuição de arte. Aguardar escolha da base; Ranger/PMD seguem candidatos mais coerentes visualmente. Nenhuma inclusão de mapa na main.
+
+
+### Acervo Ranger — 01/01/2027
+[Inventário e ferramentas de estudo Ranger](ranger-tools/README.md): 20 arquivos em Drive restrito, 1.088 mapas/variantes, recursos de sprites e terreno dos três jogos, 3.034 recursos de áudio originais e 4.725 WAVs de amostras/streams. O GitHub contém somente documentação, metadados e ferramentas originais; sem assets protegidos. Próxima investigação técnica: estudar grades de colisão, rotas, pontos de spawn e eventos/NPCs; implementar navegação própria. Não importar automaticamente nem alterar o beta/main. Dot e Duet usarão o mesmo catálogo para selecionar referências e priorizar as expedições regionais.
