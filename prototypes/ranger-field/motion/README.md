@@ -4,7 +4,7 @@ Protótipo isolado do sprint paralelo 02. É JavaScript puro em módulos ES: sem
 
 - **Branch:** `duet/ranger-field-motion`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `@@SHA@@` (o commit seguinte só põe este SHA no README)
+- **Código e testes:** commit `d235457f646c0be0a06ded43e5ed590e02dfbecf` (o commit seguinte só põe este SHA no README)
 - **Entrega anterior:** `6917916f3c2e7a727a0dbb27e0f7dc849c2eadc4`
 - **Contrato:** `docs/coordination/SPRINT-FIELD-PARALELO-02.md` e `FIELD-B-C-INTEGRACAO-REVISAO.md`, na branch `coordination/pokeranch`
 
