@@ -91,7 +91,7 @@
 .pr .pr-ic:focus-visible{outline:0}
 .pr-ic:focus-visible i{outline:3px solid var(--pr-foco);outline-offset:2px}
 
-/* ---------- 5. abas, segmento e filtro ---------- */
+/* ---------- 5. abas e filtro ---------- */
 /* abas: seção da tela HOME. segmento: conteúdo da folha. filtro: liga e desliga */
 .pr-abas{display:flex;flex:none;gap:4px;justify-content:safe center;overflow-x:auto;scrollbar-width:none}
 .pr-abas button{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;flex:1 0 auto;max-width:210px;min-height:var(--pr-toque);padding:0 10px;font-size:var(--pr-t3);color:var(--pr-tinta-2);white-space:nowrap}
