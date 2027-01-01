@@ -10,11 +10,11 @@ const STUCK = 10;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export function createFollower({x, y, direction, footprint, gap, speed}) {
-  return {x, y, direction, footprint, gap, speed, trail: [], moving: false, waiting: false, together: true, stuck: 0, retryAt: 0, permits: new Set()};
+  return {x, y, direction, footprint, gap, speed, trail: [], moving: false, waiting: false, together: true, stuck: 0, retryAt: 0, evac: null};
 }
 
 export function restartFollower(c, at, direction) {
-  Object.assign(c, {x: at.x, y: at.y, direction, trail: [], moving: false, waiting: false, together: true, stuck: 0, retryAt: 0, permits: new Set()});
+  Object.assign(c, {x: at.x, y: at.y, direction, trail: [], moving: false, waiting: false, together: true, stuck: 0, retryAt: 0, evac: null});
 }
 
 /* env = {space, now, speedFactor(x,y), findPath(from,to)} */
@@ -49,9 +49,11 @@ export function stepFollower(c, player, env) {
     length += dist(prev, p);
     prev = p;
   }
-  if (length <= c.gap) return;
+  /* Voltando de onde ficou preso, ele não descansa no meio da água: vai até o chão. */
+  const gap = c.evac ? 0 : c.gap;
+  if (length <= gap) return;
   const hurry = length > c.gap * 1.75 ? 1.25 : 1;
-  let budget = Math.min(length - c.gap, c.speed * hurry * env.speedFactor(c.x, c.y));
+  let budget = Math.min(length - gap, c.speed * hurry * env.speedFactor(c.x, c.y));
   const from = {x: c.x, y: c.y};
   let blocked = false;
   while (budget > 1e-6 && c.trail.length) {

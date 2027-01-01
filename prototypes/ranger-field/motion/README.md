@@ -1,11 +1,12 @@
-# Movimento de campo (FIELD-B)
+# Movimento de campo (FIELD-B, revisão R1)
 
 Protótipo isolado do sprint paralelo 02. É JavaScript puro em módulos ES: sem tela, sem rede, sem salvamento, sem dependências e sem ligação com o rancho. Tudo aqui é original, com mapas sintéticos em células de 16 px. Nenhum dado, código ou arte dos jogos Ranger foi usado, e nenhum número daqui foi medido neles.
 
 - **Branch:** `duet/ranger-field-motion`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `dca0ebfdc39574599adb669c1a14049f2b46fd5f` (o commit seguinte só põe este SHA no README)
-- **Contrato:** `docs/coordination/SPRINT-FIELD-PARALELO-02.md`, na branch `coordination/pokeranch`
+- **Código e testes:** commit `@@SHA@@` (o commit seguinte só põe este SHA no README)
+- **Entrega anterior:** `6917916f3c2e7a727a0dbb27e0f7dc849c2eadc4`
+- **Contrato:** `docs/coordination/SPRINT-FIELD-PARALELO-02.md` e `FIELD-B-C-INTEGRACAO-REVISAO.md`, na branch `coordination/pokeranch`
 
 ## Rodar os testes
 
@@ -15,7 +16,7 @@ Na raiz do repositório, com Node 22 ou mais novo e sem instalar nada:
 node --test "prototypes/ranger-field/motion/tests/*.test.js"
 ```
 
-Resultado com Node 22.24: 73 testes, 73 passaram.
+Resultado com Node 22.24: 103 testes, 103 passaram. São os 73 da primeira entrega, sem nenhuma linha alterada, e 30 novos.
 
 | Arquivo | O que prova |
 |---|---|
@@ -26,11 +27,25 @@ Resultado com Node 22.24: 73 testes, 73 passaram.
 | `doors.test.js` | Ida e volta, sem vaivém, uma vez só com dt longo, mundo sem volta recusado |
 | `path.test.js` | Toque, recálculo com obstáculo móvel, cancelamento, 200 labirintos conferidos por outra busca |
 | `companion.test.js` | Trilha, desvio, espera, porta, água |
+| `evacuation.test.js` | Retorno seguro: ilhotas, mapas sem portas, outra porta fechada, save restaurado, 40 lagos sorteados |
+| `gates.test.js` | Habilidade e etapas separadas, portão fechado sem resposta do host, escadas repetidas, entradas inválidas |
 | `random-walk.test.js` | 60 passeios sorteados, com todas as regras conferidas a cada quadro |
 
-O fiscal de colisão dos testes (`tests/helpers.js`) lê a fixture por conta própria, sem usar nada de `src/`. Também quebrei o código de propósito em mais de 20 pontos (borda do penhasco, diagonal, portas, companheiro transportado etc.). Onde nenhum teste reclamou, acrescentei um teste ou tirei o código que sobrava. A exceção é uma saída antecipada do companheiro, que não muda o resultado.
+O fiscal de colisão dos testes (`tests/helpers.js`) lê a fixture por conta própria, sem usar nada de `src/`. Também quebrei o código de propósito em mais de 40 pontos, somando as duas entregas. Onde nenhum teste reclamou, acrescentei um teste ou tirei o código que sobrava; restaram três atalhos internos que não mudam o resultado.
+
+As contraprovas do Dot (`field-b-probes.mjs` em `b4e4692`) rodaram sem mudança: eram 10 certas e 4 falhas, agora são 14 certas. O harness genérico dele continua em 5 certas, 4 falhas e 12 puladas; ele já registrou que essas 4 vêm do teto de 0,25 s por tick, e não da física.
 
 **Não testado:** navegador, celular, toque real, a junção com FIELD-A e FIELD-C, e qualquer comparação com o movimento dos jogos Ranger.
+
+## O que mudou na R1
+
+1. **Retorno seguro:** antes, perder a habilidade liberava a água inteira, e num mapa sem portas não liberava nada. Agora abre só um corredor até o chão normal, também em ilhota sem porta. Ninguém é transportado.
+2. **Permissão que não é habilidade:** o corredor é uma lista de células, não uma habilidade. Não abre porta, não deixa subir em outra ilha e acaba ao chegar. Quem nunca teve a habilidade não recebe nada em chão normal.
+3. **Escadas:** IDs repetidos são recusados, e a lateral de uma escada não se liga a nada.
+4. **Entradas:** tick inválido não toca em nada, destino recusado não derruba a rota, `direction` só aceita inteiro de 0 a 7, e dt ou coordenada enorme não estoura.
+5. **Portões:** `requiresAbility` e `requiresSteps` são campos separados. Etapas são perguntadas ao host na hora.
+
+**O que isso muda para quem já usava:** `door-refused` traz `reason` (`ability`, `steps` ou `returning`), `requiresAbility` e `requiresSteps` no lugar de `requires`. Na fixture, `requires` como texto continua valendo como `requiresAbility`; como lista, é recusado.
 
 ## Usar
 
@@ -42,7 +57,8 @@ const field = createField({
   start: {mapId: 'campo-prova', x: 184, y: 136, direction: 0},
   player: {id: 'trainer'},                             // speed (px/s) e footprint são opcionais
   companion: {id: 'companion'},                        // ou null
-  abilities: []                                        // só o que o host já confirmou
+  abilities: [],                                       // só o que o host já confirmou
+  canPassQuestGate: ({mapId, doorId, requiresSteps}) => true   // opcional; só `true` abre, e precisa ser síncrono
 });
 
 const {events} = field.tick(dtEmSegundos, {dx, dy});   // uma vez por quadro
@@ -58,7 +74,7 @@ renderer.draw(field.snapshotView());
 | `setBlocker(id, {x, y, w, h}, mapId?)` | Põe ou move um obstáculo (NPC, pedra). `null` tira |
 | `regroupCompanion()` | Junta o companheiro ao treinador. Só a pedido do host |
 | `snapshotView()` | Estado para desenhar, no formato do contrato |
-| `status()` | Habilidades, permissões de retorno e caminho atual, para teste e depuração |
+| `status()` | Habilidades, `returnPermit`, `returnPath` (células do corredor), `returnDoorId` e caminho atual |
 
 Eventos: `map-changed` (com `sequence`), `level-changed`, `material-changed`, `door-refused`, `return-permit`, `path-replanned`, `path-ended` (`arrived`, `partial`, `blocked`, `cancelled`, `replaced`, `map-changed`) e `companion-regrouped`.
 
@@ -72,8 +88,12 @@ Erro de montagem lança `FieldError` com `code`. Entrada ruim durante o jogo nun
 - **Base dos pés:** 10 × 6 px em volta do ponto. Ela é varrida inteira a cada trecho de até 1 px, um eixo por vez, então não pula parede nem corta quina. No contato a posição é a da face, sem correção depois.
 - **Altura:** cada célula tem um nível. Entre níveis diferentes há uma parede sem espessura, mesmo sem nada desenhado. Só a escada liga dois níveis, pelas pontas; as laterais são fechadas. `zOffset` sobe de forma contínua e `level` troca na metade da escada.
 - **Materiais:** mudam a velocidade e são informados. Grama alta nunca bloqueia; quanto ela cobre é do FIELD-A. Camadas e objetos sem `solid` não têm efeito nenhum aqui.
-- **Habilidades:** `access` no mapa diz o que cada material pede, e um objeto sólido com `requires` é um atalho. Água funda sem regra de acesso é recusada na leitura.
-- **Saída segura:** quem perde a habilidade dentro da água, numa ilha ou atrás de uma porta recebe uma permissão de retorno, que acaba assim que existe saída sem ela. Vale também para quem abre um save nesse lugar. Ninguém é transportado.
+- **Habilidades:** `access` no mapa diz o que cada material pede, e um objeto sólido com `requiresAbility` é um atalho. Água funda sem regra de acesso é recusada na leitura.
+- **Chão normal:** é o chão de onde a sessão começou. Se ela começou numa ilha ou com `restored: true`, valem os `safePoints` dos mapas e, sem nenhum, o maior chão livre.
+- **Retorno seguro:** se, ao perder uma habilidade já confirmada, não há caminho a pé e por portas abertas até o chão normal, abre um corredor até lá: o caminho mais curto e o de volta por onde veio, com uma célula de folga na água. Outras ilhas ficam fechadas. Quando o único caminho passa por uma delas, dá para atravessar, mas a porta dela não abre.
+- **Save restaurado:** dentro da água ou numa ilha cercada só por água, a volta abre sozinha. Nos outros casos o núcleo não adivinha: passe `start.restored: true` se o save foi feito com `returnPermit` ativo ou se a habilidade sumiu depois, e `start.returnDoorId` com o valor que estava em `status()`.
+- **Saída não herda a entrada:** quem entrou cumprindo o requisito volta sempre pela mesma porta, mesmo sem ele. Ao sair, a entrada pede tudo de novo. As outras portas do lugar não mudam.
+- **Portão de missão:** sem callback, com erro, promessa ou qualquer resposta diferente de `true`, fica fechado. Enquanto a pessoa empurra, a pergunta se repete a cada 0,5 s e nada fica guardado. De dentro da resposta não dá para mexer no campo.
 - **Portas:** abrem ao empurrar na direção `enter` com o pé no `trigger`. Depois de chegar há 0,25 s de espera, e a porta de chegada só abre de novo se a direção for solta ou mudada. O resto do tick é descartado. Toda porta precisa de volta, e toda chegada precisa estar livre: senão o mundo é recusado.
 - **Toque:** A* comum em 8 direções. Se o caminho fecha, recalcula de onde o pé está; sem rota, espera e depois termina como `blocked`.
 - **Companheiro:** anda pela trilha real do treinador, com colisão. Não bloqueia o treinador. Se a trilha fecha, procura outro caminho; sem nenhum, espera (`waiting: true`). Ao trocar de mapa ele chega no mesmo ponto que o treinador e fica com `together: true` até andar.
@@ -86,26 +106,26 @@ Erro de montagem lança `FieldError` com `code`. Entrada ruim durante o jogo nun
 - `elevation`: `levelHeight`, `rows` com o nível de cada célula e `stairs` (`up`, `from`, `to` e retângulo em células)
 - `materials`: `rows` e `legend`, com os sete materiais do contrato
 - `access`: material → habilidade
-- `objects`: `solid` em pixels, livre da grade, e `requires` opcional
-- `doors`: `trigger`, `enter`, `arrival`, `to` e `requires` opcional
+- `objects`: `solid` em pixels, livre da grade, e `requiresAbility` opcional
+- `doors`: `trigger`, `enter`, `arrival`, `to`, e opcionais `requiresAbility` (texto) e `requiresSteps` (lista)
+- `safePoints`: opcional, pontos de chão normal. Vale declarar quando o maior chão do mapa não é o certo
 
 Os códigos são nossos. Nada foi deduzido dos bytes de colisão ou atributos dos jogos.
 
-## Pontos do contrato para o Dot decidir
+## Para a integração
 
-1. **`height` aparece duas vezes** na fixture do contrato: como altura do mapa em pixels e como dados de elevação. Num objeto só cabe um. Usei `height` para o tamanho e `elevation` para o relevo.
-2. **Água funda só com habilidade × saída sempre segura:** os dois se chocam quando a habilidade some no meio da água. A permissão de retorno resolve, mas enquanto ela vale dá para nadar livremente. O host deve validar coleta e missão por `abilities`, nunca por `returnPermit`.
-3. **`zOffset`:** vai de 0 a 16 por nível. Se a arte do mapa já desenha o platô mais alto, o FIELD-A não deve somar de novo.
-4. **`actors`:** traz só os outros. O treinador está em `actor`, para não ser desenhado duas vezes.
-5. **`camera`:** é só o ponto de foco (o pé) com zoom 1. Limite e escala são do FIELD-A.
-6. **Ordem das direções:** o contrato pede 0 a 7 sem dizer qual. Se o FIELD-A usar outra, basta uma tabela de troca.
-7. **CON-18 cita `loadMap` e `queryLocalInteraction`:** o sprint não pede, então ficaram de fora. Todos os mapas entram no `createField`.
+1. **`returnPermit` não é habilidade.** Enquanto a lista não estiver vazia, o adaptador deve barrar item, missão e qualquer interação, inclusive com alvos sem requisito. O evento `return-permit` avisa quando muda.
+2. **`clearInteractionPath` não está aqui.** A FIELD-C-R1 pede ao mundo essa consulta de parede entre os pés e o alvo. Ela não estava na lista da R1 do movimento, e sem ela o host recusa todos os alvos.
+3. **`loadMap`** também não existe: todos os mapas entram no `createField`.
+4. **`zOffset`** vai de 0 a 16 por nível. Se a arte já desenha o platô mais alto, o FIELD-A não deve somar de novo.
 
 ## Limites
 
 - Uma altura por ponto: não há ponte com passagem por baixo, nem pulo de borda.
 - Velocidade (80 px/s), fator de cada terreno, base dos pés e distância do companheiro são ajustes nossos, para o playtest.
 - O A* anda pelo centro das células: passagem fora da grade e mais estreita que uma célula pode não ser achada pelo toque, embora dê para passar com o direcional.
+- O corredor de volta também anda pelo centro das células. Um vão de água mais estreito que isso, fora da grade, pode não ser achado.
+- Num save restaurado sem `restored: true`, uma margem comum conta como chão normal, mesmo que a pessoa tenha chegado nela nadando.
 - O núcleo não sabe se uma habilidade é legítima; confia no que o host confirmou.
 - Um NPC que o host largar num corredor pode fechar a passagem. Só as chegadas de porta são protegidas.
-- Medida em Node, só como referência: cerca de 2 µs por passo com companheiro, e cerca de 10 ms para um caminho que percorre um mapa de 128 × 128 células. Não é medida de celular.
+- Medida em Node, só como referência: cerca de 2 µs por passo com companheiro, cerca de 14 ms para um caminho que percorre um mapa de 128 × 128 células, e cerca de 40 ms, uma vez, ao perder a habilidade num lago desse tamanho. Não é medida de celular.

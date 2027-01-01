@@ -3,10 +3,19 @@
 import {CELL} from './common.js';
 import {hullFree} from './collision.js';
 
-const AROUND = [[0, 0], [0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [1, -1], [-1, -1], [-1, 1]];
+export const AROUND = [[0, 0], [0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [1, -1], [-1, -1], [-1, 1]];
+
+export const centre = (map, i) => ({x: (i % map.cols) * CELL + CELL / 2, y: Math.floor(i / map.cols) * CELL + CELL / 2});
+
+/* A célula do ponto e as oito em volta, sempre na mesma ordem. */
+export function cellsAround(map, p) {
+  const cx = Math.floor(p.x / CELL);
+  const cy = Math.floor(p.y / CELL);
+  return AROUND.map(([x, y]) => [cx + x, cy + y]).filter(([x, y]) => x >= 0 && y >= 0 && x < map.cols && y < map.rows).map(([x, y]) => y * map.cols + x);
+}
 
 /* Fila de prioridade. O empate se resolve pela ordem de chegada, para o resultado ser sempre o mesmo. */
-function heap() {
+export function heap() {
   const a = [];
   const less = (p, q) => p.f < q.f || (p.f === q.f && p.order < q.order);
   return {
@@ -50,13 +59,8 @@ export function findPath(space, f, from, to, {speedAt = () => 1} = {}) {
   if (goalOk && free(from.x, from.y, goal.x, goal.y)) return {points: [goal], complete: true};
 
   const {cols, rows} = map;
-  const at = (i) => ({x: (i % cols) * CELL + CELL / 2, y: Math.floor(i / cols) * CELL + CELL / 2});
-  const cellsAround = (p) => {
-    const cx = Math.floor(p.x / CELL);
-    const cy = Math.floor(p.y / CELL);
-    return AROUND.map(([x, y]) => [cx + x, cy + y]).filter(([x, y]) => x >= 0 && y >= 0 && x < cols && y < rows).map(([x, y]) => y * cols + x);
-  };
-  const ends = new Set(goalOk ? cellsAround(goal).filter((i) => free(at(i).x, at(i).y, goal.x, goal.y)) : []);
+  const at = (i) => centre(map, i);
+  const ends = new Set(goalOk ? cellsAround(map, goal).filter((i) => free(at(i).x, at(i).y, goal.x, goal.y)) : []);
 
   const speed = new Float64Array(cols * rows);
   let fastest = 0;
@@ -79,7 +83,7 @@ export function findPath(space, f, from, to, {speedAt = () => 1} = {}) {
     came[i] = parent;
     open.push({i, f: cost + guess(i), order: order++});
   };
-  for (const i of cellsAround(from)) {
+  for (const i of cellsAround(map, from)) {
     const p = at(i);
     if (free(from.x, from.y, p.x, p.y)) offer(i, Math.hypot(p.x - from.x, p.y - from.y) / speed[i], -1);
   }

@@ -13,10 +13,10 @@ export function readFootprint(f = DEFAULT_FOOTPRINT) {
   return Object.freeze({left: f.left, right: f.right, up: f.up, down: f.down});
 }
 
-/* space = {map, pass: Set de habilidades, blockers: [caixas móveis]} */
+/* space = {map, pass: Set de habilidades, blockers: [caixas móveis], open?: Set de caixas liberadas uma a uma} */
 function eachSolid(space, x0, y0, x1, y1, visit) {
   const check = (b) => {
-    if (b.requires !== null && b.requires !== undefined && space.pass.has(b.requires)) return true;
+    if (b.requires !== null && (space.pass.has(b.requires) || space.open?.has(b))) return true;
     return visit(b);
   };
   if (!space.map.near(x0, y0, x1, y1, check)) return false;
@@ -119,4 +119,17 @@ export function stepToward(space, f, from, target, budget) {
   }
   const arrived = Math.abs(target.x - p.x) < near && Math.abs(target.y - p.y) < near;
   return {...p, left: 0, arrived, blocked: false};
+}
+
+/* Caixas que pedem habilidade e tocam a base em algum ponto do retângulo entre a e b. */
+export function gatesIn(map, f, a, b) {
+  const found = [];
+  const x0 = Math.min(a.x, b.x);
+  const x1 = Math.max(a.x, b.x);
+  const y0 = Math.min(a.y, b.y);
+  const y1 = Math.max(a.y, b.y);
+  map.near(x0 - f.left, y0 - f.up, x1 + f.right, y1 + f.down, (g) => {
+    if (g.requires !== null && x1 > g.x0 - f.right && x0 < g.x1 + f.left && y1 > g.y0 - f.down && y0 < g.y1 + f.up) found.push(g);
+  });
+  return found;
 }

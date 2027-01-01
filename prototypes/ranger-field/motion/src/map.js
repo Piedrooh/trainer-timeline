@@ -2,7 +2,10 @@
    entre alturas diferentes, escadas e portas. Nada aqui sabe de imagem, camada ou transparência. */
 import {CARDINAL, CELL, FieldError, MATERIALS} from './common.js';
 
-const isInt = Number.isInteger;
+const isInt = Number.isSafeInteger;
+/* Maior lado de um mapa, em pixels. Segura qualquer conta de posição bem longe de estourar. */
+const MAX_SIDE = 65536;
+const OPPOSITE = {N: 'S', S: 'N', E: 'W', W: 'E'};
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function need(ok, code, detail) {
@@ -11,6 +14,28 @@ function need(ok, code, detail) {
 
 function checkId(id, where) {
   need(typeof id === 'string' && id.length <= 64 && ID.test(id), 'bad-id', where);
+}
+
+const isSide = (v) => typeof v === 'string' && Object.hasOwn(CARDINAL, v);
+
+/* Habilidade pedida por uma porta ou objeto. `requires` é o nome antigo do mesmo campo e só vale como texto:
+   uma lista ali seria etapa de missão no lugar errado. */
+function readAbility(o) {
+  const old = o.requires !== undefined;
+  need(!(old && o.requiresAbility !== undefined), 'bad-requires', o.id + ': use só requiresAbility');
+  const ability = old ? o.requires : o.requiresAbility;
+  if (ability === undefined) return null;
+  need(typeof ability === 'string', 'bad-requires', o.id + ': habilidade é um texto; etapas vão em requiresSteps');
+  checkId(ability, o.id + '.requiresAbility');
+  return ability;
+}
+
+function readSteps(d) {
+  if (d.requiresSteps === undefined) return Object.freeze([]);
+  const list = d.requiresSteps;
+  need(Array.isArray(list) && list.length <= 64 && new Set(list).size === list.length, 'bad-requires', d.id + ': requiresSteps é uma lista sem repetição');
+  for (const id of list) checkId(id, d.id + '.requiresSteps');
+  return Object.freeze([...list]);
 }
 
 function checkRows(rows, cols, count, where) {
@@ -29,7 +54,7 @@ export function compileMap(source) {
   checkId(source.id, 'mapa');
   const {width, height, cellSize} = source;
   need(cellSize === CELL, 'bad-cell-size', String(cellSize));
-  need(isInt(width) && isInt(height) && width > 0 && height > 0 && width % CELL === 0 && height % CELL === 0, 'bad-size', source.id);
+  need(isInt(width) && isInt(height) && width > 0 && height > 0 && width <= MAX_SIDE && height <= MAX_SIDE && width % CELL === 0 && height % CELL === 0, 'bad-size', source.id);
   const cols = width / CELL;
   const rows = height / CELL;
   const size = {width, height};
@@ -68,9 +93,16 @@ export function compileMap(source) {
     }
   }
 
+  /* Um só espaço de nomes no mapa: escadas, objetos e portas. */
+  const ids = new Set();
+  const claim = (id) => {
+    need(!ids.has(id), 'duplicate-id', id);
+    ids.add(id);
+  };
   const stairs = (source.elevation.stairs ?? []).map((s) => {
     checkId(s.id, 'escada');
-    need(CARDINAL[s.up], 'bad-stair', s.id + ': up precisa ser N, S, E ou W');
+    claim(s.id);
+    need(isSide(s.up), 'bad-stair', s.id + ': up precisa ser N, S, E ou W');
     need(isInt(s.from) && s.from >= 0 && s.from <= 8 && s.to === s.from + 1, 'bad-stair', s.id + ': cada escada liga um nível ao seguinte');
     need([s.cx, s.cy, s.cw, s.ch].every(isInt) && s.cw > 0 && s.ch > 0 && s.cx >= 0 && s.cy >= 0
       && s.cx + s.cw <= cols && s.cy + s.ch <= rows, 'bad-stair', s.id + ': fora do mapa');
@@ -96,6 +128,8 @@ export function compileMap(source) {
     const r1 = Math.min(rows - 1, Math.floor(box.y1 / CELL));
     for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) bins[cy * cols + cx].push(box);
   }
+  /* Caixa da própria célula quando o material dela pede habilidade. */
+  const cellGate = new Array(count).fill(null);
   const box = (x0, y0, x1, y1, requires, id) => Object.freeze({x0, y0, x1, y1, requires: requires ?? null, id: id ?? null});
 
   for (let cy = 0; cy < rows; cy++) {
@@ -104,7 +138,7 @@ export function compileMap(source) {
       const x = cx * CELL;
       const y = cy * CELL;
       if (solid[i]) addBox(box(x, y, x + CELL, y + CELL));
-      else if (access[material[i]]) addBox(box(x, y, x + CELL, y + CELL, access[material[i]]));
+      else if (access[material[i]]) addBox(cellGate[i] = box(x, y, x + CELL, y + CELL, access[material[i]]));
       /* Parede sem espessura onde duas células vizinhas não se ligam: borda de penhasco e lateral de escada. */
       if (cx + 1 < cols && !solid[i] && !solid[i + 1] && edgeLevel(i, 'E') !== edgeLevel(i + 1, 'W')) addBox(box(x + CELL, y, x + CELL, y + CELL));
       if (cy + 1 < rows && !solid[i] && !solid[i + cols] && edgeLevel(i, 'S') !== edgeLevel(i + cols, 'N')) addBox(box(x, y + CELL, x + CELL, y + CELL));
@@ -118,16 +152,17 @@ export function compileMap(source) {
     const cx = i % cols;
     const cy = (i - cx) / cols;
     const n = {E: [cx + 1, cy], W: [cx - 1, cy], S: [cx, cy + 1], N: [cx, cy - 1]}[side];
-    if (n[0] >= 0 && n[1] >= 0 && n[0] < cols && n[1] < rows && stairAt[n[1] * cols + n[0]] === s) return s.id;
+    if (n[0] >= 0 && n[1] >= 0 && n[0] < cols && n[1] < rows && stairAt[n[1] * cols + n[0]] === s) return s;
     if (side === s.up) return s.to;
-    if (side === {N: 'S', S: 'N', E: 'W', W: 'E'}[s.up]) return s.from;
-    return 'side:' + s.id;
+    if (side === OPPOSITE[s.up]) return s.from;
+    /* NaN é diferente de tudo, até de outra lateral. */
+    return NaN;
   }
 
   /* Escada que não encosta no nível certo nas duas pontas seria um beco: melhor recusar o mapa. */
   for (const s of stairs) {
     const ends = {N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0]};
-    for (const [side, want] of [[s.up, s.to], [{N: 'S', S: 'N', E: 'W', W: 'E'}[s.up], s.from]]) {
+    for (const [side, want] of [[s.up, s.to], [OPPOSITE[s.up], s.from]]) {
       let open = false;
       for (let i = 0; i < count; i++) {
         if (stairAt[i] !== s) continue;
@@ -135,40 +170,41 @@ export function compileMap(source) {
         const cy = Math.floor(i / cols) + ends[side][1];
         const j = cy * cols + cx;
         if (cx < 0 || cy < 0 || cx >= cols || cy >= rows || stairAt[j] === s || solid[j]) continue;
-        if (edgeLevel(j, {N: 'S', S: 'N', E: 'W', W: 'E'}[side]) === want) open = true;
+        if (edgeLevel(j, OPPOSITE[side]) === want) open = true;
       }
       need(open, 'bad-stair', s.id + ': a ponta ' + side + ' não chega ao nível ' + want);
     }
   }
 
-  const ids = new Set();
+  /* Habilidades que fecham algum chão. Portas ficam de fora: nenhuma permissão de retorno as abre. */
+  const required = new Set(Object.values(access));
   const objects = (source.objects ?? []).map((o) => {
     checkId(o.id, 'objeto');
-    need(!ids.has(o.id), 'duplicate-id', o.id);
-    ids.add(o.id);
+    claim(o.id);
     if (!o.solid) return o.id;
     const r = readRect(o.solid, size, o.id);
-    if (o.requires !== undefined) checkId(o.requires, o.id + '.requires');
-    addBox(box(r.x0, r.y0, r.x1, r.y1, o.requires, o.id));
+    const ability = readAbility(o);
+    if (ability) required.add(ability);
+    addBox(box(r.x0, r.y0, r.x1, r.y1, ability, o.id));
     return o.id;
   });
 
   const doors = (source.doors ?? []).map((d) => {
     checkId(d.id, 'porta');
-    need(!ids.has(d.id), 'duplicate-id', d.id);
-    ids.add(d.id);
-    need(CARDINAL[d.enter], 'bad-door', d.id + ': enter precisa ser N, S, E ou W');
+    claim(d.id);
+    need(isSide(d.enter), 'bad-door', d.id + ': enter precisa ser N, S, E ou W');
     checkId(d.to?.mapId, d.id + '.to.mapId');
     checkId(d.to?.doorId, d.id + '.to.doorId');
-    if (d.requires !== undefined) checkId(d.requires, d.id + '.requires');
     need(isInt(d.arrival?.x) && isInt(d.arrival?.y), 'bad-door', d.id + ': arrival');
-    return Object.freeze({id: d.id, ...readRect(d.trigger, size, d.id), enter: d.enter, requires: d.requires ?? null,
+    return Object.freeze({id: d.id, ...readRect(d.trigger, size, d.id), enter: d.enter, requiresAbility: readAbility(d), requiresSteps: readSteps(d),
       to: Object.freeze({mapId: d.to.mapId, doorId: d.to.doorId}), arrival: Object.freeze({x: d.arrival.x, y: d.arrival.y})});
   });
 
-  const required = new Set(Object.values(access));
-  for (const o of source.objects ?? []) if (o.solid && o.requires) required.add(o.requires);
-  for (const d of doors) if (d.requires) required.add(d.requires);
+  /* Pontos que o mapa declara como chão normal, para onde sempre é seguro voltar. */
+  const safePoints = (source.safePoints ?? []).map((p) => {
+    need(isInt(p?.x) && isInt(p?.y) && p.x >= 0 && p.y >= 0 && p.x < width && p.y < height, 'bad-safe-point', source.id);
+    return Object.freeze({x: p.x, y: p.y});
+  });
 
   function cellAt(x, y) {
     const cx = Math.min(cols - 1, Math.max(0, Math.floor(x / CELL)));
@@ -200,6 +236,6 @@ export function compileMap(source) {
   }
 
   return Object.freeze({id: source.id, width, height, cols, rows, levelHeight, stairs: Object.freeze(stairs), objects: Object.freeze(objects),
-    doors: Object.freeze(doors), required: Object.freeze([...required].sort()),
+    doors: Object.freeze(doors), safePoints: Object.freeze(safePoints), cellGate, required: Object.freeze([...required].sort()),
     ground, near, materialAt: (x, y) => material[cellAt(x, y)]});
 }
