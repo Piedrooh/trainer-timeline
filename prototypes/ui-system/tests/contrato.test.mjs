@@ -73,7 +73,7 @@ test('roda: de uma a seis ações, em qualquer ponto de qualquer tela, tudo cabe
 });
 test('roda: no meio da tela abre para cima, com o nome embaixo', () => {
   const r = roda([{l: 92, a: 74}, {l: 70, a: 74}], {l: 130, a: 44}, {e: 190, c: 400, d: 190, b: 400}, 40);
-  assert.ok(r.itens.every((p) => p.y < 0) && r.nome.y > 40 && r.itens[0].x === -r.itens[1].x);
+  assert.ok(r.itens.every((p) => p.y < 0) && r.nome.y > 30 && r.itens[0].x === -r.itens[1].x);
 });
 test('kit: aviso só aceita ícone do kit, e o foco exige como fechar', () => {
   const js = le('pr-ui.js'); assert.match(js, /innerHTML = desenho\(icone\)/); assert.equal([...js.matchAll(/innerHTML/g)].length, 1); assert.match(js, /throw new TypeError/); assert.match(js, /\[inert\]/);

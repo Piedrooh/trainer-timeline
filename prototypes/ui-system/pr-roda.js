@@ -8,7 +8,7 @@ export function roda(itens, nome, caixa, corpo) {
   [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180].forEach(function (giro) {
     var pos = itens.map(function (q, i) { var g = giro * Math.PI / 180 + (i - (itens.length - 1) / 2) * passo; return {x: R * Math.sin(g), y: -R * Math.cos(g) - 26, l: q.l, a: q.a}; });
     [1, -1].forEach(function (lado) {
-      var n = {x: 0, y: lado > 0 ? Math.max(46, corpo + 14) : -Math.max(46, corpo + 14) - nome.a, l: nome.l, a: nome.a}, k = 0, custo;
+      var n = {x: 0, y: lado > 0 ? Math.max(36, corpo + 8) : -Math.max(36, corpo + 8) - nome.a, l: nome.l, a: nome.a}, k = 0, custo;
       while (k++ < 60 && pos.some(function (p) { return bate(p, n) > 0; })) n.y += 4 * lado;
       var tudo = pos.concat(n), e = 1e9, c = 1e9, d = -1e9, b = -1e9, dx, dy;
       tudo.forEach(function (p, i) { e = Math.min(e, p.x - p.l / 2); d = Math.max(d, p.x + p.l / 2); c = Math.min(c, p.y); b = Math.max(b, p.y + p.a); });
