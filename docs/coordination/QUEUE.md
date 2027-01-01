@@ -5,7 +5,7 @@ Documentação de tarefas, não uma autorização independente. O mantenedor con
 
 ## Visão atual — roadmap completo
 
-O [ROADMAP.md](ROADMAP.md) consolida **todas** as fases originais, inclusive as entregues, o beta, a etapa opcional de ausência, a reformulação Android separada e os treze concepts novos. O estado das entregas abaixo reflete a main conferida em 31/12/2026 (`3cdc016adb3e18d38e387a925176a45fe54b4476`); os relatórios PR-001–008 e o protótipo do Dojo mais abaixo são registros históricos, não tarefas abertas automaticamente.
+O [ROADMAP.md](ROADMAP.md) consolida **todas** as fases originais, inclusive as entregues, o beta, a etapa opcional de ausência, a reformulação Android separada e os quatorze concepts novos. O estado das entregas abaixo reflete a main conferida em 31/12/2026 (`3cdc016adb3e18d38e387a925176a45fe54b4476`); os relatórios PR-001–008 e o protótipo do Dojo mais abaixo são registros históricos, não tarefas abertas automaticamente.
 
 | ID | Status atual | Próximo marco |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ O [ROADMAP.md](ROADMAP.md) consolida **todas** as fases originais, inclusive as 
 | F7 | Beta, contas, Trainer Cards, abertura e evolução publicados | Beta-teste, regressão e dispositivos físicos |
 | AND | Adiada | Task independente quando o mantenedor solicitar |
 
-A prioridade sugerida é fechar as lacunas da F3/F4 e conceitualizar CON-04–16 em frentes separadas. Nenhum item desta tabela atribui responsável ou autoriza alteração/merge.
+A prioridade sugerida é fechar as lacunas da F3/F4 e conceitualizar CON-04–17 em frentes separadas. Nenhum item desta tabela atribui responsável ou autoriza alteração/merge.
 
 ## PR-001 — Auditoria de gameplay e baseline (Fase 0)
 
@@ -129,7 +129,7 @@ O mantenedor rejeitou as primeiras prévias de salas adicionais e solicitou pesq
 
 ## Próximos concepts — status e coordenação Dot / Claude Duet
 
-Registro em 31/12/2026, ampliado em 01/01/2027. O mantenedor pediu o planejamento das treze etapas abaixo. **Não implementadas nem atribuídas automaticamente.** Escopo detalhado e critérios em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). Estado histórico das tarefas acima preservado.
+Registro em 31/12/2026, ampliado em 01/01/2027. O mantenedor pediu o planejamento das quatorze etapas abaixo. **Não implementadas nem atribuídas automaticamente.** Escopo detalhado e critérios em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). Estado histórico das tarefas acima preservado.
 
 | ID | Tarefa | Status | Responsável / branch | Próximo marco |
 | --- | --- | --- | --- | --- |
@@ -146,6 +146,7 @@ Registro em 31/12/2026, ampliado em 01/01/2027. O mantenedor pediu o planejament
 | CON-14 | Emojis online | Concept a definir | A combinar | Aprovar reações predefinidas e limites de interação. |
 | CON-15 | Loja/desbloqueio e customização do rancho | Concept a definir | A combinar | Aprovar loja ou desbloqueios, aquisição/inventário, espaços editáveis e decoração, colisões e save por conta. |
 | CON-16 | Treinamento de IVs e EVs | Concept a definir | A combinar | Aprovar métodos, fórmulas e limites, ficha/save individual e efeito por modalidade. |
+| CON-17 | Mega Evolução e transformações temporárias | Concept a definir | A combinar | [CON-17 — Transformações temporárias](CON-17-TRANSFORMACOES-TEMPORARIAS.md); auditar botão, definir regras de contexto/transformação e testar reversão sem alteração permanente. |
 
 **Coordenação entre Dot (Codex) e Claude Duet:**
 
@@ -174,3 +175,8 @@ Mantenedor rejeitou a abordagem centrada em quests/dungeons por não ser engajan
 ### Revisão B — ganhos com função (01/01/2027)
 
 Após Midas questionar o propósito da mochila, a [Revisão B — recompensas com função](CON-03-04-07-15-PROGRESSAO-VIVA-REV-B.md) retira mochila, slots/peso, limites de inventário e upgrades do limite; loja básica desde o começo. Economia dá acesso a objetos interativos e personalização, novas atividades opcionais e descobertas que abrem caminhos físicos. Fonte da Nascente como piloto de recompensa: descoberta/material ou moeda após receita → adquirir/colocar → interação coerente com Pokémon, sem manutenção/urgência/benefícios de PvP. Dungeons replayáveis, progressão e checkpoints ficam como propostas, sem inventar restrição para justificar upgrade. Nenhuma implementação/merge/deploy aprovada. Compêndio continua adiado, treino IV/EV e breeding e demais conceitos em suas fases separadas.
+
+
+### CON-17 — Mega Evolução e transformações temporárias (01/01/2027)
+
+Pedido do mantenedor: permitir Mega Evolução ou formas similares em dungeons e demais atividades adequadas, reaproveitando o botão de evolução existente. [CON-17 — Transformações temporárias](CON-17-TRANSFORMACOES-TEMPORARIAS.md) detalha UX contextual, elegibilidade, transformações temporárias, duração/reversão por formato, dados oficiais e sprites, preservação do Pokémon/Trainer Card, testes de formas e contas, dependências CON-07/11/09/12/16 e proteção contra vantagem/grind PvP. Outras mecânicas são opcionais a validar separadamente. Status: concept a definir, sem implementação ou publicação automática.
