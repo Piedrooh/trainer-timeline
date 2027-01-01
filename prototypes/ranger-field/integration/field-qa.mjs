@@ -72,7 +72,7 @@ export function tests(adapter){
   aok(dist({x:112,y:24},before)>1,'path never moved');
  }],
  ['motion: gated optional door, one transition, safe return without ability',()=>{
-  let s=make(352,224);eq(s.transition('qa-door-in').ok,false);
+  let s=make(352,224);need(s.transition,'no explicit transition operation; native directional doors need separate probe');eq(s.transition('qa-door-in').ok,false);
   s=make(352,224,{abilities:['dive']});ok(s.transition('qa-door-in'));let snap=s.snapshot();eq(snap.mapId,'qa-room');eq(snap.transitions,1);
   aok(footClear(mapOf(f,'qa-room'),snap.actor,f.footRadius));eq(s.transition('qa-door-out').ok,false,'arrival overlaps exit trigger');
   need(s.setAbilities,'no way to simulate ability loss').call(s,[]);tick(s,.2,-1,0);ok(s.transition('qa-door-out'));snap=s.snapshot();
