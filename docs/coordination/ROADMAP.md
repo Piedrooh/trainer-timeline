@@ -301,3 +301,7 @@ A pedido de Midas: [CON-19 — Main Story & Side Quests](CON-19-MAIN-STORY-SIDE-
 
 
 **01/01, 13h08 BRT — FIELD-05 / engine comum ao rancho:** Midas pediu aproveitar a tecnologia Ranger estudada também no próprio rancho, considerando a população de Pokémon. [CON-18, FIELD-05](CON-18-MOTOR-CAMPO-RANGER.md#field-05--aplicar-a-tecnologia-ao-próprio-rancho-decisão-midas-0101-13h08-brt) define migração futura gradual por habitat, preservar 13 mapas, identidade/contas/Natures/rotinas, todas as espécies/formas elegíveis, performance sem cap artificial e rollback. Priorizar prova de campo e validação antes de mudar jogo publicado. Não reescrever core durante FIELD-A/B/C; a implementação e publicação serão etapas aprovadas separadamente.
+
+
+### Sprint paralelo 04 — 01/01 13h55 BRT
+[Contrato FIELD-D/E e STORY-C](SPRINT-PARALELO-04-GEOMETRIA-MAPA-HOST.md). FIELD-B-R2, FIELD-C-R1 e STORY-B-R1 aprovados isoladamente. Adaptador Dot B/C corrige coleta sem acesso e limite de mapa com 11/11 provas em B/C/D01 reais (UI sintética), sem release. Novas frentes: geometria circular/poligonal FIELD-D, contrato/validador editorial FIELD-E, host multiquest/cutover STORY-C. A-R1 e Fable F04 continuam independentes. Não alterar main/beta/Firebase ou arte/dados aprovados; integração de campo e expansão regional permanecem os próximos marcos de validação. 
