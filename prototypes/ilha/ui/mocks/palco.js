@@ -126,11 +126,11 @@ export function createPalco(canvas, {host, livre}) {
     const a = cena.alvos.find(a => !host.some(a.id) && Math.abs(a.x - px) < 20 && py > a.y - 42 && py < a.y + 10);
     rumo = a ? [a.x + (x < a.x ? -20 : 20), a.y + 7] : [px, py];
   }, s);
-  addEventListener('keydown', e => { if (TECLAS[e.code] && !e.ctrlKey && !e.metaKey && !e.altKey && livre()) { e.preventDefault(); apertadas.add(e.code); } }, s);
+  addEventListener('keydown', e => { if (TECLAS[e.code] && !e.ctrlKey && !e.metaKey && !e.altKey && livre()) { e.preventDefault(); if (!e.repeat) apertadas.add(e.code); } }, s);   // tecla presa durante a conversa não volta a andar sozinha
   addEventListener('keyup', e => apertadas.delete(e.code), s);
   addEventListener('blur', () => apertadas.clear(), s);
   addEventListener('resize', mede, s);
   vai('vila-mares'); mede(); raf = requestAnimationFrame(quadro);
-  return {vai, pode, onde: () => ({mapa: onde, x, y}), poe(px, py) { x = px; y = py; rumo = null; procura(); }, destroy() { cancelAnimationFrame(raf); corta.abort(); }};
+  return {vai, pode, para() { apertadas.clear(); rumo = null; andando = false; }, onde: () => ({mapa: onde, x, y}), poe(px, py) { x = px; y = py; rumo = null; procura(); }, destroy() { cancelAnimationFrame(raf); corta.abort(); }};
 }
 export {CENAS};

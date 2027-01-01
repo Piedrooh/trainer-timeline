@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import {createPalco, CENAS} from '../mocks/palco.js';
 import {createMockHost, ALVOS} from '../mocks/host.js';
 
+let quadro; const ouve = {};
 const nada = new Proxy(() => {}, {get: (_, k) => k === 'measureText' ? () => ({width: 20}) : k === 'createRadialGradient' ? () => ({addColorStop() {}}) : () => {}, set: () => true});
-Object.assign(globalThis, {Image: class { complete = true; naturalWidth = 1; }, devicePixelRatio: 1, requestAnimationFrame: () => 1, cancelAnimationFrame() {}, matchMedia: () => ({matches: true}), addEventListener() {}});
+Object.assign(globalThis, {Image: class { complete = true; naturalWidth = 1; }, devicePixelRatio: 1, requestAnimationFrame: f => { quadro = f; return 1; }, cancelAnimationFrame() {}, matchMedia: () => ({matches: true}), addEventListener(t, f) { ouve[t] = f; }});
 const monta = () => createPalco({getContext: () => nada, getBoundingClientRect: () => ({left: 0, top: 0, width: 390, height: 844}), addEventListener() {}}, {host: createMockHost({onView() {}}), livre: () => true});
 
 test('todo alvo e toda passagem se alcançam a pé, e toda chegada cai em chão livre', () => {
@@ -22,4 +23,9 @@ test('todo alvo e toda passagem se alcançam a pé, e toda chegada cai em chão 
     }
   }
   assert.deepEqual([...vistos].sort(), Object.keys(ALVOS).sort()); p.destroy();
+});
+
+test('R1.4 tecla presa não volta a andar sozinha depois de uma conversa', () => {
+  const p = monta(); let t = 1000; const anda = () => { const a = p.onde().x; for (let i = 0; i < 10; i++) quadro(t += 16); return p.onde().x - a; }, tecla = (tipo, repeat = false) => ouve[tipo]({code: 'KeyD', repeat, preventDefault() {}});
+  quadro(t); tecla('keydown'); assert(anda() > 0); p.para(); assert.equal(anda(), 0); tecla('keydown', true); assert.equal(anda(), 0, 'a repetição da tecla presa não conta'); tecla('keyup'); tecla('keydown'); assert(anda() > 0); p.destroy();
 });

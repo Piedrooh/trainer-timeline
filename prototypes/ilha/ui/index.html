@@ -17,11 +17,17 @@ import {mountQuestUI} from './quest-ui.js';
 import {createMockHost} from './mocks/host.js';
 import {createPalco} from './mocks/palco.js';
 const jogo = document.getElementById('jogo'), op = new URLSearchParams(location.search);
-let ui;
+let ui, palco;
 const host = createMockHost({onView: v => ui && ui.render(v), falhaAoReceber: op.has('falha')});
-ui = mountQuestUI(jogo, {onIntent: i => { registro.push(i); host.intent(i); }});
 const registro = [];
-const palco = createPalco(jogo.querySelector('canvas'), {host, livre: () => /^(livre|diario)$/.test(jogo.dataset.ilhaUi)});
+ui = mountQuestUI(jogo, {
+  onIntent: i => { registro.push(i); host.intent(i); },
+  onModalChange: m => {
+    if (m.previousMode === 'fala' && m.dialogueId) host.fechou(m.dialogueId);
+    if (palco && [m.mode, m.previousMode].some(x => x === 'fala' || x === 'ganho')) palco.para();
+  }
+});
+palco = createPalco(jogo.querySelector('canvas'), {host, livre: () => /^(livre|diario)$/.test(jogo.dataset.ilhaUi)});
 ui.render(host.view());
 window.ilhaPrevia = {ui, host, palco, registro};   // para os testes de tela
 </script></body></html>

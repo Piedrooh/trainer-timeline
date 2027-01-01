@@ -36,6 +36,7 @@ export function createMockHost({onView, falhaAoReceber = false} = {}) {
   function view() {
     const sumiu = perto === 'componente-litoral' && (!ativa() || passo('peca-b') !== 'active');
     return {
+      session: 'previa:run-1',
       quest: {
         id: 'ilha-farol', title: 'O farol adormecido', status,
         steps: PASSOS.map(([id, text]) => ({id, text, status: passo(id)})),
@@ -102,6 +103,8 @@ export function createMockHost({onView, falhaAoReceber = false} = {}) {
       manda();
     },
     perto(id) { if (id === perto) return; perto = id; fala = null; manda(); },
+    /* onModalChange avisou que esta conversa fechou: limpa só ela, sem mexer na missão */
+    fechou(id) { if (fala && fala.id === id) fala = null; },
     avisa(t) { avisa(t); manda(); },
     /* só para o palco da prévia: portas, brilho e balão */
     porta: destino => destino !== 'farol-interior' || tem('peca-a', 'peca-b'),
