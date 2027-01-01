@@ -61,4 +61,4 @@
 .rancho-ficha .fi-evo-bts button{background:#e4f3e9;color:var(--diario-accent)}
 .rancho-ficha .fi-evo-bts .sim{background:var(--diario-accent);color:#fff}
 .fi-evo-bts button:disabled{opacity:.5;cursor:default}
-.fi-evo~.fi-nota{margin:-6px 0 12px;text-align:center;color:#8a3b1f}
+.fi-evo-bts .fi-nota{grid-column:1/-1;margin:0;text-align:center;color:#8a3b1f}
