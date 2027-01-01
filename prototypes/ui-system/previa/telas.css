@@ -16,6 +16,9 @@
 .t-tira.g{width:58px;height:58px}
 .t-tira.g:has(canvas+canvas){grid-auto-flow:column;gap:0}
 .t-vago{filter:grayscale(1) brightness(1.15);opacity:.28}
+/* com a roda aberta os botões do jogo saem da frente, como já acontece hoje */
+.t-mapa:has(.pr-roda)+.t-hud>:not(.t-joy){visibility:hidden}.t-mapa:has(.pr-roda)+.t-hud .t-joy{opacity:.3}
+.t-pc .t-mapa .pr-roda,.t-cel .pr-roda{z-index:3}
 /* entrada: a placa e o botão Google ficam como estão no ar */
 .t-entrar{position:absolute;inset:auto 0 0;z-index:2;display:grid;justify-items:center;gap:12px;padding:0 20px 34px}
 .t-entrar>img{width:min(300px,76cqw);margin-bottom:-14px;filter:drop-shadow(0 6px 5px #0b2a2466)}
