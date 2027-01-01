@@ -92,7 +92,7 @@
 
 /* ---------- 5. abas, segmento e filtro ---------- */
 /* abas: trocam a seção de uma tela HOME. segmento: troca o conteúdo de uma folha. filtro: liga e desliga */
-.pr-abas{display:flex;gap:4px;justify-content:center;overflow-x:auto;scrollbar-width:none}
+.pr-abas{display:flex;flex:none;gap:4px;justify-content:safe center;overflow-x:auto;scrollbar-width:none}
 .pr-abas button{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;flex:1 0 auto;max-width:210px;min-height:var(--pr-toque);padding:0 10px;font-size:var(--pr-t3);color:var(--pr-tinta-2);white-space:nowrap}
 .pr-abas b{min-width:21px;padding:0 6px;border-radius:11px;background:#ffffffb3;font:800 13px/21px var(--pr-letra);text-align:center}
 .pr-abas [aria-selected=true]{color:var(--pr-cor-funda);font-weight:800}
@@ -101,7 +101,7 @@
 .pr-seg{display:flex;gap:4px;padding:4px;border-radius:26px;background:var(--pr-menta)}
 .pr-seg button{flex:1 0 auto;min-width:0;min-height:44px;padding:4px 14px;border-radius:22px;font-size:var(--pr-t2);white-space:nowrap}
 .pr-seg :is([aria-pressed=true],[aria-selected=true]){background:var(--pr-cor);color:#fff;font-weight:800}
-.pr-filtros{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.pr-filtros{display:flex;flex:none;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .pr-filtro{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 15px;border-radius:20px;background:var(--pr-menta);font-size:var(--pr-t2);white-space:nowrap}
 .pr-filtro[aria-pressed=true]{background:var(--pr-cor);color:#fff}
 
@@ -110,7 +110,7 @@
 .pr-bloco{position:relative;display:grid;grid-template-rows:auto 1fr;gap:7px;min-width:0;padding:6px 6px 9px;border-radius:var(--pr-r3);background:var(--pr-papel);box-shadow:0 3px 0 #45887940,0 5px 9px #368a7220;text-align:center}
 .pr-bloco .arte{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:11px;background:linear-gradient(160deg,#fff,var(--pr-cor-clara) 45%,color-mix(in srgb,var(--pr-cor-clara) 82%,var(--pr-ceu-a)));overflow:hidden}
 .pr-bloco .arte>img{width:100%;height:100%;object-fit:cover}
-.pr-bloco .nome{display:grid;align-content:center;font-size:var(--pr-t2);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.pr-bloco .nome{display:grid;align-content:center;font-size:var(--pr-t2);font-weight:800;line-height:1.15;overflow-wrap:break-word}
 .pr-bloco .nome small{font-size:var(--pr-t1);font-weight:500;color:var(--pr-tinta-2)}
 .pr-bloco .canto{position:absolute;top:10px;right:10px;z-index:1}
 /* escolhido é sempre a mesma coisa em todo o jogo: contorno dourado */
@@ -233,6 +233,12 @@
 .pr-tipo{flex:none;display:block;width:var(--q,40px);height:var(--q,40px);border-radius:50%;background-size:1800% 100%;background-repeat:no-repeat}
 
 /* ---------- 12. tamanhos ---------- */
+/* celular bem estreito (320 a 359 px) */
+@container pr (max-width:359px){
+  .pr-abas button{padding:0 6px;gap:5px;font-size:var(--pr-t2)}
+  .pr-bloco .nome{font-size:var(--pr-t1)}
+  .pr-dialogo{padding:20px 16px 16px}
+}
 @container pr (min-width:600px){
   .pr-miolo{padding:20px 24px 28px}
   .pr-folha{left:auto;right:16px;bottom:16px;width:min(420px,60cqw);max-height:calc(100% - 32px);border:2px solid var(--pr-cor-borda);border-radius:var(--pr-r4);box-shadow:0 8px 24px #17675e42}
@@ -250,6 +256,12 @@
   .pr-miolo{padding-top:10px}
   .pr-folha{bottom:8px;right:calc(8px + env(safe-area-inset-right));max-height:calc(100% - 16px);padding:12px 16px}
   .pr-coluna{grid-auto-flow:column}
+  /* deitado a folha inteira rola, com o título preso em cima: nada é espremido */
+  .pr-folha{display:block;overflow:auto;scrollbar-width:thin}
+  .pr-folha>*+*{margin-top:10px}
+  .pr-folha>.rola{overflow:visible}
+  .pr-folha>.pr-cab{position:sticky;top:-12px;z-index:1;margin:-12px -16px 0;padding:10px 16px 8px;background:var(--pr-papel)}
+  .pr-dialogo{max-height:calc(100% - 16px);gap:10px}
 }
 @media(hover:hover){.pr :where(.pr-bt,.pr-ic,.pr-bloco,.pr-capsula,.pr-filtro):not(:disabled):hover{filter:brightness(.97)}}
 @media(prefers-reduced-motion:reduce){.pr *,.pr :before,.pr :after{animation:none!important;transition:none!important}}

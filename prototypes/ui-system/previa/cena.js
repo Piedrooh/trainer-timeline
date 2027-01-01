@@ -26,7 +26,9 @@ async function pecas(c) { return Promise.all(c.fl.map((f) => foto('img/reserva/c
 async function cena(cv) {
   const d = cv.dataset, c = D.cenas[d.cena], r = cv.parentElement.getBoundingClientRect(), q = Math.max(1, +(document.documentElement.dataset.z || 1)), esc = cv.parentElement.offsetWidth ? r.width / cv.parentElement.offsetWidth : 1;
   const W = Math.round(r.width / esc), H = Math.round(r.height / esc); let z = +d.z || 2; z = Math.max(z, W / c.w, H / c.h);
-  const S = Math.max(2, Math.ceil(z * q)), vw = W / z, vh = H / z, x0 = Math.min(Math.max(0, +d.x - vw / 2), c.w - vw), y0 = Math.min(Math.max(0, +d.y - vh / 2), c.h - vh);
+  /* deitado, a folha cobre um lado: a câmera guarda quem importa no outro */
+  const [mx, my] = d.deitado && H < 480 ? d.deitado.split(',').map(Number) : [+d.x, +d.y];
+  const S = Math.max(2, Math.ceil(z * q)), vw = W / z, vh = H / z, x0 = Math.min(Math.max(0, mx - vw / 2), c.w - vw), y0 = Math.min(Math.max(0, my - vh / 2), c.h - vh);
   cv.width = Math.round(vw * S); cv.height = Math.round(vh * S); cv.style.cssText += `;width:${W}px;height:${H}px`;
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.translate(-Math.round(x0 * S), -Math.round(y0 * S));
   g.drawImage(await foto('img/reserva/cena/' + c.chao), 0, 0, c.w * S, c.h * S);
