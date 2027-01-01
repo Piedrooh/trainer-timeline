@@ -1499,7 +1499,10 @@ function RanchV3(profiles, options) {
       var ps=mons.map(identity);if(!ps.length||ps.length>cabem(type)||ps.some(function(p){return !p;})||ps.length===2&&ps[0].id===ps[1].id)return false;
       if(type==='visit'&&mons[0].a===area)return false; // arriving at home isn't a visit
       var time=clock(),d=day(time),ex=extra||{},a=text(area,40),key=eventKey(type,ps,a,d,ex);
-      if(keys.has(key))return false;
+      if(keys.has(key)){   // the same two already fought on their own today: the bout the trainer played is the one worth remembering
+        var igual=type==='dojo'&&ex.from==='treino'?events.find(function(e){return e.id===key;}):null;
+        if(!igual||igual.from==='treino')return false;
+        igual.from='treino';igual.time=time;save();notify();return true;}
       keys.add(key);events.push({id:key,type:type,people:ps.map(mesma),area:a,time:time,day:d,favorite:false,from:text(ex.from,100),to:text(ex.to,100)});
       save();notify();return true;
     }
@@ -3306,7 +3309,7 @@ function RanchV3(profiles, options) {
     if(o.k==='m'){if(o.q==='team')lemMarca('time');avisoJogo(apelido(W)+' lembrou '+LEM_TXT[o.q],1);p=lemLugar(W,o.q);
       if(p){c.f='leva';c.p=p;c.t=20;}
       else if(o.q==='garden'&&gardenReady()&&!(garden&&(garden.near||garden.help||garden.approach||garden.done))){if(garden)gardenEnd();gardenNext=gardenClock+10;   /* quem estava lá sozinho dá a vez; com o treinador ao lado, não */
-        fila(W,[pulinho(W,2,'alegria'),{s:m.i,t:1,b:'jardim'}],0);c.jd=1;c.t=3;return;}
+        fila(W,[pulinho(W,2,'alegria'),{s:m.i,t:1,b:'jardim'}],0);c.jd=1;c.t=1.2;return;}
       fila(W,p?[pulinho(W,2,o.q==='train'?'batalha':'alegria'),{s:m.i,t:.3,b:0}]:[{s:m.i,t:1,b:'alegria'},pulinho(W,3,{play:'bola',walk:'laco',team:'goma-0',dojo:'batalha',garden:'jardim'}[o.q]||'musica')],0);return;}
     var f=o.q;
     if(f==='ag'){c.f='gira';c.n=0;c.a=Math.atan2(W.y-EU.y,W.x-EU.x);c.t=9;return;}                                                  /* dá uma volta correndo em torno do treinador */
@@ -3325,7 +3328,7 @@ function RanchV3(profiles, options) {
     if(c.f==='guarda'){c.t-=dt;para1(W);if(c.v!==W.d&&W.st==='para'){W.d=c.v;folha(W);}if(c.t<0||distEu(W)>espacoEu(W)+70){c.f='espera';c.t=2;if(distEu(W)<=espacoEu(W)+70)fila(W,[pulinho(W,1,'nota')],0);}return true;}
     if(c.la){c.t-=dt;para1(W,EU);if(c.t<=0||distEu(W)>420){lemFim(W);return true;}   /* chamou para o lugar: se o treinador for até lá, a plaquinha abre com Correr ou Treinar */
       if(pertoEu(W)&&!MENU&&!JOGO&&!painelAberto()){c.la=0;c.t=8;abreMenu(W);}return true;}
-    if(c.jd&&(c.t-=dt)<=0){lemFim(W);W.cd=0;if(!garden&&gardenReady()&&!gardenChoose(W)&&c.jd++<12){W.vem=c;c.t=.25;}return true;}   /* uma busca de caminho por vez: se outro estava planejando, tenta logo depois */
+    if(c.jd){c.t-=dt;para1(W,EU);if(c.t>0)return true;lemFim(W);W.cd=0;if(!garden&&gardenReady()&&!gardenChoose(W)&&c.jd++<12){W.vem=c;c.t=.25;}return true;}   /* uma busca de caminho por vez: se outro estava planejando, tenta logo depois */
     return false;}
   function lemFim(W){W.vem=null;W.q=[];W.cur=null;W.cam=null;W.vel=1;semBalao(W);W.st='para';W.tt=1;folha(W);}
   /* LEMBRA_UI_END */
@@ -3335,6 +3338,7 @@ function RanchV3(profiles, options) {
     if(c.f==='vai'){c.t-=dt;var r=c.t<0?-1:irAte(W,EU.x,EU.y,Math.max(espacoEu(W),c.lem&&c.lem.d||0),ritmo(W).v*(1+Math.min(1,(W.cam?volta1(W,W.cam):0)/500)),dt);if(!r)return;   /* de longe vem correndo */
       if(r<0&&c.t>0&&!W.nada&&(c.p=(c.p||0)+1)<3&&pulaCerca(W,EU.x,EU.y))return;
       para1(W,EU);
+      if(c.lem&&r>0&&painelAberto()){c.t=Math.max(c.t,4);return;}   /* com um painel aberto o treinador não veria: espera ao lado até fechar */
       if(c.lem){if(r<0){lemPerdeu(c.lem);lemFim(W);}else lemChega(W,c);return;}
       if(r<0){W.vem=null;fila(W,reacao(W,'duvida',0),4);return;}
       c.f='espera';c.t=14;var e=V3.state(W.m),hl=humorLuta(W);fila(W,(hl&&hl!=='musica'?[{s:W.m.i,t:1.1,b:hl}]:[]).concat(reacao(W,W.m.pe==='ar'||W.m.pe==='ag'?'nota':e&&e.affinity>50?'coracao':'alegria',0)),0);

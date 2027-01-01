@@ -90,5 +90,13 @@ const diario=l=>JSON.stringify({version:2,ids:l.map(([m])=>[m.id,m.nm||m.r,(m.nm
 
  await cena('revisão: diário enorme não pesa',async()=>{const l=casa('campo'),ev=[];for(let i=0;i<4000;i++)ev.push([l[i%l.length],'play',i*17*MIN+20*MIN,mons[i%mons.length].a+i]);const o=await abre({guarda:{[S]:save(l.map(m=>[m])),['pokeranch-diario-v2:'+S]:diario(ev)}}),{p}=o;await meio(p,'campo');for(const m of l.slice(0,6))await perto(p,m.id,90);
   await p.waitForFunction(()=>LOG.some(l=>/lembrou/.test(l[1])),null,{timeout:45000});await fim(o);});
+
+ await cena('revisão 3x: com um painel aberto ele espera ao lado e só mostra a lembrança quando fecha',async()=>{const m=casa('vale')[0],o=await abre({mapa:'vale',guarda:{[S]:save([[m]]),['pokeranch-diario-v2:'+S]:diario([[m,'play',40*MIN]])}}),{p}=o;await meio(p,'vale');await perto(p,m.id,110);
+  await p.waitForFunction(()=>LOG.some(l=>/^vem/.test(l[1])),null,{timeout:45000});assert(await p.evaluate(id=>ranchoV3Teste.ficha(id),m.id),'a ficha não abriu');await p.waitForTimeout(9000);assert(!(await log(p)).some(l=>/lembrou/.test(l[1])),'mostrou atrás do painel');
+  await p.keyboard.press('Escape');await p.waitForFunction(()=>LOG.some(l=>/lembrou da bolinha/.test(l[1])),null,{timeout:8000});await fim(o);});
+
+ await cena('revisão 3x: nome comprido cabe no aviso do celular menor',async()=>{const m=casa('vale')[0],o=await abre({mapa:'vale',w:320,h:568,toque:true,guarda:{[S]:save([[m]]),['pokeranch-diario-v2:'+S]:(()=>{const g=JSON.parse(diario([[m,'dojo',40*MIN,'dojo']]));g.events[0]=['dojo',[0],'dojo',Date.now()-40*MIN,0,'','treino'];return JSON.stringify(g);})()}}),{p}=o;
+  await meio(p,'vale');await perto(p,m.id,70);await p.waitForSelector('.aviso-jogo span',{timeout:45000});const r=await p.evaluate(()=>{const s=document.querySelector('.aviso-jogo span');s.textContent='Mmmmmmmmmmmmmmmm lembrou da luta no Dojo';const q=s.closest('.aviso-jogo').getBoundingClientRect();return [q.left,q.right,innerWidth,s.scrollWidth-s.clientWidth];});
+  if(FOTO)await p.screenshot({path:FOTO+'/aviso-320.png'});assert(r[0]>=0&&r[1]<=r[2],JSON.stringify(r));await fim(o);});
  await b.close();process.exitCode=falhas?1:0;
 })().catch(e=>{console.error(e);process.exitCode=1;});

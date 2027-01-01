@@ -1,6 +1,6 @@
 /* Memória dos Pokémon (1/1/2027): node tools/test-ranch-lembra.cjs */
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path'),R=path.resolve(__dirname,'..');
-const src=fs.readFileSync(R+'/tools/tt.js','utf8'),F=require('../ficha/ficha.js'),c=vm.createContext({});
+const src=fs.readFileSync(R+'/tools/tt.js','utf8'),F=require('../ficha/ficha.js'),c=vm.createContext({setTimeout,clearTimeout});
 vm.runInContext(src.slice(src.indexOf('/* LEMBRA_CORE_START'),src.indexOf('/* LEMBRA_CORE_END */')),c);vm.runInContext(src.match(/  var ROSTO=[^\n]*/)[0],c);
 const L=c.RanchLembra(),MIN=6e4,DIA=864e5,t=1e12,e=(type,ids,ha,x={})=>({type,people:ids.map(id=>({id})),time:t-ha,from:'',...x});
 // memória: de 10 min a 3 dias, só no lugar certo, a mais nova primeiro
@@ -40,6 +40,11 @@ assert.equal(L.rosto('perdeu',undefined),'cansado');assert.equal(L.rosto('venceu
 // um encontro bom depois da luta vale os 45 segundos de sempre, não os 5 minutos
 {const E={};let n=1e9;vm.runInNewContext(fs.readFileSync(R+'/tools/ranch-v3-engine.js','utf8'),E);const S=E.RanchV3({},{now:()=>n,random:()=>.4}),a={id:'a',a:'campo'},b={id:'b',a:'campo'};
  S.state(a).social=S.state(b).social=50;S.finishDojo(a,b,3);S.state(b).mood='happy';S.state(b).lastEmotion=n;S.state(b).social=50;n+=6e4;S.tick(b,{});assert.notEqual(S.state(b).mood,'happy');}
+// os dois já tinham lutado sozinhos hoje: a luta jogada vale por cima, sem repetir no Diário
+{vm.runInContext(src.slice(src.indexOf('function RanchDiaryStore(io){'),src.indexOf('function RanchDiaryRivals(')),c);let n=t,g={};const d=c.RanchDiaryStore({now:()=>n,storage:{getItem:k=>g[k]??null,setItem:(k,v)=>{g[k]=v;},removeItem:k=>{delete g[k];}}}),a={id:'a',nm:'A',r:'A'},b={id:'b',nm:'B',r:'B'};
+ d.scope('x');assert(d.record('dojo',[a,b],'dojo'));n+=MIN;assert.equal(d.record('dojo',[a,b],'dojo'),false);assert.equal(L.memoria('a',d.entries(),n+DIA,'vale'),null);
+ n+=MIN;assert(d.record('dojo',[a,b],'dojo',{from:'treino'}));assert.equal(d.record('dojo',[a,b],'dojo',{from:'treino'}),false);assert.equal(d.entries().length,1);assert.equal(L.memoria('a',d.entries(),n+DIA,'vale'),'dojo');
+ d.flush();const d2=c.RanchDiaryStore({now:()=>n,storage:{getItem:k=>g[k]??null,setItem(){},removeItem(){}}});d2.scope('x');assert.equal(d2.entries()[0].from,'treino');}
 // a interface não grava no save nem dá amizade
 const ui=src.slice(src.indexOf('/* LEMBRA_UI_START'),src.indexOf('/* LEMBRA_UI_END */'));
 assert(!/salvaV3|nuvemLogo|diarioEvento|V3\.(touch|play|stroll|relate|training)/.test(ui));
