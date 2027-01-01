@@ -24,7 +24,7 @@ function vive(n) {
 await document.fonts.ready;
 const em = TAM[q.get('em')] ? q.get('em') : innerWidth < 700 ? 'cel' : 'pc', z = +q.get('z') || 1; document.documentElement.dataset.z = z;
 if (q.has('folha')) {
-  const f = document.createElement('div'); f.className = 'folha'; document.body.append(f);
+  const f = document.createElement('div'); f.className = 'folha'; f.setAttribute('aria-hidden', 'true'); f.style.setProperty('--z', z); document.body.append(f);
   if (q.has('col')) f.style.width = (TAM[em][0] * z + 30 * z) * +q.get('col') + 30 * z + 'px';
   for (const id of q.get('folha').split(',')) f.append(quadro(id, em, z, !q.has('limpo')));
 } else {

@@ -106,7 +106,7 @@
 /* ---------- 6. bloco, linha, cartão ---------- */
 .pr-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--pr-lado,102px),1fr));gap:14px 12px}
 .pr-bloco{position:relative;display:grid;grid-template-rows:auto 1fr;gap:7px;min-width:0;padding:6px 6px 9px;border-radius:var(--pr-r3);background:var(--pr-papel);box-shadow:0 3px 0 #45887940,0 5px 9px #368a7220;text-align:center}
-.pr-bloco .arte{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:11px;background:linear-gradient(160deg,var(--pr-cor-clara),color-mix(in srgb,var(--pr-cor-clara) 70%,var(--pr-cor-borda)));overflow:hidden}
+.pr-bloco .arte{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:11px;background:linear-gradient(160deg,#fff,var(--pr-cor-clara) 45%,color-mix(in srgb,var(--pr-cor-clara) 82%,var(--pr-ceu-a)));overflow:hidden}
 .pr-bloco .arte>img{width:100%;height:100%;object-fit:cover}
 .pr-bloco .nome{display:grid;align-content:center;font-size:var(--pr-t2);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
 .pr-bloco .nome small{font-size:var(--pr-t1);font-weight:500;color:var(--pr-tinta-2)}

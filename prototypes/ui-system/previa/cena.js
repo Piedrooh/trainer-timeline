@@ -1,5 +1,6 @@
 /* Só da prévia: desenha os mapas, os objetos e os Pokémon com as folhas que o rancho já usa, lidas do próprio repositório.
    Nenhuma arte entra nesta pasta. Na cópia particular, window.PR_DADOS traz os mesmos dados já separados. */
+import {RECORTES} from './recortes.js';
 const RAIZ = window.PR_RAIZ ?? '../../../';
 const fotos = new Map();
 const foto = (src) => { if (!fotos.has(src)) fotos.set(src, new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error(src)); i.src = RAIZ + src; })); return fotos.get(src); };
@@ -29,6 +30,7 @@ async function cena(cv) {
   cv.width = Math.round(vw * S); cv.height = Math.round(vh * S); cv.style.cssText += `;width:${W}px;height:${H}px`;
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.translate(-Math.round(x0 * S), -Math.round(y0 * S));
   g.drawImage(await foto('img/reserva/cena/' + c.chao), 0, 0, c.w * S, c.h * S);
+  for (const n of cv.parentElement.querySelectorAll('[data-mx]')) { n.style.left = (n.dataset.mx - x0) * z + 'px'; n.style.top = (n.dataset.my - y0) * z + 'px'; }
   const fl = await pecas(c), fila = c.objs.map((o) => ({z: o[3], o})).concat(JSON.parse(d.gente || '[]').map((m) => ({z: m[2], m}))).sort((a, b) => a.z - b.z);
   for (const {o, m} of fila) {
     if (m) { await poeMon(g, m, S); continue; }
@@ -47,10 +49,8 @@ async function objeto(cv) {
   cv.getContext('2d').drawImage(fl[a.p[0]], a.p[1], a.p[2], t[0], t[1], 0, 0, t[0], t[1]);
 }
 async function bicho(cv) {
-  const m = mon(cv.dataset.mon), k = +cv.dataset.k || 2, [fw, fh, , , , oy] = m.w, l = olhar[cv.dataset.dir || 'baixo'], i = await foto(m.at[0]);
-  const t = document.createElement('canvas'); t.width = fw; t.height = fh; const tg = t.getContext('2d', {willReadFrequently: true}); tg.drawImage(i, 0, oy + l * fh, fw, fh, 0, 0, fw, fh);
-  const p = tg.getImageData(0, 0, fw, fh).data; let a = fw, b = fh, c = 0, d = 0; for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) if (p[(y * fw + x) * 4 + 3]) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }
-  const w = c - a + 1, h = d - b + 1; cv.width = w; cv.height = h; cv.style.width = w * k + 'px'; cv.style.height = h * k + 'px'; cv.getContext('2d').drawImage(t, a, b, w, h, 0, 0, w, h);
+  const k = +cv.dataset.k || 2, [x, y, w, h] = RECORTES[cv.dataset.mon], i = await foto(mon(cv.dataset.mon).at[0]);
+  cv.width = w; cv.height = h; cv.style.width = w * k + 'px'; cv.style.height = h * k + 'px'; cv.getContext('2d').drawImage(i, x, y, w, h, 0, 0, w, h);
 }
 export const retrato = (id, n = 0) => `background-image:url(${RAIZ}img/ficha/${R[id][0]});background-position:${n % 4 * 100 / 3}% ${Math.floor(n / 4) * 100 / 3}%`;
 /* o Trainer Card de verdade, sem redesenhar: a página dele num quadro, enquadrada no card */
