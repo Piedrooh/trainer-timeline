@@ -1,8 +1,10 @@
 # Roadmap completo — PokéRanch
 
+**Biblioteca permanente:** [Referências GameDev](REFERENCIAS.md) — 20 sites, repositórios, skills, assets, MCP e pesquisas; consultar pelo objetivo da tarefa, sem instalar automaticamente.
+
 > **Direção vigente (01/01/2027, 09:54 BRT):** Midas pediu reiniciar o concept de Expedições: rancho cozy como base, destinos independentes grandes e complexos com estruturas próprias, missões e coleta de itens, inspirados em Fallout 76. Consulte [CON-07 — Expedições como destinos independentes](CON-07-EXPEDICOES-DESTINOS.md). Concepts anteriores de salas, andares e progressão/receitas/circuito são histórico não aprovado, **não executar**. Próximo marco: concept visual de um destino regional completo; sem mudança na main, sem alterações no rancho existente. Demais itens do roadmap preservados.
 
-**Concept 04 apresentado:** [Ilha das Marés](CON-07-ILHA-DAS-MARES.md) — região costeira com cais, vila, floresta, estação de pesquisa, ruínas e gruta; missões e exploração livre no mesmo destino, dungeons como estruturas internas. Panorâmica e fluxo apresentados no chat. Aguardar feedback de Midas; somente concept, sem autorização de implementação ou publicação.
+**Concept 04 apresentado:** [Ilha das Marés](CON-07-ILHA-DAS-MARES.md) — região costeira com cais, vila, floresta, estação de pesquisa, ruínas e gruta; missões e exploração livre no mesmo destino, dungeons como estruturas internas. Panorâmica e fluxo apresentados no chat. Midas gostou do conceito (01/01, 10:07 BRT); próximo marco recomendado: planta e blockout no Tiled. Somente concept, sem autorização de implementação ou publicação.
 
 **Fonte única de planejamento:** branch `coordination/pokeranch`. Consolidação do plano original de 31/12/2026 (todas as fases e referências curadas), das decisões de gameplay e das ideias novas adicionadas depois. Este arquivo distingue o que já existe, o que ainda precisa de revisão ou implementação e o que é apenas opcional. Referências a conceitos antigos não anulam decisões posteriores.
 
