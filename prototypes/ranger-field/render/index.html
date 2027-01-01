@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Campo de prova</title>
+<meta name="claude:search" content="Prévia jogável de um renderer de campo em pixel art, visto de cima. A treinadora passa pela porta, grama alta, árvore, muro, escada e água, e cada plano do cenário pode ser ligado ou desligado. Dá para assistir ao passeio ou andar com setas, teclado ou toque.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="preview/preview.css">
+</head>
+<body>
+<main id="palco">
+  <canvas id="tela" tabindex="0" aria-label="Campo de prova. Use as setas ou arraste para andar."></canvas>
+  <canvas id="marcas" aria-hidden="true"></canvas>
+  <i id="manche" hidden><i></i></i>
+  <p id="aviso" role="status">Carregando…</p>
+</main>
+<section id="controles" aria-label="Controles">
+  <div class="linha">
+    <div class="par" role="group" aria-label="Quem anda">
+      <button id="modo-auto" type="button" aria-pressed="true">Passeio</button>
+      <button id="modo-eu" type="button" aria-pressed="false">Eu ando</button>
+    </div>
+    <button id="pular" type="button">Pular</button>
+    <div class="par" role="group" aria-label="Zoom">
+      <button id="menos" type="button" aria-label="Afastar">−</button>
+      <output id="zoom">3x</output>
+      <button id="mais" type="button" aria-label="Aproximar">+</button>
+    </div>
+  </div>
+  <div class="linha rola" id="trechos" role="group" aria-label="Ir para um trecho"></div>
+  <details id="planos">
+    <summary>Planos</summary>
+    <div class="linha" id="lista-planos"></div>
+    <p id="conta"></p>
+  </details>
+</section>
+<script type="module" src="preview/preview.js"></script>
+</body>
+</html>

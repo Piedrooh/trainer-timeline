@@ -1,0 +1,223 @@
+{
+ "schemaVersion": 1,
+ "image": "atlas.png",
+ "tileSize": 16,
+ "tileColumns": 32,
+ "tiles": 1080,
+ "sprites": {
+  "anel": {
+   "x": 206,
+   "y": 884,
+   "w": 72,
+   "h": 22,
+   "frame": [24, 11],
+   "frames": 3,
+   "anchor": [12, 6]
+  },
+  "arvore-copa": {
+   "x": 352,
+   "y": 544,
+   "w": 72,
+   "h": 84,
+   "anchor": [36, 83]
+  },
+  "arvore-tronco": {
+   "x": 424,
+   "y": 544,
+   "w": 72,
+   "h": 84,
+   "anchor": [36, 83]
+  },
+  "arvorezinha-copa": {
+   "x": 420,
+   "y": 800,
+   "w": 46,
+   "h": 56,
+   "anchor": [23, 55]
+  },
+  "arvorezinha-tronco": {
+   "x": 466,
+   "y": 800,
+   "w": 46,
+   "h": 56,
+   "anchor": [23, 55]
+  },
+  "bolota": {
+   "x": 0,
+   "y": 544,
+   "w": 96,
+   "h": 256,
+   "frame": [24, 32],
+   "anchor": [12, 30],
+   "leg": 5,
+   "body": 9,
+   "directions": 8,
+   "animations": {
+    "idle": [0],
+    "walk": [1, 0, 3, 2]
+   },
+   "shadow": "sombra-pe-2",
+   "ring": true
+  },
+  "casa-fachada": {
+   "x": 156,
+   "y": 800,
+   "w": 88,
+   "h": 70,
+   "anchor": [44, 70]
+  },
+  "casa-interior": {
+   "x": 244,
+   "y": 800,
+   "w": 88,
+   "h": 70,
+   "anchor": [44, 70]
+  },
+  "casa-porta": {
+   "x": 332,
+   "y": 800,
+   "w": 88,
+   "h": 70,
+   "anchor": [44, 70]
+  },
+  "exploradora": {
+   "x": 96,
+   "y": 544,
+   "w": 96,
+   "h": 256,
+   "frame": [24, 32],
+   "anchor": [12, 30],
+   "leg": 8,
+   "body": 13,
+   "directions": 8,
+   "animations": {
+    "idle": [0],
+    "walk": [1, 0, 3, 2]
+   },
+   "shadow": "sombra-pe",
+   "ring": true
+  },
+  "grama-alta": {
+   "x": 288,
+   "y": 544,
+   "w": 64,
+   "h": 112,
+   "frame": [16, 14],
+   "variants": {
+    "a": [0, 1],
+    "b": [2, 3],
+    "E": [4, 5],
+    "D": [6, 7]
+   },
+   "frames": 4
+  },
+  "jardineiro": {
+   "x": 192,
+   "y": 544,
+   "w": 96,
+   "h": 256,
+   "frame": [24, 32],
+   "anchor": [12, 30],
+   "leg": 8,
+   "body": 13,
+   "directions": 8,
+   "animations": {
+    "idle": [0],
+    "walk": [1, 0, 3, 2]
+   },
+   "shadow": "sombra-pe",
+   "ring": true
+  },
+  "muro": {
+   "x": 158,
+   "y": 884,
+   "w": 48,
+   "h": 23,
+   "anchor": [24, 23]
+  },
+  "pedra": {
+   "x": 296,
+   "y": 884,
+   "w": 22,
+   "h": 17,
+   "anchor": [11, 16]
+  },
+  "placa": {
+   "x": 278,
+   "y": 884,
+   "w": 18,
+   "h": 20,
+   "anchor": [9, 19]
+  },
+  "sombra-arvore": {
+   "x": 96,
+   "y": 884,
+   "w": 62,
+   "h": 24,
+   "anchor": [31, 12]
+  },
+  "sombra-arvorezinha": {
+   "x": 374,
+   "y": 884,
+   "w": 40,
+   "h": 15,
+   "anchor": [20, 7]
+  },
+  "sombra-casa": {
+   "x": 0,
+   "y": 884,
+   "w": 96,
+   "h": 48,
+   "anchor": [44, 42]
+  },
+  "sombra-muro": {
+   "x": 318,
+   "y": 884,
+   "w": 56,
+   "h": 16,
+   "anchor": [24, 11]
+  },
+  "sombra-pe": {
+   "x": 436,
+   "y": 884,
+   "w": 16,
+   "h": 7,
+   "anchor": [8, 3]
+  },
+  "sombra-pe-2": {
+   "x": 470,
+   "y": 884,
+   "w": 12,
+   "h": 5,
+   "anchor": [6, 2]
+  },
+  "sombra-pe-3": {
+   "x": 482,
+   "y": 884,
+   "w": 8,
+   "h": 3,
+   "anchor": [4, 1]
+  },
+  "sombra-pedra": {
+   "x": 414,
+   "y": 884,
+   "w": 22,
+   "h": 8,
+   "anchor": [11, 4]
+  },
+  "sombra-placa": {
+   "x": 452,
+   "y": 884,
+   "w": 18,
+   "h": 6,
+   "anchor": [9, 3]
+  },
+  "sombra-plato": {
+   "x": 0,
+   "y": 800,
+   "w": 156,
+   "h": 84,
+   "anchor": [0, 78]
+  }
+ }
+}

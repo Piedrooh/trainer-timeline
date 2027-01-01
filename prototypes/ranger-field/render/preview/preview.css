@@ -1,0 +1,32 @@
+:root{color-scheme:dark;--mata:#173f33;--fundo:#102e26;--creme:#f7efd9;--folha:#82cb61;--telha:#ee8a5f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--fundo);color:var(--creme);font:16px/1.4 "Trebuchet MS","Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto;height:100dvh;overflow:hidden}
+#palco{position:relative;overflow:hidden;background:#1d4f38;touch-action:none;user-select:none;-webkit-user-select:none}
+#palco canvas{position:absolute;inset:0 auto auto 0;display:block;image-rendering:pixelated;-webkit-touch-callout:none}
+#tela:focus-visible{outline:3px solid var(--telha);outline-offset:-3px}
+#marcas{pointer-events:none}
+#aviso{position:absolute;inset:auto 0 12px;margin:0;text-align:center;pointer-events:none}
+#aviso:empty{display:none}
+#manche{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border:3px solid var(--creme);border-radius:50%;background:#102e2666;pointer-events:none}
+#manche[hidden]{display:none}
+#manche i{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:var(--creme)}
+#controles{background:var(--mata);border-top:4px solid #0b211b;padding:10px max(12px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px;max-height:52dvh;overflow:auto}
+.linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.rola{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;scrollbar-width:none}
+.rola button{flex:none}
+.par{display:flex;align-items:center}
+.par button:first-child{border-radius:8px 0 0 8px}.par button:last-child{border-radius:0 8px 8px 0}
+button,output{min-height:44px;min-width:44px;font:inherit}
+button{padding:0 14px;border:0;border-radius:8px;background:#285b48;color:var(--creme);cursor:pointer}
+button:hover{background:#316c56}
+button:active{transform:translateY(1px)}
+button[aria-pressed=true]{background:var(--telha);color:#3a1a12;font-weight:700}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--creme);outline-offset:2px}
+output{display:grid;place-items:center;background:#0f3026}
+#planos button[aria-pressed=true]{background:var(--folha);color:#12331f}
+#planos button[aria-pressed=false]{text-decoration:line-through;opacity:.8}
+summary{min-height:44px;display:grid;place-items:center;cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:4px}
+summary::-webkit-details-marker{display:none}
+#conta{margin:8px 0 0;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+@media(max-height:460px){#trechos{display:none}#controles{padding-block:6px}}
