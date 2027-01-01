@@ -138,6 +138,7 @@ Os sites abaixo complementam as skills. Não são dependências do runtime, e n�
 ## 5. Assets, sprites, produção visual e áudio
 | Referência | Uso / ressalva |
 |---|---|
+| [Wet Pixels](https://github.com/DeadInternetStudios/wet-pixels) | **Alta para piloto de QA de sprites**: importação Aseprite/PNG/ZIP, análise de escala/poses/alinhamento, exportação nativa PNG + `actor.json` sem Godot; iluminação/clima em tempo real exigem Godot e permanecem opcionais. Alpha, licença MIT para código; verificar créditos de arte. Não instalar sem revisão. |
 | [Agent Sprite Forge](https://github.com/0x0funky/agent-sprite-forge) | Sprite sheets, animações, pipeline de revisão; preservar pixels e identidade aprovada. |
 | [Humanoit](https://github.com/azakhary/humanoit) | Personagens/roupas 3D; futuro, conferir link e licença. |
 | [BOB](https://github.com/Bndrwe/bob) | Props/cenas/iluminação 3D; possível render pixel art. |
@@ -172,3 +173,11 @@ Os sites abaixo complementam as skills. Não são dependências do runtime, e n�
 ## 8. Fontes e manutenção
 Catálogo consolidado da lista de 20 sites de Midas, compêndio de 30/12/2026, links diretos do roadmap e pesquisa de 01/01. [Post original do X](https://x.com/Maxdkhye/status/2137924769584755046) registrado como fonte pendente de confirmação no compêndio. Links aproximados ou para autores estão marcados; não tratá-los como repositório específico verificado. Os links não foram todos revalidados nesta atualização. 
 Ao adicionar uma referência, registrar nome, URL exata, categoria, finalidade, prioridade, compatibilidade, licença/limites e status de verificação. Manter materiais externos como referências até uma tarefa aprovada pedir seu uso; não instalar dependências automaticamente. O roadmap permanece uma lista de entregas, não um catálogo de downloads.
+
+
+## 9. Wet Pixels — avaliação 01/01/2027
+[Repositório](https://github.com/DeadInternetStudios/wet-pixels) · [CLI e documentação de exportação](https://github.com/DeadInternetStudios/wet-pixels/blob/main/docs/program.md) · [limitações alpha](https://github.com/DeadInternetStudios/wet-pixels/blob/main/docs/alpha.md) · [créditos de arte de terceiros](https://github.com/DeadInternetStudios/wet-pixels/blob/main/NOTICE.md).
+
+- O toolkit Python/Pillow exporta e inspeciona spritesheets em resolução nativa sem Godot; lê durações/medidas de Aseprite e pivôs/metadados de atlas. É candidato muito relevante para conferir mixels, pés deslizando, inconsistências quadro a quadro, pivôs e timing antes de exportar ao PokéRanch, sem substituir Aseprite ou modificar sprites aprovados. Testar com cópias e comparar frames, paleta, contorno, colisão e posições.
+- O renderer de iluminação/sombras/clima é alpha e ligado ao Godot; export HTML usa engine/templates web, **não é plugin direto do canvas JS atual**. Referência para luz ambiente, reflexos da água, chuva sob telhados, neblina em áreas próprias e ciclos de dia/noite. Se aprovado, fazer protótipo de efeito leve em cena separada, medir FPS e ter opção reduzida; não migrar para Godot pelo toolkit.
+- Piloto recomendado, ainda não executado: cópia de animação Piedro + sprite Pokémon com timing original → auditoria de frames/pivô → export PNG/JSON → comparação com a sprite aprovada no canvas JS. Não rodar scripts externos, instalar ou alterar arquivos até tarefa explícita e revisão de segurança. A documentação declara MIT para código e créditos separados para arte; checar cada ativo.
