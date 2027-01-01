@@ -20,3 +20,7 @@ Um destino costeiro independente (não um naufrágio no Lago existente), contend
 
 ## Próximo marco
 Conceituar **um único destino grande e completo** visualmente, com mapa panorâmico, áreas/interiores, reunião de missões, percurso de uma visita e alternativas; demonstrar exploração sem missão e retorno. Validar com Midas antes de codificar. Só depois estabelecer modelo de mapas/missões/recompensas e dividir tarefas entre Dot/Codex e Duet. Não continuar protótipos de andares/receitas/circuitos rejeitados, não integrar CON-02 adiado, não publicar na main nem alterar Firebase. CON-04/07 são a frente de concept; CON-11/12/15/16/17 e demais itens do roadmap continuam separados.
+
+
+## Primeiro concept apresentado
+**Concept 04 apresentado:** [Ilha das Marés](CON-07-ILHA-DAS-MARES.md) — região costeira com cais, vila, floresta, estação de pesquisa, ruínas e gruta; missões e exploração livre no mesmo destino, dungeons como estruturas internas. Panorâmica e fluxo apresentados no chat. Aguardar feedback de Midas; somente concept, sem autorização de implementação ou publicação.
