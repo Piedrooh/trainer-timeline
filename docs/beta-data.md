@@ -19,6 +19,16 @@ Pedido do Bruno em 31/12: "Só vincula as contas mesmo". Quem já tinha rancho a
 - As outras contas não mudam: começam vazias, em `pokeranch-v3:beta:<uid>`.
 - Teste: `tests/beta/vinculada-browser.cjs` (Playwright, dados sintéticos).
 
+## Uma conta, um rancho
+
+Pedido do Bruno em 31/12: "Estão cruzando infos". O login da página inicial e o do beta são a mesma sessão do Google no navegador, então a conta conectada decide o que aparece, por qualquer endereço.
+
+- `rancho.html` e `rancho.html?conta=beta` só abrem o rancho de sempre para a conta vinculada. Outra conta conectada vai para `?beta=1`, o rancho dela. Quem visita sem login continua vendo `rancho.html`; em `?conta=beta`, sem login, volta para `beta/`. Quem decide é `porta()` em `tools/tt.js`, antes de abrir qualquer save.
+- Trocar de conta ou sair com o rancho aberto grava o que é da conta anterior no aparelho e tira o rancho dela da tela.
+- O [+] e o lápis dos 17 cards só aparecem para a dona (`ttDona`, mesma lista `LINKED`); as regras do Firestore já recusavam a gravação das outras.
+- Excluir em "Meus cards" um card criado no beta apaga só ele e os Pokémon dele. Os 17 cards e o progresso ficam; lembranças do Diário com aqueles Pokémon continuam lá.
+- Teste: `tests/beta/contas-browser.cjs` (`RAIZ=<outra cópia>` roda em outra versão do site; `SO=excluir` roda uma parte).
+
 ## Regras do Firestore (necessárias antes de abrir o beta a testadores)
 
 O repositório não contém o arquivo de regras ativo do Firebase, e não se deve substituir as regras existentes por este fragmento. A leitura REST **anônima** de um caminho de sonda não existente em `betaUsers` retornou 403; isso não comprova permissão do próprio UID.
