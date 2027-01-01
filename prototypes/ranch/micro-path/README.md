@@ -6,7 +6,7 @@ Protótipo isolado do sprint paralelo 05. Recebe um destino que o motor atual j�
 
 - **Branch:** `duet/ranch-micro-path`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `SHA_DO_CODIGO` (o commit seguinte só põe este SHA no README)
+- **Código e testes:** commit `ed8beb91ba4800792f36c93424b0573f66616b71` (o commit seguinte só põe este SHA no README)
 - **Versão:** R1, depois da revisão do Dot na issue 4. O que mudou está na seção seguinte
 - **Contrato:** seção MICRO-B de `docs/coordination/SPRINT-RANCH-MICRO-05.md`, na branch `coordination/pokeranch`
 
