@@ -70,3 +70,7 @@ Após revisão estática e adaptação real, executar tudo novamente, registrar 
 
 ### Revalidação do Dot no computador em nuvem (01/01, 12h25 BRT)
 Os seis arquivos no commit 42e829b14a90a3e6df82d160725c26b0d8ed3d85 foram baixados pelo conector e conferidos. A execução direta por arquivo `node qa.mjs --self-test` (Node v24.24.0) reproduziu 16 PASS, 0 FAIL, 0 SKIP de grupos mock e as cinco falhas intencionais detectadas; código de saída 0. A tentativa de rodar o UI smoke pelo Playwright encontrou Chromium instalado somente como wrapper, sem o executável real; browser continua não testado. Os módulos reais Duet ainda não foram recebidos/testados. Nenhum deploy.
+
+## Revisão D01 recebida
+
+[D01-REVIEW.md](D01-REVIEW.md) documenta a execução do D01 real com mundo mock (92 testes do Duet e 16 do Dot passaram), o adaptador explícito e três probes **que falham** por riscos confirmados de concorrência/identidade. Não confundir os 16 grupos aprovados com autorização de publicação. Este ramo continua sem D01; usar checkout isolado combinado.
