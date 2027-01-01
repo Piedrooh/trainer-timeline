@@ -6,7 +6,7 @@ Protótipo isolado do sprint paralelo 05. Recebe um destino que o motor atual j�
 
 - **Branch:** `duet/ranch-micro-path`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `SHA_DO_CODIGO` (o commit seguinte só põe este SHA no README)
+- **Código e testes:** commit `dc37d7d9c06f799b71719e606db4004e5325a99d` (o commit seguinte só põe este SHA no README)
 - **Contrato:** seção MICRO-B de `docs/coordination/SPRINT-RANCH-MICRO-05.md`, na branch `coordination/pokeranch`
 
 **Origem:** código original. Do estudo F06 vieram ideias descritas em texto (fila com conforto e duas marchas, campo de distância, migalhas) e os números sintéticos dos cenários. O verificador dele e a busca do rancho não foram copiados. A comparação lê `tools/tt.js` na hora de rodar.
@@ -130,7 +130,7 @@ Servidor na nuvem, Intel Xeon a 2,10 GHz, Node 22.24, um processo, mapa do Lago 
 
 Aqui a busca atual deixou de achar caminho em 3, 9, 13 e 16 pedidos (100, 500, 900 e 1500). O navegador achou todos.
 
-O ganho está em destinos divididos e no primeiro uso do mapa, porque a grade só é preenchida onde alguém passa. **Com a grade pronta, para um passeio curto e sozinho, a busca atual é de 1,5 a 3 vezes mais barata, e num destino longe só de um, de empate a 30% a favor dela no frio.** Por isso não sugiro trocar `iniciarPasseio`.
+O ganho está em destinos divididos e no primeiro uso do mapa, porque a grade só é preenchida onde alguém passa. **Com a grade pronta, para um passeio curto e sozinho, a busca atual é de 1,5 a 3 vezes mais barata.** Num destino longe que só um pediu, ela gasta de 8% a 22% menos a frio, e a quente os dois ficam perto. Por isso não sugiro trocar `iniciarPasseio`.
 
 **Todos andando**, 300 passos de 33 ms, já com a colisão de cada passo:
 
