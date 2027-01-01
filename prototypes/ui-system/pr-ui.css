@@ -87,6 +87,8 @@
 .pr-ic.um i{background:var(--pr-cor);color:#fff}
 .pr-ic.perigo{color:var(--pr-erro)}
 .pr-ic:disabled{opacity:.5;cursor:default}
+.pr .pr-ic:focus-visible{outline:0}
+.pr-ic:focus-visible i{outline:3px solid var(--pr-foco);outline-offset:2px}
 
 /* ---------- 5. abas, segmento e filtro ---------- */
 /* abas: trocam a seção de uma tela HOME. segmento: troca o conteúdo de uma folha. filtro: liga e desliga */

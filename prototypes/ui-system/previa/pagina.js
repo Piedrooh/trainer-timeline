@@ -19,12 +19,12 @@ function vive(n) {
     const g = b.closest('.pr-seg,.pr-filtros,.pr-grade,.t-menu,.t-caixas'); if (g && b.hasAttribute('aria-pressed')) { for (const x of g.querySelectorAll('[aria-pressed]')) x.setAttribute('aria-pressed', String(x === b)); return; }
     if (b.matches('.t-estrela')) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
     if (/^(Salvar|Colocar)/.test(b.textContent.trim())) avisa(n.querySelector('.pr-tela'), 'Exemplo: aqui salvaria', {icone: icone('certo')}); });
-  const d = n.querySelector('[role=alertdialog],[aria-modal]'); if (d) prendeFoco(d, {});
+  const d = n.querySelector('[role=alertdialog],[aria-modal]'); if (d && !q.has('folha')) prendeFoco(d, {});
 }
 await document.fonts.ready;
 const em = TAM[q.get('em')] ? q.get('em') : innerWidth < 700 ? 'cel' : 'pc', z = +q.get('z') || 1; document.documentElement.dataset.z = z;
 if (q.has('folha')) {
-  const f = document.createElement('div'); f.className = 'folha'; f.setAttribute('aria-hidden', 'true'); f.style.setProperty('--z', z); document.body.append(f);
+  const f = document.createElement('div'); f.className = 'folha'; f.setAttribute('role', 'img'); f.setAttribute('aria-label', 'Telas do concept'); f.style.setProperty('--z', z); document.body.append(f);
   if (q.has('col')) f.style.width = (TAM[em][0] * z + 30 * z) * +q.get('col') + 30 * z + 'px';
   for (const id of q.get('folha').split(',')) f.append(quadro(id, em, z, !q.has('limpo')));
 } else {

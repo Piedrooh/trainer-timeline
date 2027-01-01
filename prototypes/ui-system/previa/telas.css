@@ -78,7 +78,7 @@
 .t-expcena .pr-selo{position:absolute;left:10px;top:10px}
 .t-expcena .ok:before{background:#20a878}
 .t-expnome{position:absolute;inset:auto 0 0;padding:28px 14px 10px;color:#fff;text-shadow:0 1px 3px #061226;background:linear-gradient(transparent,#061226d9)}
-.t-expnome small{font-size:13px;font-weight:500}
+.t-expnome small{display:block;font-size:13px;font-weight:500}
 .t-expmais{padding:12px}
 .t-achado{background:#fff1f7;border:1px solid #f0bcd3}.t-achado small{color:#7c4a60}
 .t-fila{display:flex;gap:12px;margin-top:12px;overflow:hidden}
@@ -104,6 +104,8 @@
 .t-dec{position:absolute;inset:auto 0 0;display:grid;gap:14px;padding:0 12px 14px}
 .t-decbt{display:flex;align-items:flex-end;justify-content:center;gap:12px}
 .t-decbt .pr-bt{margin-left:4px;box-shadow:0 3px 0 var(--pr-cor-funda),0 6px 14px #0b2a2455}
+.t-salvo svg{width:20px;height:20px}
+.t-decbt .pr-ic:disabled{opacity:1}.t-decbt .pr-ic:disabled i{opacity:.75;color:#7d958b}
 .t-solta{padding:2px 8px;border-radius:10px;background:var(--pr-papel);color:var(--pr-tinta);font-size:12px}
 .t-caixas{display:flex;gap:10px;justify-content:safe center;overflow:hidden;padding:10px;border-radius:20px;background:#fffef8eb;box-shadow:var(--pr-s2)}
 .t-caixa{flex:none;width:72px;padding:4px;grid-template-rows:auto}
