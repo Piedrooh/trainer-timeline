@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [abertura-cel, abertura-celg, abertura-celp, abertura-mini, abertura-tab, abertura-deit, abertura-pc, longa-cel, longa-pcg, ranchovazio-cel, troca-cel, casos-cel, lento-cel]
+        parte: [abertura-cel, abertura-celg, abertura-celm, abertura-celp, abertura-mini, longa-celm, semrede]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:

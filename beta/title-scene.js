@@ -32,8 +32,14 @@ const TALL=[
  {home:[632,280],bounds:[604,268,668,284]},
 ];
 const isTall=()=>login.clientWidth/login.clientHeight<.8;
+// Em celular baixo quase não sobra chão entre a casa e a placa: ali eles podem passar na frente da parede, sempre com os pés no chão.
+const FRONT=236;
 // Com a casa inteira no alto da tela, a placa cobre parte do caminho: os visitantes ficam entre a casa e ela.
-const above=f=>f>=284?TALL:[
+const above=f=>f>=284?TALL:f<FRONT?[
+ {home:[540,f-4],bounds:[516,180,566,f]},
+ {home:[604,f-4],bounds:[580,180,630,f]},
+ {home:[572,f-4],bounds:[548,180,598,f]},
+]:[
  {home:[508,f-6],bounds:[480,190,540,f]},
  {home:[598,f-6],bounds:[572,190,616,f]},
  {home:[556,f-18],bounds:[530,190,584,f]},
@@ -101,7 +107,7 @@ function safe(a,x,y){
  const s=a.s,b=a.zone.bounds;
  if(x<b[0]||y<b[1]||x>b[2]||y>b[3])return false;
  if(!ground(x,y)||!ground(x-s.radius,y)||!ground(x+s.radius,y)||!ground(x,y-3)||!ground(x,y+3))return false;
- if(x+s.half+2>HOUSE.left&&x-s.half-2<HOUSE.right&&y>HOUSE.top&&y-s.bodyH-2<HOUSE.bottom)return false;
+ if((ZONES.length>3||floor>=FRONT)&&x+s.half+2>HOUSE.left&&x-s.half-2<HOUSE.right&&y>HOUSE.top&&y-s.bodyH-2<HOUSE.bottom)return false;
  return true;
 }
 function segment(a,x,y,nx,ny){
