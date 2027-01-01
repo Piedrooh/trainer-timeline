@@ -22,6 +22,12 @@ test('todo alvo da missão existe no mapa que a definição pede', () => {
     w.place(mapId, center(11, 9)); for (const t of targets) assert([...w.state().actors, ...w.map().objects].some((o) => o.id === t), t);
   }
 });
+test('linha entre os pés: parede e penhasco barram, água funda e campo aberto não', () => {
+  const w = createMockWorld({actorId: 'jogador-a'}), line = (mapId, a, b, level = 0) => { w.place(mapId, center(11, 9)); return w.clearInteractionPath({mapId, from: {...center(...a), level}, to: {...center(...b), level}, targetId: 'x'}); };
+  assert.equal(line('costa-piscinas', [3, 3], [5, 3]), false); assert.equal(line('costa-piscinas', [3, 2], [5, 2]), true); assert.equal(line('costa-piscinas', [12, 10], [12, 11]), true);
+  assert.equal(line('vila-mares', [15, 4], [17, 4]), false); assert.equal(line('vila-mares', [15, 2], [17, 2]), false, 'platô no meio'); assert.equal(line('vila-mares', [17, 2], [19, 2], 1), true);
+  assert.equal(w.clearInteractionPath({mapId: 'outro', from: {...center(1, 1), level: 0}, to: {...center(1, 1), level: 0}}), false);
+});
 test('penhasco barra, escada sobe, água funda e árvore barram', () => {
   const w = createMockWorld({actorId: 'jogador-a'}), go = (a, b, level = 0) => w.step({...center(...a), level}, center(...b));
   assert.equal(go([15, 2], [16, 2]), null); assert.equal(go([18, 5], [18, 4]), 0); assert.equal(go([18, 4], [18, 3]), 1); assert.equal(go([18, 4], [18, 5], 1), 0); assert.equal(go([5, 11], [6, 11]), null); assert.equal(go([12, 8], [13, 8]), null); assert.equal(go([2, 6], [3, 6]), 0);

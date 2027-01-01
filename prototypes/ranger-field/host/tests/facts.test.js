@@ -124,3 +124,40 @@ test('a definição precisa ser válida para o motor', () => {
   assert.throws(() => scene({...R2, definition: {id: 'x'}}), /createFieldHost/);
   assert.equal(typeof core.withAccountLock, 'function');
 });
+
+/* Uma caixa do outro lado de uma árvore: 32 px entre os pés, no mesmo nível, com a célula sólida no meio. */
+const behindTree = (s) => { const {map} = s.world; s.world.map = () => { const m = map(); return m.id !== 'costa-piscinas' ? m : {...m, objects: m.objects.map((o) => o.id === 'caixa-praia' ? {...o, x: 5 * 16 + 8, y: 3 * 16 + 8} : o)}; }; };
+const cellAt = (x, y) => ({x: x * 16 + 8, y: y * 16 + 8});
+
+for (const ui of UIS) test(`${ui.name} · alvo atrás de parede a 32 px não aparece, não vale à força, e vale depois de dar a volta`, async () => {
+  const s = scene(ui); await s.start(); s.key('Escape'); behindTree(s); const before = s.storage.writes;
+  s.world.place('costa-piscinas', cellAt(3, 3)); s.frames(); assert.equal(s.$('.iq-acao'), null);
+  s.ui.onIntent(FORGED('inspect', 'caixa-praia')); await flush(); assert.equal(s.last().reason, 'path-blocked'); assert.equal(s.view().notice.text, 'Não dá para alcançar daqui.'); assert.equal(s.storage.writes, before);
+  s.goTo('caixa-praia'); assert.equal((await s.press()).effects[0].stepId, 'peca-a'); s.close();
+});
+
+test('parede também vale para conversa, e para quem fecha o caminho com o pedido esperando a trava', async () => {
+  const s = scene(R2), {clearInteractionPath} = s.world, wall = (on) => { s.world.clearInteractionPath = on ? () => false : clearInteractionPath; };
+  s.goTo('npc-pescador'); wall(true); s.frames(); assert.equal(s.$('.iq-acao'), null); s.ui.onIntent(FORGED('dialogue', 'npc-pescador')); assert.equal(s.last().reason, 'path-blocked'); assert.equal(s.mode(), 'livre');
+  wall(false); s.frames(); await s.press(); wall(true); assert.equal((await s.answer('Eu ajudo')).reason, 'path-blocked'); wall(false); s.frames();
+  const free = s.locks.hold('conta-teste-a'); await flush(); await s.press(); await s.answer('Eu ajudo'); wall(true); free(); await flush(); assert.equal(s.last().reason, 'path-blocked'); untouched(s); s.close();
+});
+
+test('mundo que não sabe dizer se há parede não libera nada', async () => {
+  for (const answer of [undefined, null, 1, 'sim', {}, async () => true, () => Promise.resolve(true), () => 1, () => undefined, () => { throw new Error('física fora'); }]) {
+    const s = scene(R2); s.world.clearInteractionPath = answer; s.goTo('npc-pescador'); assert.equal(s.$('.iq-acao'), null);
+    s.ui.onIntent(FORGED('dialogue', 'npc-pescador')); await flush(); assert.equal(s.last().reason, 'path-unverified'); untouched(s); s.close();
+  }
+});
+
+test('a física recebe os pés, o nível, o mapa e o alvo', async () => {
+  const s = scene(R2), asked = [], {clearInteractionPath} = s.world; s.world.clearInteractionPath = (q) => { asked.push(q); return clearInteractionPath(q); };
+  s.goTo('npc-pescador'); const {actor} = s.world.state(), npc = s.world.npc('npc-pescador');
+  assert.deepEqual(asked.at(-1), {mapId: 'vila-mares', from: {x: actor.x, y: actor.y, level: 0}, to: {x: npc.x, y: npc.y, level: 0}, targetId: 'npc-pescador'}); s.close();
+});
+
+test('permissão de retorno ou habilidade dita pelo mundo não vale para pegar item', async () => {
+  const s = scene(R2); await s.start(); const {state} = s.world; s.world.state = () => ({...state(), abilities: ['dive'], returnPermit: {ability: 'dive'}, actor: {...state().actor, abilities: ['dive'], returnPermit: 'dive'}});
+  assert.equal((await s.piece('componente-dive')).reason, 'ability-missing'); s.abilities.push('dive'); assert.equal((await s.press()).ok, true); s.close();
+  for (const abilities of [() => null, () => 'dive', () => ({includes: () => true})]) { const t = scene({...R2, abilities}); await t.start(); assert.equal((await t.piece('componente-dive')).reason, 'ability-missing'); t.close(); }
+});

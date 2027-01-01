@@ -124,7 +124,7 @@ export function scene({mountQuestUI, who = A, storage = new MemoryStorage(), loc
     close() { s.host.destroy(); }
   };
   s.host = createFieldHost({
-    core, definition, content, root: pg.root, world, input, storage, locks, mountQuestUI: spied, identity: () => s.who, abilities: () => abilities,
+    core, definition, content, root: pg.root, world, input, storage, locks, mountQuestUI: spied, identity: () => s.who, abilities: typeof abilities === 'function' ? abilities : () => abilities,
     onOutcome: (o) => log.outcomes.push(o), report: (e) => log.errors.push(e), lockWaitMs: 40, ...options
   });
   world.connect(s.host);

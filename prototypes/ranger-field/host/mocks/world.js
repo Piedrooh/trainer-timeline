@@ -6,7 +6,7 @@ const LEGEND = {
   '.': {material: 'shortGrass'}, g: {material: 'tallGrass'}, o: {material: 'stone'}, D: {material: 'stone'},
   '~': {material: 'shallowWater'}, W: {material: 'deepWater', solid: true},
   S: {material: 'stairs', stairs: true}, '^': {material: 'ground', level: 1},
-  T: {material: 'shortGrass', solid: true}, H: {material: 'stone', solid: true}, '#': {material: 'stone', solid: true}
+  T: {material: 'shortGrass', solid: true, wall: true}, H: {material: 'stone', solid: true, wall: true}, '#': {material: 'stone', solid: true, wall: true}
 };
 
 /* grama curta e alta, árvore, casa, escada, penhasco, água rasa e funda e portas */
@@ -64,7 +64,7 @@ ${exit === 'down' ? '###########D############' : '########################'}`;
 
 export const center = (cx, cy) => ({x: cx * CELL + CELL / 2, y: cy * CELL + CELL / 2});
 const at = (cx, cy, level = 0) => ({...center(cx, cy), level});
-const door = (id, cx, cy, toMapId, toEntry, requires) => ({id, ...center(cx, cy), toMapId, toEntry, ...(requires ? {requires} : {})});
+const door = (id, cx, cy, toMapId, toEntry, requiresSteps) => ({id, ...center(cx, cy), toMapId, toEntry, ...(requiresSteps ? {requiresSteps} : {})});
 
 function build(id, text, {npcs = [], objects = [], doors = []}) {
   const rows = text.trim().split('\n'), cells = rows.map((row) => [...row].map((c) => LEGEND[c]));
@@ -73,7 +73,7 @@ function build(id, text, {npcs = [], objects = [], doors = []}) {
     npcs,
     map: {
       schemaVersion: 1, id, width: cells[0].length * CELL, height: cells.length * CELL, cellSize: CELL,
-      collision: {solid: grid((c) => !!c.solid)}, elevation: {level: grid((c) => c.level ?? 0), stairs: grid((c) => !!c.stairs)},
+      collision: {solid: grid((c) => !!c.solid), wall: grid((c) => !!c.wall)}, elevation: {level: grid((c) => c.level ?? 0), stairs: grid((c) => !!c.stairs)},
       materials: {cells: grid((c) => c.material)}, doors, objects, layers: []
     }
   };
@@ -84,7 +84,7 @@ const PLACES = [
     doors: [door('vila-observatorio', 0, 7, 'observatorio-mare', at(22, 7)), door('vila-costa', 23, 7, 'costa-piscinas', at(1, 7))]
   }),
   build('costa-piscinas', COSTA, {
-    objects: [{id: 'caixa-praia', ...at(17, 6)}, {id: 'componente-litoral', ...at(5, 11)}, {id: 'componente-dive', ...at(12, 11), ability: 'dive'}],
+    objects: [{id: 'caixa-praia', ...at(17, 6)}, {id: 'componente-litoral', ...at(5, 11)}, {id: 'componente-dive', ...at(12, 11), requiresAbility: 'dive'}],
     doors: [door('costa-vila', 0, 7, 'vila-mares', at(22, 7)), door('costa-farol', 11, 0, 'farol-interior', at(11, 14), ['peca-a', 'peca-b'])]
   }),
   build('farol-interior', ROOM('down'), {
@@ -121,7 +121,9 @@ export function createMockWorld({actorId}) {
   function doors() {
     const here = place.map.doors.find((d) => cell(d.x) === cell(actor.x) && cell(d.y) === cell(actor.y));
     if (!here) { bumped = null; return false; }
-    if (host && host.canPass(here.id)) { enter(here.toMapId, here.toEntry); return true; }
+    /* como o FIELD-B vai fazer: só portão de missão pergunta ao host, e sem resposta fica fechado */
+    const {requiresSteps} = here;
+    if (!requiresSteps?.length || host?.canPassQuestGate({mapId: place.map.id, doorId: here.id, requiresSteps}) === true) { enter(here.toMapId, here.toEntry); return true; }
     if (bumped !== here.id) { bumped = here.id; host?.doorClosed(here.id); }
     return false;
   }
@@ -144,6 +146,16 @@ export function createMockWorld({actorId}) {
       /* o companheiro se aproxima sem colisão: aqui ele só precisa ser alguém que anda */
       const gap = Math.hypot(actor.x - friend.x, actor.y - friend.y);
       if (gap > 20) { friend.x += (actor.x - friend.x) * Math.min(1, dt * 4); friend.y += (actor.y - friend.y) * Math.min(1, dt * 4); friend.level = actor.level; }
+    },
+    /* só desta fixture: amostra a linha entre os pés, com 2 px de folga. Parede e degrau barram; água funda não. */
+    clearInteractionPath({mapId, from, to}) {
+      if (mapId !== place.map.id || from.level !== to.level) return false;
+      const {collision, elevation} = place.map, dx = to.x - from.x, dy = to.y - from.y, size = Math.hypot(dx, dy) || 1;
+      for (let d = 0; d <= size; d += 0.5) for (const side of [-2, 0, 2]) {
+        const x = cell(from.x + (dx * d - dy * side) / size), y = cell(from.y + (dy * d + dx * side) / size);
+        if (collision.wall[y]?.[x] !== false || (elevation.level[y][x] !== from.level && !elevation.stairs[y][x])) return false;
+      }
+      return true;
     },
     stop() { stopped++; actor.animation = 'idle'; },
     /* ---------- só para os testes ---------- */

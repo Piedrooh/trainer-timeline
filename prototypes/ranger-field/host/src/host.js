@@ -6,13 +6,14 @@
 
    Uma montagem (`m`) vale para uma conta e uma execução. Trocou qualquer uma das duas, a UI é desmontada e montada de novo,
    e tudo que ainda vier da montagem velha é descartado. */
-import {locateTarget, nearestTarget, REACH} from './proximity.js';
+import {sameSteps, stepsOf} from './gate.js';
+import {locateTarget, nearestTarget, standing, REACH} from './proximity.js';
 
 const CONTROL = new Set(['pause', 'resume', 'abandon']);
 const STEP = new Set(['dialogue', 'inspect', 'collect', 'interact']);
 const STILL = {dx: 0, dy: 0};
 const NOTICE = {
-  'out-of-range': 'out-of-range', 'target-not-here': 'out-of-range', 'wrong-level': 'out-of-range', 'ability-missing': 'ability-missing',
+  'out-of-range': 'out-of-range', 'target-not-here': 'out-of-range', 'wrong-level': 'out-of-range', 'path-blocked': 'path-blocked', 'path-unverified': 'path-blocked', 'ability-missing': 'ability-missing',
   'write-failed': 'not-saved', 'storage-unavailable': 'not-saved', 'lock-aborted': 'not-saved', 'host-error': 'not-saved',
   'write-conflict': 'saved-elsewhere', 'stale-snapshot': 'saved-elsewhere', 'diverged-snapshot': 'saved-elsewhere', 'run-conflict': 'saved-elsewhere',
   'run-changed': 'saved-elsewhere', 'not-eligible': 'saved-elsewhere', 'already-committed': 'already-saved', 'lock-unavailable': 'no-lock'
@@ -30,6 +31,8 @@ export function createFieldHost({
 }) {
   const checked = core.validateDefinition(definition);
   if (!checked.ok) throw new TypeError('createFieldHost: ' + checked.errors.join('; '));
+
+  if (typeof world.clearInteractionPath !== 'function') report(new Error('createFieldHost: o mundo não tem clearInteractionPath; nenhum alvo pode ser alcançado'));
 
   /* que tipo de botão cada alvo da missão oferece */
   const roles = new Map([[definition.accept.targetId, 'dialogue'], [definition.claim.targetId, 'dialogue']]);
@@ -107,8 +110,8 @@ export function createFieldHost({
   }
   const quest = () => m.session.view();
   /* missão largada não conta mais como feita: o motor só zera as etapas quando ela é aceita de novo */
-  const context = () => {
-    const {status, steps} = quest();
+  const context = (q = quest()) => {
+    const {status, steps} = q;
     return {status, done: new Set(status === 'abandoned' ? [] : steps.filter((s) => s.status === 'done').map((s) => s.id))};
   };
 
@@ -273,12 +276,25 @@ export function createFieldHost({
   }
 
   /* ---------- portas ---------- */
-  function canPass(doorId) {
-    const door = world.map()?.doors?.find((d) => d.id === doorId);
-    if (!door) return false;
-    const requires = door.requires ?? [];
-    return !requires.length || (!!m?.session && requires.every((id) => context().done.has(id)));
+  /* As etapas pedidas estão feitas agora, no save, pela conta e pela execução montadas? Só leitura: não remonta, não grava e
+     não pede a trava, porque a física pergunta no meio do passo. Qualquer dúvida responde não. */
+  function stepsSaved(steps) {
+    if (!m?.session || !samePerson(person(), m) || !standing(world, m.actorId).ok) return false;
+    const opened = read(m);
+    if (!opened.ok || opened.session.snapshot().run.runId !== m.runId) return false;
+    const {done} = context(opened.session.view());
+    return steps.every((id) => done.has(id));
   }
+  function gate(question) {
+    try {
+      const map = world.map(), {mapId, doorId, requiresSteps} = question(map);
+      const steps = map && map.id === mapId ? stepsOf(map, doorId) : null;
+      return !!steps && (!steps.length || (sameSteps(requiresSteps, steps) && stepsSaved(steps)));
+    } catch (error) { report(error); return false; }
+  }
+  const canPassQuestGate = (question) => gate(() => question ?? {});
+  /* a mesma pergunta para uma porta do mapa atual, sem repetir o requisito */
+  const canPass = (doorId) => gate((map) => ({mapId: map?.id, doorId, requiresSteps: map?.doors?.find((d) => d.id === doorId)?.requiresSteps}));
 
   const api = {
     /* monta para a conta em uso. Chamar de novo relê o save. */
@@ -297,8 +313,9 @@ export function createFieldHost({
       if (left) m.dialogue = null;
       if (left || JSON.stringify(interaction()) !== m.shown) draw();
     },
-    /* portas com requires pedem etapas concluídas; porta sem requires, como a saída, está sempre livre */
-    canPass,
+    /* portão de missão: a física chama canPassQuestGate({mapId, doorId, requiresSteps}) e recebe true ou false na hora.
+       Porta sem requiresSteps, como a saída, está sempre livre. requiresAbility é da física e não passa por aqui. */
+    canPassQuestGate, canPass,
     doorClosed(doorId) { if (m && !canPass(doorId)) { warn('door-closed'); draw(); } },
     /* só leitura, para o motor de campo e para diagnóstico */
     status: () => ({session: m?.id ?? null, mode: m?.mode ?? 'livre', busy: !!m?.cancel, error: m?.error ?? null, quest: m?.session ? quest() : null}),

@@ -56,6 +56,7 @@ export const content = {
 
   notices: {
     'out-of-range': 'Chegue mais perto.',
+    'path-blocked': 'Não dá para alcançar daqui.',
     'ability-missing': 'É fundo demais para ir agora.',
     'door-closed': 'A porta do farol está emperrada.',
     'not-saved': 'Não deu para guardar agora. Tente de novo.',
