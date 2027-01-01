@@ -17,7 +17,7 @@ export const CODES = Object.freeze({
   'unknown-code': c(F, E, 'Letra da grade sem significado declarado', 'Declare a letra na legenda. O validador não adivinha o que um código quer dizer.'),
   'bad-levels': c(F, E, 'Lista de andares impossível', 'Comece em level 0 com rise 0, sem pular nem repetir, com rise crescente.'),
   'unknown-level': c(F, E, 'Andar que o mapa não declara', 'Declare o andar em levels ou corrija o número.'),
-  'duplicate-id': c(F, E, 'ID repetido no mesmo mapa', 'Cada plano, escada, entidade, porta, sombra e ponto seguro precisa de um ID só dele.'),
+  'duplicate-id': c(F, E, 'ID repetido', 'Um ID só para cada coisa: no mapa, entre os personagens de todos os mapas, entre as missões, entre as etapas de uma missão e entre as partes de um objeto.'),
   'reserved-id': c(F, E, 'ID igual ao do treinador ou do companheiro', 'Troque o ID.'),
   'duplicate-map': c(F, E, 'Dois mapas com o mesmo ID', 'Troque o ID de um deles.'),
   'out-of-bounds': c(F, E, 'Posição ou retângulo fora do mapa', 'O mapa vai de 0 até width e height, sem incluir o fim.'),
@@ -58,7 +58,7 @@ export const CODES = Object.freeze({
   'entity-in-wall': c(P, E, 'Alvo dentro de parede ou de outro corpo', 'Ponha o pé do alvo em chão livre ou dentro do próprio solid.'),
   'body-away-from-foot': c(P, E, 'Corpo do alvo longe do pé dele', 'O pé precisa estar dentro do solid; senão o próprio corpo barra a interação.'),
   'body-overlap': c(D, A, 'Dois corpos no mesmo lugar', 'Separe os dois.'),
-  'entity-without-art': c(D, A, 'Alvo ou pessoa sem nada para desenhar', 'Dê um sprite ou parts.'),
+  'entity-without-art': c(D, E, 'Pessoa ou objeto que o renderer não desenha', 'npc leva sprite de ator e nada de parts; target e scenery levam parts e nada de sprite.'),
   'entity-state': c(D, E, 'Peça que depende de estado sem estado inicial', 'Declare state com um dos valores usados em when.'),
   'target-in-gated-material': c(P, E, 'Alvo em material que pede habilidade, sem dizer isso', 'Ponha em requiresAbility a habilidade do material. Para quem só conversa, expectsAbilities basta.'),
   'target-unreachable': c(P, E, 'Alvo que não se alcança nem com todas as habilidades', 'Abra um caminho, aproxime o alvo ou tire o que está na frente.'),
@@ -69,7 +69,7 @@ export const CODES = Object.freeze({
   'door-target-missing': c(P, E, 'Porta para mapa ou porta que não existe', 'Corrija to.mapId e to.doorId.'),
   'door-no-return': c(P, E, 'Porta cujo destino não volta para ela', 'As duas portas precisam apontar uma para a outra.'),
   'door-exit-locked': c(P, E, 'Entrada livre com saída trancada', 'Tire o requisito da saída ou ponha outra porta livre no mesmo trecho.'),
-  'door-level': c(P, E, 'Andar da porta diferente do andar do chão', 'O gatilho e a chegada precisam ser do andar da porta.'),
+  'door-level': c(P, E, 'Porta que pega outro andar', 'O gatilho inteiro e a chegada precisam ser do andar da porta. Encurte o gatilho.'),
   'door-arrival-blocked': c(P, E, 'Chegada dentro de parede, corpo ou água funda', 'Mova a chegada para chão livre.'),
   'door-arrival-on-trigger': c(P, E, 'Chegada em cima de um gatilho', 'Afaste a chegada do gatilho, senão a pessoa volta sem querer.'),
   'door-not-pushable': c(P, E, 'Da chegada não se entra de novo na porta', 'Andando reto na direção enter, o pé precisa chegar ao gatilho em até 64 px.'),
@@ -87,8 +87,12 @@ export const CODES = Object.freeze({
   'quest-target-missing': c(P, E, 'Missão aponta para alvo ou mapa que não existe', 'Corrija o ID na missão ou ponha o alvo no mapa.'),
   'quest-target-type': c(P, E, 'Missão pede uma ação que o alvo não oferece', 'Acerte interactions do alvo ou type da etapa.'),
   'quest-stuck': c(P, E, 'Missão que não dá para terminar', 'Alguma etapa depende de uma porta que só abre depois dela, ou de um alvo fora de alcance.'),
-  'unknown-step': c(P, E, 'Porta pede etapa que nenhuma missão tem', 'Corrija requiresSteps.'),
-  'ambiguous-step': c(D, A, 'Porta pede etapa que existe em mais de uma missão', 'A porta não diz de qual missão é. Use um ID de etapa único.')
+  'unknown-step': c(P, E, 'Porta pede etapa que nenhuma missão tem', 'Corrija requiresSteps, ou dê sentido ao nome na tabela requirements da história.'),
+  'ambiguous-step': c(D, E, 'Porta pede etapa que existe em mais de uma missão', 'O nome sozinho não diz de qual missão é. Diga na tabela requirements da história.'),
+  'gate-undefined': c(P, E, 'Porta pede requisito que a história não define', 'Ponha o nome em requirements. Sem isso o host deixa a porta fechada.'),
+  'requirement-ref': c(P, E, 'Condição da história malformada ou com ID que não existe', 'Use {flagId}, {questId}, {questId, stepId} ou {questId, status}, com IDs que a história declara.'),
+  'route-needs-ability': c(D, A, 'Alvo atrás de porta que pede habilidade, sem aviso no mapa', 'Se é de propósito, diga em expectsAbilities do mapa ou do alvo. Não precisa de requiresAbility: ela muda a interação, não o caminho.'),
+  'route-ability-conflict': c(D, E, 'O caminho pede mais habilidades do que o mapa declara', 'Complete expectsAbilities ou mude a porta.')
 });
 
 /* where = o que está errado (ID ou campo); at = {x, y} em px ou {cx, cy} em células. */

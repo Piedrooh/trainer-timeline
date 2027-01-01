@@ -1,0 +1,31 @@
+{
+  "format": "ranger-field-story",
+  "formatVersion": 1,
+  "note": "História sintética do mundo de prova. Não é proposta de história. As duas missões têm uma etapa achar-concha, e a porta diz qual vale.",
+  "flags": ["concha-devolvida"],
+  "quests": [
+    {
+      "id": "concha-perdida",
+      "setsFlags": ["concha-devolvida"],
+      "accept": {"targetId": "guia", "mapId": "vale-prova"},
+      "steps": [
+        {"id": "ouvir-guia", "type": "dialogue", "mapId": "vale-prova", "targets": ["guia"], "requires": []},
+        {"id": "achar-concha", "type": "collect", "mapId": "vale-prova", "targets": ["concha-margem", "concha-funda"], "requires": ["ouvir-guia"]},
+        {"id": "ligar-mecanismo", "type": "interact", "mapId": "gruta-prova", "targets": ["mecanismo"], "requires": ["achar-concha"]}
+      ],
+      "claim": {"targetId": "guia", "mapId": "vale-prova"}
+    },
+    {
+      "id": "segunda-concha",
+      "requires": {"flags": ["concha-devolvida"]},
+      "accept": {"targetId": "guia", "mapId": "vale-prova"},
+      "steps": [
+        {"id": "achar-concha", "type": "collect", "mapId": "vale-prova", "targets": ["concha-funda"], "requires": []}
+      ],
+      "claim": {"targetId": "guia", "mapId": "vale-prova"}
+    }
+  ],
+  "requirements": {
+    "achar-concha": [{"questId": "concha-perdida", "stepId": "achar-concha"}]
+  }
+}

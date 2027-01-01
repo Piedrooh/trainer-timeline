@@ -11,7 +11,7 @@ export function reportMarkdown({worldId, checks, rows, missed, issues}) {
   const heard = missed.filter((m) => m.a || m.b);
   return [
     '# Compatibilidade do mapa com FIELD-A, B e C',
-    'Gerado por `node cli.js relatorio`. Os três módulos foram lidos do git pelo SHA, para uma pasta temporária, e não foram alterados. Mundo: `' + worldId + '`.',
+    'Gerado por `node cli.js relatorio`. Os módulos foram lidos do git pelo SHA, para uma pasta temporária, e não foram alterados. Mundo: `' + worldId + '`.',
     table(['Módulo', 'SHA estudado'], Object.values(TARGETS).map((t) => [t.name, '`' + t.sha + '`'])),
     '## O mesmo mapa nos três',
     table(['Conferência', 'Resultado', 'Quanto foi conferido'], checks.map((c) => [c.title, c.ok ? 'sim' : '**não**', c.detail])),

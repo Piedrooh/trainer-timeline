@@ -51,6 +51,7 @@
       "description": "Onde o ator é desenhado mais escuro (embaixo de copa, dentro de beco). s = escuro, . = normal. Não é colisão nem sombra pintada no chão: a física nunca lê este campo.",
       "type": "object", "additionalProperties": false, "required": ["rows"], "properties": {"rows": {"$ref": "#/$defs/rows"}}
     },
+    "expectsAbilities": {"description": "só editorial: habilidades que quem edita sabe que são precisas para estar neste mapa. Vale para todos os alvos dele e não muda nenhuma interação", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
     "stairs": {
       "type": "array",
       "items": {
@@ -185,7 +186,7 @@
         "arrival": {"description": "pé de quem chega por esta porta", "type": "object", "additionalProperties": false, "required": ["x", "y"], "properties": {"x": {"type": "integer"}, "y": {"type": "integer"}}},
         "to": {"type": "object", "additionalProperties": false, "required": ["mapId", "doorId"], "properties": {"mapId": {"$ref": "#/$defs/id"}, "doorId": {"$ref": "#/$defs/id"}}},
         "requiresAbility": {"description": "habilidade de campo, conferida pela física", "$ref": "#/$defs/id"},
-        "requiresSteps": {"description": "etapas de missão, conferidas pelo host", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "requiresSteps": {"description": "requisitos de história, conferidos pelo host. Com a tabela requirements, cada nome é uma entrada dela; sem a tabela, é o ID de uma etapa", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
         "entityId": {"description": "objeto que desenha esta porta", "$ref": "#/$defs/id"}
       }
     }

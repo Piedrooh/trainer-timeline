@@ -6,7 +6,8 @@ Não desenha nada, não anda com ninguém e não substitui a FIELD-A, B ou C.
 
 - **Branch:** `duet/ranger-field-map-tools`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `43c6600dfa04e9803f2e1e349a80b61c96a3d016` (o commit seguinte só põe este SHA no README)
+- **Versão:** R2, com as correções da revisão da R1 `7c292b6`
+- **Código e testes:** commit `SHA_DO_CODIGO` (o commit seguinte só põe este SHA no README)
 - **Contrato:** seção FIELD-E de `docs/coordination/SPRINT-PARALELO-04-GEOMETRIA-MAPA-HOST.md`, na branch `coordination/pokeranch`
 - **Estudadas, só leitura:** FIELD-A-R1 `fea51fc`, FIELD-B-R2 `dcd9f3a`, FIELD-C-R1 `9ad6e07`. Nenhum código delas está aqui
 - **Complemento:** faixas de desenho, sombra do ator e material em três partes seguem a pesquisa F05 (`f99d60d`), registrada na coordenação em `012c18d`
@@ -36,22 +37,26 @@ Não entra: 1 erro(s), 0 alerta(s).
 - **Erro** barra o mapa. **Alerta** deixa passar, mas pede que alguém olhe; `--estrito` barra também.
 - **Categoria:** `formato` (o arquivo não segue o formato), `fisica` (a física ou o host se comportariam errado) e `editorial` (os módulos aceitariam, mas o mapa diz duas coisas diferentes).
 - **Saída do comando:** 0 certo, 1 o mapa tem problema, 2 uso errado ou arquivo ilegível. `--json` serve para automação.
+- **História:** `--historia arquivo.json` traz missões, flags e a tabela `requirements`. Aceita o formato daqui ou o catálogo da STORY-B com `requirements` ao lado.
 - **Missões de fora:** `--missoes arquivo.json` aceita a definição do D01 ou o catálogo da STORY-B e confere contra o mapa.
 
-Pelo código: `loadWorld`, `validateWorld`, `exportRender` (A), `exportMotion` (B), `exportHost` (C), em `index.js`.
+Pelo código: `loadWorld`, `withStory`, `validateWorld`, `exportRender` (A), `exportMotion` (B), `exportHost` (C), em `index.js`.
 
 ## O que ele detecta
 
-São 70 tipos de problema, todos em [CODIGOS.md](CODIGOS.md), cada um com um estrago de propósito nos testes. O que foi pedido:
+São 74 tipos de problema, todos em [CODIGOS.md](CODIGOS.md), cada um com um estrago de propósito nos testes. O que foi pedido:
 
 | Pedido | Como é conferido |
 |---|---|
 | Paredes atravessáveis | Parede pintada em célula livre, paredão livre, objeto com cara de sólido e sem corpo. E o contrário: célula sólida sem nada pintado |
 | Escadas inválidas | Pula andar, não encosta no andar certo, tem célula sólida, cruza outra, ou o material não combina |
-| Portas sem saída | Destino que não existe ou não volta, entrada livre com saída trancada, chegada em parede, água funda ou gatilho, porta que não se alcança |
+| Portas sem saída | Destino que não existe ou não volta, entrada livre com saída trancada, chegada em parede, água funda ou gatilho, porta que não se alcança, gatilho que pega outro andar em qualquer ponto |
 | Objetos inacessíveis | Inunda o mapa com a base do pé e pergunta, para cada alvo, se existe um lugar de onde se interage. Diz se falta uma habilidade e qual |
+| Caminho com habilidade | Soma o chão e as portas até cada alvo. Porta com habilidade no caminho, sem aviso no mapa, é alerta; aviso que não bate com o caminho é erro |
+| IDs repetidos | No mapa, entre personagens de mapas diferentes, entre missões, entre etapas da mesma missão, entre partes do mesmo objeto, e treinador com companheiro |
+| Quem é desenhado | `npc` precisa de `sprite` e não leva `parts`; `target` e `scenery` precisam de `parts` e não levam `sprite` |
 | Conflito de planos | Faixa que não combina com o plano, ordem, marcador de atores, tampo fora do andar, dois planos altos na mesma célula, linha de apoio que não bate com a altura, água ou folha pintada que discorda do material |
-| Missões | Alvo que não existe ou não oferece a ação, portão que só abre depois do que está atrás dele, etapa que ninguém tem |
+| Missões e história | Requisito de porta sem definição, condição com missão, etapa ou flag que não existe, alvo que não existe ou não oferece a ação, portão que só abre depois do que está atrás dele, etapa que ninguém tem |
 
 ## Formato
 
@@ -82,9 +87,26 @@ Numa entidade, três campos falam de habilidade e cada um quer dizer uma coisa:
 
 - **`requiresAbility`:** o host confere na hora de interagir.
 - **`solid.opensWith`:** o corpo sai do caminho de quem tem a habilidade. É o atalho.
-- **`expectsAbilities`:** só editorial. Diz ao validador que é de propósito que só se chega ali com a habilidade.
+- **`expectsAbilities`:** só editorial. Diz ao validador que é de propósito que só se chega ali com a habilidade. Pode ficar no alvo ou no mapa inteiro.
+
+O caminho nunca vira requisito do alvo. `validateWorld` devolve `routes`, com as habilidades que cada alvo pede de quem vai até ele, e nenhuma saída muda por causa disso.
 
 `fixtures/mundo-prova/` tem dois mapas sintéticos ligados por duas portas: um vale de 480 × 320 (platô, escada, lago com ilha, grama alta, atalho, portão de missão) e uma gruta de 192 × 160.
+
+### História e portões
+
+A tabela `requirements` é da história, e nenhum mapa a repete. A porta guarda só um nome, que é o que a FIELD-B aceita. A história diz o que ele significa, com a mesma tabela e as mesmas condições da STORY-C, e a etapa vem sempre junto da missão dela:
+
+```json
+"requirements": {"achar-concha": [{"questId": "concha-perdida", "stepId": "achar-concha"}]}
+```
+
+- Duas missões podem ter etapas de mesmo nome. Dentro de uma missão, não.
+- Com a história, nome que não está na tabela é erro (`gate-undefined`), mesmo que alguma etapa tenha esse nome. No jogo, a porta ficaria fechada.
+- Sem arquivo de história, o nome vale como ID de etapa, e é erro se duas missões tiverem essa etapa.
+- O validador joga as missões no papel, com flags, capítulos e estados. `not` conta como possível, porque vale no começo; portão que se fecha depois não é simulado.
+
+`fixtures/mundo-prova/historia-prova.json` é um exemplo com duas missões e a mesma etapa nas duas.
 
 ### Faixas de desenho
 
@@ -118,14 +140,15 @@ Com `foot-effect`, folha pintada no mapa é erro, porque a perna seria coberta d
 
 ## FIELD-A, B e C
 
-[RELATORIO.md](RELATORIO.md) tem as 19 diferenças entre os três, com o que apareceu ao rodar e o que só foi lido no código. Ele é gerado com os módulos de verdade, extraídos do git pelo SHA para uma pasta temporária. As que mais importam:
+[RELATORIO.md](RELATORIO.md) tem as 20 diferenças entre os três, com o que apareceu ao rodar e o que só foi lido no código. Ele é gerado com os módulos de verdade, extraídos do git pelo SHA para uma pasta temporária. As que mais importam:
 
 1. **`requiresAbility` tem dois sentidos:** num objeto da FIELD-B o corpo some; num alvo da FIELD-C, só interage quem tem. Copiar o campo de um para o outro abriria uma parede.
 2. **Água funda no meio:** com B e C juntas, dá para pegar um alvo na outra margem. É o furo que o Dot já fechou no adaptador dele. O validador avisa antes.
 3. **Escada de lado:** a FIELD-B aceita as quatro direções e a FIELD-A só a que sobe para o norte.
 4. **FIELD-B com porta para mapa que não existe:** se algum mapa tem `safePoints`, ela cai com `TypeError` em vez de dizer qual é a porta. O mapa não entra do mesmo jeito; só o aviso é ruim.
 5. **Andares e grupos:** a FIELD-A tem uma fila de desenho só. Com dois marcadores de atores, como a F03 descreve em alguns mapas, a saída para ela avisa `one-queue`.
-6. **Grama, passo e sombra:** a FIELD-A cobre a perna só com folhas em faixas. Efeito preso ao pé, efeito de passo e escurecer o ator por área não cabem nela, e a saída avisa os três.
+6. **Andar da porta:** a FIELD-B não recebe o andar e abre para qualquer pé dentro do gatilho. Com um gatilho que passa da beirada do platô, quem está embaixo entra. O validador recusa, e `exportMotion` também, com `ExportError`.
+7. **Grama, passo e sombra:** a FIELD-A cobre a perna só com folhas em faixas. Efeito preso ao pé, efeito de passo e escurecer o ator por área não cabem nela, e a saída avisa os três.
 
 Quando algo do mapa não cabe num dos módulos, a saída traz o motivo em `issues` e não aproxima.
 
@@ -135,7 +158,7 @@ Quando algo do mapa não cabe num dos módulos, a saída traz o motivo em `issue
 node --test "prototypes/ranger-field/map-tools/tests/*.test.js"
 ```
 
-Resultado em 1 de janeiro de 2027, com Node 22: **156 testes, 156 passaram, nenhum pulado**.
+Resultado em 1 de janeiro de 2027, com Node 22: **198 testes, 198 passaram, nenhum pulado**. Os 156 da R1 estão entre eles, sem mudança.
 
 | Arquivo | O que prova |
 |---|---|
@@ -143,13 +166,14 @@ Resultado em 1 de janeiro de 2027, com Node 22: **156 testes, 156 passaram, nenh
 | `regras.test.js` | Casos válidos que um validador apressado recusaria, as contas de geometria e os schemas |
 | `bordas.test.js` | O último pixel, o vão justo, os quatro lados, o alcance exato |
 | `saidas.test.js` | As três saídas, o que não cabe nelas, a linha de comando e arquivos ruins |
+| `r2.test.js` | As regressões da R2: gatilho inteiro, IDs, desenho, caminho com habilidade e história, com a FIELD-B e a STORY-C de verdade |
 | `compat.test.js` | O mesmo mapa nas FIELD-A, B e C de verdade, e 40 mundos sorteados comparados com a FIELD-B célula por célula |
 
 O `compat.test.js` lê os três módulos do git. Se os commits não estiverem no clone, ele os busca no `origin`; sem rede, esses testes são pulados e dizem isso.
 
-**O quanto os testes percebem:** troquei sinais e condições do próprio código, uma de cada vez, em 408 lugares de alcance, geometria, mapa e saídas. Os testes pegaram 313. Dos 95 que passaram, acrescentei teste para os que mostravam falta de verdade (área alcançada pela metade, miolo da água, chegada e sombra fora do mapa, papéis de alvo). O resto é quase todo limite de laço e tolerância, que não muda a resposta, mas não revisei um a um. A parte menos coberta é o alerta de beirada de platô sem paredão (`ledge-without-face`).
+**O quanto os testes percebem (medido na R1):** troquei sinais e condições do próprio código, uma de cada vez, em 408 lugares de alcance, geometria, mapa e saídas. Os testes pegaram 313. Dos 95 que passaram, acrescentei teste para os que mostravam falta de verdade (área alcançada pela metade, miolo da água, chegada e sombra fora do mapa, papéis de alvo). O resto é quase todo limite de laço e tolerância, que não muda a resposta, mas não revisei um a um. A parte menos coberta é o alerta de beirada de platô sem paredão (`ledge-without-face`). Na R2 fiz o mesmo em 82 lugares do código novo: 65 foram pegos, e cobri depois os que mostravam falta de teste.
 
-**Não testado:** navegador, celular, desenho de verdade (a FIELD-A monta a fila, mas nenhum pixel é pintado aqui), UI, D01 e STORY-B rodando, o adaptador de interação do Dot, e qualquer mapa real. Nada foi comparado com os jogos Ranger.
+**Não testado:** navegador, celular, desenho de verdade (a FIELD-A monta a fila, mas nenhum pixel é pintado aqui), UI, D01 e STORY-B rodando, o host da STORY-C inteiro (só a leitura das tabelas dela roda aqui), o adaptador de interação do Dot, e qualquer mapa real. Nada foi comparado com os jogos Ranger.
 
 ## Polígonos da FIELD-D
 
@@ -169,8 +193,10 @@ Conferi à parte, com a FIELD-D em `bd495a2`, que a conversão para o `createWor
 2. **"Posição de quest em água funda sem política":** a política é `requiresAbility` igual à habilidade do material. Para quem só conversa, `expectsAbilities` basta, porque dá para falar da margem.
 3. **"Inacessível pelo perfil esperado":** o perfil é a base do pé do treinador mais as habilidades que o alvo declara. Outros corpos, como Pokémon grandes, não são conferidos.
 4. **Faixa `sorted`:** a F05 não tem uma faixa assim. Ela existe porque a FIELD-A põe tampo, paredão e folhas na mesma fila dos atores. Se a FIELD-A passar a usar as faixas da F05, platôs precisam de outra solução, provavelmente um grupo de planos por andar, que o formato já aceita.
-5. **Mapa com `cover: foot-effect`:** nenhum módulo desenha isso ainda. Falta decidir se entra na FIELD-A ou no host.
-6. **Nome em `requiresSteps`:** aqui ele é o ID de uma etapa, como em B e C. O host da STORY-C (`c4933aa`), entregue durante esta tarefa, usa uma tabela `requirements` que também aceita flag e estado de missão, para quando duas missões têm etapas de mesmo nome. Com nomes dessa tabela, o validador acusa `unknown-step`. Falta decidir onde a tabela mora: no mundo, aqui, ou no conteúdo da história, lá.
+5. **Pessoa em dois mapas:** a R2 recusa o mesmo ID de `npc` em dois mapas. O `scenes` da STORY-C é por mapa e poderia pôr a mesma pessoa em lugares diferentes conforme a história. Se a campanha quiser isso, falta decidir como o mapa declara.
+6. **Portão que se fecha:** `not` numa condição pode trancar uma porta com alguém do outro lado. Hoje não há aviso.
+
+Já decididos na revisão da R1: a FIELD-A desenhará o efeito preso ao pé, e a tabela de requisitos mora na história.
 
 ## Limites
 
@@ -178,7 +204,8 @@ Conferi à parte, com a FIELD-D em `bd495a2`, que a conversão para o `createWor
 - **NPC conta como parado:** o corpo dele entra na conta onde está no arquivo. Rotina e movimento não são simulados.
 - **Quem está no mapa:** o validador conta todas as entidades como presentes. No host da STORY-C, pessoas e objetos aparecem conforme a história (`scenes`), e isso não é conferido aqui.
 - **Toque e direcional:** em passagem estreita fora da malha, feita por corpos de objetos, o validador pode achar caminho onde o toque da FIELD-B não acha, porque ela anda pelo centro das células. Com o direcional dá para passar. Um vão do tamanho exato do pé pode contar como passagem, e na prática é justo demais.
-- **Portas contam como abertas** ao procurar um alvo, porque o requisito está escrito nelas. O caminho das missões é conferido à parte, com os portões abrindo conforme as etapas saem.
+- **Gatilho sobre parede:** o andar conta também nas células sólidas debaixo do gatilho. Encurtar o gatilho resolve.
+- **Portas de história contam como abertas** ao calcular as habilidades do caminho. O caminho das missões é conferido à parte, com os portões abrindo conforme as etapas saem.
 - **Nada é adivinhado:** letra sem legenda é erro. Não há tradução de códigos, prioridades ou planos dos jogos.
 - **Chave repetida no JSON** não é percebida: o Node fica com a última.
 - Um mapa de 128 × 128 células leva cerca de 0,35 s para conferir na máquina de teste. É ferramenta de edição, não roda no jogo.

@@ -21,7 +21,7 @@ export function loadWorld(file) {
     return readJson(path);
   };
   if (!Array.isArray(world?.maps)) throw new LoadError(file + ' não é um arquivo de mundo: falta maps');
-  return {world, art: side(world.art), maps: world.maps.map(side)};
+  return {world, art: side(world.art), maps: world.maps.map(side), ...(world.story === undefined ? {} : {story: storyFrom(side(world.story))})};
 }
 
 /* Missões de fora: uma definição do D01, um catálogo da STORY-B, ou uma lista. Fica só o que o mapa precisa saber. */
@@ -30,7 +30,27 @@ export function questsFrom(doc) {
   return list.map((q) => {
     if (!q?.accept || !q.claim || !Array.isArray(q.steps)) throw new LoadError('missão sem accept, steps ou claim');
     const contact = ({targetId, mapId}) => ({targetId, mapId});
-    return {id: q.id, accept: contact(q.accept), claim: contact(q.claim),
-      steps: q.steps.map(({id, type, mapId, targets, requires}) => ({id, type, mapId, targets, requires: requires ?? []}))};
+    return {id: q.id, ...(q.setsFlags?.length ? {setsFlags: q.setsFlags} : {}), ...(q.requires?.quests?.length || q.requires?.flags?.length ? {requires: q.requires} : {}),
+      accept: contact(q.accept), claim: contact(q.claim), steps: q.steps.map(({id, type, mapId, targets, requires}) => ({id, type, mapId, targets, requires: requires ?? []}))};
   });
+}
+
+/* A história: o arquivo no nosso formato, ou o catálogo da STORY-B com a tabela requirements da STORY-C ao lado.
+   No catálogo, o que abre um capítulo abre também as missões dele. */
+export function storyFrom(doc, requirements = doc?.requirements) {
+  if (doc?.format === 'ranger-field-story') return doc;
+  if (!Array.isArray(doc?.quests) || !requirements) throw new LoadError('a história precisa de quests e requirements');
+  const opens = new Map((doc.chapters ?? []).map((c) => [c.id, c.requires]));
+  const quests = doc.quests.map((q) => {
+    const [own, chapter] = [q?.requires, opens.get(q?.chapterId)];
+    const both = (k) => [...new Set([...(own?.[k] ?? []), ...(chapter?.[k] ?? [])])];
+    return {...q, requires: {quests: both('quests'), flags: both('flags')}};
+  });
+  return {format: 'ranger-field-story', formatVersion: 1, flags: doc.flags ?? [], quests: questsFrom(quests), requirements};
+}
+
+/* O mesmo mundo com outra história. As missões passam a vir só dela. */
+export function withStory(bundle, doc) {
+  const {quests, ...world} = bundle.world;
+  return {...bundle, world, story: storyFrom(doc)};
 }

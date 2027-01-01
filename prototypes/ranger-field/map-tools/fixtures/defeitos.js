@@ -1,5 +1,8 @@
 /* Estragos de propósito: cada um muda uma coisa só no mundo de prova e diz, exatamente, o que o validador tem que responder.
    `codes` é o conjunto completo de códigos esperados: um a mais ou um a menos reprova o teste. */
+import {readFileSync} from 'node:fs';
+
+const STORY = JSON.parse(readFileSync(new URL('./mundo-prova/historia-prova.json', import.meta.url), 'utf8'));
 const map = (b, id = 'vale-prova') => b.maps.find((m) => m.id === id);
 const cave = (b) => map(b, 'gruta-prova');
 const entity = (b, id) => b.maps.flatMap((m) => m.entities).find((e) => e.id === id);
@@ -88,6 +91,13 @@ export const DEFECTS = [
   d('corpo longe do pé', ['body-away-from-foot'], (b) => { entity(b, 'placa').solid.y = 100; }),
   d('dois corpos no mesmo lugar', 'body-overlap', (b) => { Object.assign(entity(b, 'arvore-sul').solid, {x: 234, y: 86}); }),
   d('alvo sem desenho', 'entity-without-art', (b) => { delete entity(b, 'concha-margem').parts; }),
+  d('NPC só com parts', 'entity-without-art', (b) => { const g = entity(b, 'guia'); delete g.sprite; g.parts = structuredClone(entity(b, 'placa').parts); }),
+  d('NPC sem sprite', 'entity-without-art', (b) => { delete entity(b, 'guia').sprite; }),
+  d('placa só com sprite de ator', 'entity-without-art', (b) => { const p = entity(b, 'placa'); delete p.parts; p.sprite = 'pessoa'; }),
+  d('cenário sem partes', 'entity-without-art', (b) => { delete entity(b, 'moita').parts; }),
+  d('partes com o mesmo ID', 'duplicate-id', (b) => { const p = entity(b, 'placa').parts; p.push(structuredClone(p[0])); }),
+  d('companheiro com o ID do treinador', 'duplicate-id', (b) => { b.world.player.companionId = 'trainer'; }),
+  d('a mesma pessoa em dois mapas', 'duplicate-id', (b) => { cave(b).entities.push({...structuredClone(entity(b, 'guia')), x: 40, y: 48, solid: {x: 35, y: 44, w: 10, h: 6}}); }),
   d('portão sem estado inicial', 'entity-state', (b) => { delete entity(b, 'portao').state; }),
   d('concha em água funda, sem dizer', ['target-in-gated-material', 'target-needs-ability', 'reach-across-gate'], (b) => { Object.assign(entity(b, 'concha-margem'), {x: 328, y: 232}); }),
   d('pescador em água funda, sem dizer', 'target-in-gated-material', (b) => { const g = entity(b, 'guia'); Object.assign(g, {x: 312, y: 200}); delete g.solid; }),
@@ -106,6 +116,7 @@ export const DEFECTS = [
   d('chegada torta para a porta', ['door-not-pushable'], (b) => { door(b, 'boca-gruta').arrival = {x: 120, y: 48}; }),
   d('NPC tapando a porta', ['door-not-pushable', 'door-unreachable', 'safe-point-isolated'], (b) => { Object.assign(entity(b, 'guia'), {x: 88, y: 30, solid: {x: 80, y: 26, w: 16, h: 6}}); }),
   d('porta atrás de parede', ['door-unreachable', 'door-not-pushable', 'invisible-wall', 'safe-point-isolated'], (b) => { put(map(b).grids.collision, 5, 2, '#'); door(b, 'boca-gruta').arrival.y = 54; }),
+  d('gatilho do mirante que passa da beirada', 'door-level', (b) => { door(b, 'portao-mirante').trigger = {x: 320, y: 48, w: 144, h: 8}; }),
   d('porta ligada a objeto que não existe', 'door-entity', (b) => { door(b, 'portao-mirante').entityId = 'arco'; }),
 
   /* ---- retorno e missões ---- */
@@ -116,6 +127,16 @@ export const DEFECTS = [
   d('mapa solto', ['map-unreachable'], (b) => { const m = structuredClone(cave(b)); Object.assign(m, {id: 'porao', doors: [], entities: []}); b.maps.push(m); }),
   d('bolsão fechado', ['unreachable-area', 'invisible-wall'], (b) => { const g = map(b).grids.collision; fill(g, 10, 2, 3, 3, '#'); put(g, 11, 3, '.'); }),
   d('mesmo ID de alvo em dois mapas', ['id-in-two-maps'], (b) => { cave(b).entities.push({...structuredClone(entity(b, 'concha-margem')), id: 'placa', x: 40, y: 48}); }),
+  d('duas missões com o mesmo ID', 'duplicate-id', (b) => { b.world.quests.push(structuredClone(b.world.quests[0])); }),
+  d('duas etapas com o mesmo ID numa missão', 'duplicate-id', (b) => { b.world.quests[0].steps[1].id = 'ouvir-guia'; b.world.quests[0].steps[2].requires = []; }),
+  d('gruta atrás de portas com habilidade, sem dizer', 'route-needs-ability', (b) => { gateCave(b); }),
+  d('gruta diz uma habilidade e o caminho pede outra', 'route-ability-conflict', (b) => { gateCave(b); cave(b).expectsAbilities = ['mergulho']; }),
+  d('portão sem requisito na história', ['gate-undefined', 'quest-stuck'], (b) => { delete tell(b).requirements['achar-concha']; }),
+  d('requisito com etapa de outra missão', 'requirement-ref', (b) => { tell(b).requirements['achar-concha'] = [{questId: 'segunda-concha', stepId: 'ouvir-guia'}]; }),
+  d('requisito com flag que não existe', 'requirement-ref', (b) => { tell(b).requirements['achar-concha'] = [{flagId: 'lua-cheia'}]; }),
+  d('etapa sem a missão dela', 'requirement-ref', (b) => { tell(b).requirements['achar-concha'] = [{stepId: 'achar-concha'}]; }),
+  d('missões no mundo e na história', 'bad-format', (b) => { const {quests} = b.world; tell(b); b.world.quests = quests; }),
+  d('história citada que não veio', 'bad-format', (b) => { b.world.story = 'historia-prova.json'; }),
   d('missão com alvo que não existe', 'quest-target-missing', (b) => { b.world.quests[0].steps[1].targets.push('concha-azul'); }),
   d('missão pede ação que o alvo não tem', 'quest-target-type', (b) => { b.world.quests[0].steps[1].type = 'inspect'; }),
   d('portão que só abre depois do que está atrás dele', ['quest-stuck'], (b) => { door(b, 'portao-mirante').requiresSteps = ['ligar-mecanismo']; }),
@@ -123,6 +144,16 @@ export const DEFECTS = [
   d('portão pede etapa inventada', ['unknown-step', 'quest-stuck'], (b) => { door(b, 'portao-mirante').requiresSteps = ['achar-pedra']; }),
   d('etapa com o mesmo nome em duas missões', 'ambiguous-step', (b) => { const q = structuredClone(b.world.quests[0]); q.id = 'outra-concha'; b.world.quests.push(q); })
 ];
+
+/* As duas entradas da gruta pedem corte, e as saídas também. */
+function gateCave(b) { for (const id of ['boca-gruta', 'portao-mirante', 'saida-gruta', 'fundo-gruta']) door(b, id).requiresAbility = 'corte'; }
+
+/* Troca as missões do mundo pela história de prova. */
+function tell(b) {
+  delete b.world.quests;
+  b.story = structuredClone(STORY);
+  return b.story;
+}
 
 /* Um riacho fundo de 16 px corta o canto de baixo do mapa; a concha fica na outra margem, a menos de 34 px. */
 function narrowChannel(b) {

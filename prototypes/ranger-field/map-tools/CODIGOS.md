@@ -16,14 +16,14 @@ O arquivo não está no formato. Enquanto houver um destes, o resto do mapa não
 | `unknown-code` | erro | Letra da grade sem significado declarado | Declare a letra na legenda. O validador não adivinha o que um código quer dizer. |
 | `bad-levels` | erro | Lista de andares impossível | Comece em level 0 com rise 0, sem pular nem repetir, com rise crescente. |
 | `unknown-level` | erro | Andar que o mapa não declara | Declare o andar em levels ou corrija o número. |
-| `duplicate-id` | erro | ID repetido no mesmo mapa | Cada plano, escada, entidade, porta, sombra e ponto seguro precisa de um ID só dele. |
+| `duplicate-id` | erro | ID repetido | Um ID só para cada coisa: no mapa, entre os personagens de todos os mapas, entre as missões, entre as etapas de uma missão e entre as partes de um objeto. |
 | `reserved-id` | erro | ID igual ao do treinador ou do companheiro | Troque o ID. |
 | `duplicate-map` | erro | Dois mapas com o mesmo ID | Troque o ID de um deles. |
 | `out-of-bounds` | erro | Posição ou retângulo fora do mapa | O mapa vai de 0 até width e height, sem incluir o fim. |
 | `unknown-art` | erro | Tile, sprite ou efeito que não existe no catálogo, ou de outro tipo | Use um nome do catálogo de arte. |
 | `unknown-ability` | erro | Habilidade que o mundo não declara | Declare em abilities ou corrija o nome. |
 
-## fisica (31)
+## fisica (33)
 
 A física ou o host se comportariam errado.
 
@@ -47,7 +47,7 @@ A física ou o host se comportariam errado.
 | `door-target-missing` | erro | Porta para mapa ou porta que não existe | Corrija to.mapId e to.doorId. |
 | `door-no-return` | erro | Porta cujo destino não volta para ela | As duas portas precisam apontar uma para a outra. |
 | `door-exit-locked` | erro | Entrada livre com saída trancada | Tire o requisito da saída ou ponha outra porta livre no mesmo trecho. |
-| `door-level` | erro | Andar da porta diferente do andar do chão | O gatilho e a chegada precisam ser do andar da porta. |
+| `door-level` | erro | Porta que pega outro andar | O gatilho inteiro e a chegada precisam ser do andar da porta. Encurte o gatilho. |
 | `door-arrival-blocked` | erro | Chegada dentro de parede, corpo ou água funda | Mova a chegada para chão livre. |
 | `door-arrival-on-trigger` | erro | Chegada em cima de um gatilho | Afaste a chegada do gatilho, senão a pessoa volta sem querer. |
 | `door-not-pushable` | erro | Da chegada não se entra de novo na porta | Andando reto na direção enter, o pé precisa chegar ao gatilho em até 64 px. |
@@ -59,9 +59,11 @@ A física ou o host se comportariam errado.
 | `quest-target-missing` | erro | Missão aponta para alvo ou mapa que não existe | Corrija o ID na missão ou ponha o alvo no mapa. |
 | `quest-target-type` | erro | Missão pede uma ação que o alvo não oferece | Acerte interactions do alvo ou type da etapa. |
 | `quest-stuck` | erro | Missão que não dá para terminar | Alguma etapa depende de uma porta que só abre depois dela, ou de um alvo fora de alcance. |
-| `unknown-step` | erro | Porta pede etapa que nenhuma missão tem | Corrija requiresSteps. |
+| `unknown-step` | erro | Porta pede etapa que nenhuma missão tem | Corrija requiresSteps, ou dê sentido ao nome na tabela requirements da história. |
+| `gate-undefined` | erro | Porta pede requisito que a história não define | Ponha o nome em requirements. Sem isso o host deixa a porta fechada. |
+| `requirement-ref` | erro | Condição da história malformada ou com ID que não existe | Use {flagId}, {questId}, {questId, stepId} ou {questId, status}, com IDs que a história declara. |
 
-## editorial (25)
+## editorial (27)
 
 Os módulos aceitariam, mas o mapa diz duas coisas diferentes ou ficou pela metade.
 
@@ -85,10 +87,12 @@ Os módulos aceitariam, mas o mapa diz duas coisas diferentes ou ficou pela meta
 | `placeholder-as-final` | erro | Arte provisória em mapa marcado como final | Troque a arte ou volte stage para blockout. |
 | `interaction-role` | erro | Papel e interação não combinam | npc conversa; target se olha, pega ou aciona; scenery não tem interação. |
 | `body-overlap` | alerta | Dois corpos no mesmo lugar | Separe os dois. |
-| `entity-without-art` | alerta | Alvo ou pessoa sem nada para desenhar | Dê um sprite ou parts. |
+| `entity-without-art` | erro | Pessoa ou objeto que o renderer não desenha | npc leva sprite de ator e nada de parts; target e scenery levam parts e nada de sprite. |
 | `entity-state` | erro | Peça que depende de estado sem estado inicial | Declare state com um dos valores usados em when. |
 | `door-entity` | erro | Porta ligada a um objeto que não existe | Corrija entityId. |
 | `no-safe-point` | alerta | Mapa sem ponto seguro | Declare um: sem ele, a física usa o maior chão do mapa. |
 | `unreachable-area` | alerta | Chão livre aonde ninguém chega | Feche a área ou abra um caminho. |
 | `id-in-two-maps` | alerta | O mesmo ID de alvo em dois mapas | O host guarda o tipo de botão só pelo ID. Use IDs diferentes. |
-| `ambiguous-step` | alerta | Porta pede etapa que existe em mais de uma missão | A porta não diz de qual missão é. Use um ID de etapa único. |
+| `ambiguous-step` | erro | Porta pede etapa que existe em mais de uma missão | O nome sozinho não diz de qual missão é. Diga na tabela requirements da história. |
+| `route-needs-ability` | alerta | Alvo atrás de porta que pede habilidade, sem aviso no mapa | Se é de propósito, diga em expectsAbilities do mapa ou do alvo. Não precisa de requiresAbility: ela muda a interação, não o caminho. |
+| `route-ability-conflict` | erro | O caminho pede mais habilidades do que o mapa declara | Complete expectsAbilities ou mude a porta. |

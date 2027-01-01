@@ -5,11 +5,15 @@
 import {buildModel} from './model.js';
 import {exportHost, exportMotion, exportRender, measureAtlas} from './export.js';
 import {createReach} from './reach.js';
+import {storyFrom} from './load.js';
+import {checkFormat} from './check-map.js';
+import {checkReferences} from './story.js';
 import {validateWorld} from './validate.js';
 
 const CELL = 16;
 const no = () => false;
 const yes = () => true;
+const checkStory = (story) => { const found = checkFormat('story', story); if (!found.length) checkReferences({story, quests: story.quests}, (...f) => found.push(f)); return found; };
 const attempt = (fn) => { try { fn(); return null; } catch (e) { return e.code ? e.code + ': ' + (e.detail ?? e.message) : String(e.message); } };
 
 function openField(b, motion, start, abilities, gate = no) {
@@ -173,6 +177,18 @@ export function crossCheck(bundle, {a, b, c}) {
       const back = maps.find((m) => m.id === field.snapshotView().mapId).doors.find((d) => d.to.mapId === stop.mapId && d.to.doorId === stop.doorId);
       if (back && field.snapshotView().mapId !== stop.mapId) { field.moveTo({doorId: back.id}); for (let i = 0; i < 60 * 30 && field.status().route; i++) field.tick(1 / 60, {}); }
     }
+    /* Quem tem interação precisa existir nos dois lados: na fila de A e na lista de C. */
+    for (const map of maps) {
+      const hostMap = host.maps.find((m) => m.id === map.id);
+      const state = {mapId: map.id, actor: {id: world.player.id, sprite: firstActor(art), ...safe(map), zOffset: 0, direction: 0, animation: 'idle'}, actors: hostMap.actors, objects: hostMap.objectStates};
+      let list = [];
+      const err = attempt(() => { list = a.buildDrawList({map: render.maps.find((m) => m.id === map.id), atlas, state, view: {x: 0, y: 0, w: map.width, h: map.height}, sprites}); });
+      if (err) wrong.push(map.id + ': ' + err);
+      else for (const e of map.entities.filter((q) => q.interactions)) {
+        if (!list.some((q) => q.id === e.id || String(q.id).startsWith(e.id + ':'))) wrong.push(map.id + '/' + e.id + ': fora da fila da FIELD-A');
+        if (![...hostMap.objects, ...hostMap.actors].some((q) => q.id === e.id)) wrong.push(map.id + '/' + e.id + ': fora da FIELD-C');
+      }
+    }
     add('passeio', 'B anda, A monta a fila e C põe as pessoas, tudo do mesmo mapa', wrong, frames + ' quadros, ' + visited.size + ' mapas');
   }
   return out;
@@ -207,6 +223,8 @@ export function differences(bundle, {a, b, c}, channel) {
     'No mapa vale a linha do chão em px; a saída para A soma a altura. Só muda com dois platôs empilhados');
   row('Planos e marcador de atores', 'uma fila única, por profundidade', '`layers` é ignorado', 'não usa', null,
     '`planeGroups` com um marcador por grupo e a faixa de cada plano em `band`, na ordem que a F05 leu em Guardian; com dois grupos de atores a saída para A acusa `one-queue`');
+  row('Andar da porta', 'não usa', 'não recebe: abre para qualquer pé dentro do gatilho', 'não usa', acrossLevels(bundle, b),
+    '`level` na porta; o gatilho inteiro precisa ser desse andar (`door-level`), e a saída para B recusa o mapa que não for');
   const near = {x: vale.width - 10, y: 8, level: 0};
   row('Beirada do mapa', 'até width, sem incluir', 'aceita alvo em x = width', 'repassa a B', field.clearInteractionPath({mapId: vale.id, from: near, to: {...near, x: vale.width}, targetId: 'x'}) === true,
     'O validador recusa posição em width ou height (`out-of-bounds`)');
@@ -223,8 +241,8 @@ export function differences(bundle, {a, b, c}, channel) {
     'Três campos: `shade` no objeto e no ator, `shades` no chão e `actorShade` para escurecer quem passa. Nenhum entra na física');
   row('Portas', '`x, y, objectId`', '`trigger, enter, arrival, to.mapId, to.doorId`', '`x, y, toMapId, toEntry`', !!a.fixture.doors[0].objectId && !!b.fixture.doors[0].trigger && !!mock.doors[0].toMapId,
     'O formato usa os nomes de B e liga a porta ao objeto por `entityId`');
-  row('Nome em `requiresSteps`', 'não usa', 'qualquer nome simples; só repassa a pergunta', 'etapa da única missão que ela conhece. O host da STORY-C (`c4933aa`) usa a tabela `requirements`, que dá o sentido de cada nome', null,
-    'O validador entende o nome como ID de etapa: avisa se nenhuma missão tem (`unknown-step`) ou se duas têm (`ambiguous-step`). Ainda não lê a tabela `requirements`');
+  row('Nome em `requiresSteps`', 'não usa', 'qualquer nome simples; só repassa a pergunta', 'etapa da única missão que ela conhece. O host da STORY-C usa a tabela `requirements`, que dá o sentido de cada nome', null,
+    'Com a história, o nome é uma entrada de `requirements`, e nome sem entrada é erro (`gate-undefined`). Sem ela, é o ID de uma etapa: erro se nenhuma missão tem ou se duas têm');
   row('Onde ficam os alvos', 'só objetos desenhados', 'não sabe', 'precisa de `objects` e `actors`', !('objects' in field.snapshotView()) && host.maps.some((m) => m.objects.length),
     '`entities` é a única lista; cada saída leva a parte dela');
   row('Tipo de ação do alvo', 'não usa', 'não usa', 'um por ID, o da primeira etapa, sem olhar o mapa', null,
@@ -240,6 +258,36 @@ export function differences(bundle, {a, b, c}, channel) {
   row('Água no desenho', 'máscara de 4 px', 'material da célula', 'não usa', !!a.fixture.materials.water && !b.fixture.materials.water, '`waterMask` opcional; no miolo da célula ela tem que concordar com o material');
   row('IDs', 'camadas, objetos e sombras num espaço; rampas em outro', 'escadas, objetos e portas', 'atores e objetos', null, 'Um espaço só por mapa, com o ID do treinador e do companheiro reservados');
   return rows;
+}
+
+/* A porta do mirante com o gatilho esticado para fora do platô: quem está embaixo entra na FIELD-B? */
+export function acrossLevels(bundle, b, from = {x: 450, y: 80}) {
+  const wide = structuredClone(bundle);
+  const door = wide.maps[0].doors.find((d) => d.level === 1);
+  Object.assign(door.trigger, {x: 320, w: 144});
+  const motion = exportMotion(wide, {guard: false});
+  const {field} = openField(b, motion, {mapId: wide.maps[0].id, ...from}, [], yes);
+  for (let i = 0; i < 60; i++) if (field.tick(1 / 60, {dx: 0, dy: -1}).events.some((e) => e.type === 'map-changed')) return true;
+  return false;
+}
+
+/* As condições da história: o validador e a STORY-C recusam as mesmas tabelas? */
+export function storyCheck(s) {
+  const wrong = [];
+  const base = storyFrom(s.catalog, s.requirements);
+  const quest = base.quests[0];
+  const [step, flag] = [quest.steps[0].id, base.flags[0]];
+  const conditions = [...Object.values(s.requirements).flat(), {flagId: flag}, {flagId: 'nada'}, {flagId: flag, not: true}, {flagId: flag, not: false}, {questId: quest.id}, {questId: 'nada'},
+    {questId: quest.id, stepId: step}, {questId: quest.id, stepId: 'nada'}, {questId: base.quests[2].id, stepId: step}, {stepId: step}, {}, {not: true}, {flagId: flag, questId: quest.id},
+    {questId: quest.id, status: ['active']}, {questId: quest.id, status: []}, {questId: quest.id, status: ['dormindo']}, {questId: quest.id, status: 'active'}, {questId: quest.id, stepId: step, status: ['active']},
+    {questId: quest.id, extra: 1}, null, 'x'];
+  const tables = [s.requirements, ...conditions.map((need) => ({porta: [need]})), {porta: []}, {porta: null}, {porta: [conditions[0], {flagId: 'nada'}]}];
+  for (const requirements of tables) {
+    const theirs = s.createScript(s.catalog, {content: {quests: {}, idle: {}}, requirements}).errors.length === 0;
+    const mine = checkStory({...base, requirements}).length === 0;
+    if (mine !== theirs) wrong.push(JSON.stringify(requirements) + ': validador ' + mine + ', STORY-C ' + theirs);
+  }
+  return {id: 'historia', title: 'O validador e a STORY-C aceitam as mesmas tabelas de requisitos', ok: !wrong.length, detail: wrong.length ? wrong.slice(0, 5).join('; ') : tables.length + ' tabelas, com a da campanha de teste dela'};
 }
 
 /* Quatro por três células, com uma escada que sobe para o leste. */
@@ -276,7 +324,7 @@ export function escapes(defects, fresh, {a, b}) {
     /* Sem lugar de começo não há o que entregar à FIELD-B: a pergunta não chega a ser feita. */
     if (found.some((f) => f.code === 'start-missing')) continue;
     const render = exportRender(bundle);
-    const motion = exportMotion(bundle);
+    const motion = exportMotion(bundle, {guard: false});
     const byA = attempt(() => { const atlas = measureAtlas(bundle.art); render.maps.forEach((m) => a.checkMap(m, atlas)); });
     const byB = attempt(() => { const {refused} = openField(b, motion, motion.start, []); if (refused.length) throw new Error('corpo recusado: ' + refused[0].id); });
     out.push({name: d.name, codes: d.codes, a: byA, b: byB});

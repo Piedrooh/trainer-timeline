@@ -3,7 +3,7 @@
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {exportHost, exportMotion, exportRender, loadWorld, LoadError, questsFrom, validateWorld} from './index.js';
+import {exportHost, exportMotion, exportRender, loadWorld, LoadError, questsFrom, validateWorld, withStory} from './index.js';
 import {readJson} from './src/load.js';
 
 const HELP = `Uso: node cli.js <comando> <mundo.json> [opções]
@@ -12,6 +12,7 @@ const HELP = `Uso: node cli.js <comando> <mundo.json> [opções]
                 --json            saída para programa
                 --estrito         alerta também reprova
                 --missoes <arq>   usa as missões de uma definição do D01 ou de um catálogo da STORY-B
+                --historia <arq>  usa missões, flags e requirements de um arquivo de história
   exportar    grava os dados para as FIELD-A, B e C; recusa mundo com erro
                 --saida <pasta>   onde gravar (obrigatório)
                 --para a|b|c      só uma das saídas
@@ -59,9 +60,14 @@ export async function main(argv, print = console.log) {
   if (command === 'codigos') { print((await import('./src/report.js')).codesMarkdown().trimEnd()); return 0; }
 
   if (command === 'validar') {
-    const {file, options} = parse(rest, {json: false, estrito: false, missoes: true});
-    const bundle = loadWorld(file);
-    if (options.missoes) bundle.world = {...bundle.world, quests: questsFrom(readJson(options.missoes))};
+    const {file, options} = parse(rest, {json: false, estrito: false, missoes: true, historia: true});
+    let bundle = loadWorld(file);
+    if (options.historia) bundle = withStory(bundle, readJson(options.historia));
+    if (options.missoes) {
+      const quests = questsFrom(readJson(options.missoes));
+      if (bundle.story) bundle.story = {...bundle.story, quests};
+      else bundle.world = {...bundle.world, quests};
+    }
     const result = validateWorld(bundle);
     if (options.json) print(JSON.stringify(result, null, 2));
     else printFindings(result, print);
@@ -92,13 +98,13 @@ export async function main(argv, print = console.log) {
     const bundle = loadWorld(file);
     const result = validateWorld(bundle);
     if (!result.ok) { printFindings(result, print); return 1; }
-    const [{openStudy}, {crossCheck, differences, escapes}, {reportMarkdown}, {DEFECTS}] = await Promise.all([import('./src/study.js'), import('./src/compat.js'), import('./src/report.js'), import('./fixtures/defeitos.js')]);
+    const [{openStudy}, {crossCheck, differences, escapes, storyCheck}, {reportMarkdown}, {DEFECTS}] = await Promise.all([import('./src/study.js'), import('./src/compat.js'), import('./src/report.js'), import('./fixtures/defeitos.js')]);
     const study = await openStudy();
     /* As diferenças e os estragos usam sempre o mundo de prova, que tem um exemplo de cada caso. */
     const proof = () => loadWorld(fileURLToPath(new URL('./fixtures/mundo-prova/mundo.json', import.meta.url)));
     const channel = proof();
     DEFECTS.find((d) => d.codes.includes('reach-across-gate') && d.codes.includes('target-needs-ability') && !d.codes.includes('target-in-gated-material')).change(channel);
-    const checks = crossCheck(bundle, study);
+    const checks = [...crossCheck(bundle, study), storyCheck(study.s)];
     const text = reportMarkdown({worldId: bundle.world.id, checks, rows: differences(proof(), study, channel), missed: escapes(DEFECTS, proof, study),
       issues: [exportRender(bundle), exportMotion(bundle), exportHost(bundle)].flatMap((e) => e.issues)});
     if (options.saida) { writeFileSync(resolve(options.saida), text); print('gravado em ' + options.saida); } else print(text);

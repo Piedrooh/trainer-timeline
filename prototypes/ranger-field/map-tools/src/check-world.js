@@ -3,6 +3,7 @@ import {finding} from './codes.js';
 import {clusters} from './check-map.js';
 import {inBox, toBox} from './model.js';
 import {createReach} from './reach.js';
+import {checkGate, checkQuestIds, checkReferences, createProgress, questsOf} from './story.js';
 
 const gated = (d) => !!d.requiresAbility || !!d.requiresSteps;
 const isTarget = (e) => e.role !== 'scenery' && e.interactions?.length > 0;
@@ -34,7 +35,8 @@ export function explore(places, seeds, bits, canPass) {
   return {seen, used};
 }
 
-export function checkWorld(world, places, allIds) {
+/* routes: o que cada alvo pede de quem vai até ele, somando chão e portas. Só registro; nenhuma interação muda por causa dele. */
+export function checkWorld(world, places, allIds, story = null, routes = []) {
   const findings = [];
   const say = (code, mapId, where, detail, at) => { findings.push(finding(code, mapId, where, detail, at)); };
   /* Um mapa ilegível já tem os próprios erros. O que depende dele fica sem resposta, e não errado. */
@@ -86,6 +88,13 @@ export function checkWorld(world, places, allIds) {
     return cache.get(key);
   };
   const full = withAbilities(world.abilities);
+  /* O caminho de verdade: porta que pede habilidade só abre com ela. Etapas de missão ficam para a parte das missões. */
+  const walks = new Map();
+  const walkWith = (list) => {
+    const key = [...new Set(list)].sort().join();
+    if (!walks.has(key)) walks.set(key, explore(places, seeds, places.get(world.start.mapId).reach.bitsOf(list), (_, d) => !d.requiresAbility || list.includes(d.requiresAbility)));
+    return walks.get(key);
+  };
 
   /* Entrar sem requisito e ficar preso: de dentro, só por portas livres e sem habilidade, não se volta ao começo.
      Quem cumpriu um requisito na entrada volta por ela mesmo sem ele (FIELD-B), e por isso fica de fora. */
@@ -105,15 +114,28 @@ export function checkWorld(world, places, allIds) {
     /* Com porta fora de alcance, a área atrás dela é consequência. */
     if (!broken.length && !shut.length) for (const g of clusters(reach.unreachedCells(seen, reach.all))) say('unreachable-area', mapId, null, g.count + ' célula(s)', g.at);
 
+    const unsaid = new Map();
     for (const e of map.entities.filter(isTarget)) {
       const at = {x: e.x, y: e.y};
       const ok = (list) => { const s = withAbilities(list).seen.get(mapId); return !!s && reach.touches(s, e, reach.bitsOf(list)); };
-      const declared = [...new Set([...(e.requiresAbility ? [e.requiresAbility] : []), ...(e.expectsAbilities ?? [])])];
+      const declared = [...new Set([...(e.requiresAbility ? [e.requiresAbility] : []), ...(e.expectsAbilities ?? []), ...(map.expectsAbilities ?? [])])];
       if (!ok(declared)) {
         if (ok(world.abilities)) {
           const one = world.abilities.find((a) => ok([...declared, a]));
           say('target-needs-ability', mapId, e.id, one ? 'precisa de ' + one : 'precisa de mais de uma habilidade', at);
         } else if (!broken.length) say('target-unreachable', mapId, e.id, null, at);
+      }
+      /* O mesmo alvo, agora com as portas valendo. Tira uma habilidade por vez, primeiro as não declaradas: sobra só o que o caminho pede. */
+      const gets = (list) => { const s = walkWith(list).seen.get(mapId); return !!s && reach.touches(s, e, reach.bitsOf(list)); };
+      if (gets(world.abilities)) {
+        let need = [...world.abilities];
+        for (const a of [...need.filter((q) => !declared.includes(q)), ...declared]) { const less = need.filter((q) => q !== a); if (gets(less)) need = less; }
+        const missing = need.filter((a) => !declared.includes(a));
+        if (need.length) routes.push({mapId, targetId: e.id, abilities: need, declared: !missing.length});
+        if (missing.length && ok(declared)) {
+          if (e.expectsAbilities || map.expectsAbilities) say('route-ability-conflict', mapId, e.id, 'falta dizer ' + missing.join(' e '), at);
+          else unsaid.set(missing.join(' e '), [...(unsaid.get(missing.join(' e ')) ?? []), e.id]);
+        }
       }
       const dry = withAbilities([]).seen.get(mapId);
       /* Quem já chega a pé não ganha nada pegando por cima da água. */
@@ -122,23 +144,30 @@ export function checkWorld(world, places, allIds) {
         if (n !== undefined) { const p = reach.at(n); say('reach-across-gate', mapId, e.id, 'do pé em ' + p.x + ', ' + p.y, at); }
       }
     }
+    for (const [missing, ids] of unsaid) say('route-needs-ability', mapId, null, 'precisa de ' + missing + ' para chegar a ' + ids.join(', '));
   }
 
-  /* ---- missões ---- */
+  /* ---- personagens, alvos e missões ---- */
   const homes = new Map();
-  for (const [mapId, {map}] of places) for (const e of map.entities.filter(isTarget)) homes.set(e.id, [...(homes.get(e.id) ?? []), mapId]);
-  for (const [id, list] of homes) if (list.length > 1) say('id-in-two-maps', null, id, list.join(' e '));
-
-  const quests = world.quests ?? [];
-  const stepOwners = new Map();
-  for (const q of quests) for (const s of q.steps) stepOwners.set(s.id, [...(stepOwners.get(s.id) ?? []), q.id]);
-  for (const [mapId, {map}] of places) for (const d of map.doors) for (const s of d.requiresSteps ?? []) {
-    const owners = stepOwners.get(s) ?? [];
-    if (!owners.length) say('unknown-step', mapId, d.id, s, d.arrival);
-    if (owners.length > 1) say('ambiguous-step', mapId, d.id, s + ' em ' + owners.join(' e '), d.arrival);
+  for (const [mapId, {map}] of places) for (const e of map.entities.filter(isTarget)) homes.set(e.id, [...(homes.get(e.id) ?? []), {mapId, role: e.role}]);
+  for (const [id, list] of homes) if (list.length > 1) {
+    /* Pessoa é uma só no mundo todo. A FIELD-B e a FIELD-C aceitariam as duas, e ela estaria em dois lugares ao mesmo tempo. */
+    say(list.filter((q) => q.role === 'npc').length > 1 ? 'duplicate-id' : 'id-in-two-maps', null, id, list.map((q) => q.mapId).join(' e '));
   }
 
-  let sound = !broken.length;
+  const quests = questsOf({world, story});
+  const tale = {story, quests};
+  const before = findings.length;
+  checkQuestIds(quests, say);
+  if (findings.length > before) return findings;
+  const known = findings.length;
+  checkReferences(tale, say);
+  let sound = !broken.length && findings.length === known;
+  for (const [mapId, {map}] of places) for (const d of map.doors) for (const name of d.requiresSteps ?? []) {
+    const wrong = checkGate(name, tale);
+    if (wrong) say(wrong[0], mapId, d.id, wrong[1], d.arrival);
+  }
+
   for (const q of quests) {
     const uses = [['accept', 'dialogue', q.accept.mapId, [q.accept.targetId]], ...q.steps.map((s) => [s.id, s.type, s.mapId, s.targets]), ['claim', 'dialogue', q.claim.mapId, [q.claim.targetId]]];
     const before = new Set();
@@ -154,23 +183,22 @@ export function checkWorld(world, places, allIds) {
   }
   /* Joga as missões no papel: com todas as habilidades, mas com os portões abrindo só quando as etapas saem. */
   if (sound && quests.length) {
-    const done = new Set();
+    const progress = createProgress(tale);
     for (let grew = true; grew;) {
       grew = false;
-      const now = explore(places, seeds, places.get(world.start.mapId).reach.all, (_, d) => (d.requiresSteps ?? []).every((s) => done.has(s)));
+      const now = explore(places, seeds, places.get(world.start.mapId).reach.all, (_, d) => (d.requiresSteps ?? []).every(progress.opens));
       const can = (mapId, id) => { const s = now.seen.get(mapId); const r = places.get(mapId).reach; return !!s && r.touches(s, entityAt(mapId, id), r.all); };
-      const mark = (key) => { if (!done.has(key)) { done.add(key); grew = true; } };
+      const mark = (q, what) => { if (progress.mark(q.id, what)) grew = true; };
       for (const q of quests) {
-        const k = (s) => q.id + '/' + s;
-        if (can(q.accept.mapId, q.accept.targetId)) mark(k('accept'));
-        if (!done.has(k('accept'))) continue;
-        for (const s of q.steps) if (s.requires.every((r) => done.has(k(r))) && s.targets.some((t) => can(s.mapId, t))) { mark(k(s.id)); mark(s.id); }
-        if (q.steps.every((s) => done.has(k(s.id))) && can(q.claim.mapId, q.claim.targetId)) mark(k('claim'));
+        if (progress.unlocked(q) && can(q.accept.mapId, q.accept.targetId)) mark(q, '#accept');
+        if (!progress.has(q.id, '#accept')) continue;
+        for (const s of q.steps) if (s.requires.every((r) => progress.has(q.id, r)) && s.targets.some((t) => can(s.mapId, t))) mark(q, s.id);
+        if (q.steps.every((s) => progress.has(q.id, s.id)) && can(q.claim.mapId, q.claim.targetId)) mark(q, '#claim');
       }
     }
     for (const q of quests) {
-      const missing = ['accept', ...q.steps.map((s) => s.id), 'claim'].find((s) => !done.has(q.id + '/' + s));
-      if (missing) say('quest-stuck', null, q.id, 'para em ' + missing);
+      const missing = ['#accept', ...q.steps.map((s) => s.id), '#claim'].find((s) => !progress.has(q.id, s));
+      if (missing) say('quest-stuck', null, q.id, 'para em ' + missing.replace('#', ''));
     }
   }
   return findings;

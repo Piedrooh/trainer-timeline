@@ -34,27 +34,10 @@
       }
     },
     "interactionReach": {"description": "alcance entre os pés, em px", "type": "number", "minimum": 1, "maximum": 256},
+    "story": {"description": "arquivo da história, relativo a este arquivo. Com ele, quests sai daqui", "type": "string"},
     "quests": {
-      "description": "Só o que o mapa precisa saber de cada missão. Os nomes são os do D01 e da STORY-B.",
-      "type": "array",
-      "items": {
-        "type": "object", "additionalProperties": false, "required": ["id", "accept", "steps", "claim"],
-        "properties": {
-          "id": {"$ref": "#/$defs/id"},
-          "accept": {"$ref": "#/$defs/contact"}, "claim": {"$ref": "#/$defs/contact"},
-          "steps": {
-            "type": "array", "minItems": 1,
-            "items": {
-              "type": "object", "additionalProperties": false, "required": ["id", "type", "mapId", "targets", "requires"],
-              "properties": {
-                "id": {"$ref": "#/$defs/id"}, "type": {"enum": ["dialogue", "inspect", "collect", "interact"]}, "mapId": {"$ref": "#/$defs/id"},
-                "targets": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
-                "requires": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
-              }
-            }
-          }
-        }
-      }
+      "description": "Só o que o mapa precisa saber de cada missão, para mundo sem arquivo de história. Os nomes são os do D01 e da STORY-B.",
+      "type": "array", "items": {"$ref": "#/$defs/quest"}
     }
   },
   "$defs": {
@@ -71,6 +54,49 @@
         "stepEffect": {"description": "efeito solto a cada passo, como poeira ou respingo. Não cobre o corpo nem muda a velocidade", "$ref": "#/$defs/id"}
       },
       "allOf": [{"if": {"properties": {"cover": {"const": "foot-effect"}}}, "then": {"required": ["coverEffect"]}, "else": {"properties": {"coverEffect": false}}}]
+    },
+    "ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "quest": {
+      "type": "object", "additionalProperties": false, "required": ["id", "accept", "steps", "claim"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+          "requires": {"description": "missões e flags que abrem esta", "type": "object", "additionalProperties": false, "properties": {"quests": {"$ref": "#/$defs/ids"}, "flags": {"$ref": "#/$defs/ids"}}},
+          "setsFlags": {"description": "flags que ligam quando a missão termina", "$ref": "#/$defs/ids"},
+        "accept": {"$ref": "#/$defs/contact"}, "claim": {"$ref": "#/$defs/contact"},
+        "steps": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "type", "mapId", "targets", "requires"],
+            "properties": {
+              "id": {"$ref": "#/$defs/id"}, "type": {"enum": ["dialogue", "inspect", "collect", "interact"]}, "mapId": {"$ref": "#/$defs/id"},
+              "targets": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+              "requires": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+            }
+          }
+        }
+      }
+    },
+    "story": {
+      "description": "O que a história diz e o mundo só lê: missões, flags e o sentido de cada requisito de porta. É da história, e nenhum mapa repete.",
+      "type": "object", "additionalProperties": false, "required": ["format", "formatVersion", "flags", "quests", "requirements"],
+      "properties": {
+        "format": {"const": "ranger-field-story"}, "formatVersion": {"const": 1}, "note": {"type": "string"},
+        "flags": {"$ref": "#/$defs/ids"},
+        "quests": {"type": "array", "items": {"$ref": "#/$defs/quest"}},
+        "requirements": {
+          "description": "nome usado em requiresSteps → condições, todas obrigatórias. A mesma tabela e a mesma língua da STORY-C",
+          "type": "object", "propertyNames": {"$ref": "#/$defs/id"},
+          "additionalProperties": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/condition"}}
+        }
+      }
+    },
+    "condition": {
+      "description": "{flagId}, {questId}, {questId, stepId} ou {questId, status}, com not opcional. A etapa vem sempre com a missão dela",
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "flagId": {"$ref": "#/$defs/id"}, "questId": {"$ref": "#/$defs/id"}, "stepId": {"$ref": "#/$defs/id"}, "not": {"const": true},
+        "status": {"type": "array", "minItems": 1, "items": {"enum": ["locked", "available", "accepted", "active", "paused", "rewardPending", "completed", "abandoned"]}}
+      }
     },
     "half": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 8, "multipleOf": 0.0625},
     "contact": {"type": "object", "additionalProperties": false, "required": ["targetId", "mapId"], "properties": {"targetId": {"$ref": "#/$defs/id"}, "mapId": {"$ref": "#/$defs/id"}}}

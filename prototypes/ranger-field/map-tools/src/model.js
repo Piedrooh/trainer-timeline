@@ -83,12 +83,31 @@ export function buildModel(map) {
     const cx = Math.min(cols - 1, Math.max(0, Math.floor(p.x / CELL)));
     const cy = Math.min(rows - 1, Math.max(0, Math.floor(p.y / CELL)));
     const s = stairOf(cx, cy);
-    if (!s) return levelOf(cx, cy);
+    return s ? stairLevel(s, p) : levelOf(cx, cy);
+  }
+  function stairLevel(s, p) {
     const b = stairRect(s);
     const done = {N: (b.y1 - p.y) / (b.y1 - b.y0), S: (p.y - b.y0) / (b.y1 - b.y0), E: (p.x - b.x0) / (b.x1 - b.x0), W: (b.x1 - p.x) / (b.x1 - b.x0)}[s.up];
     return done < 0.5 ? s.from : s.to;
   }
 
-  return {map, cols, rows, width: map.width, height: map.height, solid, levelOf, materialOf, stairOf, edge, inside, obstacles, near, levelAt,
+  /* Todos os andares debaixo de um retângulo: [{level, x, y}], um por andar, com o primeiro ponto em que aparece. Conta a área
+     inteira, e na escada os dois lados da metade, porque o ponto do pé pode parar em qualquer lugar dela. */
+  function levelsIn(box) {
+    const found = new Map();
+    const note = (level, x, y) => { if (!found.has(level)) found.set(level, {level, x, y}); };
+    for (let cy = Math.max(0, Math.floor(box.y0 / CELL)); cy < rows && cy * CELL < box.y1; cy++) {
+      for (let cx = Math.max(0, Math.floor(box.x0 / CELL)); cx < cols && cx * CELL < box.x1; cx++) {
+        const [x0, x1] = [Math.max(box.x0, cx * CELL), Math.min(box.x1, (cx + 1) * CELL)];
+        const [y0, y1] = [Math.max(box.y0, cy * CELL), Math.min(box.y1, (cy + 1) * CELL)];
+        const s = stairOf(cx, cy);
+        if (!s) note(levelOf(cx, cy), x0, y0);
+        else for (const [x, y] of [[x0, y0], [x1, y1]]) note(stairLevel(s, {x, y}), x, y);
+      }
+    }
+    return [...found.values()];
+  }
+
+  return {map, cols, rows, width: map.width, height: map.height, solid, levelOf, materialOf, stairOf, edge, inside, obstacles, near, levelAt, levelsIn,
     within: (p) => p.x >= 0 && p.y >= 0 && p.x < map.width && p.y < map.height};
 }

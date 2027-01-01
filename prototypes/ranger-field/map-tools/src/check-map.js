@@ -7,6 +7,8 @@ import {ALONG, CELL, OPPOSITE, buildModel, inBox, planesOf, toBox} from './model
 import {schemaErrors} from './schema.js';
 
 const SCHEMAS = Object.fromEntries(['map', 'world', 'art'].map((n) => [n, JSON.parse(readFileSync(new URL('../schema/' + n + '.schema.json', import.meta.url)))]));
+/* A história mora no schema do mundo, porque é ele que a recebe. */
+SCHEMAS.story = {$defs: SCHEMAS.world.$defs, $ref: '#/$defs/story'};
 const TILED = new Set(['ground', 'face', 'surface', 'foreground']);
 /* Do fundo para a frente. */
 export const BANDS = Object.freeze(['backdrop', 'base', 'detail-low', 'detail-high', 'sorted', 'actors', 'over']);
@@ -15,7 +17,7 @@ const bandIndex = (p) => BANDS.indexOf(p.role === 'actors' ? 'actors' : p.band);
 
 const pathText = (path) => path.map((p, i) => (typeof p === 'number' ? '[' + p + ']' : (i ? '.' : '') + p)).join('') || '(documento)';
 
-/* Erros de formato de um dos três documentos, já com código. */
+/* Erros de formato de um dos documentos, já com código. */
 export function checkFormat(name, doc) {
   const id = name === 'map' && typeof doc?.id === 'string' ? doc.id : null;
   return schemaErrors(SCHEMAS[name], doc).map((e) => {
@@ -90,6 +92,7 @@ function checkGrids(map, art, world, say) {
   const boxed = (r) => r.x >= 0 && r.y >= 0 && r.x + r.w <= width && r.y + r.h <= height;
   const ability = (name, where) => { if (name !== undefined && !world.abilities.includes(name)) say('unknown-ability', where, name); };
   for (const name of Object.values(map.access)) ability(name, 'access');
+  for (const name of map.expectsAbilities ?? []) ability(name, 'expectsAbilities');
   for (const s of map.stairs) { claim(s.id); known(s.from, s.id); known(s.to, s.id); }
   for (const e of map.entities) {
     claim(e.id);
@@ -97,6 +100,8 @@ function checkGrids(map, art, world, say) {
     if (e.id === world.player.id || e.id === world.player.companionId) say('reserved-id', e.id);
     if (!inside(e)) say('out-of-bounds', e.id, e.x + ', ' + e.y);
     if (e.solid && !boxed(e.solid)) say('out-of-bounds', e.id, 'solid');
+    const parts = (e.parts ?? []).map((p) => p.id);
+    for (const id of new Set(parts.filter((id, i) => parts.indexOf(id) !== i))) say('duplicate-id', e.id + '.parts', id);
     ability(e.solid?.opensWith, e.id);
     ability(e.requiresAbility, e.id);
     for (const a of e.expectsAbilities ?? []) ability(a, e.id);
@@ -317,10 +322,12 @@ function checkEntities(model, art, say) {
       : !acts.length || SOCIAL(e)) say('interaction-role', e.id, e.role + ' com ' + (acts.join(' e ') || 'nenhuma interação'), {x: e.x, y: e.y});
     if (e.parts?.some((p) => p.when) && !e.parts.some((p) => p.when && p.when === e.state)) say('entity-state', e.id, 'state ' + (e.state ?? 'ausente'));
     if (!e.solid && e.parts?.some((p) => art.sprites[p.sprite].blocks)) say('object-without-body', e.id, null, {x: e.x, y: e.y});
+    /* A FIELD-A só desenha pessoa por sprite e objeto por parts, e a FIELD-C só tira pessoa de npc. Trocado, fica invisível. */
+    const [has, extra] = e.role === 'npc' ? ['sprite', 'parts'] : ['parts', 'sprite'];
+    if (!e[has] || e[extra]) say('entity-without-art', e.id, e.role + (e[has] ? ' com ' + extra + ' além de ' + has : ' sem ' + has + (e[extra] ? ', só com ' + extra : '')), {x: e.x, y: e.y});
     if (e.role === 'scenery') continue;
 
     const at = {x: e.x, y: e.y};
-    if (!e.sprite && !e.parts) say('entity-without-art', e.id, null, at);
     if (model.levelAt(e) !== e.level) say('entity-level', e.id, 'diz ' + e.level + ', o chão ali é ' + model.levelAt(e), at);
     if (e.solid && !inBox(toBox(e.solid), e)) say('body-away-from-foot', e.id, null, at);
     const cx = Math.floor(e.x / CELL);
@@ -339,10 +346,10 @@ function checkEntities(model, art, say) {
 function checkPlaces(model, say) {
   const {map} = model;
   for (const d of map.doors) {
-    const box = toBox(d.trigger);
-    const mid = {x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2};
-    const wrong = [['gatilho', mid], ['chegada', d.arrival]].find(([, p]) => model.levelAt(p) !== d.level);
-    if (wrong) say('door-level', d.id, wrong[0] + ' no andar ' + model.levelAt(wrong[1]) + ', porta diz ' + d.level, d.arrival);
+    /* A FIELD-B abre a porta para qualquer pé dentro do gatilho, sem olhar o andar: um pedaço fora dele já é uma entrada errada. */
+    const off = model.levelsIn(toBox(d.trigger)).find((q) => q.level !== d.level);
+    if (off) say('door-level', d.id, 'gatilho pega o andar ' + off.level + ', porta diz ' + d.level, {x: off.x, y: off.y});
+    else if (model.levelAt(d.arrival) !== d.level) say('door-level', d.id, 'chegada no andar ' + model.levelAt(d.arrival) + ', porta diz ' + d.level, d.arrival);
     if (d.entityId && !map.entities.some((e) => e.id === d.entityId)) say('door-entity', d.id, d.entityId);
   }
   for (const p of map.safePoints) if (model.levelAt(p) !== p.level) say('entity-level', p.id, 'diz ' + p.level + ', o chão ali é ' + model.levelAt(p), {x: p.x, y: p.y});

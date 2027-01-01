@@ -1,13 +1,15 @@
 /* Um mapa, três saídas: o que a FIELD-A desenha, o que a FIELD-B simula e o que a FIELD-C consulta.
    Só metadado. Cada saída traz `issues`: o que o mapa diz e aquele módulo, na versão estudada, não sabe representar.
    Nada é aproximado calado. Recebe um mundo já validado. */
-import {CELL} from './model.js';
+import {CELL, buildModel, toBox} from './model.js';
+import {questsOf} from './story.js';
 
 /* Versões cujo formato estes adaptadores seguem. Lidas em checkout à parte; nenhum código delas está aqui. */
 export const TARGETS = Object.freeze({
   a: Object.freeze({name: 'FIELD-A-R1', sha: 'fea51fc9676c3e990edfab9708af413e5ede926a', path: 'prototypes/ranger-field/render'}),
   b: Object.freeze({name: 'FIELD-B-R2', sha: 'dcd9f3a7be309682d9efd9efe8f80d5889278ecb', path: 'prototypes/ranger-field/motion'}),
-  c: Object.freeze({name: 'FIELD-C-R1', sha: '9ad6e07dcaa1a7cecba9b82d3b9e16128dcd256a', path: 'prototypes/ranger-field/host'})
+  c: Object.freeze({name: 'FIELD-C-R1', sha: '9ad6e07dcaa1a7cecba9b82d3b9e16128dcd256a', path: 'prototypes/ranger-field/host'}),
+  s: Object.freeze({name: 'STORY-C-R1', sha: 'c4933aa638b08861f5773a60bd09fd3a5e752739', path: 'prototypes/story/host'})
 });
 
 const pick = (from, keys) => Object.fromEntries(keys.filter((k) => from[k] !== undefined).map((k) => [k, from[k]]));
@@ -79,10 +81,19 @@ export function exportRender({world, art, maps}) {
   return {maps: out, sprites: Object.fromEntries(maps.flatMap((m) => m.entities.filter((e) => e.sprite).map((e) => [e.id, e.sprite]))), issues};
 }
 
-/* ---- FIELD-B: chão, paredes, escadas e portas ---- */
-export function exportMotion({world, maps}) {
+export class ExportError extends Error {}
+
+/* ---- FIELD-B: chão, paredes, escadas e portas ----
+   A FIELD-B não recebe o andar da porta. Com um gatilho que pega dois andares, a saída abriria a porta para quem está embaixo, então
+   ela é recusada. `guard: false` só serve à comparação, que quer ver o que a FIELD-B faz. */
+export function exportMotion({world, maps}, {guard = true} = {}) {
   const issues = [];
   const out = maps.map((map) => {
+    if (guard && map.doors.length) {
+      const model = buildModel(map);
+      const bad = map.doors.find((d) => model.levelsIn(toBox(d.trigger)).some((q) => q.level !== d.level));
+      if (bad) throw new ExportError(map.id + '/' + bad.id + ': o gatilho pega outro andar além do ' + bad.level + ', e a FIELD-B não confere andar');
+    }
     if (map.collisionShapes?.length) issues.push({target: 'b', code: 'shapes-unread', mapId: map.id, where: map.collisionShapes.map((s) => s.id).join(', '), message: 'a FIELD-B-R2 não lê polígono; vale a grade de células, mais grossa'});
     return {
       schemaVersion: 1, id: map.id, width: map.width, height: map.height, cellSize: map.cellSize,
@@ -105,7 +116,7 @@ export function exportMotion({world, maps}) {
 }
 
 /* ---- FIELD-C: alvos, pessoas, portões e o papel de cada alvo ---- */
-export function exportHost({world, maps}) {
+export function exportHost({world, maps, story}) {
   const issues = [];
   const roles = {};
   const out = maps.map((map) => {
@@ -124,7 +135,7 @@ export function exportHost({world, maps}) {
       objectStates: Object.fromEntries(map.entities.filter((e) => e.state).map((e) => [e.id, {state: e.state}]))
     };
   });
-  return {maps: out, roles, interactionReach: world.interactionReach, quests: copy(world.quests ?? []), issues};
+  return {maps: out, roles, interactionReach: world.interactionReach, quests: copy(questsOf({world, story})), issues};
 }
 
 /* Atlas de mentira com as medidas do catálogo, para a FIELD-A conferir o mapa sem nenhuma imagem. Não serve para desenhar. */
