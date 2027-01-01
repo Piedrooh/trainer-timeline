@@ -48,3 +48,6 @@ Armazenar layout por mapa com posições validadas, colisão e acesso; itens sem
 3. Busca → descoberta → entrega da recompensa → preview físico → colocação, sem tela de inventário obrigatória.
 
 Aprovação necessária antes de prototipar a loja, economia ou inserir assets nos mapas publicados. Manter a Ilha como destino grande e opcional, não uma fazenda de itens.
+
+### Revisão visual do mantenedor (01/01, 12h38 BRT)
+Três prévias foram apresentadas no chat: catálogo da Loja, notificação de desbloqueio após Farol, edição no mapa do rancho (preview de posição válida, girar/colocar/cancelar). Midas gostou muito da ideia; direção de UX aprovada. Arte, sprites e mapa das prévias são provisórios; não são assets de produção. Próximo concept técnico: catálogo/posicionamento e integração com ledger quando o sprint atual estiver validado. Não autoriza publicar a loja, preços, economia ou modificar habitats sem nova revisão.
