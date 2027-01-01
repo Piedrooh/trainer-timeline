@@ -14,7 +14,7 @@ O [ROADMAP.md](ROADMAP.md) consolida **todas** as fases originais, inclusive as 
 | F2 | Dive, Dig, Cut publicados | Integração com Compêndio; novas experiências em CON-07 |
 | F3-D | Diário e Rivalidades atuais publicados | Preservar memória, histórico e save |
 | CON-01 | Talentos do companheiro presentes na main | Revisão de contexto/learnsets e elegibilidade; não refazer |
-| CON-02 | [Concept aprovado para implementação](CON-02-COMPENDIO.md); em desenvolvimento | Dot/Codex: integrar descobertas reais e preparar estados de medalhas/troféus sem inventar conquistas. |
+| CON-02 | [Primeiro recorte implementado](CON-02-COMPENDIO.md); adiado | Branch isolada codex/con-02-compendio; não integrar antes da expansão das Expedições. |
 | CON-03 | Direção de acontecimentos opcionais aprovada | Revisar o existente; não adicionar manutenção |
 | F4 | Treino de ação manual 1×1 e torneio autônomo publicados | Verificar integração de chave comandada e medalha individual; manter modalidades |
 | F5 | Arte, animação, áudio e UX em melhoria contínua | QA visual e performance |
@@ -120,6 +120,9 @@ O ajuste `d14a67bc3b24d5c599fafc6d4f9cd09d6ceafa1f` passou nos oito conjuntos de
 
 Mantenedor: "Top, faz isso, daí já segue pra fazer o overhaul das dungeons por favor / Das recompensas também". Base observada `9c09d353a2f2fe3bc06fb6319b579ec36a79b128`. Dot/Codex implementa CON-02 em branch isolada `codex/con-02-compendio` e conduz auditoria/overhaul CON-07 das três expedições e recompensas em `codex/con-07-dungeons-overhaul` (nomes sujeitos a sufixo se necessário). CON-02 possui UI do Diário/Compêndio e adaptador de leitura; CON-07 possui módulos de expedições, dados, assets/mapas e testes dedicados. Coordenar contratos, evitar editar os mesmos arquivos simultaneamente. Duet deve consultar a fila e não duplicar essas frentes. Nenhuma integração na main ou deploy foi autorizada nesta mensagem; apresentar candidatos testados para aprovação. CON-15 loja/customização, CON-11 bosses e CON-12 raids permanecem concepts separados.
 
+### Mudança de prioridade — 01/01/2027
+O mantenedor: "Não gostei tanto, acho que antes de irmos pro compêndio, precisamos expandir as expedições". Candidato CON-02 implementado/testado na branch `codex/con-02-compendio` (`40eed6383d5ad84eea25ff7662cd6ba9402f96e9`), **adiado, sem deploy**. Priorizar expansão/overhaul CON-07; preparar revisão visual de expedições adicionais e recompensas. Não publicar alteração do Compêndio. O CON-15 loja e CON-11/12 permanecem separados. 
+
 ## Próximos concepts — status e coordenação Dot / Claude Duet
 
 Registro em 31/12/2026, ampliado em 01/01/2027. O mantenedor pediu o planejamento das treze etapas abaixo. **Não implementadas nem atribuídas automaticamente.** Escopo detalhado e critérios em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). Estado histórico das tarefas acima preservado.
@@ -129,7 +132,7 @@ Registro em 31/12/2026, ampliado em 01/01/2027. O mantenedor pediu o planejament
 | CON-04 | Quests | Concept a definir | A combinar | Aprovar formato opcional e recompensa. |
 | CON-05 | Torneios com bots | Concept a definir | A combinar | Comparar estratégia competitiva/treinamento e dificuldade. |
 | CON-06 | Batalhas online / modo VS | Concept a definir | A combinar | Aprovar experiência e requisitos de sincronização/segurança. |
-| CON-07 | Mais exploração / dungeons | Overhaul inicial autorizado, em desenvolvimento | Dot/Codex, branch isolada | Revisar e reformular as três dungeons existentes e recompensas; novas dungeons futuras permanecem a definir. |
+| CON-07 | Mais exploração / dungeons | Prioridade atual, em desenvolvimento | Dot/Codex, branch isolada | Overhaul das três existentes testado em candidato; conceitualizar também expedições independentes novas, recompensas e desafios próprios antes de retornar ao Compêndio. |
 | CON-08 | Breeding | Concept a definir | A combinar | Aprovar compatibilidade, consentimento e destino do ovo. |
 | CON-09 | Batalha clássica | Concept a definir | A combinar | Aprovar formato por turnos e regras competitivas. |
 | CON-10 | Torneios online | Concept a definir | A combinar | Aprovar chave, formato de competição e requisitos online. |
