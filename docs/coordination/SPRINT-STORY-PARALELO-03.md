@@ -1,4 +1,4 @@
-# Sprint extra 03 — História e progressão multiqusets (01/01/2027, 13h02 BRT)
+# Sprint extra 03 — História e progressão multiquest (01/01/2027, 13h02 BRT)
 
 Midas solicitou novos briefings. Estas duas frentes são independentes do FIELD-A/B/C e Fable F03. Não interromper a prova de engine, não criar novos mapas nem alterar D01-R1, D03-R2, main/beta/Firebase. [CON-19 Main Story e Side Quests](CON-19-MAIN-STORY-SIDE-QUESTS.md) está registrado, enredo ainda não escolhido. [Contrato FIELD](SPRINT-FIELD-PARALELO-02.md) permanece congelado. Base código: main bf9b922a05bc4eacc16721989d9de68c0ccf83c0. 
 
