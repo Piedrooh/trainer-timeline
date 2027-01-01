@@ -1,6 +1,6 @@
 # CON-02 — Compêndio do Rancho: prévia visual
 
-**Status:** concept/protótipo visual apresentado ao mantenedor, aguardando revisão. Não implementado na main. Base consultada `3cdc016adb3e18d38e387a925176a45fe54b4476`; preservar o trabalho atual de Diário, Expedições e Dojo.
+**Status:** concept aprovado para implementação em 01/01/2027; desenvolvimento em branch isolada. Não implementado na main, publicação não autorizada. Base consultada `3cdc016adb3e18d38e387a925176a45fe54b4476`; preservar o trabalho atual de Diário, Expedições e Dojo.
 
 ## Objetivo
 
