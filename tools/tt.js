@@ -111,6 +111,11 @@ function ttPmdFetch(src){
   });
 }
 /* ROSTER_CACHE_END */
+/* De quem são os 17 Trainer Cards do site (resumo SHA-256 do e-mail, o mesmo de beta-data.js). Só decide o que a tela oferece: quem protege a gravação são as regras do Firestore. */
+var TT_DONAS=['8e76cbb45f3c575fbf4a82839d0d87188bc6490a730a8c9f7984041e70938281'];
+function ttDona(u){if(!u)return Promise.resolve(false);if(!u.email||u.emailVerified===false)return Promise.resolve(false);
+  return Promise.resolve().then(function(){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(u.email).trim().toLowerCase()));})
+    .then(function(b){return TT_DONAS.indexOf(Array.from(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join(''))>=0;},function(){return true;});}
 function ttSlug(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 var TT_FBP=null;function ttFb(){if(!TT_FBP)TT_FBP=new Promise(function(ok,no){if(window.TTFB){TTFB.init(TT_FB);return ok(TTFB);}var s=document.createElement('script');s.src=TT_BASE+'fb.js';s.onload=function(){TTFB.init(TT_FB);ok(TTFB);};s.onerror=no;document.head.appendChild(s);});return TT_FBP;}
 /* régua de tamanho do rancho: altura na Pokédex (m) -> altura do corpo na tela (px), a mesma dos moradores antigos */
@@ -601,6 +606,36 @@ function RanchV3(profiles, options) {
      os Pokémon dos cards criados no beta moram nele também. A marca fica no aparelho e só vale com a conta certa conectada. */
   var VINC=false,VINC_BETA=!BETA_MODE&&new URLSearchParams(location.search).get('conta')==='beta';
   try{VINC=!BETA_MODE&&typeof PokeRanchBeta!=='undefined'&&typeof PokeRanchBeta.linked==='function'&&localStorage.getItem('pokeranch-vinculada')==='1'&&new URLSearchParams(location.search).get('descanso')===null;}catch(e){}
+  /* Uma conta, um rancho (Bruno, 31/12: "Estão cruzando infos"). Este rancho é de quem tem a conta vinculada e de quem só visita, sem login.
+     Outra conta conectada vai para o rancho dela, por qualquer endereço; sem login, a porta do beta (?conta=beta) volta para a entrada. */
+  var PORTA_N=0,PORTA_UID=null,PORTA_SAI=false,PORTA_VISITA=false,PORTA_MAIN=null;
+  try{if(!BETA_MODE&&new URLSearchParams(location.search).get('descanso')===null&&localStorage.getItem('pokeranch-outra-conta')==='1'){PORTA_MAIN=document.querySelector('.reserva main');if(PORTA_MAIN)PORTA_MAIN.style.visibility='hidden';}}catch(e){}
+  function portaMostra(){if(PORTA_MAIN){PORTA_MAIN.style.visibility='';PORTA_MAIN=null;}}
+  function portaSai(destino){
+    if(PORTA_SAI)return;PORTA_SAI=true;
+    if(V3ready)try{fechaDojoManual();fechaExpedConta();posicoesV3();salvaV3();diarioStore.flush();}catch(e){}
+    V3ready=false;V3rosterReady=false;V3pendingUid=undefined;NUVEM=nuvemNova(null);
+    var m=document.querySelector('.reserva main');if(m){m.inert=true;m.style.visibility='hidden';}
+    if(destino)location.replace(destino);else location.reload();
+  }
+  /* resolve true quando o rancho desta página pode abrir para esta conta */
+  function porta(user){
+    var n=++PORTA_N,B=typeof PokeRanchBeta!=='undefined'&&typeof PokeRanchBeta.owner==='function'?PokeRanchBeta:null,antes=PORTA_UID;
+    if(PORTA_SAI)return Promise.resolve(false);if(!B){portaMostra();return Promise.resolve(true);}
+    if(!user){B.mark(null,false);
+      if(VINC_BETA){portaSai(u+'beta/');return Promise.resolve(false);}
+      if(antes&&VINC){portaSai();return Promise.resolve(false);}   /* saiu da conta: os Pokémon dos cards dela não ficam na tela */
+      PORTA_UID=null;PORTA_VISITA=true;portaMostra();return Promise.resolve(true);}
+    return B.owner(user).then(function(dona){
+      if(n!==PORTA_N||PORTA_SAI)return false;
+      B.mark(user,dona);
+      if(!dona){var q=new URLSearchParams(location.search);q.delete('conta');q.set('beta','1');portaSai(u+'rancho.html?'+q+location.hash);return false;}
+      /* primeira vez da conta neste aparelho, ou login feito com a página já aberta: reabre já sabendo dela, para os Pokémon dos cards criados no beta virem junto */
+      var marca=false;try{marca=localStorage.getItem('pokeranch-vinculada')==='1';}catch(e){}
+      if(antes&&antes!==user.uid||marca&&(!VINC||PORTA_VISITA)){portaSai();return false;}
+      PORTA_UID=user.uid;portaMostra();return true;
+    },function(){if(n!==PORTA_N||PORTA_SAI)return false;portaMostra();return true;});
+  }
   if(VINC_BETA){var volta=document.querySelector('.reserva .voltar');if(volta){volta.href=u+'beta/';var vt=volta.querySelector('span');if(vt)vt.textContent='Trainer Cards';}}
   if(BETA_MODE){
     var betaBoy=document.querySelector('.reserva .eu-bt[data-eu="piedro"]');
@@ -4848,7 +4883,7 @@ function RanchV3(profiles, options) {
   marcaEu();
   escala();var h=location.hash.slice(1);abre(D.cenas[h]?h:'centro');
   if(DESC)contaV3(null);
-  else if(!BETA_MODE){ttFb().then(function(F){F.quem(function(u){contaV3(u&&u.uid);});}).catch(function(){contaV3(null);});setTimeout(function(){if(!V3ready&&V3pendingUid===undefined&&!NUVEM.uid)contaV3(null);},6000);}
+  else if(!BETA_MODE){ttFb().then(function(F){F.quem(function(u){porta(u).then(function(abre){if(abre)contaV3(u&&u.uid);});});}).catch(function(){portaMostra();contaV3(null);});setTimeout(function(){if(PORTA_SAI)return;portaMostra();if(!V3ready&&V3pendingUid===undefined&&!NUVEM.uid)contaV3(null);},6000);}
   setInterval(atualizaMundoV3,5000);
   addEventListener('pagehide',function(){fechaDojoManual();posicoesV3();salvaV3();diarioStore.flush();});
   document.addEventListener('visibilitychange',function(){if(document.hidden){posicoesV3();salvaV3();diarioStore.flush();}else if(V3ready){D.mons.forEach(function(m){V3.tick(m,{offline:true,activity:'rest'});});}});
@@ -5022,7 +5057,7 @@ function RanchV3(profiles, options) {
         function fim(v){if(pronto)return;pronto=true;clearTimeout(t);ok(v);}
         PokeRanchBeta.onAuth(function(user,error){
           var novo=!error&&user?user.uid:null;
-          if(uid!==undefined){if(uid&&novo!==uid)location.reload();return;}   /* saiu ou trocou de conta: os Pokémon dela não ficam na tela */
+          if(uid!==undefined)return;   /* saiu ou trocou de conta: porta() tira esta página da tela */
           uid=novo;if(!uid)return fim(vazio);
           PokeRanchBeta.linked().then(function(sim){if(!sim)return fim(vazio);return PokeRanchBeta.ranchRoster().then(function(d){if(!pronto)fim({rows:d.rows,teams:betaTimes(d.cards)});});})
             .catch(function(e){console.warn('Cards do beta indisponíveis',e);fim(vazio);});
@@ -5269,10 +5304,11 @@ function RanchV3(profiles, options) {
   function carrega(){return ttRoster().then(function(r){
     ADD=r[0].filter(function(p){return p.regiao===REG;}).sort(function(a,b){return (a.criado||0)-(b.criado||0);});
     ED={};r[1].forEach(function(e){if(e.regiao===REG)ED[ttSlug(e.original)]=e;});desenha();});}
+  var CONTA_N=0;
   /* botão de entrar no modo de edição, ao lado do título do Trainer Card */
   /* o login fica na tela inicial (Bruno, 29/12); aqui só mostra quem está editando */
   var h2=boards[0].querySelector('h2'),bt=document.createElement('span');bt.className='tt-entrar tt-quem';bt.hidden=true;if(h2)h2.appendChild(bt);
-  ttFb().then(function(F){F.quem(function(u){QUEM=u&&u.email;EDITOR=!!u||TESTE;bt.hidden=!u;if(u)bt.textContent='Editando como '+(u.displayName||'você').split(' ')[0];desenha();});}).catch(function(e){aviso('Não carreguei o login: '+((e&&e.message)||'erro'));});
+  ttFb().then(function(F){F.quem(function(u){QUEM=u&&u.email;var n=++CONTA_N;ttDona(u).then(function(dona){if(n!==CONTA_N)return;EDITOR=dona||TESTE;bt.hidden=!dona;if(dona)bt.textContent='Editando como '+(u.displayName||'você').split(' ')[0];desenha();});});}).catch(function(e){aviso('Não carreguei o login: '+((e&&e.message)||'erro'));});
   function aviso(t){var a=document.createElement('div');a.className='tt-aviso';a.textContent=t;document.body.appendChild(a);setTimeout(function(){a.remove();},4200);}
   /* janela de adicionar / editar */
   function abre(s){
@@ -5358,9 +5394,11 @@ function RanchV3(profiles, options) {
 (function(){var r=document.querySelector('.hero .rch');if(!r||document.getElementById('time-dados'))return;
   var w=document.createElement('div');w.className='tt-central';w.innerHTML='<button type="button" class="gbtn wide go tt-login">Entrar com Google</button><small class="tt-st">Para editar os times. Quem só visita não precisa entrar.</small>';
   /* ordem da tela inicial (Bruno, 29/12): título, texto, login, e só depois os cards e o PokeRanch */
-  var lugar=document.querySelector('.hero .tt-central-lugar');if(lugar)lugar.appendChild(w);else r.parentNode.insertBefore(w,r.nextSibling);var b=w.querySelector('button'),st=w.querySelector('.tt-st'),on=false;
+  var lugar=document.querySelector('.hero .tt-central-lugar');if(lugar)lugar.appendChild(w);else r.parentNode.insertBefore(w,r.nextSibling);var b=w.querySelector('button'),st=w.querySelector('.tt-st'),on=false,vez=0;
   function av(t){var a=document.createElement('div');a.className='tt-aviso';a.textContent=t;document.body.appendChild(a);setTimeout(function(){a.remove();},6000);}
-  ttFb().then(function(F){F.quem(function(u){on=!!u;b.textContent=on?'Sair':'Entrar com Google';st.textContent=on?'Conectado como '+(u.email||u.displayName||'você')+'. O [+] e o lápis já aparecem nos cards.':'Para editar os times. Quem só visita não precisa entrar.';});}).catch(function(){st.textContent='Não consegui carregar o login.';});
+  ttFb().then(function(F){F.quem(function(u){var n=++vez;on=!!u;b.textContent=on?'Sair':'Entrar com Google';ttDona(u).then(function(dona){if(n!==vez)return;
+    st.textContent=dona?'Conectado como '+(u.email||u.displayName||'você')+'. O [+] e o lápis já aparecem nos cards.':on?'Conectado como '+(u.email||u.displayName||'você')+'. Estes cards são de outra conta. ':'Para editar os times. Quem só visita não precisa entrar.';
+    if(on&&!dona){var a=document.createElement('a');a.href='beta/';a.textContent='Abrir os meus cards';a.style.color='inherit';st.appendChild(a);}});});}).catch(function(){st.textContent='Não consegui carregar o login.';});
   function erro(e){var c=(e&&e.code)||'erro';av(c==='auth/popup-blocked'?'O navegador bloqueou a janela do Google. Libere pop-ups para piedrooh.github.io e tente de novo.':c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'A janela do Google foi fechada antes de terminar.':'Não consegui entrar: '+c);}
   b.addEventListener('click',function(){
     if(window.TTFB){try{(on?TTFB.sair():TTFB.entrar()).catch(erro);}catch(e){erro(e);}return;}
