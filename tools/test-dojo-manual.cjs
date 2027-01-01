@@ -28,6 +28,11 @@ assert(venceu/n>.5&&venceu/n<.9,'equilíbrio '+venceu/n);assert(tempo[n>>1]>14&&
 /* esquivar vale a pena: quem só vai para cima ganha bem menos do que quem esquiva */
 const taxa=q=>{let w=0;for(let i=0;i<220;i++)w+=luta(K[(i*13)%K.length],K[(i*29+5)%K.length],{na:NAT[i%25],nz:NAT[(i*7)%25],seed:i+3,q}).result.winner===0;return w/220;};
 const cru=taxa(0),bom=taxa(.9);assert(cru<.65,'só atacar vence demais '+cru);assert(bom>cru+.15,`esquivar não compensa ${cru} ${bom}`);
+/* conta dos jogos (Bruno, 01/01: "Tem que ser balanceado com os jogos"): mínimo e máximo de cada golpe iguais aos da calculadora do Showdown (@smogon/calc, geração 9, nível 50, sem habilidade nem item) */
+for(const [a,na,g,z,nz,min,max] of [['445','Jolly','earthquake','485','Hardy',268,324],['157','Timid','flamethrower','212','Adamant',268,316],['595','Modest','thunderbolt','130','Careful',132,160],['658','Naive','dark-pulse','448','Jolly',31,37],['57','Adamant','rock-tomb','6','Timid',128,152],['395','Quiet','hydro-pump','149','Calm',33,40],['212','Brave','bug-bite','468','Bold',11,13],['181','Rash','tera-blast','197','Sassy',28,33]]){
+ const b=new E.Battle(D,{player:a,enemy:z,playerNature:na,enemyNature:nz}),m=D.moves[g];assert.deepEqual([E.damage(m,b.p[0],b.p[1],D,85),E.damage(m,b.p[0],b.p[1],D,100)],[min,max],g+' de '+a);}
+assert.deepEqual(E.baseStats(D.species['445'],'Jolly'),{hp:183,attack:150,defense:115,'special-attack':90,'special-defense':105,speed:134},'Garchomp Jolly, nível 50');
+{const b=new E.Battle(D,{player:'57',enemy:'6',ai:false}),[p,o]=b.p,soma=[0,1,2].reduce((t,n)=>t+E.socoDamage(n,p,o,100),0),tackle=E.damage({...D.moves.tackle,type:'nada'},{...p,types:[]},o,D,100);assert(Math.abs(soma-tackle)<=2,'três socos valem um Tackle '+soma+' '+tackle);}
 /* ---- regras, uma a uma ---- */
 const faz=(p,o,m,mo,x={})=>{const b=new E.Battle(D,{player:p,enemy:o,playerMoves:m,enemyMoves:mo,ai:false,seed:44,...x});b.p[0].pos={x:348,y:232};b.p[1].pos={x:372,y:232};return b;},roda=(b,t,i={})=>{for(let k=0;k<Math.ceil(t/E.DT)&&!b.result;k++)b.step(E.DT,i);};
 { /* sequência: três golpes, o terceiro é mais forte e empurra */

@@ -1,5 +1,5 @@
 /* Treino de ação do Dojo: as regras da luta, sem tela e sem relógio próprio (passo fixo, DT).
-   Dados reais (dojo/data.json): tipos, atributos no nível 50, golpes e tabela de tipos. Tempos, alcances e força aproximada entre espécies são deste jogo, não da série.
+   Dano igual ao dos jogos: atributos no nível 50, poder do golpe, mesmo tipo x1,5, tabela de tipos inteira, acerto crítico x1,5 (dojo/data.json). Tempos, alcances e a vida esticada são deste jogo, não da série.
    O jogador é p[0] e o rival é p[1]. Quem desenha lê b.events. */
 (function(root){
 'use strict';
@@ -28,28 +28,25 @@ function temper(nature){const n=Object.prototype.hasOwnProperty.call(NAT,nature)
  r.seq=clamp(r.seq,1,3);r.gap=Math.max(1.6,r.gap);r.esq=Math.max(.05,r.esq);r.contra=Math.max(0,r.contra);return r;}
 function natureMult(nature,k){const v=NAT[nature];if(!v)return 1;const [u,d]=v.split(' ');return k===u?1.1:k===d?.9:1;}
 
-/* Atributos reais no nível 50 com a Nature, aproximados entre espécies: quem é pequeno continua mais fraco, mas dá luta. */
-const MEDIA=480,PUXA=.62,VIDA=4;
-function baseStats(s,nature){const f=Math.pow(MEDIA/Math.max(150,s.bst),PUXA);
- return Object.fromEntries(STATS.map((k,i)=>{if(k==='hp'){const b=s.id===292?45:s.base[i];return [k,Math.round((Math.floor((2*b+31)/2)+60)*Math.pow(f,.7))];}
-  return [k,Math.max(8,Math.round((Math.floor((2*s.base[i]+31)/2)+5)*natureMult(nature,k)*f))];}));}
+/* Conta dos jogos (Bruno, 01/01: "Tem que ser balanceado com os jogos"): todos no nível 50, com os atributos oficiais, IV 31 e a Nature valendo 10%.
+   Ninguém é aproximado: quem é forte nos jogos é forte aqui. VIDA só estica a luta, igual para os dois. Shedinja teria 1 de vida, e sem o Wonder Guard não lutaria */
+const VIDA=4;
+function baseStats(s,nature){return Object.fromEntries(STATS.map((k,i)=>{const n=Math.floor((2*(s.id===292&&!i?45:s.base[i])+31)/2);return [k,i?Math.floor((n+5)*natureMult(nature,k)+1e-9):n+60];}));}
 const stageMult=s=>s>=0?(2+s)/2:2/(2-s);
 function effective(p,k,crit=false,defensive=false){let n=p.stages[k]||0;if(crit)n=defensive?Math.min(0,n):Math.max(0,n);return Math.max(1,Math.floor(p.stats[k]*stageMult(n)));}
 function accuracy(m,a,b){if(m.accuracy==null)return 100;const s=clamp((a.stages.accuracy||0)-(b.stages.evasion||0),-6,6);return clamp(m.accuracy*(s>=0?(3+s)/3:3/(3-s)),0,100);}
 function effectiveness(type,types,D){return types.reduce((v,t)=>v*(D.typechart[type]?.[t]??1),1);}
-/* a vantagem de tipo continua valendo, um pouco mais mansa que na série, para nenhuma luta acabar em dois golpes */
-const manso=e=>e>=4?2.2:e>=2?1.6:e===0?0:e<=.25?.45:e<1?.68:1;
 function power(m,a,b){if(m.key==='flail'){const r=Math.floor(48*a.hp/a.maxHp);return r<=1?200:r<=4?150:r<=9?100:r<=16?80:r<=32?40:20;}if(m.key==='grass-knot'){const w=b.weight;return w<100?20:w<250?40:w<500?60:w<1000?80:w<2000?100:120;}return m.power||0;}
 function raw(P,A,B){return Math.floor(Math.floor(22*P*A/B)/50)+2;}
 function damage(m,a,b,D,roll=100,crit=false){
  if(m.key==='counter'||m.key==='mirror-coat'){const h=a.lastDamage,e=effectiveness(m.type,b.types,D);return h&&h.category===(m.key==='counter'?'physical':'special')&&e!==0?Math.max(1,Math.floor(h.amount*2)):0;}
  const P=power(m,a,b),e=effectiveness(m.type,b.types,D);if(m.category==='status'||!P||e===0)return 0;
  const phy=m.category==='physical';let d=raw(P,effective(a,phy?'attack':'special-attack',crit),effective(b,phy?'defense':'special-defense',crit,true));
- if(crit)d=Math.floor(d*1.5);d=Math.floor(d*roll/100);if(a.types.includes(m.type))d=Math.floor(d*1.25);d=Math.floor(d*manso(e));if(phy&&a.status==='burn')d=Math.floor(d*.5);return Math.max(1,d);}
-/* golpe rápido: sem tipo, usa o melhor ataque de quem bate. O terceiro da sequência empurra */
-const PESO={soco:[1,2.15],golpe:[.52,1.5]};   /* [você, rival]: o rival bate menos vezes, então cada acerto dele pesa mais */
-const SOCO={forca:[17,17,30],bate:[.10,.10,.17],dura:[.29,.29,.52],alcance:31,elo:.38};
-function socoDamage(n,a,b,roll=100){const pa=effective(a,'attack')/effective(b,'defense'),pe=effective(a,'special-attack')/effective(b,'special-defense'),phy=pa>=pe;let d=raw(SOCO.forca[n],phy?pa:pe,1);if(phy&&a.status==='burn')d=Math.floor(d*.6);return Math.max(1,Math.floor(d*roll/100));}
+ if(crit)d=Math.floor(d*1.5);d=Math.floor(d*roll/100);if(a.types.includes(m.type))d=Math.ceil(d*1.5-.5);d=Math.floor(d*e);if(phy&&a.status==='burn')d=Math.floor(d*.5);return Math.max(1,d);}
+/* golpe rápido: sem tipo, usa o melhor ataque de quem bate. A sequência de três vale um Tackle (poder 40); o terceiro leva metade e empurra */
+const PESO=[1,1.8];   /* [você, rival]: um número só. O rival avisa cada golpe e bate menos vezes, então cada acerto dele pesa mais; a proporção entre golpes, tipos e espécies fica a dos jogos */
+const SOCO={poder:40,parte:[.25,.25,.5],bate:[.10,.10,.17],dura:[.29,.29,.52],alcance:31,elo:.38};
+function socoDamage(n,a,b,roll=100){const pa=effective(a,'attack')/effective(b,'defense'),pe=effective(a,'special-attack')/effective(b,'special-defense'),phy=pa>=pe;let d=raw(SOCO.poder,phy?pa:pe,1)*SOCO.parte[n];if(phy&&a.status==='burn')d*=.5;return Math.max(1,Math.round(d*roll/100));}
 
 /* golpes com nome: forma, alcance, meia largura (ou graus), preparo, volta, recarga (segundos) */
 const PROFILES={
@@ -91,7 +88,7 @@ class Battle{
  roll(n){return Math.floor(this.random()*n);}
  slot(p,k){return p.moves.find(s=>s.key===k);}
  log(kind,p,extra={}){const e={id:++this.serial,t:this.time,kind,side:p?p.side:null,...extra};this.events.push(e);return e;}
- moveSpeed(p){return clamp(58+(effective(p,'speed')-60)*.22,50,92)*(p.status==='paralysis'?.65:1)*(p.side===1?.8*this.n.anda*(distance(this.p[0].pos,this.p[1].pos)>84?1.25:1):1);   /* quem só foge é alcançado */}
+ moveSpeed(p){return clamp(58+(effective(p,'speed')-60)*.22,50,92)*(p.status==='paralysis'?.5:1)*(p.side===1?.8*this.n.anda*(distance(this.p[0].pos,this.p[1].pos)>84?1.25:1):1);   /* quem só foge é alcançado */}
  stopped(p){return p.stunUntil>this.time||p.dizzyUntil>this.time;}
  available(p){return p.hp>0&&!this.result&&!p.cast&&!p.dash&&!p.soco&&p.lockUntil<=this.time&&!this.stopped(p);}
  canCast(p,key){const s=this.slot(p,key);return !!s&&s.ready<=this.time&&(this.available(p)||!!p.soco&&p.soco.done&&!p.cast&&!this.stopped(p));}
@@ -132,7 +129,8 @@ class Battle{
   if(e>.72){const l=norm(c),t=V(-l.y,l.x);u=norm(add(mul(t,dot(u,t)<0?-1:1),mul(l,.7)));}   /* na beira da roda o empurrão volta para dentro: ninguém fica preso no canto */
   o.push={v:mul(length(u)<.01?V(1,0):u,px/.16),left:.2};}
  /* um golpe que chegou: devolve o dano aplicado */
- hurt(a,o,d,info){if(this.stopped(o)&&o.dizzyUntil>this.time)d=Math.floor(d*1.9);const brecha=o.dizzyUntil>this.time,amount=Math.min(o.hp,Math.max(1,Math.floor(d)));o.hp-=amount;o.hurtAt=this.time;a.hits++;this.log('hit',a,{target:o.side,amount,brecha,pos:cp(o.pos),hp:o.hp,...info});return amount;}
+ hurt(a,o,d,info){if(this.stopped(o)&&o.dizzyUntil>this.time&&!info.crit)d=Math.floor(d*1.5);   /* a brecha é um acerto crítico garantido */
+  const brecha=o.dizzyUntil>this.time,amount=Math.min(o.hp,Math.max(1,Math.floor(d)));o.hp-=amount;o.hurtAt=this.time;a.hits++;this.log('hit',a,{target:o.side,amount,brecha,pos:cp(o.pos),hp:o.hp,...info});return amount;}
  updatePunch(p){const s=p.soco,o=this.p[1-p.side];if(!s)return;
   /* o seu golpe rápido corre até o alvo: de perto sai na hora, de meia distância leva um instante a mais */
   if(p.side===0&&!s.done&&s.hitAt<=this.time+1e-6&&this.time-s.start<.26&&distance(o.pos,p.pos)>this.perto+9&&distance(o.pos,p.pos)<80){s.hitAt+=DT;s.endAt+=DT;return;}
@@ -141,7 +139,7 @@ class Battle{
     if(o.invul>this.time)this.log('miss',p,{n:s.n});
     else if(o.protectUntil>this.time)this.log('block',o,{pos:cp(o.pos)});
     else{const brecha=o.dizzyUntil>this.time,fim=s.n===2,firme=!brecha&&(!!o.cast||o.side===1&&!!o.soco&&!fim);   /* quem está avisando um golpe não é interrompido; o soco do rival só para no terceiro */
-     const b0=o.hp;this.hurt(p,o,socoDamage(s.n,p,o,85+this.roll(16))*PESO.soco[p.side],{soco:s.n,tier:fim?(brecha?'forte':'medio'):'leve'});p.elo=(s.n+1)%3;o.lastDamage={category:'physical',amount:b0-o.hp,expires:this.time+3};
+     const b0=o.hp;this.hurt(p,o,socoDamage(s.n,p,o,85+this.roll(16))*PESO[p.side],{soco:s.n,tier:fim?(brecha?'forte':'medio'):'leve'});p.elo=(s.n+1)%3;o.lastDamage={category:'physical',amount:b0-o.hp,expires:this.time+3};
      if(!brecha&&!firme){if(fim){this.stun(o,.34);this.knock(o,p.pos,26);o.invul=Math.max(o.invul,this.time+.5);}else{this.stun(o,o.side===1?.09:.2);this.knock(o,p.pos,3);}if(o.side===0&&!fim)o.invul=Math.max(o.invul,this.time+.12);}
      else if(brecha&&fim){this.knock(o,p.pos,26);o.dizzyUntil=Math.min(o.dizzyUntil,this.time+.15);o.invul=this.time+.5;}
      if(o.side===1){this.ai.contra=this.time;if(fim){this.ai.rest=Math.min(this.ai.rest,this.time+.4);this.ai.special-=.8;}}}
@@ -172,12 +170,12 @@ class Battle{
   if(m.category==='status'){for(const st of m.stats)this.shift(o,st.stat,st.change);diz('status');if(m.key==='thunder-wave')this.inflict(o,'paralysis');return;}
   const fixed=m.key==='counter'||m.key==='mirror-coat',crit=!fixed&&this.roll(24)===0,d=damage(m,p,o,this.D,fixed?100:85+this.roll(16),crit),e=effectiveness(m.type,o.types,this.D);
   if(!d)return diz('none');if(fixed)p.lastDamage=null;
-  const brecha=o.dizzyUntil>this.time;diz('hit');const amount=this.hurt(p,o,fixed?d:d*PESO.golpe[p.side],{move:m.key,eff:e,crit,tier:brecha||e>1||crit?'forte':'medio'});o.lastDamage={category:m.category,amount,expires:this.time+3};
+  const brecha=o.dizzyUntil>this.time;diz('hit');const amount=this.hurt(p,o,fixed?d:d*PESO[p.side],{move:m.key,eff:e,crit,tier:brecha||e>1||crit?'forte':'medio'});o.lastDamage={category:m.category,amount,expires:this.time+3};
   if(!o.hp)return;this.stun(o,brecha?.45:.3);this.knock(o,p.pos,brecha?34:20);o.dizzyUntil=0;o.invul=Math.max(o.invul,this.time+(o.side===0?.8:.45));if(o.side===1)this.ai.contra=this.time;
   this.useEffect(m,p,o);
  }
  residual(p){if(!p.hp||!p.status)return;if(this.time>=p.statusEnd){p.status='';return;}
-  if(p.status!=='paralysis'&&this.time+1e-6>=p.statusNext){p.statusNext+=2;const d=Math.min(p.hp-1,Math.max(1,Math.floor(p.maxHp/40)));if(d>0){p.hp-=d;this.log('residual',p,{amount:d});}}}
+  if(p.status!=='paralysis'&&this.time+1e-6>=p.statusNext){p.statusNext+=2;const d=Math.min(p.hp-1,Math.max(1,Math.floor(p.maxHp/(p.status==='poison'?20:40))));if(d>0){p.hp-=d;this.log('residual',p,{amount:d});}}}
  resolveResult(){const [p,o]=this.p;if(!p.hp&&!o.hp)this.result={winner:0,reason:'juntos'};else if(!o.hp)this.result={winner:0,reason:'fim'};else if(!p.hp)this.result={winner:1,reason:'fim'};
   else if(this.time>=LIMIT)this.result={winner:p.hp/p.maxHp>=o.hp/o.maxHp?0:1,reason:'tempo'};if(this.result)this.log('result',null,{winner:this.result.winner});}
  /* ---- rival: percebe, decide poucas vezes por segundo e sempre com atraso de gente ---- */
@@ -226,6 +224,6 @@ class Battle{
  rounds(){return clamp(Math.round((this.p[0].hits+this.p[1].hits)/5),2,8);}
  snapshot(){return cp({time:this.time,p:this.p,result:this.result,events:this.events,seed:this.seed});}
 }
-const api={Battle,ARENA,DT,LIMIT,DIR,NAT,direction,inside,bound,distance,profile,shape,contains,temper,baseStats,effective,accuracy,effectiveness,power,damage,socoDamage};
+const api={Battle,ARENA,DT,PESO,LIMIT,DIR,NAT,direction,inside,bound,distance,profile,shape,contains,temper,baseStats,effective,accuracy,effectiveness,power,damage,socoDamage};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ActionDojo=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

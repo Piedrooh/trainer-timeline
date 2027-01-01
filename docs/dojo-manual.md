@@ -24,13 +24,13 @@ Tudo passa por `V3.training` (em `tools/ranch-v3-engine.js`, com a mesma cópia 
 - Se um destes `.js` mudar de um jeito que não combina com a versão anterior, troque também o nome do arquivo: o service worker antigo serve a cópia guardada até ele próprio atualizar.
 
 ## Regras que valem para todos
-- **Espécies:** as 1090 fichas usam a mesma fórmula. Atributos do nível 50 com a Nature, aproximados pela soma (`(480/soma)^0,62`), para quem é pequeno dar luta sem deixar de ser mais fraco.
+- **Espécies:** as 1090 fichas usam a mesma conta, a dos jogos: nível 50, atributos oficiais, IV 31 e a Nature valendo 10% (ver Equilíbrio dos jogos).
 - **Natures:** o atributo que sobe dá o estilo do rival (ataque de perto, defesa que revida, velocidade que bate e sai, ataque especial que usa mais golpes, defesa especial que aperta no fim) e o que desce dá o ponto fraco. As cinco neutras têm jeito próprio. São 25 conjuntos diferentes, conferidos no teste.
 - **Plateia:** só quem está mesmo no Dojo e acordado. De noite não há plateia, e a roda fica iluminada.
 - **Movimento reduzido:** sem tremor, zoom, clarão nem rastro. Aparelho lento: a tela passa a desenhar com menos pontos, a luta não muda.
 
 ## Equilíbrio medido
-Jogadores simulados, 400 lutas cada: quem só ataca vence perto de 4 em 10, quem esquiva metade dos avisos 7 em 10, quem esquiva quase todos 9 em 10. A luta fica entre 17 e 31 s nas simulações, um pouco mais com gente jogando. Para mexer: `PESO`, `VIDA`, `SOCO`, `UP`, `DOWN` e `NEUTRAL`.
+Jogadores simulados, 400 lutas cada: quem só ataca vence perto de 4 em 10, quem esquiva metade dos avisos 7 em 10, quem esquiva quase todos 9 em 10. A luta fica entre 17 e 31 s nas simulações, um pouco mais com gente jogando. Para mexer: `PESO` (um número, só para o rival), `VIDA`, `UP`, `DOWN` e `NEUTRAL`.
 
 ## Testes
 - `node tools/test-dojo-manual.cjs`: dados, 1090 lutas até o fim, 47 golpes, Natures, equilíbrio e regras.
@@ -69,3 +69,12 @@ Jogadores simulados, 400 lutas cada: quem só ataca vence perto de 4 em 10, quem
 - O raio deitado da folha de efeitos só aparece em golpe de linha ou cone. Em Bite, Nasty Plot e Hidden Power ele saía para a direita, longe do alvo.
 - O relógio da luta para no fim: quem vencia logo depois de apanhar ficava piscando no painel. Nada que dependa dele continua na tela.
 - Conferidos sem mudança: os 47 golpes quadro a quadro, Wailord, Eternatus, Steelix, Joltik e Comfey no [+], 18 lutas seguidas e 26 aberturas sem acumular memória, aparelho sem espaço para gravar e 51 mil lutas aleatórias sem estado impossível.
+
+## Equilíbrio dos jogos (01/01/2027)
+Pedido do Bruno: "achei meio desbalanceado" e "Tem que ser balanceado com os jogos". Antes a força entre as espécies era aproximada, a vantagem de tipo era amansada e um golpe com nome tirava metade do que tira a sequência de três socos.
+- **Dano:** a fórmula da nona geração, com mesmo tipo x1,5, tabela de tipos inteira (x4, x2, x0,5, x0,25 e imune), crítico x1,5 e aumentos de atributo como na série. Conferido com a calculadora do Showdown em 40 mil combinações de espécie, Nature e golpe: mínimo e máximo iguais em todas.
+- **Golpe rápido:** a sequência de três socos vale um Tackle (poder 40).
+- **Brecha:** a esquiva perfeita garante um crítico (x1,5).
+- **Queimadura** corta metade do dano físico, **paralisia** corta metade da velocidade e o veneno dói o dobro da queimadura.
+- **O que é deste jogo:** a vida de todos é esticada quatro vezes (`VIDA`), para a luta não acabar em dois golpes, e o rival bate 1,8 vez mais forte (`PESO`), porque avisa cada golpe e bate menos vezes. São dois números iguais para todos, então a proporção entre espécies, tipos e golpes não muda. Habilidades e itens não existem aqui. Shedinja usa 45 de vida base, porque sem o Wonder Guard não lutaria.
+- **Resultado medido** (84 moradores, lutas simuladas de quem esquiva metade dos avisos): contra alguém do mesmo tamanho, uns 9 em 10; um Pokémon pequeno contra um bem mais forte, uns 2 em 10. É o que se espera dos jogos.
