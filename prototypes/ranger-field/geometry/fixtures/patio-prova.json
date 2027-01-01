@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "patio-prova",
+  "note": "Mapa sintético para testes. Não representa nenhum lugar nem foi tirado de nenhum jogo.",
+  "width": 384,
+  "height": 256,
+  "cellSize": 16,
+  "cells": {
+    "rows": [
+      "########################",
+      "#......................#",
+      "#..aAB..........3####4.#",
+      "#..###.........3######4#",
+      "#..###..n....1.........#",
+      "#......w#e...#.........#",
+      "#.......s....#....f....#",
+      "#.1#2........2.........#",
+      "#.###..............cC###",
+      "#.3#4....b..........CDd#",
+      "#........h.b..gGH......#",
+      "#...1####h.h..HG.......#",
+      "#..1#....#.#...........#",
+      "#.1#..o..#.#..f..ff....#",
+      "#.#......#.#...........#",
+      "########################"
+    ],
+    "legend": {
+      ".": null,
+      "#": "full",
+      "n": "half-s",
+      "s": "half-n",
+      "w": "half-e",
+      "e": "half-w",
+      "h": "half-w",
+      "b": "half-w",
+      "1": "corner-se",
+      "2": "corner-sw",
+      "3": "corner-ne",
+      "4": "corner-nw",
+      "a": "wedge-s-e",
+      "A": "slab-s-e",
+      "B": "slab-s-w",
+      "c": "wedge-n-e",
+      "C": "slab-n-e",
+      "D": "slab-s-w",
+      "d": "wedge-s-w",
+      "g": "wedge-e-s",
+      "G": "slab-e-s",
+      "H": "slab-w-n",
+      "f": {"shape": "full", "groups": 2},
+      "o": {"shape": "half-n", "groups": 4}
+    }
+  },
+  "shapes": [
+    {"id": "pedra", "points": [{"x": 300, "y": 190}, {"x": 312, "y": 186}, {"x": 322, "y": 192}, {"x": 320, "y": 203}, {"x": 306, "y": 206}]},
+    {"id": "cerca", "segment": [{"x": 96, "y": 150}, {"x": 128, "y": 166}], "groups": 4},
+    {"id": "beirada", "segment": [{"x": 336, "y": 176}, {"x": 336, "y": 224}], "level": 1}
+  ]
+}
