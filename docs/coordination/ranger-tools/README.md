@@ -9,7 +9,7 @@ O mantenedor forneceu as ROMs das três versões no Drive e declarou tratar-se d
 |---|---:|---|---|
 | Shadows of Almia (YP2E) | 441 PNGs de mapas/variantes, 439 CSVs de colisão (16×16 pixels/célula), 441 pares DAT/TEX | 2.501 recursos visuais de origem, 1.857 prévias PNG não vazias, 1.529 folhas de células com 31.348 células decodificadas | 1.073 recursos FAT SDAT, 1.739 WAVs (amostras + streams) |
 | Guardian Signs (B3RE) | 382 imagens estáticas de fundo MBG0, todas validáveis no formato nativo | 5.193 recursos Nitro gráficos, 493 registros COLL, 790 NARCs de layout MPIF/LYR; 1.614 PNGs de texturas para inspeção | 1.322 recursos FAT SDAT; 2.362 WAVs; 1 stream inválido mantido somente em formato original |
-| Ranger (ARGE) | ROM validada; formatos diferentes em análise | Em análise | 639 recursos nativos e 624 WAVs, zero falhas; arquivos tycho/waza separados |
+| Ranger (ARGE) | 265 PNGs (inclui suplemento), 200 grades de colisão | 2.282 folhas, 24.929 células; 1.879 contêineres de origem | 639 recursos nativos e 624 WAVs, zero falhas; arquivos tycho/waza separados |
 
 Os números acima contam arquivos e variantes, não regiões distintas. **Os PNGs MBG0 de Guardian Signs são fundos estáticos**, com elementos/colisões ainda em registros separados; não são mapas jogáveis prontos. Shadows of Almia também contém sprites/objetos dinâmicos separados, sem renderização deles nos mapas-base. Códigos de colisão não são booleanos; preservamos os valores originais. Almia `m029_010` e `m001_018` não têm camada de colisão. Algumas folhas são células de animações (não ciclos completos montados em GIF). Texturas pré-visualizadas não equivalem a sprites montados com animações. SDAT é o arquivo de áudio original; WAVs são decodificações de amostras e streams presentes na ROM, sem renderização/reconstrução de músicas sequenciadas externas. Amostras podem ser instrumentos/vozes; não são necessariamente SFX completos.
 
@@ -45,7 +45,32 @@ python guardian_map.py /private/guardian-maps/data/mapz /private/guardian-previe
 ```
 Ver [formato Guardian/MGB0](GUARDIAN-FORMAT.md). Decodificação Huffman-8/LZ10, paletas BGR555, blocos e overlays de fundo estático testados nas 382 entradas. Não transformar registros COLL em colisão jogável sem interpretação. O pack de recursos visuais complementar possui seu próprio catálogo de arquivos e ferramentas de leitura.
 
-## 4. Áudio da cópia fornecida (estudo privado)
+## 4. Terreno e recursos adicionais
+
+Os três pacotes de terreno estão no acervo privado, com índices de procedência e atlas em resolução nativa. Foram verificados CRCs dos ZIPs, dimensões e contagem dos atlas; seis mapas Guardian foram reconstruídos pixel por pixel a partir do atlas. Os números representam recortes únicos por pixels, não objetos semânticos distintos.
+
+| Jogo | Terreno |
+|---|---|
+| Ranger | 265 bancos, 115.782 tiles 8×8 RGB únicos, 38.894 patches 16×16 RGB únicos |
+| Almia | 26.995 patches PNG, 52.743 tiles 16×16, 75.403 referências de origem; 1.927/2.054 instâncias de textura com placements estáticos |
+| Guardian Signs | 481.944 patches 16×16, 12.034 patches 32×32 RGBA únicos, 744.513 ocorrências, 130 atlas |
+
+```sh
+python ranger1/build_package.py /private/ranger1.nds /private/Ranger1-Visuais
+python ranger1/tilesets.py /private/Ranger1-Visuais
+java -Djava.awt.headless=true -cp /private/AlmiaMapEditor.jar ExtractTerrain.java /private/almia-maps /private/Almia-Terreno
+python organize_terrain.py /private/Almia-Terreno /private/almia-preview
+python guardian_terrain.py /private/guardian-maps/data/mapz /private/Guardian-Terreno
+python terrain_crop.py /private/Guardian-Terreno 16 0 /private/tile.png
+python acf_visual.py /private/guardian.nds /private/Guardian-Visuais
+python map_layouts.py /private/guardian.nds /private/Guardian-Visuais
+python render_nitro.py /private/Guardian-Visuais
+python extra_gallery.py /private/Guardian-Visuais
+```
+
+Dependências Python: Pillow e NumPy. Os formatos não reconhecidos permaneceram identificados como originais, sem falsa conversão. As folhas de células precisam de verificação de animação e origem. A taxonomia visual de terreno é baseada no contexto do mapa, não classificação de cada tile individual. 
+
+## 5. Áudio da cópia fornecida (estudo privado)
 ```sh
 python extract_audio.py /private/almia.nds /private/Almia-Audio
 python extract_audio.py /private/guardian.nds /private/Guardian-Audio
@@ -53,5 +78,10 @@ python extract_audio.py /private/ranger1.nds /private/Ranger1-Audio
 ```
 Produz ZIP original (SDAT e seus componentes) e conversão WAV de amostras/streams, com CSVs de metadados e loops. Não renderiza sequências completas nem reconstrói trilhas que não foram fornecidas. Não commitar, incorporar ou publicar áudio protegido; qualquer uso posterior no jogo depende dos direitos. Música original futura tem fluxo separado.
 
-## 5. Coordenação
+## 6. Coordenação
 O próximo passo de design continua [expedições regionais](../CON-07-EXPEDICOES-DESTINOS.md). Dot/Codex e Duet usam os mesmos IDs e catálogos para selecionar mapa, região/estrutura, camada, tileset, sprite e variação. Validar adaptação a resolução de pixels, colisões e escala do PokéRanch antes de escolher um mapa. Não reescrever a main ou o rancho atual nem importar lotes de assets automaticamente. Recompensas, missões, bosses e demais concepts seguem no roadmap.
+
+## 7. Próxima investigação: navegação e NPCs
+Estudar em ambiente privado os dados de mapa, colisões, pontos de spawn, rotas, gatilhos e registros de eventos ou diálogos que forem identificados. Não presumir que o algoritmo de pathfinding esteja nos dados: pode existir apenas no executável. Criar especificações de comportamento e implementações próprias no PokéRanch, usando testes de rotas e obstáculos; sem publicar código extraído do jogo. Planejar separadamente, sem alterar a main. 
+
+Acervo privado confirmado: 19 ZIPs e 1 índice de consulta (20 arquivos). 1.088 imagens de mapa/variantes, 3.034 recursos de áudio originais e 4.725 WAVs de amostras e streams. A coleção não representa uma decompilação completa do jogo nem a conversão de todos os formatos proprietários.
