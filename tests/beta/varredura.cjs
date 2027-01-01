@@ -312,4 +312,17 @@ const TELAS={pc:{viewport:{width:1366,height:768}},pcg:{viewport:{width:1920,hei
    const q=async n=>log.add(n+': '+await p.evaluate(()=>new Promise(k=>{let n=0,pior=0,u=performance.now(),t0=u;(function f(t){n++;pior=Math.max(pior,t-u);u=t;if(t-t0>2500)k(Math.round(n*1000/(t-t0))+' quadros/s, pior '+Math.round(pior)+' ms');else requestAnimationFrame(f);})(u);}))+' maior tarefa '+await p.evaluate(()=>{const v=Math.round(window.__l);window.__l=0;return v;})+' ms');
    await q('lista');await p.click('#show-mine');await p.click('button.tile[data-card-id=um]');await q('editor');await p.click('#add-pokemon');const t1=Date.now();await p.fill('#species-search','a');log.add('buscar "a": '+(Date.now()-t1)+' ms');await q('busca');
    log.add('nós '+await p.evaluate(()=>document.querySelectorAll('*').length)+' memória '+await p.evaluate(()=>Math.round(performance.memory.usedJSHeapSize/1048576)+' MB'));});
+
+ // 8. ida e volta entre o beta e o rancho
+ for(const t of ['cel','pc'])for(const who of [C,D])await cena('ida'+who.uid,t,who,cheiaR(),async(p,tira,log)=>{const b=()=>p.waitForSelector(who===D?'#chapters a.chap':'button.tile');const vivo=()=>p.waitForFunction(()=>document.querySelectorAll('.reserva .rk').length>1&&!document.querySelector('[aria-busy=true]'),undefined,{timeout:40000});
+  await p.goto(origin+'/beta/');await b();await p.click('#show-mine');await p.evaluate(()=>scrollTo(0,300));await p.waitForTimeout(200);const y=await p.evaluate(()=>scrollY);
+  await p.evaluate(()=>document.querySelector('#ranch-link').click());await vivo();log.add('rancho '+p.url());await p.waitForTimeout(1500);await tira('rancho');
+  const volta=await p.evaluate(()=>{const a=document.querySelector('.reserva .voltar');return a?a.href+' '+a.textContent.trim()+' '+Math.round(a.getBoundingClientRect().width):'sem seta';});log.add('seta: '+volta);
+  await p.goBack();await b();await p.waitForTimeout(600);log.add('voltar do aparelho: '+p.url()+' altura '+y+' → '+await p.evaluate(()=>scrollY)+' aba '+await p.evaluate(()=>document.querySelector('#show-mine').getAttribute('aria-pressed')));
+  // cria um card e confere no rancho
+  await p.click('#show-games');await p.click('button.tile[data-game-id=emerald]');await p.fill('#trainer-name','Novo');await p.click('#add-pokemon');await p.fill('#species-search','mudkip');await p.click('.species-result >> nth=0');await p.fill('#nickname','Lamina');await p.click('#commit-pokemon');await p.click('#save-card');await p.waitForTimeout(1200);
+  await p.evaluate(()=>document.querySelector('#ranch-link').click());await vivo();await p.waitForTimeout(2500);log.add('Pokémon novo no rancho: '+await p.evaluate(()=>{const s=document.documentElement.innerHTML;try{const l=Object.values(ranchoV3Teste.snapshot().residents);return l.length+' moradores';}catch(e){return /Lamina/.test(s)?'aparece na página':'não achei na página (pode estar em outra área)';}}));
+  await p.evaluate(()=>{const h=document.querySelector('.reserva .voltar');if(h)h.click();});await p.waitForTimeout(2500);log.add('pela seta: '+p.url());
+  // editor aberto + rancho
+  if(/beta\/$/.test(p.url())){await b();await p.click('#show-mine');await p.click('button.tile >> nth=0');await p.fill('#trainer-name','Sem salvar');await p.evaluate(()=>document.querySelector('#ranch-mini').click());await p.waitForTimeout(2500);log.add('com edição aberta: '+p.url());}});
  await browser.close();})().catch(e=>{console.error(e);process.exitCode=1;});

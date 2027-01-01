@@ -268,14 +268,14 @@ dialog::backdrop{background:#184d3c77;backdrop-filter:blur(2px)}
 #login-screen .google:not(:disabled):active{translate:0 3px;box-shadow:0 0 0 2px #f8dc8a,0 3px 0 #264126}
 #login-screen .google:focus-visible{outline:3px solid white;outline-offset:6px}
 #login-screen #login-error:not([hidden]){margin-top:12px}
-@media(max-aspect-ratio:4/5){
+@media(max-aspect-ratio:19/20){
  #login-screen .title-light{background:linear-gradient(0deg,#092619ed 0%,#143b29c0 24%,#12372991 43%,#143b2920 68%,#fff1a512 85%,#0b2a2030 100%)}
  #login-screen .title-shade{background:radial-gradient(ellipse at 50% 35%,transparent 42%,#071f1226 82%,#07170d50 100%)}
  #login-screen .login-box{top:auto;bottom:clamp(62px,12vh,126px);left:50%;transform:translateX(-50%);width:92%}
  #login-screen .login-logo{width:min(290px,75vw,38vh);margin-bottom:-27px}
  #login-screen .google{width:min(276px,82vw);height:54px;font-size:15px}
 }
-@media(max-height:500px) and (min-aspect-ratio:4/5){#login-screen .login-logo{width:min(265px,37vw,68vh);margin-bottom:-20px}#login-screen .google{height:46px;min-height:46px;font-size:14px}}
+@media(max-height:500px) and (min-aspect-ratio:19/20){#login-screen .login-logo{width:min(265px,37vw,68vh);margin-bottom:-20px}#login-screen .google{height:46px;min-height:46px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){#login-screen .title-actor,#login-screen .title-creature{animation:none!important;transition:none}}
 
 /* Random mascots stand on the ranch button's base line, whole body on screen. */
@@ -284,7 +284,7 @@ dialog::backdrop{background:#184d3c77;backdrop-filter:blur(2px)}
 .ranch-mascot.mascot-sprigatito{right:calc(50% - 190px - var(--mascot-body,72px));transform-origin:right bottom}
 @media(max-width:680px){.ranch-mascot{--mascot-size:.65;bottom:20px}.ranch-mascot.mascot-pikachu{left:max(4px,calc(50% - 165px - var(--mascot-body,72px)*.65))}.ranch-mascot.mascot-sprigatito{right:max(4px,calc(50% - 165px - var(--mascot-body,72px)*.65))}}
 
-@media(max-aspect-ratio:4/5){#login-screen .login-box{bottom:clamp(26px,6vh,72px)}#login-screen .get-app{margin-top:14px!important}}
+@media(max-aspect-ratio:19/20){#login-screen .login-box{bottom:clamp(26px,6vh,72px)}#login-screen .get-app{margin-top:14px!important}}
 
 /* Install option: quiet link on the opening, first item in the account menu. */
 .get-app[hidden]{display:none!important}
@@ -306,3 +306,19 @@ dialog::backdrop{background:#184d3c77;backdrop-filter:blur(2px)}
 @supports(-webkit-touch-callout:none){.input,select.input,.search input{font-size:16px}}
 /* Com a letra do aparelho maior, os dois botões não cabem lado a lado: o de salvar sobe e nenhum fica cortado. */
 .dialog-footer{flex-wrap:wrap-reverse}
+/* Leitura: os cinzas claros tinham pouco contraste com o fundo e, no celular, letra de 10px. */
+.catalog-total{color:#1f5a4b}
+.home .tile .existing-count,.portrait-check{background:#0b7564}
+.build-title p{color:#33604f}
+.optional,.shiny small,.small,#species-count,.picked-detail .small,.teamhead .small,.preview-note,.species-result .dex-number{color:#4b6b5f}
+.poke-meta{color:#4b6b5f!important}
+.optional,.shiny small{font-size:11px}
+@media(max-width:680px){.teamhead .small,.preview-note{font-size:11px}.poke-meta{font-size:11px!important}}
+/* Dedo: a área de toque passa do desenho, sem mudar o tamanho de nada na tela. */
+@media(pointer:coarse){
+.avatar,.edit,.close,.change-species,.breadcrumb,.credits-link a,.footer-actions button,.add{position:relative}
+.avatar::after,.edit::after,.close::after,.change-species::after,.breadcrumb::after,.credits-link a::after,.footer-actions button::after,.add::after{content:'';position:absolute;inset:-6px -4px}
+.breadcrumb::after,.credits-link a::after{inset:-12px -8px}
+}
+/* Com a caixa do Pokémon aberta, o fundo desfocado para: redesenhar o desfoque a cada quadro pesava em computador fraco. */
+.beta-shell:has(dialog[open]) .alpha-bg::before,.beta-shell:has(dialog[open]) .alpha-bg::after,.beta-shell:has(dialog[open]) .mascot-random{animation-play-state:paused!important}
