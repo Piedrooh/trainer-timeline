@@ -1,0 +1,52 @@
+diff --git a/prototypes/ranger-field/render/src/drawlist.js b/prototypes/ranger-field/render/src/drawlist.js
+index 8ad6abf..f1215d9 100644
+--- a/prototypes/ranger-field/render/src/drawlist.js
++++ b/prototypes/ranger-field/render/src/drawlist.js
+@@ -132,8 +132,9 @@ function stripItems(map, atlas, layer, seq, view, time, actors) {
+  * @param view   {x, y, w, h} em px inteiros do mapa
+  * @param time   ms, só para animação (água, balanço, passo sem phase)
+  * @param sprites  opcional, {idDoAtor: folha}, para quem manda o estado sem `sprite`
++ * @param extra    opcional, {actors(peças), items(view), order(fila)}: efeitos de terreno de fora (FIELD-F)
+  */
+-export function buildDrawList({map, atlas, state, view, time = 0, sprites = null}) {
++export function buildDrawList({map, atlas, state, view, time = 0, sprites = null, extra = null}) {
+   checkMap(map, atlas); checkState(state, map, atlas, sprites); checkView(view); checkTime(time);
+   const items = [], shades = new Map();
+   const shade = (q) => { const s = atlas.sprites[q.sprite], b = {sx: s.x, sy: s.y, w: s.w, h: s.h, dx: q.x - s.anchor[0], dy: q.y - s.anchor[1]};
+@@ -161,8 +162,10 @@ export function buildDrawList({map, atlas, state, view, time = 0, sprites = null
+   });
+   for (const s of map.shades || []) shade({...s, elevation: elevationAt(map, s.level, -1, -1), still: true});
+   if (shades.has(null)) items.push({id: 'sombra:chao', kind: 'shade', rank: RANK.shade, level: 0, depth: -Infinity, seq: 0, blits: shades.get(null)});
+-  for (const a of actors) if (a.blits.some((b) => hits(view, b.dx, b.dy, b.w, b.h))) items.push(a);
++  for (const a of extra ? extra.actors(actors) : actors) if (a.blits.some((b) => hits(view, b.dx, b.dy, b.w, b.h))) items.push(a);
++  if (extra) items.push(...extra.items(view));
+   const high = [];
+   map.layers.forEach((l, seq) => { if (l.role === 'surface') high.push(...surfaceItems(map, l, seq, view, items, shades.get(l.id) || [])); });
+-  return items.concat(high).sort(compareItems);
++  const all = items.concat(high);
++  return extra ? extra.order(all) : all.sort(compareItems);
+ }
+diff --git a/prototypes/ranger-field/render/src/renderer.js b/prototypes/ranger-field/render/src/renderer.js
+index a5ff377..4e591d0 100644
+--- a/prototypes/ranger-field/render/src/renderer.js
++++ b/prototypes/ranger-field/render/src/renderer.js
+@@ -65,16 +65,16 @@ export function createFieldRenderer({canvas, map, atlas, image, background = '#1
+     }
+     return {c: s.c, n};
+   }
+-  const blit = (g, b, v) => g.drawImage(image, b.sx, b.sy, b.w, b.h, b.dx - v.x, b.dy - v.y, b.w, b.h);
++  const blit = (g, b, v) => g.drawImage(b.image || image, b.sx, b.sy, b.w, b.h, b.dx - v.x, b.dy - v.y, b.w, b.h);
+ 
+   return {
+     /** Desenha um quadro. `skip(item)` esconde peças, só para inspeção. */
+-    render(state, {time = 0, skip = null} = {}) {
++    render(state, {time = 0, skip = null, extra = null} = {}) {
+       if (dead) return null;
+       /* tudo é conferido e ordenado antes do primeiro pixel: se algo estiver errado, o quadro anterior continua na tela */
+       const {zoom} = checkCamera(state && state.camera), q = quantizeCamera(state.camera, zoom);
+       const w = Math.ceil(canvas.width / zoom) + 1, h = Math.ceil(canvas.height / zoom) + 1, v = {x: q.ix, y: q.iy, w, h};
+-      const list = buildDrawList({map, atlas, state, view: v, time, sprites}), ready = new Map();
++      const list = buildDrawList({map, atlas, state, view: v, time, sprites, extra}), ready = new Map();
+       size(w, h);
+       const g = back.g;
+       let draws = 0;
