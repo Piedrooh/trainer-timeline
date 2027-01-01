@@ -2,8 +2,8 @@
 import {fail, isInt} from './common.js';
 import {LIMITS} from './state.js';
 
-/* desk é o que a sessão empresta: item, grid, look(placement) -> motivos, save(placement, opId, opções) e leave(). */
-export function createDraft(desk, {kind, opId, start, before}) {
+/* desk é o que a sessão empresta: item, grid, look(placement) -> motivos, save(placement, opções), unsure() e leave(). */
+export function createDraft(desk, {kind, start, before}) {
   const piece = {...start};
   let phase = 'open';
   const snap = (n) => Math.round(n / desk.grid) * desk.grid;
@@ -13,7 +13,8 @@ export function createDraft(desk, {kind, opId, start, before}) {
     const reasons = phase === 'closed' ? ['draft-closed'] : placed() ? desk.look(piece) : ['no-position'];
     return {kind, phase, ...piece, ok: phase === 'open' && reasons.length === 0, reasons};
   }
-  /* Nada muda enquanto grava, nem depois que fecha. Sem saber se gravou (unsure), só cabe confirmar de novo, igual, ou cancelar e olhar o save. */
+  /* Nada muda enquanto grava, nem depois que fecha. Sem saber se gravou (unsure), só cabe confirmar de novo, igual, ou cancelar e olhar o save.
+     Com retry-expired, só cancelar. */
   const edit = (change) => { if (phase === 'open') change(); return get(); };
 
   const draft = {
@@ -31,13 +32,12 @@ export function createDraft(desk, {kind, opId, start, before}) {
     async confirm({signal} = {}) {
       if (phase === 'saving' || phase === 'closed') return fail(phase === 'saving' ? 'draft-busy' : 'draft-closed');
       if (!placed()) return fail('no-position');
-      let result, after = phase;
+      let result;
       phase = 'saving';
       try {
-        result = await desk.save({...piece}, {opId, before, signal, stop: () => (phase === 'saving' ? null : 'cancelled')});
-        if (result.reason === 'write-unconfirmed') after = 'unsure';
+        result = await desk.save({...piece}, {before, signal, stop: () => (phase === 'saving' ? null : 'cancelled')});
       } finally {
-        if (phase === 'saving') phase = after;
+        if (phase === 'saving') phase = desk.unsure() ? 'unsure' : 'open';
       }
       if (result.ok) close();
       return result;

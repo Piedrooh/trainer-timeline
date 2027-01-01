@@ -28,6 +28,9 @@ function isCoherent(state) {
   if (!Array.isArray(unlocks) || !unlocks.every(isUnlock) || nextPlacement - 1 + unlocks.length > revision) return false;
   if (!isUnique(unlocks.map((entry) => entry.itemId)) || !isUnique(unlocks.map((entry) => entry.questId + '/' + entry.rewardId))) return false;
   if (!Array.isArray(placements) || placements.length > LIMITS.placements || !placements.every(isPlacement)) return false;
+  const perMap = new Map();
+  for (const {mapId} of placements) perMap.set(mapId, (perMap.get(mapId) || 0) + 1);
+  if ([...perMap.values()].some((count) => count > LIMITS.placementsPerMap)) return false;
   /* em ordem de criação, sem ID repetido e sem ID que ainda não saiu */
   return placements.every((piece, i) => numberOf(piece.id) < nextPlacement && (i === 0 || numberOf(placements[i - 1].id) < numberOf(piece.id)));
 }
@@ -55,6 +58,14 @@ export function regression(known, saved) {
   /* os opIds que as duas janelas ainda guardam precisam ser os mesmos, na mesma posição */
   for (let i = known.ops.length - 1, j = saved.ops.length - 1 - gap; i >= 0 && j >= 0; i--, j--) if (known.ops[i] !== saved.ops[j]) return 'diverged-save';
   return null;
+}
+
+/* A gravação que ficou sem resposta valeu? Cada revisão é uma operação só, então basta ver quem ficou com a revisão dela.
+   true, false, ou null quando a janela de opIds já não alcança: aí ninguém sabe, e quem chama recusa. */
+export function landed(state, {opId, revision}) {
+  const gap = state.revision - revision;
+  if (gap < 0) return false;
+  return gap < state.ops.length ? state.ops[state.ops.length - 1 - gap] === opId : null;
 }
 
 export const unlockOf = (state, itemId) => state.unlocks.find((entry) => entry.itemId === itemId);

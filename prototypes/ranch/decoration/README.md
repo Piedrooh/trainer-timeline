@@ -5,12 +5,22 @@ Protótipo isolado do sprint 06: um catálogo de decorações, o desbloqueio por
 Não há preço, moeda, manutenção, limite de acervo nem efeito em luta, IV ou EV. O catálogo recusa qualquer campo que não conheça, então não existe onde escrever isso.
 
 - **Branch:** `duet/ranch-decoration-core`
+- **Versão:** R1, com as duas falhas da revisão da R0 (`5912ca8`) corrigidas
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `59c8a4eafa369bb2ee51abfe63e3df7c77c50ab9` (o seguinte só põe este SHA no README)
+- **Código e testes:** commit `@@CODE@@` (o seguinte só põe este SHA no README)
 - **Contrato:** seção DECOR-01 de `docs/coordination/SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md` e `CON-07B-15-RECOMPENSAS-PERSONALIZACAO.md`, na branch `coordination/pokeranch`
 - **Estudada, só leitura:** STORY-B-R1 `4ed9506b89ee3d911ae4fc08d82425a645a57875`. Nenhum código dela está aqui
 
 Peças, medidas, mapas e missões são sintéticos. Só a luminária e a missão do Farol usam os IDs do piloto; as outras três de prêmio são candidatas do conceito, com missões de teste.
+
+## O que mudou na R1
+
+1. **Repetir depois de muito tempo:** a R0 esquecia um `opId` depois de 32 mudanças. Uma confirmação sem resposta, repetida depois disso, criava uma segunda peça. Agora a operação lembra a revisão que tentou gravar. Se o save mostra que ela valeu, responde `repeated`. Se mostra que não valeu, grava uma vez. Se a janela de 32 já passou, responde `retry-expired` e não escreve nada. Vale também para mover, retirar e desfazer.
+2. **Teto por mapa na leitura:** um save com mais de 128 peças no mesmo mapa responde `corrupt-save` e não é sobrescrito.
+3. **`opId` repetido pelo host** numa operação diferente responde `op-id-reused`. Antes, respondia `ok` sem fazer nada.
+4. **`dormant()`** lista tudo o que está guardado, em todos os mapas, com o motivo, para o futuro editor mostrar.
+
+O formato do save não mudou.
 
 ## Rodar os testes
 
@@ -28,7 +38,7 @@ git worktree add --detach /tmp/story-v2 4ed9506b89ee3d911ae4fc08d82425a645a57875
 STORY_V2=/tmp/story-v2/prototypes/story/progression node --test "prototypes/ranch/decoration/tests/*.test.js"
 ```
 
-Resultado com Node 22.24 e `STORY_V2`: 75 testes, 75 passaram. Sem `STORY_V2`: 72 passaram e 3 foram pulados.
+Resultado com Node 22.24 e `STORY_V2`: 86 testes, 86 passaram. Sem `STORY_V2`: 83 passaram e 3 foram pulados.
 
 | Pedido do contrato | Onde está |
 |---|---|
@@ -40,11 +50,12 @@ Resultado com Node 22.24 e `STORY_V2`: 75 testes, 75 passaram. Sem `STORY_V2`: 7
 | Sem licença e retorno | `persistence.test.js`, no fim |
 | Conta isolada, save separado | `unlock.test.js`, `persistence.test.js` |
 | Falhas e desfazer | `placement.test.js`, `persistence.test.js` |
+| Revisão da R0: repetição vencida e teto por mapa | `r1.test.js` |
 | Prêmio da STORY-B real | `story-v2.test.js` |
 
 - **120 partidas aleatórias**, com três abas e falhas de gravação: 1.412 mudanças aceitas e 3.388 recusadas. Depois de cada passo, uma conferência independente do oráculo anda pelo mapa e confirma que tudo continua alcançável.
 - **4 threads na mesma conta**, 40 rodadas com trava: nenhum defeito em 1.480 recusas. Sem trava, no controle, quase todas as rodadas quebram (37 a 40 de 40, conforme a execução).
-- **Código quebrado de propósito**, fora do repositório: 361 trocas de operador, uma por vez, e os testes pegaram 328. Revi as que sobraram: são tamanhos máximos exatos, conferências repetidas em outro ponto e a beirada da grade do oráculo de estudo.
+- **Código quebrado de propósito**, fora do repositório. Na R0: 361 trocas de operador, uma por vez, e os testes pegaram 328. Revi as que sobraram: são tamanhos máximos exatos, conferências repetidas em outro ponto e a beirada da grade do oráculo de estudo. Na R1, nos três arquivos mexidos, pegaram 163 de 169.
 
 ## Usar
 
@@ -78,6 +89,7 @@ session.layout('posto-teste'); // {active, dormant}
 | `remove(id)` | Devolve ao acervo, sem custo |
 | `undo()` | Desfaz a última mudança desta sessão, até 20 passos. Desbloqueio não se desfaz |
 | `layout(mapId)` | `active` é o que desenhar e o que tem corpo. `dormant` é o que está guardado, com o motivo |
+| `dormant()` | Tudo o que está guardado, em todos os mapas, com o motivo |
 | `refresh()` | Acompanha o que outra aba gravou, sem efeitos |
 | `close()` | Troca de conta. Nada que ainda esperava a trava grava depois disso |
 
@@ -86,6 +98,8 @@ O rascunho tem `at(x, y)`, `rotate()`, `setVariant(v)`, `get()`, `confirm()` e `
 **A trava já está dentro.** Cada mudança pede a trava da conta, relê o save, confere a regra e o mapa de novo, grava e relê. O `ok` do fantasma é só um aviso: quem decide é o `confirm()`. Recusado, o rascunho continua aberto para tentar outro lugar.
 
 **Repetir é seguro.** Cada operação leva um `opId` que fica no save. Se a gravação deu certo mas a resposta se perdeu (`write-unconfirmed`), confirmar de novo devolve `ok` com `repeated` e não põe uma segunda peça. Nesse meio tempo o fantasma fica parado, para não confirmar um lugar e gravar outro.
+
+Isso vale enquanto a operação está entre as 32 últimas da conta. Depois, a resposta é `retry-expired`: não dá para saber se ela valeu, então nada é escrito. O host cancela o rascunho e mostra o que o `layout` tem.
 
 ## Desbloqueio
 
@@ -134,14 +148,14 @@ Chave `pokeranch-decor-proto-v1:<scope>`, só deste protótipo:
 
 - **Abrir:** `invalid-scope`, `invalid-id`, `invalid-catalog` (com `errors`), `storage-unavailable`, `corrupt-save`, `future-version`, `scope-mismatch`, `actor-mismatch`, `catalog-mismatch`
 - **Desbloquear:** `unknown-item`, `not-a-reward`, `no-award`, `awards-unavailable`, `awards-invalid`, `awards-other-account`
-- **Posicionar:** os do mapa, e `unknown-map`, `locked`, `item-changed`, `off-grid`, `no-copies-left`, `map-full`, `layout-full`, `no-position`, `unknown-placement`, `changed-elsewhere`, `nothing-to-undo`
-- **Rascunho e sessão:** `draft-open`, `draft-busy`, `draft-closed`, `cancelled`, `closed`, `read-only`, `invalid-op-id`
+- **Posicionar:** os do mapa, e `unknown-map`, `locked`, `item-changed`, `off-grid`, `no-copies-left`, `map-full`, `layout-full`, `no-position`, `unknown-placement`, `changed-elsewhere`, `retry-expired`, `nothing-to-undo`
+- **Rascunho e sessão:** `draft-open`, `draft-busy`, `draft-closed`, `cancelled`, `closed`, `read-only`, `invalid-op-id`, `op-id-reused`
 - **Gravar:** `lock-unavailable`, `lock-aborted`, `write-failed`, `write-unconfirmed`, `write-conflict`, `save-too-large`, `save-missing`, `save-rolled-back`, `diverged-save`
 - **Só em `dormant`:** `unknown-item`, `over-copies`
 
 ## Limites
 
-- 128 peças por mapa e 1.024 por conta. São limites técnicos provisórios, de desenho e de tamanho do save, não de acervo.
+- 128 peças por mapa e 1.024 por conta. São limites técnicos provisórios, de desenho e de tamanho do save, não de acervo nem decisão de design. Baixar um deles depois faz um save maior não abrir, então pede migração.
 - O oráculo de estudo usa um corpo só por mapa. Pokémon maior que `map.body` pode perder uma passagem que o corpo menor ainda usa. Os tamanhos reais são da FIELD-H.
 - Água não recebe peça, e o caminho de quem nada ou navega não é conferido.
 - Um canto sem ponto de `keep` e sem ninguém dentro pode ser fechado.
@@ -164,8 +178,9 @@ Tempos num servidor, com o maior tamanho de mapa do rancho (1536 × 560) e 127 p
 - Tela, arte, sprites e a loja. O contrato deixa a interface para depois.
 - Conta real, Firebase e save real: nada disso foi usado.
 
-## Perguntas para o Dot
+## Decisões do Dot na revisão da R0
 
-1. **Licença:** as duas leituras acima são as certas, ou "sem licença" queria dizer outra coisa?
-2. **Cópias:** cada peça de prêmio tem uma cópia, e as básicas são livres. Fica assim?
-3. **Peça do catálogo que mudou:** hoje ela fica guardada e volta sozinha. Serve, ou a tela deve avisar o jogador?
+- Conta que não pode editar só olha, e peça bloqueada não pode ser posta.
+- Uma cópia por prêmio único e básicas livres servem para o protótipo, sem fixar loja nem economia.
+- Peça guardada é preservada, e o futuro editor mostra o motivo.
+- Na integração, o oráculo precisa usar as rotas e os perfis reais, água e habilidade, e garantir a passagem.
