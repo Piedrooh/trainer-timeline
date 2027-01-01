@@ -134,6 +134,7 @@ export const DEFECTS = [
   d('portão sem requisito na história', ['gate-undefined', 'quest-stuck'], (b) => { delete tell(b).requirements['achar-concha']; }),
   d('requisito com etapa de outra missão', 'requirement-ref', (b) => { tell(b).requirements['achar-concha'] = [{questId: 'segunda-concha', stepId: 'ouvir-guia'}]; }),
   d('requisito com flag que não existe', 'requirement-ref', (b) => { tell(b).requirements['achar-concha'] = [{flagId: 'lua-cheia'}]; }),
+  d('etapa feita e não feita ao mesmo tempo', 'requirement-impossible', (b) => { const s = tell(b); s.requirements['achar-concha'].push({...s.requirements['achar-concha'][0], not: true}); }),
   d('etapa sem a missão dela', 'requirement-ref', (b) => { tell(b).requirements['achar-concha'] = [{stepId: 'achar-concha'}]; }),
   d('missões no mundo e na história', 'bad-format', (b) => { const {quests} = b.world; tell(b); b.world.quests = quests; }),
   d('história citada que não veio', 'bad-format', (b) => { b.world.story = 'historia-prova.json'; }),

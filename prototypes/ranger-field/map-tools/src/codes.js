@@ -91,6 +91,7 @@ export const CODES = Object.freeze({
   'ambiguous-step': c(D, E, 'Porta pede etapa que existe em mais de uma missão', 'O nome sozinho não diz de qual missão é. Diga na tabela requirements da história.'),
   'gate-undefined': c(P, E, 'Porta pede requisito que a história não define', 'Ponha o nome em requirements. Sem isso o host deixa a porta fechada.'),
   'requirement-ref': c(P, E, 'Condição da história malformada ou com ID que não existe', 'Use {flagId}, {questId}, {questId, stepId} ou {questId, status}, com IDs que a história declara.'),
+  'requirement-impossible': c(P, E, 'Requisito que se contradiz: a porta nunca abre', 'As condições de uma lista valem todas juntas. Tire a que nega a outra, ou separe em dois nomes.'),
   'route-needs-ability': c(D, A, 'Alvo atrás de porta que pede habilidade, sem aviso no mapa', 'Se é de propósito, diga em expectsAbilities do mapa ou do alvo. Não precisa de requiresAbility: ela muda a interação, não o caminho.'),
   'route-ability-conflict': c(D, E, 'O caminho pede mais habilidades do que o mapa declara', 'Complete expectsAbilities ou mude a porta.')
 });

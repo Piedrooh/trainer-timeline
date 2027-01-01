@@ -23,7 +23,7 @@ O arquivo não está no formato. Enquanto houver um destes, o resto do mapa não
 | `unknown-art` | erro | Tile, sprite ou efeito que não existe no catálogo, ou de outro tipo | Use um nome do catálogo de arte. |
 | `unknown-ability` | erro | Habilidade que o mundo não declara | Declare em abilities ou corrija o nome. |
 
-## fisica (33)
+## fisica (34)
 
 A física ou o host se comportariam errado.
 
@@ -62,6 +62,7 @@ A física ou o host se comportariam errado.
 | `unknown-step` | erro | Porta pede etapa que nenhuma missão tem | Corrija requiresSteps, ou dê sentido ao nome na tabela requirements da história. |
 | `gate-undefined` | erro | Porta pede requisito que a história não define | Ponha o nome em requirements. Sem isso o host deixa a porta fechada. |
 | `requirement-ref` | erro | Condição da história malformada ou com ID que não existe | Use {flagId}, {questId}, {questId, stepId} ou {questId, status}, com IDs que a história declara. |
+| `requirement-impossible` | erro | Requisito que se contradiz: a porta nunca abre | As condições de uma lista valem todas juntas. Tire a que nega a outra, ou separe em dois nomes. |
 
 ## editorial (27)
 

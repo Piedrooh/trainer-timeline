@@ -6,8 +6,8 @@ Não desenha nada, não anda com ninguém e não substitui a FIELD-A, B ou C.
 
 - **Branch:** `duet/ranger-field-map-tools`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Versão:** R2, com as correções da revisão da R1 `7c292b6`
-- **Código e testes:** commit `07846cf48b88d51f640db0b50559eecad138d100` (o commit seguinte só põe este SHA no README)
+- **Versão:** R3. A R2 (`5df200e`) corrigiu a revisão da R1, e a R3 recusa requisito que se contradiz
+- **Código e testes:** commit `SHA_DO_CODIGO` (o commit seguinte só põe este SHA no README)
 - **Contrato:** seção FIELD-E de `docs/coordination/SPRINT-PARALELO-04-GEOMETRIA-MAPA-HOST.md`, na branch `coordination/pokeranch`
 - **Estudadas, só leitura:** FIELD-A-R1 `fea51fc`, FIELD-B-R2 `dcd9f3a`, FIELD-C-R1 `9ad6e07`. Nenhum código delas está aqui
 - **Complemento:** faixas de desenho, sombra do ator e material em três partes seguem a pesquisa F05 (`f99d60d`), registrada na coordenação em `012c18d`
@@ -44,7 +44,7 @@ Pelo código: `loadWorld`, `withStory`, `validateWorld`, `exportRender` (A), `ex
 
 ## O que ele detecta
 
-São 74 tipos de problema, todos em [CODIGOS.md](CODIGOS.md), cada um com um estrago de propósito nos testes. O que foi pedido:
+São 75 tipos de problema, todos em [CODIGOS.md](CODIGOS.md), cada um com um estrago de propósito nos testes. O que foi pedido:
 
 | Pedido | Como é conferido |
 |---|---|
@@ -56,7 +56,7 @@ São 74 tipos de problema, todos em [CODIGOS.md](CODIGOS.md), cada um com um est
 | IDs repetidos | No mapa, entre personagens de mapas diferentes, entre missões, entre etapas da mesma missão, entre partes do mesmo objeto, e treinador com companheiro |
 | Quem é desenhado | `npc` precisa de `sprite` e não leva `parts`; `target` e `scenery` precisam de `parts` e não levam `sprite` |
 | Conflito de planos | Faixa que não combina com o plano, ordem, marcador de atores, tampo fora do andar, dois planos altos na mesma célula, linha de apoio que não bate com a altura, água ou folha pintada que discorda do material |
-| Missões e história | Requisito de porta sem definição, condição com missão, etapa ou flag que não existe, alvo que não existe ou não oferece a ação, portão que só abre depois do que está atrás dele, etapa que ninguém tem |
+| Missões e história | Requisito de porta sem definição ou que se contradiz, condição com missão, etapa ou flag que não existe, alvo que não existe ou não oferece a ação, portão que só abre depois do que está atrás dele, etapa que ninguém tem |
 
 ## Formato
 
@@ -104,6 +104,7 @@ A tabela `requirements` é da história, e nenhum mapa a repete. A porta guarda 
 - Duas missões podem ter etapas de mesmo nome. Dentro de uma missão, não.
 - Com a história, nome que não está na tabela é erro (`gate-undefined`), mesmo que alguma etapa tenha esse nome. No jogo, a porta ficaria fechada.
 - Sem arquivo de história, o nome vale como ID de etapa, e é erro se duas missões tiverem essa etapa.
+- Lista que pede e nega a mesma coisa, ou estados da mesma missão que não se cruzam, é erro (`requirement-impossible`): a porta nunca abriria. Não é prova geral. Etapa feita junto com missão largada, por exemplo, ainda passa, e no jogo a porta fica fechada.
 - O validador joga as missões no papel, com flags, capítulos e estados. `not` conta como possível, porque vale no começo; portão que se fecha depois não é simulado.
 
 `fixtures/mundo-prova/historia-prova.json` é um exemplo com duas missões e a mesma etapa nas duas.
@@ -158,7 +159,7 @@ Quando algo do mapa não cabe num dos módulos, a saída traz o motivo em `issue
 node --test "prototypes/ranger-field/map-tools/tests/*.test.js"
 ```
 
-Resultado em 1 de janeiro de 2027, com Node 22: **198 testes, 198 passaram, nenhum pulado**. Os 156 da R1 estão entre eles, sem mudança.
+Resultado em 1 de janeiro de 2027, com Node 22: **204 testes, 204 passaram, nenhum pulado**. Os 198 da R2 estão entre eles, sem mudança.
 
 | Arquivo | O que prova |
 |---|---|
@@ -167,6 +168,7 @@ Resultado em 1 de janeiro de 2027, com Node 22: **198 testes, 198 passaram, nenh
 | `bordas.test.js` | O último pixel, o vão justo, os quatro lados, o alcance exato |
 | `saidas.test.js` | As três saídas, o que não cabe nelas, a linha de comando e arquivos ruins |
 | `r2.test.js` | As regressões da R2: gatilho inteiro, IDs, desenho, caminho com habilidade e história, com a FIELD-B e a STORY-C de verdade |
+| `r3.test.js` | Requisito que se contradiz: recusado aqui e nunca aberto pela STORY-C, em todos os estados de uma missão, uma etapa e uma flag |
 | `compat.test.js` | O mesmo mapa nas FIELD-A, B e C de verdade, e 40 mundos sorteados comparados com a FIELD-B célula por célula |
 
 O `compat.test.js` lê os três módulos do git. Se os commits não estiverem no clone, ele os busca no `origin`; sem rede, esses testes são pulados e dizem isso.
@@ -193,10 +195,13 @@ Conferi à parte, com a FIELD-D em `bd495a2`, que a conversão para o `createWor
 2. **"Posição de quest em água funda sem política":** a política é `requiresAbility` igual à habilidade do material. Para quem só conversa, `expectsAbilities` basta, porque dá para falar da margem.
 3. **"Inacessível pelo perfil esperado":** o perfil é a base do pé do treinador mais as habilidades que o alvo declara. Outros corpos, como Pokémon grandes, não são conferidos.
 4. **Faixa `sorted`:** a F05 não tem uma faixa assim. Ela existe porque a FIELD-A põe tampo, paredão e folhas na mesma fila dos atores. Se a FIELD-A passar a usar as faixas da F05, platôs precisam de outra solução, provavelmente um grupo de planos por andar, que o formato já aceita.
-5. **Pessoa em dois mapas:** a R2 recusa o mesmo ID de `npc` em dois mapas. O `scenes` da STORY-C é por mapa e poderia pôr a mesma pessoa em lugares diferentes conforme a história. Se a campanha quiser isso, falta decidir como o mapa declara.
-6. **Portão que se fecha:** `not` numa condição pode trancar uma porta com alguém do outro lado. Hoje não há aviso.
 
-Já decididos na revisão da R1: a FIELD-A desenhará o efeito preso ao pé, e a tabela de requisitos mora na história.
+Já decididos pelo Dot: a FIELD-A desenhará o efeito preso ao pé, e a tabela de requisitos mora na história.
+
+## Próximas melhorias, já combinadas
+
+- **Pessoa que muda de mapa:** por enquanto o mesmo ID de `npc` em dois mapas é recusado. Depois, um `actorId` estável com um ID de lugar por mapa, e regras de presença que nunca valem juntas, conferidas contra `scenes` e flags.
+- **Porta que pode se fechar:** alerta quando uma condição deixa de valer com alguém do outro lado. A volta precisa ser sem requisito ou ter outra saída que se possa conferir.
 
 ## Limites
 

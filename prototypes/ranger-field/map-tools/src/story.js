@@ -1,5 +1,6 @@
 /* A história vista pelo mundo: missões, flags e o que cada requisito de porta quer dizer. Só lê; quem manda é o conteúdo da história.
    Nomes de etapa se repetem entre missões, então toda referência a etapa leva a missão junto: missao/etapa. */
+const STATUS = ['locked', 'available', 'accepted', 'active', 'paused', 'rewardPending', 'completed', 'abandoned'];
 const SHAPES = ['flagId', 'questId', 'questId,stepId', 'questId,status'];
 
 export const questsOf = ({world, story}) => story?.quests ?? world.quests ?? [];
@@ -23,6 +24,25 @@ function conditionProblem(need, quests, flags) {
   return need.stepId === undefined || quest.steps.some((s) => s.id === need.stepId) ? null : 'etapa ' + need.questId + '/' + need.stepId;
 }
 
+/* Uma lista exige tudo ao mesmo tempo. Aqui só se recusa o que é impossível à primeira vista: a mesma condição com e sem `not`, ou
+   estados da mesma missão que não se cruzam. Não é prova geral: outras combinações impossíveis ainda passam. Devolve o motivo, ou null. */
+export function contradiction(list) {
+  const wanted = new Map();
+  const left = new Map();
+  for (const {flagId, questId, stepId, status, not = false} of list) {
+    if (status) {
+      const now = (left.get(questId) ?? STATUS).filter((s) => status.includes(s) !== not);
+      if (!now.length) return 'nenhum estado de ' + questId + ' serve a todas as condições';
+      left.set(questId, now);
+      continue;
+    }
+    const key = flagId ? 'flag ' + flagId : stepId ? 'etapa ' + questId + '/' + stepId : 'missão ' + questId;
+    if (wanted.has(key) && wanted.get(key) !== not) return key + ' pedida com e sem not';
+    wanted.set(key, not);
+  }
+  return null;
+}
+
 export function checkReferences({story, quests}, say) {
   const flags = story?.flags ?? [];
   for (const q of quests) {
@@ -31,10 +51,12 @@ export function checkReferences({story, quests}, say) {
   }
   const sets = new Set(quests.flatMap((q) => q.setsFlags ?? []));
   for (const id of flags) if (!sets.has(id)) say('requirement-ref', null, 'flags', 'nenhuma missão liga ' + id);
-  for (const [name, list] of Object.entries(story?.requirements ?? {})) list.forEach((need, i) => {
-    const problem = conditionProblem(need, quests, flags);
-    if (problem) say('requirement-ref', null, 'requirements.' + name + '[' + i + ']', problem);
-  });
+  for (const [name, list] of Object.entries(story?.requirements ?? {})) {
+    const problems = list.map((need) => conditionProblem(need, quests, flags));
+    problems.forEach((problem, i) => { if (problem) say('requirement-ref', null, 'requirements.' + name + '[' + i + ']', problem); });
+    const clash = problems.some(Boolean) ? null : contradiction(list);
+    if (clash) say('requirement-impossible', null, 'requirements.' + name, clash);
+  }
 }
 
 /* O nome que uma porta pede. Com a tabela, só vale o que está nela. Sem a tabela, vale o ID de uma etapa que só uma missão tenha. */
