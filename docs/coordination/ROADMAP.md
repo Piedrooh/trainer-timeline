@@ -278,3 +278,7 @@ Pedido do mantenedor: permitir Mega Evolução ou formas similares em dungeons e
 ### Direção vigente — 01/01/2027: destinos de expedição
 
 Midas pediu reiniciar o concept de Expedições: rancho cozy como base, destinos independentes grandes e complexos com estruturas próprias, missões e coleta de itens, inspirados em Fallout 76. Consulte [CON-07 — Expedições como destinos independentes](CON-07-EXPEDICOES-DESTINOS.md). Concepts anteriores de salas, andares e progressão/receitas/circuito são histórico não aprovado, **não executar**. Próximo marco: concept visual de um destino regional completo; sem mudança na main, sem alterações no rancho existente. Demais itens do roadmap preservados.
+
+
+### Acervo Ranger — 01/01/2027
+[Inventário e ferramentas de estudo Ranger](ranger-tools/README.md): 20 arquivos em Drive restrito, 1.088 mapas/variantes, recursos de sprites e terreno dos três jogos, 3.034 recursos de áudio originais e 4.725 WAVs de amostras/streams. O GitHub contém somente documentação, metadados e ferramentas originais; sem assets protegidos. Próxima investigação técnica: estudar grades de colisão, rotas, pontos de spawn e eventos/NPCs; implementar navegação própria. Não importar automaticamente nem alterar o beta/main. Dot e Duet usarão o mesmo catálogo para selecionar referências e priorizar as expedições regionais.
