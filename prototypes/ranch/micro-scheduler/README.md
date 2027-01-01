@@ -6,7 +6,7 @@ Não escolhe destino, não procura caminho, não conhece parede, não escreve po
 
 - **Branch:** `duet/ranch-micro-scheduler`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `SHA_DO_CODIGO` (o commit seguinte só põe este SHA no README)
+- **Código e testes:** commit `e283c07e3c24489bec1f4ccb040b4c9658d8aacb` (o commit seguinte só põe este SHA no README)
 - **Contrato:** seção MICRO-A de `docs/coordination/SPRINT-RANCH-MICRO-05.md`, na branch `coordination/pokeranch`
 
 ## O resultado em três linhas
