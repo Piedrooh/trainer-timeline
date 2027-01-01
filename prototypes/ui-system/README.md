@@ -34,4 +34,6 @@ Sirva a raiz do repositório por HTTP e abra `prototypes/ui-system/previa/index.
 
 ## O que não foi testado
 
-Celular e tablet reais, leitor de tela, zoom de texto do sistema, medição de CPU da animação. As telas foram vistas só num Chromium de computador, em molduras de 320×568, 390×844, 800×360 e 1280×760.
+Celular e tablet reais, leitor de tela, zoom de texto do sistema, medição de CPU da animação, textos muito longos e listas muito grandes. Teclado, foco e Esc estão escritos em `pr-ui.js`, mas ainda não foram exercitados num navegador.
+
+As telas foram vistas só num Chromium de computador, em molduras de 320×568, 390×844, 800×360 e 1280×760. Faltam 360×800, 412×915, tablet e 1440×900.
