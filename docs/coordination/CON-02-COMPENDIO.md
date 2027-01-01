@@ -17,7 +17,7 @@ Dar motivo para explorar e dominar desafios, sem transformar o rancho em checkli
 
 ## Direção de recompensas — 01/01/2027
 
-O mantenedor gostou da direção de tornar as dungeons mais recompensadoras e solicitou customização do rancho (CON-15). A proposta é que algumas conquistas rendam decoração exclusiva, outras revelem pistas/acesso a novos segredos, e outras concedam troféus; possíveis cosméticos/interações ficam a avaliar. A vitrine é um primeiro recorte de exposição, não substitui o concept de personalização completa. Exemplos (a conceitualizar): decoração aquática por concluir a Gruta, câmara secreta nas Galerias dos Fósseis e árvore ornamental rara no Bosque. Sem benefícios de poder que tornem exploração obrigatória no competitivo.
+O mantenedor gostou da direção de tornar as dungeons mais recompensadoras e solicitou customização do rancho (CON-15). A proposta é que algumas conquistas rendam decoração exclusiva, outras revelem pistas/acesso a novos segredos, e outras concedam troféus; possíveis cosméticos/interações ficam a avaliar. A vitrine é um primeiro recorte de exposição; não substitui o sistema próprio de customização, que o mantenedor esclareceu incluir loja ou método para adquirir/desbloquear itens e decorar o rancho. Dungeons são uma fonte complementar de recompensas, não a única. Consultar CON-15; modelo de aquisição, economia e posicionamento ainda em concept. Exemplos (a conceitualizar): decoração aquática por concluir a Gruta, câmara secreta nas Galerias dos Fósseis e árvore ornamental rara no Bosque. Sem benefícios de poder que tornem exploração obrigatória no competitivo.
 
 ## Vertical slice após aprovação do concept
 
