@@ -4,7 +4,8 @@ Protótipo isolado do sprint paralelo 01: conversa, objetivos, botão de intera�
 
 - **Branch:** `duet/ilha-npc-ui`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código, testes e telas:** commit `529347c15a8361e98c3d8295a231ba2036925c88` (o seguinte só acrescenta este README)
+- **Entrega:** commit `96a17c488743d87fe34cea58ab4ecc4fd569f5c1`
+- **R1, depois da revisão do Dot:** código e testes no commit `317069aa70ad832b32e040cdbc7eed8e8cf96cd6` (o seguinte só atualiza este README). As telas não mudaram
 - **Contrato:** `docs/coordination/SPRINT-ILHA-PARALELO-01.md`, na branch `coordination/pokeranch`
 
 ## Ver e jogar
@@ -39,17 +40,24 @@ Abra `http://localhost:8123/prototypes/ilha/ui/`. Com `?falha`, a primeira entre
 
 ```js
 import {mountQuestUI} from './quest-ui.js';
-const ui = mountQuestUI(elemento, {onIntent: ({type, targetId}) => host.confere(type, targetId)});
+const ui = mountQuestUI(elemento, {
+  onIntent: ({type, targetId}) => host.confere(type, targetId),
+  onModalChange: ({mode, previousMode, dialogueId, reason}) => {              // opcional
+    if (previousMode === 'fala' && dialogueId) host.limpaConversa(dialogueId); // só se ainda for essa
+    if ([mode, previousMode].some(m => m === 'fala' || m === 'ganho')) host.soltaMovimento();
+  }
+});
 ui.render(view);   // sempre que algo mudar
 ui.destroy();
 ```
 
-O elemento precisa ter `position` e tamanho. A página declara a fonte `Round`, a mesma do rancho.
+O host desmonta (`destroy`) e monta de novo ao trocar de conta ou sair da ilha, e mantém uma UI só por página. O elemento precisa ter `position` e tamanho. A página declara a fonte `Round`, a mesma do rancho.
 
 ### O view
 
 ```js
 {
+  session: 'conta-a:run-a-1',       // opcional: conta + tentativa. Mudou, a UI esquece tudo da anterior
   quest: {
     ...session.view(),              // D01: status, steps, rewardClaimable, rewardClaimed
     id: 'ilha-farol', title: 'O farol adormecido',
@@ -66,11 +74,32 @@ O elemento precisa ter `position` e tamanho. A página declara a fonte `Round`, 
 
 Tudo é opcional. `x, y, w, h` recortam uma folha de sprites. `label` e `portrait` podem faltar. Todo texto entra como texto, nunca como HTML.
 
+### onModalChange
+
+Avisa o que abriu ou fechou na tela. Não é fato de missão, e nenhuma intenção sai por causa dele. Chega uma vez por mudança, depois que a tela já mudou. Numa resposta, chega antes da intenção.
+
+- `mode` e `previousMode`: `livre`, `diario`, `fala` ou `ganho`.
+- `dialogueId`: a conversa que abriu ou fechou. Quando a recompensa cobre uma conversa que continua no `view`, ele não vem, porque ela não fechou.
+- `reason`:
+
+| Motivo | Quando |
+|---|---|
+| `host` | o `view` abriu ou tirou |
+| `last-line`, `escape` | o jogador passou a última fala ou apertou Esc |
+| `answer`, `dismiss` | resposta com intenção ou sem, como "Agora não" |
+| `replace` | outra conversa entrou no lugar; em seguida vem a abertura da nova |
+| `reward`, `player` | a recompensa apareceu; o jogador fechou a recompensa, ou abriu ou fechou o caderno |
+| `session`, `destroy` | mudou a sessão ou a UI foi desmontada |
+
+Um erro dentro do callback vai para `reportError` e não trava a UI.
+
 ### O que a UI garante
 
 - Só manda `{type, targetId}`, com os nove tipos do contrato e IDs válidos. Nunca manda `eventId`, `sequence` ou `mapId`.
 - `render` não manda nada, e repetir o mesmo `view` não muda a tela.
-- A recompensa só aparece quando `rewardClaimed` passa de `false` para `true`. Abrir o jogo com ela já recebida não repete a cena, e uma falha ao guardar não mostra nada.
+- A recompensa só aparece quando o jogador pediu nesta sessão (`claim` saiu daqui) **e** `rewardClaimed` passou de `false` para `true`. Trocar de conta, abrir um save já pago ou uma falha ao guardar não mostram nada. Enquanto grava, o host mantém `rewardClaimable: true`.
+- Uma conversa dispensada não volta por causa de um toque que a trava de 600 ms engoliu.
+- Botões guardados de uma conversa antiga ou de uma UI destruída não fazem nada.
 - Ignorar, fechar ou sair da conversa não manda nada.
 - Segurar a tecla não pula a conversa nem aceita a missão. Dois toques seguidos viram um pedido só.
 - Etapas trancadas aparecem sem o texto, para não entregar a história.
@@ -82,23 +111,26 @@ npm install --prefix /tmp/qa jsdom
 NODE_PATH=/tmp/qa/node_modules node --test prototypes/ilha/ui/tests/*.test.mjs
 ```
 
-Resultado com Node 22.24: 23 testes, 23 passaram. Cobrem teclado, toque, foco, respostas, objetivos, pausa, recompensa, falha ao guardar, view torto, `destroy`, a missão inteira com as peças nas duas ordens e os caminhos a pé na prévia.
+Resultado com Node 22.24: 38 testes, 38 passaram. São os 23 da entrega e 15 da R1; 10 dos novos falhavam no código anterior. Cobrem teclado, toque, foco, respostas, objetivos, pausa, recompensa, falha ao guardar, view torto, `destroy`, a missão inteira com as peças nas duas ordens e os caminhos a pé na prévia.
 
-Também liguei esta UI ao motor do D01 (`53bce9e`), fora do repositório: aceitar, pista, pausar, retomar, peça A, peça B pelo Dive, consertar, relatar e receber. Os nove pedidos foram aceitos e a recompensa apareceu.
+Dois dos 23 mudaram: eles esperavam a festa só porque `rewardClaimed` virou, sem ninguém apertar "Receber". É o defeito da troca de conta. Agora apertam o botão antes.
+
+Também liguei esta UI ao motor do D01 (`f73045a`), fora do repositório: aceitar, pista, pausar, retomar, peça A, peça B pelo Dive, consertar, relatar e receber. Os nove pedidos foram aceitos e a recompensa apareceu.
 
 **Prova de tela:** `/prototypes/ilha/ui/tests/tela.html` joga a missão em 390×844, 844×390, 360×640, 768×1024 e 1280×800, e mede cortes, sobreposições e botões menores que 44 px.
 
 ### O que não foi testado
 
 - **A prévia rodando num navegador.** Não havia um no ambiente de trabalho. Vi as telas paradas num Chromium, com o CSS de verdade, mas ninguém rodou ainda a `tela.html`, as animações e o toque real.
-- Android e iPhone reais, leitor de tela e o mapa do D02.
+- Android e iPhone reais, leitor de tela, joystick e o mapa do D02.
+- **Limite:** sem `session`, trocar de conta na mesma montagem só é seguro se ninguém tiver acabado de apertar "Receber". Por isso o host desmonta e monta, ou manda `session`.
 
 ## O que o contrato deixou em aberto
 
-O que foi escolhido aqui, para o Dot conferir:
+O que foi escolhido aqui. O Dot respondeu aos sete em `docs/coordination/D03-REVISAO-DOT.md`:
 
-1. **Fechar uma conversa** não é um dos tipos de intenção. A UI fecha sozinha e lembra o `dialogue.id`. O host deve dar um `id` novo a cada conversa.
-2. **O host precisa saber se o treinador pode andar.** A UI escreve `data-ilha-ui` no elemento: `livre`, `diario`, `fala` ou `ganho`. Nos dois últimos, ele fica parado.
+1. **Fechar uma conversa** não é um dos tipos de intenção. Resolvido na R1: `onModalChange`. O host dá um `id` novo a cada conversa.
+2. **O host precisa saber se o treinador pode andar.** Resolvido na R1: `onModalChange`, com `data-ilha-ui` no elemento para diagnóstico. Em `fala` e `ganho`, ele fica parado. Ao abrir ou fechar, o host zera teclas e joystick, e ignora a repetição de uma tecla que já estava presa.
 3. **`dialogue` sai quando a conversa começa**, não quando termina. No D01, a etapa conta nesse momento, mesmo que o jogador feche a fala.
 4. **Aceitar e ouvir a pista são dois pedidos ao mesmo NPC.** Depois de aceitar, a prévia oferece "O que você viu?", que manda o segundo.
 5. **`pause`, `resume` e `abandon`** não têm alvo no contrato. Uso `ilha-farol`, igual ao D01.
