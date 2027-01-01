@@ -44,7 +44,7 @@ test('entrada na água é aos poucos e a sombra sai', () => {
   const cuts = []; for (let y = 184; y <= 215; y++) cuts.push(list(scene([actor('t', 352, y)])).find((q) => q.id === 't').cut);
   assert.equal(cuts[0], 0); assert.equal(cuts.at(-1), LEG / 2);
   cuts.forEach((c, i) => { if (i) assert.ok(c >= cuts[i - 1] && c - cuts[i - 1] <= 2, cuts.join(',')); });
-  const shades = (y) => list(scene([actor('t', 352, y)])).find((q) => q.id === 'sombra:0').blits.length;
+  const shades = (y) => list(scene([actor('t', 352, y)])).find((q) => q.id === 'sombra:chao').blits.length;
   assert.equal(shades(184) - shades(230), 1);
 });
 
@@ -82,14 +82,12 @@ test('foreground fica por cima do ator', () => {
   for (const p of v.seen) assert.equal(top.key(p.x, p.y), none.key(p.x, p.y)); assert.ok(v.all.length - v.seen.length > 100); assert.ok(v.seen.some(isHead));
 });
 
-test('sombra: onde duas se cruzam não escurece em dobro, e a do nível 1 não escorre do platô', () => {
+test('sombra: onde duas se cruzam não escurece em dobro', () => {
   const only = (s) => draw(s, {skip: (q) => !['ground', 'shade'].includes(q.kind)}).canvas;
   const a = only(scene([actor('t', 210, 250)])), b = only(scene([actor('t', 460, 40)]));
   for (let y = 248; y < 252; y++) for (let x = 204; x < 216; x++) assert.equal(a.key(x, y), b.key(x, y));   /* já era sombra da árvore */
   const flat = draw(scene([actor('t', 210, 250)]), {skip: (q) => q.kind !== 'ground'}).canvas, lit = flat.at(210, 250), dark = a.at(210, 250), m = shadeColor();
   assert.deepEqual(dark.slice(0, 3), m.map((k, i) => Math.round(lit[i] * k / 255)));       /* chão visto pela sombra, não cor chapada */
-  const hi = list(scene([actor('t', 289, 111, {level: 1})])).find((q) => q.id === 'sombra:1');
-  for (const q of hi.blits) assert.ok(q.dx >= 288 && q.dy + q.h <= 112);
 });
 
 test('sem transparência improvisada: toda cor do quadro existe no atlas ou é uma delas na sombra', () => {

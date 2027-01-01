@@ -12,20 +12,27 @@ export function directionFromVector(dx, dy, fallback = 0) {
   return (Math.round(Math.atan2(dx, dy) / (Math.PI / 4)) + 8) % 8;
 }
 
-const inside = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-/** Altura do chão sob o pé, em px. Na escada ela varia aos poucos, e por isso nada pula de ordem no meio do degrau. */
-export function elevationAt(map, level, x, y) {
-  const e = map.elevation;
-  if (!e) return 0;
-  for (const r of e.ramps || []) {
-    /* o pé na linha de baixo da escada (y = r.y + r.h) já conta como o começo dela */
-    if (!inside(r, x, y - 1) || (level !== r.fromLevel && level !== r.toLevel)) continue;
-    const a = e.levels[r.fromLevel] || 0, b = e.levels[r.toLevel] || 0;
-    const t = r.axis === 'x' ? (x - r.x) / r.w : (r.y + r.h - y) / r.h;
-    return a + (b - a) * Math.min(1, Math.max(0, t));
+/** Altura da rampa na linha y, presa às duas pontas. */
+export function rampElevation(map, ramp, y) {
+  const a = map.elevation.levels[ramp.fromLevel], b = map.elevation.levels[ramp.toLevel];
+  return a + (b - a) * clamp((ramp.y + ramp.h - y) / ramp.h, 0, 1);
+}
+
+/** Rampa sob o pé, se houver. O pé na linha de baixo (y = ramp.y + ramp.h) já conta como o começo dela. */
+export function rampAt(map, level, x, y) {
+  for (const r of (map.elevation && map.elevation.ramps) || []) {
+    if (x >= r.x && x < r.x + r.w && y > r.y && y <= r.y + r.h && (level === r.fromLevel || level === r.toLevel)) return r;
   }
-  return e.levels[level] || 0;
+  return null;
+}
+
+/** Altura do chão sob o pé, em px. Na rampa ela varia aos poucos, e por isso nada pula de ordem no meio do degrau. */
+export function elevationAt(map, level, x, y) {
+  if (!map.elevation) return 0;
+  const r = rampAt(map, level, x, y);
+  return r ? rampElevation(map, r, y) : map.elevation.levels[level] || 0;
 }
 
 /** Parte do zOffset que só repete o nível. A arte já desenha o platô alto, então essa parte sai antes de desenhar.
@@ -37,19 +44,19 @@ export function levelOffset(map, level, x, y) {
 
 /** Profundidade: onde o pé estaria no terreno plano, sem a altura pintada. Maior = mais perto de quem olha. */
 export function groundDepth(map, level, x, y) {
-  return Math.round(y) + Math.round(elevationAt(map, level, x, y));
+  const row = Math.round(y);
+  return row + elevationAt(map, level, x, row);
+}
+
+/** A mesma conta para uma linha pintada de uma superfície alta (tampo ou rampa). Nunca passa da frente dela. */
+export function surfaceRowDepth(map, layer, row) {
+  const r = layer.ramp && map.elevation.ramps.find((q) => q.id === layer.ramp);
+  return Math.min(row + (r ? rampElevation(map, r, row) : map.elevation.levels[layer.level]), layer.frontY - .5);
 }
 
 function cell(rows, size, x, y) {
   const r = rows && rows[Math.floor(y / size)];
   return r === undefined ? undefined : r[Math.floor(x / size)];
-}
-
-/** O nível existe neste ponto? Usado para a sombra não escorrer pela beirada do platô. */
-export function existsAt(map, level, x, y) {
-  if (!level) return true;
-  const c = cell(map.materials && map.materials.levels[level], map.cellSize, x, y);
-  return c !== undefined && c !== '.';
 }
 
 export function materialAt(map, level, x, y) {

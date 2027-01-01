@@ -33,7 +33,9 @@ function prancha() {
     ['Muro', [A(184, 114), 'atrás'], [A(184, 134), 'na frente'], 184, 112],
     ['Grama', [A(112, 172), 'curta: aparece a perna'], [A(112, 206), 'alta: cobre a perna', null, 200], 112, 176],
     ['Água', [A(352, 184, {direction: 0}), 'seco: sombra no chão'], [A(340, 222), 'rasa: meia perna e anéis', null, 206], 346, 184],
-    ['Platô, mesmo ponto', [A(330, 64), 'nível 0: passa por trás'], [A(330, 64, {level: 1}), 'nível 1: em cima'], 330, 72],
+    ['Platô pelo norte', [A(330, 48, {direction: 0}), 'nível 0: para na borda'], [A(330, 68, {level: 1}), 'nível 1: em cima'], 330, 62],
+    ['Platô pelos lados', [A(283, 90, {direction: 2}), 'oeste: para na borda'], [A(437, 90, {direction: 6}), 'leste: para na borda', null, null, 420], 300, 90],
+    ['Escada', [A(352, 142, {direction: 4}), 'pé da escada, nível 0'], [A(352, 104, {level: 1, direction: 4}), 'alto, nível 1: a sombra segue'], 352, 118],
     ['Pulo', [A(240, 150, {direction: 2}), 'no chão'], [A(240, 150, {direction: 2, zOffset: 14}), 'a sombra fica'], 240, 138],
   ];
   const Z = 3, w = 96, h = 72, gap = 12, cap = 54, cols = 2, out = createCanvas(cols * (2 * w * Z + gap) + (cols + 1) * 24, Math.ceil(pares.length / cols) * (h * Z + cap + 24) + 24), g = out.getContext('2d');
@@ -41,9 +43,9 @@ function prancha() {
   pares.forEach(([nome, a, b, cx, cy], n) => {
     const X = 24 + (n % cols) * (2 * w * Z + gap + 24), Y = 24 + Math.floor(n / cols) * (h * Z + cap + 24);
     g.fillStyle = '#ffdf7c'; g.font = '700 20px "Trebuchet MS", "DejaVu Sans", sans-serif'; g.fillText(nome, X, Y + 18);
-    [a, b].forEach(([ator, texto, objects, outroY], k) => {
+    [a, b].forEach(([ator, texto, objects, outroY, outroX], k) => {
       const c = createCanvas(w * Z, h * Z), r = createFieldRenderer({canvas: c, map, atlas, image, createCanvas});
-      r.render({mapId: map.id, actor: ator, actors: [], objects: objects || {}, camera: {x: cx - w / 2, y: (outroY || cy) - h / 2, zoom: Z}});
+      r.render({mapId: map.id, actor: ator, actors: [], objects: objects || {}, camera: {x: (outroX || cx) - w / 2, y: (outroY || cy) - h / 2, zoom: Z}});
       const x = X + k * (w * Z + gap); g.drawImage(c, x, Y + cap); g.fillStyle = '#f7efd9'; g.font = '16px "Trebuchet MS", "DejaVu Sans", sans-serif'; g.fillText(texto, x, Y + 44);
     });
   });

@@ -31,9 +31,12 @@ export function bodyPixels(item) {
   return out;
 }
 
-/** Quais pixels do ator aparecem no quadro pronto: troca a cena com e sem ele e vê onde mudou, mais os de cor igual. */
-export function visible(state, id, opt = {}) {
-  const a = draw(state, opt), b = draw(state, {...opt, skip: (it) => it.id === id});
+/** Quais pixels do ator aparecem no quadro pronto: troca a cena com e sem ele e vê onde mudou, mais os de cor igual.
+    Desenha só uma janela em volta do pé, para o teste ser rápido; `inteiro` desenha o mapa todo. */
+export function visible(state, id, {inteiro = false, ...opt} = {}) {
+  const who = [state.actor, ...state.actors].find((q) => q.id === id), x = inteiro ? 0 : Math.round(who.x) - 40, y = inteiro ? 0 : Math.round(who.y) - 56;
+  const s = {...state, camera: {x, y, zoom: 1}}, o = inteiro ? opt : {...opt, w: 80, h: 72};
+  const a = draw(s, o), b = draw(s, {...o, skip: (it) => it.id === id});
   const it = a.info.list.find((q) => q.id === id), px = bodyPixels(it);
-  return {item: it, all: px, seen: px.filter((p) => a.canvas.key(p.x, p.y) === p.key && (a.canvas.key(p.x, p.y) !== b.canvas.key(p.x, p.y)))};
+  return {item: it, all: px, seen: px.filter((p) => a.canvas.key(p.x - x, p.y - y) === p.key && a.canvas.key(p.x - x, p.y - y) !== b.canvas.key(p.x - x, p.y - y))};
 }

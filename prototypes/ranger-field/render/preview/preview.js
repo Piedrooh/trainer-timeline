@@ -13,7 +13,7 @@ async function carrega() {
   return {map, atlas, image};
 }
 
-const PLANOS = [['ground', 'Chão'], ['shade', 'Sombras'], ['strip', 'Grama alta'], ['object', 'Objetos'], ['actor', 'Personagens'], ['foreground', 'Primeiro plano']];
+const PLANOS = [['ground', 'Chão'], ['shade', 'Sombras'], ['face', 'Paredão'], ['surface', 'Tampo e escada'], ['strip', 'Grama alta'], ['object', 'Objetos'], ['actor', 'Personagens'], ['foreground', 'Primeiro plano']];
 
 function inicia({map, atlas, image}) {
   const passeio = createPasseio(map), renderer = createFieldRenderer({canvas: tela, map, atlas, image});

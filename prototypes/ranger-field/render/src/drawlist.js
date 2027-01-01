@@ -2,10 +2,11 @@
 
    A ordem sai de quatro chaves, nesta sequência: profundidade do pé, tipo (RANK), posição na lista do mapa e id.
    Ela não depende da ordem em que os atores chegam, então a mesma cena dá sempre a mesma imagem. */
-import {elevationAt, existsAt, groundDepth, levelOffset, waterAt} from './projection.js';
+import {elevationAt, groundDepth, levelOffset, rampElevation, surfaceRowDepth, waterAt} from './projection.js';
+import {checkMap, checkState, checkTime, checkView} from './validate.js';
 
-/** Desempate quando a profundidade é igual: o ator fica na frente do que está na mesma linha. */
-export const RANK = Object.freeze({ground: 0, shade: 1, strip: 2, object: 3, actor: 4, foreground: 5});
+/** Desempate quando a profundidade é igual: o ator fica na frente do que está na mesma linha; a superfície alta cobre quem está atrás dela. */
+export const RANK = Object.freeze({ground: 0, shade: 1, face: 2, strip: 3, object: 4, actor: 5, surface: 6, foreground: 7});
 
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 export const compareItems = (a, b) =>
@@ -14,11 +15,34 @@ export const compareItems = (a, b) =>
 const mod = (a, n) => ((a % n) + n) % n;
 const hits = (v, x, y, w, h) => x < v.x + v.w && x + w > v.x && y < v.y + v.h && y + h > v.y;
 
-/** Profundidade do chão de um nível: o 0 fica embaixo de tudo; os de cima entram na fila pela beirada do norte. */
-function levelDepth(map, level) {
-  if (!level) return -Infinity;
-  const l = map.layers.find((q) => q.role === 'ground' && q.level === level);
-  return l ? l.anchorY : -Infinity;
+/** Retângulo pintado de uma camada, em px do mapa. A grade não muda, então a conta é feita uma vez. */
+const boxes = new WeakMap();
+function layerBox(map, layer) {
+  let b = boxes.get(layer);
+  if (b) return b;
+  const T = map.cellSize, cols = map.width / T; let x0 = Infinity, y0 = Infinity, x1 = 0, y1 = 0;
+  layer.grid.forEach((t, k) => { if (!t) return; const c = k % cols, r = Math.floor(k / cols); x0 = Math.min(x0, c); x1 = Math.max(x1, c + 1); y0 = Math.min(y0, r); y1 = Math.max(y1, r + 1); });
+  b = x1 ? {x: x0 * T, y: y0 * T, w: (x1 - x0) * T, h: (y1 - y0) * T} : {x: 0, y: 0, w: 0, h: 0};
+  boxes.set(layer, b);
+  return b;
+}
+
+/** Corta uma superfície alta só nas linhas em que ela passa a cobrir alguém. Cada fatia entra na fila com a própria profundidade:
+    assim o tampo esconde quem está atrás dele, em qualquer ponto, sem decidir nada pelo nível lógico. */
+function surfaceItems(map, layer, seq, view, items, shades) {
+  const b = layerBox(map, layer), end = b.y + b.h, cuts = new Set();
+  if (!b.h || !hits(view, b.x, b.y, b.w, b.h)) return [];
+  for (const it of items) {
+    if (!it.blits || it.kind === 'shade') continue;
+    let first = null;
+    for (const q of it.blits) {
+      if (!hits(b, q.dx, q.dy, q.w, q.h)) continue;
+      if (first === null) { first = b.y; while (first < end && surfaceRowDepth(map, layer, first) < it.depth) first++; }
+      if (first > b.y && first < end && first < q.dy + q.h) cuts.add(first);
+    }
+  }
+  const rows = [b.y, ...[...cuts].sort((a, c) => a - c), end];
+  return rows.slice(0, -1).map((y, k) => ({id: layer.id + ':' + y, kind: 'surface', rank: RANK.surface, level: layer.level, depth: surfaceRowDepth(map, layer, y), seq, layer, frame: 0, rows: [y, rows[k + 1]], shades}));
 }
 
 function frameOf(sprite, animation, time) {
@@ -42,7 +66,6 @@ export function waterCut(map, sprite, actor) {
 
 function actorItem(map, atlas, actor, time, seq) {
   const s = atlas.sprites[actor.sprite];
-  if (!s) throw new Error('ator sem folha: ' + actor.id + ' (' + actor.sprite + ')');
   const x = Math.round(actor.x), y = Math.round(actor.y), z = Math.max(0, Math.round((actor.zOffset || 0) - levelOffset(map, actor.level, actor.x, actor.y)));
   const {frame, moving} = frameOf(s, actor.animation, time);
   const wet = waterCut(map, s, actor), cut = Math.max(0, wet - z);
@@ -66,22 +89,25 @@ function footShade(atlas, actor, item) {
   return {sprite: name, x: item.foot.x, y: item.foot.y - 1};
 }
 
-/** Recorta a sombra para dentro do nível dela, célula por célula. */
-function shadeBlits(map, atlas, level, shade) {
-  const s = atlas.sprites[shade.sprite], x0 = shade.x - s.anchor[0], y0 = shade.y - s.anchor[1];
-  if (!level) return [{sx: s.x, sy: s.y, w: s.w, h: s.h, dx: x0, dy: y0}];
-  const T = map.cellSize, out = [];
-  for (let cy = Math.floor(y0 / T) * T; cy < y0 + s.h; cy += T) for (let cx = Math.floor(x0 / T) * T; cx < x0 + s.w; cx += T) {
-    if (!existsAt(map, level, cx, cy)) continue;
-    const a = Math.max(x0, cx), b = Math.max(y0, cy), w = Math.min(x0 + s.w, cx + T) - a, h = Math.min(y0 + s.h, cy + T) - b;
-    if (w > 0 && h > 0) out.push({sx: s.x + a - x0, sy: s.y + b - y0, w, h, dx: a, dy: b});
+/** Diferença de altura, em px, em que uma sombra ainda passa de uma superfície para a vizinha (pé e alto da escada). */
+const SHADE_STEP = 6;
+
+/** Em quais superfícies a sombra cai. Quem decide é a altura do chão sob ela, que é contínua, e não o nível lógico, que troca de uma vez. */
+function shadeTargets(map, atlas, shade) {
+  const s = atlas.sprites[shade.sprite], x = shade.x - s.anchor[0], out = [];
+  if (Math.abs(shade.elevation) <= SHADE_STEP) out.push(null);           /* chão */
+  for (const l of map.layers) {
+    if (l.role !== 'surface') continue;
+    const r = l.ramp && map.elevation.ramps.find((q) => q.id === l.ramp), b = layerBox(map, l);
+    if (r && shade.still || x >= b.x + b.w || x + s.w <= b.x) continue;
+    if (Math.abs((r ? rampElevation(map, r, shade.y) : map.elevation.levels[l.level]) - shade.elevation) <= SHADE_STEP) out.push(l.id);
   }
   return out;
 }
 
 function stripItems(map, atlas, layer, seq, view, time, actors) {
   const s = atlas.sprites[layer.sprite], [fw, fh] = s.frame, T = map.cellSize, per = T / layer.pitch, out = [];
-  const elev = Math.round(elevationAt(map, layer.level, -1, -1));
+  const elev = elevationAt(map, layer.level, -1, -1);
   const r0 = Math.max(0, Math.floor(view.y / T)), r1 = Math.min(layer.rows.length - 1, Math.floor((view.y + view.h + fh) / T));
   for (let r = r0; r <= r1; r++) for (let k = 0; k < per; k++) {
     const base = r * T + (k + 1) * layer.pitch, blits = [];
@@ -108,16 +134,19 @@ function stripItems(map, atlas, layer, seq, view, time, actors) {
  * @param sprites  opcional, {idDoAtor: folha}, para quem manda o estado sem `sprite`
  */
 export function buildDrawList({map, atlas, state, view, time = 0, sprites = null}) {
+  checkMap(map, atlas); checkState(state, map, atlas, sprites); checkView(view); checkTime(time);
   const items = [], shades = new Map();
-  const shade = (level, s) => { if (!shades.has(level)) shades.set(level, []); shades.get(level).push(s); };
+  const shade = (q) => { const s = atlas.sprites[q.sprite], b = {sx: s.x, sy: s.y, w: s.w, h: s.h, dx: q.x - s.anchor[0], dy: q.y - s.anchor[1]};
+    if (hits(view, b.dx, b.dy, b.w, b.h)) for (const t of shadeTargets(map, atlas, q)) { if (!shades.has(t)) shades.set(t, []); shades.get(t).push(b); } };
   const actors = [state.actor, ...(state.actors || [])].filter(Boolean)
     .sort((a, b) => cmp(a.id, b.id))
-    .map((a) => (a.sprite || !sprites ? a : {...a, sprite: sprites[a.id]}))
-    .map((a) => { const it = actorItem(map, atlas, a, time, 0), f = footShade(atlas, a, it); if (f) shade(a.level, f); return it; });
+    .map((a) => (a.sprite ? a : {...a, sprite: sprites[a.id]}))
+    .map((a) => { const it = actorItem(map, atlas, a, time, 0), f = footShade(atlas, a, it); if (f) shade({...f, elevation: elevationAt(map, a.level, a.x, it.foot.y)}); return it; });
 
   map.layers.forEach((l, seq) => {
     if (l.role === 'strips') items.push(...stripItems(map, atlas, l, seq, view, time, actors));
-    else if (l.role === 'ground') items.push({id: l.id, kind: 'ground', rank: RANK.ground, level: l.level, depth: l.level ? l.anchorY : -Infinity, seq, layer: l, frame: l.frames ? mod(Math.floor(time / l.frameMs), l.frames.length) : 0});
+    else if (l.role === 'ground') items.push({id: l.id, kind: 'ground', rank: RANK.ground, level: l.level, depth: -Infinity, seq, layer: l, frame: l.frames ? mod(Math.floor(time / l.frameMs), l.frames.length) : 0});
+    else if (l.role === 'face') items.push({id: l.id, kind: 'face', rank: RANK.face, level: l.level, depth: l.anchorY, seq, layer: l, frame: 0});
     else if (l.role === 'foreground') items.push({id: l.id, kind: 'foreground', rank: RANK.foreground, level: l.level, depth: Infinity, seq, layer: l, frame: 0});
   });
 
@@ -128,36 +157,12 @@ export function buildDrawList({map, atlas, state, view, time = 0, sprites = null
       const s = atlas.sprites[p.sprite], b = {sx: s.x, sy: s.y, w: s.w, h: s.h, dx: o.x - s.anchor[0], dy: o.y - s.anchor[1]};
       if (hits(view, b.dx, b.dy, b.w, b.h)) items.push({id: o.id + ':' + p.id, kind: 'object', rank: RANK.object, level: o.level, depth: depth + (p.depth || 0), seq: n * 16 + k, blits: [b]});
     });
-    if (o.shade) shade(o.level, {sprite: o.shade.sprite, x: o.x + o.shade.dx, y: o.y + o.shade.dy});
+    if (o.shade) shade({sprite: o.shade.sprite, x: o.x + o.shade.dx, y: o.y + o.shade.dy, elevation: elevationAt(map, o.level, o.x, o.y)});
   });
-  for (const s of map.shades || []) shade(s.level, s);
-  for (const [level, list] of shades) {
-    const blits = list.flatMap((s) => shadeBlits(map, atlas, level, s)).filter((b) => hits(view, b.dx, b.dy, b.w, b.h));
-    if (blits.length) items.push({id: 'sombra:' + level, kind: 'shade', rank: RANK.shade, level, depth: levelDepth(map, level), seq: 0, blits});
-  }
+  for (const s of map.shades || []) shade({...s, elevation: elevationAt(map, s.level, -1, -1), still: true});
+  if (shades.has(null)) items.push({id: 'sombra:chao', kind: 'shade', rank: RANK.shade, level: 0, depth: -Infinity, seq: 0, blits: shades.get(null)});
   for (const a of actors) if (a.blits.some((b) => hits(view, b.dx, b.dy, b.w, b.h))) items.push(a);
-  return items.sort(compareItems);
-}
-
-/** Confere o mapa antes de desenhar, para o erro aparecer com nome e não como um buraco na tela. */
-export function checkMap(map, atlas) {
-  const bad = [], n = (map.width / atlas.tileSize) * (map.height / atlas.tileSize);
-  if (map.schemaVersion !== 1) bad.push('schemaVersion ' + map.schemaVersion);
-  const ids = new Set();
-  for (const l of map.layers) {
-    if (ids.has(l.id)) bad.push('camada repetida: ' + l.id);
-    ids.add(l.id);
-    if (!['ground', 'strips', 'foreground'].includes(l.role)) bad.push(l.id + ': papel desconhecido ' + l.role);
-    if (l.role === 'strips') { if (!atlas.sprites[l.sprite]) bad.push(l.id + ': sem sprite ' + l.sprite); continue; }
-    if (l.role === 'ground' && l.level && typeof l.anchorY !== 'number') bad.push(l.id + ': nível ' + l.level + ' sem anchorY');
-    for (const g of l.frames || [l.grid]) if (!g || g.length !== n || g.some((t) => !(t >= 0 && t < atlas.tiles))) bad.push(l.id + ': grade inválida');
-  }
-  for (const o of map.objects) {
-    if (ids.has(o.id)) bad.push('id repetido: ' + o.id);
-    ids.add(o.id);
-    for (const s of [...o.parts.map((p) => p.sprite), ...(o.shade ? [o.shade.sprite] : [])]) if (!atlas.sprites[s]) bad.push(o.id + ': sem sprite ' + s);
-  }
-  for (const s of map.shades || []) if (!atlas.sprites[s.sprite]) bad.push(s.id + ': sem sprite ' + s.sprite);
-  if (bad.length) throw new Error('mapa ' + map.id + ': ' + bad.join('; '));
-  return map;
+  const high = [];
+  map.layers.forEach((l, seq) => { if (l.role === 'surface') high.push(...surfaceItems(map, l, seq, view, items, shades.get(l.id) || [])); });
+  return items.concat(high).sort(compareItems);
 }

@@ -10,10 +10,10 @@ const ROTA = [
   ['muro', 148, 150, 0], ['muro', 148, 108, 0], ['muro', 184, 108, 0], ['muro', 220, 108, 0], ['muro', 220, 144, 0], ['muro', 184, 138, 0], ['muro', 250, 150, 0, 'pulo'],
   ['escada', 352, 152, 0], ['escada', 352, 92, 1], ['escada', 336, 74, 1], ['escada', 298, 70, 1], ['escada', 297, 106, 1], ['escada', 328, 106, 1], ['escada', 352, 84, 1], ['escada', 380, 104, 1], ['escada', 352, 92, 1], ['escada', 352, 152, 0],
   ['agua', 352, 190, 0], ['agua', 344, 226, 0], ['agua', 296, 240, 0], ['agua', 290, 262, 0], ['agua', 340, 268, 0], ['agua', 344, 226, 0], ['agua', 352, 190, 0], ['agua', 366, 160, 0],
-  ['atras', 452, 160, 0], ['atras', 452, 62, 0], ['atras', 400, 62, 0], ['atras', 344, 56, 0], ['atras', 276, 62, 0], ['atras', 276, 150, 0],
+  ['volta-plato', 446, 160, 0], ['volta-plato', 446, 96, 0], ['volta-plato', 446, 46, 0], ['volta-plato', 352, 46, 0], ['volta-plato', 276, 46, 0], ['volta-plato', 276, 96, 0], ['volta-plato', 276, 150, 0],
   ['volta', 88, 150, 0], ['volta', 88, 112, 0], ['volta', 88, 84, 0],
 ].map(([trecho, x, y, level, evento]) => ({trecho, x, y, level, evento}));
-export const TRECHOS = [['porta', 'Porta'], ['grama', 'Grama alta'], ['arvore', 'Árvore'], ['muro', 'Muro'], ['escada', 'Escada'], ['agua', 'Água'], ['atras', 'Atrás do platô']];
+export const TRECHOS = [['porta', 'Porta'], ['grama', 'Grama alta'], ['arvore', 'Árvore'], ['muro', 'Muro'], ['escada', 'Escada'], ['agua', 'Água'], ['volta-plato', 'Em volta do platô']];
 const RONDA = [[176, 142], [236, 142], [236, 112], [248, 168], [176, 168]];
 
 const VEL = 64, CICLO = 30;
@@ -30,7 +30,12 @@ export function createPasseio(map) {
     const T = map.cellSize, r = map.collision.levels[level][Math.floor((y - 1) / T)], m = map.materials.levels[0][Math.floor((y - 1) / T)][Math.floor(x / T)];
     return r[Math.floor(x / T)] === '1' || (!level && m === 'd');
   };
-  const livre = (a, x, y) => [-5, 5].every((d) => !solido(nivelEm(a, x, y), x + d, y));
+  /* o corpo inteiro tem de caber: na escada, entre as duas laterais; fora dela, sem entrar pela lateral */
+  const livre = (a, x, y) => {
+    const dentro = naRampa(x, y), cabe = [-5, 5].every((d) => naRampa(x + d, y));
+    if (dentro !== naRampa(a.x, a.y) && x !== a.x) return false;
+    return (!dentro || cabe) && [-5, 5].every((d) => dentro || (!naRampa(x + d, y) && !solido(nivelEm(a, x, y), x + d, y)));
+  };
 
   function anda(a, dx, dy, px) {
     a.x += dx; a.y += dy; a.level = nivelEm(a, a.x, a.y); a.dist += px; a.moving = px > 0;

@@ -233,8 +233,8 @@ def sombra(w, h):
 
 # ---------- platô ----------
 def plato(w, h, x0, x1, topo, borda, pe, escada, semente):
-    """Plano do nível 1: tampo de grama, paredão e escada. Coordenadas de mapa."""
-    im = vazio(w, h)
+    """Platô em três planos separados: (tampo de grama, paredão, escada). Coordenadas de mapa."""
+    im, face, esc = vazio(w, h), vazio(w, h), vazio(w, h)
     g = grama(w, h, semente, dict(G, base='#8ccd68', claro='#9ad873', escuro='#74ba58', ponta='#bbe98d'))
     n = (ruido(w, 1, 9, semente + 4)[0] * 5 - 2).round().astype(int)
     cantos = lambda x: max(0, 6 - (x - x0)) // 2 + max(0, 6 - (x1 - 1 - x)) // 2
@@ -254,11 +254,11 @@ def plato(w, h, x0, x1, topo, borda, pe, escada, semente):
             elif junta == 1 and dentro < 8: c = '#dcb37c'
             if k > .72 and c not in ('#5f4132', '#6f4d38'): c = {'#c79a66': '#a87a50', '#ad7f52': '#8f6544', '#8a6142': '#704c37', '#dcb37c': '#b98a5a'}[c]
             if y == p - 1: c = '#4a3329'
-            poe(im, x, y, c)
+            poe(face, x, y, c)
         for k, c in enumerate(('#c9f09a', '#6fb455', '#4a8a45', '#33653b')): poe(im, x, b - 2 + k, c)   # beiço de grama
         if x % 5 in (0, 1): poe(im, x, b + 2, '#4a8a45'); poe(im, x, b + 3, '#33653b')
         if x in (x0, x1 - 1):
-            for y in range(t0, p): poe(im, x, y, '#4a3329' if y >= b else '#33653b')
+            for y in range(t0, p): poe(im if y < b else face, x, y, '#4a3329' if y >= b else '#33653b')
         if x in (x0 + 1, x1 - 2):
             for y in range(t0 + 2, b - 2): poe(im, x, y, '#5f9f4c')
     ex0, ex1, ey0, ey1 = escada
@@ -267,14 +267,17 @@ def plato(w, h, x0, x1, topo, borda, pe, escada, semente):
         for x in range(ex0, ex1):
             c = ['#7d6a5c', '#b9a68f', '#d8c8ab', '#d8c8ab', '#eadfc4', '#f7efd9'][k]
             if (x * 3 + (y // 6) * 11) % 23 == 0 and k in (2, 3): c = '#b9a68f'
-            poe(im, x, y, c)
+            poe(esc, x, y, c)
         for a, b in ((ex0 - 4, '#'), (ex1, '#')):
             for i in range(4):
                 c = ['#5c4b43', '#cdbb9d', '#a8967e', '#5c4b43'][i]
                 if (ey1 - 1 - y) % 12 == 0: c = '#5c4b43'
                 if (ey1 - 1 - y) % 12 == 11 and i in (1, 2): c = '#efe4ca'
-                poe(im, a + i, y, c)
-    return im
+                poe(esc, a + i, y, c)
+    # nenhum px em dois planos: o beiço de grama fica por cima da pedra, e a escada abre o vão dela nos dois
+    face[im[..., 3] > 0] = 0
+    im[esc[..., 3] > 0] = 0; face[esc[..., 3] > 0] = 0
+    return im, face, esc
 
 # ---------- casa, muro e miudezas ----------
 def casa():

@@ -24,13 +24,16 @@ class Ctx {
     int(sx, sy, sw, sh, dx, dy, dw, dh);
     if (this.imageSmoothingEnabled) throw new Error('suavização ligada');
     if (sx < 0 || sy < 0 || sx + sw > im.width || sy + sh > im.height) throw new Error('recorte fora da imagem');
-    const kx = dw / sw, ky = dh / sh, {data, width, height} = this.c, s = im.data, mul = this.globalCompositeOperation === 'multiply';
-    if (!mul && this.globalCompositeOperation !== 'source-over') throw new Error('mistura inesperada');
+    const kx = dw / sw, ky = dh / sh, {data, width, height} = this.c, s = im.data, op = this.globalCompositeOperation, mul = op === 'multiply', keep = op === 'destination-in';
+    if (!mul && !keep && op !== 'source-over') throw new Error('mistura inesperada');
     int(kx, ky); this.c.calls++;
+    if (keep && !(kx === 1 && ky === 1 && !dx && !dy && dw >= width && dh >= height)) throw new Error('destination-in só cobrindo o canvas inteiro');
     for (let j = Math.max(0, dy); j < Math.min(height, dy + dh); j++) for (let i = Math.max(0, dx); i < Math.min(width, dx + dw); i++) {
       const a = ((sy + Math.floor((j - dy) / ky)) * im.width + sx + Math.floor((i - dx) / kx)) * 4, b = (j * width + i) * 4;
-      if (!s[a + 3]) continue;
+      if (!s[a + 3]) { if (keep) data.fill(0, b, b + 4); continue; }
+      if (keep) continue;
       if (s[a + 3] !== 255) throw new Error('pixel meio transparente');
+      if (mul && data[b + 3] !== 255) throw new Error('sombra fora da superfície');
       for (let c = 0; c < 3; c++) data[b + c] = mul ? Math.round((data[b + c] * s[a + c]) / 255) : s[a + c];
       data[b + 3] = 255;
     }

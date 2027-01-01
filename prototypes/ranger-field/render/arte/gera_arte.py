@@ -42,9 +42,9 @@ raso = treme(caixa(274, 190, 466, 306, 40) | caixa(250, 218, 320, 276, 26), 51, 
 fundo = treme(caixa(352, 222, 440, 282, 24), 52, 3) & (c.distancia(raso, 14) > 13)
 aguas = [c.agua(W, H, raso, fundo, q, 61) for q in range(4)]
 
-nivel1 = c.plato(W, H, PLATO['x0'], PLATO['x1'], PLATO['topo'], PLATO['borda'], PLATO['pe'],
+tampo, face, escada = c.plato(W, H, PLATO['x0'], PLATO['x1'], PLATO['topo'], PLATO['borda'], PLATO['pe'],
                  (ESCADA['x'], ESCADA['x'] + ESCADA['w'], ESCADA['y'], ESCADA['y'] + ESCADA['h']), 71)
-c.flores(nivel1, [(300, 66, '#ffffff', '#ffd76b'), (307, 74, '#f39ac0', '#fff3b0'), (384, 100, '#ffffff', '#ffd76b')])
+c.flores(tampo, [(300, 66, '#ffffff', '#ffd76b'), (307, 74, '#f39ac0', '#fff3b0'), (384, 100, '#ffffff', '#ffd76b')])
 frente = c.vazio(W, H); mata = c.mata_da_frente(248, 81); frente[H - 40:H, 0:248] = mata
 
 # ---------- grama alta (célula -> variante) ----------
@@ -86,7 +86,9 @@ camadas = [
     dict(id='terra', role='ground', level=0, grid=A.plano(terra)),
     dict(id='agua', role='ground', level=0, frames=[A.plano(a) for a in aguas], frameMs=320),
     dict(id='grama-alta', role='strips', level=0, sprite='grama-alta', pitch=4, rows=[''.join(l) for l in alta]),
-    dict(id='plato', role='ground', level=1, anchorY=PLATO['topo'] + ALTURA, grid=A.plano(nivel1)),
+    dict(id='plato-face', role='face', level=0, anchorY=PLATO['pe'], grid=A.plano(face)),
+    dict(id='escada', role='surface', level=1, ramp='escada-plato', frontY=PLATO['pe'], grid=A.plano(escada)),
+    dict(id='plato-tampo', role='surface', level=1, frontY=PLATO['pe'], grid=A.plano(tampo)),
     dict(id='mata-da-frente', role='foreground', level=0, grid=A.plano(frente)),
 ]
 # grama alta: cada letra tem uma linha para a faixa par e outra para a ímpar; as 4 colunas são o balanço
@@ -137,7 +139,7 @@ for r in range(ROWS):
         if fundo[s].mean() > .5: mat0[r][q] = 'd'
         if alta[r][q] != '.': mat0[r][q] = 't'
         if 18 <= q < 27 and 3 <= r < 7: mat1[r][q] = 'g'; col1[r][q] = '0'
-        if 18 <= q < 27 and 5 <= r < 9: mat0[r][q] = 'p'; col0[r][q] = '1'
+        if 18 <= q < 27 and 3 <= r < 9: mat0[r][q] = 'p'; col0[r][q] = '1'      # o bloco inteiro do platô, da beirada do norte ao pé do paredão
         if q in (21, 22) and 6 <= r < 9: mat0[r][q] = mat1[r][q] = 'e'; col0[r][q] = col1[r][q] = '0'
 def fecha(cel, g=col0):
     for q, r in cel: g[r][q] = '1'
@@ -158,7 +160,7 @@ mapa = dict(
     shades=[dict(id='sombra-do-plato', level=0, sprite='sombra-plato', x=PLATO['x0'], y=PLATO['pe'] - 1)],
     layers=camadas)
 # no contrato, "height" é ao mesmo tempo a altura do mapa em px e o campo de níveis; os níveis ficaram em "elevation" (ver README)
-mapa['elevation'] = dict(levels={'0': 0, '1': ALTURA}, ramps=[dict(id='escada', axis='y', fromLevel=0, toLevel=1, **ESCADA)])
+mapa['elevation'] = dict(levels={'0': 0, '1': ALTURA}, ramps=[dict(id='escada-plato', axis='y', fromLevel=0, toLevel=1, **ESCADA)])
 
 os.makedirs(os.path.join(RAIZ, 'assets'), exist_ok=True)
 Image.fromarray(png).save(os.path.join(RAIZ, 'assets', 'atlas.png'), optimize=True)
@@ -173,5 +175,5 @@ print('tiles', len(A.tiles), 'atlas', png.shape[1], 'x', png.shape[0])
 
 if len(sys.argv) > 1:                                         # prancha rápida, só para conferir a pintura
     v = chao.copy()
-    for im in (terra, aguas[0], nivel1, frente): k = im[..., 3] > 0; v[k] = im[k]
+    for im in (terra, aguas[0], face, escada, tampo, frente): k = im[..., 3] > 0; v[k] = im[k]
     Image.fromarray(v[..., :3]).resize((W * 2, H * 2), 0).save(sys.argv[1]); Image.fromarray(png).save(sys.argv[1] + '.atlas.png')

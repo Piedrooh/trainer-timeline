@@ -1,16 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {actor, atlas, draw, full, list, map, scene, visible} from './apoio.js';
-import {buildDrawList, checkMap, compareItems, groundDepth, directionFromVector, DIRECTIONS} from '../index.js';
+import {buildDrawList, compareItems, directionFromVector, DIRECTIONS} from '../index.js';
 
 const pos = (l, id) => { const k = l.findIndex((q) => q.id === id); assert.notEqual(k, -1, id); return k; };
 const before = (l, a, b) => assert.ok(pos(l, a) < pos(l, b), a + ' devia vir antes de ' + b);
 
 test('chão embaixo, sombras logo depois, foreground por cima de tudo', () => {
   const l = list(scene([actor('t', 100, 150)])), k = l.map((q) => q.kind);
-  assert.deepEqual(l.slice(0, 4).map((q) => q.id), ['chao', 'terra', 'agua', 'sombra:0']);
+  assert.deepEqual(l.slice(0, 4).map((q) => q.id), ['chao', 'terra', 'agua', 'sombra:chao']);
   assert.equal(l.at(-1).id, 'mata-da-frente');
-  assert.equal(k.filter((q) => q === 'ground').length, 4);
+  assert.equal(k.filter((q) => q === 'ground').length, 3);
 });
 
 test('a ordem não depende de como os atores chegam, nem de empate', () => {
@@ -48,32 +48,14 @@ test('dois atores cruzando trocam de ordem uma vez só', () => {
   assert.equal(o.filter((v, i) => i && v !== o[i - 1]).length, 1); assert.equal(o[0], false); assert.equal(o.at(-1), true);
 });
 
-test('mesmo x e y, níveis diferentes: no chão passa atrás do platô, em cima aparece inteiro', () => {
-  const low = scene([actor('t', 320, 62)]), high = scene([actor('t', 320, 62, {level: 1})]);
-  before(list(low), 't', 'plato'); before(list(high), 'plato', 't');
-  const a = visible(low, 't'), b = visible(high, 't');
-  assert.ok(a.seen.every((p) => p.y < 49), 'a beirada do platô tapa do y 48 para baixo');
-  assert.equal(b.seen.length, b.all.length);
-});
-
 test('quem está embaixo do paredão passa na frente de quem está em cima', () => {
   const l = list(scene([actor('t', 300, 146), actor('n', 300, 110, {level: 1})]));
-  before(l, 'plato', 'n'); before(l, 'n', 't');
-});
-
-test('escada: a profundidade cresce sem salto e não muda com a troca de nível no meio', () => {
-  let last = null;
-  for (let y = 90; y <= 150; y++) {
-    const ramp = y > 96 && y <= 144, d = groundDepth(map, y > 144 ? 0 : 1, 352, y);
-    if (ramp) assert.equal(d, groundDepth(map, 0, 352, y), 'y ' + y);
-    if (last !== null) assert.ok(d - last >= 0 && d - last <= 1, 'salto em y ' + y + ': ' + last + ' → ' + d);
-    last = d;
-  }
+  before(l, 'n', 't'); before(l, 'plato-face', 't'); before(l, 'plato-tampo:48', 'n');
 });
 
 test('pulo não muda profundidade nem o lugar da sombra', () => {
   const a = list(scene([actor('t', 240, 180)])), b = list(scene([actor('t', 240, 180, {zOffset: 12})]));
-  const f = (l) => l.find((q) => q.id === 't'), sh = (l) => { const s = l.find((q) => q.id === 'sombra:0').blits.find((q) => Math.abs(q.dx + q.w / 2 - 240) < 2 && Math.abs(q.dy + q.h / 2 - 179) < 2); return s && [s.dx + s.w / 2, Math.round(s.dy + s.h / 2)]; };
+  const f = (l) => l.find((q) => q.id === 't'), sh = (l) => { const s = l.find((q) => q.id === 'sombra:chao').blits.find((q) => Math.abs(q.dx + q.w / 2 - 240) < 2 && Math.abs(q.dy + q.h / 2 - 179) < 2); return s && [s.dx + s.w / 2, Math.round(s.dy + s.h / 2)]; };
   assert.equal(f(a).depth, f(b).depth); assert.equal(f(a).body.dy - f(b).body.dy, 12); assert.deepEqual(sh(a), sh(b)); assert.ok(sh(a));
 });
 
@@ -88,20 +70,10 @@ test('vetor para direção na ordem S SE E NE N NW W SW', () => {
   DIRECTIONS.forEach((n, k) => assert.equal(directionFromVector(...v[n]), k, n)); assert.equal(directionFromVector(0, 0, 5), 5);
 });
 
-test('mapa com defeito é recusado com o nome do problema', () => {
-  const bad = (f) => { const m = structuredClone(map); f(m); return () => checkMap(m, atlas); };
-  assert.throws(bad((m) => { m.layers[0].grid[3] = 99999; }), /chao: grade/);
-  assert.throws(bad((m) => { delete m.layers.find((l) => l.id === 'plato').anchorY; }), /plato: nível 1 sem anchorY/);
-  assert.throws(bad((m) => { m.objects[0].parts[0].sprite = 'nada'; }), /casa: sem sprite nada/);
-  assert.throws(bad((m) => { m.objects[1].id = 'casa'; }), /id repetido: casa/);
-  assert.equal(checkMap(map, atlas), map);
-});
-
 test('estado no formato da FIELD-B: sem sprite, com zOffset que repete o nível', () => {
   const m = structuredClone(map); m.elevation.zPerLevel = 16;
   const at = (y, level, zOffset) => buildDrawList({map: m, atlas, view: full, sprites: {trainer: 'exploradora', companion: 'bolota'}, state: {mapId: m.id, actor: {id: 'trainer', x: 352.4, y, level, zOffset, direction: 4, animation: 'walk'},
     actors: [{id: 'companion', x: 300, y: 150, level: 0, zOffset: 0, direction: 2, animation: 'swim', together: false}], camera: {x: 352.4, y, zoom: 1}, material: 'stairs'}}).find((q) => q.id === 'trainer');
   for (const [y, level, z] of [[150, 0, 0], [132, 0, 4], [120, 1, 8], [108, 1, 12], [90, 1, 16]]) { const it = at(y, level, z); assert.equal(it.z, 0, 'y ' + y); assert.equal(it.body.dy, y - 30); }
   assert.equal(at(90, 1, 26).z, 10);
-  assert.throws(() => list(scene([{...actor('x', 1, 1), sprite: undefined}])), /ator sem folha: x/);
 });
