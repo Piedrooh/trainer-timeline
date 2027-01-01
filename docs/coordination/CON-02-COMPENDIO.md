@@ -1,6 +1,6 @@
 # CON-02 — Compêndio do Rancho: prévia visual
 
-**Status:** concept aprovado para implementação em 01/01/2027; desenvolvimento em branch isolada. Não implementado na main, publicação não autorizada. Base consultada `3cdc016adb3e18d38e387a925176a45fe54b4476`; preservar o trabalho atual de Diário, Expedições e Dojo.
+**Status:** primeiro recorte implementado/testado em branch isolada `codex/con-02-compendio` (`40eed6383d5ad84eea25ff7662cd6ba9402f96e9`). Em 01/01/2027, o mantenedor pediu priorizar a expansão das Expedições antes de retomá-lo. Adiado, sem integração na main/sem publicação. Base consultada `3cdc016adb3e18d38e387a925176a45fe54b4476`; preservar o trabalho atual de Diário, Expedições e Dojo.
 
 ## Objetivo
 
