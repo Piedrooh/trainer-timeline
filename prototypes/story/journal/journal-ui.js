@@ -114,6 +114,7 @@ export function mountJournalUI(root, {journal, command, places = {}, onOpenChang
     corpo.textContent = '';
     const linhas = visto[aba];
     caixa.classList.toggle('sem-lista', visto.fora || !linhas.length);
+    caixa.classList.toggle('sem-nada', visto.fora || !ABAS.some((x) => visto[x.id].length));
     if (visto.fora) diz(el('p', 'jq-vazio', corpo), 'Missões indisponíveis agora.');
     else if (!linhas.length) diz(el('p', 'jq-vazio', corpo), ABAS.find((a) => a.id === aba).vazia);
     else for (const g of GRUPOS) {

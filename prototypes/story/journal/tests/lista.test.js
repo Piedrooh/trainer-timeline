@@ -47,6 +47,13 @@ test('vazio e indisponível dizem isso, sem botão', async () => {
   assert.equal(fora.corpo(), 'Missões indisponíveis agora.'); assert.deepEqual(fora.botoes(), []);
 });
 
+test('a folha só encolhe quando não há missão em nenhuma das abas', () => {
+  const encolhe = (s) => /\bsem-nada\b/.test(s.um('.jq').className);
+  const so = solto(diario([], [linha('a')]));
+  for (const aba of ['História', 'Side Quests']) { so.acha(aba).click(); assert.equal(encolhe(so), false, aba); }
+  assert.equal(encolhe(solto(diario())), true); assert.equal(encolhe(solto(null)), true);
+});
+
 test('journal torto, vazio ou que falha vira lista indisponível', () => {
   for (const j of [null, undefined, {}, {session: 's1'}, {session: 7, main: [], side: []}, () => { throw new Error('caiu'); }]) assert.equal(solto(j).corpo(), 'Missões indisponíveis agora.');
   const s = solto(() => { throw new Error('caiu'); }); assert.equal(s.erros.length, 1);
