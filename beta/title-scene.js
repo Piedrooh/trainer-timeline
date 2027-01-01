@@ -31,7 +31,7 @@ const TALL=[
  {home:[562,264],bounds:[536,246,608,282]},
  {home:[632,280],bounds:[604,268,668,284]},
 ];
-const isTall=()=>login.clientWidth/login.clientHeight<.8;
+const isTall=()=>login.clientWidth/login.clientHeight<=.95; // celular dobrável aberto também é em pé
 // Em celular baixo quase não sobra chão entre a casa e a placa: ali eles podem passar na frente da parede, sempre com os pés no chão.
 const FRONT=236;
 // Com a casa inteira no alto da tela, a placa cobre parte do caminho: os visitantes ficam entre a casa e ela.
@@ -45,7 +45,10 @@ const above=f=>f>=284?TALL:f<FRONT?[
  {home:[556,f-18],bounds:[530,190,584,f]},
 ];
 let floor=284;
-const pick=()=>isTall()?above(floor):login.clientHeight<520?SHORT:WIDE;
+// edge: até onde a tela mostra o campo; quem andava na ponta direita saía de vista em tela menos larga.
+let edge=768;
+const trim=l=>l.map(z=>{const b=z.bounds.slice();b[2]=Math.min(b[2],edge-12);return {home:[Math.min(z.home[0],b[2]-4),z.home[1]],bounds:b};}).filter(z=>z.bounds[2]-z.bounds[0]>=24);
+const pick=()=>trim(isTall()?above(floor):login.clientHeight<520?SHORT:WIDE);
 let ZONES=pick();
 // Independent local reserve, used only for unfilled slots if the public catalog is slow/offline.
 const FALLBACK=[[1,"bulbasaur",0,0,40,40,[4,4,4,4,4,4]],[4,"charmander",240,0,32,32,[6,8,6,8]],[7,"squirtle",368,0,32,32,[12,8,12,8]],[10,"caterpie",496,0,32,32,[10,10,10]],[16,"pidgey",592,0,32,32,[6,4,4,4,4]],[37,"vulpix",752,0,32,40,[6,4,4,4,6]],[39,"jigglypuff",0,320,32,40,[6,4,4,4,6]],[52,"meowth",160,320,24,32,[6,10,6,10]],[133,"eevee",256,320,40,48,[4,4,4,4,6,2,2]],[152,"chikorita",536,320,24,32,[8,10,8,10]]];
@@ -56,9 +59,16 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 function layout(rebuild=true){const w=login.clientWidth,h=login.clientHeight;if(!w||!h)return;const portrait=isTall(),s=Math.ceil(Math.max(w/768,h/480)),fit=(v,min)=>Math.round(Math.max(min,Math.min(0,v)));
  const sign=login.querySelector('.login-logo').getBoundingClientRect().top-login.getBoundingClientRect().top;
  const x=portrait?Math.round(w/2-568*s):fit(Math.min((w-768*s)/2,w-672*s),w-768*s),y=portrait?Math.max(h-480*s,6-53*s,Math.round((h-480*s)*.15-31*s)):fit(Math.min((h-480*s)*.24,h-322*s),h-480*s);
- const f=portrait?Math.min(284,Math.floor((sign+12-y)/s)):284,moved=f!==floor;floor=f;const zones=pick();if(portrait&&moved||zones.length!==ZONES.length||!portrait&&zones!==ZONES){ZONES=zones;if(active&&rebuild)play();}
+ const chao=(sign-y)/s; // onde sobra espaço, os pés param antes da placa; em tela baixa, encostam no arco dela
+ floor=portrait?Math.max(190,Math.min(284,Math.floor(chao>FRONT+6?chao:chao+12/s))):284;edge=Math.floor((w-x)/s);const zones=pick();if(JSON.stringify(zones)!==JSON.stringify(ZONES)){ZONES=zones;if(active&&rebuild){if(portrait===wasPortrait&&states.some(a=>a.assigned))settle();else play();}}
+ wasPortrait=portrait;
  scene.style.transform='translate('+x+'px,'+y+'px) scale('+s+')';}
-let generation=0,active=false,states=[],raf=0,last=0;
+// A barra do navegador que abre ou fecha só muda o espaço: os mesmos visitantes continuam, sem novo sorteio.
+function settle(){
+ states.slice(ZONES.length).forEach(a=>a.el.remove());states.length=Math.min(states.length,ZONES.length);
+ states.forEach((a,i)=>{a.zone=ZONES[i];if(!a.s)return;a.path=[];a.stuck=0;if(!a.assigned||!safe(a,a.x,a.y)){a.assigned=false;place(a,[a.x,a.y]);}a.el.classList.toggle('ready',a.assigned);render(a);});
+}
+let generation=0,active=false,wasPortrait=isTall(),states=[],raf=0,last=0;
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(layout).observe(login);
 login.querySelector('.login-logo').addEventListener('load',layout);
 function visible(){return !login.hidden&&login.getClientRects().length>0;}

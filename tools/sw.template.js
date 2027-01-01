@@ -34,7 +34,12 @@ self.addEventListener('fetch',function(e){
   // O beta usa autenticação e gravação privadas; nunca cachear sua interface pelo SW legado.
   // Sem internet, quem abre o app do beta vê uma página do rancho em vez do erro do navegador.
   if(rel==='beta'||rel.startsWith('beta/')){
-    if(e.request.mode==='navigate')e.respondWith(fetch(e.request).catch(function(){return caches.match('beta-sem-internet.html').then(function(r){return r||Response.error();});}));
+    // sem internet, ou se ela não responder em 6 segundos, a página com "Tentar de novo"; antes disso o app ficava com a tela vazia
+    if(e.request.mode==='navigate')e.respondWith(new Promise(function(ok){
+      var t,pagina=function(){return caches.match('beta-sem-internet.html');};
+      t=setTimeout(function(){pagina().then(function(r){if(r)ok(r);}).catch(function(){});},6000);
+      fetch(e.request).then(function(r){clearTimeout(t);ok(r);},function(){clearTimeout(t);pagina().then(function(r){ok(r||Response.error());},function(){ok(Response.error());});});
+    }));
     return;
   }
   var page=e.request.mode==='navigate'||rel.slice(-5)==='.html'||rel===''||rel.slice(-1)==='/';

@@ -107,6 +107,8 @@ async function main(){
  const link=(...u)=>adapter({authProvider:async()=>who(...u),config:server.config,fetch:server.fetch,getSpecies:async()=>catalog,linked:new Set([sum])}).linked();
  assert.equal(await link(' Dono@Example.com ',true),true);assert.equal(await link('dono@example.com',false),false);assert.equal(await link('outra@example.com',true),false);assert.equal(await link('',true),false);
  assert.equal(await make(auth('a')).linked(),false,'conta comum não é vinculada');
+ {const stuck=adapter({authProvider:async()=>auth('a'),config:server.config,fetch:()=>new Promise(()=>{}),getSpecies:async()=>catalog,readTimeout:40});
+  await assert.rejects(stuck.listCards(),e=>e.code==='network-timeout','leitura travada vira erro em vez de esperar para sempre');}
  console.log('PASS: 521 residents, pagination, strict per-UID paths, two accounts, update/delete, staging failure rollback, missing PMD flag, account-switch invalidation, signed-out block, linked account');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

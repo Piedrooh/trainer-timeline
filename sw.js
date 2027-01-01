@@ -2,7 +2,7 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-8d9087ab30',IMG='tt-img-1',PMD='tt-pmd-1';
+var CACHE='tt-4ff8457336',IMG='tt-img-1',PMD='tt-pmd-1';
 var FILES=[
 "./",
 "app.js",
@@ -89,7 +89,7 @@ var FILES=[
 "tt.f4611789.ranch.js",
 "velocidade.json"
 ];
-var MARCAS={"app.js":["f6192425","182c0a3a"],"beta-data.js":["0041b991","bb75c1cf"],"beta-ranch-ui.css":["e97b5a5e","7b06eefd"],"dojo/entrada.js":["affacd5c","dbfad185"],"dojo/tela.js":["32e9f41a","0d4726a9"],"dojo/treino-regras.js":["24ceb7d7","b597abc1"],"expedicoes/expedicoes.css":["259c16af","a1d21f85"],"expedicoes/expedicoes.js":["8e511af7","6ba59dfd"],"expedicoes/explorar.css":["a8034ca2","22fee7dd"],"expedicoes/explorar.js":["e1a3bf02","e218ba90"],"fb.js":["e88ccb4d","cbc5d54c"],"ficha/ficha.css":["f98bbd03","555970f7"],"ficha/ficha.js":["2ed1ac89","15b2dc8e"],"fit.js":["e158dc1a","e9f50964"],"jornada.css":["7faac934","5df06b1a"],"mapa-reserva/mapa.css":["f1567d2c","fe5a9095"],"mapa-reserva/mapa.js":["1275509d","713f8e13"]};
+var MARCAS={"app.js":["f6192425","182c0a3a"],"beta-data.js":["506931fc","3ac95bfa"],"beta-ranch-ui.css":["e97b5a5e","7b06eefd"],"dojo/entrada.js":["affacd5c","dbfad185"],"dojo/tela.js":["43cf44df","89dfe2d6"],"dojo/treino-regras.js":["24ceb7d7","b597abc1"],"expedicoes/expedicoes.css":["259c16af","a1d21f85"],"expedicoes/expedicoes.js":["8e511af7","6ba59dfd"],"expedicoes/explorar.css":["a8034ca2","22fee7dd"],"expedicoes/explorar.js":["e1a3bf02","e218ba90"],"fb.js":["e88ccb4d","cbc5d54c"],"ficha/ficha.css":["f98bbd03","555970f7"],"ficha/ficha.js":["2ed1ac89","15b2dc8e"],"fit.js":["e158dc1a","e9f50964"],"jornada.css":["7faac934","5df06b1a"],"mapa-reserva/mapa.css":["f1567d2c","fe5a9095"],"mapa-reserva/mapa.js":["1275509d","713f8e13"]};
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){
     // Prioritize app shell, then download the remaining offline pages in small batches.
@@ -119,7 +119,12 @@ self.addEventListener('fetch',function(e){
   // O beta usa autenticação e gravação privadas; nunca cachear sua interface pelo SW legado.
   // Sem internet, quem abre o app do beta vê uma página do rancho em vez do erro do navegador.
   if(rel==='beta'||rel.startsWith('beta/')){
-    if(e.request.mode==='navigate')e.respondWith(fetch(e.request).catch(function(){return caches.match('beta-sem-internet.html').then(function(r){return r||Response.error();});}));
+    // sem internet, ou se ela não responder em 6 segundos, a página com "Tentar de novo"; antes disso o app ficava com a tela vazia
+    if(e.request.mode==='navigate')e.respondWith(new Promise(function(ok){
+      var t,pagina=function(){return caches.match('beta-sem-internet.html');};
+      t=setTimeout(function(){pagina().then(function(r){if(r)ok(r);}).catch(function(){});},6000);
+      fetch(e.request).then(function(r){clearTimeout(t);ok(r);},function(){clearTimeout(t);pagina().then(function(r){ok(r||Response.error());},function(){ok(Response.error());});});
+    }));
     return;
   }
   var page=e.request.mode==='navigate'||rel.slice(-5)==='.html'||rel===''||rel.slice(-1)==='/';
