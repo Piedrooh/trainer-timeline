@@ -182,7 +182,7 @@ function botoes(){
  const bt=(a,x,y,r,filho,tecla,nome,cor)=>{const n=no('button','bt');n.dataset.a=a;n.tabIndex=-1;n.setAttribute('aria-label',nome);Object.assign(n.style,{left:x0+x*K+'px',top:y0+y*K+'px',width:r*2*K+'px',height:r*2*K+'px'});if(cor)n.style.setProperty('--c',cor);const cd=no('i','cd');filho.classList.add('ds');n.append(filho,cd);if(pc)n.append(no('b','kb',tecla));
   n.addEventListener('pointerdown',e=>{e.preventDefault();if(a==='soco')segura=true;pede(a);});for(const k of ['pointerup','pointercancel','pointerleave'])n.addEventListener(k,()=>{if(a==='soco')segura=false;});hud.append(n);BT.push({a,n,cd,q:-1,on:false});return n;};
  const so=bt('soco',0,0,42,folhinha('baloes',16,16,5,4,3,208,128),'J','Golpe');const elo=no('span','elo');elo.append(no('i'),no('i'),no('i'));so.append(elo);BT[0].elo=elo;BT[0].e=-1;bt('dash',-88,18,32,folhinha('corrida',16,20,0,0,2,32,20),'Espaço','Esquivar');
- const pos=DEIT||pc?[[-178,-6],[-164,-68],[-116,-108],[-52,-116]]:[[-144,-84],[-100,-116],[-48,-128],[8,-116]];
+ const pos=DEIT||pc?[[-178,-6],[-164,-68],[-116,-108],[-52,-122]]:[[-144,-84],[-100,-116],[-48,-128],[8,-116]];
  b.p[0].moves.forEach((m,i)=>{const M=D.moves[m.key],n=bt(i,pos[i][0],pos[i][1],25,icone(m.key),i+1,NOME(m.key),COR[M.type]);n.title=NOME(m.key);n.append(no('span','no',NOME(m.key)));
   const e=M.category==='status'?1:E.effectiveness(M.type,b.p[1].types,D);if(e!==1)n.append(no('b','ef'+(e<1?' mal':''),e>1?'▲':'▼'));});visto=chaveBt();
 }
@@ -209,11 +209,11 @@ function sugestoes(){const l=X.moradores.map(m=>m.id).filter(id=>id!==eu),aqui=n
 const outros=()=>D.species[eu].learnset.map(q=>q.id).filter(k=>D.moves[k]&&!meu().includes(k));
 /* golpe na cor do tipo, com desenho e nome */
 function ficha(k,acao,nome){const n=no('button','gp'),M=D.moves[k];n.style.setProperty('--c',COR[M.type]);n.append(icone(k),no('span','',M.name));n.setAttribute('aria-label',nome||M.name);if(acao)n.addEventListener('click',acao);else n.disabled=true;return n;}
-/* nome comprido (Flamethrower) diminui até caber, sem quebrar no meio */
-function encaixa(n){n.querySelectorAll('.gp span').forEach(s=>{s.style.fontSize='';const k=s.clientWidth/s.scrollWidth;if(k<1)s.style.fontSize=Math.max(8.5,Math.floor(parseFloat(getComputedStyle(s).fontSize)*k*10)/10)+'px';});}
+/* nome comprido (Flamethrower, Hydrargyros) diminui até caber, sem quebrar no meio */
+function encaixa(n){const l=[...n.querySelectorAll('.gp span,.f .nm,.lu>.nm')];for(const s of l){s.style.fontSize='';s.classList.remove('parte');}const k=l.map(s=>[s,s.clientWidth/s.scrollWidth]).filter(q=>q[1]<1).map(([s,q])=>[s,parseFloat(getComputedStyle(s).fontSize)*q]);for(const [s,t] of k){s.style.fontSize=Math.max(9,Math.floor(t*10)/10)+'px';if(t<9)s.classList.add('parte');}}
 function escolha(){
  tela='escolha';sub=false;b=null;solta();fx=[];const n=painel('Contra quem?','esc',false),{s,l}=sugestoes(),fs=no('div','fs');const cara=id=>lacos[id]&&lacos[id][0]==='rival'?['Determined']:lacos[id]&&lacos[id][0]==='amigo'?['Happy']:['Normal'];
- const q=no('div','eu'),quem=no('button','quem'),gs=no('div','gs'),muda=outros().length>0;quem.append(retrato(eu,['Determined']),no('span','nm',POR.get(eu).nome));quem.setAttribute('aria-label',`Seu Pokémon: ${POR.get(eu).nome}. Trocar`);
+ const q=no('div','eu'),quem=no('button','quem'),gs=no('div','gs'),muda=outros().length>0;const nm=no('span','nm');nm.append(no('b','',POR.get(eu).nome));quem.append(retrato(eu,['Determined']),nm);quem.setAttribute('aria-label',`Seu Pokémon: ${POR.get(eu).nome}. Trocar`);
  if(l.length)quem.addEventListener('click',()=>grade('Quem vai treinar?',X.moradores.map(m=>m.id),id=>{eu=id;pedeLacos();escolha();},()=>['Normal'],false));else quem.classList.add('so');
  meu().forEach((k,i)=>gs.append(ficha(k,muda&&(()=>troca(i)),muda?`Trocar ${NOME(k)}`:NOME(k))));q.append(quem,gs);
  if(!l.length)fs.append(cartao(eu,['Determined'],()=>comeca(eu,true),false));s.forEach(id=>fs.append(cartao(id,cara(id),comeca)));
@@ -224,7 +224,7 @@ function grade(titulo,l,acao,cara,marca=true){sub=true;const n=painel(titulo,'su
  /* rosto só de quem está à vista: um rancho pode ter centenas */
  const ver=typeof IntersectionObserver==='function'?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){ver.unobserve(e.target);poeRosto(e.target,e.target.dataset.id,JSON.parse(e.target.dataset.cara));}}),{root:q,rootMargin:'120px'}):null;
  for(const id of ord){const r=no('span','ro');r.dataset.id=id;r.dataset.cara=JSON.stringify(cara(id));const f=cartao(id,null,acao,marca,r);if(!marca&&id===eu)f.classList.add('ja');q.append(f);if(ver)ver.observe(r);else poeRosto(r,id,cara(id));}
- n.append(q);botaoSai(n);}
+ n.append(q);botaoSai(n);encaixa(n);}
 let sub=false;
 function troca(i){sub=true;const l=meu().slice(),n=painel('No lugar de '+NOME(l[i]),'sub'),q=no('div','gs gt');for(const k of outros())q.append(ficha(k,()=>{l[i]=k;golpes[eu]=l;escolha();}));n.append(q);botaoSai(n);encaixa(n);}
 function comeca(id,esp){
@@ -239,10 +239,10 @@ function linha(txt,de,ate,tipo,ic){const n=no('div','lin '+tipo),r=no('div','bar
 let quadroFim=null;
 function registra(){const v=b.result.winner;quadroFim={luta:0,eu,rival,volta:null,linhas:null};if(espelho)return;quadroFim.luta=++lutas;X.manda({type:'pokeranch-dojo-resultado-v1',luta:lutas,vencedor:b.p[v].key,perdedor:b.p[1-v].key,rounds:b.rounds()});}
 function fim(){
- tela='fim';solta();segurar(500);const v=b.result.winner,a=b.p[v],o=b.p[1-v],n=painel(a.name+' venceu','fim'),l=no('div','venc'),f=(p,c,k)=>{const q=no('div','lu '+k+(p.side?' d':' e'));q.append(retrato(p.key,c),no('span','',p.name));return q;},t=lacos[rival]&&lacos[rival][0];
+ tela='fim';solta();segurar(500);const v=b.result.winner,a=b.p[v],o=b.p[1-v],n=painel(a.name+' venceu','fim'),l=no('div','venc'),f=(p,c,k)=>{const q=no('div','lu '+k+(p.side?' d':' e'));q.append(retrato(p.key,c),no('span','nm',p.name));return q;},t=lacos[rival]&&lacos[rival][0];
  l.append(f(b.p[0],v===0?['Joyous','Happy']:['Determined'],v===0?'g':''),t==='amigo'?laco(2):espada(2),f(b.p[1],v===1?['Joyous','Happy']:['Determined'],v===1?'g':''));
  const linhas=no('div','lins'+(espelho?' so':'')),bs=no('div','bs'),bt=(txt,fn)=>{const q=no('button','',txt);q.addEventListener('click',fn);bs.append(q);return q;};const de=bt('De novo',()=>comeca(rival,espelho));bt('Outro',()=>escolha());bt('Sair',()=>X.manda({type:'pokeranch-dojo-close-v1'}));
- n.append(l,linhas,bs);if(TECLADO())de.focus({preventScroll:true});if(quadroFim){quadroFim.linhas=linhas;pintaLinhas();}
+ n.append(l,linhas,bs);encaixa(n);if(TECLADO())de.focus({preventScroll:true});if(quadroFim){quadroFim.linhas=linhas;pintaLinhas();}
 }
 function gravou(m){const q=quadroFim;if(!q||m.luta!==q.luta||!Array.isArray(m.depois))return;if(eu===q.eu)lacos[q.rival]=m.depois;q.volta=m;pintaLinhas();}
 /* amizade com você em corações, como na Ficha; a relação entre os dois em barra */

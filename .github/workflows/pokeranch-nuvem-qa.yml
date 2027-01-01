@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [joy-em-peB0, joy-em-peB1, joy-em-peB2, joy-em-peB3, joy-em-peB4, joy-em-peM0, joy-em-peM1, joy-em-peM2, joy-em-peM3, joy-em-peM4, joy-pequenoB0, joy-pequenoB1, joy-pequenoB2, joy-pequenoB3, joy-pequenoB4, joy-pequenoM0, joy-pequenoM1, joy-pequenoM2, joy-pequenoM3, joy-pequenoM4]
+        parte: [geral, passeio-pe, passeio-deitado, passeio-pc, passeio-noite, evoluir, regras, dojo, nuvem, vinculada, persistencia, navegador, avisos, mj-em-pe, mj-deitado, mj-pequeno, mj-resto, joy-em-peB0, joy-em-peB1, joy-em-peB2, joy-deitado, joy-pequenoB0, joy-pequenoB1, joy-pequenoB2, zoom-em-pe, zoom-deitado, zoom-pequeno, som, calmo, quadros, trocaM]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -50,7 +50,7 @@ jobs:
             som) node $O/sound-browser.cjs;;
             calmo) node $O/reduced-motion.cjs;;
             quadros) ROSTER=100 node $O/performance-browser.cjs;;
-            troca) VELHA="$RUNNER_TEMP/base-main" node $O/upgrade-browser.cjs;;
+            trocaM) VELHA="$RUNNER_TEMP/base-main" node $O/upgrade-browser.cjs;;
             mj-*) SO="${P#mj-}" node $O/modo-jogo-browser.cjs;;
             joy-*) S="${P#joy-}"; case "$S" in *M?) export RAIZ="$RUNNER_TEMP/base-main";; esac; SO="${S%[BM]?}" node $O/modo-jogo-joystick.cjs;;
             zoom-*) SO="${P#zoom-}" node $O/modo-jogo-zoom.cjs;;

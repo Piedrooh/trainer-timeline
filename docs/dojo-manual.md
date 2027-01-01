@@ -52,3 +52,9 @@ Jogadores simulados, 400 lutas cada: quem só ataca vence perto de 4 em 10, quem
 - A tela usa as cores da Ficha e do Diário (`--papel`, `--tinta`, `--verde`) e o laranja da bandeira do Dojo para o Golpe e para o rival. Golpe com nome é uma ficha na cor do tipo (`ficha`), com o símbolo do tipo dos jogos (Bruno, 31/12: "pega uma sprite do tipo, dos jogos mesmo"): `img/reserva/fx/tipos-*.webp`, os 18 de Sword e Shield, do acervo PokeAPI/sprites. Na luta o nome aparece embaixo do botão, porque dois golpes do mesmo tipo têm o mesmo símbolo. O nome diminui até caber (`encaixa`).
 - Vida em verde, amarelo e vermelho; três bolinhas sobre o Golpe mostram a sequência; a amizade com você aparece em cinco corações, como na Ficha.
 - `treino.js` virou `entrada.js` e `treino-tela.js` virou `tela.js`: o app instalado guarda os .js pelo nome, e a página nova não funciona com os antigos.
+
+## Revisão da tela nova (31/12, à noite)
+- Apelido comprido não quebra mais no meio da palavra (Hydrargyros) nem passa por baixo do ×: ele diminui até caber, e só quebra quando não há outro jeito.
+- Os nomes dos golpes ficam em uma linha e não encostam um no outro, mesmo os mais longos.
+- No tablet em pé o painel fica do tamanho de um painel, no meio, em vez de esticar de ponta a ponta.
+- App instalado: conferido que quem está com a versão anterior guardada abre a nova sem erro, antes e depois de recarregar, e também sem internet.
