@@ -298,3 +298,6 @@ Midas gostou da direção de levar lembranças das expedições para o rancho e 
 
 ### CON-19 — Main Story e Side Quests (01/01, 12h52 BRT)
 A pedido de Midas: [CON-19 — Main Story & Side Quests](CON-19-MAIN-STORY-SIDE-QUESTS.md). Estrutura inspirada em Ranger, campanha original por capítulos/missões, narrativa de NPCs recorrentes, objetivos e consequências de exploração, quests opcionais independentes. Não bloquear o loop cozy nem os 13 habitats. Depende da engine CON-18, multi-quest V2 e capítulos/mapas aprovados. Próximo concept: arco central, capítulos e elenco, seguido de missão piloto após alinhamento. Sem nova implementação/deploy autorizado.
+
+
+**01/01, 13h08 BRT — FIELD-05 / engine comum ao rancho:** Midas pediu aproveitar a tecnologia Ranger estudada também no próprio rancho, considerando a população de Pokémon. [CON-18, FIELD-05](CON-18-MOTOR-CAMPO-RANGER.md#field-05--aplicar-a-tecnologia-ao-próprio-rancho-decisão-midas-0101-13h08-brt) define migração futura gradual por habitat, preservar 13 mapas, identidade/contas/Natures/rotinas, todas as espécies/formas elegíveis, performance sem cap artificial e rollback. Priorizar prova de campo e validação antes de mudar jogo publicado. Não reescrever core durante FIELD-A/B/C; a implementação e publicação serão etapas aprovadas separadamente.
