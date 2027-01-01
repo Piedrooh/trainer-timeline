@@ -159,3 +159,8 @@ Registro em 31/12/2026, ampliado em 01/01/2027. O mantenedor pediu o planejament
 ## 01/01/2027 — Conceito da primeira campanha
 
 Mantenedor autorizou iniciar o concept. [Concept 01 — O Arquivo das Três Relíquias](CON-04-07-ARQUIVO-TRES-RELIQUIAS.md) detalha seis capítulos, três ramos em ordem livre, quatro dungeons (incluindo uma inédita), recompensas/acessos, quests secundárias e critérios. Aguardar feedback conceitual antes de implementar. Não duplicar trabalho nem retomar candidatos rejeitados. Frontes e contratos serão definidos antes da implementação.
+
+
+### Revisão 01/01/2027 — dungeon piloto aprofundada
+
+Mantenedor considerou o Concept 01 (Arquivo das Três Relíquias) simples demais. **Nova prioridade de concept:** [Concept 02 — Gruta da Nascente: As Profundezas](CON-07-GRUTA-PROFUNDEZAS.md) — três profundezas, rotas opcionais, campanha de quests interligadas, encontros de ação, elite, boss de fases, checkpoints e recompensas que desbloqueiam novo destino. Concept 01 preservado como histórico, não aprovado; não iniciar sua implementação. O concept 02 está em revisão; nenhuma autorização de implementação/merge/deploy. Após validação, executar piloto B1 antes de escalar dungeon e outros arcos; CON-02 Compêndio permanece adiado. Antes de paralelizar, alinhar contratos/arquivos entre Dot/Codex e Duet.
