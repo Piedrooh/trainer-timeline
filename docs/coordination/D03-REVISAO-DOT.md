@@ -1,0 +1,23 @@
+# D03 — revisão Dot da UI de diálogos e quests (01/01/2027)
+
+Entrega [D03 README](https://github.com/Piedrooh/trainer-timeline/blob/96a17c488743d87fe34cea58ab4ecc4fd569f5c1/prototypes/ilha/ui/README.md), SHA 96a17c488743d87fe34cea58ab4ecc4fd569f5c1. Comparação base bf9b922a05bc4eacc16721989d9de68c0ccf83c0: 4 commits, 14 arquivos novos apenas em prototypes/ilha/ui, nenhum arquivo runtime alterado. 
+**Status:** conceito de interface entregue, revisão independente em andamento. Midas considerou gráficos e montagem do mapa provisório fracos; confirmou tratar-se de prévia de UI. Não reaproveitar mock de mapa/arte como versão final: D02 e QA visual real definem a área. 
+A preview contém referências e SVGs com imagens incorporadas de assets já existentes no repo, fontes e personagens provisórios; não há som. Dois sprites de NPC sem origem exata registrada: substituir por assets com proveniência confirmada antes de produção. Não publicar conteúdo novo da biblioteca Ranger privada; sem merge/deploy.
+
+## Sete pontos de contrato e decisão Dot
+1. **Fechamento do diálogo:** é evento efêmero da UI, nunca um evento de quest. Manter onIntent limitado aos nove tipos. Acrescentar callback opcional `onModalChange({mode,previousMode,dialogueId?,reason?})` ao mount; só emitir transição efetiva, não cada render. Em fechamento pelo jogador/host, notificar id para host limpar apenas a conversa correspondente. Cada abertura recebe ID novo. Escolha da resposta emite intenção uma vez, fechamento puro não avança progresso. 
+2. **Movimento:** `data-ilha-ui` pode fornecer diagnóstico e fallback. Host governa movimento/câmera e zera teclas/joystick mantidos ao entrar/sair de fala ou ganho; sem ficar andando após modal. Em diário, movimento pode continuar se acesso/controles permanecem coerentes; não permitir transição involuntária enquanto houver foco em botão. Somente uma instância ativa por sessão/documento, destroy obrigatório ao sair/trocar conta. 
+3. **Diálogo começa vs termina:** registrar etapa de diálogo quando host confirma a interação significativa (ex.: escolha explícita "O que você viu?" após aceite, ou relatar ao pesquisador depois de restaurar). Não exigir leitura de todos os caracteres, mas abrir conversa inicial antes de accept não é fato de missão, nem conversa casual em quest concluída. Fechar/reabrir não gera crédito extra.
+4. **Aceitar e ouvir pista:** pedidos separados, ambos NPC pescador. Host valida mapa, distância e estado e entrega o conteúdo de diálogo apropriado; D01 recusa etapa antes de aceitar, UI pode mostrar NPC antes da aceitação sem chamar reducer.
+5. **Pause/resume/abandon:** targetId `ilha-farol` conforme decisão D01. Pausar mantém passos, saída da ilha não abandona. Abandon requer confirmação, nova tentativa usa run id fresco.
+6. **Título/recompensa/avisos:** host combina snapshot de D01 com catálogo/contexto e imagens locais de origem validada; UI recebe `quest` completa, detalhes e aviso opcional. Não usar imagem src arbitrária de input externo; allowlist local. Recompensa visual só após commit real; montar com snapshot já pago não reanima. Ao trocar conta/run, destroy/remount ou baseline explícita por scope/run; não confundir transição de outro usuário.
+7. **Refazer missão abandonada:** host abre novo run por D01 restartQuestSession, somente ação explícita de jogador. Mock pode reiniciar como disponível, não é regra real de persistência. Não reiniciar completed (recompensa única).
+
+## Verificações de integração
+- Modal lifecycle: fechar via última linha, Esc, resposta sem intenção, escolha com intenção, cancelamento host, destroy, troca de conta. Nada de fact inventado; host limpa diálogo correspondente. Foco volta ao controle correto.
+- Testar tecla/joystick mantida enquanto dialogue abre, repetição, double click, render repetido do mesmo diálogo, e rejeição do host. Não reabrir diálogo antigo por causa de clique suprimido.
+- Verificar mudança de escopo A→B mesma questId diferindo em rewardClaimed: render sem grant não deve festejar recompensa do outro jogador. UI isolada por account/run; testar reabrir snapshot pago.
+- Integração com D01 depende de R1 e com D02 depende de mapa/alvos definidos; não reutilizar mock host como lógica real. A UI original de mapa renderiza apenas entidades, targets, controles.
+- Confirmar preview em browser desktop/mobile com teclado, touch real, leitor de tela, orientação, foco e clipping depois de juntar mapa real. Não confundir screenshots estáticos ou DOM simulado com playtest Android.
+
+Resultado dos testes independentes será acrescentado em seguida. Nenhum merge ou deploy.
