@@ -50,3 +50,8 @@ python guardian_gameplay_analysis.py /private/Guardian-Gameplay
 - Não copiar o executável, disassembly, scripts compilados ou o código do jogo para o GitHub. Descrever o comportamento e escrever componentes próprios.
 - Quando for possível testar em ambiente próprio, comparar movimento, colisão, gatilhos e regras contra amostras conhecidas; não confundir nome simbólico com função validada.
 - Preservar a arquitetura cozy do PokéRanch, suporte a todas as espécies, revisão de conceitos pelo mantenedor e branches separadas entre Dot e Duet.
+
+## Resultado da análise estática (primeira rodada)
+Classes e referências a tabelas verificadas em módulos de campo e captura; o combate de Guardian possui subestados e ramos condicionais de vitória/derrota, contadores e um dispatcher central de comandos. Em Almia identificamos conversão de coordenadas em ponto fixo, validação de limites e leitura indexada de tabela. Estes são resultados de análise estática de trechos examinados; não confirmam fórmula de dano, velocidade, unidade de tempo, busca A*/BFS, IA completa ou protocolo de rede. Relatório técnico detalhado no Drive restrito; nenhuma rotina proprietária publicada. Para revisar as lacunas, seguir [briefing do Fable](FABLE-BRIEF.md).
+
+Scripts adicionais: `guardian_battle_joins.py /private/Guardian-Gameplay` (junções de missão e parâmetros verificados). Todos os quatro arquivos ZIP de gameplay e o índice foram confirmados no Drive.
