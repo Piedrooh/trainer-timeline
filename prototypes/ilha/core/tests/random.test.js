@@ -10,7 +10,7 @@ function seeded(seed) {   /* mulberry32 */
 }
 
 test('2.000 partidas aleatórias nunca pagam duas vezes nem perdem progresso salvo', () => {
-  let finished = 0, accepted = 0, abandoned = 0, conflicts = 0, writeFailures = 0;
+  let finished = 0, accepted = 0, abandoned = 0, conflicts = 0, writeFailures = 0, repeated = 0;
   for (let game = 1; game <= 2000; game++) {
     const random = seeded(game), pick = (list) => list[Math.floor(random() * list.length)];
     const storage = new MemoryStorage(), set = storage.setItem;
@@ -23,7 +23,7 @@ test('2.000 partidas aleatórias nunca pagam duas vezes nem perdem progresso sal
       if (random() < 0.15) tabs[tab] = open();
       const next = FULL[Math.min(FULL.length - 1, tabs[tab].snapshot().progress.length + (tabs[tab].view().status === 'available' ? 0 : 1))];
       const fact = random() < 0.6 ? next : pick(Object.keys(FACT).filter((f) => f !== 'abandon' || random() < 0.2));
-      const event = envelope(tabs[tab], fact, {eventId: 'jogo-' + game + '-' + ++id});
+      const event = envelope(tabs[tab], fact, game % 2 ? {eventId: 'jogo-' + game + '-' + ++id} : {});   /* metade dos jogos com ID determinístico */
       if (random() < 0.05) event.mapId = 'ruinas-guardiao';
       if (random() < 0.05) event.sequence += pick([-1, 1, 3]);
       const before = load(storage, A.scope).snapshot, result = tabs[tab].dispatch(event), after = load(storage, A.scope).snapshot;
@@ -35,6 +35,7 @@ test('2.000 partidas aleatórias nunca pagam duas vezes nem perdem progresso sal
         assert.deepEqual(after, before);
         assert.deepEqual(result.effects, []);
         if (result.reason === 'write-failed') writeFailures++;
+        if (result.reason === 'already-committed') { repeated++; assert.deepEqual(tabs[tab].snapshot(), after); }
         if (/stale-snapshot|diverged|conflict|regression/.test(result.reason)) conflicts++;
       }
       if (after) { assert.equal(validateSnapshot(after).ok, true); assert.equal(after.ledger.length, paid); }
@@ -48,14 +49,14 @@ test('2.000 partidas aleatórias nunca pagam duas vezes nem perdem progresso sal
     finished += paid;
   }
   /* o sorteio precisa ter mesmo passado por tudo */
-  for (const [name, count] of Object.entries({finished, accepted, abandoned, conflicts, writeFailures})) assert.ok(count > 100, name + ': ' + count);
+  for (const [name, count] of Object.entries({finished, accepted, abandoned, conflicts, writeFailures, repeated})) assert.ok(count > 100, name + ': ' + count);
 });
 
 test('o motor não conhece tela, rede, relógio, sorteio nem storage real', () => {
   const dir = new URL('../src/', import.meta.url);
   for (const file of readdirSync(dir)) {
     const code = readFileSync(new URL(file, dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    assert.doesNotMatch(code, /\b(window|document|localStorage|sessionStorage|indexedDB|fetch|XMLHttpRequest|firebase|Date|Math\.random|setTimeout|eval|Function)\b/, file);
+    assert.doesNotMatch(code, /\b(window|document|navigator|localStorage|sessionStorage|indexedDB|fetch|XMLHttpRequest|firebase|Date|Math\.random|setTimeout|eval|Function)\b/, file);
     for (const [, from] of code.matchAll(/from '([^']+)'/g)) assert.match(from, /^\.\//, file);
   }
 });

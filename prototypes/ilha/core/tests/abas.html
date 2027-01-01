@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Corrida entre abas (teste sintético)</title>
+<style>body{font:16px/1.5 system-ui;max-width:40rem;margin:2rem auto;padding:0 1rem}button{font:inherit;padding:.6rem 1rem}pre{white-space:pre-wrap}</style>
+<h1>Corrida entre abas</h1>
+<p>Teste do motor de quests com o <code>localStorage</code> e o <code>navigator.locks</code> deste navegador. Usa só contas sintéticas e apaga o que gravou.</p>
+<p>Abra esta página em 3 ou mais abas ou janelas, deixe todas visíveis e toque em Correr em uma delas.</p>
+<button id="go">Correr</button>
+<pre id="out">Abas prontas: 1</pre>
+<script type="module">
+import {storageKey} from '../index.js';
+import {claimRace, missionRace, prepareClaim} from './corrida.js';
+
+const ROUNDS = 100, me = crypto.randomUUID(), bus = new BroadcastChannel('ilha-quest-corrida'), out = document.getElementById('out');
+const definition = await (await fetch('../fixtures/ilha-farol.json')).json(), tabs = new Set([me]), results = new Map();
+const say = (message) => { bus.postMessage(message); hear({data: message}); };
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+let waiting = null, arrived = new Map();
+
+function hear({data}) {
+  if (data.type === 'hello') { tabs.add(data.id); if (data.ask) bus.postMessage({type: 'hello', id: me}); if (!results.size) out.textContent = 'Abas prontas: ' + tabs.size; }
+  if (data.type === 'run') run(data);
+  if (data.type === 'ready') { arrived.set(data.at, (arrived.get(data.at) || 0) + 1); if (waiting) waiting(); }
+  if (data.type === 'result') { results.set(data.id, data.races); if (results.size === data.total) report(data); }
+}
+bus.onmessage = hear;
+say({type: 'hello', id: me, ask: true});
+
+async function run({stamp, total}) {
+  results.clear(); out.textContent = 'Correndo com ' + total + ' abas…';
+  const races = {claim: [], mission: []};
+  try {
+    for (const kind of ['claim', 'mission']) for (let i = 0; i < ROUNDS; i++) {
+      const round = kind + '-' + stamp + '-' + i;
+      const start = () => new Promise((resolve) => { waiting = () => { if (arrived.get(round) >= total) { waiting = null; resolve(); } }; say({type: 'ready', at: round}); });
+      races[kind].push(await (kind === 'claim' ? claimRace : missionRace)({storage: localStorage, locks: navigator.locks, definition, round, start}));
+    }
+  } catch (error) { races.error = String(error); }
+  await pause(50);
+  say({type: 'result', id: me, races, total, stamp});
+}
+function report({stamp, total}) {
+  const all = [...results.values()], errors = all.map((r) => r.error).filter(Boolean), bad = [];
+  const count = (list, type) => list.filter((e) => e === type).length;
+  if (!errors.length) for (let i = 0; i < ROUNDS; i++) {
+    const claim = all.flatMap((r) => r.claim[i].effects), mission = all.flatMap((r) => r.mission[i]);
+    if (count(claim, 'rewardGranted') !== 1) bad.push('recompensa, rodada ' + i + ': ' + count(claim, 'rewardGranted'));
+    if (count(mission, 'rewardGranted') !== 1 || count(mission, 'stepCompleted') !== definition.steps.length) bad.push('missão, rodada ' + i);
+  }
+  for (const kind of ['claim', 'mission']) for (let i = 0; i < ROUNDS; i++) localStorage.removeItem(storageKey('conta-corrida-' + kind + '-' + stamp + '-' + i));
+  const verdict = total < 2 ? 'NÃO VALE: abra pelo menos 2 abas' : errors.length || bad.length ? 'FALHOU' : 'PASSOU';
+  out.textContent = [verdict, total + ' abas, ' + ROUNDS + ' rodadas de cada prova', navigator.userAgent, ...errors, ...bad.slice(0, 20)].join('\n');
+}
+document.getElementById('go').onclick = () => {
+  const stamp = Date.now().toString(36);
+  for (let i = 0; i < ROUNDS; i++) prepareClaim(localStorage, definition, 'claim-' + stamp + '-' + i);
+  say({type: 'run', stamp, total: tabs.size});
+};
+</script>
+</html>

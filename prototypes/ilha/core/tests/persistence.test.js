@@ -100,7 +100,8 @@ for (const mode of ['throws', 'ignores', 'truncates']) {
   });
 }
 
-test('a escrita entrou mas a releitura falhou: repetir o evento conclui sem duplicar', () => {
+/* R1: antes o reenvio respondia ok e repetia o efeito. Agora o save confirma a recompensa e o efeito não sai de novo. */
+test('a escrita entrou mas a releitura falhou: repetir o evento confirma sem duplicar', () => {
   const {storage, session} = saved(...FULL.slice(0, -1)), event = envelope(session, 'claim');
   const get = storage.getItem, set = storage.setItem; let reads = 0, writes = 0;
   storage.getItem = function (key) { if (++reads === 2) throw new Error('leitura'); return get.call(this, key); };
@@ -109,7 +110,8 @@ test('a escrita entrou mas a releitura falhou: repetir o evento conclui sem dupl
   storage.getItem = get; storage.setItem = set;
   assert.equal(load(storage, A.scope).snapshot.ledger.length, 1);
   assert.equal(session.view().rewardClaimed, false);
-  assert.equal(session.dispatch(event).ok, true);
+  assert.deepEqual(session.dispatch(event), {ok: false, reason: 'already-committed', effects: []});
+  assert.equal(session.view().rewardClaimed, true);
   assert.equal(load(storage, A.scope).snapshot.ledger.length, 1);
 });
 
@@ -242,9 +244,10 @@ test('duas abas: a recompensa sai uma vez só', () => {
   assert.equal(load(storage, A.scope).snapshot.ledger.length, 1);
   assert.equal(send(open(storage), 'claim').reason, 'reward-already-claimed');
 });
-test('salvar o mesmo snapshot de novo é aceito e não regrava', () => {
+/* R1: antes respondia ok. Com a resposta igual para as duas abas, as duas publicavam a recompensa. */
+test('salvar o mesmo snapshot de novo não regrava e responde already-committed', () => {
   const {storage, session} = saved('accept'), writes = storage.writes;
-  assert.deepEqual(save(storage, A.scope, session.snapshot()), {ok: true});
+  assert.deepEqual(save(storage, A.scope, session.snapshot()), {ok: false, reason: 'already-committed'});
   assert.equal(storage.writes, writes);
 });
 

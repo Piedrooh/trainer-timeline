@@ -1,7 +1,7 @@
 /* Uma execução da missão em memória: createQuestSession do contrato. */
 import {QuestCoreError, clone, isId} from './common.js';
 import {validateDefinition} from './definition.js';
-import {initialSnapshot, matchesDefinition, validateSnapshot} from './snapshot.js';
+import {MAX_PAST_RUNS, initialSnapshot, matchesDefinition, pastAfter, validateSnapshot} from './snapshot.js';
 import {completedSteps, objectivesDone, reduce} from './reducer.js';
 
 function checkedDefinition(definition) {
@@ -42,7 +42,8 @@ function viewOf(definition, state) {
   };
 }
 
-/* commit(snapshot) roda entre a regra e a memória: se não devolver ok, nada mudou.
+/* commit(snapshot) roda entre a regra e a memória: se não devolver ok, não há efeito a mostrar.
+   Em already-committed, outra aba já tinha salvo este mesmo evento: a memória acompanha o save, sem repetir o efeito.
    Uso interno da sessão com storage; quem chama createQuestSession não precisa dele. */
 export function buildSession({definition, scope, actorId, runId, snapshot}, commit = null) {
   const rules = checkedDefinition(definition);
@@ -61,7 +62,10 @@ export function buildSession({definition, scope, actorId, runId, snapshot}, comm
       if (!result.ok) return {ok: false, reason: result.reason, effects: []};
       if (commit) {
         const saved = commit(clone(result.state));
-        if (!saved.ok) return {ok: false, reason: saved.reason, effects: []};
+        if (!saved.ok) {
+          if (saved.reason === 'already-committed') state = result.state;
+          return {ok: false, reason: saved.reason, effects: []};
+        }
       }
       state = result.state;
       return {ok: true, effects: result.effects};
@@ -81,6 +85,8 @@ export function nextRunSnapshot({definition, snapshot, runId} = {}) {
   const rules = checkedDefinition(definition), old = checkedSnapshot(snapshot, rules);
   needId('runId', runId);
   if (old.run.phase !== 'abandoned') throw new QuestCoreError('run-not-abandoned');
-  if (runId === old.run.runId || runId === old.run.previousRunId) throw new QuestCoreError('run-id-reused');
-  return initialSnapshot({definition: rules, scope: old.scope, actorId: old.run.actorId, runId, previousRunId: old.run.runId, ledger: old.ledger});
+  const past = pastAfter(old);
+  if (past.runIds.includes(runId)) throw new QuestCoreError('run-id-reused');
+  if (past.runIds.length > MAX_PAST_RUNS) throw new QuestCoreError('run-limit');
+  return initialSnapshot({definition: rules, scope: old.scope, actorId: old.run.actorId, runId, past, ledger: old.ledger});
 }

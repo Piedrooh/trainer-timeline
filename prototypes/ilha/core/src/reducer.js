@@ -109,7 +109,7 @@ export function reduce(definition, state, raw) {
   if (!event) return refuse(reason);
   if (event.runId !== state.run.runId) return refuse('wrong-run');
   if (event.actorId !== state.run.actorId) return refuse('wrong-actor');
-  if (state.cursor.eventIds.includes(event.eventId)) return refuse('duplicate-event');
+  if (state.cursor.eventIds.includes(event.eventId) || state.past.eventIds.includes(event.eventId)) return refuse('duplicate-event');
   const expected = state.cursor.lastSequence + 1;
   if (event.sequence !== expected) return refuse(event.sequence < expected ? 'stale-sequence' : 'sequence-gap');
 
