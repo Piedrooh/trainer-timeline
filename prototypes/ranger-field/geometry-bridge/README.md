@@ -2,7 +2,7 @@
 
 Protótipo isolado do sprint paralelo 06. Liga o círculo no pé da FIELD-D-R1 ao movimento da FIELD-B-R2. A base retangular antiga continua sendo o padrão; o círculo só existe para quem pede, com o raio que pedir. É JavaScript puro em módulos ES: sem tela, sem rede no uso normal, sem salvamento, sem dependências e sem ligação com o rancho.
 
-**Nenhum raio foi escolhido para ninguém.** Os raios 3, 5, 7, 7,5, 10 e 14 daqui são só de teste.
+**Nenhum raio foi escolhido para ninguém.** Os raios daqui, de 3 a 64, são só de teste.
 
 - **Branch:** `duet/ranger-field-geometry-bridge`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
@@ -20,6 +20,10 @@ A R0 (`b9ccbdd`) tinha dois defeitos. Os dois foram reproduzidos antes de qualqu
 - **Achado meu, na mesma procura:** quem passava a exatos um raio de uma quina podia parar no meio de um toque. O percurso agora exige a folga inteira.
 
 Em 120 mil mapas apertados sorteados, 9657 recuperações aceitas terminaram e 21478 toques completos chegaram. Nenhum ficou preso. Uma amostra de 6 mil mapas está nos testes.
+
+## R2: o maior raio
+
+O Dot aceitou as duas correções da R1 e achou um limite: no raio 64, o máximo da FIELD-D, todo toque e toda recuperação eram recusados. A folga era conferida com um corpo um pouco maior, que passava desse máximo. Agora a conta é pela distância até a parede, com o corpo de verdade. Nos raios comuns nada mudou: as tabelas abaixo saem iguais e o sorteio de 120 mil mapas dá os mesmos números.
 
 ## O que falta na FIELD-B
 
@@ -44,7 +48,7 @@ node prototypes/ranger-field/geometry-bridge/tools/medir.mjs
 
 Os três leem a FIELD-B e a FIELD-D do git, pelo SHA. Num clone que não as tenha, buscam os dois commits no `origin`.
 
-Resultado com Node 22.24: 75 testes, 75 passaram.
+Resultado com Node 22.24: 77 testes, 77 passaram.
 
 | Arquivo | O que prova |
 |---|---|
@@ -52,11 +56,11 @@ Resultado com Node 22.24: 75 testes, 75 passaram.
 | `world.test.js` | 12 mil pontos conferidos por outra conta; peça autorada errada não monta; as quatro perguntas uma a uma |
 | `passages.test.js` | Corredores de 4 a 22 px em seis perfis, vão de 14 px, quinas, diagonais, bordas, encosta de 45°, obstáculo móvel |
 | `journey.test.js` | Portas, portões, escadas, água, atalho, perda de habilidade, toque e companheiro |
-| `recovery.test.js` | Saída andando, travas até o fim, recusas, 700 pontos sorteados em cada um dos três mapas, e as regressões da R1 |
+| `recovery.test.js` | Saída andando, travas até o fim, recusas, 700 pontos sorteados em cada um dos três mapas, e as regressões da R1 e da R2 |
 | `walk.test.js` | 96 passeios de 1500 quadros e 36 com a habilidade indo e vindo, com cada quadro conferido |
 | `input.test.js` | Entrada ruim não lança nem anda; nada do que entra é alterado; `move` dá o mesmo passo que o campo |
 
-O fiscal (`tests/helpers.js`) lê a fixture e mede distâncias por conta própria. Também quebrei o código de propósito: 53 pontos nos três arquivos que a R1 mudou, mais os de `world.js`, que é o mesmo da R0. Onde nenhum teste reclamou, acrescentei teste ou tirei o que sobrava; restou um que só afeta velocidade.
+O fiscal (`tests/helpers.js`) lê a fixture e mede distâncias por conta própria. Também quebrei o código de propósito: 53 pontos nos três arquivos que a R1 mudou, antes da R2, mais os de `world.js`, que é o mesmo da R0. Onde nenhum teste reclamou, acrescentei teste ou tirei o que sobrava; restou um que só afeta velocidade.
 
 **Não testado:** navegador, celular, a junção com FIELD-A, C ou E, mapa real e o movimento dos jogos.
 

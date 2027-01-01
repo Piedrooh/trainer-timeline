@@ -60,8 +60,9 @@ export function createCollider(geometry, worlds, radius) {
   const fitsAt = (space, x, y) => geometry.clearanceAt(worldOf(space), bodyOf(space), {x, y}, radius).fits;
 
   /* Cabe com a folga que a FIELD-D deixa no contato. Quem está justo, entre o raio e essa folga, cabe parado, mas uma
-     varredura que recomeça dali perto cobra a folga. Onde um percurso planejado vira ou para, ela precisa estar inteira. */
-  const roomy = (space, x, y) => geometry.clearanceAt(worldOf(space), {...bodyOf(space), radius: radius + geometry.SKIN - EASE}, {x, y}, radius + 1).fits;
+     varredura que recomeça dali perto cobra a folga. Onde um percurso planejado vira ou para, ela precisa estar inteira.
+     A conta é pela distância: um corpo inflado passaria do raio máximo que a FIELD-D aceita. */
+  const roomy = (space, x, y) => geometry.clearanceAt(worldOf(space), bodyOf(space), {x, y}, radius + 1).distance >= radius + geometry.SKIN - EASE;
 
   function moveBody(space, from, dx, dy, onSubstep) {
     const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / SUBSTEP));

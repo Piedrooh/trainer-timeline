@@ -360,3 +360,39 @@ test('R1: durante a volta, só a porta que a FIELD-B garantiu é citada', () => 
   assert.equal(ask({returnPermit: ['chave'], returnDoorId: 'nada'}).reason, 'bad-return-door');
   assert.deepEqual(ask({returnPermit: [], returnDoorId: 'porta-saida'}), {fits: true, doors: true, interaction: true, progress: true, returnDoorId: null, reason: null});
 });
+
+/* ---- R2: revisão do Dot ---- */
+
+/* Contraprova dele: a folga era conferida com um corpo maior, e o raio 64 passava do máximo da FIELD-D. */
+test('R2: o maior raio que a FIELD-D aceita também recupera e anda por toque', () => {
+  const map = plain(32, 32, {safePoints: [{x: 256, y: 256}]});
+  const top = geometry.MAX_RADIUS;
+  for (const radius of [63.9, top - geometry.SKIN, top - 1 / 1048576, top]) {
+    const b = bridgeOf([map]);
+    assert.deepEqual(b.validate(round(radius)), []);
+    const at = {x: radius - 1, y: 240};
+    const rec = b.recovery({mapId: 'liso', profile: round(radius), at});
+    assert.equal(rec.view().status, 'recovering', 'raio ' + radius);
+    for (let i = 0; i < 500 && rec.view().status === 'recovering'; i++) {
+      assert.deepEqual(rec.view().locks, {doors: false, interaction: false, progress: false});
+      rec.step(2);
+    }
+    const end = rec.view();
+    assert.deepEqual([end.status, end.released, end.at.x, end.at.y], ['done', true, 256, 256]);
+
+    const f = hooked.createField({maps: [map], start: {mapId: 'liso', x: 256, y: 256}, player: {footprint: b.footprint(round(radius))}, companion: null});
+    assert.equal(f.moveTo({x: 300, y: 300}).ok, true);
+    let stop = null;
+    for (let i = 0; i < 300 && !stop; i++) stop = f.tick(1 / 60, {}).events.find((e) => e.type === 'path-ended');
+    assert.equal(stop.reason, 'arrived');
+    assert.ok(Math.hypot(actor(f).x - 300, actor(f).y - 300) < 1e-6);
+  }
+  assert.throws(() => bridgeOf([map]).footprint(round(top + geometry.SKIN)), {code: 'bad-radius'});
+});
+
+/* O maior raio continua sujeito à folga: a exatos 64 px da parede não há chegada. */
+test('R2: no raio máximo, a folga no ponto de chegada continua valendo', () => {
+  const ask = (x) => bridgeOf([plain(32, 32, {safePoints: [{x, y: 256}]})]).recovery({mapId: 'liso', profile: round(geometry.MAX_RADIUS), at: {x: 63, y: 240}}).view();
+  assert.deepEqual([ask(64).status, ask(64).reason], ['refused', 'no-safe-point']);
+  assert.equal(ask(65).status, 'recovering');
+});
