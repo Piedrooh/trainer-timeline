@@ -18,11 +18,22 @@ const git = (...args) => execFileSync('git', args, {cwd, maxBuffer: 1 << 28, std
 const repo = git('rev-parse', '--show-toplevel').toString().trim();
 process.on('exit', () => rmSync(base, {recursive: true, force: true}));
 
+const has = (sha) => { try { git('cat-file', '-e', sha + '^{commit}'); return true; } catch { return false; } };
+/* os arquivos de teste rodam em processos separados, e dois `fetch` ao mesmo tempo no mesmo clone se atrapalham: quem perde espera e olha de novo */
+function bring(sha) {
+  for (let left = 40; !has(sha); left--) {
+    try { git('fetch', '--depth=1', 'origin', sha); } catch (error) {
+      if (!left) throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300 + Math.random() * 700);
+    }
+  }
+}
+
 const ready = new Map();
 export function folder(name) {
   if (!ready.has(name)) {
     const {sha, path} = APPROVED[name];
-    try { git('cat-file', '-e', sha + '^{commit}'); } catch { git('fetch', '--depth=1', 'origin', sha); }
+    bring(sha);
     /* sem as telas paradas da D03, que são grandes e não servem aqui */
     execFileSync('tar', ['-x', '-C', base, '--exclude=preview'], {input: git('-C', repo, 'archive', sha, path)});
     ready.set(name, join(base, path));
