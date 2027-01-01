@@ -32,3 +32,7 @@ Entregar interface de adaptador, fixture/testes e README com comandos, SHA, limi
 
 ## Critério de parada
 Midas aprova o **percurso jogável de campo** e o visual antes de montar Ilha de tamanho grande. Field-01 não equivale a engine portada. Não afirmar reprodução de comportamento original sem teste observável em cópia local. Sem música ou dados privados em produção. Para preview usar arte existente autorizada em ambiente privado ou placeholders originais, identificados. Um único integrador Dot após revisão.
+
+
+### Compatibilidade D03-R2 (12h49 BRT; UI branch separada)
+D03-R1 1a0609b6 corrigiu 3 probes antigos; em novo probe com D01-R1 e duas abas que pedem claim, somente uma recebe rewardGranted e ledger 1, mas a outra ainda celebra. Falha seguida de commit alheio também celebra. Callback modal síncrono pode trocar sessão e ainda emitir intenção antiga. D03-R2 solicitado. **FIELD-C deve emitir `rewardNotice:{id,session}` apenas quando a sua ação recebeu rewardGranted durável;** ID estável de efeito, sessão/contexto válido e único, não inferir por mudança de snapshot ou pedido de claim; no already-committed/falha não há aviso. Usar mock dessa extensão se D03-R2 ainda não estiver disponível, com teste de contrato separado; não modificar UI. Destroy/remount por conta/run continua obrigatório. Não altera fronteiras FIELD-A/B.
