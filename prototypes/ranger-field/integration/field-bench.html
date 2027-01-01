@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PokéRanch — bancada técnica FIELD-03</title>
+<link rel="stylesheet" href="../ui/quest-ui.css">
+<link rel="stylesheet" href="./field-bench.css">
+</head>
+<body>
+<header><strong>FIELD-03 · bancada técnica privada</strong><span>Geometria e cores de teste — não é arte final</span></header>
+<main>
+<section id="field" aria-label="Campo de prova">
+<canvas id="scene" aria-label="Mapa de teste, toque para caminhar" tabindex="0"></canvas>
+<div id="quest-root"></div>
+<div id="stick" aria-label="Joystick de movimento" role="group"><span id="knob"></span></div>
+<div id="location" aria-live="polite"></div>
+</section>
+<aside>
+<h1>Prova de campo</h1>
+<p>Explore com setas/WASD, joystick ou toque no chão. Fale com o pescador para iniciar. As portas só abrem quando a física e a missão permitem.</p>
+<div class="buttons"><button id="dive" type="button">Habilitar Dive (teste)</button><button id="reset" type="button">Reiniciar dados de teste</button></div>
+<dl><dt>Mapa</dt><dd id="map">—</dd><dt>Material / nível</dt><dd id="material">—</dd><dt>Capacidade / retorno</dt><dd id="capability">—</dd><dt>Quest / trava</dt><dd id="quest-status">—</dd><dt>Renderização</dt><dd id="render-status">—</dd></dl>
+<p id="notice" role="status"></p>
+<p class="fine">A conta e o armazenamento deste teste são locais e sintéticos. A posição neste banco é guardada apenas para reabertura. Nenhum vínculo ao beta, Firebase ou conta real.</p>
+</aside>
+</main>
+<script type="module" src="./field-bench.mjs"></script>
+</body>
+</html>
