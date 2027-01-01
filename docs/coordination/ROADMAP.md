@@ -1,5 +1,7 @@
 # Roadmap completo — PokéRanch
 
+> **17h36 BRT — CON-20 / UI-01:** Midas definiu Pokémon HOME como referência obrigatória única de todos os menus. [Contrato e briefing compartilhado](CON-20-UI-SYSTEM-HOME.md): auditoria, biblioteca comum de tokens/componentes/motion, concept visual e aprovação antes da migração. Preservar Trainer Cards por geração, título e Diário aprovados; jogo/engine e arte da Ilha independentes. Nenhum agente cria um design concorrente. Sem alteração ou deploy de main/beta.
+
 > **12h42 BRT — Nova prioridade de campo (CON-18):** Midas rejeitou D02 visualmente e solicitou recomeçar do zero, com comportamento fiel ao motor de campo Ranger. [CON-18 — Motor de campo estilo Ranger](CON-18-MOTOR-CAMPO-RANGER.md) define FIELD-01 (estudo de planos), FIELD-02 (protótipo original pequeno), FIELD-03 (playtest/fidelidade) e FIELD-04 (só depois novo mapa regional). D02 apenas blockout/IDs/testes, não renderer nem arte final; D01/D03 e Fable continuam independentes. Sem alterar main/beta.
 
 **10:19 BRT — próximo concept:** [Planta navegável e fontes de mapas](CON-07-ILHA-BLOCKOUT.md) apresentada; blockout de 144 × 72, seis setores e dois interiores com alcance validado. Midas sugeriu aproveitar mapas existentes de Pokémon ou de fãs. Avaliar Renbow/Oblivia (referência visual), projetos Essentials e base Tuxemon (licença aberta); decidir fonte editável e autorizada antes de continuar arte ou implementar. O blockout original fica como estudo, nenhum deploy aprovado.
@@ -35,7 +37,7 @@
 | F5 | Arte, sprites, animações, efeitos, áudio, mapas, UI e acessibilidade | Melhorias publicadas; polimento contínuo |
 | F6 | Simulação limitada durante ausência do jogador | Opcional; concept/decisão pendente |
 | F7 | Beta: login, isolamento de contas, Trainer Cards, rancho pessoal, evolução e PWA | Base publicada; beta-teste e validação em dispositivos reais contínuos |
-| F8 | Novos sistemas: CON-04 a CON-19 | Concepts a definir, vide tabela abaixo |
+| F8 | Novos sistemas: CON-04 a CON-20 | Concepts a definir, vide tabela abaixo |
 | AND | Reformulação Android | Adiada; tarefa nova e independente |
 
 ## Fase 0 — Fundação, testes e desempenho
