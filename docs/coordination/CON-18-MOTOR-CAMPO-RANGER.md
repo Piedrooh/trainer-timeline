@@ -1,0 +1,34 @@
+# CON-18 — Motor de campo estilo Ranger
+
+**Decisão Midas (01/01, 12h40–12h42):** reiniciar D02 do zero. O treinador parece planar por cima da grama alta e a montagem dos mapas não tem a profundidade/realismo de Pokémon Ranger. O objetivo é recriar o comportamento do motor de campo, não apenas espalhar tiles. D02 permanece exclusivamente como blockout, IDs e testes geográficos; não reutilizar seu renderer ou montagem visual. D01/D03 preservados, R1 em paralelo, sem modificar a main/beta.
+
+## Evidência e limites
+- D02 preview/tela.js monta uma bitmap solo desenhando todas as camadas c.cam antes dos atores. 199 tiles de capim em cinco setores ficam embaixo do jogador; oclusão parcial de peças altas por alpha 0,5 não resolve vegetação. Mundo tem colisão por amostras da grade de 8px, mas níveis são metadata/debug; a imagem não prova ausência de colisões lógicas.
+- 7 mapas, 18 portas e IDs da missão passam nos testes de conectividade a pé. Dive tem ambiguidade entre coleta e retorno e pode impedir a saída se perder a habilidade. Ir para/Revisar são controles de editor, não gameplay. D02 revisada, não aprovada para arte/engine final.
+- Archive privado das cópias fornecidas: Guardian MBG0 contém base e até 3 planos de overlay conforme [formato verificado](ranger-tools/GUARDIAN-FORMAT.md). PNG composto não preserva prioridade dinâmica do jogador. Investigar planos separados e recompor pixel a pixel; não assumir que todo overlay é primeiro plano. [Estudo](ranger-tools/GAMEPLAY-STUDY.md) confirma grids e pontos de fuga, não todos os códigos de piso/parede/sombra, algoritmo geral de pathfinding ou prioridade gráfica. Fable F02 permanece no combate.
+- Não fazer porte binário do executável DS; implementação original JS/Canvas, fiel ao comportamento medido, usando dados locais autorizados como referência. Sem publicar código extraído, ROMs, ativos privados ou áudio protegido.
+
+## Arquitetura proposta
+**Camadas:** mapa mantém ground, atributos de piso/material, obstáculos sólidos, atributos de paredes, nível/declive, objetos com âncora de pé e hitbox, foreground/máscaras (grama alta, bordas, copas), sombras, atores, gatilhos, portas. Nomes nossos, não formato confirmado. Colisão independente de transparência: tronco bloqueia; copa encobre apenas quando atrás; grama alta atravessável com cobertura das pernas; água rasa sobrepõe parte do corpo, funda bloqueia sem rota/habilidade. Separar pé físico, altura e posição projetada do sprite; depth ordenado por pé/nível, desempate determinístico; sem transparência improvisada para esconder bug.
+
+**Movimento:** passo fixo de simulação próprio, 8 direções, diagonal normalizada, volume do pé e sweep/substeps, sem snap para waypoint atravessando obstáculo. Toque/joystick/teclado e cancelamento; colisão dinâmica, quinas, animação de bloqueio. Alterar altura só por conexão válida (escada/rampa). Companheiro segue trilha/collision e retorna com segurança; não impedir conclusão básica sem Cut/Dive.
+
+**Câmera/render:** pixel-perfect, aspect ratio estável, smoothing desativado, escala integer/coordenadas inteiras quando viável. Sombras ancoradas e materiais distintos; animação consistente sem mixels. Câmara limitada e transições sem evento duplicado. Carregar setor ativo e adjacências com cache limitado; não ilha inteira. Testar memória e FPS em cenário reproduzível, não prometer desempenho físico.
+
+**Integração:** protótipo isolado prototypes/ranger-field/**; APIs propostas move/step/queryLocalInteraction/loadMap/snapshotView. Host converte apenas fatos verificados em eventos D01; D03 UI/modal/intenção independente. Dojo, Fable combate, contas, Trainer Cards e 13 habitats intactos. Sem novo catálogo de recompensas real; D02 IDs como referência editorial.
+
+## Ordem de trabalho
+| ID | Responsabilidade | Entrega |
+| --- | --- | --- |
+| FIELD-01 (Dot) | Leitura de planos Guardian, máscaras, mapa/atributos e âncoras | Exportar planos separados e recompor pixel-exato em privado; registrar evidência e limites. Somente tooling original no GitHub. |
+| FIELD-02 | Implementação original pequena de renderer, colisão, movimento, câmera, estados de terreno | Área jogável isolada com casa, árvore, capim, água, elevação, portas; sem ativos privados no git. |
+| FIELD-03 | Revisão de fidelidade e playtest | GIF/preview ao Midas, desktop/mobile e testes reais. Não validar só por screenshots. |
+| FIELD-04 | Após aprovação FIELD-03, construir novo mapa regional sobre motor validado | Ilha nova, integrar D01/D03 pelo host; QA e autorização antes da publicação. |
+
+## Prova de aceitação
+Percurso contínuo no protótipo: grama curta → alta (pernas parcialmente encobertas sem bloquear) → árvore (tronco sólido, copa correta atrás, reaparece ao contornar) → casa/parede (não atravessa) → escada muda nível (penhasco bloqueia, volta segura) → beira/água rasa (efeito visual e locomoção) → porta (transição e retorno seguros). NPC móvel e companheiro cruzam a profundidade com o treinador. 
+1. Comparar enquadramento, passo, peso visual, sombra, câmera e máscara com comportamento observável das cópias locais. Não assumir código interno não verificado.
+2. Testar trajeto com inputs reais e sintéticos: diagonais, quinas, dt longo, recálculo, ausência de sprite cortado e ausência de teleporte/collision skip.
+3. Render não modifica estado. Separação de atributos, altura e oclusão testada. Interações próximas explícitas/selecionáveis, não prioridade ambígua. Saída de área sempre disponível.
+4. Testar carregamento/setor, orçamento, FPS, memória, teclado e touchscreen. Nenhum acesso a debug menu para atravessar barreira. Não tocar saves antigos.
+5. Só após aprovação visual e jogável, expandir conteúdo da ilha; não gastar tempo polindo o D02 rejeitado. D01-R1/D03-R1 e Fable F02 seguem em paralelo. Preservar demais conceitos e roadmap.
