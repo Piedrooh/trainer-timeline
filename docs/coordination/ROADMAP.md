@@ -136,7 +136,7 @@ Pedido do mantenedor: definir as doze ideias abaixo antes de implementar. São a
 | CON-12 | Raids | Concept a definir | Desafios cooperativos online contra chefes; depende de CON-06/11 e infraestrutura multiplayer. |
 | CON-13 | Mais atividades online | Concept a definir | Atividades cooperativas e sociais entre jogadores, com consentimento e identidade de conta; sem visitas automáticas. |
 | CON-14 | Emojis / expressões online | Concept a definir | Reações e balões predefinidos entre jogadores; comunicação leve, controles de abuso e acessibilidade. |
-| CON-15 | Customização do rancho | Concept a definir | Personalizar espaços e exibir objetos/relíquias/conquistas; conectar recompensas das dungeons ao mundo do jogador, sem vantagens competitivas. |
+| CON-15 | Loja/desbloqueio e customização do rancho | Concept a definir | Sistema próprio para adquirir/desbloquear itens decorativos, equipar/posicionar no rancho pessoal; comparar loja, catálogo e progressão sem vantagem competitiva. |
 
 Os briefings, critérios de aprovação e dependências estão em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). A [QUEUE.md](QUEUE.md#pr%C3%B3ximos-concepts--status-e-coordena%C3%A7%C3%A3o-dot--claude-duet) acompanha o status de cada item, sem abrir tarefas automaticamente.
 
@@ -151,7 +151,7 @@ Os briefings, critérios de aprovação e dependências estão em [NEXT-CONCEPTS
 - **CON-13 — Atividades online:** conceitualizar visitas consensuais a ranchos, exploração/atividades cooperativas e experiências sociais; avaliar o que faz sentido com breeding e raids. A infraestrutura deve validar conta, permissões e estado de sessão; nenhuma alteração automática do rancho alheio, transferência de Pokémon ou obrigação de participar.
 - **CON-14 — Emojis no online:** reações/balões, biblioteca visual de expressões predefinidas no estilo PMD, uso opcional, destinatário/contexto claros, cooldown, silenciar/bloquear e movimento reduzido. Sem chat aberto ou exposição de dados por padrão. Depende de uma sessão online existente.
 
-- **CON-15 — Customização do rancho:** possibilidade de personalizar espaços próprios com decorações, objetos ornamentais, temas/cosméticos e exposição de relíquias e troféus. Itens exclusivos podem ser obtidos ao superar dungeons, quests e bosses, com identidade visual PMD, sem grind ou vantagem competitiva. Definir áreas editáveis, catálogo, encaixe, preview, mover/remover, limites técnicos, colisões, pathfinding, save por conta e experiência mobile. Preservar os 13 habitats, a navegação e mapas atuais; não assumir construção livre ou redesign de toda a engine.
+- **CON-15 — Customização do rancho (loja/desbloqueio):** sistema próprio para obter itens decorativos e personalizar o rancho, não apenas recompensas das dungeons ou exposição de troféus. Concept de loja ou catálogo com itens desbloqueáveis, acervo do jogador, seleção, preview, colocar/mover/remover e salvar. Comparar aquisição por moeda de jogo, pontos de progressão, desbloqueios diretos ou uma combinação, sem definir economia/preços ainda. Itens básicos podem estar disponíveis desde o início; dungeons, quests e desafios podem ser fontes complementares de itens exclusivos. Definir espaços editáveis, visual PMD, colisões, pathfinding, save por conta, limites técnicos e experiência móvel; preservar os 13 habitats e não assumir monetização real, grind ou construção livre.
 
 ## Ordem recomendada de execução — a validar com o mantenedor
 
