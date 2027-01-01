@@ -1,7 +1,7 @@
 # FIELD-01 — Separação de planos visuais MBG0
 
 Ferramenta original para a cópia local autorizada do proprietário, ligada ao
-[CON-18](../../../CON-18-MOTOR-CAMPO-RANGER.md). Não modifica a ROM, o jogo, a main,
+[CON-18](../../CON-18-MOTOR-CAMPO-RANGER.md). Não modifica a ROM, o jogo, a main,
 o beta, as contas ou a branch de mapas. Não contém imagens, mapas, dados
 extraídos, som nem executáveis do jogo.
 
