@@ -43,3 +43,7 @@ D03-R1 1a0609b6 corrigiu 3 probes antigos; em novo probe com D01-R1 e duas abas 
 [CON-19](CON-19-MAIN-STORY-SIDE-QUESTS.md) incluído pelo pedido do mantenedor: campanha original em capítulos e side quests opcionais; depende de validação de motor de campo/multi-quest V2. Não altera contrato do sprint.
 
 **Correção de interoperabilidade 13h10 BRT:** no fixture original, height apareceu duas vezes (dimensão e camada). Usar `height` exclusivamente como dimensão numérica do mapa em pixels; `elevation` para camada/plateaus/escadas. Um adaptador pode mapear outro nome de camada explicitamente, nunca sobrescrever a dimensão. Não altera outras regras/IDs nem fronteiras do sprint.
+
+
+### Bancada FIELD-03 pronta (13h12 BRT)
+[QA transversal](https://github.com/Piedrooh/trainer-timeline/tree/codex/ranger-field-integration/prototypes/ranger-field/integration), 7e7053688851f8d3d0678bdae2cb9b9556678f36. Quatro arquivos originais só na pasta integration; base main intacta. Testes Node: 21/21 grupos sintéticos e 7/7 contraprovas detectadas (diagonal, atravessar parede, máscara grama, copa, retorno condicionado, falsa recompensa, câmera). Adaptador vazio 1 pass + 20 skips; não substituir módulos reais por mocks sem rótulo. A avaliação pixel-owner atualmente é mock de retângulos, não render Canvas real. Módulos reais devem ser revisados e testados por adapters e playtest físico antes de aceitar. FIELD-B entregue 6917916f, em revisão.
