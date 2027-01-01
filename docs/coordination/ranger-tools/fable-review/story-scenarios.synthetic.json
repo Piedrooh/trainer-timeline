@@ -1,0 +1,88 @@
+{
+  "about": "Synthetic scenarios for FABLE-REVIEW-04. Every name, id, place and text key here is invented. Nothing is taken from any game's story, dialogue or scripts.",
+  "catalog": {
+    "maxActiveSide": 2,
+    "quests": {
+      "side-lanterns": {"requires": {"progressAtLeast": 2}, "objectives": {"mode": "all", "actorGone": true, "items": ["orchard:bramble-a", "orchard:bramble-b", "orchard:bramble-c"]}, "onAccept": {"show": ["orchard:bramble-a", "orchard:bramble-b", "orchard:bramble-c"]}, "rewards": ["ribbon"]},
+      "side-letters": {"requires": {"progressAtLeast": 2}, "objectives": {"mode": "sequence", "items": ["pick-up", "deliver", "return"]}, "rewards": ["stamp"]},
+      "side-echo": {"requires": {"progressAtLeast": 2}, "objectives": {"mode": "sequence", "items": ["listen"]}, "rewards": ["shell"]},
+      "bonus-keeper": {"requires": {"clearedCount": 2}, "objectives": {"mode": "sequence", "items": ["visit"]}, "rewards": ["badge"]}
+    },
+    "maps": {
+      "yard": {"actors": {
+        "guide": {"default": "shown", "at": [10, 4], "rules": [{"when": {"progressBelow": 3}, "state": "shown", "at": [6, 9]}, {"when": {"progressAtLeast": 5}, "state": "hidden"}]},
+        "gatekeeper": {"default": "hidden", "rules": [{"when": {"progressAtLeast": 3}, "state": "shown", "at": [14, 2]}]}}},
+      "orchard": {"actors": {
+        "bramble-a": {"default": "hidden"}, "bramble-b": {"default": "hidden"}, "bramble-c": {"default": "hidden"},
+        "scarecrow": {"default": "shown", "at": [3, 3]}}}
+    },
+    "dialogue": {
+      "guide": [{"when": {"progressBelow": 3}, "line": "guide.welcome"}, {"when": {"progressBelow": 5, "cleared": ["side-letters"]}, "line": "guide.thanks"}, {"when": {"progressBelow": 5}, "line": "guide.busy"}, {"line": "guide.farewell"}]
+    },
+    "rects": {
+      "north-gate": {"needsIntent": true, "requires": {"progressAtLeast": 4}, "to": "ridge", "deny": "gate.closed"},
+      "puddle": {"to": "splash"}
+    }
+  },
+  "scenarios": [
+    {"id": "S01 dialogue picks the first matching variant", "for": ["FIELD-C"],
+     "when": [{"type": "talk", "npc": "guide"}, {"type": "setProgress", "value": 3}, {"type": "talk", "npc": "guide"}, {"type": "setProgress", "value": 5}, {"type": "talk", "npc": "guide"}],
+     "then": {"effects": ["line:guide.welcome", "line:guide.busy", "line:guide.farewell"]}},
+    {"id": "S02 map entry recomputes actors from progress", "for": ["FIELD-C"],
+     "when": [{"type": "enterMap", "map": "yard"}, {"type": "setProgress", "value": 3}, {"type": "enterMap", "map": "yard"}, {"type": "enterMap", "map": "yard"}, {"type": "setProgress", "value": 5}, {"type": "enterMap", "map": "yard"}],
+     "then": {"effects": ["actor:guide@6,9", "actor:gatekeeper@14,2", "actor:guide@10,4", "actor:gatekeeper@14,2", "actor:guide@10,4", "actor:gatekeeper@14,2"]}},
+    {"id": "S03 accepting a quest shows its objects in another map", "for": ["STORY-B", "FIELD-C"],
+     "given": [{"type": "setProgress", "value": 2}, {"type": "evaluateUnlocks"}],
+     "when": [{"type": "enterMap", "map": "orchard"}, {"type": "accept", "quest": "side-lanterns"}, {"type": "enterMap", "map": "orchard"}],
+     "then": {"effects": ["actor:scarecrow@3,3", "actor:bramble-a", "actor:bramble-b", "actor:bramble-c", "actor:scarecrow@3,3"]}},
+    {"id": "S04 parallel objectives complete in any order", "for": ["STORY-B"],
+     "given": [{"type": "setProgress", "value": 2}, {"type": "evaluateUnlocks"}, {"type": "accept", "quest": "side-lanterns"}],
+     "when": [{"type": "actorCleared", "map": "orchard", "actor": "bramble-c"}, {"type": "complete", "quest": "side-lanterns"}, {"type": "actorCleared", "map": "orchard", "actor": "bramble-a"}, {"type": "actorCleared", "map": "orchard", "actor": "bramble-b"}, {"type": "complete", "quest": "side-lanterns"}],
+     "then": {"effects": ["rejected:objectives-pending", "reward:ribbon"], "state": {"quests": {"side-lanterns": {"state": "cleared"}}, "ledger": ["side-lanterns:ribbon"]}}},
+    {"id": "S05 sequential objectives reject out-of-order facts", "for": ["STORY-B"],
+     "given": [{"type": "setProgress", "value": 2}, {"type": "evaluateUnlocks"}, {"type": "accept", "quest": "side-letters"}],
+     "when": [{"type": "objective", "quest": "side-letters", "item": "deliver"}, {"type": "objective", "quest": "side-letters", "item": "pick-up"}, {"type": "objective", "quest": "side-letters", "item": "pick-up"}, {"type": "objective", "quest": "side-letters", "item": "deliver"}],
+     "then": {"effects": ["rejected:out-of-order", "rejected:unknown-or-repeated-objective"], "state": {"quests": {"side-letters": {"state": "active", "done": ["pick-up", "deliver"]}}}}},
+    {"id": "S06 cancelling keeps the quest offered and restores the map", "for": ["STORY-B", "FIELD-C"],
+     "given": [{"type": "setProgress", "value": 2}, {"type": "evaluateUnlocks"}, {"type": "accept", "quest": "side-lanterns"}, {"type": "actorCleared", "map": "orchard", "actor": "bramble-a"}],
+     "when": [{"type": "cancel", "quest": "side-lanterns"}, {"type": "enterMap", "map": "orchard"}, {"type": "accept", "quest": "side-lanterns"}, {"type": "enterMap", "map": "orchard"}],
+     "then": {"effects": ["actor:scarecrow@3,3", "actor:bramble-a", "actor:bramble-b", "actor:bramble-c", "actor:scarecrow@3,3"], "state": {"quests": {"side-lanterns": {"state": "active", "done": []}}, "ledger": []}}},
+    {"id": "S07 a second completion callback pays nothing", "for": ["STORY-B"],
+     "given": [{"type": "setProgress", "value": 2}, {"type": "evaluateUnlocks"}, {"type": "accept", "quest": "side-echo"}, {"type": "objective", "quest": "side-echo", "item": "listen"}],
+     "when": [{"type": "complete", "quest": "side-echo"}, {"type": "complete", "quest": "side-echo"}],
+     "then": {"effects": ["reward:shell", "rejected:not-active"], "state": {"ledger": ["side-echo:shell"]}}},
+    {"id": "S08 a cleared quest cannot be reopened or re-accepted", "for": ["STORY-B"],
+     "given": [{"type": "setProgress", "value": 2}, {"type": "evaluateUnlocks"}, {"type": "accept", "quest": "side-echo"}, {"type": "objective", "quest": "side-echo", "item": "listen"}, {"type": "complete", "quest": "side-echo"}],
+     "when": [{"type": "open", "quest": "side-echo"}, {"type": "accept", "quest": "side-echo"}],
+     "then": {"effects": ["rejected:already-cleared", "rejected:not-open"], "state": {"quests": {"side-echo": {"state": "cleared"}}, "ledger": ["side-echo:shell"]}}},
+    {"id": "S09 a count of cleared quests unlocks a bonus quest, never a visit", "for": ["STORY-B"],
+     "given": [{"type": "setProgress", "value": 2}, {"type": "evaluateUnlocks"}, {"type": "accept", "quest": "side-echo"}, {"type": "objective", "quest": "side-echo", "item": "listen"}, {"type": "complete", "quest": "side-echo"}],
+     "when": [{"type": "enterMap", "map": "orchard"}, {"type": "evaluateUnlocks"}, {"type": "accept", "quest": "side-letters"}, {"type": "objective", "quest": "side-letters", "item": "pick-up"}, {"type": "objective", "quest": "side-letters", "item": "deliver"}, {"type": "objective", "quest": "side-letters", "item": "return"}, {"type": "complete", "quest": "side-letters"}, {"type": "evaluateUnlocks"}],
+     "then": {"effects": ["actor:scarecrow@3,3", "reward:stamp", "opened:bonus-keeper"], "state": {"quests": {"bonus-keeper": {"state": "open"}}}}},
+    {"id": "S10 main mission phases only move forward in order", "for": ["STORY-B"],
+     "when": [{"type": "mission", "op": "report", "id": "m1"}, {"type": "mission", "op": "start", "id": "m1"}, {"type": "mission", "op": "start", "id": "m2"}, {"type": "mission", "op": "report", "id": "m1"}, {"type": "mission", "op": "objectiveMet", "id": "m1"}, {"type": "mission", "op": "report", "id": "m1"}],
+     "then": {"effects": ["rejected:wrong-phase", "rejected:mission-in-progress", "rejected:wrong-phase"], "state": {"mission": {"phase": "idle", "lastCleared": "m1", "id": null}}}},
+    {"id": "S11 two side quests run at once; a third waits", "for": ["STORY-B"],
+     "given": [{"type": "setProgress", "value": 2}, {"type": "evaluateUnlocks"}],
+     "when": [{"type": "accept", "quest": "side-letters"}, {"type": "accept", "quest": "side-echo"}, {"type": "accept", "quest": "side-lanterns"}, {"type": "objective", "quest": "side-echo", "item": "listen"}, {"type": "complete", "quest": "side-echo"}, {"type": "accept", "quest": "side-lanterns"}],
+     "then": {"effects": ["rejected:too-many-active", "reward:shell"], "state": {"quests": {"side-letters": {"state": "active", "done": []}, "side-echo": {"state": "cleared"}, "side-lanterns": {"state": "active"}}}}},
+    {"id": "S12 a gate needs both the trigger and the intent, and checks progress", "for": ["FIELD-C"],
+     "when": [{"type": "rect", "rect": "north-gate", "phase": "enter"}, {"type": "rect", "rect": "north-gate", "phase": "intent"}, {"type": "rect", "rect": "north-gate", "phase": "leave"}, {"type": "setProgress", "value": 4}, {"type": "rect", "rect": "north-gate", "phase": "intent"}, {"type": "rect", "rect": "north-gate", "phase": "enter"}, {"type": "rect", "rect": "north-gate", "phase": "intent"}],
+     "then": {"effects": ["deny:gate.closed", "transition:ridge"]}},
+    {"id": "S13 an enter trigger fires once per entry, not per frame", "for": ["FIELD-C"],
+     "when": [{"type": "rect", "rect": "puddle", "phase": "enter"}, {"type": "rect", "rect": "puddle", "phase": "enter"}, {"type": "rect", "rect": "puddle", "phase": "enter"}, {"type": "rect", "rect": "puddle", "phase": "leave"}, {"type": "rect", "rect": "puddle", "phase": "enter"}],
+     "then": {"effects": ["transition:splash", "transition:splash"]}},
+    {"id": "S14 save and reload keeps consequences and replays nothing", "for": ["STORY-B", "FIELD-C"],
+     "given": [{"type": "setProgress", "value": 2}, {"type": "evaluateUnlocks"}, {"type": "accept", "quest": "side-lanterns"}, {"type": "actorCleared", "map": "orchard", "actor": "bramble-a"}, {"type": "accept", "quest": "side-echo"}, {"type": "objective", "quest": "side-echo", "item": "listen"}, {"type": "complete", "quest": "side-echo"}],
+     "when": [{"type": "saveReload"}, {"type": "enterMap", "map": "orchard"}, {"type": "complete", "quest": "side-echo"}],
+     "then": {"effects": ["actor:bramble-b", "actor:bramble-c", "actor:scarecrow@3,3", "rejected:not-active"], "state": {"ledger": ["side-echo:shell"], "quests": {"side-lanterns": {"state": "active"}}}}},
+    {"id": "S15 progress never goes backwards", "for": ["STORY-B"],
+     "given": [{"type": "setProgress", "value": 4}],
+     "when": [{"type": "setProgress", "value": 3}, {"type": "setProgress", "value": 4}, {"type": "setProgress", "value": 6}],
+     "then": {"effects": ["rejected:progress-not-monotonic"], "state": {"progress": 6}}},
+    {"id": "S16 quest-local scratch values are wiped when a quest is accepted", "for": ["STORY-B"],
+     "given": [{"type": "setProgress", "value": 2}, {"type": "evaluateUnlocks"}, {"type": "setScratch", "name": "tries", "value": 3}],
+     "when": [{"type": "accept", "quest": "side-echo"}],
+     "then": {"effects": [], "exact": {"scratch": {}}, "state": {"quests": {"side-echo": {"state": "active"}}}}}
+  ]
+}
