@@ -19,6 +19,7 @@ const AVISOS = {
   'modal-open': 'Termine a conversa primeiro.', 'busy': 'Espere um instante.', 'returning': 'Espere um instante.',
   'write-failed': NAO_SALVOU, 'write-unconfirmed': NAO_SALVOU, 'storage-unavailable': NAO_SALVOU, 'lock-aborted': NAO_SALVOU, 'lock-unavailable': NAO_SALVOU, 'host-error': NAO_SALVOU
 };
+const CHAO = 300;                                    // lado do pedaço de mapa na janela, igual ao .jq-chao do CSS
 const AVISO_MS = 4200, FIRME_MS = 450;               // FIRME_MS: um toque dobrado em "Abandonar" não confirma sozinho
 const SETA = {ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0]};
 
@@ -129,6 +130,7 @@ export function mountJournalUI(root, {journal, command, places = {}, trainer = '
       for (const q of dele) desenhaLinha(q, ul);
     }
     corpo.scrollTop = rola;
+    det.querySelector('.jq-alvo')?.scrollIntoView?.({block: 'nearest'});
     if (antes === null) return;
     const q = certeza?.questId ?? aberta;
     foca(antes, ...(certeza ? ['fica'] : []), 'quest-' + antes.replace(/^[a-z]+-/, ''), 'quest-' + q, 'aba-' + aba);
@@ -160,7 +162,7 @@ export function mountJournalUI(root, {journal, command, places = {}, trainer = '
     const {nome, onde} = q ? objetivo(q) : {}, passos = lista(q?.steps), palcoDele = el('div', 'jq-heroi', det);
     det.setAttribute('aria-label', q ? texto(q.title) : 'Nenhuma missão');
     const cena = el('div', 'jq-cena', palcoDele, {'aria-hidden': 'true'}), chao = el('i', 'jq-chao', cena);
-    if (onde?.scene) { chao.style.backgroundImage = 'url("' + onde.scene + '")'; if (onde.at) chao.style.backgroundPosition = onde.at; }
+    if (onde?.scene) { chao.style.backgroundImage = 'url("' + onde.scene + '")'; if (onde.at) chao.style.backgroundPosition = onde.at.map((n) => CHAO / 2 - n + 'px').join(' '); }
     if (trainer) el('i', 'jq-eu', cena).style.backgroundImage = 'url("' + trainer + '")';
     if (!q) return;
     if (onde) diz(el('span', 'jq-onde', palcoDele), onde.name);

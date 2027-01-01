@@ -1,15 +1,16 @@
 # STORY-D · painel de missões
 
-Protótipo isolado da lista de missões, com Main Story e Side Quests ao mesmo tempo. Branch `duet/story-journal-ui`, a partir da main `bf9b922`. Só `prototypes/story/journal/`. Nada foi juntado, publicado no site ou ligado ao rancho. **O visual desta versão não foi aprovado** e está sendo refeito; a lógica vale para o próximo.
+Protótipo isolado da lista de missões, com Main Story e Side Quests ao mesmo tempo. Branch `duet/story-journal-ui`, a partir da main `bf9b922`. Só `prototypes/story/journal/`. Nada foi juntado, publicado no site ou ligado ao rancho. O visual é o da R3, pedido pelo Bruno em 1º de janeiro: a divisão em duas metades vem do conceito no estilo Pokémon Ranger, e o acabamento segue o estilo do Pokémon HOME. Falta ele ver e aprovar o resultado.
 
 Imagens de celular e computador: [`telas/`](telas/README.md).
 
 ## O que ela faz
 
 - Abas História e Side Quests, com Em andamento, Pausadas e Concluídas.
-- A missão aberta mostra a cena da região, o objetivo, as etapas e o progresso.
+- Em cima, a missão escolhida: a janela redonda com o lugar e o treinador, quantas etapas já foram, e o cartão com o objetivo e as etapas. Embaixo, a lista.
+- Cada aba tem a sua luz: verde na História, lilás nas Side Quests.
 - Acompanhar, Pausar, Retomar e Abandonar. Abandonar pede confirmação, começa em "Ficar" e ignora um toque dobrado por 450 ms.
-- No celular é uma folha que sobe. No computador e no celular deitado, a lista fica de um lado e a missão do outro.
+- No celular ocupa a tela toda. No computador e no celular deitado, a missão fica de um lado e a lista do outro.
 - Setas ou WASD andam, esquerda e direita trocam de aba, Esc volta, Tab circula dentro do painel.
 
 ## O que ela não faz
@@ -23,13 +24,15 @@ import {mountJournalUI, placesFromCatalog} from './index.js';
 const ui = mountJournalUI(root, {
   journal: () => host.journal(),
   command: (pedido) => host.command(pedido),   // {type, questId, runId, session}
-  places: placesFromCatalog(catalog, mapas),   // mapas: {mapId: {name, thumb, scene, at}}
+  places: placesFromCatalog(catalog, mapas),   // mapas: {mapId: {name, thumb, scene, at: [x, y]}}
+  trainer: 'img/…/piedro-gestures.png',        // opcional: folha do treinador, usa o primeiro quadro de 32x40
   onOpenChange: ({open, reason}) => {}         // para pausar o jogo atrás
 });
 ui.open(); ui.close(); ui.toggle(); ui.sync(); ui.isOpen(); ui.destroy();
 ```
 
-- `root` precisa de `position` e tamanho; a página declara a família de letra `Round`.
+- `root` precisa de `position` e tamanho; a página declara a família de letra `Round`. O layout mede o `root` (container queries), não a janela do navegador.
+- `at` é o ponto do mapa, em pixels, que fica no centro da janela redonda.
 - **Troca de conta:** chamar `host.sync()` e `ui.sync()` na mesma hora. O painel limpa a lista e fecha dentro dessa chamada.
 - Chamar `ui.sync()` também quando o progresso mudar. Sem mudança, ela não redesenha.
 - Linha de outra sessão é descartada. Antes de cada pedido a lista é lida de novo, e pedido velho não sai.
@@ -49,9 +52,9 @@ As missões em `fixtures/` são exemplo para encher a tela, não proposta de his
 
 ## Testes
 
-- 45 de 45 no Node 22.24 com a árvore mínima da FIELD-C, 45 de 45 com jsdom e 45 de 45 no Node 24.24, com o host real da STORY-C-R1.
+- 46 de 46 no Node 22.24 com a árvore mínima da FIELD-C, 46 de 46 com jsdom e 46 de 46 no Node 24.24, com o host real da STORY-C-R1.
 - 31 regras quebradas de propósito, uma por vez, na R1: 29 foram pegas. Uma das outras virou teste (nome de capítulo trancado). A outra é uma segunda trava em `destroy()`, sem efeito visível.
-- Com 64 missões, `journal()` leva cerca de 0,3 ms e `ui.sync()` cerca de 0,35 ms, medido no Node. Não é número de celular.
+- Com 64 missões, `journal()` levava cerca de 0,3 ms e `ui.sync()` cerca de 0,35 ms, medido no Node na R1. Não é número de celular.
 - As telas de `telas/` foram vistas em um navegador real, como imagem parada: layout, letras e recortes.
 
 ### Achado da revisão (R2)
@@ -77,4 +80,4 @@ Com a confirmação de abandonar aberta, outra aba podia terminar as etapas e o 
 
 ## Arte
 
-Só peças que já estão no repositório: miniaturas e cenas do rancho, `at-icones` e M PLUS Rounded 1c. Nada do material privado dos jogos entrou aqui.
+As miniaturas, as cenas, o treinador e a letra M PLUS Rounded 1c já estão no repositório. O fundo, os ícones e as formas são desenhados aqui, em CSS e SVG. Do Pokémon Ranger e do Pokémon HOME veio só o estilo: nenhum gráfico, logotipo, letra ou tela deles entrou, nem material privado.

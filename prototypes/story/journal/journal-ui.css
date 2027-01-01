@@ -47,7 +47,7 @@
 .jq-heroi{--j:min(clamp(124px,23cqh,188px),45cqw);position:relative;flex:none;display:grid;grid-template:1fr 1fr/1fr var(--j) 1fr;grid-template-areas:"escolhe cena anel" "pausa cena larga";justify-items:center;align-items:center;height:calc(var(--j) + 40px);margin-bottom:6px}
 .jq-cena{grid-area:cena;position:relative;width:var(--j);height:var(--j);border:5px solid #fff;border-radius:50%;background:#ffffff8c;box-shadow:0 0 0 7px #ffffff59,0 8px 20px #1c5a5a40;overflow:hidden}
 .jq-chao,.jq-eu{position:absolute;image-rendering:pixelated;transform-origin:0 0;transform:scale(2)}
-.jq-chao{inset:0 50% 50% 0;background-repeat:no-repeat}
+.jq-chao{left:calc(50% - 300px);top:calc(50% - 300px);width:300px;height:300px;background:50% 50% no-repeat}
 .jq-eu{left:calc(50% - 32px);top:calc(50% - 32px);width:32px;height:40px;background-repeat:no-repeat;filter:drop-shadow(0 1px 0 #0b2b2b59)}
 .jq-onde{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;max-width:46%;padding:0 14px 0 9px;border-radius:17px;background:var(--papel);color:var(--cor);font-weight:800;line-height:32px;white-space:nowrap;box-shadow:0 2px 6px #1c5a5a40}
 .jq-onde:before{content:"";flex:none;width:18px;height:18px;background:currentColor;-webkit-mask:var(--i-lugar) center/contain no-repeat;mask:var(--i-lugar) center/contain no-repeat}
@@ -136,6 +136,16 @@
 .jq .jq-aviso.vendo{visibility:visible;opacity:1}
 @media(hover:hover){.jq button:hover{filter:brightness(.96)}}
 
+/* celular baixo: a parte de cima encolhe para a lista caber */
+@container(max-width:700px) and (max-height:700px){
+  .jq-heroi{--j:112px;height:146px}
+  .jq .jq-bt.redondo:before,.jq-selo:before,.jq-anel b{width:46px;height:46px}
+  .jq .jq-bt.redondo:after,.jq-selo:after{left:calc(50% - 12px);top:11px;width:24px;height:24px}
+  .jq .jq-bt.redondo,.jq-selo,.jq-anel{gap:3px}
+  .jq-anel b{background:radial-gradient(var(--papel) 17px,#0000 17.5px),conic-gradient(var(--cor) var(--feito),#fff9 0);font-size:17px}
+  .jq-barra{min-height:36px}
+  .jq-dentro{max-height:124px}
+}
 /* ---------- computador e celular deitado: a missão de um lado, a lista do outro ---------- */
 @container(min-width:701px){
   .jq-painel{inset:0;margin:auto;width:min(1040px,calc(100% - 32px));height:min(640px,calc(100% - 24px));border-radius:28px;box-shadow:0 14px 44px #12333d73,0 0 0 4px #ffffffa6}

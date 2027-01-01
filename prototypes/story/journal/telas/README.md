@@ -1,6 +1,6 @@
 # Telas paradas
 
-Cada arquivo é um momento da prévia, com o host de verdade e o CSS de verdade, no tamanho da tela. Para refazer: `gerar.mjs`. O visual espera a aprovação do Bruno.
+Cada arquivo é um momento da prévia, com o host de verdade e o CSS de verdade, no tamanho da tela. Para refazer: `gerar.mjs`. O visual é o que o Bruno pediu em 1º de janeiro: refinado e no estilo do Pokémon HOME.
 
 ## Celular
 

@@ -56,8 +56,8 @@ test('cada aba tem a sua luz, e sem missão fica só a janela vazia', () => {
 });
 
 test('a janela mostra o lugar da missão escolhida e quantas etapas já foram', async () => {
-  const s = await abre(), ve = () => [s.um('.jq-onde').textContent, s.um('.jq-chao').style.backgroundImage.includes('lago'), s.um('.jq-anel').textContent];
-  assert.deepEqual(ve(), ['Lago', true, '2/4Etapas']); await s.toca('O sino que ficou mudo'); assert.deepEqual(ve(), ['Montanha', false, '0/2Etapas']);
+  const s = await abre(), ve = () => [s.um('.jq-onde').textContent, s.um('.jq-chao').style.backgroundImage.includes('lago') && s.um('.jq-chao').style.backgroundPosition, s.um('.jq-anel').textContent];
+  assert.deepEqual(ve(), ['Lago', '-1022px 32px', '2/4Etapas']); await s.toca('O sino que ficou mudo'); assert.deepEqual(ve(), ['Montanha', false, '0/2Etapas']);
   assert.equal(s.todos('.jq-det').length, 1); assert.equal(s.todos('.aberta').length, 1);
 });
 
