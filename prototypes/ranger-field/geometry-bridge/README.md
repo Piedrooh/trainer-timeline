@@ -6,7 +6,7 @@ Protótipo isolado do sprint paralelo 06. Liga o círculo no pé da FIELD-D-R1 a
 
 - **Branch:** `duet/ranger-field-geometry-bridge`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `SHA_DO_CODIGO` (o commit seguinte só põe este SHA no README)
+- **Código e testes:** commit `5665f7db1db3b2a0728a57e4de48da9e6a30ea78` (o commit seguinte só põe este SHA no README)
 - **Contrato:** seção FIELD-G de `docs/coordination/SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md`, na branch `coordination/pokeranch`
 - **Usadas só para leitura:** FIELD-B-R2 `dcd9f3a7be309682d9efd9efe8f80d5889278ecb` e FIELD-D-R1 `bd495a21366ce64e801298065b560247c5d8a986`. Nenhum arquivo delas está aqui, e as branches não foram tocadas
 
