@@ -2,7 +2,7 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-5e430baa50',IMG='tt-img-1',PMD='tt-pmd-1';
+var CACHE='tt-739c5590f9',IMG='tt-img-1',PMD='tt-pmd-1';
 var FILES=[
 "./",
 "app.js",
@@ -85,8 +85,8 @@ var FILES=[
 "trainer-sprites.c9952e48.js",
 "tt.42d2ff60.home.js",
 "tt.86392267.css",
+"tt.863fa8ad.ranch.js",
 "tt.910d24e6.card.js",
-"tt.c7ef65ca.ranch.js",
 "velocidade.json"
 ];
 var MARCAS={"app.js":["f6192425","182c0a3a"],"beta-data.js":["0041b991","bb75c1cf"],"beta-ranch-ui.css":["e97b5a5e","7b06eefd"],"dojo/entrada.js":["affacd5c","dbfad185"],"dojo/tela.js":["32e9f41a","0d4726a9"],"dojo/treino-regras.js":["24ceb7d7","b597abc1"],"expedicoes/expedicoes.css":["259c16af","a1d21f85"],"expedicoes/expedicoes.js":["8e511af7","6ba59dfd"],"expedicoes/explorar.css":["a8034ca2","22fee7dd"],"expedicoes/explorar.js":["e1a3bf02","e218ba90"],"fb.js":["e88ccb4d","cbc5d54c"],"ficha/ficha.css":["f98bbd03","555970f7"],"ficha/ficha.js":["2ed1ac89","15b2dc8e"],"fit.js":["e158dc1a","e9f50964"],"jornada.css":["7faac934","5df06b1a"],"mapa-reserva/mapa.css":["f1567d2c","fe5a9095"],"mapa-reserva/mapa.js":["1275509d","713f8e13"]};

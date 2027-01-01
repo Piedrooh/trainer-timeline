@@ -36,3 +36,14 @@ As 495 evoluções foram montadas com as folhas de verdade do PMD, e 84 também 
 - **Retrato errado:** quem evolui para uma espécie de folha avulsa (Tranquill, Carracosta, Mabosstiff, Crustle, Zebstrika, Amoonguss) ficava sem `ret`. O morador fixo mostrava o rosto da espécie antiga, e o do [+] só a sprite. `montaAvulsa` agora guarda o retrato, também em quem entra pelo card.
 - **Na água:** a silhueta aparecia inteira em cima da água e o evoluído surgia mais baixo, com o corpo mergulhado. `evoPosto` senta a silhueta onde o corpo senta: folha de nado, linha d'água do Lago ou perna na água rasa.
 - **Internet lenta:** depois de 8 segundos a ficha diz "Internet lenta. Ainda tentando…" em vez de parecer travada.
+
+## Revisão em todos os cenários (31/12, "revisa então em todos os cenários")
+
+As 490 evoluções de quem já tem folha para morar no rancho passaram pela cena inteira, com as folhas de verdade e foto de quatro momentos. Depois, seis tipos de Pokémon nos 13 mapas, de dia e de noite, no computador e no celular em pé e deitado, oito climas, os moradores fixos que evoluem e 31 situações no meio da cena (corrida, torneio, reunião, lancha, ataque, troca de mapa, recarregar, girar o celular).
+
+- **Dojo:** quem mora lá passa metade do dia lutando, e a ficha dizia "está ocupado agora". Agora guarda na hora, avisa "vai evoluir quando acabar a luta" e a cena vem quando a luta acaba, com o resultado contado. Só recusa no meio de uma brincadeira com o treinador (`evoBrinca`).
+- **Corpo maior:** quando o evoluído não cabe no mesmo ponto, ou quem voava estava em cima da mata, a silhueta vai até o lugar livre (`evoLugar`) em vez de ele pular de lugar na troca.
+- **Água rasa:** a perna coberta da silhueta nova é calculada com o corpo novo.
+- **Silhueta de antes:** copia o boneco quadro a quadro até cobrir (`evoIgual`).
+- **De noite:** quem não tem cama não se deita mais debaixo da silhueta, e a cena acaba sozinha; antes ficava presa até 18 segundos e segurava os ataques e o save.
+- **Dormindo na toca:** quem não tem apelido aparecia no aviso já com o nome novo ("Zweilous evoluiu para Zweilous!"). Agora o aviso diz quem ele era.

@@ -4271,11 +4271,13 @@ function RanchV3(profiles, options) {
   function evoOpcoes(m){return Promise.all([evoPode(m),evoDados()]).then(function(v){if(!v[0])return [];var r=v[1],k=m.dex?ttChave(m):r[0].m[m.id];m._evoDe=k;var de=k&&r[1].filter(function(x){return x[0]+(x[6]?'/'+x[6]:'')===k;})[0];return (k&&r[0].e[k]||[]).map(function(c){var q=c.split('/'),e=r[1].filter(function(x){return x[0]===+q[0]&&(x[6]||'')===(q[1]||'');})[0];
       return e&&{nome:e[1],de:de&&de[1],ret:ttRetrato({dex:e[0],fm:e[6],f:e[5],shiny:evoShiny(m)}),e:e};}).filter(Boolean);}).catch(function(){return [];});}
   function evoW(m){return ws.find(function(o){return o.m.id===m.id&&!o.partiuV3;});}
-  /* ocupado com algo que não dá para interromper */
-  function evoOcupado(W){return !!(JOGO||TOR||DOJO_MANUAL||EXPL||EU&&EU.pulo||W&&(W.luta||W.treinando||W.torneio||W.saiArena||W.bordo||W.brinca||W.mergulha||W.pulo||W.indo||W.saindo));}
+  /* no meio de uma brincadeira do treinador com ele: a ficha avisa e nada muda */
+  function evoBrinca(W){return !!(JOGO||TOR||DOJO_MANUAL||EXPL||EU&&EU.pulo||W&&(W.torneio||W.bordo||W.brinca));}
+  /* fora isso, o que ele estiver fazendo sozinho (luta do Dojo, treino, pulo, indo dormir) acaba primeiro, e a cena vem depois: no Dojo eles passam metade do dia lutando */
+  function evoOcupado(W){return evoBrinca(W)||!!(W&&(W.luta||W.treinando||W.mergulha||W.pulo||W.indo||W.saindo));}
   /* monta a folha, guarda e só então mostra: se algo falhar, nada muda */
   function evolui(m,op){var e=op.e,sh=evoShiny(m),ps=(m.nm||m.r).split(' · '),sem=ttEvoluiSem(m,ps[0],op.de),W=evoW(m);
-    if(m._evoluindo)return Promise.reject(new Error(ps[0]+' está ocupado agora.'));if(!MONTA_CARD||D.mons.indexOf(m)<0)return Promise.reject(new Error('O rancho ainda está carregando.'));if(evoOcupado(W))return Promise.reject(new Error(ps[0]+' está ocupado agora.'));dadosA();m._evoluindo=true;
+    if(m._evoluindo)return Promise.reject(new Error(ps[0]+' está ocupado agora.'));if(!MONTA_CARD||D.mons.indexOf(m)<0)return Promise.reject(new Error('O rancho ainda está carregando.'));if(evoBrinca(W))return Promise.reject(new Error(ps[0]+' está ocupado agora.'));dadosA();m._evoluindo=true;
     return MONTA_CARD({_id:'evo',dex:e[0],nome:e[1],sid:e[4],tipos:e[2],f:e[5],fm:e[6]||'',apelido:'',area:m.a,nature:m.nature,fam:m.pe,regiao:m.eq,shiny:sh}).catch(function(){throw new Error('Não deu para baixar a sprite. Tente de novo.');}).then(function(n){
       n.r=m.r;n.nm=sem?e[1]:ps[0]+' · '+e[1];n._diaryEvo=true;n.diarySpecies=e[1];['id','am','ri','_habMoved','nature'].forEach(function(c){if(m[c]!==undefined)n[c]=m[c];});if(m.dr)n.dr=1;if(deAgua(n))imgG(n.at[0]);
       return evoGrava(m,e,sh,sem).then(function(){ttRoster().catch(function(){});return function(){evoEspera(m,n);};});}).catch(function(er){m._evoluindo=false;throw er;});}
@@ -4300,45 +4302,53 @@ function RanchV3(profiles, options) {
   function evoNaAgua(N){if(!N||ws.indexOf(N)<0||!N.m.n||N.nada||N.segue||N.emCasa)return;var x=N.x,y=N.y;poeEmTerra(N,0);var v=vaga(N,x,y,900);if(v)saltaPara(N,v[0],v[1]);}
   function evoFoi(nome,n){return nome+' evoluiu para '+n.diarySpecies+'!';}
   /* já está guardado; se ele ficou ocupado enquanto salvava (luta, treino, corrida), a cena espera acabar */
-  function evoEspera(m,n){if(D.mons.indexOf(m)<0)return;var W=evoW(m);if(W&&W.m!==m)return;
-    if(evoOcupado(W)){setTimeout(function(){evoEspera(m,n);},400);return;}
-    if(!W||W.fora||W.el.style.visibility==='hidden'){if(W)evoTroca(W,n);else evoElenco(m,n);avisoJogo(evoFoi((n.nm||n.r).split(' · ')[0],n),1);salvaV3();return;}
+  function evoEspera(m,n,ja){if(D.mons.indexOf(m)<0)return;var W=evoW(m);if(W&&W.m!==m)return;
+    if(evoOcupado(W)){if(W)W.treinar=0;   /* quem perde no Dojo emendaria um treino */
+      if(!ja&&W&&(W.luta||W.treinando)&&!evoBrinca(W))avisoJogo(apelido(W)+' vai evoluir quando acabar '+(W.treinando?'o treino.':'a luta.'),1);setTimeout(function(){evoEspera(m,n,1);},400);return;}
+    if(!W||W.fora||W.el.style.visibility==='hidden'){if(W)evoTroca(W,n);else evoElenco(m,n);avisoJogo(evoFoi((m.nm||m.r).split(' · ')[0],n),1);salvaV3();return;}
     evoCena(W,n);}
-  /* a silhueta senta onde o corpo senta: dentro da água do Lago (folha de nado própria ou até a linha d'água) e com a perna na água rasa. Senão o evoluído aparecia mais baixo do que ela */
-  function evoPosto(W,m){var s=m.i,p={s:s,at:m.at,k:m.k||1,ln:0,dy:0,clip:''},d=m===W.m?W.d:1,nd=nadoDe(m),F=D.nado&&D.nado.surfe,o=s[4][0]||0,c;
+  /* onde o corpo novo cabe, medido antes: um corpo maior, ou quem voava em cima da mata, não cabe no mesmo ponto. A silhueta vai até lá, em vez de ele pular de lugar na troca */
+  function evoLugar(W,n,x,y){var nd=nadoDe(n),lw=(n.lw||20)*(n.k||1);return vaga({m:n,x:x,y:y,r:Math.max(4,lw*.32),h:Math.max(22,lw*.95),nada:!!(W.nada&&(n.n||!W.m.n&&nadador(n))),lv:!!ML&&!!nd&&nd.onde==='lava',voa:!!n.v,alt:0,nav:0},x,y,900)||[x,y];}
+  /* a silhueta do evoluído senta onde o corpo dele vai sentar: dentro da água do Lago (folha de nado própria ou até a linha d'água) e com a perna na água rasa. Senão ele aparecia mais baixo do que ela */
+  function evoPosto(W,m,x,y){var s=m.i,p={s:s,at:m.at,k:m.k||1,ln:0,dy:0,clip:''},nd=nadoDe(m),F=D.nado&&D.nado.surfe,o=s[4][0]||0,l=(m.lw||20)*p.k*.3,c;
     if(W.emCasa){if(m.z)p.s=m.z;return p;}
     if(W.nada&&(m.n||nadador(m))){
-      if(m.sub){p.s=m.w;p.ln=d;}
-      else if(nd&&nd.onde==='agua'){p.s=nd.i;p.at=[u+nd.at[0],nd.at[1],nd.at[2]];p.k=nd.k;p.ln=d;}
+      if(m.sub){p.s=m.w;p.ln=1;}
+      else if(nd&&nd.onde==='agua'){p.s=nd.i;p.at=[u+nd.at[0],nd.at[1],nd.at[2]];p.k=nd.k;p.ln=1;}
       else if(F&&deAgua(m)){c=fundoDe(m);var lw=m.lw||20,g=corteSurfe(linhaDagua(m,s,0,s[1]-o-c,c)[0]||[Math.round(s[0]/2-lw*.4),Math.round(s[0]/2+lw*.4),s[1]-o-c],s,o,F,p.k);p.dy=g.desce;p.clip=g.clip;}}
-    else if(W.raso&&!W.nada){c=Math.max(2,Math.min(9,Math.round((m.ch||24)*.17)));p.dy=Math.round(c*p.k*.6);p.clip='inset(-300px -300px '+(o+c)+'px -300px)';}
+    else if(MF!==MA&&!W.nada&&!m.sub&&molha(x,y-1)&&molha(x-l,y-1)&&molha(x+l,y-1)){c=Math.max(2,Math.min(9,Math.round((m.ch||24)*.17)));p.dy=Math.round(c*p.k*.6);p.clip='inset(-300px -300px '+(o+c)+'px -300px)';}   /* a mesma conta de vadeia */
     return p;}
-  function evoVulto(S,W,m,x,y){var p=evoPosto(W,m),s=p.s,k=p.k,v=W.emCasa&&W.casa&&W.casa[3]==='pendurado',z=noiteA()?9200:Math.max(Math.round(y),W.emCasa&&W.casa&&W.casa[4]||0)+2,
+  function evoVulto(S,W,m,x,y){var p=evoPosto(W,m,x,y),s=p.s,k=p.k,v=W.emCasa&&W.casa&&W.casa[3]==='pendurado',z=noiteA()?9200:Math.max(Math.round(y),W.emCasa&&W.casa&&W.casa[4]||0)+2,
       e=pecaA(S,'evo-vulto','width:'+s[0]+'px;height:'+s[1]+'px;background:url('+p.at[0]+') 0 '+-((s[5]||0)+p.ln*s[1])+'px/'+p.at[1]+'px '+p.at[2]+'px no-repeat;transform-origin:50% 100%;opacity:0;z-index:'+z);
     e.style.clipPath=p.clip;e.style.transform='translate3d('+Math.round(x-s[0]/2)+'px,'+(Math.round(y-s[1]+(s[4][p.ln]||0)*k)+p.dy)+'px,0) scale('+k+')'+(v?' scaleY(-1)':'');return e;}
+  /* a silhueta de antes é o próprio boneco, quadro a quadro, até ele sumir debaixo dela */
+  function evoIgual(e,W){var s=W.el.style;['width','height','backgroundImage','backgroundSize','backgroundPosition','transform','clipPath'].forEach(function(c){if(e.style[c]!==s[c])e.style[c]=s[c];});}
   function centraEm(x,y){box.scrollLeft=OX+x*S-box.clientWidth/2;box.scrollTop=OY+y*S-box.clientHeight/2;ajusta();}   /* fora da cena, onde S ainda é a escala do mapa */
   function evoCena(W,n){var m=W.m,noite=!!W.emCasa;if(CENA)fimCena(CENA);if(W.cena&&W.cena===EVENTO)fimCena(EVENTO);if(!noite){var a0=W.alt;largaTudo(W);W.alt=a0;W.d=0;folha(W);}
     var S=CENA=novaCena('evolucao',18),x=W.x,y=W.y,nome=(n.nm||n.r).split(' · ')[0]===n.diarySpecies?m.diarySpecies||(m.nm||m.r).split(' · ')[0]:apelido(W),alto=altoA(W),N=null,troca=function(){if(!S.trocou){S.trocou=1;N=ws.indexOf(W)>=0?evoTroca(W,n):null;if(!N)evoElenco(m,n);}};
     S.acaba=function(){troca();evoNaAgua(N);};   /* mudou de mapa ou a cena parou no meio: ele evolui do mesmo jeito */
-    if(box.style.overflow==='auto'&&(x<vx0+24||x>vx0+vw-24||y<vy0+44||y>vy0+vh-12))centraEm(x,y);   /* saiu da vista enquanto a ficha estava aberta */
-    if(EU&&!EU.nav&&!W.segue){EU.rota=[];EU.d=dirDe(x-EU.x,y-EU.y);desenhaEu();}grito(W,0,1);avisoJogo('O quê? '+nome+' está evoluindo!',1);
+    var q=noite||W.segue?[x,y]:evoLugar(W,n,x,y),dx=q[0]-x,dy=q[1]-y;
+    if(box.style.overflow==='auto'&&(q[0]<vx0+24||q[0]>vx0+vw-24||q[1]<vy0+44||q[1]>vy0+vh-12))centraEm(q[0],q[1]);   /* saiu da vista enquanto a ficha estava aberta */
+    if(EU&&!EU.nav&&!W.segue){EU.rota=[];EU.d=dirDe(q[0]-EU.x,q[1]-EU.y);desenhaEu();}grito(W,0,1);avisoJogo('O quê? '+nome+' está evoluindo!',1);
     if(!noite){entra(S,W,function*(){yield quandoA(W,function(){return S.trocou;},17);},1);
-      pertoA(x,y,170,soltoA).slice(0,5).forEach(function(O,i){entra(S,O,function*(){yield esperaA(O,.5+i*.12);olhaA(O,{x:x,y:y});bal(O,'emocao',1.6);yield quandoA(O,function(){return S.trocou;},15);yield esperaA(O,.5+i*.15);if(rival(O,N||W))bal(O,'batalha',1.8);else yield* contente(O,3);yield esperaA(O,1);});});}
-    S.dir=(function*(){var t=0,q=0,fase=0;
-      if(W.alt>0)yield function(dt){W.alt=Math.max(0,W.alt-dt*90);return !W.alt;};   /* quem voa pousa antes */
-      var a=evoVulto(S,W,m,x,y),b=evoVulto(S,W,n,x,y);
-      yield esperaA(null,.9);efeitoA('giro',x,y+4,{dur:4,k:Math.max(1.1,Math.min(1.9,largoA(W)/22)),S:S,z:Math.max(9500,+b.style.zIndex+1)});
-      yield function(dt){t+=dt;a.style.opacity=Math.min(1,t/.8).toFixed(2);return t>=.95;};
+      pertoA(q[0],q[1],170,soltoA).slice(0,5).forEach(function(O,i){entra(S,O,function*(){yield esperaA(O,.5+i*.12);olhaA(O,{x:q[0],y:q[1]});bal(O,'emocao',1.6);yield quandoA(O,function(){return S.trocou;},15);yield esperaA(O,.5+i*.15);if(rival(O,N||W))bal(O,'batalha',1.8);else yield* contente(O,3);yield esperaA(O,1);});});}
+    S.dir=(function*(){var t=0,pisca=0,fase=0,x0=x,y0=y,a0=W.alt,dura=Math.min(2.5,Math.max(a0/90,Math.hypot(dx,dy)/150));
+      if(a0>0){yield function(dt){t=Math.min(dura,t+dt);var p=t/dura;W.alt=a0*(1-p);W.x=x=x0+dx*p;W.y=y=y0+dy*p;return p>=1;};dx=dy=0;t=0;}   /* quem voa pousa antes, já onde o corpo novo cabe */
+      var a=evoVulto(S,W,m,x,y),b=evoVulto(S,W,n,x+dx,y+dy);
+      function leva(p){if(dx||dy){a.style.translate=Math.round(dx*p)+'px '+Math.round(dy*p)+'px';b.style.translate=Math.round(dx*(p-1))+'px '+Math.round(dy*(p-1))+'px';}}
+      yield function(dt){evoIgual(a,W);t+=dt;return t>=.9;};t=0;efeitoA('giro',x+dx/2,y+dy/2+4,{dur:4,k:Math.max(1.1,Math.min(1.9,largoA(W)/22)),S:S,z:Math.max(9500,+b.style.zIndex+1)});
+      yield function(dt){evoIgual(a,W);t+=dt;a.style.opacity=Math.min(1,t/.8).toFixed(2);return t>=.95;};
       W.el.style.visibility='hidden';t=0;
-      if(!calmo)yield function(dt){t+=dt;q-=dt;if(q<=0){fase=1-fase;q=Math.max(.1,.45-t*.15);a.style.opacity=fase?0:1;b.style.opacity=fase?1:0;}return t>=3&&!!fase;};
+      if(!calmo)yield function(dt){t+=dt;pisca-=dt;if(pisca<=0){fase=1-fase;pisca=Math.max(.1,.45-t*.15);a.style.opacity=fase?0:1;b.style.opacity=fase?1:0;}leva(Math.min(1,t/2.4));return t>=3&&!!fase;};
+      leva(1);W.x=x=x+dx;W.y=y=y+dy;
       a.style.opacity=0;b.style.opacity=1;yield esperaA(null,.35);
       troca();if(!N){fimCena(S);avisoJogo(evoFoi(nome,n)+(n.n?' Foi para o Lago.':''),1);return;}   /* de água, visitando um mapa sem água: vai para casa */
-      x=N.x;y=N.y;alto=altoA(N);if(!noite){N.d=1;folha(N);desenha(N);}
+      x=N.x;y=N.y;alto=altoA(N);if(!noite){entra(S,N,function*(){N.d=1;folha(N);yield quandoA(N,function(){return S.solto;},3);yield animaA(N,N.m.x[N.m.x.length-1]||N.m.ba,1);bal(N,'musica',2.2);yield pulaA(N,3,8);yield esperaA(N,1);});N.d=1;folha(N);desenha(N);}   /* já dentro da cena: de noite, quem não tem cama se deitava debaixo da silhueta */
       efeitoA('anel',x,y-alto*.5,{dur:.7,k:1.6});
       t=0;yield function(dt){t+=dt;b.style.opacity=Math.max(0,1-t/.35).toFixed(2);return t>.35;};
       grito(N,0,1);avisoJogo(evoFoi(nome,n),1);efeitoA('flor-luz',x,y-alto*.55,{dur:1.7,k:1.3});
-      if(noite){bal(N,'dorme',2.4);yield esperaA(null,2);return;}
-      entra(S,N,function*(){N.d=1;folha(N);yield animaA(N,N.m.x[N.m.x.length-1]||N.m.ba,1);bal(N,'musica',2.2);yield pulaA(N,3,8);yield esperaA(N,1);});yield esperaA(null,4);fimCena(S);})();}
+      if(noite){bal(N,'dorme',2.4);yield esperaA(null,2);fimCena(S);return;}
+      S.solto=1;yield esperaA(null,4);fimCena(S);})();}
   /* EVOLUIR_END */
 
   /* ==== os 24 ataques ==== pode(W): dá para usar agora? faz(W,S,d,op): a cena */
