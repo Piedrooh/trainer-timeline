@@ -241,8 +241,10 @@ export function createStoryHost({
     const control = CONTROL.has(fact.type);
     const here = sameMap(control ? standing(world, me.actorId) : reaches(me, fact.targetId, fact.type), fact.mapId);
     if (!here.ok) return here;
-    if (questOf(me, fact.questId)?.runId !== fact.runId) return refuse('run-changed');
-    if (control) return here;
+    const quest = questOf(me, fact.questId);
+    if (quest?.runId !== fact.runId) return refuse('run-changed');
+    /* verify() também roda depois de probe() dentro da trava: uma aba que acabou as etapas protege o prêmio ainda não recebido. */
+    if (control) return fact.type === 'abandon' && quest?.rewardClaimable ? refuse('not-eligible') : here;
     const now = facts.at(me.view, fact.targetId, fact.mapId).find((item) => item.type === fact.type && item.questId === fact.questId);
     return !now ? refuse('not-eligible') : now.stepId !== fact.stepId ? refuse('step-changed') : here;
   }
