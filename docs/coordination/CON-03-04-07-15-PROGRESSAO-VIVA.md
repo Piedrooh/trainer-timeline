@@ -1,5 +1,7 @@
 # Concept 03 — PokéRanch: progressão viva (referência Stardew Valley)
 
+> **Revisão B substitui as propostas de mochila, slots/peso, obstáculos artificiais e loja bloqueada por projeto.** Consultar [Revisão B — recompensas com função](CON-03-04-07-15-PROGRESSAO-VIVA-REV-B.md) como direção atual. Pesquisa e contexto abaixo preservados como histórico.
+
 **Decisão em 01/01/2027:** Midas considerou os conceitos anteriores de quests e dungeons pouco engajantes e pediu utilizar o sistema de Stardew Valley. Não se trata de copiar o farm sim, nem de aumentar quantidade de mapas. A prioridade passa a ser o loop sistêmico que cria motivos para explorar, colecionar, treinar e voltar ao rancho. Concepts 01 e 02 ficam como histórico/insumos (não aprovados para publicação); não ampliar dezenas de dungeons neste momento. Documento de concept, não autorização para implementar, alterar Firebase, merge ou publicar.
 
 ## 1. Pesquisa: por que Stardew Valley funciona
