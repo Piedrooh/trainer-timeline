@@ -70,7 +70,7 @@
 | --- | --- | --- |
 | F3-D | Diário do Rancho, memórias e Rivalidades atuais | Publicado ([implementação](https://github.com/Piedrooh/trainer-timeline/commit/4707107831fea0f01c25992d96fad7562cf3ff6e)); save por conta e histórico preservado |
 | CON-01 | Talentos do companheiro | Publicados na main: as 11 ideias aprovadas estão presentes, com menu/contexto de golpes só para o companheiro que segue; a base atual contém 24 cenas de golpes. Encore não está presente. |
-| CON-02 | Compêndio de colecionista, descobertas e troféus | Parcial: descobertas na aba Expedições e Diário existentes. Falta consolidar o Compêndio como coleção de conquistas realmente ganhas, com troféus e medalhas individuais. Formato de exibição ainda a definir. |
+| CON-02 | Compêndio de colecionista, descobertas e troféus | Parcial: descobertas na aba Expedições e Diário existentes. Falta consolidar o Compêndio como coleção de conquistas realmente ganhas, com troféus e medalhas individuais. [Concept visual apresentado](CON-02-COMPENDIO.md), aguardando revisão. |
 | CON-03 | Pequenos acontecimentos opcionais | Direção aprovada: momentos positivos, interações/situações existentes; revisar variações sem criar necessidades/punições, expandir somente conforme concept. |
 | F3-NPC | Diálogos contextuais e eventualmente NPCs/quests | Concept futuro, alinhado ao CON-04; sem inventar NPCs só para preencher sistema. |
 
