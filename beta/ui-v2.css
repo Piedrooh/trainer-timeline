@@ -320,5 +320,5 @@ dialog::backdrop{background:#184d3c77;backdrop-filter:blur(2px)}
 .avatar::after,.edit::after,.close::after,.change-species::after,.breadcrumb::after,.credits-link a::after,.footer-actions button::after,.add::after{content:'';position:absolute;inset:-6px -4px}
 .breadcrumb::after,.credits-link a::after{inset:-12px -8px}
 }
-/* Com a caixa do Pokémon aberta, o fundo desfocado para: redesenhar o desfoque a cada quadro pesava em computador fraco. */
-.beta-shell:has(dialog[open]) .alpha-bg::before,.beta-shell:has(dialog[open]) .alpha-bg::after,.beta-shell:has(dialog[open]) .mascot-random{animation-play-state:paused!important}
+.account-pop button+button{margin-top:6px}
+.credits-link a{color:#24503f}
