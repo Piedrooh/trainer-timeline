@@ -62,3 +62,6 @@ implementa a engine de campo nem altera o protótipo rejeitado D02.
 No futuro renderer original do PokéRanch, manter os planos separados da grade
 de colisão e exigir metadados explícitos de foreground/depth e testes visuais
 durante movimento. Nenhuma camada é considerada foreground automaticamente.
+
+## Auditoria de corpus completo — Dot, 01/01 às 13h07 BRT
+Rodado `python audit_native.py /caminho/privado/estudo-mapas.zip` (somente resultados em stdout e memória). Os **382/382 mapas** totalizando **187.473.664 pixels RGBA** recomposicionados foram comparados com os respectivos PNGs compostos; zero diferenças e zero falhas de parser. Distribuição por número de overlays: 188 sem overlay, 146 com 1, 46 com 2, 2 com 3. Flags: 382 base, 18 overlay-10, 183 overlay-20, 43 overlay-40. Resultados agregados somente; nenhuma imagem/arquivo extraído ou manifesto por mapa publicado. A referência é o PNG já composto do mesmo recurso, portanto a confirmação é de fidelidade de separação/recomposição estática, não de prioridade do ator/engine dinâmica.
