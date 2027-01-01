@@ -59,7 +59,8 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 function layout(rebuild=true){const w=login.clientWidth,h=login.clientHeight;if(!w||!h)return;const portrait=isTall(),s=Math.ceil(Math.max(w/768,h/480)),fit=(v,min)=>Math.round(Math.max(min,Math.min(0,v)));
  const sign=login.querySelector('.login-logo').getBoundingClientRect().top-login.getBoundingClientRect().top;
  const x=portrait?Math.round(w/2-568*s):fit(Math.min((w-768*s)/2,w-672*s),w-768*s),y=portrait?Math.max(h-480*s,6-53*s,Math.round((h-480*s)*.15-31*s)):fit(Math.min((h-480*s)*.24,h-322*s),h-480*s);
- floor=portrait?Math.max(190,Math.min(284,Math.floor((sign+12-y)/s))):284;edge=Math.floor((w-x)/s);const zones=pick();if(JSON.stringify(zones)!==JSON.stringify(ZONES)){ZONES=zones;if(active&&rebuild){if(portrait===wasPortrait&&states.some(a=>a.assigned))settle();else play();}}
+ const chao=(sign-y)/s; // onde sobra espaço, os pés param antes da placa; em tela baixa, encostam no arco dela
+ floor=portrait?Math.max(190,Math.min(284,Math.floor(chao>FRONT+6?chao:chao+12/s))):284;edge=Math.floor((w-x)/s);const zones=pick();if(JSON.stringify(zones)!==JSON.stringify(ZONES)){ZONES=zones;if(active&&rebuild){if(portrait===wasPortrait&&states.some(a=>a.assigned))settle();else play();}}
  wasPortrait=portrait;
  scene.style.transform='translate('+x+'px,'+y+'px) scale('+s+')';}
 // A barra do navegador que abre ou fecha só muda o espaço: os mesmos visitantes continuam, sem novo sorteio.
