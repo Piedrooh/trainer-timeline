@@ -1,6 +1,6 @@
 # PokéRanch — concepts da próxima fase
 
-> **Leitura atual:** o [roadmap completo](ROADMAP.md) e a [fila](QUEUE.md) refletem as entregas mais recentes. Os briefs 01–03 e as revisões de Expedições/Dojo abaixo mantêm o histórico de decisões. Na main, Diário com Rivalidades atuais, talentos do companheiro (as 11 ideias aprovadas, mais cenas complementares já integradas), três Expedições e treino de ação manual já existem. O Compêndio de troféus/medalhas e integração de torneio comandado permanecem lacunas a confirmar, e as sete novas ideias CON-04–10 estão a conceitualizar. Não executar protótipos rejeitados nem refazer sistemas publicados; preservar as decisões mais recentes do mantenedor.
+> **Leitura atual:** o [roadmap completo](ROADMAP.md) e a [fila](QUEUE.md) refletem as entregas mais recentes. Os briefs 01–03 e as revisões de Expedições/Dojo abaixo mantêm o histórico de decisões. Na main, Diário com Rivalidades atuais, talentos do companheiro (as 11 ideias aprovadas, mais cenas complementares já integradas), três Expedições e treino de ação manual já existem. O Compêndio de troféus/medalhas e integração de torneio comandado permanecem lacunas a confirmar, e as onze ideias CON-04–14 estão a conceitualizar. Não executar protótipos rejeitados nem refazer sistemas publicados; preservar as decisões mais recentes do mantenedor.
 
 Decisões de design de 31/12/2026. Conceitos para aprovação e detalhamento, não código autorizado para publicação. A versão integrada de persistência, desempenho e rotinas está publicada na main (`0f64f4fb5fc53016253d0af603a1fdec15d41520`). A reformulação do Android será uma tarefa independente; preservar interface, Trainer Cards e mapas atuais.
 
@@ -69,7 +69,7 @@ O mantenedor rejeitou o minigame de esquiva por timing em overlay: quebra o flow
 
 ## Próximas etapas — revisão do mantenedor
 
-Em 31/12/2026, o mantenedor solicitou sete novos **concepts a definir**. Nenhum deles foi detalhado ou autorizado para implementação por esta anotação. Os registros anteriores permanecem como histórico das decisões; o Dojo manual atual já foi publicado e as Expedições Dive/Dig/Cut já existem. Usar a main atual como referência, sem refazer a base.
+Em 31/12/2026, o mantenedor solicitou onze novos **concepts a definir**. Nenhum deles foi detalhado ou autorizado para implementação por esta anotação. Os registros anteriores permanecem como histórico das decisões; o Dojo manual atual já foi publicado e as Expedições Dive/Dig/Cut já existem. Usar a main atual como referência, sem refazer a base.
 
 ### 04 — Quests (CON-04)
 
@@ -85,14 +85,14 @@ Em 31/12/2026, o mantenedor solicitou sete novos **concepts a definir**. Nenhum 
 - **Critérios para aprovação:** adversários têm estratégias legíveis e contrajogo; o nível de desafio não depende de manipular dano, imunidades ou acesso a movimentos ilegais. Usar espécies/formas, learnsets, Natures, tipos e regras de atributos do jogo conforme balanceamento aprovado; distinguir adaptações do rancho (alcance e recarga, por exemplo) das regras oficiais. Propor comparação reproduzível de comportamento e dificuldade, incluindo espécies mais fracas e perfis diferentes, sem tornar vitória garantida ou impossível.
 - **Dependências:** auditar e reutilizar o treino de ação manual do Dojo publicado em 31/12 ([documentação da versão atual](https://github.com/Piedrooh/trainer-timeline/blob/8789e18b032fd7e3218db0ee1415d91b0fd44817/docs/dojo-manual.md)), o catálogo de golpes e a modalidade autônoma. O concept do torneio não substitui o Dojo nem reintroduz minigames de esquiva rejeitados; decidir separadamente qualquer alteração nas regras existentes.
 
-### 06 — Modo VS online (CON-06)
+### 06 — Batalhas online / modo VS (CON-06)
 
 - **Objetivo:** definir a experiência de batalhar contra outro treinador real, como modalidade separada do treino individual e dos torneios contra bots.
 - **Briefing do concept:** apresentar alternativas de entrada/sessão (por exemplo, convite ou pareamento), experiência do duelo, regras comuns entre jogadores, início/resultado/saída e reconexão. Definir depois, com o mantenedor, se haverá partidas privadas, públicas, classificação, recompensas ou outras modalidades; não presumir nenhuma.
 - **Critérios para aprovação:** duas contas autenticadas e isoladas; regras consistentes, sincronização da luta e tratamento explícito de latência, desconexão e desistência. Definir validação de ações/resultados e proteção contra manipulação; nenhum resultado duplicado, alteração de save de outra conta ou exposição de dados pessoais. O concept deve descrever um teste controlado com duas sessões sintéticas e falhas de conexão, antes de qualquer lançamento a jogadores reais.
 - **Dependências:** contrato de regras e estado de combate compartilhado, decisões do CON-05 onde fizer sentido, autenticação/persistência do beta e desenho de infraestrutura/segurança. Estimar custo e viabilidade de manutenção antes de aprovar backend; nenhuma alteração no Firebase ou serviço de produção apenas para elaborar este concept.
 
-### 07 — Mais modos de exploração (CON-07)
+### 07 — Mais modos de exploração e dungeons (CON-07)
 
 - **Objetivo:** ampliar formas de explorar e descobrir coisas sem converter o rancho em grind ou substituir os habitats e Expedições atuais.
 - **Briefing do concept:** apresentar alternativas de experiências de exploração, com um fluxo exemplo (pista, preparação, desafio ou escolha, descoberta e retorno). Avaliar como cada alternativa se distingue das três Expedições atuais e como se relaciona com as quests/Compêndio. Definir com o mantenedor locais, habilidades, duração, desafios, recompensas e número de modos; não aprovar automaticamente mapas novos.
@@ -124,5 +124,39 @@ Em 31/12/2026, o mantenedor solicitou sete novos **concepts a definir**. Nenhum 
 - **Aceitação:** simular o torneio completo, incluindo inscrição, pareamento, resultados, avanço, desistência, final e concessão única de troféu. Não misturar competição com obrigações do rancho nem permitir vantagens pagas. Nenhum ranking, backend, custo externo ou torneio real está autorizado por este concept.
 
 **Sequência sugerida:** breeding local pode ser conceitualizado em paralelo. Batalha clássica local → duelo VS online → torneios online, com o breeding entre amigos condicionado à infraestrutura social e à decisão sobre ovos.
+
+
+### Extensão do CON-07 — Dungeons, recompensas e motivos para explorar
+
+Pedido adicional do mantenedor: mais dungeons (expedições), melhores recompensas nas dungeons e mais motivos para explorar. Tratar como três subentregas explícitas, não apenas mais mapas: **CON-07A** dungeons com ambientes e desafios diferentes; **CON-07B** recompensas relevantes (relíquias, troféus, cosméticos/decoração a avaliar) com registro no Compêndio; **CON-07C** motivos reais para explorar (pistas, segredos, caminhos, habilidades do companheiro e decisões). Propor concepts visuais e loop de exemplo antes da implementação. Não criar uma obrigação diária, checklist, ida por menu ou grind. Preservar exploração tranquila e descobertas já publicadas.
+
+### 11 — Boss Battles em dungeons (CON-11)
+
+- **Objetivo:** criar enfrentamentos especiais em determinadas dungeons opcionais com desafio por habilidade/estratégia, identidade e recompensas significativas.
+- **Concept:** boss distinto por ambiente, ataques avisados, janelas de reação/recuperação, padrões que mudam entre fases e opções de counterplay. Comparar boss de ação (movimento direto, não minigame de esquiva) e modo clássico por turnos conforme propósito; não decidir antecipadamente. Aumentar vida/ataque por si só não é design de boss. Não obrigar combate em todas as expedições.
+- **Dependências:** CON-07A/B/C, dados/controle e balanceamento do Dojo ou CON-09 conforme modo, e Compêndio.
+- **Aceitação:** protótipo 1×1 local com comportamento verificável, vitória/derrota/retry/retorno seguro, estratégias viáveis e concessão única de recompensa; sem perda de Pokémon, manutenção ou vantagem paga.
+
+### 12 — Raids (CON-12)
+
+- **Objetivo:** confrontos opcionais de cooperação contra bosses, com jogadores ajudando de verdade e recompensas por participação legítima.
+- **Concept:** definir formato, número de participantes, lobby/convite/pareamento, papéis e sinergias, preparação, fase do chefe e regras de vitória/derrota; comparar cooperação síncrona e desafios locais de teste. Não iniciar implementação de backend antes de aprovação.
+- **Dependências:** CON-11, CON-06, arquitetura multiplayer autoritativa, isolamento de conta, sincronização, desconexão e reentrada; considerar latência, estado de partida e abandono sem penalidade desproporcional.
+- **Aceitação:** testar lobby até finalização, distribuição de recompensa deduplicada, validação de resultados, desconexões e retorno ao rancho. Não virar tarefa diária.
+
+### 13 — Mais atividades online (CON-13)
+
+- **Objetivo:** experiências sociais opcionais além de batalha e torneio. Conceitualizar visitas a ranchos por convite, exploração compartilhada, experiências cooperativas e integração com breeding/raids se fizer sentido.
+- **Decisões:** quem participa, quais dados são visíveis, consentimento, como sair/bloquear, quais interações e recompensas. Nenhum acesso aos saves/alterações alheios por padrão; não introduzir visitas autônomas a amigos nem transferência de Pokémon sem decisão específica.
+- **Dependências:** infraestrutura social e de sessão, controle de acesso, segurança, leitura/estado do rancho por escopo. Priorizar experiências que tenham gameplay e motivo real, não só presença simultânea.
+- **Aceitação:** demonstração com contas sintéticas, convite/aceite/recusa, ações permitidas, desconexão e isolamento.
+
+### 14 — Emojis / expressões no modo online (CON-14)
+
+- **Objetivo:** comunicação leve e não verbal entre jogadores online, com balões/expressões no estilo PMD.
+- **Concept:** menu de reações predefinidas; escolher emojis claros para saudar, alegria, comemorar, agradecer e combinar ações (exemplos, não paleta aprovada). Não criar chat livre por padrão. Definir posição, duração, identificação de remetente, quem vê, rate limit, silenciar/bloquear e preferências de movimento reduzido.
+- **Dependências:** sessões autenticadas e eventos multiplayer; não compartilhar informações privadas e não permitir spam persistente.
+- **Aceitação:** teste com dois jogadores sintéticos, reação visível ao destinatário autorizado, cooldown, bloqueio, desconexão e acessibilidade.
+
 
 **Entrega mínima de cada concept:** problema/objetivo, alternativas comparadas, imagem ou vídeo/GIF quando ajudar a decidir, loop e regras propostas, impacto no que já está publicado, riscos/dependências, critérios de sucesso e perguntas ainda abertas. A aprovação do concept antecede qualquer implementação. Conceitos podem ser estudados em paralelo quando independentes; não duplicar a mesma tarefa entre agentes. Android e redesign da interface permanecem fora deste escopo.
