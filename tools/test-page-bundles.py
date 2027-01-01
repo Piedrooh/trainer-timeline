@@ -35,4 +35,5 @@ assert 'class="mini" src="img/retrato-piedro-2.png"' in (root/'index.html').read
 assert all((root/f).exists() for f in files), [f for f in files if not (root/f).exists()]
 assert not any(f.startswith(('docs/','tests/')) for f in files)
 assert {'index.html','rancho.html','regiao/sinnoh.html'}.issubset(files)
+H=re.compile(r'tt\.[0-9a-f]{8}\.home\.js');assert H.search((root/'beta/index.html').read_text(encoding='utf-8'))[0]==H.search((root/'index.html').read_text(encoding='utf-8'))[0],'o beta usa o pacote da página inicial'
 print('OK: 19 pages, correct content-addressed bundles, 13 thumbnails, SFX and V3 only in ranch, valid offline cache list.')
