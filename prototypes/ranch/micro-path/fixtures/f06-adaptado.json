@@ -1,0 +1,15 @@
+{
+  "about": "Mundos e números sintéticos do estudo F06 (cenários H04 a H09 e H11), adaptados para este módulo. Nada vem de mapa, script ou dado de jogo.",
+  "worlds": {
+    "meadow": {"width": 640, "height": 480, "shapes": []},
+    "orchard": {"width": 640, "height": 480, "shapes": [{"rect": [300, 100, 40, 280]}, {"rect": [100, 220, 120, 24]}, {"rect": [420, 60, 24, 160]}]},
+    "pocket": {"width": 320, "height": 240, "shapes": [{"rect": [140, 80, 8, 80]}, {"rect": [140, 80, 80, 8]}, {"rect": [140, 152, 80, 8]}]}
+  },
+  "follow": {"comfort": 18, "farGap": 90, "catchUp": 3},
+  "H04": {"followers": 6, "ticks": 400, "followSpeed": 2, "leaderSpeed": 1.5, "start": [100, 240], "leaderPath": [[300, 240], [500, 240], [500, 400], [200, 400]], "maxGap": 40, "minGap": 10, "endMaxGap": 20},
+  "H05": {"followers": 3, "ticks": 300, "followSpeed": 2, "leaderSpeed": 6, "start": [60, 60], "leaderPath": [[600, 60], [600, 440]], "endMaxGap": 20},
+  "H06": {"residents": 80, "ticks": 800, "spawn": [[200, 150], [460, 300], [200, 380]], "leash": 260},
+  "H07": {"residents": 12, "ticks": 900, "spawn": [180, 120]},
+  "H08": {"residents": 20, "ticks": 4000, "home": [200, 150], "offset": [200, 120]},
+  "H09": {"residents": 30, "poi": [320, 240]}
+}
