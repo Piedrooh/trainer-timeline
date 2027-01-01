@@ -2,7 +2,7 @@
 
 Conceito da primeira região de expedição, montado com os mapas reais das amostras privadas. As imagens foram entregues só ao mantenedor. Aqui ficam a descrição, os IDs das amostras e um layout sintético, sem nenhum pixel do acervo.
 
-- **Estado:** oitava versão (R7), espera a aprovação visual do mantenedor. Não é mapa final nem colisão final.
+- **Estado:** oitava versão (R7), com o visual aprovado pelo mantenedor em 01/01/2027. Não é mapa final nem colisão final.
 - **Base:** `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
 - **Contrato:** `docs/coordination/SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md`, na branch `coordination/pokeranch`
 
@@ -95,7 +95,7 @@ Na resolução do pixel, o mesmo percurso passou com um corpo circular de raio 7
 
 **Não testado:** navegador, celular real, desempenho, FIELD-A a FIELD-H e Tiled.
 
-## Para decidir depois da aprovação visual
+## Em aberto depois da aprovação visual
 
 1. Quais portas abrem de verdade.
 2. Se a toca e a estação ganham interior.
