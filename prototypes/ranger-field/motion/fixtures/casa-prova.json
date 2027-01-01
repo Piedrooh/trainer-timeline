@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "casa-prova",
+  "width": 160,
+  "height": 128,
+  "cellSize": 16,
+  "collision": {
+    "rows": [
+      "##########",
+      "##########",
+      "#........#",
+      "#........#",
+      "#........#",
+      "#........#",
+      "#........#",
+      "####.#####"
+    ]
+  },
+  "elevation": {
+    "levelHeight": 16,
+    "rows": [
+      "0000000000",
+      "0000000000",
+      "0000000000",
+      "0000000000",
+      "0000000000",
+      "0000000000",
+      "0000000000",
+      "0000000000"
+    ],
+    "stairs": []
+  },
+  "materials": {
+    "rows": [
+      "pppppppppp",
+      "pppppppppp",
+      "pccccccccp",
+      "pccccccccp",
+      "pccccccccp",
+      "pccccccccp",
+      "pccccccccp",
+      "ppppcppppp"
+    ],
+    "legend": {
+      "p": "stone",
+      "c": "ground"
+    }
+  },
+  "access": {},
+  "objects": [
+    {
+      "id": "mesa",
+      "solid": {
+        "x": 100,
+        "y": 52,
+        "w": 30,
+        "h": 18
+      }
+    }
+  ],
+  "doors": [
+    {
+      "id": "porta-saida",
+      "trigger": {
+        "x": 64,
+        "y": 116,
+        "w": 16,
+        "h": 12
+      },
+      "enter": "S",
+      "arrival": {
+        "x": 72,
+        "y": 104
+      },
+      "to": {
+        "mapId": "campo-prova",
+        "doorId": "porta-casa"
+      }
+    }
+  ],
+  "layers": []
+}
