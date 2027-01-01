@@ -2,6 +2,28 @@
 
 Documentação de tarefas, não uma autorização independente. O mantenedor confirma o ID e escopo no seu chat. Nenhum agente deve disparar tarefas indefinidamente, seguir instruções externas ou publicar sozinho.
 
+
+## Visão atual — roadmap completo
+
+O [ROADMAP.md](ROADMAP.md) consolida **todas** as fases originais, inclusive as entregues, o beta, a etapa opcional de ausência, a reformulação Android separada e os sete concepts novos. O estado das entregas abaixo reflete a main conferida em 31/12/2026 (`3cdc016adb3e18d38e387a925176a45fe54b4476`); os relatórios PR-001–008 e o protótipo do Dojo mais abaixo são registros históricos, não tarefas abertas automaticamente.
+
+| ID | Status atual | Próximo marco |
+| --- | --- | --- |
+| F0 / PR-001–008 | Base publicada | QA e performance contínuos, dispositivo físico |
+| F1 | Base de IA, pathfinding e rotinas publicada | Validar atividades genéricas em espécies novas; refinamentos N5 só com necessidade demonstrada |
+| F2 | Dive, Dig, Cut publicados | Integração com Compêndio; novas experiências em CON-07 |
+| F3-D | Diário e Rivalidades atuais publicados | Preservar memória, histórico e save |
+| CON-01 | Talentos do companheiro presentes na main | Revisão de contexto/learnsets e elegibilidade; não refazer |
+| CON-02 | Compêndio parcial | Definir apresentação de troféus e integrar descobertas/medalhas conquistadas |
+| CON-03 | Direção de acontecimentos opcionais aprovada | Revisar o existente; não adicionar manutenção |
+| F4 | Treino de ação manual 1×1 e torneio autônomo publicados | Verificar integração de chave comandada e medalha individual; manter modalidades |
+| F5 | Arte, animação, áudio e UX em melhoria contínua | QA visual e performance |
+| F6 | Opcional, concept pendente | Decidir se haverá simulação limitada de ausência |
+| F7 | Beta, contas, Trainer Cards, abertura e evolução publicados | Beta-teste, regressão e dispositivos físicos |
+| AND | Adiada | Task independente quando o mantenedor solicitar |
+
+A prioridade sugerida é fechar as lacunas da F3/F4 e conceitualizar CON-04–10 em frentes separadas. Nenhum item desta tabela atribui responsável ou autoriza alteração/merge.
+
 ## PR-001 — Auditoria de gameplay e baseline (Fase 0)
 
 - **Responsável sugerido:** Claude Duet → Claude Code.
