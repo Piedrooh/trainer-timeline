@@ -115,6 +115,8 @@ def bundles(root):
     beta=root/'beta/index.html'
     if beta.exists():
         source=beta.read_text(encoding='utf-8');novo=re.sub(r'(src="\.\./)tt\.[0-9a-f]{8}\.home\.js"',lambda m:m[1]+assets['home']+'"',source)
+        # estilos e scripts do beta, com a versão no endereço: quem já tem a página guardada recebe o arquivo novo
+        novo=re.sub(r'((?:href|src)=")((?:\.\./(?:ui/pr-ui\.css|beta-data\.js))|[a-z][a-z-]*\.(?:css|js))(?:\?v=[0-9a-f]+)?"',lambda m:m[1]+m[2]+'?v='+hashlib.md5((root/'beta'/m[2]).read_bytes()).hexdigest()[:8]+'"',novo)
         if novo!=source:beta.write_text(novo,encoding='utf-8')
     return {cssname,uiname,uijs,*assets.values()}
 if __name__=='__main__':print('Page bundles:',', '.join(sorted(bundles(Path(__file__).resolve().parent.parent))))

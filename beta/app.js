@@ -107,20 +107,20 @@
     $('game-search').setAttribute('aria-label',tab==='games'?'Buscar jogo':'Buscar card');
     renderCatalog();
   }
+  const art = img => {const a=make('span','arte');a.append(img);return a;};
   function tile(g, card) {
-    const b=make('button','tile'+(card?' mine':''));
+    const b=make('button','tile pr-bloco'+(card?' mine':''));
     b.type='button'; b.dataset.gameId=g.id;
     if(card) b.dataset.cardId=String(card.id);
     b.style.setProperty('--c',safeHex(g.theme?.accent,'#63a783'));
     b.setAttribute('aria-label',card?'Editar Trainer Card de '+g.title+', '+clean(card.trainerName):'Criar Trainer Card de Pokémon '+g.title);
-    b.append(make('span','plus',card?'›':'+'));
     if(!card && state.cardsLoaded) {
       const n=state.cards.filter(c=>c.gameId===g.id).length+state.legacy.filter(c=>c.gameId===g.id).length;
-      if(n) b.append(make('span','existing-count',String(n)));
+      if(n) b.append(make('span','canto pr-conta',String(n)));
     }
-    const img=make('img'); img.alt=''; img.src=safeAsset(g.art)||safeAsset(g.cover); img.decoding='async'; img.loading='lazy'; img.addEventListener('error',()=>{const fallback=safeAsset(g.cover);if(fallback&&img.getAttribute('src')!==fallback)img.src=fallback;},{once:true}); b.append(img);
-    const name=make('span','name',g.title);
-    if(card) name.append(make('span','card-meta',clean(card.trainerName)+' · '+(card.pokemon?.length||0)+' Pokémon'));
+    const img=make('img'); img.alt=''; img.src=safeAsset(g.art)||safeAsset(g.cover); img.decoding='async'; img.loading='lazy'; img.addEventListener('error',()=>{const fallback=safeAsset(g.cover);if(fallback&&img.getAttribute('src')!==fallback)img.src=fallback;},{once:true}); b.append(art(img));
+    const name=make('span','nome',g.title);
+    if(card) name.append(make('small',null,clean(card.trainerName)+' · '+(card.pokemon?.length||0)+' Pokémon'));
     b.append(name);
     b.addEventListener('click',()=>openEditor(g,card||null)); return b;
   }
@@ -138,15 +138,14 @@
     }).filter(c=>gameFor(c.gameId));
   }
   function legacyTile(c) {
-    const g=gameFor(c.gameId), a=make('a','tile mine');
+    const g=gameFor(c.gameId), a=make('a','tile pr-bloco mine');
     a.href='../regiao/'+c.id+'.html?beta=1#card'; a.dataset.legacyId=c.id;
     a.style.setProperty('--c',safeHex(g.theme?.accent,'#63a783'));
     a.setAttribute('aria-label','Abrir Trainer Card de '+c.title+', '+c.region);
-    a.append(make('span','plus','›'));
     const img=make('img'); img.alt=''; img.src=safeAsset(g.art)||safeAsset(g.cover); img.decoding='async'; img.loading='lazy'; img.addEventListener('error',()=>{const fallback=safeAsset(g.cover);if(fallback&&img.getAttribute('src')!==fallback)img.src=fallback;},{once:true});
-    const name=make('span','name',c.title);
-    name.append(make('span','card-meta',[c.region===c.title?'':c.region,c.count?c.count+' Pokémon':''].filter(Boolean).join(' · ')));
-    a.append(img,name); return a;
+    const name=make('span','nome',c.title);
+    name.append(make('small',null,[c.region===c.title?'':c.region,c.count?c.count+' Pokémon':''].filter(Boolean).join(' · ')));
+    a.append(art(img),name); return a;
   }
   /* Os capítulos da página inicial, com o retrato, a idade e o estilo de cada jogo, sem cópia: lê o index.html e a folha de estilo dele.
      Ficam num shadow DOM porque a folha do site e a do beta usam os mesmos nomes de classe. */
@@ -180,7 +179,7 @@
   }
   function statusWithRetry(message, retry) {
     const s=$('catalog-status'); s.replaceChildren(document.createTextNode(message+' '));
-    if(retry) { const b=make('button','text-button','Tentar novamente'); b.type='button'; b.addEventListener('click',retry); s.append(b); }
+    if(retry) { const b=make('button','pr-bt suave curto','Tentar novamente'); b.type='button'; b.addEventListener('click',retry); s.append(b); }
   }
   function renderCatalog() {
     if(!state.user) return;
@@ -283,7 +282,7 @@
     $('save-card').disabled=!!busy; $('delete-card').disabled=!!busy; $('add-pokemon').disabled=!!busy;
     $('trainer-name').disabled=!!busy; $('trainer-id').disabled=!!busy; $('portrait-choice').disabled=!!busy;
     $('portrait-gallery').querySelectorAll('button').forEach(b=>{b.disabled=!!busy;});
-    text('save-card',busy?'Salvando…':'Salvar Trainer Card');updateEditorStatus();
+    text('save-card',busy?'Salvando…':'Salvar card');updateEditorStatus();
   }
   function updateEditorStatus() {
     const el=$('editor-state');el.textContent=state.busy?'Salvando…':state.dirty?'Alterações não salvas':state.draft?.id?'Card salvo':'Novo card';
@@ -311,9 +310,9 @@
     state.original=JSON.stringify(state.draft); state.dirty=false; state.newId='';
     state.listY=Math.round(window.scrollY);
     $('catalog-screen').hidden=true; $('editor-screen').hidden=false; $('app-main').classList.add('is-editor');
-    text('editor-heading',saved?'Editar Trainer Card':'Criar Trainer Card');
+    text('editor-heading',saved?'Editar card':'Criar card');
     text('selected-game-name','Pokémon '+game.title+' · '+game.region);
-    text('theme-badge','Tema '+game.title); image($('selected-cover'),safeAsset(game.art)||safeAsset(game.cover),'Arte de Pokémon '+game.title);
+    text('theme-badge',game.title); image($('selected-cover'),safeAsset(game.art)||safeAsset(game.cover),'Arte de Pokémon '+game.title);
     $('trainer-name').value=clean(state.draft.trainerName);
     $('trainer-id').value=clean(state.draft.trainerId);
     const choices=$('portrait-choice'); choices.replaceChildren();
@@ -346,10 +345,10 @@
   function renderPortraitGallery() {
     const gallery=$('portrait-gallery');gallery.replaceChildren();
     (state.game?.portraits||[]).filter(p=>safeAsset(p.src)).forEach(p=>{
-      const b=make('button','portrait-option');b.type='button';b.dataset.portraitId=p.id;
+      const b=make('button','portrait-option pr-bloco');b.type='button';b.dataset.portraitId=p.id;
       b.setAttribute('aria-label','Escolher '+clean(p.label));
       const img=make('img');img.src=safeAsset(p.src);img.alt='';img.style.imageRendering=p.pixel===false?'auto':'pixelated';
-      b.append(img,make('span','portrait-option-name',clean(p.label)),make('span','portrait-check','✓'));
+      b.append(art(img),make('span','nome',clean(p.label)));
       b.addEventListener('click',()=>{if(state.busy)return;$('portrait-choice').value=p.id;syncFields();renderPreview(true);});
       gallery.append(b);
     });
@@ -392,17 +391,17 @@
     $('roster-empty').hidden=!!list.length;
     const frag=document.createDocumentFragment();
     list.forEach((p,i)=>{
-      const row=make('div','poke-row'), icon=make('span','sprite-tile');
+      const row=make('div','poke-row pr-par'), icon=make('span','sprite-tile');
       spriteInto(icon,p);
-      const detail=make('div');
-      const name=make('b',null,clean(p.nickname)||clean(p.species));
+      const detail=make('div','meio');
+      const name=make('b','pr-h3',clean(p.nickname)||clean(p.species));
       const e=speciesFor(p), auto=AUTO[e?.[2]?.[0]]||'campo';
       const habitat=p.habitat==='auto'||!p.habitat?(HABITATS[auto]+' (auto)'):(HABITATS[p.habitat]||p.habitat);
       const headline=make('div','poke-name');headline.append(name);
       if(p.shiny){const shiny=make('span','shiny-badge','✦');shiny.title='Shiny';headline.append(shiny);}
       const info=[...(clean(p.nickname)&&clean(p.nickname)!==clean(p.species)?[clean(p.species)]:[]),p.nature||'Hardy',habitat];
-      detail.append(headline,make('small','poke-meta',info.join(' · ')));
-      const edit=make('button','edit');edit.type='button';edit.title='Editar '+name.textContent;edit.setAttribute('aria-label',edit.title);edit.append(make('span','nav-icon edit-icon'));edit.addEventListener('click',()=>openPokemon(i));
+      detail.append(headline,make('small','poke-meta pr-sub',info.join(' · ')));
+      const edit=make('button','edit pr-ic p');edit.type='button';edit.title='Editar '+name.textContent;edit.setAttribute('aria-label',edit.title);const mark=make('i');mark.append(make('span','ico editar'));edit.append(mark);edit.addEventListener('click',()=>openPokemon(i));
       row.append(icon,detail,edit);frag.append(row);
     }); rows.append(frag);
   }
@@ -489,7 +488,7 @@
     const p=state.draft.pokemon[index], e=p&&speciesFor(p);
     state.picked=e||null;state.speciesLimit=24;
     text('pokemon-dialog-title',p?'Editar Pokémon':'Adicionar Pokémon');
-    text('commit-pokemon',p?'Salvar Pokémon':'Adicionar Pokémon');
+    text('commit-pokemon',p?'Salvar':'Adicionar');
     $('species-search').value=e?e[1]:'';
     $('nickname').value=p?clean(p.nickname):'';
     $('nature').value=NATURES.includes(p?.nature)?p.nature:'Hardy';

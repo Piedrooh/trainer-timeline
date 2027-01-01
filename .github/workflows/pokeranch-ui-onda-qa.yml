@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [roda-em-pe, roda-android, roda-deitado, roda-pequeno, roda-tablet, roda-pc, em-pe, deitado, pequeno, resto, joy-em-pe, joy-deitado, zoom-em-pe, zoom-deitado, node, rancho, beta, nav-touch, nav-persistence, nav-navegacao, nav-calmo, nav-lembra, nav-geral, nav-evoluir]
+        parte: [roda-em-pe, roda-android, roda-deitado, roda-pequeno, roda-tablet, roda-pc, em-pe, deitado, pequeno, resto, joy-em-pe, joy-deitado, zoom-em-pe, zoom-deitado, node, rancho, beta, nav-touch, nav-persistence, nav-navegacao, nav-calmo, nav-lembra, nav-geral, nav-evoluir, b-em-pe, b-pequeno, b-deitado, b-tablet, b-pc]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -44,11 +44,12 @@ jobs:
               unset FOTO
               case '${{ matrix.parte }}' in nav-touch) f=touch-browser;; nav-persistence) f=persistence-browser;; nav-navegacao) f=browser;; nav-calmo) f=reduced-motion;; nav-lembra) f=lembra-browser;; nav-geral) f=geral-browser;; nav-evoluir) f=evoluir-browser;; esac
               roda node "tests/open-world/$f.cjs";;
+            b-*) git fetch -q --depth 1 origin main && git worktree add -q --detach "$RUNNER_TEMP/base" FETCH_HEAD; SO="$(echo '${{ matrix.parte }}' | cut -c3-)" BASE="$RUNNER_TEMP/base" roda node tests/beta/telas-browser.cjs;;
             rancho)
               python3 -m http.server 8140 >/dev/null 2>&1 & sleep 1
               SITE=http://localhost:8140/ roda node tools/test-ranch-mapa-navegador.mjs
               CHROMIUM=$(node -p "require('playwright').chromium.executablePath()") PLAYWRIGHT=$MODULOS/playwright-core/index.mjs roda node tools/test-ranch-quadro-navegador.mjs;;
-            beta) unset FOTO; for f in tests/beta/*-browser.cjs; do roda node "$f"; done;;
+            beta) unset FOTO; for f in tests/beta/{contas,nuvem,vinculada}-browser.cjs; do roda node "$f"; done;;
           esac
           exit $falhas
       - name: Telas no registro
