@@ -1030,10 +1030,11 @@ html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
 .reserva .acoes i.punho{background:url(img/reserva/fx/baloes.png?v=1) -60px -80px/260px 160px no-repeat}
 .reserva .acoes i.asa{background:url(img/reserva/fx/corrida.png?v=1) 0 0/40px 25px no-repeat}
 .reserva .acoes i.goma{background:url(img/reserva/fx/gomas.png?v=1) -20px 0/360px 20px no-repeat}
-/* a Roda (Bruno, 1/1/2027): cada desenho dobra de tamanho dentro do botão redondo, e um anel no chão mostra com quem é */
+/* a Roda (Bruno, 1/1/2027): cada desenho cresce dentro do botão redondo, e um anel no chão mostra com quem é */
 .reserva .pr-roda .ops{display:contents}
 .reserva .pr-roda .pr-faz{position:absolute}
-.reserva .pr-faz i i{transform:scale(2)}
+.reserva .pr-faz i i{transform:scale(1.6)}
+.reserva .pr-faz i i.at-ico{transform:scale(2)}
 .reserva .pr-nome{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .reserva .pr-nome:not([role=button]){cursor:default}
 .reserva .pr-nome b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit}

@@ -224,7 +224,7 @@
 .pr-faz{display:grid;justify-items:center;gap:3px;width:max-content;min-width:52px;max-width:104px;color:var(--pr-tinta)}
 .pr-faz>i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--pr-papel);box-shadow:var(--pr-s2)}
 .pr-faz>b{padding:2px 8px 3px;border-radius:12px;background:var(--pr-papel);box-shadow:var(--pr-s1);font-size:var(--pr-t1);font-weight:800;line-height:1.15;text-align:center}
-.pr-faz.golpe>i{background:var(--pr-cor-funda);box-shadow:0 0 0 3px var(--pr-sol),var(--pr-s2)}
+.pr-faz.pr-ataque>i{background:var(--pr-cor-funda);box-shadow:0 0 0 3px var(--pr-sol),var(--pr-s2)}
 .pr .pr-faz:focus-visible{outline:0}
 .pr-faz:focus-visible>i{outline:3px solid var(--pr-foco);outline-offset:3px}
 .pr-nome{display:flex;align-items:center;gap:7px;width:max-content;max-width:190px;min-height:44px;padding:4px 14px;border-radius:22px;background:var(--pr-papel);box-shadow:var(--pr-s2);font-size:var(--pr-t3);font-weight:800;line-height:1.15;cursor:pointer}

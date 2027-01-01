@@ -21,7 +21,10 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/qa" --no-save --no-package-lock --ignore-scripts playwright@1.56.1 playwright-core@1.56.1
           node "$RUNNER_TEMP/qa/node_modules/playwright/cli.js" install --with-deps chromium
-          mkdir -p "$RUNNER_TEMP/telas"
+          mkdir -p "$RUNNER_TEMP/telas" "$RUNNER_TEMP/qa/node_modules/@sparticuz/chromium/build"
+          # os testes .mjs do repositório pedem um Chromium por este caminho: aqui ele aponta para o do Playwright
+          echo '{"type":"module"}' > "$RUNNER_TEMP/qa/node_modules/@sparticuz/chromium/package.json"
+          echo "import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright-core');const C={executablePath:async()=>chromium.executablePath(),args:['--no-sandbox','--disable-gpu']};export {C as default};" > "$RUNNER_TEMP/qa/node_modules/@sparticuz/chromium/build/index.js"
           echo "NODE_PATH=$RUNNER_TEMP/qa/node_modules" >> "$GITHUB_ENV"
           echo "MODULOS=$RUNNER_TEMP/qa/node_modules" >> "$GITHUB_ENV"
           echo "FOTO=$RUNNER_TEMP/telas" >> "$GITHUB_ENV"
