@@ -3959,7 +3959,8 @@ function RanchV3(profiles, options) {
   function dispersa(){V3.disperse();ENCF=null;}
   /* teclado: E abre as opções do Pokémon mais perto; na hora de jogar, espaço joga para a frente; Esc fecha */
   addEventListener('keydown',function(e){var t=e.target;if(DESC||painelAberto()||e.ctrlKey||e.metaKey||e.altKey||t&&(t.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(t.tagName)))return;
-    if(e.code==='Escape'){if(MENU||MURAL)fechaMenu();else if(TOR&&!TOR.painel){paraT();avisoJogo('O torneio espera você no mural',1,'punho');}else acabaJogo();return;}
+    if(e.code==='Escape'){if(MENU||MURAL){var Wm=MENU&&MENU.W,dentro=Wm&&MENU.el.contains(document.activeElement);if(Wm)Wm.el.classList.remove('on');fechaMenu();if(dentro)Wm.el.focus({preventScroll:true});}   /* o foco volta para o Pokémon, e o próximo toque nele já abre */
+    else if(TOR&&!TOR.painel){paraT();avisoJogo('O torneio espera você no mural',1,'punho');}else acabaJogo();return;}
     if((e.code==='Space'||e.code==='Enter')&&TOR&&!TOR.painel&&!(t&&t.closest&&t.closest('.acoes'))){e.preventDefault();if(!e.repeat)torceT();return;}
     if((e.code==='Space'||e.code==='Enter')&&JOGO&&JOGO.w==='treino'&&!(t&&t.closest&&t.closest('.acoes'))){e.preventDefault();if(!e.repeat)bate();return;}
     if(correndo()&&/^(Space|Enter|ArrowUp|KeyW)$/.test(e.code)&&!(t&&t.closest&&t.closest('.acoes'))){e.preventDefault();if(!e.repeat)salta();return;}
