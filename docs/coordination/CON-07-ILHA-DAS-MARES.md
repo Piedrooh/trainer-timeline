@@ -1,4 +1,6 @@
 # CON-07 — Concept 04: Ilha das Marés
+
+**Biblioteca permanente:** [Referências GameDev](REFERENCIAS.md) — 20 sites, repositórios, skills, assets, MCP e pesquisas; consultar pelo objetivo da tarefa, sem instalar automaticamente.
 01/01/2027 — direção confirmada pelo mantenedor: expedições inspiradas na estrutura de Fallout 76, regiões independentes de grande porte, exploráveis, com estruturas e missões próprias. Autorização para conceituar uma região; não é autorização para implementar, fazer merge ou publicar. Base: [Expedições como destinos independentes](CON-07-EXPEDICOES-DESTINOS.md).
 
 ## 1. Princípio
@@ -41,3 +43,7 @@ Cada missão usa lugares do mesmo mapa, mas tem personagens, objetivos e estados
  
 ## 6. Validação
 Primeiro validar o mapa panorâmico, geografia e propósito com Midas. Próximo sprint de concept: planta de conexões à escala do rancho, dois interiores com portas/acessos, uma sequência jogável de missão e exploração livre (sem produção). Só após aprovação, definir contrato de mapas, colisões/transições, NPCs/missões, itens/saves, spawns e fronteiras de agentes; testar expansão com todas as espécies/formas elegíveis, mobile/desktop, ida/volta sem perda e sem compartilhamento entre contas. Preservar a main, beta, 13 habitats, Trainer Cards, Compêndio adiado, Dojo e expedições existentes. Não publicar nada desta proposta automaticamente.
+
+
+## 7. Feedback e referências técnicas (01/01, 10:07 BRT)
+Midas gostou do concept panorâmico. A [biblioteca](REFERENCIAS.md#1-onde-aplicar-primeiro-expedições-regionais) destaca Tiled para layout/colisões/portas e setores, Red Blob Games para navegação por grafo + grid, Game Programming Patterns para separar dados de missões, Lospec/Aseprite para arte e acessibilidade/UI. Próximo marco recomendado: blockout e planta navegável; sem autorização de implementação ou deploy.
