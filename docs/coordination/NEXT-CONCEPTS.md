@@ -1,5 +1,7 @@
 # PokéRanch — concepts da próxima fase
 
+> **Leitura atual:** o [roadmap completo](ROADMAP.md) e a [fila](QUEUE.md) refletem as entregas mais recentes. Os briefs 01–03 e as revisões de Expedições/Dojo abaixo mantêm o histórico de decisões. Na main, Diário com Rivalidades atuais, talentos do companheiro (as 11 ideias aprovadas, mais cenas complementares já integradas), três Expedições e treino de ação manual já existem. O Compêndio de troféus/medalhas e integração de torneio comandado permanecem lacunas a confirmar, e as sete novas ideias CON-04–10 estão a conceitualizar. Não executar protótipos rejeitados nem refazer sistemas publicados; preservar as decisões mais recentes do mantenedor.
+
 Decisões de design de 31/12/2026. Conceitos para aprovação e detalhamento, não código autorizado para publicação. A versão integrada de persistência, desempenho e rotinas está publicada na main (`0f64f4fb5fc53016253d0af603a1fdec15d41520`). A reformulação do Android será uma tarefa independente; preservar interface, Trainer Cards e mapas atuais.
 
 ## 01 — Talentos do companheiro
