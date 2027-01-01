@@ -1,5 +1,7 @@
 # Fila de coordenação
 
+**12:18 BRT — sprint atual:** [Sprint paralelo 01: Ilha das Marés](SPRINT-ILHA-PARALELO-01.md). Midas pediu Fable na investigação complexa, Duet em três protótipos independentes (quest core, mapa regional e interface NPC/quests), Dot na coordenação e QA. O Fable 01 foi entregue e revisado; segunda rodada encaminhada em briefing. D01–D03 preparados para Midas encaminhar. O contrato define branches, diretórios exclusivos, IDs de missão, API e testes; não autoriza deploy ou merge. Este sprint substitui apenas a ordem do próximo protótipo, não o roadmap completo.
+
 **10:19 BRT — próximo concept:** [Planta navegável e fontes de mapas](CON-07-ILHA-BLOCKOUT.md) apresentada; blockout de 144 × 72, seis setores e dois interiores com alcance validado. Midas sugeriu aproveitar mapas existentes de Pokémon ou de fãs. Avaliar Renbow/Oblivia (referência visual), projetos Essentials e base Tuxemon (licença aberta); decidir fonte editável e autorizada antes de continuar arte ou implementar. O blockout original fica como estudo, nenhum deploy aprovado.
 
 **Biblioteca permanente:** [Referências GameDev](REFERENCIAS.md) — 20 sites, repositórios, skills, assets, MCP e pesquisas; consultar pelo objetivo da tarefa, sem instalar automaticamente.
