@@ -70,7 +70,7 @@
 | --- | --- | --- |
 | F3-D | Diário do Rancho, memórias e Rivalidades atuais | Publicado ([implementação](https://github.com/Piedrooh/trainer-timeline/commit/4707107831fea0f01c25992d96fad7562cf3ff6e)); save por conta e histórico preservado |
 | CON-01 | Talentos do companheiro | Publicados na main: as 11 ideias aprovadas estão presentes, com menu/contexto de golpes só para o companheiro que segue; a base atual contém 24 cenas de golpes. Encore não está presente. |
-| CON-02 | Compêndio de colecionista, descobertas e troféus | Parcial: descobertas na aba Expedições e Diário existentes. Falta consolidar o Compêndio como coleção de conquistas realmente ganhas, com troféus e medalhas individuais. [Concept visual apresentado](CON-02-COMPENDIO.md), aguardando revisão. |
+| CON-02 | Compêndio de colecionista, descobertas e troféus | Parcial: descobertas na aba Expedições e Diário existentes. Falta consolidar o Compêndio como coleção de conquistas realmente ganhas, com troféus e medalhas individuais. [Concept aprovado para implementação](CON-02-COMPENDIO.md) em 01/01; primeiro recorte em desenvolvimento, sem publicar. |
 | CON-03 | Pequenos acontecimentos opcionais | Direção aprovada: momentos positivos, interações/situações existentes; revisar variações sem criar necessidades/punições, expandir somente conforme concept. |
 | F3-NPC | Diálogos contextuais e eventualmente NPCs/quests | Concept futuro, alinhado ao CON-04; sem inventar NPCs só para preencher sistema. |
 
@@ -128,7 +128,7 @@ Pedido do mantenedor: definir as doze ideias abaixo antes de implementar. São a
 | CON-04 | Quests | Concept a definir | Objetivos opcionais e recompensas significativas, sem transformar o rancho em lista de obrigações; alinhar com Compêndio. |
 | CON-05 | Torneios com bots | Concept a definir | Comparar adversários orientados por estratégia Pokémon competitiva (inclusive eventual treinamento de bots) e níveis de dificuldade; aproveitar o Dojo atual. |
 | CON-06 | Batalhas online / modo VS | Concept a definir | Definir formato de duelo, conexão, pareamento/convite, sincronização, segurança e comportamento em desconexões; depende de regras de combate estáveis. |
-| CON-07 | Mais exploração / dungeons | Concept a definir | Mais dungeons (Expedições), recompensas melhores e motivos reais para explorar. Preservar acesso por companheiro habilitado, descoberta e retorno. |
+| CON-07 | Mais exploração / dungeons | Overhaul das três existentes autorizado; em desenvolvimento | Mais dungeons (Expedições), recompensas melhores e motivos reais para explorar. Preservar acesso por companheiro habilitado, descoberta e retorno. |
 | CON-08 | Breeding | Concept a definir | Compatibilidade, reprodução local/entre ranchos e acordo de propriedade do ovo antes de iniciar. |
 | CON-09 | Batalha clássica | Concept a definir | Modo por turnos inspirado em Pokémon Champions, separado do Dojo de ação; formato e regras competitivas a validar. |
 | CON-10 | Torneios online | Concept a definir | Depende de CON-06/CON-09, regras competitivas estáveis, chaves e partidas verificáveis. |
