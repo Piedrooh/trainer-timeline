@@ -34,11 +34,12 @@ test('altura pintada segue a escada sem degrau', () => { assert.equal(riseAt(val
 function trip(effects) {
   const {maps, start, player, companion, terrain, blockers} = E.exportMotion(bush), f = B.createField({maps, start: {mapId: 'vale-prova', x: 352, y: 160, direction: 4}, player, companion, terrain, abilities: ['mergulho', 'corte']});
   for (const q of blockers) f.setBlocker(q.id, q.rect, q.mapId);
-  const legs = [[0, -1, 120], [-1, 0, 40], [1, 0, 40], [0, 1, 130], [-1, 0, 210], [0, 1, 80], [1, 0, 260], [0, -1, 30], [1, 1, 80], [-1, -1, 40]], out = [], fx = effects && createFieldEffects({catalog, rules: rulesFromWorld(bush.world), profiles}); let t = 0;
+  const legs = [[0, -1, 120], [-1, 0, 40], [1, 0, 40], [0, 1, 130], [-1, 0, 210], [0, 1, 80], [1, 0, 260], [0, -1, 30], [1, 1, 80], [-1, -1, 40]], out = [], fx = effects && createFieldEffects({catalog, rules: rulesFromWorld(bush.world), profiles}), see = typeof effects === 'function' ? effects(fx) : null; let t = 0;
   for (const [dx, dy, n] of legs) for (let k = 0; k < n; k++) {
     f.tick(1 / 60, {dx, dy}); const s = freeze(f.snapshotView());
     if (s.mapId !== vale.id) return out;
-    out.push({s, v: fx && fx.update({mapId: s.mapId, time: t++ * 1000 / 60, actors: inputsFromMotion(s, {map: bush.maps[0], profiles: who})})});
+    const v = fx && fx.update({mapId: s.mapId, time: t++ * 1000 / 60, actors: inputsFromMotion(s, {map: bush.maps[0], profiles: who})}); out.push({s, v});
+    if (see) see(s, v, out.length - 1);
   }
   return out;
 }
@@ -51,20 +52,20 @@ test('a física não muda com os efeitos ligados, quadro a quadro, e a cobertura
 });
 
 test('na FIELD-A: com um grupo de planos a fila é a mesma dela; o ator e o efeito de passo têm a mesma profundidade do chão', () => {
-  const r = E.exportRender(bush), map = r.maps[0], atlas = E.measureAtlas(bush.art), rules = rulesFromWorld(bush.world), plan = planFromMap(bush.maps[0]); let steps = 0;
-  const bridge = createRenderBridge({map, rules, plan, image: new Soft(64, 4096), effectsImage: effectsImage(), createCanvas: (w, h) => new Soft(w, h)}), sprites = {trainer: 'treinador', companion: 'companheiro'}, view = {x: 0, y: 0, w: map.width, h: map.height};
-  trip(true).forEach(({s, v}, k) => {
+  const r = E.exportRender(bush), map = r.maps[0], atlas = E.measureAtlas(bush.art), plan = planFromMap(bush.maps[0]); let steps = 0;
+  const open = (effects) => createRenderBridge({effects, map, plan, image: new Soft(64, 4096), effectsImage: effectsImage(), createCanvas: (w, h) => new Soft(w, h)}), sprites = {trainer: 'treinador', companion: 'companheiro'}, view = {x: 0, y: 0, w: map.width, h: map.height};
+  trip((fx) => { const bridge = open(fx); return (s, v, k) => {
     if (k % 6) return; const plain = A.buildDrawList({map, atlas, state: s, view, sprites}), list = A.buildDrawList({map, atlas, state: s, view, sprites, extra: bridge.frame(v)});
     const fixed = (l) => l.filter((i) => i.kind !== 'step' && i.kind !== 'surface').map((i) => i.id);   /* o tampo é cortado em mais fatias quando há mais o que cobrir */
     assert.deepEqual(fixed(list), fixed(plain)); assert.deepEqual(orderItems(plain, plan).map((i) => i.id), plain.map((i) => i.id));
     for (const p of list.filter((i) => i.kind === 'step')) { steps++; assert.ok(Math.abs(p.depth - A.groundDepth(map, p.level, p.x, p.y)) <= 4, p.id + ' ' + p.depth); }
-  });
+  }; });
   assert.ok(steps > 100);
   assert.ok(!E.exportRender(bush).issues.some((i) => i.code === 'no-draw-override') && E.exportRender(bush).issues.some((i) => i.code === 'no-foot-effect'));
 });
 
 test('folha pintada e efeito no pé juntos são recusados no encaixe, e exceção de ordem vem do mapa', () => {
   const both = E.exportRender(world).maps[0];
-  assert.throws(() => createRenderBridge({map: both, rules: rulesFromWorld(bush.world), image: {}, effectsImage: {}, createCanvas: () => null}), {code: 'double-cover'});
+  assert.throws(() => createRenderBridge({effects: createFieldEffects({catalog, rules: rulesFromWorld(bush.world), profiles}), map: both, image: {}, effectsImage: {}, createCanvas: () => null}), {code: 'double-cover'});
   const m = structuredClone(vale); m.entities[0].drawAs = 'above-over'; assert.deepEqual(planFromMap(m).above, [m.entities[0].id]); m.planeGroups[0].planes[0].band = 'teto'; assert.throws(() => planFromMap(m), {code: 'bad-band'});
 });

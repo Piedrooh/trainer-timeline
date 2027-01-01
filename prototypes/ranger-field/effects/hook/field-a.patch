@@ -1,18 +1,41 @@
 diff --git a/prototypes/ranger-field/render/src/drawlist.js b/prototypes/ranger-field/render/src/drawlist.js
-index 8ad6abf..f1215d9 100644
+index 8ad6abf..324d609 100644
 --- a/prototypes/ranger-field/render/src/drawlist.js
 +++ b/prototypes/ranger-field/render/src/drawlist.js
+@@ -64,11 +64,11 @@ export function waterCut(map, sprite, actor) {
+   return Math.round(s / 5);
+ }
+ 
+-function actorItem(map, atlas, actor, time, seq) {
++function actorItem(map, atlas, actor, time, seq, dry) {
+   const s = atlas.sprites[actor.sprite];
+   const x = Math.round(actor.x), y = Math.round(actor.y), z = Math.max(0, Math.round((actor.zOffset || 0) - levelOffset(map, actor.level, actor.x, actor.y)));
+   const {frame, moving} = frameOf(s, actor.animation, time);
+-  const wet = waterCut(map, s, actor), cut = Math.max(0, wet - z);
++  const wet = dry ? 0 : waterCut(map, s, actor), cut = Math.max(0, wet - z);
+   const [fw, fh] = s.frame, [ax, ay] = s.anchor;
+   const rows = ay - cut, dir = mod(Math.round(actor.direction || 0), 8);
+   const body = {sx: s.x + frame * fw, sy: s.y + dir * fh, w: fw, h: cut ? rows : fh, dx: x - ax, dy: y - rows - Math.max(0, z - wet)};
 @@ -132,8 +132,9 @@ function stripItems(map, atlas, layer, seq, view, time, actors) {
   * @param view   {x, y, w, h} em px inteiros do mapa
   * @param time   ms, só para animação (água, balanço, passo sem phase)
   * @param sprites  opcional, {idDoAtor: folha}, para quem manda o estado sem `sprite`
-+ * @param extra    opcional, {actors(peças), items(view), order(fila)}: efeitos de terreno de fora (FIELD-F)
++ * @param extra    opcional, {dry(id), actors(peças), items(view), order(fila)}: efeitos de terreno de fora (FIELD-F)
   */
 -export function buildDrawList({map, atlas, state, view, time = 0, sprites = null}) {
 +export function buildDrawList({map, atlas, state, view, time = 0, sprites = null, extra = null}) {
    checkMap(map, atlas); checkState(state, map, atlas, sprites); checkView(view); checkTime(time);
    const items = [], shades = new Map();
    const shade = (q) => { const s = atlas.sprites[q.sprite], b = {sx: s.x, sy: s.y, w: s.w, h: s.h, dx: q.x - s.anchor[0], dy: q.y - s.anchor[1]};
+@@ -141,7 +142,7 @@ export function buildDrawList({map, atlas, state, view, time = 0, sprites = null
+   const actors = [state.actor, ...(state.actors || [])].filter(Boolean)
+     .sort((a, b) => cmp(a.id, b.id))
+     .map((a) => (a.sprite ? a : {...a, sprite: sprites[a.id]}))
+-    .map((a) => { const it = actorItem(map, atlas, a, time, 0), f = footShade(atlas, a, it); if (f) shade({...f, elevation: elevationAt(map, a.level, a.x, it.foot.y)}); return it; });
++    .map((a) => { const it = actorItem(map, atlas, a, time, 0, !!extra && extra.dry(a.id)), f = footShade(atlas, a, it); if (f) shade({...f, elevation: elevationAt(map, a.level, a.x, it.foot.y)}); return it; });
+ 
+   map.layers.forEach((l, seq) => {
+     if (l.role === 'strips') items.push(...stripItems(map, atlas, l, seq, view, time, actors));
 @@ -161,8 +162,10 @@ export function buildDrawList({map, atlas, state, view, time = 0, sprites = null
    });
    for (const s of map.shades || []) shade({...s, elevation: elevationAt(map, s.level, -1, -1), still: true});

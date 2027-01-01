@@ -4,6 +4,13 @@ export class FieldEffectsError extends Error {
 }
 export function need(ok, code, detail) { if (!ok) throw new FieldEffectsError(code, detail); }
 
+const freeze = (o) => { if (o && typeof o === 'object') { Object.values(o).forEach(freeze); Object.freeze(o); } return o; };
+/** Cópia própria e congelada: quem entregou a configuração pode mexer na dele sem mudar a daqui. */
+export function freezeCopy(v, name) {
+  let c; try { c = structuredClone(v); } catch { need(false, 'bad-config', name + ': só dados, sem função'); }
+  return freeze(c);
+}
+
 const int = Number.isInteger, num = Number.isFinite, obj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 /* só propriedade própria: "constructor" ou "__proto__" não podem passar por nome de efeito */
 export const has = (o, k) => obj(o) && Object.prototype.hasOwnProperty.call(o, k);
@@ -70,6 +77,7 @@ export function checkProfiles(profiles) {
 export function checkInput(q, rules, profiles) {
   need(obj(q) && text(q.mapId), 'bad-input', 'mapId');
   need(num(q.time) && q.time >= 0, 'bad-input', 'time ' + show(q.time));
+  need(q.session === undefined || q.session === null || text(q.session), 'bad-input', 'session ' + show(q.session));
   need(Array.isArray(q.actors), 'bad-input', 'actors');
   const ids = new Set();
   for (const a of q.actors) {

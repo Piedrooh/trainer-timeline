@@ -38,7 +38,7 @@ test('folha pintada onde o material já liga a moita é recusada, com a célula'
 });
 
 test('encaixe: mapa trocado e imagem ausente não passam', () => {
-  const map = {id: 'm', layers: []}, base = {map, rules, image: {}, effectsImage: {}, createCanvas: () => null};
-  assert.throws(() => createRenderBridge(base).frame({mapId: 'outro'}), {code: 'wrong-map'});
+  const map = {id: 'm', layers: []}, effects = make(), base = {effects, map, image: {}, effectsImage: {}, createCanvas: () => null};
+  assert.throws(() => createRenderBridge(base).frame(frame(effects, 0, [], 'outro')), {code: 'wrong-map'}); assert.throws(() => createRenderBridge({...base, effects: undefined}), {code: 'bad-effects'});
   assert.throws(() => createRenderBridge({...base, effectsImage: null}), {code: 'bad-image'}); assert.throws(() => createTints({}), {code: 'bad-tints'});
 });

@@ -48,8 +48,8 @@ test('ao passar do teto saem os mais antigos, e no teto exato não sai nenhum', 
 });
 
 test('só vai para a fila o passo que aparece na vista, até o último pixel', () => {
-  const map = {id: 'm', layers: []}, bridge = createRenderBridge({map, rules, image: new Soft(1, 1), effectsImage: new Soft(128, 96), createCanvas: (w, h) => new Soft(w, h)});
-  const fx = make(); frame(fx, 0, [ground(50)]); const f = frame(fx, 50, [ground(62)]), b = f.steps[0].blits[0], n = (x, y, w = 20, h = 20) => bridge.frame(f).items({x, y, w, h}).length;
+  const map = {id: 'm', layers: []}, fx = make(), bridge = createRenderBridge({effects: fx, map, image: new Soft(1, 1), effectsImage: new Soft(128, 96), createCanvas: (w, h) => new Soft(w, h)});
+  frame(fx, 0, [ground(50)]); const f = frame(fx, 50, [ground(62)]), b = f.steps[0].blits[0], n = (x, y, w = 20, h = 20) => bridge.frame(f).items({x, y, w, h}).length;
   assert.equal(f.steps.length, 1);
   assert.equal(n(b.dx - 20, b.dy), 0); assert.equal(n(b.dx - 19, b.dy), 1); assert.equal(n(b.dx + b.w, b.dy), 0); assert.equal(n(b.dx + b.w - 1, b.dy), 1);
   assert.equal(n(b.dx, b.dy - 20), 0); assert.equal(n(b.dx, b.dy - 19), 1); assert.equal(n(b.dx, b.dy + b.h), 0); assert.equal(n(b.dx, b.dy + b.h - 1), 1);
@@ -87,8 +87,8 @@ test('passo na diagonal e no alto: posição e profundidade no ponto do toque, n
 
 test('com vários atores, o teto tira pela idade e não pelo nome', () => {
   const fx = make({maxSteps: 2}), two = (a, b) => [actor('a', a, 60, {material: 'ground'}), actor('b', b, 60, {material: 'ground'})];
-  frame(fx, 0, two(50, 50)); frame(fx, 50, two(50, 63)); frame(fx, 100, two(63, 63)); assert.deepEqual(frame(fx, 110, two(63, 75)).steps.map((s) => s.id).sort(), ['a~0', 'b~1']);
-  const same = make({maxSteps: 2}); frame(same, 0, two(50, 50)); assert.deepEqual(frame(same, 100, two(62, 74)).steps.map((s) => s.id).sort(), ['a~0', 'b~1']);   /* dentro do mesmo quadro também */
+  frame(fx, 0, two(50, 50)); frame(fx, 50, two(50, 63)); frame(fx, 100, two(63, 63)); assert.deepEqual(frame(fx, 110, two(63, 75)).steps.map((s) => s.id).sort(), ['a~1', 'b~2']);
+  const same = make({maxSteps: 2}); frame(same, 0, two(50, 50)); assert.deepEqual(frame(same, 100, two(62, 74)).steps.map((s) => s.id).sort(), ['a~0', 'b~2']);   /* dentro do mesmo quadro também */
   const late = make(); frame(late, 5000, two(50, 50)); frame(late, 5100, two(62, 50)); assert.equal(frame(late, 5379, two(62, 50)).steps.length, 1); assert.equal(frame(late, 5380, two(62, 50)).steps.length, 0);
 });
 

@@ -14,7 +14,7 @@ export async function openField() {
   const a = await checkout('a', {hooked: true}), A = await a.load('index.js'), {readPng} = await a.load('tests/tela-soft.js');
   const atlas = freeze(a.json('assets/atlas.json')), base = a.json('fixtures/campo-prova.json'), image = readPng(a.at('assets/atlas.png')), fxImage = effectsImage();
   const map = freeze({...base, layers: base.layers.filter((l) => l.role !== 'strips')}), create = (w, h) => new Soft(w, h);
-  const open = (o = {}) => ({fx: createFieldEffects({catalog, rules, profiles, ...o}), bridge: createRenderBridge({map, rules, image, effectsImage: fxImage, createCanvas: create, ...(o.plan ? {plan: o.plan} : {})})});
+  const open = (o = {}) => { const fx = createFieldEffects({catalog, rules, profiles, ...o}); return {fx, bridge: createRenderBridge({effects: fx, map, image, effectsImage: fxImage, createCanvas: create, ...(o.plan ? {plan: o.plan} : {})})}; };
 
   /** Ator de teste: o mesmo objeto vira o estado da FIELD-A e a entrada daqui. */
   const who = (id, x, y, o = {}) => {

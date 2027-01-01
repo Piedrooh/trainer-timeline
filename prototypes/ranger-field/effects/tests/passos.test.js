@@ -52,10 +52,11 @@ test('o efeito acaba no tempo dele, e repetir o mesmo instante não muda nada', 
   assert.equal(at(370, 63).steps.length, 1); assert.equal(at(373, 63).steps.length, 0);      /* nasceu em 92,3 ms e dura 280 */
 });
 
-test('teletransporte, troca de mapa e volta no tempo recomeçam sem rastro', () => {
+test('teletransporte, troca de mapa e de sessão recomeçam sem rastro', () => {
   const fx = make(), g = (t, x, m) => frame(fx, t, [actor('t', x, 60, {material: 'ground'})], m);
   g(0, 50); assert.ok(g(16, 63).steps.length); assert.equal(g(32, 500).steps.length, 1); assert.equal(g(48, 500).steps.length, 1);
-  assert.equal(g(64, 513).steps.length, 2); assert.equal(g(80, 514, 'outro').steps.length, 0); assert.equal(g(10, 514, 'outro').steps.length, 0);
+  assert.equal(g(64, 513).steps.length, 2); assert.equal(g(80, 514, 'outro').steps.length, 0); assert.equal(g(96, 527, 'outro').steps.length, 1);
+  assert.equal(fx.update({session: 'b', mapId: 'outro', time: 10, actors: [actor('t', 540, 60, {material: 'ground'})]}).steps.length, 0);
 });
 
 test('fase de quem chama: o toque cai na virada da fase e não soma com a distância', () => {
@@ -82,11 +83,11 @@ test('toques: nenhum perdido e nenhum repetido, seja qual for o corte do caminho
 
 test('a ordem em que os atores chegam não muda nada, e um não mexe no outro', () => {
   const r = seeded(3), who = Array.from({length: 40}, (_, k) => ({id: 'p' + k, x: r() * 400, y: r() * 400, vx: r() * 4 - 2, vy: r() * 4 - 2, profile: ['pessoa', 'pequeno', 'grande', 'voador'][k % 4], material: ['grass', 'ground', 'shallow'][k % 3]}));
-  const a = make(), b = make(), alone = who.map(() => make());
+  const a = make(), b = make(), alone = who.map(() => make()), bare = (l) => l.map(({id, ...s}) => s);   /* o número do efeito conta todo mundo junto */
   for (let k = 0; k < 90; k++) {
     const now = who.map((w) => actor(w.id, w.x + w.vx * k, w.y + w.vy * k, {profile: w.profile, material: w.material, shaded: k % 20 < 9}));
     const fa = frame(a, k * 16, now), fb = frame(b, k * 16, [...now].sort((q, w) => (q.x - w.x))); assert.deepEqual(new Set(fa.steps.map((s) => JSON.stringify(s))), new Set(fb.steps.map((s) => JSON.stringify(s)))); assert.deepEqual([...fa.actors], [...fb.actors]);
-    now.forEach((q, i) => { const f = frame(alone[i], k * 16, [q]); assert.deepEqual(f.actors.get(q.id), fa.actors.get(q.id)); assert.deepEqual(f.steps, fa.steps.filter((s) => s.actorId === q.id)); });
+    now.forEach((q, i) => { const f = frame(alone[i], k * 16, [q]); assert.deepEqual(f.actors.get(q.id), fa.actors.get(q.id)); assert.deepEqual(bare(f.steps), bare(fa.steps.filter((s) => s.actorId === q.id))); });
   }
 });
 

@@ -10,14 +10,9 @@ export function pickSize(effect, coverMax) {
   return k;
 }
 
-const saved = new WeakMap();
 /** Peças da moita em relação ao pé: [atrás, na frente]. A largura sai repetindo o miolo em px nativos; nada é esticado nem cortado.
     Quando a peça mais baixa ainda passa do limite, ela desce inteira, e a cabeça continua à vista. */
 export function coverBlits(effect, profile, frame) {
-  let all = saved.get(effect); if (!all) saved.set(effect, all = new Map());
-  const key = profile.footWidth + '|' + profile.coverMax + '|' + frame;
-  let out = all.get(key);
-  if (out) return out;
   const s = effect.sizes[pickSize(effect, profile.coverMax)], n = Math.max(0, Math.ceil((profile.footWidth - 2 * s.cap) / s.mid));
   const total = 2 * s.cap + n * s.mid, left = -Math.floor(total / 2), x0 = s.x + frame * (2 * s.cap + s.mid);
   const top = -(s.h - s.base) + Math.max(0, s.h - s.base - profile.coverMax);
@@ -27,9 +22,18 @@ export function coverBlits(effect, profile, frame) {
     list.push({sx: x0 + s.cap + s.mid, sy, w: s.cap, h: s.h, dx: left + s.cap + n * s.mid, dy: top});
     return list;
   };
-  out = {back: side(s.y), front: side(s.y + s.h), bounds: {x: left, y: top, w: total, h: s.h}};
-  all.set(key, out);
-  return out;
+  return {back: side(s.y), front: side(s.y + s.h), bounds: {x: left, y: top, w: total, h: s.h}};
+}
+
+/** A mesma conta, guardada. Só para medidas que não mudam mais: cada instância tem a sua, com a própria cópia congelada. */
+export function createCovers() {
+  const saved = new Map();
+  return (effect, profile, frame) => {
+    let all = saved.get(effect); if (!all) saved.set(effect, all = new Map());
+    const key = profile.footWidth + '|' + profile.coverMax + '|' + frame;
+    let out = all.get(key); if (!out) all.set(key, out = coverBlits(effect, profile, frame));
+    return out;
+  };
 }
 
 /** Até onde a água deste material cobre: metade da perna na rasa (a regra do rancho e da FIELD-A) e o corpo na funda. */
