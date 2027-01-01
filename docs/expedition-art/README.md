@@ -2,7 +2,7 @@
 
 Conceito da primeira região de expedição, montado com os mapas reais das amostras privadas. As imagens foram entregues só ao mantenedor. Aqui ficam a descrição, os IDs das amostras e um layout sintético, sem nenhum pixel do acervo.
 
-- **Estado:** sexta versão (R5), espera a aprovação visual do mantenedor. Não é mapa final nem colisão final.
+- **Estado:** sétima versão (R6), espera a aprovação visual do mantenedor. Não é mapa final nem colisão final.
 - **Base:** `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
 - **Contrato:** `docs/coordination/SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md`, na branch `coordination/pokeranch`
 
@@ -10,9 +10,10 @@ Conceito da primeira região de expedição, montado com os mapas reais das amos
 
 ## O que mudou nesta versão
 
-O mantenedor viu a R4 e pediu um só ajuste: a estação estava muito perto do penhasco.
+O mantenedor pediu a estação longe do penhasco (R5) e depois apontou que ela ainda ficava em cima de árvores (R6).
 
-- **Estação:** ela e o pátio do círculo foram 140 px para dentro da ilha. Entre a varanda e a beirada há mata e grama.
+- **Estação:** ela e o pátio do círculo estão 140 px mais para dentro da ilha do que na R4.
+- **Chão livre:** a mata à direita e atrás do anexo saiu. Da varanda até a beirada há só grama e plantas baixas, e dá para andar ali.
 - **Descidas para a clareira:** mudaram junto com a estação, e a areia não termina mais em corte reto.
 
 O resto da ilha é o da R4. O método também: trechos grandes e inteiros dos mapas de Guardian Signs, com emendas na grama e na mata.
@@ -69,6 +70,7 @@ Almia `m001_001` e `m003_001` foram estudadas e não entraram.
 
 - Nada foi redesenhado nem escalado. Alguns trechos aparecem espelhados.
 - Bloquinhos lisos de 8 × 8, que apareciam como manchas, receberam um pedaço vizinho da mesma amostra.
+- O gramado à direita da estação é o do próprio pátio, espelhado. Um arbusto atrás do telhado, com cor estimada errada, virou grama.
 - Nas três amostras do Guardian, uma cor de cada paleta veio transparente e foi estimada pela vizinhança.
 - As sombras das casas, das plantas acrescentadas e do píer foram calculadas.
 - O telhado da estação vem cortado na amostra, porque ela encosta na borda de cima do mapa. Aqui ela também fica na borda norte.
