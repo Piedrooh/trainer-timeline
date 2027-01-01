@@ -1,0 +1,468 @@
+{
+ "schemaVersion": 2,
+ "id": "campanha-exemplo",
+ "flags": [
+  "ponte-firme"
+ ],
+ "chapters": [
+  {
+   "id": "exemplo-um",
+   "title": "Capítulo 1",
+   "requires": {
+    "quests": [],
+    "flags": []
+   }
+  },
+  {
+   "id": "exemplo-dois",
+   "title": "CAPÍTULO QUE NÃO PODE APARECER",
+   "requires": {
+    "quests": [],
+    "flags": [
+     "ponte-firme"
+    ]
+   }
+  }
+ ],
+ "quests": [
+  {
+   "id": "ponte",
+   "revision": 1,
+   "kind": "main",
+   "chapterId": "exemplo-um",
+   "title": "A ponte caída",
+   "requires": {
+    "quests": [],
+    "flags": []
+   },
+   "repeatPolicy": "once",
+   "accept": {
+    "targetId": "guia",
+    "mapId": "campo"
+   },
+   "steps": [
+    {
+     "id": "olhar",
+     "type": "inspect",
+     "targets": [
+      "ponte-olhar"
+     ],
+     "mapId": "campo",
+     "requires": [],
+     "text": "Olhar a ponte quebrada"
+    },
+    {
+     "id": "madeira",
+     "type": "collect",
+     "targets": [
+      "ponte-madeira"
+     ],
+     "mapId": "floresta",
+     "requires": [
+      "olhar"
+     ],
+     "text": "Juntar madeira seca"
+    },
+    {
+     "id": "corda",
+     "type": "collect",
+     "targets": [
+      "ponte-corda"
+     ],
+     "mapId": "lago",
+     "requires": [
+      "olhar"
+     ],
+     "text": "Achar a corda no deque"
+    },
+    {
+     "id": "consertar",
+     "type": "interact",
+     "targets": [
+      "ponte-consertar"
+     ],
+     "mapId": "campo",
+     "requires": [
+      "madeira",
+      "corda"
+     ],
+     "text": "Consertar a ponte"
+    }
+   ],
+   "claim": {
+    "targetId": "guia",
+    "mapId": "campo"
+   },
+   "rewards": [
+    {
+     "id": "premio-ponte",
+     "kind": "decorationUnlock",
+     "itemId": "item-ponte",
+     "grant": "once"
+    }
+   ],
+   "setsFlags": [
+    "ponte-firme"
+   ]
+  },
+  {
+   "id": "sino",
+   "revision": 1,
+   "kind": "main",
+   "chapterId": "exemplo-um",
+   "title": "O sino que ficou mudo",
+   "requires": {
+    "quests": [],
+    "flags": []
+   },
+   "repeatPolicy": "once",
+   "accept": {
+    "targetId": "sineira",
+    "mapId": "centro"
+   },
+   "steps": [
+    {
+     "id": "badalo",
+     "type": "inspect",
+     "targets": [
+      "sino-badalo"
+     ],
+     "mapId": "montanha",
+     "requires": [],
+     "text": "Procurar o badalo na trilha alta"
+    },
+    {
+     "id": "tocar",
+     "type": "interact",
+     "targets": [
+      "sino-tocar"
+     ],
+     "mapId": "centro",
+     "requires": [
+      "badalo"
+     ],
+     "text": "Tocar o sino do Posto"
+    }
+   ],
+   "claim": {
+    "targetId": "sineira",
+    "mapId": "centro"
+   },
+   "rewards": [
+    {
+     "id": "premio-sino",
+     "kind": "decorationUnlock",
+     "itemId": "item-sino",
+     "grant": "once"
+    }
+   ],
+   "setsFlags": []
+  },
+  {
+   "id": "trancada",
+   "revision": 1,
+   "kind": "main",
+   "chapterId": "exemplo-dois",
+   "title": "TÍTULO QUE NÃO PODE APARECER",
+   "requires": {
+    "quests": [],
+    "flags": []
+   },
+   "repeatPolicy": "once",
+   "accept": {
+    "targetId": "guia",
+    "mapId": "campo"
+   },
+   "steps": [
+    {
+     "id": "segredo",
+     "type": "inspect",
+     "targets": [
+      "trancada-segredo"
+     ],
+     "mapId": "vulcao",
+     "requires": [],
+     "text": "ETAPA QUE NÃO PODE APARECER"
+    }
+   ],
+   "claim": {
+    "targetId": "guia",
+    "mapId": "campo"
+   },
+   "rewards": [
+    {
+     "id": "premio-trancada",
+     "kind": "decorationUnlock",
+     "itemId": "item-trancada",
+     "grant": "once"
+    }
+   ],
+   "setsFlags": []
+  },
+  {
+   "id": "horta",
+   "revision": 1,
+   "kind": "side",
+   "chapterId": null,
+   "title": "A horta com sede",
+   "requires": {
+    "quests": [],
+    "flags": []
+   },
+   "repeatPolicy": "once",
+   "accept": {
+    "targetId": "hortela",
+    "mapId": "jardim"
+   },
+   "steps": [
+    {
+     "id": "sementes",
+     "type": "collect",
+     "targets": [
+      "horta-sementes"
+     ],
+     "mapId": "campo",
+     "requires": [],
+     "text": "Achar as sementes"
+    },
+    {
+     "id": "regar",
+     "type": "interact",
+     "targets": [
+      "horta-regar"
+     ],
+     "mapId": "jardim",
+     "requires": [
+      "sementes"
+     ],
+     "text": "Regar o canteiro"
+    }
+   ],
+   "claim": {
+    "targetId": "hortela",
+    "mapId": "jardim"
+   },
+   "rewards": [
+    {
+     "id": "premio-horta",
+     "kind": "decorationUnlock",
+     "itemId": "item-horta",
+     "grant": "once"
+    }
+   ],
+   "setsFlags": []
+  },
+  {
+   "id": "espinhos",
+   "revision": 1,
+   "kind": "side",
+   "chapterId": null,
+   "title": "Espinhos na trilha",
+   "requires": {
+    "quests": [],
+    "flags": []
+   },
+   "repeatPolicy": "once",
+   "accept": {
+    "targetId": "pastora",
+    "mapId": "escura"
+   },
+   "steps": [
+    {
+     "id": "um",
+     "type": "interact",
+     "targets": [
+      "espinhos-um"
+     ],
+     "mapId": "escura",
+     "requires": [],
+     "text": "Abrir a primeira moita"
+    },
+    {
+     "id": "dois",
+     "type": "interact",
+     "targets": [
+      "espinhos-dois"
+     ],
+     "mapId": "escura",
+     "requires": [
+      "um"
+     ],
+     "text": "Abrir a segunda moita"
+    },
+    {
+     "id": "tres",
+     "type": "interact",
+     "targets": [
+      "espinhos-tres"
+     ],
+     "mapId": "floresta",
+     "requires": [
+      "dois"
+     ],
+     "text": "Abrir a última moita"
+    }
+   ],
+   "claim": {
+    "targetId": "pastora",
+    "mapId": "escura"
+   },
+   "rewards": [
+    {
+     "id": "premio-espinhos",
+     "kind": "decorationUnlock",
+     "itemId": "item-espinhos",
+     "grant": "once"
+    }
+   ],
+   "setsFlags": []
+  },
+  {
+   "id": "pedra",
+   "revision": 1,
+   "kind": "side",
+   "chapterId": null,
+   "title": "A pedra que brilha no gelo",
+   "requires": {
+    "quests": [],
+    "flags": []
+   },
+   "repeatPolicy": "once",
+   "accept": {
+    "targetId": "pesquisadora",
+    "mapId": "neve"
+   },
+   "steps": [
+    {
+     "id": "rastro",
+     "type": "inspect",
+     "targets": [
+      "pedra-rastro"
+     ],
+     "mapId": "neve",
+     "requires": [],
+     "text": "Seguir o rastro na neve"
+    },
+    {
+     "id": "gelo",
+     "type": "interact",
+     "targets": [
+      "pedra-gelo"
+     ],
+     "mapId": "neve",
+     "requires": [
+      "rastro"
+     ],
+     "text": "Quebrar o gelo fino"
+    },
+    {
+     "id": "levar",
+     "type": "inspect",
+     "targets": [
+      "pedra-levar"
+     ],
+     "mapId": "usina",
+     "requires": [
+      "gelo"
+     ],
+     "text": "Comparar na Usina"
+    }
+   ],
+   "claim": {
+    "targetId": "pesquisadora",
+    "mapId": "neve"
+   },
+   "rewards": [
+    {
+     "id": "premio-pedra",
+     "kind": "decorationUnlock",
+     "itemId": "item-pedra",
+     "grant": "once"
+    }
+   ],
+   "setsFlags": []
+  },
+  {
+   "id": "ronda",
+   "revision": 1,
+   "kind": "side",
+   "chapterId": null,
+   "title": "Ronda da noite",
+   "requires": {
+    "quests": [],
+    "flags": []
+   },
+   "repeatPolicy": "repeatable",
+   "accept": {
+    "targetId": "guarda",
+    "mapId": "centro"
+   },
+   "steps": [
+    {
+     "id": "lampiao",
+     "type": "interact",
+     "targets": [
+      "ronda-lampiao"
+     ],
+     "mapId": "centro",
+     "requires": [],
+     "text": "Acender o lampião"
+    }
+   ],
+   "claim": {
+    "targetId": "guarda",
+    "mapId": "centro"
+   },
+   "rewards": [
+    {
+     "id": "premio-ronda",
+     "kind": "decorationUnlock",
+     "itemId": "item-ronda",
+     "grant": "once"
+    }
+   ],
+   "setsFlags": []
+  },
+  {
+   "id": "boia",
+   "revision": 1,
+   "kind": "side",
+   "chapterId": null,
+   "title": "A boia perdida",
+   "requires": {
+    "quests": [],
+    "flags": []
+   },
+   "repeatPolicy": "once",
+   "accept": {
+    "targetId": "pescador",
+    "mapId": "lago"
+   },
+   "steps": [
+    {
+     "id": "boia",
+     "type": "collect",
+     "targets": [
+      "boia-boia"
+     ],
+     "mapId": "lago",
+     "requires": [],
+     "text": "Pescar a boia"
+    }
+   ],
+   "claim": {
+    "targetId": "pescador",
+    "mapId": "lago"
+   },
+   "rewards": [
+    {
+     "id": "premio-boia",
+     "kind": "decorationUnlock",
+     "itemId": "item-boia",
+     "grant": "once"
+    }
+   ],
+   "setsFlags": []
+  }
+ ]
+}

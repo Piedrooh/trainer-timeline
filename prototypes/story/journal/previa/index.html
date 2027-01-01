@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Missões do PokéRanch, prévia</title>
+<meta name="claude:search" content="Prévia jogável do painel de missões de um jogo em pixel art: abas História e Side Quests, missão aberta com a cena da região, etapas, progresso e botões de acompanhar, pausar, retomar e abandonar. Visual creme, verde e amarelo, para celular e computador. Missões de exemplo.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="prototypes/ilha/ui/quest-ui.css">
+<link rel="stylesheet" href="prototypes/story/journal/journal-ui.css">
+<style>
+@font-face{font-family:Round;font-weight:500;src:url(fonts/m-plus-rounded-1c-latin-500-normal.woff2)}
+@font-face{font-family:Round;font-weight:700;src:url(fonts/m-plus-rounded-1c-latin-700-normal.woff2)}
+@font-face{font-family:Round;font-weight:800;src:url(fonts/m-plus-rounded-1c-latin-800-normal.woff2)}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;background:#0f4a33;color:#dff2e7;font:700 13px/1.2 Round,Nunito,system-ui,sans-serif}
+#jogo{position:relative;flex:1;min-height:0;background:#0f4a33 url(img/reserva/mundo-0211c818.webp) 34% 62%;image-rendering:pixelated;touch-action:none}
+/* faixa de teste: não faz parte do jogo */
+#teste{flex:none;display:flex;gap:6px;overflow-x:auto;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;scrollbar-width:none}
+#teste button,#abre{flex:none;min-height:36px;padding:0 13px;border:0;border-radius:18px;font:inherit;cursor:pointer}
+#teste button{background:#ffffff1f;color:inherit}
+#teste button[aria-pressed=true]{background:#dff2e7;color:#0f4a33}
+#teste i{flex:none;width:1px;margin:6px 3px;background:#ffffff3d}
+#abre{position:absolute;right:calc(12px + env(safe-area-inset-right));top:12px;min-height:46px;padding:0 18px;border-radius:26px;background:#fffef5;color:#214e4b;font-size:15px;box-shadow:0 4px 0 #0f3d3a55}
+button:focus-visible{outline:3px solid #ffb510;outline-offset:2px}
+</style></head>
+<body>
+<nav id="teste" aria-label="Controles de teste">
+<button data-cenario="exemplo" aria-pressed="true">Exemplo</button><button data-cenario="cheio">64 missões</button><button data-cenario="vazio">Vazio</button><button data-cenario="fora">Sem dados</button>
+<i></i><button id="etapa">Fazer a próxima etapa</button><button id="conta">Trocar de conta</button></nav>
+<main id="jogo"><button id="abre">Missões</button></main>
+<script type="module" src="prototypes/story/journal/previa/pagina.js"></script>
+</body></html>

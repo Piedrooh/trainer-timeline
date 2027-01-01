@@ -1,0 +1,114 @@
+/* Painel de missões (STORY-D). Tudo vive dentro de .jq; nada aqui mexe na página do host.
+   Cores, pílulas, sombras e a seta são as do rancho; a página do host declara a família "Round". As imagens são do repositório. */
+.jq{--tinta:#214e4b;--mar:#128477;--mar-claro:#42a99b;--papel:#fffef5;--menta:#dff2e7;--sol:#ffb510;--sol-sombra:#e79516;--calmo:#4f6f68;
+  --icones:url(../../../img/reserva/fx/at-icones-97c0f6d6.webp);
+  position:absolute;inset:0;z-index:20;overflow:hidden;color:var(--tinta);font:700 15px/1.3 Round,Nunito,system-ui,sans-serif;text-align:left;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.jq[hidden]{display:none}
+.jq *{box-sizing:border-box;min-width:0}
+.jq :is(h2,h3,h4,p,ul,ol){margin:0;padding:0;font:inherit;list-style:none}
+.jq button{font:inherit;color:inherit;text-align:left;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.jq button:focus{outline:0}
+.jq button:focus-visible{outline:3px solid #0d5f8c;outline-offset:2px}
+.jq-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.jq-veu{position:absolute;inset:0;background:#0f3d3a66}
+
+/* ---------- o painel: folha que sobe no celular ---------- */
+.jq-painel{position:absolute;inset:auto 0 0;height:86%;display:flex;flex-direction:column;background:var(--papel);border-top:2px solid var(--mar-claro);border-radius:24px 24px 0 0;box-shadow:0 -6px 24px #0f3d3a47;animation:jqSobe .2s ease-out}
+@keyframes jqSobe{from{transform:translateY(28px);opacity:.3}}
+.jq-topo{flex:none;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 14px 12px 18px}
+.jq .jq-titulo{font:800 21px/1.2 Round,Nunito,system-ui,sans-serif}
+.jq .jq-x{width:44px;height:44px;border-radius:50%;background:#e8f3e9;font:500 28px/1 system-ui,sans-serif;text-align:center}
+.jq-abas{grid-area:2/1/3/3;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;border-radius:26px;background:var(--menta)}
+.jq .jq-aba{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 10px;border-radius:22px}
+.jq-aba b{min-width:22px;padding:0 6px;border-radius:11px;background:var(--papel);color:#0f6a62;font:800 13px/22px Round,Nunito,sans-serif;text-align:center}
+.jq-aba[aria-selected=true]{background:var(--mar);color:#fff}
+
+/* ---------- a lista ---------- */
+.jq-corpo{flex:1;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scroll-padding:10px;padding:2px 14px calc(18px + env(safe-area-inset-bottom))}
+.jq .jq-grupo{margin:14px 4px 9px;font-size:13px;color:#35766b}
+.jq .jq-grupo:first-child{margin-top:4px}
+.jq-lista{display:grid;grid-template-columns:minmax(0,1fr);gap:11px}
+.jq-item{border-radius:30px;background:#fff;box-shadow:0 4px 0 #45887933,0 0 0 1px #d4e8dc}
+.jq .jq-linha{display:flex;align-items:center;gap:11px;width:100%;min-height:58px;padding:6px 14px 6px 7px;border-radius:30px}
+.jq-foto{flex:none;width:56px;height:46px;border:2px solid #c1e8d8;border-radius:25px;background:#cfe8d8 center/cover}
+.jq-meio{flex:1;display:grid;gap:4px}
+.jq-linha strong{font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.jq-sub{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;font-size:13px;font-weight:500;line-height:1.2;color:var(--calmo)}
+.jq-pips{display:flex;flex-wrap:wrap;gap:3px}
+.jq-pips i{width:10px;height:10px;background:#dcebe4;box-shadow:inset 0 0 0 2px #b9d6cd}
+.jq-pips .f{background:var(--mar-claro);box-shadow:inset 0 0 0 2px #2f8d80}
+.jq-pips .a{background:#ffe08a;box-shadow:inset 0 0 0 2px var(--sol-sombra)}
+.jq-estrela,.jq-selo:before{flex:none;width:20px;height:20px;background:var(--icones) -380px 0/480px 20px no-repeat;image-rendering:pixelated}
+.pausadas .jq-foto,.concluidas .jq-foto{filter:saturate(.35) opacity(.75)}
+.concluidas .jq-linha:after{content:"";flex:none;width:8px;height:14px;margin:-4px 7px 0 0;border:solid var(--mar-claro);border-width:0 4px 4px 0;transform:rotate(42deg)}
+.jq-item.aberta{border-radius:24px;box-shadow:0 0 0 3px var(--sol),0 6px 0 2px var(--sol-sombra);overflow:hidden}
+.jq-vazio{padding:28px 10px 0;text-align:center;font-weight:500;color:var(--calmo)}
+
+/* ---------- a missão aberta ---------- */
+.jq-det{display:flex;flex-direction:column}
+.jq-cena{position:relative;flex:none;display:flex;flex-direction:column;justify-content:flex-end;min-height:132px;background:#2d6b5c center no-repeat;image-rendering:pixelated;color:#fff}
+.jq-selo{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:5px;padding:4px 12px 4px 7px;border-radius:20px;background:var(--papel);color:var(--tinta);font-size:13px;line-height:20px;box-shadow:0 2px 5px #0b2f4b55}
+.jq-selo:before{content:""}
+.jq-alvo{display:grid;gap:1px;padding:40px 14px 10px;background:linear-gradient(transparent,#061f1bd9 62%);text-shadow:0 1px 2px #04150f}
+.jq-alvo strong{font:800 19px/1.2 Round,Nunito,system-ui,sans-serif;overflow-wrap:anywhere}
+.jq-alvo span{font-size:13px;font-weight:500;color:#d5f0e4}
+.jq-passos-caixa{padding:12px 16px 4px}
+.jq-nomes{display:none}
+.jq-passos{display:grid;gap:9px}
+.jq-passos li{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-height:19px;padding-left:27px}
+.jq-passos li:before{content:"";position:absolute;left:1px;top:1px;width:16px;height:16px;border-radius:50%;border:2px solid #b9d6cd}
+.jq-passos small{flex:none;max-width:45%;font-size:13px;font-weight:500;color:var(--calmo);text-align:right}
+.jq-passos .feito{color:var(--calmo);font-weight:500}
+.jq-passos .feito:before{background:var(--mar-claro);border-color:var(--mar-claro)}
+.jq-passos .feito:after{content:"";position:absolute;left:6px;top:4px;width:5px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(40deg)}
+.jq-passos .agora:before{border-color:var(--mar);background:radial-gradient(circle,var(--sol) 0 4px,#0000 4.5px)}
+.jq-passos .depois:after{content:"";width:54px;height:6px;margin:auto auto auto 0;border-radius:3px;background:#dcebe4}
+.jq .jq-nota{margin-top:10px;font-size:13px;color:#8a3b1f}
+.jq-pe{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px 12px}
+.jq .jq-bt{min-height:44px;padding:0 17px;border-radius:22px;background:#e4f3e9;color:#0f6a62;font-weight:800;text-align:center}
+.jq .jq-bt.forte{background:var(--mar);color:#fff}
+.jq .jq-bt.leve{margin-left:auto;padding:0 12px;background:none;color:var(--calmo);font-weight:700}
+.jq .jq-bt.perigo{background:#b0402d;color:#fff}
+.jq-pe.certeza p{flex-basis:100%;padding:2px 4px}
+.jq-pe.certeza .jq-bt:last-child{margin-left:auto}
+.jq.ocupado .jq-pe{opacity:.55}
+.jq-aviso{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 18px;border-radius:22px;background:#16342c;color:#fff;font-size:14px;text-align:center;visibility:hidden;opacity:0;transition:opacity .2s}
+.jq-aviso.vendo{visibility:visible;opacity:1}
+
+@media(hover:hover){.jq-item:not(.aberta):hover{box-shadow:0 4px 0 #45887933,0 0 0 2px var(--mar-claro)}.jq .jq-bt:hover,.jq .jq-x:hover{filter:brightness(.95)}}
+
+/* ---------- computador e celular deitado: lista de um lado, missão do outro ----------
+   A lista rola. O detalhe é filho do item, mas se prende ao painel (nada entre os dois tem position), então fica parado. */
+@media(min-width:701px){
+  .jq-painel{inset:0;margin:auto;width:min(840px,calc(100% - 32px));height:min(540px,calc(100% - 24px));border:2px solid var(--mar-claro);border-radius:24px;box-shadow:0 10px 34px #0f3d3a66}
+  .jq-topo{grid-template-columns:auto 1fr auto;gap:18px;padding:10px 12px 10px 22px}
+  .jq-abas{grid-area:auto;width:min(360px,100%);justify-self:center}
+  .jq-corpo{width:44%;padding:2px 10px 18px 24px}
+  .jq .jq-linha{min-height:54px}
+  .jq-item,.jq-item.aberta{border-radius:30px;overflow:visible}
+  .aberta .jq-linha:before{content:"";flex:none;width:15px;height:24px;margin:0 -2px 0 -29px;clip-path:polygon(0 0,100% 50%,0 100%);background:linear-gradient(90deg,#fff 3px,#20cabb 3px)}
+  .jq-det{position:absolute;left:44%;right:12px;top:68px;bottom:12px;border:2px solid #cfe6d8;border-radius:18px;background:#fff;overflow:hidden}
+  .jq-cena{min-height:clamp(84px,30%,150px)}
+  .jq-alvo strong{font-size:21px}
+  .jq-passos-caixa{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:14px 18px 8px}
+  .jq-nomes{display:block;margin-bottom:12px}
+  .jq .jq-cap{font-size:13px;font-weight:500;color:var(--calmo)}
+  .jq .jq-nome{font:800 18px/1.25 Round,Nunito,system-ui,sans-serif;color:#0f6a62;overflow-wrap:anywhere}
+  .jq-pe{flex:none;border-top:1px solid #d7e7da}
+  .jq.sem-lista .jq-corpo{width:auto}
+}
+/* deitado: sobra pouca altura, então a cena encolhe e os passos ganham o espaço */
+@media(min-width:701px) and (max-height:480px){
+  .jq-topo{padding:5px 8px 5px 20px}
+  .jq-det{top:58px;bottom:8px;right:8px}
+  .jq-cena{min-height:64px}
+  .jq-alvo{padding:10px 14px 7px;background:linear-gradient(#061f1b55,#061f1bd9)}
+  .jq-alvo strong{font-size:17px}
+  .jq-selo{left:auto;right:10px;top:8px}
+  .jq-passos-caixa{padding:9px 16px 4px}
+  .jq-nomes{margin-bottom:7px}
+  .jq .jq-cap{display:none}
+  .jq-passos{gap:5px}
+  .jq-pe{padding:5px 10px}
+}
+@media(prefers-reduced-motion:reduce){.jq-painel{animation:none}.jq-aviso{transition:none}}
