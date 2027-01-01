@@ -57,6 +57,8 @@ export const DEFECTS = [
   d('recorte no corpo de um NPC', 'refine-target', (b) => { map(b).refine = [{entityId: 'guia', pieces: [{segment: [[163, 132], [173, 138]]}]}]; }),
   d('recorte maior que o objeto', 'refine-outside', (b) => { map(b).refine = [{entityId: 'arvore-sul', pieces: [{points: [[170, 256], [191, 256], [184, 265]]}]}]; }),
   d('recorte torto', 'shape-invalid', (b) => { map(b).refine = [{entityId: 'arvore-sul', pieces: [{points: [[177, 256], [191, 256], [184, 259], [184, 265]]}]}]; }),
+  d('recorte quase sem área', 'shape-invalid', (b) => { map(b).refine = [{cell: [2, 0], pieces: [{points: [[32, 2], [40, 2], [47, 2.0000001]]}]}]; }),
+  d('polígono quase sem área', 'shape-invalid', (b) => { map(b).collisionShapes = [{id: 'cunha', level: 0, points: [[32, 2], [40, 2], [47, 2.0000001]]}]; }),
   d('recorte que abre a beirada do platô', 'refine-level', (b) => { map(b).refine = [{cell: [18, 7], shape: 'half-s'}]; }),
   d('recorte que abre para a lateral da escada', 'refine-level', (b) => { map(b).refine = [{cell: [20, 8], shape: 'half-w'}]; }),
   d('recorte numa pedra dentro do lago', ['refine-gated', 'invisible-wall'], (b) => { put(map(b).grids.collision, 20, 13, '#'); map(b).refine = [{cell: [20, 13], shape: 'half-n'}]; }),
@@ -128,6 +130,7 @@ export const DEFECTS = [
   d('porta ligada a objeto que não existe', 'door-entity', (b) => { door(b, 'portao-mirante').entityId = 'arco'; }),
 
   /* ---- corpos que o mapa exige ---- */
+  d('corpo tão fino que a malha não cabe na memória', 'too-big', (b) => { const h = 0.0625; b.world.bodies = [{id: 'agulha', kind: 'footprint', footprint: {left: h, right: h, up: h, down: h}}]; map(b).bodies = [{id: 'agulha', doors: []}]; }),
   d('mapa pede corpo que o mundo não tem', 'body-ref', (b) => { map(b).bodies = [{id: 'gigante'}]; }),
   d('corpo com porta que não existe', 'body-ref', (b) => { ask(b, 7, {doors: ['janela']}, {}); }),
   d('chegada onde só o treinador cabe', 'body-arrival-blocked', (b) => { ask(b, 7); door(b, 'saida-gruta').arrival = {x: 85, y: 140}; }),

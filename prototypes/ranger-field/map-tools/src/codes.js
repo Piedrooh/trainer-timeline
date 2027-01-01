@@ -13,6 +13,7 @@ export const CODES = Object.freeze({
   'unknown-field': c(F, E, 'Campo que o formato não conhece', 'Confira o nome do campo; campo escrito errado não passa calado.'),
   'entity-without-role': c(F, E, 'Entidade sem role', 'Diga se é npc, target ou scenery.'),
   'bad-size': c(F, E, 'Tamanho do mapa não fecha em células de 16 px', 'Use múltiplos de 16.'),
+  'too-big': c(F, E, 'Mapa grande demais para conferir com este corpo', 'Divida o mapa, peça o corpo em menos mapas ou aumente o limite (--limite, em milhões de pontos) se a máquina tiver memória.'),
   'grid-size': c(F, E, 'Grade, plano ou máscara com tamanho diferente do mapa', 'Toda grade precisa de height/16 linhas de width/16 letras; a máscara de água usa a própria célula.'),
   'unknown-code': c(F, E, 'Letra da grade sem significado declarado', 'Declare a letra na legenda. O validador não adivinha o que um código quer dizer.'),
   'bad-levels': c(F, E, 'Lista de andares impossível', 'Comece em level 0 com rise 0, sem pular nem repetir, com rise crescente.'),

@@ -13,9 +13,11 @@ const HELP = `Uso: node cli.js <comando> <mundo.json> [opções]
                 --estrito         alerta também reprova
                 --missoes <arq>   usa as missões de uma definição do D01 ou de um catálogo da STORY-B
                 --historia <arq>  usa missões, flags e requirements de um arquivo de história
+                --limite <n>      milhões de pontos de malha aceitos (padrão: 32)
   exportar    grava os dados para as FIELD-A, B, C e G; recusa mundo com erro
                 --saida <pasta>   onde gravar (obrigatório)
                 --para a|b|c|g    só uma das saídas
+                --limite <n>      como em validar
   relatorio   roda o mundo nas FIELD-A, B e C de verdade, lidas do git pelo SHA
                 --saida <arq>     grava o Markdown em vez de mostrar
   codigos     a lista de tudo que o validador detecta (não pede mundo)
@@ -42,6 +44,13 @@ function parse(argv, flags) {
   return {file: files[0], options};
 }
 
+function limits({limite}) {
+  if (limite === undefined) return {};
+  const millions = Number(limite);
+  if (!(Number.isFinite(millions) && millions > 0)) throw new UsageError('--limite pede um número maior que zero, em milhões de pontos');
+  return {maxPoints: millions * 1e6};
+}
+
 const place = (f) => [f.mapId, f.where].filter(Boolean).join('/') + (f.at ? (f.at.cx !== undefined ? ' (célula ' + f.at.cx + ',' + f.at.cy + ')' : ' (px ' + f.at.x + ',' + f.at.y + ')') : '');
 
 function printFindings(result, print) {
@@ -60,7 +69,7 @@ export async function main(argv, print = console.log) {
   if (command === 'codigos') { print((await import('./src/report.js')).codesMarkdown().trimEnd()); return 0; }
 
   if (command === 'validar') {
-    const {file, options} = parse(rest, {json: false, estrito: false, missoes: true, historia: true});
+    const {file, options} = parse(rest, {json: false, estrito: false, missoes: true, historia: true, limite: true});
     let bundle = loadWorld(file);
     if (options.historia) bundle = withStory(bundle, readJson(options.historia));
     if (options.missoes) {
@@ -68,19 +77,19 @@ export async function main(argv, print = console.log) {
       if (bundle.story) bundle.story = {...bundle.story, quests};
       else bundle.world = {...bundle.world, quests};
     }
-    const result = validateWorld(bundle);
+    const result = validateWorld(bundle, limits(options));
     if (options.json) print(JSON.stringify(result, null, 2));
     else printFindings(result, print);
     return result.ok && !(options.estrito && result.warnings) ? 0 : 1;
   }
 
   if (command === 'exportar') {
-    const {file, options} = parse(rest, {saida: true, para: true});
+    const {file, options} = parse(rest, {saida: true, para: true, limite: true});
     if (!options.saida) throw new UsageError('diga a pasta em --saida');
     const makers = {a: ['field-a.json', exportRender], b: ['field-b.json', exportMotion], c: ['field-c.json', exportHost], g: ['field-g.json', exportBridge]};
     if (options.para && !Object.hasOwn(makers, options.para)) throw new UsageError('--para aceita a, b, c ou g');
     const bundle = loadWorld(file);
-    const result = validateWorld(bundle);
+    const result = validateWorld(bundle, limits(options));
     if (!result.ok) { printFindings(result, print); return 1; }
     mkdirSync(resolve(options.saida), {recursive: true});
     /* A da FIELD-G só existe quando algum mapa fala de corpos ou recortes, ou quando alguém pede. */

@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {finding} from './codes.js';
 import {overlap, polygonHitsBox, polygonProblem} from './geometry.js';
 import {ALONG, CELL, OPPOSITE, buildModel, inBox, planesOf, toBox} from './model.js';
+import {MAX_POINTS, meshSize, pointsText} from './reach.js';
 import {checkRefine} from './refine.js';
 import {schemaErrors} from './schema.js';
 
@@ -368,13 +369,16 @@ function checkPlaces(model, say) {
   }
 }
 
-/* Devolve {findings, model}. model = null quando o mapa não chegou a ser legível. */
-export function checkMap(map, art, world) {
+/* Devolve {findings, model}. model = null quando o mapa não chegou a ser legível. budget.left é quanto de malha ainda cabe nesta conferência. */
+export function checkMap(map, art, world, budget = {left: MAX_POINTS}) {
   const findings = checkFormat('map', map);
   if (findings.length) return {findings, model: null};
   const say = (code, where, detail, at) => { findings.push(finding(code, map.id, where, detail, at)); };
   checkGrids(map, art, world, say);
   if (findings.length) return {findings, model: null};
+  const points = meshSize(map, world);
+  if (points > budget.left) { say('too-big', null, 'a malha do treinador pede ' + pointsText(points) + ', e cabem ' + pointsText(budget.left)); return {findings, model: null}; }
+  budget.left -= points;
 
   const model = buildModel(map);
   if (Object.values(map.grids.materialLegend).includes('deepWater') && !map.access.deepWater && map.grids.material.some((r, cy) => [...r].some((_, cx) => model.materialOf(cx, cy) === 'deepWater'))) say('deep-water-without-access', 'access');

@@ -1,7 +1,7 @@
 /* Paredes recortadas: troca um sólido que já existe por peças menores dentro dele, como o `refine` da FIELD-G.
    Só o corpo redondo as enxerga. A base retangular, a linha de interação e a FIELD-B continuam vendo o sólido inteiro,
    e por isso um recorte nunca pode abrir passagem entre andares nem para água funda. */
-import {polygonProblem} from './geometry.js';
+import {polygonProblem, shortEdge} from './geometry.js';
 import {ALONG, CELL, toBox} from './model.js';
 
 /* As peças de uma célula, pelo nome que a FIELD-D-R1 usa. Cada uma é a parte sólida, em unidades de célula.
@@ -16,7 +16,6 @@ export const PIECES = Object.freeze(Object.fromEntries([
   ...[['wedge', 0, 0.5], ['slab', 0.5, 1]].flatMap(([name, low, high]) => [...'nsew'].flatMap((on) => [...ENDS[on]].map((end, i) => [name + '-' + on + '-' + end, lean(on, ...(i ? [low, high] : [high, low]))])))
 ]));
 
-const MIN_EDGE = 1 / 64;
 const targetName = (r) => (r.cell ? 'célula ' + r.cell.join(',') : r.entityId);
 
 /* As peças de um item, em px do mapa: listas de [x, y]. */
@@ -51,10 +50,7 @@ export function checkRefine(model, say) {
     if (!box || taken.has(name)) { say('refine-target', name, box ? 'recortado duas vezes' : 'não é um sólido parado deste mapa', at); continue; }
     taken.add(name);
     const pieces = piecesOf(item);
-    const bad = pieces.map((p) => {
-      if (p.some(([x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return Math.hypot(u - x, v - y) < MIN_EDGE; })) return 'tem lado curto demais';
-      return p.length > 2 ? polygonProblem(p, Infinity, Infinity) : null;
-    }).find(Boolean);
+    const bad = pieces.map((p) => (p.length > 2 ? polygonProblem(p, Infinity, Infinity) : shortEdge(p) ? 'tem lado curto demais' : null)).find(Boolean);
     if (bad) { say('shape-invalid', name, bad, at); continue; }
     if (pieces.some((p) => p.some(([x, y]) => x < box.x0 || x > box.x1 || y < box.y0 || y > box.y1))) { say('refine-outside', name, null, at); continue; }
     if (!item.cell) continue;

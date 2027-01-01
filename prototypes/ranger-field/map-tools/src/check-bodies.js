@@ -3,13 +3,13 @@
    Aqui só entra o que o corpo muda: o que já está errado para o treinador sai em check-map.js e check-world.js, uma vez só. */
 import {explore, gated} from './check-world.js';
 import {finding} from './codes.js';
-import {createReach} from './reach.js';
+import {createReach, MAX_POINTS, meshSize, pointsText} from './reach.js';
 
 const isTarget = (e) => e.role !== 'scenery' && e.interactions?.length > 0;
 const list = (names) => names.join(', ');
 
 /* earlier: os avisos já dados para o treinador. summary recebe uma linha por corpo e mapa. */
-export function checkBodies(world, places, allIds, earlier, summary = []) {
+export function checkBodies(world, places, allIds, earlier, summary = [], maxPoints = MAX_POINTS) {
   const findings = [];
   const say = (code, mapId, where, detail, at) => { findings.push(finding(code, mapId, where, detail, at)); };
   const told = (code, mapId, where) => earlier.some((f) => f.code === code && f.mapId === mapId && f.where === where);
@@ -30,6 +30,10 @@ export function checkBodies(world, places, allIds, earlier, summary = []) {
   for (const body of bodies.values()) {
     const asks = new Map([...places].flatMap(([id, {map}]) => { const a = map.bodies?.find((q) => q.id === body.id); return a ? [[id, a]] : []; }));
     if (!asks.size) continue;
+    /* As malhas de um corpo ficam todas na memória ao mesmo tempo. A conta vem antes de criar a primeira. */
+    const sizes = [...asks.keys()].map((id) => [id, meshSize(places.get(id).map, world, body)]).sort((a, b) => b[1] - a[1]);
+    const total = sizes.reduce((n, q) => n + q[1], 0);
+    if (total > maxPoints) { say('too-big', sizes[0][0], body.id, 'este corpo pede ' + pointsText(total) + ' em ' + sizes.length + ' mapa(s), e cabem ' + pointsText(maxPoints)); continue; }
     const mine = new Map([...asks.keys()].map((id) => { const p = places.get(id); return [id, {map: p.map, model: p.model, reach: createReach(p.model, world, body)}]; }));
     const foot = new Map([...asks.keys()].map((id) => [id, places.get(id)]));
     const lists = (mapId, doorId) => asks.has(mapId) && (!asks.get(mapId).doors || asks.get(mapId).doors.includes(doorId));

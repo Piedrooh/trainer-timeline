@@ -30,9 +30,18 @@ export const lineHits = (a, b, half, box) => segmentHits(a, b, {x0: box.x0 - hal
 export const overlap = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-/* Problema de um polígono que deveria ser convexo, ou null. */
+/* Os mínimos da FIELD-D-R1 para uma peça existir: lado em px, e o dobro da área em px². Abaixo disto ela lança ao montar o mundo. */
+export const MIN_EDGE = 1 / 64;
+export const MIN_AREA2 = MIN_EDGE * MIN_EDGE;
+export const shortEdge = (points) => points.some(([x, y], i) => { const [u, v] = points[(i + 1) % points.length]; return Math.hypot(u - x, v - y) < MIN_EDGE; });
+/* Relativa ao primeiro vértice, para não perder precisão longe da origem. */
+const area2 = (points) => Math.abs(points.reduce((sum, [x, y], i) => { const [[ox, oy], [u, v]] = [points[0], points[(i + 1) % points.length]]; return sum + (x - ox) * (v - oy) - (u - ox) * (y - oy); }, 0));
+
+/* Problema de um polígono que deveria ser convexo, ou null. Nunca aprova o que a FIELD-D recusa; o contrário acontece com três pontos em linha. */
 export function polygonProblem(points, width, height) {
   const n = points.length;
+  if (shortEdge(points)) return 'tem lado curto demais';
+  if (area2(points) <= MIN_AREA2) return 'quase não tem área';
   if (points.some(([x, y]) => x < 0 || y < 0 || x > width || y > height)) return 'sai do mapa';
   let sign = 0;
   let turn = 0;

@@ -24,16 +24,34 @@ function firstFrom(lines, v) {
   return lo;
 }
 
+const footOf = (world, body) => (body?.kind === 'circle' ? {left: body.radius, right: body.radius, up: body.radius, down: body.radius} : body?.footprint ?? world.player.footprint);
+/* Passo menor que a base: assim nenhum obstáculo, nem a beirada sem espessura, cabe entre dois pontos da malha. */
+function stepOf(foot, round) {
+  const size = Math.min(foot.left + foot.right, foot.up + foot.down);
+  return [4, 2, 1, 0.5, 0.25, 0.125, 0.0625].find((s) => s < size && (!round || s < 4)) ?? 0.0625;
+}
+
+/* Quantos pontos a malha teria, no máximo, contados só pelo documento, antes de reservar qualquer memória. */
+export function meshSize(map, world, body = null) {
+  const step = stepOf(footOf(world, body), body?.kind === 'circle');
+  const vertices = (map.refine ?? []).reduce((n, r) => n + (r.pieces ?? []).reduce((m, p) => m + (p.points ?? p.segment).length, 0), 0);
+  const loose = body ? 2 * (map.entities.filter((e) => e.solid).length + vertices) + map.doors.length + map.safePoints.length + 2 : 0;
+  /* Peça pronta numa célula tem vértice no meio dela. */
+  const lines = (size) => Math.floor(size / step) + 1 + (body ? 2 * (size / CELL + 1) * (map.refine?.some((r) => r.shape) ? 2 : 1) + loose : 0);
+  return lines(map.width) * lines(map.height);
+}
+/* Quantos pontos a conferência aceita de uma vez, somando os mapas. O círculo gasta 12 bytes por ponto só na malha, fora as inundações. */
+export const MAX_POINTS = 32e6;
+export const pointsText = (n) => { const [unit, word] = n < 1e6 ? [1e3, 'mil'] : [1e6, 'milhões de']; return (n / unit).toFixed(n < 10 * unit ? 1 : 0).replace('.', ',') + ' ' + word + ' pontos'; };
+
 /* body = {kind: 'footprint', footprint} ou {kind: 'circle', radius}. Sem ele, a base do treinador. */
 export function createReach(model, world, body = null) {
   const radius = body?.kind === 'circle' ? body.radius : null;
   /* O que o corpo ocupa para cada lado do ponto do pé. No círculo serve às contas de "perto de quê"; quem decide parede é a distância. */
-  const foot = radius ? {left: radius, right: radius, up: radius, down: radius} : body?.footprint ?? world.player.footprint;
+  const foot = footOf(world, body);
   const wide = radius ? radius + SLACK : 0;
   const reach = world.interactionReach;
-  /* Passo menor que a base: assim nenhum obstáculo, nem a beirada sem espessura, cabe entre dois pontos da malha. */
-  const size = Math.min(foot.left + foot.right, foot.up + foot.down);
-  const STEP = [4, 2, 1, 0.5, 0.25, 0.125, 0.0625].find((s) => s < size && (!radius || s < 4)) ?? 0.0625;
+  const STEP = stepOf(foot, radius !== null);
   const obstacles = radius ? refinedObstacles(model) : model.obstacles;
   const near = radius ? nearby(obstacles, model.cols, model.rows) : model.near;
   const pad = Math.max(CELL, wide);
@@ -219,7 +237,7 @@ export function createReach(model, world, body = null) {
   /* Existe algum lugar já alcançado em que só a água funda separa o pé do alvo? */
   const acrossAt = (seen, e, bits) => around(e, reach).find((n) => seen[n] && touch(at(n), e, bits) === 'across');
 
-  return {bitsOf, all: bitsOf(world.abilities), blank: () => new Uint8Array(nx * ny), at, flood, nearMain, touchesDoor, pushes, touch, touches, acrossAt,
+  return {points: nx * ny, bitsOf, all: bitsOf(world.abilities), blank: () => new Uint8Array(nx * ny), at, flood, nearMain, touchesDoor, pushes, touch, touches, acrossAt,
     fits: (p, bits) => slides(p, p, bits),
     reached: (seen, p, bits) => around(p, STEP).some((n) => seen[n] && slides(p, at(n), bits)),
     /* Células livres que ninguém alcança: nenhum ponto da malha dentro delas foi visitado. */

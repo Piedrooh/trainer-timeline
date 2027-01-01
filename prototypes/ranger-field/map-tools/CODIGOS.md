@@ -2,7 +2,7 @@
 
 Gerado por `node cli.js codigos`. Erro barra o mapa; alerta pede que alguém olhe.
 
-## formato (15)
+## formato (16)
 
 O arquivo não está no formato. Enquanto houver um destes, o resto do mapa não é lido.
 
@@ -12,6 +12,7 @@ O arquivo não está no formato. Enquanto houver um destes, o resto do mapa não
 | `unknown-field` | erro | Campo que o formato não conhece | Confira o nome do campo; campo escrito errado não passa calado. |
 | `entity-without-role` | erro | Entidade sem role | Diga se é npc, target ou scenery. |
 | `bad-size` | erro | Tamanho do mapa não fecha em células de 16 px | Use múltiplos de 16. |
+| `too-big` | erro | Mapa grande demais para conferir com este corpo | Divida o mapa, peça o corpo em menos mapas ou aumente o limite (--limite, em milhões de pontos) se a máquina tiver memória. |
 | `grid-size` | erro | Grade, plano ou máscara com tamanho diferente do mapa | Toda grade precisa de height/16 linhas de width/16 letras; a máscara de água usa a própria célula. |
 | `unknown-code` | erro | Letra da grade sem significado declarado | Declare a letra na legenda. O validador não adivinha o que um código quer dizer. |
 | `bad-levels` | erro | Lista de andares impossível | Comece em level 0 com rise 0, sem pular nem repetir, com rise crescente. |
