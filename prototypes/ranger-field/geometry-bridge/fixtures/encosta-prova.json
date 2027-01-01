@@ -1,0 +1,46 @@
+{
+  "map": {
+    "schemaVersion": 1,
+    "id": "encosta-prova",
+    "width": 288,
+    "height": 224,
+    "cellSize": 16,
+    "collision": {
+      "rows": [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "#.................",
+        "##................",
+        "###...............",
+        "####..............",
+        "#####.............",
+        "######............",
+        "######....########",
+        "######....########",
+        "######....########"
+      ]
+    },
+    "elevation": {"levelHeight": 16, "rows": ["000000000000000000", "000000000000000000", "000000000000000000", "000000000000000000", "000000000000000000", "000000000000000000", "000000000000000000", "000000000000000000", "000000000000000000", "000000000000000000", "000000000000000000", "000000000000000000", "000000000000000000", "000000000000000000"], "stairs": []},
+    "materials": {"rows": ["cccccccccccccccccc", "cccccccccccccccccc", "cccccccccccccccccc", "cccccccccccccccccc", "cccccccccccccccccc", "cccccccccccccccccc", "cccccccccccccccccc", "cccccccccccccccccc", "cccccccccccccccccc", "cccccccccccccccccc", "cccccccccccccccccc", "cccccccccccccccccc", "cccccccccccccccccc", "cccccccccccccccccc"], "legend": {"c": "ground"}},
+    "access": {},
+    "objects": [{"id": "toco", "solid": {"x": 96, "y": 48, "w": 32, "h": 24}}, {"id": "moita", "solid": {"x": 208, "y": 64, "w": 32, "h": 32}, "requiresAbility": "open-thicket"}, {"id": "banco", "solid": {"x": 176, "y": 0, "w": 16, "h": 40}}, {"id": "vaso", "solid": {"x": 206, "y": 0, "w": 20, "h": 40}}],
+    "doors": [],
+    "safePoints": [{"x": 136, "y": 136}],
+    "layers": []
+  },
+  "refine": [
+    {"cell": [0, 5], "shape": "corner-sw"},
+    {"cell": [1, 6], "shape": "corner-sw"},
+    {"cell": [2, 7], "shape": "corner-sw"},
+    {"cell": [3, 8], "shape": "corner-sw"},
+    {"cell": [4, 9], "shape": "corner-sw"},
+    {"cell": [5, 10], "shape": "corner-sw"},
+    {"cell": [10, 11], "shape": "wedge-s-e"},
+    {"cell": [11, 11], "shape": "slab-s-e"},
+    {"objectId": "toco", "pieces": [{"points": [{"x": 96, "y": 60}, {"x": 104, "y": 48}, {"x": 120, "y": 48}, {"x": 128, "y": 60}, {"x": 120, "y": 72}, {"x": 104, "y": 72}]}]},
+    {"objectId": "moita", "pieces": [{"segment": [{"x": 208, "y": 96}, {"x": 240, "y": 64}]}]}
+  ]
+}

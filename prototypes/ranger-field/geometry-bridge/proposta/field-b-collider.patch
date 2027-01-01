@@ -1,0 +1,58 @@
+diff --git a/prototypes/ranger-field/motion/index.js b/prototypes/ranger-field/motion/index.js
+index d7e43b3..3d5632d 100644
+--- a/prototypes/ranger-field/motion/index.js
++++ b/prototypes/ranger-field/motion/index.js
+@@ -1,7 +1,7 @@
+ /* Núcleo de movimento de campo (protótipo FIELD-B). Sem tela, sem rede, sem relógio e sem sorteio.
+    Contrato, exemplos e limites no README.md. */
+ export {DIRECTIONS, FieldError, MATERIALS, MAX_STEPS_PER_TICK, STEP, directionOf} from './src/common.js';
+-export {DEFAULT_FOOTPRINT} from './src/collision.js';
++export {DEFAULT_FOOTPRINT, moveBody, overlapsSolid} from './src/collision.js';
+ export {compileMap} from './src/map.js';
+ export {worldProblems} from './src/world.js';
+ export {DEFAULT_SPEED, DEFAULT_TERRAIN, createField} from './src/field.js';
+diff --git a/prototypes/ranger-field/motion/src/collision.js b/prototypes/ranger-field/motion/src/collision.js
+index 68e6446..296bf40 100644
+--- a/prototypes/ranger-field/motion/src/collision.js
++++ b/prototypes/ranger-field/motion/src/collision.js
+@@ -6,7 +6,9 @@ import {FieldError, SUBSTEP} from './common.js';
+ /* Medidas a partir do ponto do pé, em pixels. */
+ export const DEFAULT_FOOTPRINT = Object.freeze({left: 5, right: 5, up: 4, down: 2});
+ 
++/* Ou {collider}: outra forma de corpo, que responde às mesmas perguntas daqui. Sem ele, tudo segue como antes. */
+ export function readFootprint(f = DEFAULT_FOOTPRINT) {
++  if (f.collider) return f.collider.footprint;
+   const sides = [f.left, f.right, f.up, f.down];
+   /* Múltiplos de 1/16 mantêm a conta do contato exata. */
+   if (!sides.every((n) => Number.isFinite(n) && n > 0 && n < 8 && Number.isInteger(n * 16))) throw new FieldError('bad-footprint', JSON.stringify(f));
+@@ -72,6 +74,7 @@ function slide(space, f, p, dx, dy) {
+ 
+ /* Move qualquer distância em trechos curtos. onSubstep pode devolver true para parar ali. */
+ export function moveBody(space, f, from, dx, dy, onSubstep) {
++  if (f.collider) return f.collider.moveBody(space, from, dx, dy, onSubstep);
+   const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / SUBSTEP));
+   let p = {x: from.x, y: from.y};
+   for (let i = 0; i < n; i++) {
+@@ -83,12 +86,14 @@ export function moveBody(space, f, from, dx, dy, onSubstep) {
+ 
+ /* Alguma caixa dentro da base parada em (x,y)? Encostar não conta. */
+ export function overlapsSolid(space, f, x, y) {
++  if (f.collider) return f.collider.overlapsSolid(space, x, y);
+   if (x < f.left || y < f.up || x > space.map.width - f.right || y > space.map.height - f.down) return true;
+   return !hullFree(space, f, x, y, x, y);
+ }
+ 
+ /* O retângulo inteiro entre dois pontos está livre? Vale para qualquer caminho dentro dele, diagonal inclusive. */
+ export function hullFree(space, f, ax, ay, bx, by) {
++  if (f.collider) return f.collider.hullFree(space, ax, ay, bx, by);
+   const x0 = Math.min(ax, bx);
+   const x1 = Math.max(ax, bx);
+   const y0 = Math.min(ay, by);
+@@ -100,6 +105,7 @@ export function hullFree(space, f, ax, ay, bx, by) {
+ 
+ /* Anda até o alvo em 8 direções (diagonal até alinhar, depois reto) gastando no máximo `budget` pixels. */
+ export function stepToward(space, f, from, target, budget) {
++  if (f.collider) return f.collider.stepToward(space, from, target, budget);
+   const near = 1e-6;
+   let p = {x: from.x, y: from.y};
+   let left = budget;
