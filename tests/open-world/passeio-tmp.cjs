@@ -1,6 +1,6 @@
 // temporário: passeio pelos 13 mapas e painéis, em três tamanhos, procurando erro, arquivo faltando e vazamento
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path');const stage=process.env.RAIZ||path.resolve(__dirname,'../..'),FOTO=process.env.FOTO;
-const M=['centro','floresta','campo','neve','jardim','dojo','usina','montanha','pantano','lago','vale','vulcao','celeiro'];
+const M=['centro','floresta','campo','neve','jardim','dojo','usina','montanha','escura','lago','vale','vulcao','celeiro'];
 (async()=>{const b=await chromium.launch({args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--js-flags=--expose-gc']});const [n,w,h,hora]=process.env.TAM.split(',');const toque=w<1000;
  const erros=[],faltam=new Set(),ctx=await b.newContext({viewport:{width:+w,height:+h},hasTouch:toque,isMobile:toque,deviceScaleFactor:1,serviceWorkers:'block'}),p=await ctx.newPage();p.on('pageerror',e=>erros.push(e.message+' '+(e.stack||'').split('\n')[1]));p.on('console',m=>{if(m.type()==='error'&&!/ERR_FAILED|Failed to load/.test(m.text()))erros.push('console '+m.text().slice(0,200));});
  await ctx.route('**/*',r=>{const u=new URL(r.request().url()),f=path.join(stage,decodeURIComponent(u.pathname));if(u.hostname==='firestore.googleapis.com')return r.fulfill({json:{documents:[]},headers:{'access-control-allow-origin':'*'}});if(u.hostname==='test.local'){if(fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f});faltam.add(u.pathname);}return r.abort();});

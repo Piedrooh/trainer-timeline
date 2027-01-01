@@ -16,8 +16,8 @@ const E='pokeranch-v3:A',V1='pokeranch-diario-v1:'+E,V2='pokeranch-diario-v2:'+E
   const abre=async u=>{const p=await ctx.newPage();p.on('pageerror',e=>erros.push(e.message));await p.goto(origem+u);return p;},rancho='/rancho.html?hora=10&clima=limpo&rancho-teste#campo',pronto=p=>p.waitForFunction(()=>window.ranchoV3Teste?.scope()==='pokeranch-v3:A'),bundle=p=>p.evaluate(()=>[...document.scripts].map(s=>s.src).find(s=>/tt\.[0-9a-f]+\.ranch\.js/.test(s)).split('/').pop());
   // segunda visita ao site antigo, já com o service worker dele no comando
   let p=await abre(rancho);await pronto(p);await p.waitForFunction(()=>!!navigator.serviceWorker.controller,undefined,{timeout:45000});await p.reload();await pronto(p);const velho=await bundle(p);assert(fs.existsSync(path.join(velha,velho)));const cachesV=await p.evaluate(()=>caches.keys());
-  // sai a versão nova com a página antiga aberta: o código antigo recarrega sozinho
-  dir=nova;faltou=[];await Promise.all([p.waitForEvent('load',{timeout:60000}),p.evaluate(()=>navigator.serviceWorker.getRegistration().then(r=>{r.update();}))]);await pronto(p);
+  // sai a versão nova com a página antiga aberta: o rancho avisa, e quem joga toca em Atualizar
+  dir=nova;faltou=[];await Promise.all([p.waitForEvent('load',{timeout:60000}),p.evaluate(()=>navigator.serviceWorker.getRegistration().then(r=>{r.update();})),p.locator('.toast button',{hasText:'Atualizar'}).click({timeout:60000})]);await pronto(p);
   const novo=await bundle(p);assert.notEqual(novo,velho);assert(fs.existsSync(path.join(nova,novo)));
   await p.waitForFunction(v=>caches.keys().then(k=>!k.some(x=>v.includes(x)&&!/img|pmd/.test(x))),cachesV);assert.equal(await p.locator('.toast button').count(),0,'sem aviso repetido');
   // o Diário antigo passou inteiro para o formato novo (a gravação sai ao esconder a página)
