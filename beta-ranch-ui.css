@@ -1,7 +1,7 @@
 /* HOME Alpha visual refinement, isolated to explicit beta web ranch.
    The existing mobile game mode, all game/canvas elements and legacy route stay unchanged. */
 html.beta-ranch:not(.modo-jogo){
- --home-ink:#214e4b;--home-muted:#5d8071;--home-green:#138e7d;--home-line:#d4e9d9;--home-gold:#ffb53d;background:#a1efcf
+ --home-ink:var(--pr-tinta);--home-muted:var(--pr-tinta-2);--home-green:var(--pr-cor);--home-line:var(--pr-linha);--home-gold:var(--pr-sol);background:#a1efcf
 }
 html.beta-ranch:not(.modo-jogo) .pg.reserva{
  color:var(--home-ink);background:radial-gradient(ellipse at 88% 0,#f2ffbe,transparent 52%),radial-gradient(ellipse at 5% 88%,#83e2bf,transparent 66%),linear-gradient(145deg,#bcf2a9,#83dbd1)
@@ -33,7 +33,7 @@ html.beta-ranch:not(.modo-jogo) .reserva .marca{width:91px;top:-9px;filter:drop-
 html.beta-ranch:not(.modo-jogo) .reserva .voltar{
  color:#92621f;font-size:14px;min-height:36px;padding:4px 9px 4px 4px;gap:7px;font-weight:800;white-space:nowrap
 }
-html.beta-ranch:not(.modo-jogo) .reserva .voltar svg{width:25px;height:25px;padding:6px;background:#ffb431;border-radius:50%}
+html.beta-ranch:not(.modo-jogo) .reserva .voltar svg{width:25px;height:25px;padding:6px;background:var(--pr-sol);border-radius:50%}
 html.beta-ranch:not(.modo-jogo) .reserva .perfil{
  color:var(--home-ink);font-size:12px;max-width:min(31vw,240px);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#ffffffbd;border:1px solid #ffffffca;border-radius:11px;padding:5px 9px
 }
@@ -53,8 +53,8 @@ html.beta-ranch:not(.modo-jogo) .reserva .irs .ir{
 }
 html.beta-ranch:not(.modo-jogo) .reserva .ir img{width:33px;height:28px;border:1px solid #d2e7d6;border-radius:7px}
 html.beta-ranch:not(.modo-jogo) .reserva .ir:after{color:#72a28d;font-size:17px}
-html.beta-ranch:not(.modo-jogo) .reserva .irs .ir[aria-pressed=true]{outline:none;background:#e3f5e9;border:1.5px solid #6fa99a;box-shadow:inset 3px 0 var(--home-gold);color:#1a6557}
-html.beta-ranch:not(.modo-jogo) .reserva .ir[aria-pressed=true]:after{width:17px;height:17px;color:white;background:#1baa93;border-radius:6px;font-size:17px;line-height:17px}
+html.beta-ranch:not(.modo-jogo) .reserva .irs .ir[aria-pressed=true]{outline:none;background:#e3f5e9;border:1.5px solid #6fa99a;box-shadow:inset 4px 0 var(--home-gold);color:#1a6557}
+html.beta-ranch:not(.modo-jogo) .reserva .ir[aria-pressed=true]:after{width:17px;height:17px;color:white;background:var(--pr-cor);border-radius:6px;font-size:17px;line-height:17px}
 html.beta-ranch:not(.modo-jogo) .reserva .ir[aria-pressed=true]:before{display:none}
 html.beta-ranch:not(.modo-jogo) .reserva .mais{bottom:3px;color:#527b6b;min-height:24px;font-size:11px}
 html.beta-ranch:not(.modo-jogo) .reserva .mais:after{font-size:17px;margin-left:4px}
@@ -82,21 +82,19 @@ html.beta-ranch:not(.modo-jogo) .reserva .dica:before{scale:.72;width:42px;margi
 html.beta-ranch:not(.modo-jogo) .reserva .creditos{margin:5px auto 0;padding-bottom:5px}
 html.beta-ranch:not(.modo-jogo) .reserva .creditos summary{color:#497e6b;font-size:11px;min-height:22px}
 /* Dialog surfaces: actual panels and controls retained. */
-html.beta-ranch:not(.modo-jogo) :is(.rancho-diario,.rancho-ficha,.rancho-exped){--diario-ink:var(--home-ink);--diario-accent:var(--home-green);--diario-paper:#fcfffc;background:var(--diario-paper);border:1px solid #bbd9c1;box-shadow:0 7px 28px #255c3a29;border-radius:17px}
+html.beta-ranch:not(.modo-jogo) :is(.rancho-diario,.rancho-ficha,.rancho-exped){--diario-ink:var(--home-ink);--diario-accent:var(--home-green);--diario-paper:var(--pr-papel);background:var(--diario-paper);border:1px solid #bbd9c1;box-shadow:0 7px 28px #255c3a29;border-radius:17px}
 html.beta-ranch:not(.modo-jogo) .rancho-diario .diario-emblema{border-radius:11px;background-color:#e7f4e9;color:var(--home-green)}
-html.beta-ranch:not(.modo-jogo) .rancho-diario .diario-x{border-radius:10px;background:#edf7ee;color:var(--home-green)}
-html.beta-ranch:not(.modo-jogo) .rancho-diario .diario-tabs{background:#edf6ee;border-radius:12px}
-html.beta-ranch:not(.modo-jogo) .rancho-diario .diario-tabs button{border-radius:9px}
-html.beta-ranch:not(.modo-jogo) .rancho-diario :is(.diario-chip,.diario-page,.diario-card,.fi-card){border-radius:10px}
+html.beta-ranch:not(.modo-jogo) .rancho-diario .diario-x{background:var(--pr-menta);color:var(--home-green)}
+html.beta-ranch:not(.modo-jogo) .rancho-diario .diario-tabs{background:var(--pr-menta)}
 html.beta-ranch:not(.modo-jogo) .rancho-diario :is(.diario-content,.diario-entry){border-color:#e3efe4}
 html.beta-ranch:not(.modo-jogo) :is(.rancho-diario .diario-sprite,.rancho-ficha .fi-ret){border-radius:10px;background-color:#f0f8ef;border-color:#d2e8d6}
 html.beta-ranch:not(.modo-jogo) .rancho-exped .exped-item-lista{border-radius:13px;border:1px solid var(--home-line);box-shadow:0 1px 4px #335f3d11}
 html.beta-ranch:not(.modo-jogo) .rancho-exped .exped-item-lista.ok{border-color:#81bf99}
 html.beta-ranch:not(.modo-jogo) .rancho-exped .exped-selo{border-radius:9px}
 html.beta-ranch:not(.modo-jogo) .mapa-reserva{border-radius:16px;border:2px solid white;box-shadow:0 7px 26px #244d3b2b}
-html.beta-ranch:not(.modo-jogo) :is(.mapa-cab,.mapa-ficha){background:#fcfffc;color:var(--home-ink)}
-html.beta-ranch:not(.modo-jogo) .mapa-reserva :is(.mapa-x,.mapa-zoom){border-radius:10px;background:#e9f5eb;color:var(--home-green)}
-html.beta-ranch:not(.modo-jogo) .reserva button:focus-visible,html.beta-ranch:not(.modo-jogo) .reserva .voltar:focus-visible{outline:2px solid #347eaa;outline-offset:2px}
+html.beta-ranch:not(.modo-jogo) :is(.mapa-cab,.mapa-ficha){background:var(--pr-papel);color:var(--home-ink)}
+html.beta-ranch:not(.modo-jogo) .mapa-reserva :is(.mapa-x,.mapa-zoom){background:var(--pr-menta);color:var(--home-green)}
+html.beta-ranch:not(.modo-jogo) .reserva button:focus-visible,html.beta-ranch:not(.modo-jogo) .reserva .voltar:focus-visible{outline:3px solid var(--pr-foco);outline-offset:2px}
 @media(min-width:950px) and (max-height:820px){
  html.beta-ranch:not(.modo-jogo) .reserva .irs .ir{height:33px;min-height:33px}
  html.beta-ranch:not(.modo-jogo) .reserva .ir img{height:25px;width:30px}

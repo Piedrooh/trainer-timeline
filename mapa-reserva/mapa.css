@@ -1,18 +1,18 @@
 /* Mapa da reserva. O nome da área vira o botão; o painel usa as cores do Diário. */
 .reserva .comandos .mapa-btn{display:flex;align-items:center;gap:8px;width:auto;margin:0 0 0 -6px;padding:5px 14px 5px 10px;border:0;border-radius:30px;background:#fffffff2;color:inherit;box-shadow:0 3px 0 #45887933;font:inherit;line-height:1.2;text-align:left;cursor:pointer}
 .reserva .comandos .mapa-btn:before{content:none}
-.reserva .comandos .mapa-btn[aria-expanded=true]{outline:2px solid #f5ae23;background:#fffdf3}
-.reserva .comandos .mapa-btn:focus-visible,.mapa-reserva button:focus-visible{outline:3px solid #0d5f8c;outline-offset:2px}
+.reserva .comandos .mapa-btn[aria-expanded=true]{outline:2px solid var(--pr-sol);background:#fffdf3}
+.reserva .comandos .mapa-btn:focus-visible,.mapa-reserva button:focus-visible{outline:3px solid var(--pr-foco);outline-offset:2px}
 .mapa-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 html.descanso .mapa-reserva{display:none}
-.mapa-reserva{position:fixed;z-index:50;margin:0;padding:0;max-width:none;max-height:none;box-sizing:border-box;border:3px solid #fff;border-radius:14px;overflow:hidden;background:#0f4a33;color:#214e4b;font:700 14px/1.3 Round,Nunito,system-ui,sans-serif}
+.mapa-reserva{position:fixed;z-index:50;margin:0;padding:0;max-width:none;max-height:none;box-sizing:border-box;border:3px solid #fff;border-radius:14px;overflow:hidden;background:#0f4a33;color:var(--pr-tinta);font:700 14px/1.3 Round,Nunito,system-ui,sans-serif}
 .mapa-reserva *{box-sizing:border-box;min-width:0}
 .mapa-reserva[open]{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 230px}
 .mapa-reserva button{font:inherit;color:inherit;cursor:pointer;border:0}
-.mapa-cab{grid-area:1/2;display:flex;align-items:center;gap:8px;padding:12px 12px 8px 16px;background:#fffef5}
+.mapa-cab{grid-area:1/2;display:flex;align-items:center;gap:8px;padding:12px 12px 8px 16px;background:var(--pr-papel)}
 .mapa-cab h2{flex:1;margin:0;font:800 18px/1.2 Round,Nunito,system-ui,sans-serif}
-.mapa-reserva .mapa-x{flex:none;width:36px;height:36px;padding:0;border-radius:50%;background:#e8f3e9;font:500 27px/1 system-ui,sans-serif}
-.mapa-reserva .mapa-zoom{min-height:36px;padding:4px 14px;border-radius:20px;background:#e8f3e9;color:#0f6b62}
+.mapa-reserva .mapa-x{flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:var(--pr-menta);font:500 27px/1 system-ui,sans-serif}
+.mapa-reserva .mapa-zoom{min-height:44px;padding:4px 16px;border-radius:22px;background:var(--pr-menta);color:var(--pr-cor-funda)}
 .mapa-reserva [hidden]{display:none!important}
 .mapa-janela{grid-area:1/1/3/2;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;display:grid;place-content:center}
 .mapa-janela::-webkit-scrollbar{display:none}
@@ -21,22 +21,22 @@ html.descanso .mapa-reserva{display:none}
 .mapa-luz{position:absolute;inset:0;mix-blend-mode:multiply;pointer-events:none}
 .mapa-reserva .mapa-hab{position:absolute;padding:0;background:none;border-radius:10px;-webkit-tap-highlight-color:transparent}
 @media(hover:hover){.mapa-hab:hover{box-shadow:0 0 0 2px #fff}}
-.mapa-hab[aria-pressed=true]{box-shadow:0 0 0 3px #ffb510,0 0 0 5px #7a4a00aa,0 0 22px 6px #ffd87999;z-index:1}
+.mapa-hab[aria-pressed=true]{box-shadow:0 0 0 3px var(--pr-sol),0 0 0 5px #7a4a00aa,0 0 22px 6px #ffd87999;z-index:1}
 .mapa-placa{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;height:26px;padding:0 3px;border-radius:14px;background:#16342ce6;color:#fff;white-space:nowrap;font-size:13px;box-shadow:0 0 0 1.5px #ffffffd9}
 .mapa-placa strong{font-weight:700}.mapa-placa>strong:first-child{padding-left:8px}
-.mapa-placa b{display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#fffef5;color:#0f5a53;font-weight:800;font-size:13px}
+.mapa-placa b{display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--pr-papel);color:var(--pr-cor-funda);font-weight:800;font-size:13px}
 .mapa-placa b.zero{background:#ffffff40;color:#fff}
-.mapa-hab[aria-pressed=true] .mapa-placa{box-shadow:0 0 0 2px #ffb510}
+.mapa-hab[aria-pressed=true] .mapa-placa{box-shadow:0 0 0 2px var(--pr-sol)}
 .mapa-marca{position:absolute;display:flex;align-items:flex-end;gap:3px;transform:translate(-50%,-100%);pointer-events:none;z-index:2;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 2px 1px #0a2622)}
 .mapa-marca>*{flex:none;image-rendering:pixelated}
 @media(prefers-reduced-motion:no-preference){.mapa-marca{animation:mapa-oi 1.5s ease-in-out infinite}@keyframes mapa-oi{50%{margin-top:-4px}}}
-.mapa-ficha{grid-area:2/2;overflow:auto;scrollbar-width:thin;padding:4px 14px 14px 16px;background:#fffef5}
-.mapa-ficha h3{margin:0;font:800 21px/1.2 Round,Nunito,system-ui,sans-serif;color:#137f76}
+.mapa-ficha{grid-area:2/2;overflow:auto;scrollbar-width:thin;padding:4px 14px 14px 16px;background:var(--pr-papel)}
+.mapa-ficha h3{margin:0;font:800 21px/1.2 Round,Nunito,system-ui,sans-serif;color:var(--pr-cor)}
 .mapa-ficha p{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:6px 0 10px;font-weight:500}
 .mapa-ficha ul{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 6px;margin:0;padding:0;list-style:none}
 .mapa-ficha li{display:grid;justify-items:center;text-align:center}
 .mapa-ficha small{font-size:12px;letter-spacing:-.01em;line-height:1.2;overflow-wrap:anywhere}
-.mapa-ficha .com small{color:#0f6b62;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.mapa-ficha .com small{color:var(--pr-cor-funda);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .mapa-palco{display:flex;align-items:flex-end;justify-content:center;height:50px;padding-bottom:3px;image-rendering:pixelated}
 /* clima: só recortes das folhas que o rancho já usa */
 .mapa-clima{position:relative;display:block;flex:none;width:22px;height:22px;border-radius:50%;overflow:hidden;background:#1d5561;image-rendering:pixelated}
@@ -55,16 +55,16 @@ html.descanso .mapa-reserva{display:none}
 .miudo .mapa-placa strong{order:-1;flex:1 0 100%;padding:0}.miudo .mapa-placa .mapa-clima{width:16px;height:16px}.miudo .mapa-clima:after{scale:.8}.miudo .mapa-ficha .mapa-clima:after{scale:1}
 .miudo .mapa-placa b{min-width:16px;height:16px;padding:0 4px;font-size:11.5px}
 @media(max-width:949px){
-  .mapa-reserva{inset:auto 0 0;width:100%;height:94dvh;border:0;border-top:2px solid #42a99b;border-radius:22px 22px 0 0}
+  .mapa-reserva{inset:auto 0 0;width:100%;height:94dvh;border:0;border-top:2px solid var(--pr-borda);border-radius:22px 22px 0 0}
   .mapa-reserva::backdrop{background:#0a262255}
   .mapa-reserva[open]{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
-  .mapa-cab{grid-area:1/1;padding:12px 14px 10px 18px}.mapa-reserva .mapa-x,.mapa-reserva .mapa-zoom{min-height:40px}.mapa-reserva .mapa-x{width:40px;height:40px}
+  .mapa-cab{grid-area:1/1;padding:12px 14px 10px 18px}
   .mapa-janela{grid-area:2/1;place-content:safe center;touch-action:pan-x pan-y}
   .mapa-ficha{grid-area:3/1;padding:10px 16px max(12px,env(safe-area-inset-bottom))}
   .mapa-quem{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.mapa-ficha p{margin:0}
   .mapa-ficha ul{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-top:4px}.mapa-ficha li{flex:none;width:80px}
   .mapa-reserva.tudo[open]{grid-template-rows:auto auto minmax(0,1fr)}
-  .tudo .mapa-ficha{border-top:2px solid #cfe6d8;padding-top:14px}.tudo .mapa-ficha ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:10px 4px;overflow:visible;margin-top:10px}.tudo .mapa-ficha li{width:auto}
+  .tudo .mapa-ficha{border-top:2px solid var(--pr-linha);padding-top:14px}.tudo .mapa-ficha ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:10px 4px;overflow:visible;margin-top:10px}.tudo .mapa-ficha li{width:auto}
 }
 @media(max-width:949px) and (max-height:500px){.mapa-reserva[open]{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 200px}.mapa-reserva{height:100dvh;border-radius:0}.mapa-cab{grid-area:1/2;padding:6px 8px 4px 12px}.mapa-cab h2{font-size:15px}.mapa-janela{grid-area:1/1/3/2}.mapa-ficha{grid-area:2/2;padding:2px 10px 8px 12px}.mapa-ficha ul{display:grid;overflow:visible}.mapa-ficha li{width:auto}}
 @media(max-width:700px){.reserva .comandos .mapa-btn{gap:4px;margin-left:-8px;padding:9px 11px 9px 8px;width:auto;font-size:inherit}}

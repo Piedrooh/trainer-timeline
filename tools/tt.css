@@ -1011,24 +1011,34 @@ html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
 
 /* Reserva, Fase 4 (30/12): chamar, seguir e brincar */
 .reserva .rk .balao .ico.it{background:url(img/reserva/fx/itens.png?v=1) no-repeat}
-.reserva .acoes{position:absolute;left:0;top:0;z-index:9950;width:max-content;will-change:transform;background:#fff;color:#1d1d2b;border-radius:9px;box-shadow:0 3px 8px rgba(0,0,0,.3);font:700 12px/1.2 system-ui,sans-serif;overflow:hidden}
+/* a caixa comum: plaquinha do mural, avisos e lista de times. Com .pr-roda ela é só o ponto em volta do qual as ações ficam (ui/pr-ui.css) */
+.reserva .acoes{position:absolute;left:0;top:0;z-index:9950;will-change:transform}
+.reserva .acoes:where(:not(.pr-roda)){width:max-content;background:var(--pr-papel);color:var(--pr-tinta);border-radius:14px;box-shadow:0 0 0 2px var(--pr-borda),var(--pr-s2);font:700 13px/1.2 var(--pr-letra);overflow:hidden}
 .reserva .rk.com-menu .tag{opacity:0!important}
-.reserva .acoes .nm{display:block;padding:4px 8px 3px;text-align:center;white-space:nowrap}
-.reserva .acoes .ops{display:flex;border-top:1px solid #1d1d2b1f}
-.reserva .acoes button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:7px;min-height:24px;border:0;border-radius:0;background:none;color:#0d6b60;font:inherit;padding:2px 9px 3px 10px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
-.reserva .acoes button+button{border-left:1px solid #1d1d2b1f}
-.reserva .acoes .ops{flex-wrap:wrap}
-.reserva .acoes .at-op{flex:1 0 100%;border-left:0!important;border-top:1px solid #1d1d2b1f;background:#fff6dd;color:#8a4b00}
-.reserva .acoes .at-op:hover{background:#ffedc0}
+.reserva .acoes:where(:not(.pr-roda)) .nm{display:block;padding:6px 12px 5px;text-align:center;white-space:nowrap}
+.reserva .acoes:where(:not(.pr-roda)) .ops{display:flex;flex-wrap:wrap;border-top:1px solid var(--pr-linha)}
+.reserva .acoes:where(:not(.pr-roda)) button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:7px;min-height:32px;border:0;border-radius:0;background:none;color:var(--pr-cor);font:inherit;padding:3px 12px 4px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.reserva .acoes:where(:not(.pr-roda)) button+button{border-left:1px solid var(--pr-linha)}
+.reserva .acoes:where(:not(.pr-roda)) .at-op{flex:1 0 100%;border-left:0!important;border-top:1px solid var(--pr-linha);background:var(--pr-sol-clara);color:var(--pr-sol-tinta)}
+.reserva .acoes:where(:not(.pr-roda)) .at-op:hover{background:#ffe6a8}
+.reserva .acoes .ops.lista{max-height:min(230px,46vh);max-width:min(300px,86vw);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.reserva .acoes .ops.lista button{flex:1 0 33%;border-left:0;border-top:1px solid var(--pr-linha);min-height:40px;padding:4px 10px}
+.reserva .acoes:where(:not(.pr-roda)) button:hover{background:var(--pr-cor-clara)}
+.reserva .acoes:where(:not(.pr-roda)) button:focus-visible{outline:3px solid var(--pr-foco);outline-offset:-3px}
+.reserva .acoes:where(:not(.pr-roda)) i,.reserva .pr-faz i i{display:block;width:20px;height:20px;margin:-3px;flex:none;background:url(img/reserva/fx/itens.png?v=1) 0 0/80px 20px no-repeat;image-rendering:pixelated}
 .reserva .acoes i.at-ico{background-size:auto;background-repeat:no-repeat}
-.reserva .acoes .ops.lista{max-height:min(210px,46vh);max-width:min(300px,86vw);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
-.reserva .acoes .ops.lista button{flex:1 0 33%;border-left:0;border-top:1px solid #1d1d2b1f;min-height:32px;padding:4px 8px}
-.reserva .acoes button:hover{background:#e7f4f1}
-.reserva .acoes button:focus-visible{outline:2px solid #128477;outline-offset:-2px}
-.reserva .acoes i{width:20px;height:20px;margin:-3px;flex:none;background:url(img/reserva/fx/itens.png?v=1) 0 0/80px 20px no-repeat;image-rendering:pixelated}
 .reserva .acoes i.punho{background:url(img/reserva/fx/baloes.png?v=1) -60px -80px/260px 160px no-repeat}
 .reserva .acoes i.asa{background:url(img/reserva/fx/corrida.png?v=1) 0 0/40px 25px no-repeat}
 .reserva .acoes i.goma{background:url(img/reserva/fx/gomas.png?v=1) -20px 0/360px 20px no-repeat}
+/* a Roda (Bruno, 1/1/2027): cada desenho dobra de tamanho dentro do botão redondo, e um anel no chão mostra com quem é */
+.reserva .pr-roda .ops{display:contents}
+.reserva .pr-roda .pr-faz{position:absolute}
+.reserva .pr-faz i i{transform:scale(2)}
+.reserva .pr-nome{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.reserva .pr-nome:not([role=button]){cursor:default}
+.reserva .pr-nome b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit}
+.reserva .pr-nome .pr-rosto{flex:none}
+.reserva .roda-anel{position:absolute;left:0;top:0;z-index:3;box-sizing:border-box;border:1.5px solid var(--pr-sol);border-radius:50%;box-shadow:0 1px 0 #7a4b00aa,inset 0 1px 0 #7a4b0066;pointer-events:none;will-change:transform}
 .reserva .balao .ico.gm{background:url(img/reserva/fx/gomas.png?v=1) no-repeat}
 .reserva .goma-item{position:absolute;left:0;top:0;width:16px;height:16px;background:url(img/reserva/fx/gomas.png?v=1) no-repeat;image-rendering:pixelated;pointer-events:none;will-change:transform}
 .reserva .barril-pista{position:absolute;left:0;top:0;width:16px;height:20px;background:url(img/reserva/fx/corrida.png?v=1) -16px 0 no-repeat;image-rendering:pixelated;pointer-events:none;opacity:0;transition:opacity .4s}
@@ -1038,8 +1048,8 @@ html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
 @keyframes barrilbate{0%,100%{margin-left:0}33%{margin-left:3px}66%{margin-left:-2px}}
 .reserva .dica-jogo{display:flex;align-items:center;gap:8px;padding-left:10px;max-width:calc(100vw - 48px)}
 .reserva .dica-jogo span{padding:6px 10px 6px 0}
-.reserva .dica-jogo button{flex:none;align-self:stretch;border-left:1px solid #1d1d2b1f;padding:2px 10px 3px}
-@media (pointer:coarse){.reserva .acoes button{min-height:36px;padding:3px 11px 4px 12px}.reserva .acoes .nm{padding:5px 9px 4px}}
+.reserva .dica-jogo button{flex:none;align-self:stretch;border-left:1px solid var(--pr-linha);padding:2px 12px 3px}
+@media (pointer:coarse){.reserva .acoes:where(:not(.pr-roda)) button{min-height:44px;padding:3px 14px 4px}.reserva .acoes:where(:not(.pr-roda)) .nm{padding:8px 12px 7px}}
 .reserva .mural-bt{position:absolute;width:48px;height:46px;border:0;border-radius:8px;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .reserva .mural-bt:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .reserva .acoes button b{font:inherit}
