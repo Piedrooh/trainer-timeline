@@ -59,9 +59,12 @@ poe('entrada', 'Entrada', 'Entrada e conta', entrar(false));
 poe('entrada-erro', 'Entrada sem internet', 'Estados', entrar(true));
 
 const JOGOS = [['omega-ruby', 'Omega Ruby', 1], ['heartgold', 'HeartGold', 1], ['emerald', 'Emerald', 1], ['platinum', 'Platinum', 0], ['black-2', 'Black 2', 0], ['x', 'Pokémon X', 1], ['ultra-sun', 'Ultra Sun', 0], ['sword', 'Sword', 0], ['legends-arceus', 'Legends: Arceus', 1], ['scarlet', 'Scarlet', 0], ['legends-za', 'Legends: Z-A', 0], ['firered', 'FireRed', 0], ['crystal', 'Crystal', 0], ['yellow', 'Yellow', 0], ['champions', 'Champions', 0], ['go', 'Pokémon GO', 0]];
-poe('biblioteca', 'Trainer Cards', 'Trainer Cards', menu('Trainer Cards', `<a class="t-ranchoEntrada" href="#rancho"><img alt="" src="${img('ranch-logo.webp')}"><span>Entrar no rancho</span><i>${i('vai')}</i></a>
-<div class="t-acima">${seg(['Todos os jogos', 'Meus cards'], 0, 'Mostrar')}<label class="pr-busca">${i('busca')}<input type="search" placeholder="Buscar" aria-label="Buscar jogo"></label></div>
+const acima = (s) => `<a class="t-ranchoEntrada" href="#rancho"><img alt="" src="${img('ranch-logo.webp')}"><span>Entrar no rancho</span><i>${i('vai')}</i></a>
+<div class="t-acima">${seg(['Todos os jogos', 'Meus cards'], s, 'Mostrar')}<label class="pr-busca">${i('busca')}<input type="search" placeholder="Buscar" aria-label="Buscar jogo"></label></div>`;
+poe('biblioteca', 'Trainer Cards', 'Trainer Cards', menu('Trainer Cards', `${acima(0)}
 <div class="pr-grade t-jogos">${JOGOS.map(([a, n, c], k) => `<button type="button" class="pr-bloco" aria-pressed="${k === 0}"><span class="arte"><img alt="" src="${RAIZ}beta/assets/art/${a}.webp"></span><span class="nome">${n}</span>${c ? `<span class="canto pr-conta" aria-label="${c} card">${c}</span>` : ''}</button>`).join('')}</div>`));
+/* os cards de sempre entram prontos da página inicial (capitulos.js): o kit só cuida do que está em volta */
+poe('meus-cards', 'Meus cards', 'Trainer Cards', menu('Trainer Cards', `${acima(1)}<p class="pr-sub t-total" role="status"></p><div class="t-capitulos" data-capitulos></div>`));
 
 poe('card', 'Ver o Trainer Card', 'Trainer Cards', menu('Omega Ruby', `<div class="t-vercard"><div class="t-moldura"><iframe title="Trainer Card de Hoenn" data-card="hoenn" tabindex="-1"></iframe></div></div>`, `${bt('Editar', '', 'editar')}<span class="pr-empurra"></span>${bt('Ver no rancho', 'um', 'lugar')}`));
 

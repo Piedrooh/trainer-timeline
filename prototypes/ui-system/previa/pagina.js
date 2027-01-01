@@ -1,6 +1,7 @@
 /* A prévia. ?folha=menu,ficha&em=cel&z=1.5 põe telas lado a lado; sem isso, abre o navegador das telas. */
 import {telas, kit} from './telas.js';
 import {pinta} from './cena.js';
+import {capitulos} from './capitulos.js';
 import {ligaAbas, ligaChave, avisa, prendeFoco} from '../pr-ui.js';
 import {icone} from '../pr-icones.js';
 const q = new URLSearchParams(location.search);
@@ -16,6 +17,7 @@ const quadro = (id, em, z, nome = true) => {
 function vive(n) {
   n.querySelectorAll('[role=tablist]').forEach((l) => ligaAbas(l)); n.querySelectorAll('[role=switch]').forEach((c) => ligaChave(c));
   n.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return;
+    const par = {'Meus cards': 'meus-cards', 'Todos os jogos': 'biblioteca'}[b.textContent]; if (par && !q.has('folha')) { location.hash = par; return; }
     const g = b.closest('.pr-seg,.pr-filtros,.pr-grade,.t-menu,.t-caixas'); if (g && b.hasAttribute('aria-pressed')) { for (const x of g.querySelectorAll('[aria-pressed]')) x.setAttribute('aria-pressed', String(x === b)); return; }
     if (b.matches('.t-estrela')) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
     if (/^(Salvar|Colocar)/.test(b.textContent.trim())) avisa(n.querySelector('.pr-tela'), 'Exemplo: aqui salvaria', {icone: icone('certo')}); });
@@ -35,6 +37,9 @@ if (q.has('folha')) {
   if (innerWidth < 700) { TAM.cel = [innerWidth, innerHeight - nav.querySelector('aside').offsetHeight]; }
   const k = innerWidth < 700 ? 1 : Math.min(1, (m.clientWidth - 48) / TAM[em][0], id === 'kit' ? 1 : (innerHeight - 48) / TAM[em][1]); document.documentElement.dataset.z = k; m.append(quadro(id, em, k, false)); nav.querySelector('[aria-current=page]')?.scrollIntoView({inline: 'center', block: 'nearest'});
 }
-const erros = await pinta(document.body); document.querySelectorAll('.q').forEach(vive);
+const erros = await pinta(document.body);
+for (const c of document.querySelectorAll('[data-capitulos]')) await capitulos(c).catch((e) => erros.push(String(e)));
+q.get('rola')?.split(',').forEach((y, k) => { const m = document.querySelectorAll('.q')[k]?.querySelector('.pr-miolo'); if (m) m.scrollTop = +y; });
+ document.querySelectorAll('.q').forEach(vive);
 document.documentElement.dataset.pronto = erros.length ? 'erros: ' + erros.length : 'sim';
 if (erros.length) { const p = document.createElement('pre'); p.textContent = erros.join('\n'); document.body.prepend(p); }
