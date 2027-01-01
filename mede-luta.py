@@ -2,7 +2,8 @@
 import glob,sys,os
 d=sys.argv[1]
 for f in glob.glob(d+'/tt.*.ranch.js'):
-    s=open(f).read();a="pos:W[0]&&W[0].el.style.transform";assert s.count(a)==1
+    s=open(f).read();a="pos:W[0]&&W[0].el.style.transform"
+    if s.count(a)!=1: continue
     open(f,'w').write(s.replace(a,"luta:!!(W[0]&&W[0].luta),tr:!!(W[0]&&W[0].treinando),"+a))
 f=d+'/tests/open-world/evoluir-browser.cjs';s=open(f).read();a="await p.evaluate(i=>ranchoV3Teste.ocupa(i,0),id);await X.fim(id,57);"
 assert s.count(a)==1
