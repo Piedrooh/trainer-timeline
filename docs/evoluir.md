@@ -19,3 +19,12 @@ Pedido do Bruno: "no card do pokémon, adicionar um botão Evoluir, que faz o po
 - **Ocupado enquanto salvava:** a cena espera a luta ou o treino acabar. Antes ele era trocado no meio depois de 10 segundos. Enquanto uma evolução está em andamento, o botão some da ficha.
 - **Shiny em folha avulsa:** a evolução seguinte continua shiny (`_brilha`).
 - **Erros:** a ficha só mostra textos escritos aqui; erro de rede não aparece em inglês.
+
+## Segunda revisão (31/12, "Revisa novamente")
+
+- **Card aberto há tempo:** mudar só o apelido num Trainer Card aberto antes da evolução gravava o registro antigo e desfazia a evolução. O lápis agora confere o registro antes de gravar (`ttMesmo`), e o card se atualiza ao voltar para a página.
+- **Noite no Vulcão:** quem dorme perto de uma fogueira sem cama própria (todo Fogo do [+] e do beta) continua na mesma fogueira.
+- **Virou de água:** no Lago, evolui onde está e entra na água quando a cena acaba. Visitando um mapa sem água, a cena termina, o aviso diz que ele foi para o Lago, e nenhuma silhueta fica presa. Quem nadava continua na água.
+- **Erro:** aparece junto dos botões, também em tela pequena. Se a ficha foi fechada enquanto guardava, o aviso sai no mapa.
+- **Teclado:** o foco volta para o botão depois de "Agora não" e de um erro.
+- **Conta:** a evolução sobe em segundos, como as brincadeiras.
