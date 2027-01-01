@@ -769,6 +769,13 @@ function RanchV3(profiles, options) {
     var p=null;for(var k=0;k<6&&!p;k++){var q=lugar(W,true);if(q&&podeChao(W,q[0],q[1]))p=q;}if(!p)return false;
     if(W.voa){W.st='sobe';W.dormindo=0;folha(W);return true;}
     W.x=p[0];W.y=p[1];W.rota=[];W.trilha=null;W.dormindo=0;W.st='para';W.tt=1+Math.random()*2;folha(W);return true;}
+  /* ZzZz em todo mundo que dorme (Bruno, 01/01): o sono do PMD (linha 6 dos balões) em laço, sem balão. Quem não tem folha de sono (Sirfetch'd) dorme em pé e também ganha.
+     Fica na camada do mapa, acima do escuro da noite, e não no corpo: na copa, no tronco e na estátua do Darmanitan o corpo está mascarado ou escondido */
+  function zzz(W){var on=!W.eu&&!W.m.npc&&!W.fora&&(W.st==='dorme'||W.st==='para'&&(W.dormindo||W.emCasa))&&!(W.emCasa&&W.casa&&W.casa[3]==='sai'),z=W.zz;if(!on){if(z)z.hidden=true;return;}
+    if(!z){z=W.zz=document.createElement('i');z.className='zz';z.setAttribute('aria-hidden','true');z.style.animationDelay=(-(hashN(W.m.id||W.m.r)%20)/10)+'s';camada.appendChild(z);}
+    var m=W.m,c=m.ch||24,o=W.s[4][0]||0;W.zzH=W.emCasa&&W.casa&&W.casa[3]==='pendurado'?0:Math.round((W.st==='dorme'?Math.min(c,W.s[1]-o):c)*(W.nk||m.k||1));
+    z.hidden=!!(W.bl&&W.bl.classList.contains('on'));poeZ(W);}
+  function poeZ(W){var x=Math.round(W.x),y=Math.round(W.y-W.zzH-(W.alt||0))-16;if(W.zzX!==x||W.zzY!==y){W.zzX=x;W.zzY=y;W.zz.style.transform='translate3d('+x+'px,'+y+'px,0)';}}
   /* ciclo do PMD: parado (Idle), andando (Walk), dormindo (Sleep), comendo, pose ou pulinho (Eat, Pose, Hop) e, nos voadores, voando */
   function folha(W){var m=W.m,e=W.el,s,st=W.st,lin=2;
     if(!Number.isInteger(W.d)||W.d<0||W.d>7)W.d=0;
@@ -784,7 +791,8 @@ function RanchV3(profiles, options) {
     var nd=nadoAgora(W,s);if(nd){s=st==='anda'||st==='vai'&&!W.chegou||st==='fila'&&s===m.w?nd.w:nd.i;lin=8;}W.nd=nd;W.nk=nd?nd.k:0;
     var fa=nd?[u+nd.at[0],nd.at[1],nd.at[2]]:m.at;if(W.imgAt!==fa[0]){W.imgAt=fa[0];e.style.backgroundImage='url('+fa[0]+')';e.style.backgroundSize=fa[1]+'px '+fa[2]+'px';e.style.setProperty('--ik',1/(W.nk||m.k||1));}
     W.lin=lin;e.style.width=s[0]+'px';e.style.height=s[1]+'px';W.s=s;W.f=0;W.ft=0;W.volta=0;
-    if(W.bl)W.bl.style.bottom=((s[4][lin===2?W.lado+(W.perfil&&s[4].length>=4?2:0):0]||0)+(m.ch||24)+2)+'px';}
+    if(W.bl)W.bl.style.bottom=((s[4][lin===2?W.lado+(W.perfil&&s[4].length>=4?2:0):0]||0)+(m.ch||24)+2)+'px';
+    zzz(W);}
   /* balões de reação com os ícones do PMD que o Bruno subiu (29/12): linha da folha e número de quadros */
   var BAL={alegria:[0,2],musica:[0,2],amor:[1,1],emocao:[2,9],duvida:[3,10],raiva:[4,8],batalha:[5,13],sono:[6,10],suor:[7,1]};
   var ITEM={bola:0,coracao:1,nota:2,laco:3,amor:1,musica:2};   /* folha de itens do PMD (Bruno, 30/12): célula de cada peça em fx/itens.png */
@@ -795,7 +803,7 @@ function RanchV3(profiles, options) {
   /* sentidos que só o rosto distingue: qual ícone usam. dorme mostra o rosto de olhos fechados com o z no canto */
   var ICONE={curioso:'duvida',cansado:'suor',dor:'suor',dorme:'sono'};
   var RETR=typeof criaRetratos==='function'?criaRetratos(u):null;
-  function balao(W,t,fixo){if(!W.bl){W.bl=document.createElement('span');W.bl.className='balao';W.el.appendChild(W.bl);folha(W);}
+  function balao(W,t,fixo){if(!W.bl){W.bl=document.createElement('span');W.bl.className='balao';W.el.appendChild(W.bl);folha(W);}if(W.zz)W.zz.hidden=true;
     var b=W.bl,q=null,v=b.vez=(b.vez||0)+1;b.t=t;
     if(RETR&&!fixo&&ROSTO[t]&&!W.m.npc&&!W.eu)q=RETR.agora(W.m,ROSTO[t],function(){if(b.vez===v&&b.classList.contains('on')&&b.isConnected)balao(W,t);});
     /* só existe o rosto normal: ele aparece com o ícone da emoção no canto, senão o balão não diria nada */
@@ -810,7 +818,7 @@ function RanchV3(profiles, options) {
     ws.forEach(function(O){var c=O.bl;if(O===W||!c||O.fora||!c.classList.contains('on')||!c.classList.contains('rt'))return;var q=c.getBoundingClientRect(),d=x+dx-(q.left+q.width/2-M.left)/z;
       if(Math.abs((q.top-M.top)/z-y)<RT&&Math.abs(d)<RT)dx+=(d<0||d===0&&W.x<O.x?-1:1)*(RT+1-Math.abs(d));});
     dx=Math.max(RT/2+3-x,Math.min(D.w-RT/2-3-x,dx));b.style.margin='0 0 '+Math.min(0,Math.round(y-3))+'px '+Math.round(dx-RT/2)+'px';b.style.setProperty('--rx',Math.round(-dx)+'px');}
-  function semBalao(W){if(W.bl)W.bl.classList.remove('on');}
+  function semBalao(W){if(W.bl)W.bl.classList.remove('on');if(W.zz)zzz(W);}
   function faisca(W){somGolpe();if(calmo)return;var f=document.createElement('i');f.className='faisca';var c=corpoG(W);
     f.style.transform='translate3d('+Math.round(c.cx-12)+'px,'+Math.round(c.cy-12)+'px,0)';camada.appendChild(f);setTimeout(function(){f.remove();},380);}
   /* fila de passos: encontros e batalhas. Passo = {s: folha, n: voltas, t: segundos, b: balão, hit: quem leva o golpe} */
@@ -2392,7 +2400,7 @@ function RanchV3(profiles, options) {
     W.portalRetry=0;W.portalFailures=0;var q=caminho.shift();W.viagem=destino;W.trilha=caminho;W.tx=q[0];W.ty=q[1];W.desviou=0;W.pausas=0;W.pausa=0;W.st='anda';W.tt=60;folha(W);return true;
   }
   function removeMoradorV3(W){
-    W.fora=1;W.el.remove();if(W.vau)W.vau.remove();if(W.sfe)W.sfe.remove();if(W.fr)W.fr.cv.remove();if(W.sb)W.sb.remove();if(W.olhos)W.olhos.remove();if(W.teia)W.teia.remove();if(W.zen)W.zen.remove();
+    W.fora=1;W.el.remove();if(W.vau)W.vau.remove();if(W.sfe)W.sfe.remove();if(W.fr)W.fr.cv.remove();if(W.sb)W.sb.remove();if(W.olhos)W.olhos.remove();if(W.teia)W.teia.remove();if(W.zen)W.zen.remove();if(W.zz)W.zz.remove();
     var i=ws.indexOf(W);if(i>=0){ws.splice(i,1);gradeProxima=null;}
   }
   function completaViagemV3(W){
@@ -2530,6 +2538,7 @@ function RanchV3(profiles, options) {
         var dirG=lf===1?'to right':lf===0?'to left':'to top';
         mg='linear-gradient('+dirG+',#000 60%,rgba(0,0,0,.72) 82%,rgba(0,0,0,.55))';}
       if(mg!==W.mg){W.mg=mg;e.style.webkitMaskImage=mg;e.style.maskImage=mg;if(W.on){W.on.hidden=!mg;W.on.style.bottom=(o+2)+'px';}}}
+    if(W.zz&&!W.zz.hidden)poeZ(W);
     if(W.sb){var sx=Math.round(W.x+(W.gdx||0)-12),sy=Math.round(W.y-4),op=Math.min(.45,W.alt/60);
       if(W.sbx!==sx||W.sby!==sy){W.sbx=sx;W.sby=sy;W.sb.style.transform='translate3d('+sx+'px,'+sy+'px,0)';}
       if(W.sbop!==op){W.sbop=op;W.sb.style.opacity=op+'';}}}
