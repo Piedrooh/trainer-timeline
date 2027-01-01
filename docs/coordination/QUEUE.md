@@ -5,7 +5,7 @@ Documentação de tarefas, não uma autorização independente. O mantenedor con
 
 ## Visão atual — roadmap completo
 
-O [ROADMAP.md](ROADMAP.md) consolida **todas** as fases originais, inclusive as entregues, o beta, a etapa opcional de ausência, a reformulação Android separada e os sete concepts novos. O estado das entregas abaixo reflete a main conferida em 31/12/2026 (`3cdc016adb3e18d38e387a925176a45fe54b4476`); os relatórios PR-001–008 e o protótipo do Dojo mais abaixo são registros históricos, não tarefas abertas automaticamente.
+O [ROADMAP.md](ROADMAP.md) consolida **todas** as fases originais, inclusive as entregues, o beta, a etapa opcional de ausência, a reformulação Android separada e os onze concepts novos. O estado das entregas abaixo reflete a main conferida em 31/12/2026 (`3cdc016adb3e18d38e387a925176a45fe54b4476`); os relatórios PR-001–008 e o protótipo do Dojo mais abaixo são registros históricos, não tarefas abertas automaticamente.
 
 | ID | Status atual | Próximo marco |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ O [ROADMAP.md](ROADMAP.md) consolida **todas** as fases originais, inclusive as 
 | F7 | Beta, contas, Trainer Cards, abertura e evolução publicados | Beta-teste, regressão e dispositivos físicos |
 | AND | Adiada | Task independente quando o mantenedor solicitar |
 
-A prioridade sugerida é fechar as lacunas da F3/F4 e conceitualizar CON-04–10 em frentes separadas. Nenhum item desta tabela atribui responsável ou autoriza alteração/merge.
+A prioridade sugerida é fechar as lacunas da F3/F4 e conceitualizar CON-04–14 em frentes separadas. Nenhum item desta tabela atribui responsável ou autoriza alteração/merge.
 
 ## PR-001 — Auditoria de gameplay e baseline (Fase 0)
 
@@ -118,17 +118,21 @@ O ajuste `d14a67bc3b24d5c599fafc6d4f9cd09d6ceafa1f` passou nos oito conjuntos de
 
 ## Próximos concepts — status e coordenação Dot / Claude Duet
 
-Registro em 31/12/2026. O mantenedor pediu o planejamento das sete etapas abaixo. **Não implementadas nem atribuídas automaticamente.** Escopo detalhado e critérios em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). Estado histórico das tarefas acima preservado.
+Registro em 31/12/2026. O mantenedor pediu o planejamento das onze etapas abaixo. **Não implementadas nem atribuídas automaticamente.** Escopo detalhado e critérios em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). Estado histórico das tarefas acima preservado.
 
 | ID | Tarefa | Status | Responsável / branch | Próximo marco |
 | --- | --- | --- | --- | --- |
 | CON-04 | Quests | Concept a definir | A combinar | Aprovar formato opcional e recompensa. |
 | CON-05 | Torneios com bots | Concept a definir | A combinar | Comparar estratégia competitiva/treinamento e dificuldade. |
-| CON-06 | Modo VS online | Concept a definir | A combinar | Aprovar experiência e requisitos de sincronização/segurança. |
-| CON-07 | Mais modos de exploração | Concept a definir | A combinar | Aprovar experiências novas sem refazer Expedições. |
+| CON-06 | Batalhas online / modo VS | Concept a definir | A combinar | Aprovar experiência e requisitos de sincronização/segurança. |
+| CON-07 | Mais exploração / dungeons | Concept a definir | A combinar | Aprovar 07A novas dungeons, 07B recompensas melhores e 07C motivos para explorar. |
 | CON-08 | Breeding | Concept a definir | A combinar | Aprovar compatibilidade, consentimento e destino do ovo. |
 | CON-09 | Batalha clássica | Concept a definir | A combinar | Aprovar formato por turnos e regras competitivas. |
 | CON-10 | Torneios online | Concept a definir | A combinar | Aprovar chave, formato de competição e requisitos online. |
+| CON-11 | Boss Battles em dungeons | Concept a definir | A combinar | Aprovar padrões, modo de combate e recompensas. |
+| CON-12 | Raids | Concept a definir | A combinar | Aprovar formato cooperativo, lobby e segurança. |
+| CON-13 | Mais atividades online | Concept a definir | A combinar | Aprovar visitas/experiências sociais opcionais e consentimento. |
+| CON-14 | Emojis online | Concept a definir | A combinar | Aprovar reações predefinidas e limites de interação. |
 
 **Coordenação entre Dot (Codex) e Claude Duet:**
 
