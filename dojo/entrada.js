@@ -1,4 +1,4 @@
-/* Porta de entrada do treino: confere o que o rancho mandou antes de abrir a tela (treino-tela.js). */
+/* Porta de entrada do treino: confere o que o rancho mandou antes de abrir a tela (tela.js). */
 (function(){
 'use strict';
 const aviso=document.getElementById('aviso'),manda=o=>parent.postMessage(o,location.origin);
@@ -37,7 +37,7 @@ addEventListener('message',async e=>{
   borda(m.margens);
   window.DOJO={dados:{...dados,species},fx,moradores,cena:lugar,eu:species[m.preferred]?m.preferred:moradores[0].id,plateia:(Array.isArray(m.plateia)?m.plateia:[]).filter(id=>species[id]),calmo:!!m.calmo,
    treinador:m.trainer&&imagem(m.trainer.src)?{src:imagem(m.trainer.src),w:numero(m.trainer.w,8,64,32),h:numero(m.trainer.h,8,64,40),pe:numero(m.trainer.pe,8,64,36),k:numero(m.trainer.k,.5,2,1)}:null,manda};
-  const s=document.createElement('script');s.src='treino-tela.js';s.onerror=()=>diz('O treino não abriu. Volte e tente de novo.');document.body.append(s);
+  const s=document.createElement('script');s.src='tela.js';s.onerror=()=>diz('O treino não abriu. Volte e tente de novo.');document.body.append(s);
  }catch(x){console.warn('Treino do Dojo',x);diz('O treino não abriu. Volte e tente de novo.');}
 });
 manda({type:'pokeranch-dojo-ready-v1'});

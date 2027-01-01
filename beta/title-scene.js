@@ -32,7 +32,14 @@ const TALL=[
  {home:[632,280],bounds:[604,268,668,284]},
 ];
 const isTall=()=>login.clientWidth/login.clientHeight<.8;
-const pick=()=>isTall()?TALL:login.clientHeight<520?SHORT:WIDE;
+// Com a casa inteira no alto da tela, a placa cobre parte do caminho: os visitantes ficam entre a casa e ela.
+const above=f=>f>=284?TALL:[
+ {home:[508,f-6],bounds:[480,190,540,f]},
+ {home:[598,f-6],bounds:[572,190,616,f]},
+ {home:[556,f-18],bounds:[530,190,584,f]},
+];
+let floor=284;
+const pick=()=>isTall()?above(floor):login.clientHeight<520?SHORT:WIDE;
 let ZONES=pick();
 const anchor=document.querySelector('.beta-walker-anchor');
 const local=(anchor?.dataset.walk||'').split(',').filter(Boolean).map(v=>{
@@ -42,8 +49,8 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function layout(){const w=login.clientWidth,h=login.clientHeight;if(!w||!h)return;const portrait=isTall(),s=Math.ceil(Math.max(w/768,h/480)),fit=(v,min)=>Math.round(Math.max(min,Math.min(0,v)));
  const sign=login.querySelector('.login-logo').getBoundingClientRect().top-login.getBoundingClientRect().top;
- const x=portrait?Math.round(w/2-574*s):fit(Math.min((w-768*s)/2,w-672*s),w-768*s),y=portrait?fit(sign-286*s,h-480*s):fit(Math.min((h-480*s)*.24,h-322*s),h-480*s);
- const zones=pick();if(zones!==ZONES){ZONES=zones;if(active)play();}
+ const x=portrait?Math.round(w/2-568*s):fit(Math.min((w-768*s)/2,w-672*s),w-768*s),y=portrait?Math.max(h-480*s,6-53*s,Math.round((h-480*s)*.15-31*s)):fit(Math.min((h-480*s)*.24,h-322*s),h-480*s);
+ const f=portrait?Math.min(284,Math.floor((sign+12-y)/s)):284,moved=f!==floor;floor=f;const zones=pick();if(portrait&&moved||zones.length!==ZONES.length||!portrait&&zones!==ZONES){ZONES=zones;if(active)play();}
  scene.style.transform='translate('+x+'px,'+y+'px) scale('+s+')';}
 let generation=0,active=false,states=[],raf=0,last=0;
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(layout).observe(login);
@@ -119,8 +126,10 @@ function place(a,near){
  const n=cand[0];if(!n)return false;a.x=n.x;a.y=n.y;a.assigned=true;return true;
 }
 function plan(a){
- const graph=cells(a),lookup=new Map(graph.map(n=>[n.key,n]));
- const first=graph.filter(n=>segment(a,a.x,a.y,n.x,n.y)).sort((u,v)=>Math.hypot(u.x-a.x,u.y-a.y)-Math.hypot(v.x-a.x,v.y-a.y))[0];
+ // Quem está no caminho conta como obstáculo; depois de várias tentativas presas, passa por ele em vez de travar.
+ const pass=a.stuck>6,graph=cells(a).filter(n=>pass||spacing(a,n.x,n.y,true)),lookup=new Map(graph.map(n=>[n.key,n]));
+ const near=n=>{const l=Math.hypot(n.x-a.x,n.y-a.y)||1,k=Math.min(1,2/l);return pass||spacing(a,a.x+(n.x-a.x)*k,a.y+(n.y-a.y)*k,true);};
+ const first=graph.filter(n=>segment(a,a.x,a.y,n.x,n.y)&&near(n)).sort((u,v)=>Math.hypot(u.x-a.x,u.y-a.y)-Math.hypot(v.x-a.x,v.y-a.y))[0];
  if(!first)return [];
  const q=[first],parents=new Map([[first.key,null]]),dist=new Map([[first.key,0]]);
  for(let k=0;k<q.length;k++){const cur=q[k],d=dist.get(cur.key);if(d>=7)continue;
@@ -143,7 +152,7 @@ function render(a){
 function paint(a,s,id,remote){
  const old=a.s,wasAssigned=a.assigned,near=wasAssigned?[a.x,a.y]:a.zone.home;a.s=s;a.assigned=false;
  if(!place(a,near)){a.s=old;a.assigned=wasAssigned;return false;}
- a.path=[];a.frame=0;a.frameTime=0;a.wait=rnd(.05,.36);a.moving=false;
+ a.path=[];a.stuck=0;a.frame=0;a.frameTime=0;a.wait=rnd(.05,.36);a.moving=false;
  const el=a.el,inner=a.inner;el.dataset.species=id;el.dataset.source=remote?'pokedex':'local';el.dataset.bodyHalf=String(s.half);el.dataset.bodyHeight=String(s.bodyH);el.dataset.radius=String(s.radius);
  inner.style.width=s.w+'px';inner.style.height=s.h+'px';inner.style.backgroundImage='url("'+s.url+'")';render(a);el.classList.add('ready');return true;
 }
@@ -157,23 +166,23 @@ function tick(t){
  for(const a of states){
   if(!a.assigned||!a.s)continue;
   if(a.wait>0){a.wait-=dt;a.moving=false;a.frame=0;render(a);continue;}
-  if(!a.path.length){a.path=plan(a);if(!a.path.length){a.wait=rnd(.25,.6);a.moving=false;render(a);continue;}}
+  if(!a.path.length){a.path=plan(a);if(!a.path.length){a.stuck++;a.wait=rnd(.25,.6);a.moving=false;render(a);continue;}}
   const [tx,ty]=a.path[0],dx=tx-a.x,dy=ty-a.y,len=Math.hypot(dx,dy);
   if(len<.02){a.path.shift();continue;}
   const amount=Math.min(len,a.speed*dt),nx=a.x+dx/len*amount,ny=a.y+dy/len*amount;
-  if(!segment(a,a.x,a.y,nx,ny)||!spacing(a,nx,ny,true)){a.path=[];a.wait=rnd(.18,.52);a.moving=false;a.frame=0;render(a);continue;}
+  if(!segment(a,a.x,a.y,nx,ny)||a.stuck<=6&&!spacing(a,nx,ny,true)){a.path=[];a.stuck++;a.wait=rnd(.18,.52);a.moving=false;a.frame=0;render(a);continue;}
   a.x=nx;a.y=ny;a.dir=(Math.round(Math.atan2(dx,dy)*4/Math.PI)+8)%8;
   // The sheet's second half is east→north→west. atan2(x,y) matches PMD rows.
   a.moving=true;a.frameTime+=dt*1000;
   while(a.frameTime>=a.s.dur[a.frame]){a.frameTime-=a.s.dur[a.frame];a.frame=(a.frame+1)%a.s.n;}
-  if(amount===len){a.path.shift();if(!a.path.length)a.wait=rnd(.35,1.15);}
+  if(amount===len){a.path.shift();if(!a.path.length){a.stuck=0;a.wait=rnd(.35,1.15);}}
   render(a);
  }
 }
 function deadline(p,ms){return Promise.race([p,new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),ms))]);}
 async function play(){
  const g=++generation;actors.replaceChildren();
- states=ZONES.map(zone=>{const el=document.createElement('div');el.className='title-actor';const inner=document.createElement('i');inner.className='title-creature';el.append(inner);actors.append(el);return {el,inner,zone,x:0,y:0,s:null,assigned:false,path:[],dir:Math.floor(Math.random()*8),frame:0,frameTime:0,wait:0,speed:rnd(11,18),moving:false};});
+ states=ZONES.map(zone=>{const el=document.createElement('div');el.className='title-actor';const inner=document.createElement('i');inner.className='title-creature';el.append(inner);actors.append(el);return {el,inner,zone,x:0,y:0,s:null,assigned:false,path:[],dir:Math.floor(Math.random()*8),frame:0,frameTime:0,wait:0,speed:rnd(11,18),moving:false,stuck:0};});
  const unused=shuffle(local),ids=new Set();
  // The local lottery is instant and independent of the player's account.
  const ready=Promise.all(states.map(async(a)=>{
