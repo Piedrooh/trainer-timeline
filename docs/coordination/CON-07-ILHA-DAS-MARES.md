@@ -49,3 +49,7 @@ Primeiro validar o mapa panorâmico, geografia e propósito com Midas. Próximo 
 
 ## 7. Feedback e referências técnicas (01/01, 10:07 BRT)
 Midas gostou do concept panorâmico. A [biblioteca](REFERENCIAS.md#1-onde-aplicar-primeiro-expedições-regionais) destaca Tiled para layout/colisões/portas e setores, Red Blob Games para navegação por grafo + grid, Game Programming Patterns para separar dados de missões, Lospec/Aseprite para arte e acessibilidade/UI. Próximo marco recomendado: blockout e planta navegável; sem autorização de implementação ou deploy.
+
+
+### Trabalho paralelo ao Fable — 01/01, 11h34 BRT
+[CON-07A: Contrato de quests, eventos e expedições](CON-07A-QUESTS-EVENTOS.md). Dot prepara design de módulos, dados versionados, missão vertical e testes isolados; Fable revisa engenharia reversa. Preserva o save v1, a main e o beta. Próximo passo: concept visual e aprovação; protótipo isolado em dados sintéticos, sem integração automática.
