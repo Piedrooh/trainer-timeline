@@ -1,0 +1,48 @@
+{
+ "type": "world",
+ "maps": [
+  {
+   "fileName": "vila-mares.tmx",
+   "x": 0,
+   "y": 0,
+   "width": 1152,
+   "height": 864
+  },
+  {
+   "fileName": "ruinas-guardiao.tmx",
+   "x": 1152,
+   "y": 0,
+   "width": 1152,
+   "height": 864
+  },
+  {
+   "fileName": "observatorio-mare.tmx",
+   "x": 2304,
+   "y": 0,
+   "width": 1152,
+   "height": 864
+  },
+  {
+   "fileName": "cais-enseada.tmx",
+   "x": 0,
+   "y": 864,
+   "width": 1152,
+   "height": 864
+  },
+  {
+   "fileName": "mata-nascente.tmx",
+   "x": 1152,
+   "y": 864,
+   "width": 1152,
+   "height": 864
+  },
+  {
+   "fileName": "costa-piscinas.tmx",
+   "x": 2304,
+   "y": 864,
+   "width": 1152,
+   "height": 864
+  }
+ ],
+ "onlyShowAdjacentMaps": false
+}

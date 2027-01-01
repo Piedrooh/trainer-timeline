@@ -1,0 +1,17 @@
+{
+ "areia": "previa/expedicoes-mapas/mapas/galerias-dos-fosseis/terreno-fosseis.png (areia)",
+ "grama": "previa/expedicoes-mapas/mapas/bosque-escondido/terreno-bosque.png (grama, borda do capim)",
+ "capim": "previa/expedicoes-mapas/mapas/bosque-escondido/terreno-bosque.png (capim)",
+ "mata": "previa/expedicoes-mapas/mapas/bosque-escondido/terreno-bosque.png (mata)",
+ "mar-raso": "img/reserva/cena/lago-ff3a8f1b.webp (água rasa) no encaixe do riacho de previa/expedicoes-mapas/mapas/bosque-escondido/terreno-bosque.png",
+ "mar-fundo": "img/reserva/cena/lago-ff3a8f1b.webp (água funda) no encaixe do riacho",
+ "rio": "img/reserva/cena/lago-ff3a8f1b.webp (água funda) com a margem do riacho de previa/expedicoes-mapas/mapas/bosque-escondido/terreno-bosque.png",
+ "trilha": "img/reserva/cena/celeiro-eacd4df5.webp (terra batida) no encaixe do riacho",
+ "calcada": "img/reserva/cena/centro-b010f403.webp (pedra da praça) no encaixe do riacho",
+ "piso": "img/reserva/cena/dojo-1ece0bd3.webp (piso claro)",
+ "encosta": "previa/expedicoes-mapas/mapas/galerias-dos-fosseis/terreno-fosseis.png (parede-barro), sem o miolo preto",
+ "muro": "previa/expedicoes-mapas/mapas/galerias-dos-fosseis/terreno-fosseis.png (parede-pedra)",
+ "escada": "img/reserva/cena/montanha-f55c403c.webp (escada)",
+ "ponte": "img/reserva/cena/lago-ff3a8f1b.webp (deque)",
+ "marcas": "original, marcação de bloqueio e de nível (não aparece no jogo)"
+}

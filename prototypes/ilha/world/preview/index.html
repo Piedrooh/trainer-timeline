@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ilha das Marés, mapa navegável (protótipo D02)</title>
+<link rel="stylesheet" href="tela.css">
+</head>
+<body>
+<canvas id="cena" tabindex="0" aria-label="Mapa da ilha. Setas ou WASD andam; tocar no chão também."></canvas>
+<header>
+  <label>Ir para <select id="mapa"></select></label>
+  <button id="abre" aria-expanded="false" aria-controls="painel">Revisar</button>
+</header>
+<section id="painel" hidden>
+  <label><input type="checkbox" id="v-colisao"> Colisão</label>
+  <label><input type="checkbox" id="v-nivel"> Níveis</label>
+  <label><input type="checkbox" id="v-ids"> IDs e portas</label>
+  <label><input type="checkbox" id="v-tudo"> Mapa inteiro</label>
+  <hr>
+  <label><input type="checkbox" id="g-cut"> Companheiro sabe Cut</label>
+  <label><input type="checkbox" id="g-dive"> Companheiro sabe Dive</label>
+  <label><input type="checkbox" id="g-dig"> Companheiro sabe Dig</label>
+  <hr>
+  <label><input type="checkbox" id="p-pecas"> Peças A e B prontas (abre o farol)</label>
+</section>
+<button id="usa" hidden></button>
+<p id="aviso" role="status"></p>
+<script src="mundo.js"></script>
+<script src="tela.js"></script>
+</body>
+</html>
