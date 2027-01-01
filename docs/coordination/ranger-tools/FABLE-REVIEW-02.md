@@ -1,6 +1,6 @@
 # Revisão Fable F02 — combate e bosses em profundidade
 
-**Status:** revisão de estudo, 01/01/2027. Branch `review/fable-ranger-systems`; base `35b4fd3` ([FABLE-REVIEW.md](FABLE-REVIEW.md)); ferramentas desta rodada no commit `387e61c`. Nenhuma mudança na engine, na `main`, no beta ou no Firebase. Sem merge e sem deploy.
+**Status:** revisão de estudo, 01/01/2027. Branch `review/fable-ranger-systems`; base `35b4fd3` ([FABLE-REVIEW.md](FABLE-REVIEW.md)); ferramentas desta rodada a partir do commit `387e61c` (dois auxiliares pequenos entraram junto com este relatório). Nenhuma mudança na engine, na `main`, no beta ou no Firebase. Sem merge e sem deploy.
 
 **Entradas:** as mesmas três ROMs da F01 (mesmos SHA-1). O acervo privado continuou sem acesso.
 
