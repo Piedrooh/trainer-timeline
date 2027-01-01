@@ -99,7 +99,7 @@
 .pr-abas [aria-selected=true] b{background:var(--pr-cor);color:#fff}
 .pr-abas [aria-selected=true]:after{content:"";position:absolute;left:10%;right:10%;bottom:3px;height:4px;border-radius:2px;background:var(--pr-cor)}
 .pr-seg{display:flex;gap:4px;padding:4px;border-radius:26px;background:var(--pr-menta)}
-.pr-seg button{flex:1;min-width:0;min-height:44px;padding:4px 14px;border-radius:22px;font-size:var(--pr-t2);white-space:nowrap}
+.pr-seg button{flex:1 0 auto;min-width:0;min-height:44px;padding:4px 14px;border-radius:22px;font-size:var(--pr-t2);white-space:nowrap}
 .pr-seg :is([aria-pressed=true],[aria-selected=true]){background:var(--pr-cor);color:#fff;font-weight:800}
 .pr-filtros{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .pr-filtro{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 15px;border-radius:20px;background:var(--pr-menta);font-size:var(--pr-t2);white-space:nowrap}
