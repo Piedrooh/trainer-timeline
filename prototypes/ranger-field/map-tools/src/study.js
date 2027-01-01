@@ -8,6 +8,17 @@ import {TARGETS} from './export.js';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 
+/* Num clone novo, dois arquivos de teste buscam ao mesmo tempo, e o git só deixa um por vez. Quem perde espera e olha de novo. */
+async function bring(git, sha) {
+  for (let left = 8; ; left--) {
+    try { git('cat-file', '-e', sha + '^{commit}'); return; } catch { /* ainda não está aqui */ }
+    try { git('fetch', '--quiet', '--depth=1', 'origin', sha); return; } catch (e) {
+      if (!left || !/\.lock|shallow file has changed/.test(String(e.stderr))) throw e;
+      await new Promise((r) => setTimeout(r, 250 + Math.random() * 500));
+    }
+  }
+}
+
 /* Devolve {a, b, c, s}: os módulos e as fixtures próprias de cada um. Lança se o commit não estiver ao alcance. */
 export async function openStudy() {
   const git = (...args) => execFileSync('git', args, {cwd: here, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe']});
@@ -15,7 +26,7 @@ export async function openStudy() {
   const dir = mkdtempSync(join(tmpdir(), 'pokeranch-field-e-'));
   process.on('exit', () => rmSync(dir, {recursive: true, force: true}));
   for (const {sha, path} of Object.values(TARGETS)) {
-    try { git('cat-file', '-e', sha + '^{commit}'); } catch { git('fetch', '--quiet', '--depth=1', 'origin', sha); }
+    await bring(git, sha);
     /* Sem as imagens da prévia: aqui só interessa o código e as fixtures. */
     const tar = execFileSync('git', ['archive', sha, path, ':(exclude)*/preview/*'], {cwd: root, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe']});
     execFileSync('tar', ['-x', '-C', dir], {input: tar});
