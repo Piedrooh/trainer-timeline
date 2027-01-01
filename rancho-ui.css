@@ -284,3 +284,45 @@ html.modo-jogo .explora .ex-fala{bottom:calc(162px + env(safe-area-inset-bottom)
  html.modo-jogo .medidor{left:calc(162px + env(safe-area-inset-left));bottom:8px;max-width:calc(100vw - 408px)}
  html.modo-jogo .explora .ex-fala{bottom:calc(30px + env(safe-area-inset-bottom));max-width:min(430px,calc(100vw - 344px))}
 }
+
+/* CON-02: Compêndio dentro do Diário, com o mesmo painel e identidade. */
+.rancho-diario .diario-tabs button{padding-inline:5px;line-height:1.2;overflow-wrap:normal}
+.diario-comp{display:flex;gap:6px;flex:none;min-width:0}
+.rancho-diario .diario-comp button{flex:1;min-width:0;min-height:36px;border-radius:12px;padding:7px 5px;font-size:13px;line-height:1.2;background:#e9f3e7}
+.rancho-diario .diario-comp button[aria-pressed=true]{background:var(--diario-accent);color:#fff}
+.rancho-diario .comp-card{border:1px solid #cfe3d2;border-radius:15px;overflow:hidden;background:#fff;box-shadow:0 2px 0 #c7dfca44;margin:8px 0}
+.rancho-diario .comp-open,.rancho-diario .comp-unknown{display:grid;grid-template-columns:minmax(72px,27%) minmax(0,1fr) 25px;align-items:stretch;text-align:left;min-height:100px;width:100%;background:#fff;padding:0}
+.rancho-diario .comp-open:focus-visible{outline-offset:-3px}
+.rancho-diario .comp-open:hover{background:#f3faf2}
+.comp-art{position:relative;display:grid;place-items:center;min-width:0;min-height:88px;overflow:hidden;border-right:1px solid #dce9dc;background:#e5f1e1;background-size:cover;background-position:center;isolation:isolate}
+.comp-art::before{content:"";position:absolute;inset:0;background:#183b3335;z-index:-1}
+.comp-relic-sprite{display:block;position:relative;overflow:hidden;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #18362a66)}
+.comp-relic-sprite img{display:block;image-rendering:pixelated;position:absolute;inset:0 auto auto 0}
+.comp-info{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0;padding:10px 7px 10px 12px;font-size:15px;line-height:1.3}
+.comp-info strong{overflow-wrap:anywhere;font-size:15px;font-weight:800}
+.comp-context,.comp-meta{font-weight:500;font-size:12px;color:#58766b;overflow-wrap:anywhere}
+.comp-meta{font-size:11px;color:#718b7d}
+.comp-badge{display:inline-block;background:#e1f2e8;color:var(--diario-accent);font-weight:700;font-size:11px;line-height:1.2;border-radius:7px;padding:4px 6px}
+.comp-chevron{align-self:center;text-align:center;font-size:24px;color:var(--diario-accent)}
+.comp-unknown{grid-template-columns:minmax(72px,27%) minmax(0,1fr)!important;background:#f4f8f2!important}
+.comp-mystery{font-size:38px;font-weight:800;color:#8ca995;background:#e4eee3}
+.comp-mystery::before{inset:20px 15px;border:2px dashed #a8c2b0;border-radius:12px;background:none}
+.comp-empty{padding:26px 14px;text-align:center;border:1px dashed #aecbb5;border-radius:15px;background:#f0f7ed;margin:11px 0}
+.comp-empty strong{font-size:16px;display:block}
+.comp-empty p,.comp-note{font-weight:500;line-height:1.5;color:#5a766b;font-size:13px;margin:8px 0 3px}
+.comp-detail{background:#fff;border:1px solid #cfe3d2;margin:12px 0;padding:0 15px 15px;border-radius:15px;overflow:hidden}
+.comp-detail .comp-art-large{min-height:160px;margin:0 -15px 12px;border-right:0;border-bottom:1px solid #dce9dc}
+.comp-detail h3{font-size:20px;font-weight:800;line-height:1.25;margin:0 0 8px;overflow-wrap:anywhere}
+.comp-detail-text{font-size:14px;font-weight:500;margin:8px 0;color:#456559;overflow-wrap:anywhere}
+.comp-facts{margin:12px 0;padding:12px;border-radius:11px;background:#edf5ea;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;font-size:13px}
+.comp-facts dt{font-weight:800}
+.comp-facts dd{font-weight:500;margin:0;overflow-wrap:anywhere}
+.comp-back{margin-top:11px}
+@media(max-width:700px){
+ .rancho-diario .diario-tabs button{font-size:12px;padding:5px 3px}
+ .rancho-diario .diario-comp button{min-height:40px;font-size:12px}
+ .rancho-diario .comp-open,.rancho-diario .comp-unknown{min-height:94px}
+ .comp-info{padding:8px}
+ .comp-info strong{font-size:14px}
+}
+@media(max-height:450px){.rancho-diario .diario-comp button{min-height:32px;padding-block:4px}.comp-detail .comp-art-large{min-height:100px}}
