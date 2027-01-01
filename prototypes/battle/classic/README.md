@@ -8,7 +8,7 @@ Não substitui nem toca o Dojo de ação, e não usa nenhuma regra dele: aqui n�
 
 - **Branch:** `duet/classic-battle-core`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** PENDENTE
+- **Código e testes:** commit `45f25c1e51cf955be155a6e5d6aa542ce3ca2943` (o seguinte só põe este SHA aqui)
 - **Rodada:** R1, sobre a entrega `bdcd520`, pela [revisão do Dot](https://github.com/Piedrooh/trainer-timeline/issues/4#issuecomment-8288599878)
 - **Contrato:** seção CLASSIC-01 de `docs/coordination/SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md`, na branch `coordination/pokeranch`
 - **Regras, fontes e o que ficou de fora:** [REGRAS.md](REGRAS.md)
