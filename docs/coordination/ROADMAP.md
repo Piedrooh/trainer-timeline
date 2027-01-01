@@ -25,7 +25,7 @@
 | F5 | Arte, sprites, animações, efeitos, áudio, mapas, UI e acessibilidade | Melhorias publicadas; polimento contínuo |
 | F6 | Simulação limitada durante ausência do jogador | Opcional; concept/decisão pendente |
 | F7 | Beta: login, isolamento de contas, Trainer Cards, rancho pessoal, evolução e PWA | Base publicada; beta-teste e validação em dispositivos reais contínuos |
-| F8 | Novos sistemas: CON-04 a CON-16 | Concepts a definir, vide tabela abaixo |
+| F8 | Novos sistemas: CON-04 a CON-17 | Concepts a definir, vide tabela abaixo |
 | AND | Reformulação Android | Adiada; tarefa nova e independente |
 
 ## Fase 0 — Fundação, testes e desempenho
@@ -121,7 +121,7 @@
 
 ## Próximas etapas — concepts a definir (31/12/2026)
 
-Pedido do mantenedor: definir as treze ideias abaixo antes de implementar. São adicionais às fases 0–6 e aos itens CON-01 a CON-03, não os substituem. A ordem das numerações registra a história das decisões; a prioridade depende de validação e dependências. Nenhum concept libera desenvolvimento, merge ou publicação de gameplay.
+Pedido do mantenedor: definir as quatorze ideias abaixo antes de implementar. São adicionais às fases 0–6 e aos itens CON-01 a CON-03, não os substituem. A ordem das numerações registra a história das decisões; a prioridade depende de validação e dependências. Nenhum concept libera desenvolvimento, merge ou publicação de gameplay.
 
 | ID | Etapa | Status | Dependência / decisão principal |
 | --- | --- | --- | --- |
@@ -138,6 +138,7 @@ Pedido do mantenedor: definir as treze ideias abaixo antes de implementar. São 
 | CON-14 | Emojis / expressões online | Concept a definir | Reações e balões predefinidos entre jogadores; comunicação leve, controles de abuso e acessibilidade. |
 | CON-15 | Loja/desbloqueio e customização do rancho | Concept a definir | Sistema próprio para adquirir/desbloquear itens decorativos, equipar/posicionar no rancho pessoal; comparar loja, catálogo e progressão sem vantagem competitiva. |
 | CON-16 | Treinamento de IVs e EVs | Concept a definir | Treinar atributos individuais, preservar identidade e histórico; definir métodos, limites, edição e aplicação por modalidade sem grind obrigatório. |
+| CON-17 | Mega Evolução e transformações temporárias | Concept a definir | Reutilizar botão Evoluir contextualmente em dungeons/combates elegíveis; regras de forma, duração, balanceamento e reversão; sem alterar coleção permanente. |
 
 Os briefings, critérios de aprovação e dependências estão em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). A [QUEUE.md](QUEUE.md#pr%C3%B3ximos-concepts--status-e-coordena%C3%A7%C3%A3o-dot--claude-duet) acompanha o status de cada item, sem abrir tarefas automaticamente.
 
@@ -259,3 +260,8 @@ Mantenedor rejeitou a abordagem centrada em quests/dungeons por não ser engajan
 ### Revisão B — ganhos com função (01/01/2027)
 
 Após Midas questionar o propósito da mochila, a [Revisão B — recompensas com função](CON-03-04-07-15-PROGRESSAO-VIVA-REV-B.md) retira mochila, slots/peso, limites de inventário e upgrades do limite; loja básica desde o começo. Economia dá acesso a objetos interativos e personalização, novas atividades opcionais e descobertas que abrem caminhos físicos. Fonte da Nascente como piloto de recompensa: descoberta/material ou moeda após receita → adquirir/colocar → interação coerente com Pokémon, sem manutenção/urgência/benefícios de PvP. Dungeons replayáveis, progressão e checkpoints ficam como propostas, sem inventar restrição para justificar upgrade. Nenhuma implementação/merge/deploy aprovada. Compêndio continua adiado, treino IV/EV e breeding e demais conceitos em suas fases separadas.
+
+
+### CON-17 — Mega Evolução e transformações temporárias (01/01/2027)
+
+Pedido do mantenedor: permitir Mega Evolução ou formas similares em dungeons e demais atividades adequadas, reaproveitando o botão de evolução existente. [CON-17 — Transformações temporárias](CON-17-TRANSFORMACOES-TEMPORARIAS.md) detalha UX contextual, elegibilidade, transformações temporárias, duração/reversão por formato, dados oficiais e sprites, preservação do Pokémon/Trainer Card, testes de formas e contas, dependências CON-07/11/09/12/16 e proteção contra vantagem/grind PvP. Outras mecânicas são opcionais a validar separadamente. Status: concept a definir, sem implementação ou publicação automática.
