@@ -30,3 +30,7 @@ Preferência de design: Renbow como referência visual, Tuxemon e mapas originai
 
 ## Feedback 01/01, 10:24 BRT
 Midas considerou muito boa a ideia de usar mapas de Ranger e também aprovou explorar a possibilidade de Mystery Dungeon; ainda não escolheu ou autorizou importar uma região específica. Foram mostrados exemplos reais de [Tuxemon: mapa regional compilado](https://wiki.tuxemon.org/index.php?title=File:Compiled_map.png) (Sanglorian, 2880×3200) e [Route 3](https://wiki.tuxemon.org/index.php?title=File:Route_3.png) (640×640). Propor Ranger como referência de exteriores e PMD como referência de dungeons, Tuxemon como alternativa editável; verificar origem e permissão para cada asset e formato. Nenhum mapa externo foi integrado no jogo.
+
+
+## Comparação de arte, 10:26 BRT
+Midas rejeitou Tuxemon por não combinar com o estilo visual do PokéRanch; não adotar sua arte (referência técnica permanece). Para comparação, renderizei diretamente o terreno/camadas de mapas de Hoenn RSE do [Pokémon World Project](https://github.com/SocomSeal/The-PMon-World-Project), sem executar jogos, sem trazer música e sem alterações em runtime: Petalburg Woods (Map156, 58×46 tiles), Slateport (Map032, 40×60), Lilycove (Map069, 80×40). Prévias originais dos mapas foram enviadas no chat, sem NPCs ou eventos. As imagens mostram o estilo do projeto, não uma adaptação ou autorização de redistribuição de arte. Aguardar escolha da base; Ranger/PMD seguem candidatos mais coerentes visualmente. Nenhuma inclusão de mapa na main.
