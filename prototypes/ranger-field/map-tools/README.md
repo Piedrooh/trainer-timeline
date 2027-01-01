@@ -6,8 +6,8 @@ Não desenha nada, não anda com ninguém e não substitui a FIELD-A, B ou C.
 
 - **Branch:** `duet/ranger-field-map-tools`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Versão:** R4. A R2 (`5df200e`) corrigiu a revisão da R1, a R3 (`5b54071`) recusa requisito que se contradiz, e a R4 confere os mapas pelo tamanho de corpo que cada um exige
-- **Código e testes:** commit `e7d90104072a897c1c4f1c6256542eb0a4a89e37` (o commit seguinte só põe este SHA no README)
+- **Versão:** R5. A R2 (`5df200e`) corrigiu a revisão da R1, a R3 (`5b54071`) recusa requisito que se contradiz, a R4 (`fc12698`) confere os mapas pelo tamanho de corpo que cada um exige, e a R5 recusa peça que a FIELD-D não monta e mapa grande demais para conferir
+- **Código e testes:** commit `459ae9762bee546bdd1e024174a61c22a43d6656` (o commit seguinte só põe este SHA no README)
 - **Contrato:** seção FIELD-E de `docs/coordination/SPRINT-PARALELO-04-GEOMETRIA-MAPA-HOST.md`, na branch `coordination/pokeranch`
 - **Estudadas, só leitura:** FIELD-A-R1 `fea51fc`, FIELD-B-R2 `dcd9f3a`, FIELD-C-R1 `9ad6e07` e, na R4, FIELD-D-R1 `bd495a2`, FIELD-G-R2 `a3a4e5d` e FIELD-H `dc54d66`. Nenhum código delas está aqui
 - **Complemento:** faixas de desenho, sombra do ator e material em três partes seguem a pesquisa F05 (`f99d60d`), registrada na coordenação em `012c18d`
@@ -44,7 +44,7 @@ Pelo código: `loadWorld`, `withStory`, `validateWorld`, `exportRender` (A), `ex
 
 ## O que ele detecta
 
-São 92 tipos de problema, todos em [CODIGOS.md](CODIGOS.md), cada um com um estrago de propósito nos testes. O que foi pedido:
+São 93 tipos de problema, todos em [CODIGOS.md](CODIGOS.md), cada um com um estrago de propósito nos testes. O que foi pedido:
 
 | Pedido | Como é conferido |
 |---|---|
@@ -155,7 +155,7 @@ O que já está errado para o treinador sai uma vez só. `validateWorld` devolve
 ]
 ```
 
-`shape` aceita as 25 peças da FIELD-D. `pieces` aceita polígono convexo ou parede fina, em px do mapa. A base retangular, a linha de interação e a FIELD-B continuam vendo o sólido inteiro.
+`shape` aceita as 25 peças da FIELD-D. `pieces` aceita polígono convexo ou parede fina, em px do mapa. Valem os mínimos da FIELD-D-R1: cada lado com 1/64 px ou mais, e o dobro da área acima de (1/64)² px². Os mesmos mínimos valem para `collisionShapes`. Três pontos em linha são recusados aqui, embora a FIELD-D aceite. A base retangular, a linha de interação e a FIELD-B continuam vendo o sólido inteiro.
 
 ### Faixas de desenho
 
@@ -207,7 +207,7 @@ Quando algo do mapa não cabe num dos módulos, a saída traz o motivo em `issue
 node --test "prototypes/ranger-field/map-tools/tests/*.test.js"
 ```
 
-Resultado em 1 de janeiro de 2027, com Node 22: **263 testes, 263 passaram, nenhum pulado**. Os 204 da R3 estão entre eles, sem mudança.
+Resultado em 1 de janeiro de 2027, com Node 22: **275 testes, 275 passaram, nenhum pulado**. Os 263 da R4 estão entre eles, sem mudança.
 
 | Arquivo | O que prova |
 |---|---|
@@ -219,6 +219,7 @@ Resultado em 1 de janeiro de 2027, com Node 22: **263 testes, 263 passaram, nenh
 | `r3.test.js` | Requisito que se contradiz: recusado aqui e nunca aberto pela STORY-C, em todos os estados de uma missão, uma etapa e uma flag |
 | `r4.test.js` | Corpos e recortes: quem pede e quem não pede, corredores no limite, quinas, peças e a saída para a FIELD-G |
 | `r4-ponte.test.js` | As comparações com a FIELD-G, a FIELD-B e a FIELD-D de verdade |
+| `r5.test.js` | Peças no limite de lado e de área, 40 mil peças sorteadas contra a FIELD-D de verdade, e o limite de tamanho |
 | `compat.test.js` | O mesmo mapa nas FIELD-A, B e C de verdade, e 40 mundos sorteados comparados com a FIELD-B célula por célula |
 
 O `compat.test.js` lê os três módulos do git. Se os commits não estiverem no clone, ele os busca no `origin`; sem rede, esses testes são pulados e dizem isso.
@@ -277,6 +278,8 @@ Já decididos pelo Dot: a FIELD-A desenhará o efeito preso ao pé, e a tabela d
 - **Portas de história contam como abertas** ao calcular as habilidades do caminho. O caminho das missões é conferido à parte, com os portões abrindo conforme as etapas saem.
 - **Nada é adivinhado:** letra sem legenda é erro. Não há tradução de códigos, prioridades ou planos dos jogos.
 - **Chave repetida no JSON** não é percebida: o Node fica com a última.
+- **Mapa grande demais:** a conferência aceita até 32 milhões de pontos de malha para o treinador, somando os mapas, e outros 32 milhões para cada corpo pedido. A conta sai do documento, antes de reservar memória, e passa pouco do tamanho real. Acima disso sai `too-big`, sem conferir aquela parte. Num mapa quadrado e vazio, cabem uns 1400 × 1400 células para o treinador, 560 × 560 com um raio de 7 e 310 × 310 com um raio de 1. `--limite` (ou `maxPoints`) muda o número. Nenhum raio nem tamanho de mapa saiu do formato.
+- **Perto do limite demora:** 500 × 500 células com três corpos e 21 pontos seguros levaram cerca de 1 minuto e 520 MB.
 - Um mapa de 128 × 128 células leva cerca de 0,35 s para conferir na máquina de teste. É ferramenta de edição, não roda no jogo.
 
 ## Origem
