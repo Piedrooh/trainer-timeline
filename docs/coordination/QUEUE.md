@@ -123,16 +123,20 @@ Mantenedor: "Top, faz isso, daí já segue pra fazer o overhaul das dungeons por
 ### Mudança de prioridade — 01/01/2027
 O mantenedor: "Não gostei tanto, acho que antes de irmos pro compêndio, precisamos expandir as expedições". Candidato CON-02 implementado/testado na branch `codex/con-02-compendio` (`40eed6383d5ad84eea25ff7662cd6ba9402f96e9`), **adiado, sem deploy**. Priorizar expansão/overhaul CON-07; preparar revisão visual de expedições adicionais e recompensas. Não publicar alteração do Compêndio. O CON-15 loja e CON-11/12 permanecem separados. 
 
+### Pesquisa de MMORPGs — 01/01/2027
+
+O mantenedor rejeitou as primeiras prévias de salas adicionais e solicitou pesquisa de quests de PokéTibia, Tibia, MMORPGs, dungeons e raids. Resultado: [Rede de Aventuras](CON-04-07-11-12-REDE-DE-AVENTURAS.md). Não publicar o Compêndio nem as primeiras salas; revisar conceito de campanhas/quests/dungeons/recompensas antes de abrir nova implementação. Duet e Dot devem seguir o mesmo briefing; nenhuma tarefa nova automaticamente atribuída.
+
 ## Próximos concepts — status e coordenação Dot / Claude Duet
 
 Registro em 31/12/2026, ampliado em 01/01/2027. O mantenedor pediu o planejamento das treze etapas abaixo. **Não implementadas nem atribuídas automaticamente.** Escopo detalhado e critérios em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). Estado histórico das tarefas acima preservado.
 
 | ID | Tarefa | Status | Responsável / branch | Próximo marco |
 | --- | --- | --- | --- | --- |
-| CON-04 | Quests | Concept a definir | A combinar | Aprovar formato opcional e recompensa. |
+| CON-04 | Quests | Pesquisa/concept em conjunto com CON-07 | A combinar | Aprovar arco interligado, tipos de quests, mural e recompensas. |
 | CON-05 | Torneios com bots | Concept a definir | A combinar | Comparar estratégia competitiva/treinamento e dificuldade. |
 | CON-06 | Batalhas online / modo VS | Concept a definir | A combinar | Aprovar experiência e requisitos de sincronização/segurança. |
-| CON-07 | Mais exploração / dungeons | Prioridade atual, em desenvolvimento | Dot/Codex, branch isolada | Overhaul das três existentes testado em candidato; conceitualizar também expedições independentes novas, recompensas e desafios próprios antes de retornar ao Compêndio. |
+| CON-07 | Mais exploração / dungeons | Prioridade atual: pesquisa e concept | Dot/Codex | [Rede de Aventuras](CON-04-07-11-12-REDE-DE-AVENTURAS.md): pesquisa concluída, validar primeiro arco com o mantenedor. Primeiras prévias rejeitadas; sem publish. |
 | CON-08 | Breeding | Concept a definir | A combinar | Aprovar compatibilidade, consentimento e destino do ovo. |
 | CON-09 | Batalha clássica | Concept a definir | A combinar | Aprovar formato por turnos e regras competitivas. |
 | CON-10 | Torneios online | Concept a definir | A combinar | Aprovar chave, formato de competição e requisitos online. |
