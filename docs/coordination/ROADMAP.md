@@ -25,7 +25,7 @@
 | F5 | Arte, sprites, animações, efeitos, áudio, mapas, UI e acessibilidade | Melhorias publicadas; polimento contínuo |
 | F6 | Simulação limitada durante ausência do jogador | Opcional; concept/decisão pendente |
 | F7 | Beta: login, isolamento de contas, Trainer Cards, rancho pessoal, evolução e PWA | Base publicada; beta-teste e validação em dispositivos reais contínuos |
-| F8 | Novos sistemas: CON-04 a CON-15 | Concepts a definir, vide tabela abaixo |
+| F8 | Novos sistemas: CON-04 a CON-16 | Concepts a definir, vide tabela abaixo |
 | AND | Reformulação Android | Adiada; tarefa nova e independente |
 
 ## Fase 0 — Fundação, testes e desempenho
@@ -121,7 +121,7 @@
 
 ## Próximas etapas — concepts a definir (31/12/2026)
 
-Pedido do mantenedor: definir as doze ideias abaixo antes de implementar. São adicionais às fases 0–6 e aos itens CON-01 a CON-03, não os substituem. A ordem das numerações registra a história das decisões; a prioridade depende de validação e dependências. Nenhum concept libera desenvolvimento, merge ou publicação de gameplay.
+Pedido do mantenedor: definir as treze ideias abaixo antes de implementar. São adicionais às fases 0–6 e aos itens CON-01 a CON-03, não os substituem. A ordem das numerações registra a história das decisões; a prioridade depende de validação e dependências. Nenhum concept libera desenvolvimento, merge ou publicação de gameplay.
 
 | ID | Etapa | Status | Dependência / decisão principal |
 | --- | --- | --- | --- |
@@ -137,6 +137,7 @@ Pedido do mantenedor: definir as doze ideias abaixo antes de implementar. São a
 | CON-13 | Mais atividades online | Concept a definir | Atividades cooperativas e sociais entre jogadores, com consentimento e identidade de conta; sem visitas automáticas. |
 | CON-14 | Emojis / expressões online | Concept a definir | Reações e balões predefinidos entre jogadores; comunicação leve, controles de abuso e acessibilidade. |
 | CON-15 | Loja/desbloqueio e customização do rancho | Concept a definir | Sistema próprio para adquirir/desbloquear itens decorativos, equipar/posicionar no rancho pessoal; comparar loja, catálogo e progressão sem vantagem competitiva. |
+| CON-16 | Treinamento de IVs e EVs | Concept a definir | Treinar atributos individuais, preservar identidade e histórico; definir métodos, limites, edição e aplicação por modalidade sem grind obrigatório. |
 
 Os briefings, critérios de aprovação e dependências estão em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). A [QUEUE.md](QUEUE.md#pr%C3%B3ximos-concepts--status-e-coordena%C3%A7%C3%A3o-dot--claude-duet) acompanha o status de cada item, sem abrir tarefas automaticamente.
 
@@ -153,11 +154,13 @@ Os briefings, critérios de aprovação e dependências estão em [NEXT-CONCEPTS
 
 - **CON-15 — Customização do rancho (loja/desbloqueio):** sistema próprio para obter itens decorativos e personalizar o rancho, não apenas recompensas das dungeons ou exposição de troféus. Concept de loja ou catálogo com itens desbloqueáveis, acervo do jogador, seleção, preview, colocar/mover/remover e salvar. Comparar aquisição por moeda de jogo, pontos de progressão, desbloqueios diretos ou uma combinação, sem definir economia/preços ainda. Itens básicos podem estar disponíveis desde o início; dungeons, quests e desafios podem ser fontes complementares de itens exclusivos. Definir espaços editáveis, visual PMD, colisões, pathfinding, save por conta, limites técnicos e experiência móvel; preservar os 13 habitats e não assumir monetização real, grind ou construção livre.
 
+- **CON-16 — IV e EV training:** sistema opcional de treinamento individual de Pokémon no rancho/Dojo; conceitualizar métodos para atribuir/treinar EVs e melhorar IVs (ou treinamento equivalente), ficha de atributos com feedback, regras e limites coerentes com os jogos por formato, possibilidade de redistribuição/ajuste e persistência por Pokémon. Definir como se aplica a batalha clássica, Dojo, torneios e online antes de implementar; preservar o nível 50/IV máximo solicitado como baseline do Dojo enquanto a nova regra não for aprovada. Não criar grind compulsório, vantagem paga ou substituir arbitrariamente atributos reais.
+
 ## Ordem recomendada de execução — a validar com o mantenedor
 
 1. Fechar as lacunas do **roadmap original**: revisar CON-01/03 e principalmente a integração do torneio comandado, medalhas individuais e Compêndio (CON-02). A base do rancho, Diário, treino de ação e três expedições já existe; não refazer.
 2. Em paralelo, conceitualizar **quests opcionais (CON-04)**, **novos modos de exploração (CON-07)**, **customização do rancho (CON-15)** e **breeding local (CON-08)**, com recompensas e regras aprovadas. Breeding entre amigos depende de consentimento, infraestrutura social e acordo de propriedade antes de gerar ovo.
-3. **Batalha clássica (CON-09)**: concept, duelo local e testes de regras reais, depois equipes. **Bots/dificuldade (CON-05)**: conceitualizar dentro de cada modalidade e validar estratégia, não força artificial; pode ser trabalhado sem online.
+3. **Batalha clássica (CON-09)**: concept, duelo local e testes de regras reais, depois equipes. **IV/EV training (CON-16)**: conceitualizar junto às regras de atributos e formatos de batalha, sem alterar o Dojo atual. **Bots/dificuldade (CON-05)**: conceitualizar dentro de cada modalidade e validar estratégia, não força artificial; pode ser trabalhado sem online.
 4. **Batalhas online (CON-06)** somente com regras estáveis e arquitetura de contas, sincronização, segurança/desconexão aprovadas. Depois **torneios online (CON-10)**, com chaves, validação de resultados e troféus. **Boss Battles (CON-11)** podem ser prototipadas localmente após os concepts de dungeons/combate; **raids (CON-12)** dependem de boss + multiplayer. **Mais atividades online (CON-13)** e **emojis (CON-14)** podem ser conceitualizados em paralelo; implementar após fundação online.
 5. Arte/UI/QA/performance continuam em paralelo e a etapa opcional de ausência (F6) só entra se houver propósito aprovado. Android é uma frente separada quando solicitado.
 
