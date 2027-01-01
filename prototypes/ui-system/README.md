@@ -12,7 +12,7 @@ Um design system só para todos os menus, com **Pokémon HOME como modelo**. Bri
 | `CONTRATO.md` | as regras que todo menu segue, tokens, componentes e exceções |
 | `AUDITORIA.md` | o inventário do que existe hoje e onde diverge |
 | `MIGRACAO.md` | consumidores e proposta de migração em ondas |
-| `previa/` | 23 telas de exemplo com dados inventados; não é produto |
+| `previa/` | 24 telas de exemplo com dados inventados (a aba Meus cards lê os 17 cards da página inicial); não é produto |
 | `tests/` | o que dá para conferir sem navegador |
 
 ## Usar

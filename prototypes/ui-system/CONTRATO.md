@@ -48,6 +48,8 @@ Ainda não desenhados nesta versão: lista suspensa, menu de contexto, popover e
 |---|---|
 | Entrada: cenário, logo de madeira e botão Google | só o aviso de erro e "Tentar de novo" |
 | Trainer Cards de cada jogo | só a volta, a faixa e os controles em volta |
+| Aba Meus cards da conta vinculada | nada nos 17 cards: retrato, número, idade e estilo de cada jogo vêm prontos do `index.html` e da folha dele, em shadow DOM, na mesma ordem. Não viram `.pr-bloco`, não trocam por capa de jogo e não levam contorno dourado. O kit fica com a faixa, a troca de aba, a busca e a contagem |
+| Cards criados no beta | continuam como blocos com a capa do jogo, embaixo dos 17; nas outras contas, só eles |
 | Diário de missões da STORY-D | nada; a prévia mostra a tela aprovada de `3f7b6a4` |
 | Chamar e Brincar | continuam dentro da plaquinha do nome |
 | Expedições | sem explicação e sem mapa |

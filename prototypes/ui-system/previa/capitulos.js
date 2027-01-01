@@ -21,5 +21,4 @@ export async function capitulos(casa) {
   home.style.cssText = 'font:400 16px/1.6 Nunito,system-ui,sans-serif;color:#fff'; home.append(document.importNode(lista, true));
   casa.attachShadow({mode: 'open'}).append(est, home);
   const n = lista.querySelectorAll('a.chap').length; casa.previousElementSibling.textContent = `${n} cards`;
-  await Promise.all([...home.querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
 }

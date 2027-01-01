@@ -58,3 +58,8 @@ test('a pasta não leva arte nem print', () => {
   for (const n of l) if (!n.includes('/tests/')) assert.doesNotMatch(readFileSync(n, 'utf8'), /data:image\//, n);
 });
 test('peso do kit: no máximo 32 KB sem compactar', () => assert.ok(['pr-ui.css', 'pr-ui.js', 'pr-icones.js'].reduce((s, n) => s + statSync(new URL(n, raiz)).size, 0) <= 32 * 1024));
+test('Meus cards: os cards de sempre vêm da página inicial, sem cópia nem peça do kit', () => {
+  const l = readFileSync(new URL('previa/capitulos.js', raiz), 'utf8');
+  assert.match(l, /index\.html/); assert.match(l, /attachShadow/); assert.doesNotMatch(l, /pr-bloco|beta\/assets\/art/);
+  const inicio = readFileSync(new URL('../../index.html', raiz), 'utf8'); assert.equal([...inicio.matchAll(/class="mon chap/g)].length, 17);
+});

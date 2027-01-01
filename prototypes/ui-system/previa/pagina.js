@@ -38,7 +38,7 @@ if (q.has('folha')) {
   const k = innerWidth < 700 ? 1 : Math.min(1, (m.clientWidth - 48) / TAM[em][0], id === 'kit' ? 1 : (innerHeight - 48) / TAM[em][1]); document.documentElement.dataset.z = k; m.append(quadro(id, em, k, false)); nav.querySelector('[aria-current=page]')?.scrollIntoView({inline: 'center', block: 'nearest'});
 }
 const erros = await pinta(document.body);
-for (const c of document.querySelectorAll('[data-capitulos]')) await capitulos(c).catch((e) => erros.push(String(e)));
+await Promise.all([...document.querySelectorAll('[data-capitulos]')].map((c) => capitulos(c).catch((e) => erros.push(String(e)))));
 q.get('rola')?.split(',').forEach((y, k) => { const m = document.querySelectorAll('.q')[k]?.querySelector('.pr-miolo'); if (m) m.scrollTop = +y; });
  document.querySelectorAll('.q').forEach(vive);
 document.documentElement.dataset.pronto = erros.length ? 'erros: ' + erros.length : 'sim';
