@@ -6,7 +6,7 @@ Devolve só fila, peças e cor. Quem desenha é a FIELD-A, quem decide chão e c
 
 - **Branch:** `duet/ranger-field-effects`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `SHA_CODIGO` (o commit seguinte só põe este SHA no README)
+- **Código e testes:** commit `636bac86649934d1bd632ed552e314226b676b2e` (o commit seguinte só põe este SHA no README)
 - **Contrato:** seção FIELD-F de `docs/coordination/SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md`, na branch `coordination/pokeranch`
 - **Lidas pelo SHA, sem mudar:** FIELD-A-R1 `fea51fc`, FIELD-B-R2 `dcd9f3a`, FIELD-E-R3 `5b54071`
 
