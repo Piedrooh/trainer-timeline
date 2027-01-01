@@ -104,3 +104,32 @@ test('64 missões: todas na lista, com a acompanhada aberta', async () => {
   const vistas = s.linhas().length; await s.toca('História'); assert.equal(vistas + s.linhas().length, 64);
   s.ui.close(); s.ui.open(); assert.equal(s.um('.aberta').querySelector('strong').textContent, 'Missão de teste 20');
 });
+
+test('ponto do mapa torto ou antigo não derruba o painel: a janela fica no meio do mapa', () => {
+  const ve = (at) => {
+    const s = solto(diario([linha('a')]), {places: {maps: {lago: {name: 'Lago', scene: 'lago.webp', at}}, quests: {a: {claim: 'lago', steps: {a: 'lago'}}}}});
+    assert.equal(s.ui.isOpen(), true); assert.equal(s.um('.jq-onde').textContent, 'Lago'); assert.equal(s.todos('.jq-linha').length, 1); assert.deepEqual(s.botoes(), ['Acompanhar', 'Pausar', 'Abandonar']); assert.equal(s.erros.length, 0);
+    return s.um('.jq-chao').style.backgroundPosition || '';
+  };
+  assert.equal(ve([200, 100]), '-50px 50px');
+  for (const at of ['50% 50%', undefined, null, 7, {}, [], [1], [1, 2, 3], [NaN, 2], [1, Infinity], ['1', '2']]) assert.equal(ve(at), '');
+});
+
+test('com linhas na aba, sempre há uma missão no cartão', () => {
+  const nome = (s) => s.um('.jq-nome')?.textContent ?? null, feita = {status: 'completed', completions: 1, steps: [{id: 'a', status: 'done', text: 'Fazer'}], can: {}};
+  const so = solto(diario([linha('a', feita), linha('b', feita)]));
+  assert.equal(nome(so), 'Missão a'); assert.deepEqual(so.todos('.jq-alvo').map((e) => e.textContent), ['Concluída']); assert.deepEqual(so.botoes(), []);
+  assert.equal(nome(solto(diario([linha('a', feita), linha('b', {status: 'paused'})]))), 'Missão b');
+  assert.equal(nome(solto(diario([linha('a', feita), linha('b', {status: 'paused'}), linha('c')]))), 'Missão c');
+});
+
+test('a primeira missão que chega de outra aba já aparece no cartão, sem pedido nenhum', () => {
+  const nome = () => s.um('.jq-nome')?.textContent ?? null, s = solto(diario());
+  assert.equal(nome(), null);
+  s.journal = diario([linha('a')], [], {revision: 2}); assert.equal(s.ui.sync(), true); assert.equal(nome(), 'Missão a');
+  s.journal = diario([linha('b')], [], {revision: 3}); s.ui.sync(); assert.equal(nome(), 'Missão b');
+  s.journal = diario([], [], {revision: 4}); s.ui.sync(); assert.equal(nome(), null); assert.equal(s.corpo(), 'Nenhuma missão da história aberta.');
+  s.journal = diario([linha('c')], [], {revision: 5}); s.ui.sync(); assert.equal(nome(), 'Missão c');
+  s.journal = diario([linha('d', {session: 's2'})], [], {session: 's2', revision: 1}); assert.equal(s.ui.sync(), false); assert.equal(s.ui.isOpen(), false); assert.equal(s.todos('.jq-cartao').length, 0);
+  s.ui.open(); assert.equal(nome(), 'Missão d'); assert.deepEqual(s.pedidos, []);
+});

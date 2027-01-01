@@ -27,6 +27,8 @@ const texto = (x) => (typeof x === 'string' ? x : '');
 /* Quem já terminou as etapas só falta receber: como na D03, aí abandonar não vale, nem com a confirmação aberta. */
 const pode = (q, type) => Boolean(q?.can?.[type]) && !(type === 'abandon' && q.rewardClaimable);
 const lista = (x) => (Array.isArray(x) ? x : []);
+/* [x, y] em pixels do mapa. Qualquer outra coisa deixa a janela no meio do mapa, que é o padrão do CSS. */
+const ponto = (at) => Array.isArray(at) && at.length === 2 && at.every(Number.isFinite);
 
 export function mountJournalUI(root, {journal, command, places = {}, trainer = '', onOpenChange, report, now = () => performance.now()} = {}) {
   if (!root || root.nodeType !== 1) throw new TypeError('mountJournalUI: root precisa ser um elemento');
@@ -77,8 +79,8 @@ export function mountJournalUI(root, {journal, command, places = {}, trainer = '
   const carimbo = (v) => JSON.stringify([v.session, v.revision, v.blocked, v.activeQuestId, v.fora, v.main.length, v.side.length]);
   const linha = (questId) => (visto ? [...visto.main, ...visto.side].find((q) => q.questId === questId) : null) ?? null;
   const grupoDe = (q) => GRUPOS.find((g) => g.tem.has(q.status));
-  /* A missão aberta ao entrar: a que está sendo acompanhada; senão, a primeira em andamento. */
-  const primeira = (kind) => (visto[kind].find((q) => q.selected) ?? visto[kind].find((q) => grupoDe(q) === GRUPOS[0]) ?? visto[kind].find((q) => grupoDe(q) === GRUPOS[1]))?.questId ?? null;
+  /* A missão aberta ao entrar: a que está sendo acompanhada; senão, a primeira da lista, na ordem dos grupos. Só null com a aba vazia. */
+  const primeira = (kind) => [(q) => q.selected, ...GRUPOS.map((g) => (q) => grupoDe(q) === g)].map((f) => visto[kind].find(f)).find(Boolean)?.questId ?? null;
 
   const lugar = (mapId) => (mapId && places.maps?.[mapId]) || null;
   const mapaDa = (q, stepId) => places.quests?.[q.questId]?.[stepId === undefined ? 'claim' : 'steps']?.[stepId] ?? (stepId === undefined ? places.quests?.[q.questId]?.claim : null);
@@ -162,7 +164,7 @@ export function mountJournalUI(root, {journal, command, places = {}, trainer = '
     const {nome, onde} = q ? objetivo(q) : {}, passos = lista(q?.steps), palcoDele = el('div', 'jq-heroi', det);
     det.setAttribute('aria-label', q ? texto(q.title) : 'Nenhuma missão');
     const cena = el('div', 'jq-cena', palcoDele, {'aria-hidden': 'true'}), chao = el('i', 'jq-chao', cena);
-    if (onde?.scene) { chao.style.backgroundImage = 'url("' + onde.scene + '")'; if (onde.at) chao.style.backgroundPosition = onde.at.map((n) => CHAO / 2 - n + 'px').join(' '); }
+    if (onde?.scene) { chao.style.backgroundImage = 'url("' + onde.scene + '")'; if (ponto(onde.at)) chao.style.backgroundPosition = onde.at.map((n) => CHAO / 2 - n + 'px').join(' '); }
     if (trainer) el('i', 'jq-eu', cena).style.backgroundImage = 'url("' + trainer + '")';
     if (!q) return;
     if (onde) diz(el('span', 'jq-onde', palcoDele), onde.name);
@@ -230,7 +232,7 @@ export function mountJournalUI(root, {journal, command, places = {}, trainer = '
     if (c === marca) return true;
     visto = novo; marca = c;
     if (certeza && (linha(certeza.questId)?.runId !== certeza.runId || !pode(linha(certeza.questId), 'abandon'))) certeza = null;
-    if (aberta && !visto[aba].some((q) => q.questId === aberta)) aberta = primeira(aba);
+    if (!visto[aba].some((q) => q.questId === aberta)) aberta = primeira(aba);
     desenha();
     return true;
   }

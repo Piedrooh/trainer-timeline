@@ -1,6 +1,6 @@
 # STORY-D · painel de missões
 
-Protótipo isolado da lista de missões, com Main Story e Side Quests ao mesmo tempo. Branch `duet/story-journal-ui`, a partir da main `bf9b922`. Só `prototypes/story/journal/`. Nada foi juntado, publicado no site ou ligado ao rancho. O visual é o da R3, pedido pelo Bruno em 1º de janeiro: a divisão em duas metades vem do conceito no estilo Pokémon Ranger, e o acabamento segue o estilo do Pokémon HOME. Falta ele ver e aprovar o resultado.
+Protótipo isolado da lista de missões, com Main Story e Side Quests ao mesmo tempo. Branch `duet/story-journal-ui`, a partir da main `bf9b922`. Só `prototypes/story/journal/`. Nada foi juntado, publicado no site ou ligado ao rancho. O visual é o da R3, aprovado pelo Bruno em 1º de janeiro ("Fechar o visual"): a divisão em duas metades vem do conceito no estilo Pokémon Ranger, e o acabamento segue o estilo do Pokémon HOME.
 
 Imagens de celular e computador: [`telas/`](telas/README.md).
 
@@ -32,7 +32,7 @@ ui.open(); ui.close(); ui.toggle(); ui.sync(); ui.isOpen(); ui.destroy();
 ```
 
 - `root` precisa de `position` e tamanho; a página declara a família de letra `Round`. O layout mede o `root` (container queries), não a janela do navegador.
-- `at` é o ponto do mapa, em pixels, que fica no centro da janela redonda.
+- `at` é o ponto do mapa, `[x, y]` em pixels, que fica no centro da janela redonda. Sem ele, ou com outro formato, a janela mostra o meio do mapa.
 - **Troca de conta:** chamar `host.sync()` e `ui.sync()` na mesma hora. O painel limpa a lista e fecha dentro dessa chamada.
 - Chamar `ui.sync()` também quando o progresso mudar. Sem mudança, ela não redesenha.
 - Linha de outra sessão é descartada. Antes de cada pedido a lista é lida de novo, e pedido velho não sai.
@@ -52,10 +52,20 @@ As missões em `fixtures/` são exemplo para encher a tela, não proposta de his
 
 ## Testes
 
-- 46 de 46 no Node 22.24 com a árvore mínima da FIELD-C, 46 de 46 com jsdom e 46 de 46 no Node 24.24, com o host real da STORY-C-R1.
+- 49 de 49 no Node 22.24 com a árvore mínima da FIELD-C, 49 de 49 com jsdom e 49 de 49 no Node 24.24, com o host real da STORY-C-R1. Também 49 de 49 com a trava do Dot (`3c2a84e`) no lugar dela.
 - 31 regras quebradas de propósito, uma por vez, na R1: 29 foram pegas. Uma das outras virou teste (nome de capítulo trancado). A outra é uma segunda trava em `destroy()`, sem efeito visível.
 - Com 64 missões, `journal()` levava cerca de 0,3 ms e `ui.sync()` cerca de 0,35 ms, medido no Node na R1. Não é número de celular.
 - As telas de `telas/` foram vistas em um navegador real, como imagem parada: layout, letras e recortes.
+
+### Achados da revisão (R4)
+
+Três falhas que o Dot achou na R3, cada uma com um teste que falhava antes:
+
+- `places.maps[x].at` no formato antigo (`'50% 50%'`) derrubava o painel no meio da abertura. Agora só `[x, y]` com dois números vale.
+- A primeira missão que chegava de outra aba entrava na lista, mas o cartão ficava vazio.
+- Uma aba só com missões concluídas também abria com o cartão vazio.
+
+O CSS e as telas não mudaram.
 
 ### Achado da revisão (R2)
 
