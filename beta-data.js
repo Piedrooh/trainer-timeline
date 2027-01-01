@@ -240,7 +240,8 @@
         const marker={update:{name:full(s,path(s,id)+'/versions/'+revision),fields:fields({createdAt:normalized.updatedAt})},currentDocument:{exists:false}};
         const staged=[marker,...rows];
         for(let i=0;i<staged.length;i+=200)await commit(s,staged.slice(i,i+200));
-        await commit(s,[{update:{name:full(s,rel),fields:fields(header)},currentDocument:previous?{updateTime:previous.updateTime}:{exists:false}}]);
+        // O Firestore responde 400 quando o updateTime não confere: outro aparelho salvou neste meio-tempo.
+        await commit(s,[{update:{name:full(s,rel),fields:fields(header)},currentDocument:previous?{updateTime:previous.updateTime}:{exists:false}}]).catch(e=>{if(e&&e.code==='network-400')e.code='conflict';throw e;});
         published=true;
       }catch(e){
         // If the response was lost, the header may actually have committed. Do not

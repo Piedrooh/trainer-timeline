@@ -16,6 +16,9 @@
   const clean = v => String(v == null ? '' : v).trim();
   const text = (id,v) => { $(id).textContent = v; };
   const norm = v => clean(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  // Busca: sem acento, sem pontuação e em qualquer ordem ("mr mime", "lets go", "ninetales alola").
+  const plain = v => norm(v).replace(/♀/g,'f').replace(/♂/g,'m').replace(/[^a-z0-9]+/g,'');
+  const finder = q => {const words=norm(q).split(/[^a-z0-9♀♂]+/).map(plain).filter(Boolean);return v=>{const t=plain(v);return words.length?words.every(w=>t.includes(w)):norm(v).includes(norm(q));};};
   const clone = v => JSON.parse(JSON.stringify(v));
   const gameFor = id => state.games.find(g=>g.id===id);
   const safeAsset = v => typeof v === 'string' && /^(?:assets\/(?:covers|art|portraits|maps)\/|\.\.\/img\/)[A-Za-z0-9_\-/]+\.(?:png|webp|jpg|jpeg|gif)$/i.test(v) ? v : '';
@@ -185,10 +188,10 @@
     text('catalog-total','');
     if(!state.games.length) { text('catalog-status','Carregando catálogo…'); return; }
     if(!state.cardsLoaded) { statusWithRetry('Ainda não foi possível carregar seus Trainer Cards.',()=>reloadCards(true)); return; }
-    const q=norm($('game-search').value);
-    const found=state.tab==='games' ? state.games.filter(g=>norm(g.title+' '+g.region+' Pokémon').includes(q)) :
-      state.cards.filter(c=>{const g=gameFor(c.gameId); return g&&norm(g.title+' '+g.region+' '+c.trainerName+' Pokémon').includes(q);});
-    const old=state.tab==='games' ? [] : state.legacy.filter(c=>norm(c.title+' '+c.region+' Pokémon').includes(q));
+    const q=norm($('game-search').value), has=finder(q);
+    const found=state.tab==='games' ? state.games.filter(g=>has('Pokémon '+g.title+' '+g.region)) :
+      state.cards.filter(c=>{const g=gameFor(c.gameId); return g&&(has('Pokémon '+g.title+' '+g.region+' '+c.trainerName)||norm(c.trainerName).includes(q));});
+    const old=state.tab==='games' ? [] : state.legacy.filter(c=>has('Pokémon '+c.title+' '+c.region));
     const frag=document.createDocumentFragment();
     if(!renderChapters(old)) old.forEach(c=>frag.append(legacyTile(c)));
     if(state.tab==='games') found.forEach(g=>frag.append(tile(g,null)));
@@ -201,9 +204,10 @@
   // Traz a versão nova dos cards sem mexer na tela: outro aparelho salvou, ou um Pokémon evoluiu no rancho.
   async function refreshCards() {
     const current=state.epoch;
+    state.readAt=Date.now();
     try {
       const list=await api.listCards();
-      if(current===state.epoch&&state.user&&state.cardsLoaded&&Array.isArray(list)&&!state.busy) { state.cards=list; renderCatalog(); }
+      if(current===state.epoch&&state.user&&state.cardsLoaded&&Array.isArray(list)&&!state.busy&&JSON.stringify(list)!==JSON.stringify(state.cards)) { state.cards=list; renderCatalog(); }
     } catch(e) { /* fica com o que já está na tela; o salvar confere a versão */ }
   }
   async function reloadCards(deepLink) {
@@ -220,7 +224,7 @@
       if(current!==state.epoch||!state.user) return;
       state.cards=list; state.legacy=legacy;
       ['ranch-link','ranch-mini'].forEach(id=>{$(id).href=linked?'../rancho.html?conta=beta':'../rancho.html?beta=1';});
-      state.cardsLoaded=true;
+      state.cardsLoaded=true; state.readAt=Date.now();
       if(linked&&!state.linkedShown&&!state.draft) { state.linkedShown=true; setTab('mine'); } else renderCatalog();
       returnToPlace();
       if(deepLink) {
@@ -305,7 +309,7 @@
     clearTimeout(state.toastTimer);$('toast').hidden=true;text('toast','');
     state.game=game; state.draft=saved?clone(saved):{gameId:game.id,trainerName:'',trainerId:'',portrait:game.portraits[0].id,pokemon:[]};
     state.draft.pokemon=Array.isArray(state.draft.pokemon)?state.draft.pokemon:[];
-    state.original=JSON.stringify(state.draft); state.dirty=false;
+    state.original=JSON.stringify(state.draft); state.dirty=false; state.newId='';
     state.listY=Math.round(window.scrollY);
     $('catalog-screen').hidden=true; $('editor-screen').hidden=false; $('app-main').classList.add('is-editor');
     text('editor-heading',saved?'Editar Trainer Card':'Criar Trainer Card');
@@ -450,7 +454,10 @@
   }
   function renderSpecies() {
     const q=norm($('species-search').value), digits=q.replace(/^#/,'');
-    const hits=state.species.filter(e=>norm(e[1]).includes(q)||(/^\d+$/.test(digits)&&Number(e[0])===Number(digits)));
+    const has=finder(q), first=plain(q), rank=e=>{const n=plain(e[1]);return n===first?0:n.startsWith(first)?1:2;};
+    const hits=state.species.filter(e=>has(e[1])||(/^\d+$/.test(digits)&&Number(e[0])===Number(digits)));
+    // O nome igual ao digitado vem na frente: "mew" e Enter escolhe o Mew, não o Mewtwo.
+    if(first)hits.sort((a,b)=>rank(a)-rank(b));
     text('species-count',hits.length+' '+(hits.length===1?'espécie ou forma':'espécies e formas'));
     const list=$('species-results');list.replaceChildren();
     const selected=!!state.picked&&q===norm(state.picked[1]);list.hidden=selected;$('species-count').hidden=selected;if(selected)return;
@@ -515,6 +522,8 @@
     if(!state.draft.trainerName){$('trainer-name').focus();errorBox('editor-error','Preencha o nome do treinador.');return;}
     if(!state.game.portraits.some(p=>p.id===state.draft.portrait)){errorBox('editor-error','Escolha um retrato válido.');return;}
     const current=state.epoch,draft=clone(state.draft);
+    // Card novo leva o mesmo identificador em toda tentativa: se a resposta se perdeu, tentar de novo não cria outro igual.
+    if(!draft.id){state.newId=state.newId||window.crypto?.randomUUID?.();if(state.newId)draft.id=state.newId;}
     errorBox('editor-error','');setSaveBusy(true);
     try {
       const saved=await api.saveCard(draft);
@@ -559,6 +568,9 @@
     if(state.draft&&!leaveEditor())return;
     try{await api.signOut();}catch(e){toast(errorText(e,'Não foi possível sair da conta.'));}
   });
+  // O menu da conta fecha ao tocar fora ou com Esc.
+  document.addEventListener('click',e=>{const m=$('account-menu');if(m.open&&!m.contains(e.target))m.open=false;});
+  document.addEventListener('keydown',e=>{const m=$('account-menu');if(e.key==='Escape'&&m.open){m.open=false;m.querySelector('summary').focus();}});
   ['ranch-link','ranch-mini'].forEach(id=>$(id).addEventListener('click',e=>{if(state.draft&&!leaveEditor())e.preventDefault();}));
   $('show-games').addEventListener('click',()=>setTab('games'));
   $('show-mine').addEventListener('click',()=>setTab('mine'));
@@ -591,7 +603,7 @@
   });
   window.addEventListener('popstate',onBack);
   window.addEventListener('pagehide',keepPlace);
-  const backToPage=()=>{if(state.user&&state.cardsLoaded&&!state.draft&&!state.busy)refreshCards();};
+  const backToPage=()=>{if(state.user&&state.cardsLoaded&&!state.draft&&!state.busy&&Date.now()-state.readAt>20000)refreshCards();};
   window.addEventListener('pageshow',e=>{if(e.persisted)backToPage();});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)backToPage();});
   window.addEventListener('beforeunload',e=>{if(state.dirty||state.busy){e.preventDefault();e.returnValue='';}});
@@ -601,6 +613,8 @@
     state.authFailure=true; $('google-login').disabled=false;text('login-button-text','Atualizar página');
     errorBox('login-error','O serviço de login não está disponível. Atualize a página para tentar novamente.');
   } else {
-    try{api.onAuth(onAuth);}catch(e){onAuth(null,e);}
+    // Login do Google que não responde: em vez de "Verificando sua conta…" para sempre, oferece atualizar. Se ele chegar depois, a tela segue sozinha.
+    const wait=setTimeout(()=>onAuth(null,new Error('login')),15000);
+    try{api.onAuth((u,e)=>{clearTimeout(wait);onAuth(u,e);});}catch(e){clearTimeout(wait);onAuth(null,e);}
   }
 })();
