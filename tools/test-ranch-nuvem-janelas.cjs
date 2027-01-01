@@ -56,6 +56,14 @@ const naConta=C=>JSON.parse(C.doc.text).partes;
   const C=cloud(),d=disk(),A=win(C,d,'U'),B=win(C,disk(),'U');await A.open_();await A.sync();const velho=d.m.get('pokeranch-v3:U');ganha(A,5);await A.sync();await B.open_();assert.equal(B.r('a').wins,5);
   A.c.nuvemTroca('pokeranch-v3:U',1);A.c.V3ready=false;A.open=false;d.m.set('pokeranch-v3:U',velho);const N=win(C,d,'U');await N.open_();await S(20);
   assert.equal(naConta(C)['pokeranch-v3'].residents.a.wins,0);assert(!d.m.has('pokeranch-nuvem-troca:pokeranch-v3:U'));await B.sync('junta');assert.equal(B.r('a').wins,0);await N.sync('junta');assert.equal(N.r('a').wins,0);}
+ { // idem quando os Pokémon do outro aparelho, aberto sozinho, fizeram algo nesse meio tempo: o rancho trocado não volta pela soma; depois disso os dois somam como sempre
+  for(const relogio of [0,-864e5]){const C=cloud(),d=disk(),dB=disk(),Atras=class extends Date{constructor(...a){a.length?super(...a):super(Date.now()+relogio);}static now(){return Date.now()+relogio;}},A=win(C,d,'U'),B=win(C,dB,'U');await A.open_();await A.sync();const velho=d.m.get('pokeranch-v3:U');ganha(A,5);await A.sync();await B.open_();assert.equal(B.r('a').wins,5);
+   const troca=async(j,D)=>{j.c.nuvemTroca('pokeranch-v3:U',1);j.c.V3ready=false;j.open=false;d.m.set('pokeranch-v3:U',velho);const N=win(C,d,'U',{Date:D||Date});await N.open_();await S(20);return N;};
+   const N=await troca(A);B.c.diarioStore.record('play',[B.m('b')],'campo');ganha(B,1,'b');await B.sync();await N.sync('junta');for(const w of [B,N]){assert.equal(w.r('a').wins,0);assert.equal(w.r('b').wins,0);}assert.equal(naConta(C)['pokeranch-v3'].residents.a.wins,0);
+   ganha(B,2);ganha(N,3,'b');await N.sync();await B.sync();await N.sync('junta');for(const w of [B,N]){assert.equal(w.r('a').wins,2);assert.equal(w.r('b').wins,3);}
+   // trocar outra vez, com o relógio deste aparelho atrasado, também vale; e um aparelho que nunca viu a conta continua somando o que tem
+   const M=await troca(N,Atras);ganha(B,1,'c');await B.sync('junta');assert.equal(B.r('a').wins,0);assert.equal(B.r('c').wins,0);assert.equal(M.r('b').wins,0);
+   const novo=disk();C.off=true;const P=win(C,novo,'U');await P.open_();ganha(P,4,'c');C.off=false;await P.sync('junta');assert.equal(P.r('c').wins,4);await M.sync('junta');assert.equal(M.r('c').wins,4);}}
  { // o treinador trocado no celular não volta por causa do PC parado
   const C=cloud(),d=disk(),A=win(C,disk(),'U'),B=win(C,d,'U');await A.open_();await A.sync();A.c.localStorage.setItem('reserva-eu','piedro');await A.sync();await B.open_();await B.sync();
   A.c.localStorage.setItem('reserva-eu','solana');await A.sync();await B.sync('junta');ganha(B,1);await B.sync();assert.equal(C.doc.trainer,'solana');}

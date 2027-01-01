@@ -82,6 +82,6 @@ const T='hora=9&clima=limpo&rancho-teste',cors={'access-control-allow-origin':'*
   const pc=await aparelho(B,D,{pronto:1});await pc.abre();assert.equal((await pc.de('umbreon'))[0],n2+4);
   await a.locator('.diario-btn').click();await a.locator('.rancho-diario input[type=file]').setInputFiles({name:'b.json',mimeType:'application/json',buffer:texto});await a.getByText(/no lugar do rancho da sua conta, em todos os aparelhos/).waitFor();if(foto)await a.screenshot({path:foto+'/backup-conta.jpg',type:'jpeg',quality:75});
   await Promise.all([a.waitForEvent('load'),a.getByRole('button',{name:'Trocar rancho'}).click()]);await a.waitForFunction(()=>window.ranchoV3Teste&&ranchoV3Teste.scope()&&ranchoV3Teste.nuvem().estado==='ok',undefined,{timeout:40000});assert.equal((await a.de('umbreon'))[0],n2);
-  await pc.sobe(true);assert.equal((await pc.de('umbreon'))[0],n2);await a.sobe(true);assert.equal((await a.de('umbreon'))[0],n2);assert.deepEqual([...a.erros,...velha.erros,...pc.erros],[]);await a.fim();await pc.fim();});
+  await pc.brinca('umbreon',1);/* o que o aparelho aberto fez nesse meio tempo não traz o rancho antigo de volta */await pc.sobe(true);assert.equal((await pc.de('umbreon'))[0],n2);await a.sobe(true);assert.equal((await a.de('umbreon'))[0],n2);assert.deepEqual([...a.erros,...velha.erros,...pc.erros],[]);await a.fim();await pc.fim();});
  await browser.close();process.exitCode=falhas?1:0;
 })().catch(e=>{console.error(e);process.exitCode=1;});
