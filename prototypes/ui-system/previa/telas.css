@@ -25,13 +25,13 @@
 .t-nomeMon{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 6px;border-radius:999px;background:var(--pr-papel);box-shadow:var(--pr-s2);color:var(--pr-tinta);white-space:nowrap}
 .t-nomeMon b{font-size:16px;font-weight:800}
 .t-nomeMon>svg{width:16px;height:16px;color:var(--pr-cor)}
-.t-roda{position:absolute;z-index:2;width:0;height:0}
-.t-roda .t-faz{position:absolute;left:0;top:-42px;transform:translate(-50%,-26px) rotate(var(--g)) translateY(-104px) rotate(calc(var(--g)*-1))}
-.t-roda .t-faz>span{padding:2px 8px;border-radius:999px;background:var(--pr-papel);box-shadow:var(--pr-s1)}
-.t-roda.n1 .t-faz{--g:0deg}
-.t-roda.n2 .t-faz:nth-child(1){--g:-42deg}.t-roda.n2 .t-faz:nth-child(2){--g:42deg}
-.t-roda.n5 .t-faz:nth-child(1){--g:-92deg}.t-roda.n5 .t-faz:nth-child(2){--g:-46deg}.t-roda.n5 .t-faz:nth-child(3){--g:0deg}.t-roda.n5 .t-faz:nth-child(4){--g:46deg}.t-roda.n5 .t-faz:nth-child(5){--g:92deg}
-.t-roda .t-nomeMon{position:absolute;left:0;top:18px;transform:translateX(-50%)}
+.t-leque{position:absolute;z-index:2;width:0;height:0}
+.t-leque .t-faz{position:absolute;left:0;top:-42px;transform:translate(-50%,-26px) rotate(var(--g)) translateY(-104px) rotate(calc(var(--g)*-1))}
+.t-leque .t-faz>span{padding:2px 8px;border-radius:999px;background:var(--pr-papel);box-shadow:var(--pr-s1)}
+.t-leque.n1 .t-faz{--g:0deg}
+.t-leque.n2 .t-faz:nth-child(1){--g:-42deg}.t-leque.n2 .t-faz:nth-child(2){--g:42deg}
+.t-leque.n5 .t-faz:nth-child(1){--g:-92deg}.t-leque.n5 .t-faz:nth-child(2){--g:-46deg}.t-leque.n5 .t-faz:nth-child(3){--g:0deg}.t-leque.n5 .t-faz:nth-child(4){--g:46deg}.t-leque.n5 .t-faz:nth-child(5){--g:92deg}
+.t-leque .t-nomeMon{position:absolute;left:0;top:18px;transform:translateX(-50%)}
 .t-barraMon{position:absolute;z-index:3;left:10px;right:10px;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 10px 10px;border-radius:24px;background:var(--pr-papel);box-shadow:0 0 0 2px var(--pr-borda),var(--pr-s2)}
 .t-barraMon .t-nomeMon{padding:0;background:none;box-shadow:none;text-align:left}
 .t-barraMon .t-nomeMon>span{display:grid;gap:3px}
