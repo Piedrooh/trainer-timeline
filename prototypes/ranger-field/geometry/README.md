@@ -6,7 +6,7 @@ Protótipo isolado do sprint paralelo 04. Um círculo no ponto do pé, com raio 
 
 - **Branch:** `duet/ranger-field-geometry`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `SHA_DO_CODIGO` (o commit seguinte só põe este SHA no README)
+- **Código e testes:** commit `8fcfbd15e954fe80ba414522fd6cba4f3e6111cf` (o commit seguinte só põe este SHA no README)
 - **Contrato:** seção FIELD-D de `docs/coordination/SPRINT-PARALELO-04-GEOMETRIA-MAPA-HOST.md`, na branch `coordination/pokeranch`
 
 **Origem:** o código e os mapas são originais. Do estudo F03 vieram só comportamentos descritos em texto: círculo no pé, 7 px de raio para célula de 16, paredes em formas por célula e deslize sem renormalizar. Não há aqui rotina, byte, código de tile, mapa ou arte dos jogos, e não executei nenhum jogo para conferir.
