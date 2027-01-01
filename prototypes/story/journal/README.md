@@ -61,7 +61,7 @@ As missões em `fixtures/` são exemplo para encher a tela, não proposta de his
 
 Com a confirmação de abandonar aberta, outra aba podia terminar as etapas e o "Abandonar" ainda saía, perdendo a recompensa. Agora uma regra só, `pode(q, type)`, vale para mostrar o botão, manter a confirmação e mandar o pedido. Dois testes cobrem o caso.
 
-**Ainda aberto, fora desta pasta:** se a outra aba terminar e o host ainda não tiver relido o save, o painel não tem como saber, e a STORY-C-R1 aceita o abandono. A trava final precisa ficar no host ou no motor.
+**Resolvido fora desta pasta:** se a outra aba terminar e o host ainda não tiver relido o save, o painel não tem como saber. O Dot pôs a trava no host, na branch `codex/story-host-abandon-guard` (`3c2a84e`). Este painel e a prévia ainda usam a STORY-C-R1.
 
 ### Não testado
 
