@@ -67,3 +67,6 @@ Abra http://localhost:8000/prototypes/ilha/integration/ui-smoke.html. Resultado 
 - D01/D02/D03 reais, navegação geométrica real, host real, carga/performance, Android físico e integração/deploy = **não testados**.
 
 Após revisão estática e adaptação real, executar tudo novamente, registrar SHA/hardware, screenshots/GIF do ambiente isolado e revisar aprovação com mantenedor.
+
+### Revalidação do Dot no computador em nuvem (01/01, 12h25 BRT)
+Os seis arquivos no commit 42e829b14a90a3e6df82d160725c26b0d8ed3d85 foram baixados pelo conector e conferidos. A execução direta por arquivo `node qa.mjs --self-test` (Node v24.24.0) reproduziu 16 PASS, 0 FAIL, 0 SKIP de grupos mock e as cinco falhas intencionais detectadas; código de saída 0. A tentativa de rodar o UI smoke pelo Playwright encontrou Chromium instalado somente como wrapper, sem o executável real; browser continua não testado. Os módulos reais Duet ainda não foram recebidos/testados. Nenhum deploy.
