@@ -4,7 +4,7 @@ Protótipo isolado do sprint 06: o que cada Pokémon tem de IV, EV e Stat Points
 
 - **Branch:** `duet/ranch-training-model`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `SHA_DO_CODIGO` (o seguinte só põe este SHA aqui)
+- **Código e testes:** commit `897581ce8c91473fa6d3e7f2a1efb6ca9d6b0bf6` (o seguinte só põe este SHA aqui)
 - **Contrato:** `SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md` (TRAIN-01) e CON-16 em `NEXT-CONCEPTS.md`, na branch `coordination/pokeranch`
 
 O Dojo publicado não muda e não lê nada daqui. Não há preço, tempo, grind, prêmio nem bônus de PvP: o módulo só diz o que cabe no limite. Quem dá os pontos, e por quê, é decisão futura.
