@@ -41,6 +41,19 @@ test('atributos no nível 50 com IV 31 batem com a tabela do DOJO-BALANCE-V3', (
   assert.equal(level50Stats(data.species['292']).hp, 1);
 });
 
+test('espécie que depende do que não existe aqui fica no catálogo, com o motivo, e não entra em time', () => {
+  const out = Object.entries(engine.catalog.species).filter(([, s]) => s.unsupported);
+  assert.deepEqual(out.map(([id, s]) => [id, s.name]), [['132', 'Ditto'], ['235', 'Smeargle'], ['292', 'Shedinja'], ['fix:wishiwashi', 'Wishiwashi']]);
+  for (const [id, s] of out) {
+    assert.match(s.unsupported, /não existem? neste núcleo$/);
+    assert.deepEqual([s.types, s.learnset], [data.species[id].types, data.species[id].learnset.map((m) => m.id)], 'os dados seguem como vieram');
+    const setup = {seed: 1, sides: [{id: 'A', team: [member('a', id, [s.learnset[0]])]}, {id: 'B', team: [member('b', MINUN, ['protect'])]}]};
+    assert.deepEqual(engine.problemsOf(setup), [{path: 'sides.0.team.0.species', code: 'unsupported-species'}]);
+  }
+  /* A forma sozinha do Wishiwashi, e quem só perde uma habilidade, continuam entrando. */
+  for (const id of ['746', '94', '289']) assert.equal(engine.catalog.species[id].unsupported, undefined);
+});
+
 /* Faixa de dano de um golpe, com o pior e o melhor sorteio e sem crítico. */
 function range(attacker, move, defender, before = []) {
   return [15, 0].map((roll) => {
@@ -93,11 +106,11 @@ test('Champions: PP de cada golpe do catálogo é 8, 12, 16 ou 20, e Protect tem
   assert.deepEqual([pp.protect, pp['hydro-pump'], pp.psychic, pp['dragon-claw'], pp.tackle], [8, 8, 12, 16, 20]);
 });
 
-test('toda espécie que tem golpe conhecido luta até o fim no nível 50', () => {
+test('toda espécie suportada luta até o fim no nível 50', () => {
   let rng = mulberry32.start(50);
   const pick = (n) => { const r = mulberry32.roll(rng, n); rng = r.state; return r.value; };
-  const ids = Object.keys(catalog.species).filter((id) => catalog.species[id].learnset.some((m) => !catalog.moves[m].unsupported));
-  assert.equal(ids.length, 1088);
+  const ids = Object.keys(catalog.species).filter((id) => !catalog.species[id].unsupported);
+  assert.equal(ids.length, 1086);
   for (const [i, id] of ids.entries()) {
     const four = (key) => { const own = catalog.species[key].learnset.filter((m) => !catalog.moves[m].unsupported); const out = []; while (out.length < Math.min(4, own.length)) { const m = own[pick(own.length)]; if (!out.includes(m)) out.push(m); } return out; };
     const foe = ids[(i * 7 + 3) % ids.length];

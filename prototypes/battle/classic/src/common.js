@@ -26,6 +26,15 @@ export const isPlain = (v) => {
   const proto = Object.getPrototypeOf(v);
   return proto === Object.prototype || proto === null;
 };
+/* Lista de verdade: no tamanho pedido e sem buraco. forEach, map e some pulam buracos, então `new Array(2)` passaria calado por eles. */
+export function isList(v, min = 0, max = Infinity) {
+  if (!Array.isArray(v) || v.length < min || v.length > max) return false;
+  for (let i = 0; i < v.length; i++) if (!Object.hasOwn(v, i)) return false;
+  return true;
+}
+/* As chaves certas, sem faltar nem sobrar. */
+export const hasOnly = (v, keys) => isPlain(v) && Object.keys(v).length === keys.length && keys.every((k) => Object.hasOwn(v, k));
+export const isStats = (v) => hasOnly(v, STATS) && STATS.every((k) => isInt(v[k], 1, 9999));
 export const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 export const clone = (v) => JSON.parse(JSON.stringify(v));
 

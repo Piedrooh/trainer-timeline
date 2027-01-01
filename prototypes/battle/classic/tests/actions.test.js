@@ -87,6 +87,13 @@ test('ação fora de hora é recusada com o motivo e não muda nada', () => {
   assert.equal(why({type: 'switch', side: 'B', turn: 2, to: 'b1'}), 'fainted');
 });
 
+test('Struggle só quando todos os golpes acabaram, e não quando acabou um', () => {
+  const g = battle(mon('a', ['curto', 'toco']), mon('b', ['nada'], {hp: 9000}));
+  for (let i = 0; i < 5; i++) g.play('curto', 'nada');
+  const why = (move) => g.engine.reduce(g.state, {type: 'move', side: 'A', turn: 6, move}).reason;
+  assert.deepEqual([why('struggle'), why('curto'), why('toco')], ['has-pp', 'no-pp', undefined]);
+});
+
 test('a escolha de um lado não aparece em evento até os dois escolherem', () => {
   const g = battle(mon('a', ['toco']), mon('b', ['toco']));
   const ev = g.send({type: 'move', side: 'A', turn: 1, move: 'toco'});

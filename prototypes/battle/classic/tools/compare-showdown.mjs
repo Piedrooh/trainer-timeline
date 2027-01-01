@@ -93,7 +93,7 @@ for (const [key, s] of Object.entries(data.species)) {
     weight: them.weighthg === s.weight
   };
   for (const k of Object.keys(same)) if (!same[k]) differ[k].push(`${key} ${s.name}`);
-  if (same.base && same.types && same.weight && s.learnset.some((m) => usable(m.id))) pool.push({key, name: them.name});
+  if (same.base && same.types && same.weight && !catalog.species[key].unsupported) pool.push({key, name: them.name});
 }
 
 /* ---- Dados dos golpes, fora o PP, que é regra ---- */

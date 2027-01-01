@@ -1,6 +1,6 @@
 # Regras da batalha clássica e de onde vieram
 
-Nenhuma empresa publica a fórmula de dano nem os arredondamentos. "Fonte" aqui é documentação da comunidade e o simulador que ela usa, e não um documento oficial. O manual oficial do Play! Pokémon para VGC não abriu para leitura automática em 01/01/2027, então nada abaixo se apoia nele.
+Nenhuma empresa publica a fórmula de dano nem os arredondamentos. "Fonte" aqui é documentação da comunidade e o simulador que ela usa: **referência secundária, e não documento oficial**. Quando houver fonte oficial, ela manda. O nome `champions` diz de onde vêm três números, não que a luta seja igual à do Champions. O manual oficial do Play! Pokémon para VGC não abriu para leitura automática em 01/01/2027, então nada abaixo se apoia nele.
 
 **Fontes lidas em 01/01/2027**
 
@@ -61,16 +61,21 @@ Sem trocas, toda luta acaba: nada cura, o PP é finito e Struggle tira HP de que
 
 Nada disto é simulado em silêncio. O que o time ou o catálogo pedir e o núcleo não souber é recusado com o motivo.
 
-- **Habilidades e itens:** nenhum, para os dois lados. Sem Wonder Guard, Shedinja entra com 1 de HP e cai com qualquer acerto. Levitate também não existe.
+- **Habilidades e itens:** nenhum, para os dois lados. O núcleo avisa isso em `limits.notice`. Levitate também não existe, e quem perde uma habilidade que o segura, como Slaking e Regigigas, luta aqui mais forte do que deveria.
 - **Mega Evolução:** existe no Champions e não está aqui. Terastal não existe no Champions.
 - **Sono, congelamento e veneno grave:** nenhum golpe do catálogo autorizado causa. Para quando entrarem, o Champions usa números próprios: sono de 2 turnos em 1/3 das vezes e 3 no resto, e degelo de 25% por turno, garantido no terceiro ([BP] Champions).
 - **Duplas, clima, terreno, armadilhas, Substitute, cura, golpes de vários acertos, golpes de dois turnos e troca forçada.**
-- **Transform, Sketch e Teleport:** recusados. Por isso Ditto e Smeargle não têm golpe para lutar.
+- **Transform, Sketch e Teleport:** recusados.
+- **Espécies não suportadas nesta arena:** só aquelas que não têm como agir, ou cujos atributos só existem por causa de uma habilidade. Nenhum golpe, número ou habilidade foi inventado para elas entrarem.
+  - **Ditto:** só tem Transform ([DD]).
+  - **Smeargle:** só tem Sketch ([DD]).
+  - **Shedinja:** tem 1 de HP porque Wonder Guard o protege ([PS], [DD]).
+  - **Wishiwashi em cardume** (`fix:wishiwashi`): os atributos são os da forma School, que o [PS] só permite com Schooling. A forma sozinha (746) entra.
 - **Formato do Champions:** 3 a 6 registrados e 3 escolhidos, nível 50, 90 s de prévia, 45 s por turno e 7 min por jogador ([Serebii](https://www.serebii.net/pokemonchampions/rankedbattle/regulationm-c.shtml), ChampDex). O núcleo recebe o time já escolhido, de 1 a 6, e não confere formato, repetição de espécie nem lista de permitidos.
 
 ## Limites dos dados do Dojo
 
-- O repertório de cada espécie vem de um jogo da série (Scarlet e Violet, Sword e Shield, Brilliant Diamond e Shining Pearl ou Ultra Sun e Ultra Moon), não do Champions. São 47 golpes do catálogo contra centenas nos jogos.
+- O repertório de cada espécie vem de um jogo da série (Scarlet e Violet, Sword e Shield, Brilliant Diamond e Shining Pearl ou Ultra Sun e Ultra Moon), não do Champions. São 47 golpes do catálogo contra centenas nos jogos: uma amostra para provar o motor, que não serve de repertório final.
 - No Showdown, oito dos 43 golpes usados constam como ausentes do Champions: Tackle, Splash, Tera Blast, Fairy Wind, Poison Sting, Peck, Astonish e Hidden Power. Aqui continuam, porque o pedido é usar o catálogo que já existe.
 - Hidden Power está fixo em Sombrio, que é o tipo com IV 31 em tudo. Tera Blast é sempre Normal e especial, porque não há Terastal.
 - Comparei com o Showdown atributos, tipos e peso das 1.025 espécies de número inteiro. Três diferem: Minior (774), que lá é outra forma, com atributos e peso próprios, e Maushold (925) e Okidogi (1014), só no peso, sem mudar o poder de Grass Knot. Não alterei `dojo/data.json`. As 65 formas alternativas não foram comparadas.

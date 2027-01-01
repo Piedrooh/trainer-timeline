@@ -1,6 +1,6 @@
 /* Confere e prepara o catálogo entregue de fora. Nada aqui conhece espécie, golpe ou tipo por conta própria:
    o que não estiver no catálogo não existe, e o que estiver malfeito é recusado inteiro. */
-import {BATTLE_STATS, CatalogError, clone, deepFreeze, fingerprint, isInt, isPlain, isText} from './common.js';
+import {BATTLE_STATS, CatalogError, clone, deepFreeze, fingerprint, isInt, isList, isPlain, isText} from './common.js';
 
 /* Efeitos que o núcleo sabe executar. Um efeito fora desta lista recusa o catálogo, em vez de ser ignorado. */
 export const STATUSES = Object.freeze(['paralysis', 'burn', 'poison']);
@@ -21,7 +21,7 @@ function checkEffect(effect, move, path, bad) {
   if (!isPlain(effect)) return bad(path, 'bad-effect');
   const allowed = {stage: ['who', 'stats', 'chance'], status: ['status', 'chance'], confuse: ['chance', 'when'],
     flinch: ['chance'], protect: [], nothing: []};
-  if (!Object.hasOwn(allowed, effect.do)) return bad(path, 'unknown-effect');
+  if (!isText(effect.do) || !Object.hasOwn(allowed, effect.do)) return bad(path, 'unknown-effect');
   for (const key of Object.keys(effect)) if (key !== 'do' && !allowed[effect.do].includes(key)) bad(`${path}.${key}`, 'unknown-field');
   if (effect.chance !== undefined && !isInt(effect.chance, 1, 100)) bad(`${path}.chance`, 'bad-chance');
   /* Efeito de golpe que causa dano é sempre secundário: a chance precisa estar escrita, mesmo que seja 100. */
@@ -76,7 +76,7 @@ function checkMove(id, move, types, bad) {
   if (!isInt(move.priority, -7, 5)) bad(`${path}.priority`, 'bad-priority');
   if (!isInt(move.pp, 5, 40) || move.pp % 5) bad(`${path}.pp`, 'bad-pp');
   if (move.typeImmunity !== undefined && typeof move.typeImmunity !== 'boolean') bad(`${path}.typeImmunity`, 'bad-type-immunity');
-  if (!Array.isArray(move.effects) || Array.from(move.effects).includes(undefined)) return bad(`${path}.effects`, 'bad-effects');
+  if (!isList(move.effects)) return bad(`${path}.effects`, 'bad-effects');
   if (move.category === 'status') {
     if (move.power !== null || move.powerRule !== undefined) bad(`${path}.power`, 'status-with-power');
     if (!move.effects.length) bad(`${path}.effects`, 'status-without-effect');
@@ -85,7 +85,7 @@ function checkMove(id, move, types, bad) {
     if (move.target !== 'foe') bad(`${path}.target`, 'damage-needs-foe');
     if (move.typeImmunity !== undefined) bad(`${path}.typeImmunity`, 'only-for-status');
     if (move.powerRule !== undefined) {
-      if (!Object.hasOwn(POWER_RULES, move.powerRule)) bad(`${path}.powerRule`, 'unknown-power-rule');
+      if (!isText(move.powerRule) || !Object.hasOwn(POWER_RULES, move.powerRule)) bad(`${path}.powerRule`, 'unknown-power-rule');
       if (!KEEPS_POWER.includes(move.powerRule) && move.power !== null) bad(`${path}.power`, 'power-and-rule');
     }
     if ((move.powerRule === undefined || KEEPS_POWER.includes(move.powerRule)) && !isInt(move.power, 1, 250)) bad(`${path}.power`, 'bad-power');
@@ -97,13 +97,18 @@ function checkMove(id, move, types, bad) {
 function checkSpecies(id, species, types, moves, bad) {
   const path = `species.${id}`;
   if (!isPlain(species)) return bad(path, 'bad-species');
-  for (const key of Object.keys(species)) if (!['name', 'types', 'weight', 'learnset', 'source'].includes(key)) bad(`${path}.${key}`, 'unknown-field');
+  for (const key of Object.keys(species)) if (!['name', 'types', 'weight', 'learnset', 'source', 'unsupported'].includes(key)) bad(`${path}.${key}`, 'unknown-field');
   if (!isText(species.name)) bad(`${path}.name`, 'missing-name');
+  /* Espécie que depende de algo que o núcleo não faz: continua no catálogo, com o motivo, e não entra em time. */
+  if (species.unsupported !== undefined && !isText(species.unsupported)) bad(`${path}.unsupported`, 'missing-reason');
   const own = species.types;
-  if (!Array.isArray(own) || own.length < 1 || own.length > 2 || new Set(own).size !== own.length || own.some((t) => !types.includes(t))) bad(`${path}.types`, 'bad-types');
+  if (!isList(own, 1, 2) || new Set(own).size !== own.length || own.some((t) => !types.includes(t))) bad(`${path}.types`, 'bad-types');
   if (!(Number.isFinite(species.weight) && species.weight > 0)) bad(`${path}.weight`, 'bad-weight');
-  if (!Array.isArray(species.learnset) || !species.learnset.length || new Set(species.learnset).size !== species.learnset.length) return bad(`${path}.learnset`, 'bad-learnset');
-  for (const move of Array.from(species.learnset)) if (!isText(move) || !Object.hasOwn(moves, move)) bad(`${path}.learnset`, `unknown-move:${move}`);
+  if (!isList(species.learnset, 1) || new Set(species.learnset).size !== species.learnset.length) return bad(`${path}.learnset`, 'bad-learnset');
+  for (const [i, move] of species.learnset.entries()) {
+    if (!isText(move)) bad(`${path}.learnset.${i}`, 'bad-move-id');
+    else if (!Object.hasOwn(moves, move)) bad(`${path}.learnset`, `unknown-move:${move}`);
+  }
   return undefined;
 }
 

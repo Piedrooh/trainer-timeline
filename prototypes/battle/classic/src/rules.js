@@ -3,7 +3,7 @@
 import {deepFreeze} from './common.js';
 
 export const RULES = deepFreeze({
-  /* Pokémon Champions */
+  /* Os números do Pokémon Champions que as fontes secundárias dão. Não é o Champions inteiro: ver LIMITS. */
   champions: {
     id: 'champions',
     paralysisSkip: [1, 8],
@@ -19,6 +19,12 @@ export const RULES = deepFreeze({
     pp: 'base',
     basePp: {}
   }
+});
+
+/* O que esta arena de prova ainda não faz. A tela que abrir uma luta mostra `notice` ao jogador. */
+export const LIMITS = deepFreeze({
+  notice: 'Regras limitadas, sem habilidades nem itens.',
+  missing: ['habilidades', 'itens', 'Mega Evolução', 'sono', 'congelamento', 'veneno grave', 'duplas', 'clima e terreno', 'cura', 'armadilhas', 'golpes de vários acertos', 'golpes de dois turnos', 'troca forçada']
 });
 
 export function maxPp(rules, moveId, pp) {

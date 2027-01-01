@@ -21,6 +21,15 @@ const UNSUPPORTED = {
   teleport: 'sair de campo com o próprio golpe ainda não existe neste núcleo'
 };
 
+/* Espécies cujo jeito de lutar, ou cujos números, só existem por causa de algo que o núcleo não faz. Ficam no catálogo, com o
+   motivo, e não entram em time. Fonte em REGRAS.md. Nenhuma habilidade, golpe ou número é inventado para elas caberem. */
+const UNSUPPORTED_SPECIES = {
+  132: 'só luta com Transform, que ainda não existe neste núcleo',
+  235: 'só luta com Sketch, que ainda não existe neste núcleo',
+  292: 'tem 1 de HP por causa de Wonder Guard, e habilidades ainda não existem neste núcleo',
+  'fix:wishiwashi': 'estes atributos são da forma em cardume, que vem de Schooling, e habilidades ainda não existem neste núcleo'
+};
+
 const toStages = (stats) => Object.fromEntries(stats.map((s) => [s.stat, s.change]));
 
 function convertMove(id, m) {
@@ -44,6 +53,7 @@ function convertMove(id, m) {
   return out;
 }
 
+/* Os 47 golpes do Dojo são uma amostra para provar o motor, não o repertório real de cada espécie nem o do Champions. */
 export function catalogFromDojo(data) {
   return {
     source: data.source,
@@ -51,7 +61,8 @@ export function catalogFromDojo(data) {
     /* Struggle é regra do núcleo, não golpe que se aprende. */
     moves: Object.fromEntries(Object.entries(data.moves).filter(([id]) => id !== 'struggle').map(([id, m]) => [id, convertMove(id, m)])),
     species: Object.fromEntries(Object.entries(data.species).map(([id, s]) => [id,
-      {name: s.name, types: [...s.types], weight: s.weight, learnset: s.learnset.map((m) => m.id), source: s.version}]))
+      {name: s.name, types: [...s.types], weight: s.weight, learnset: s.learnset.map((m) => m.id), source: s.version,
+        ...(Object.hasOwn(UNSUPPORTED_SPECIES, id) ? {unsupported: UNSUPPORTED_SPECIES[id]} : {})}]))
   };
 }
 

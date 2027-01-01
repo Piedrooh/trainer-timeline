@@ -3,6 +3,7 @@
      id                       texto, guardado na batalha e no replay
      start(seed)              estado inicial, que precisa caber em JSON
      roll(state, n, label)    {value, state}, com value inteiro de 0 a n - 1
+     valid(state)             opcional: diz se um estado guardado pode ter saído daqui. Sem ela, o núcleo só exige que exista algum
    `label` diz para que é o sorteio (accuracy, critical, damage...); o padrão não usa. */
 const LIMIT = 2 ** 32;
 
@@ -18,6 +19,7 @@ function next(a) {
 export const mulberry32 = Object.freeze({
   id: 'mulberry32',
   start: (seed) => seed >>> 0,
+  valid: (state) => Number.isInteger(state) && state >= 0 && state < LIMIT,
   roll(state, n) {
     const fair = LIMIT - (LIMIT % n);
     let r = next(state);
