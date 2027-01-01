@@ -1,0 +1,22 @@
+# FIELD-A — revisão Dot (01/01/2027, 13h25 BRT)
+
+Entrega `duet/ranger-field-render` SHA 586055364894c0a50f5b471f7fe3fa4778b607fd, [README](https://github.com/Piedrooh/trainer-timeline/blob/586055364894c0a50f5b471f7fe3fa4778b607fd/prototypes/ranger-field/render/README.md). Base bf9b922a05bc4eacc16721989d9de68c0ccf83c0: 2 commits, 29 arquivos adicionados apenas em render. Arte placeholder original desenhada em Python, atlas/sprites/cenário provisórios. Sem dados privados, ROM, arte Ranger ou ativos do rancho na entrega, de acordo com o código fonte/proveniência declarada. Preview possui movimento simulado/controle de reviewer; não é FIELD-B nem mapa regional. 
+Midas observou dois pontos: visual de placeholder, e personagem que parece subir platô andando pelo norte. **Não aprovar como visual final ou integração.**
+
+## Testes e contraprova do platô
+- Dot reproduziu 38/38 testes Node24 com atlas da branch; grama alta cobre botas e parte da perna, a cabeça fica inteira (387 posições no teste). São testes com canvas simulado, não browser real. 
+- Repro isolada: `vaiPara('atras')`, 80 frames E, 90 N, 95 W (1/60), posição x350,y64,level0. Andar sul: y68.3 visibilidade 68/290 pixels; y72.5 6/290; y76.8 0/304; em y80.0 **304/304 pixels visíveis**, nível lógico continua 0. A simulação bloqueia movimento depois de y80, mas a ordenação compara depth com anchorY80 de uma bitmap inteira do platô e ator vence empate. Portanto personagem aparece visualmente sobre tampo sem subida. Não atribuir só à colisão, não confundir com elevação física; teste de beirada norte não coberto na suíte inicial. 
+- Corrigir através de peças/planos distintos e máscaras explícitas por região/nível, separando top/face/foreground do platô; não deslocar anchorY arbitrariamente. Testar norte, laterais, sul/face e escada em níveis diferentes e pixels. Validar com movimento FIELD-B-R1, não tomar passeio simulado por engine.
+
+## Seis decisões de interface FIELD-A
+1. `height` dimensão em pixels, `elevation` dados de níveis/escadas.
+2. B câmera indica foco no mundo; A câmera usa canto superior esquerdo + zoom inteiro. Adapter calcula `followCamera` a partir do pé/level real e viewport; documentar transformação e clamp. Não usar focus como canto nem alterar física.
+3. Material lógico de B é autoridade de movimento/acesso. A máscara de água/folhas é visual de resolução fina e deve concordar com material/nivel; diferenças de beirada exigem fixture/adapter coerente, não mudar comportamento físico para esconder erro visual. 
+4. Separar altura do chão, altitude/pulo e posição projetada; `zOffset` B inclui elevação, A arte pré-projetada pode repetir altura. Adaptador define `groundElevation` e `jumpOffset` distintos; se usar compat `elevation.zPerLevel`, compensar só altura já incluída e validar níveis/escada. Não somar duas vezes ou conferir projeção por mera coord Y.
+5. Estado de objeto do host com ID e valor (ex.: porta aberta), renderer lê, não muda regras nem save. Fila de draw é pura e determinística. 
+6. Fixture única de integração com geometria, entidades, masks e nível alinhados (não misturar fixture A 480×320 e B 384×256). Selecionar dimensão conforme preview privado, exportar/adaptar os dois formatos. Direções 0 S, 1 SE, 2 E, 3 NE, 4 N, 5 NW, 6 W, 7 SW concordam; `actor` treinador e `actors[]` demais. Animação por distância/phase de andar em vez de relógio quando possível, suportar swim e sprites já aprovados; guardar dados para avaliação posterior.
+
+## Próxima prova visual privada
+Dot preparou amostra privada compacta do acervo autorizado do mantenedor (Guardian m002_00, m002_01, m009_00 com planos separados; Almia m001_001, m003_001, m004_001 com grades nativas de 16 px e atributos). Entregue diretamente no chat, sem publicar arquivos/arte extraídos no GitHub. Planos Guardian são de composição estática, prioridade dinâmica ainda em investigação Fable F03. Usar só visual autorizado local ou assets já aprovados do rancho (sprite Piedro/Hajime/Hitomi e Pokémon reais do próprio projeto), não placeholders da prévia A como arte definitiva. Não publicar imagens/ACZ/ROMs/áudio. Preview real deve ter terreno em escala nativa e interação, com B/C corrigidos. Apenas ferramenta original/testes/docs no repo.
+
+**FIELD-A-R1 solicitado via Midas** para corrigir cobertura de relevo, testar pixels e preparar prova visual privada. FIELD-B/C R1 e Fable F03 independentes; integrar apenas em candidato isolado após verificação. Não mexer na main, beta ou habitats atuais.
