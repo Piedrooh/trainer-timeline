@@ -18,7 +18,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        if: ${{ matrix.parte == 'geral-main' || contains(matrix.parte, 'M') }}
+        if: ${{ matrix.parte == 'geral-main' || startsWith(matrix.parte, 'repM') }}
         with:
           persist-credentials: false
           ref: main
@@ -53,6 +53,11 @@ jobs:
             trocaM) VELHA="$RUNNER_TEMP/base-main" node $O/upgrade-browser.cjs;;
             mj-*) SO="${P#mj-}" node $O/modo-jogo-browser.cjs;;
             joy-*) S="${P#joy-}"; case "$S" in *M?) export RAIZ="$RUNNER_TEMP/base-main";; esac; f=0; for i in 1 2 3; do SO="${S%[BM]?}" node $O/modo-jogo-joystick.cjs || f=1; done; exit $f;;
+            rep*) case "$P" in repM*) cp $O/evo-rep.cjs "$RUNNER_TEMP/base-main/tests/open-world/"; cd "$RUNNER_TEMP/base-main";; esac; node $O/evo-rep.cjs 'apelido dado no lápis' | tee /tmp/rep.txt; test ${PIPESTATUS[0]} = 0; test $(grep -c '^OK' /tmp/rep.txt) = 24;;
+            boca-a) MAPAS=campo,usina,centro,floresta node $O/boca-browser.cjs;;
+            boca-b) MAPAS=dojo,lago,jardim,escura,celeiro node $O/boca-browser.cjs;;
+            boca-c) MAPAS=montanha,vale,neve,vulcao node $O/boca-browser.cjs;;
+            boca-V) sed -i -e 's/||!DESC&&tapaTrilha(O.x,O.y))continue;var dn=/)continue;var dn=/' -e 's/livreP(W,true)&&!W.saiArena/livreP(W)\&\&!W.saiArena/' -e 's/(m.npc||!tapaTrilha(saved.x,saved.y))&&//' tt.*.ranch.js; git diff --stat; MAPAS=campo,usina,lago node $O/boca-browser.cjs && exit 1 || exit 0;;
             ras-*) S="${P#ras-}"; SEG=110 SO="${S%?}" node $O/rastro-tmp.cjs;;
             zoom-*) SO="${P#zoom-}" node $O/modo-jogo-zoom.cjs;;
           esac
