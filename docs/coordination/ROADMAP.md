@@ -1,5 +1,7 @@
 # Roadmap completo — PokéRanch
 
+> **Direção vigente (01/01/2027, 09:54 BRT):** Midas pediu reiniciar o concept de Expedições: rancho cozy como base, destinos independentes grandes e complexos com estruturas próprias, missões e coleta de itens, inspirados em Fallout 76. Consulte [CON-07 — Expedições como destinos independentes](CON-07-EXPEDICOES-DESTINOS.md). Concepts anteriores de salas, andares e progressão/receitas/circuito são histórico não aprovado, **não executar**. Próximo marco: concept visual de um destino regional completo; sem mudança na main, sem alterações no rancho existente. Demais itens do roadmap preservados.
+
 **Fonte única de planejamento:** branch `coordination/pokeranch`. Consolidação do plano original de 31/12/2026 (todas as fases e referências curadas), das decisões de gameplay e das ideias novas adicionadas depois. Este arquivo distingue o que já existe, o que ainda precisa de revisão ou implementação e o que é apenas opcional. Referências a conceitos antigos não anulam decisões posteriores.
 
 **Baseline conferida:** main `3cdc016adb3e18d38e387a925176a45fe54b4476`, 31/12/2026 (horário de Brasília). A lista é um planejamento, não uma declaração de que todos os itens estão prontos. A [fila de trabalho](QUEUE.md) contém responsáveis, branches e testes; [concepts e briefings](NEXT-CONCEPTS.md) conserva o histórico e os critérios de aprovação.
@@ -128,7 +130,7 @@ Pedido do mantenedor: definir as quatorze ideias abaixo antes de implementar. S�
 | CON-04 | Quests | Concept a definir | Objetivos opcionais e recompensas significativas, sem transformar o rancho em lista de obrigações; alinhar com Compêndio. |
 | CON-05 | Torneios com bots | Concept a definir | Comparar adversários orientados por estratégia Pokémon competitiva (inclusive eventual treinamento de bots) e níveis de dificuldade; aproveitar o Dojo atual. |
 | CON-06 | Batalhas online / modo VS | Concept a definir | Definir formato de duelo, conexão, pareamento/convite, sincronização, segurança e comportamento em desconexões; depende de regras de combate estáveis. |
-| CON-07 | Mais exploração / dungeons | Prioridade atual: redesign em concept, pesquisa MMORPG concluída | Mais dungeons (Expedições), recompensas melhores e motivos reais para explorar. Preservar acesso por companheiro habilitado, descoberta e retorno. |
+| CON-07 | Expedições como destinos independentes | Prioridade atual: reinício do concept, referência Fallout 76 | [Mapas regionais amplos e complexos](CON-07-EXPEDICOES-DESTINOS.md), estruturas próprias, missões e coleta. Preservar as três expedições existentes e seus saves. |
 | CON-08 | Breeding | Concept a definir | Compatibilidade, reprodução local/entre ranchos e acordo de propriedade do ovo antes de iniciar. |
 | CON-09 | Batalha clássica | Concept a definir | Modo por turnos inspirado em Pokémon Champions, separado do Dojo de ação; formato e regras competitivas a validar. |
 | CON-10 | Torneios online | Concept a definir | Depende de CON-06/CON-09, regras competitivas estáveis, chaves e partidas verificáveis. |
@@ -265,3 +267,8 @@ Após Midas questionar o propósito da mochila, a [Revisão B — recompensas co
 ### CON-17 — Mega Evolução e transformações temporárias (01/01/2027)
 
 Pedido do mantenedor: permitir Mega Evolução ou formas similares em dungeons e demais atividades adequadas, reaproveitando o botão de evolução existente. [CON-17 — Transformações temporárias](CON-17-TRANSFORMACOES-TEMPORARIAS.md) detalha UX contextual, elegibilidade, transformações temporárias, duração/reversão por formato, dados oficiais e sprites, preservação do Pokémon/Trainer Card, testes de formas e contas, dependências CON-07/11/09/12/16 e proteção contra vantagem/grind PvP. Outras mecânicas são opcionais a validar separadamente. Status: concept a definir, sem implementação ou publicação automática.
+
+
+### Direção vigente — 01/01/2027: destinos de expedição
+
+Midas pediu reiniciar o concept de Expedições: rancho cozy como base, destinos independentes grandes e complexos com estruturas próprias, missões e coleta de itens, inspirados em Fallout 76. Consulte [CON-07 — Expedições como destinos independentes](CON-07-EXPEDICOES-DESTINOS.md). Concepts anteriores de salas, andares e progressão/receitas/circuito são histórico não aprovado, **não executar**. Próximo marco: concept visual de um destino regional completo; sem mudança na main, sem alterações no rancho existente. Demais itens do roadmap preservados.
