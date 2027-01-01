@@ -4,7 +4,7 @@ Protótipo isolado do sprint paralelo 02: desenha uma área pequena em camadas d
 
 - **Branch:** `duet/ranger-field-render`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`, a que o contrato congelou
-- **Código, arte e testes:** commit `SHA_DO_CODIGO` (o commit seguinte só põe este SHA no README)
+- **Código, arte e testes:** commit `c6f8ab57f7ba3a429389965790b45d764e816822` (o commit seguinte só põe este SHA no README)
 - **Pasta:** só `prototypes/ranger-field/render/`
 - **Contrato:** `docs/coordination/SPRINT-FIELD-PARALELO-02.md` e `CON-18-MOTOR-CAMPO-RANGER.md`, na branch `coordination/pokeranch`
 
