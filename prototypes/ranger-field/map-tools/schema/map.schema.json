@@ -98,6 +98,46 @@
         "properties": {"id": {"$ref": "#/$defs/id"}, "sprite": {"type": "string"}, "x": {"type": "integer"}, "y": {"type": "integer"}, "level": {"$ref": "#/$defs/level"}}
       }
     },
+    "bodies": {
+      "description": "Corpos de bodies (no mundo) que precisam passar por este mapa. Quem não está aqui não é conferido.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "doors": {"description": "portas que este corpo usa; sem o campo, todas as que levam a um mapa que também o pede", "type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+          "targets": {"description": "alvos que este corpo precisa alcançar; sem o campo, os que faltarem viram alerta", "type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+        }
+      }
+    },
+    "refine": {
+      "description": "Recortes, no sentido da FIELD-G: cada um troca uma célula sólida ou o corpo de um objeto por peças menores dentro dele. Só o corpo redondo os enxerga.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "properties": {
+          "cell": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}},
+          "entityId": {"$ref": "#/$defs/id"},
+          "shape": {"description": "peça pronta, só para célula. O nome diz onde fica o sólido", "enum": ["full", "half-n", "half-s", "half-e", "half-w", "corner-ne", "corner-nw", "corner-se", "corner-sw", "wedge-n-w", "wedge-n-e", "wedge-s-w", "wedge-s-e", "wedge-e-n", "wedge-e-s", "wedge-w-n", "wedge-w-s", "slab-n-w", "slab-n-e", "slab-s-w", "slab-s-e", "slab-e-n", "slab-e-s", "slab-w-n", "slab-w-s"]},
+          "pieces": {
+            "description": "peças em px do mapa: polígono convexo em points, ou parede fina em segment",
+            "type": "array", "minItems": 1, "maxItems": 32,
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "properties": {
+                "points": {"type": "array", "minItems": 3, "maxItems": 32, "items": {"$ref": "#/$defs/spot"}},
+                "segment": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/spot"}}
+              },
+              "allOf": [{"if": {"required": ["points"]}, "then": {"properties": {"segment": false}}, "else": {"required": ["segment"]}}]
+            }
+          }
+        },
+        "allOf": [
+          {"if": {"required": ["cell"]}, "then": {"properties": {"entityId": false}}, "else": {"required": ["entityId"], "properties": {"shape": false}}},
+          {"if": {"required": ["shape"]}, "then": {"properties": {"pieces": false}}, "else": {"required": ["pieces"]}}
+        ]
+      }
+    },
     "collisionShapes": {
       "description": "Reservado para a FIELD-D: polígonos convexos em px, escritos por nós. Não são código de nenhum jogo: as formas vistas em Almia não valem para Guardian. A FIELD-B-R2 não lê; enquanto isso a grade precisa cobrir o polígono.",
       "type": "array",
@@ -113,6 +153,7 @@
   },
   "$defs": {
     "id": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 64},
+    "spot": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
     "size": {"type": "integer", "minimum": 16, "maximum": 32768},
     "level": {"type": "integer", "minimum": 0, "maximum": 9},
     "side": {"enum": ["N", "S", "E", "W"]},

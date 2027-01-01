@@ -61,3 +61,50 @@ export function polygonHitsBox(points, box) {
     return a0 < b1 - TOUCH && b0 < a1 - TOUCH;
   });
 }
+
+/* ---- Corpo redondo ----
+   O círculo varrido em linha reta encosta numa peça quando a reta do centro passa a menos de um raio dela. */
+
+/* Folga que o círculo precisa ter além do raio. É a que a FIELD-D-R1 deixa no contato: um vão de exatamente dois raios não é passagem. */
+export const SLACK = 1 / 4096;
+
+/* Distância entre um trecho reto no eixo e uma caixa. Um trecho assim também é uma caixa, e a conta fica exata e barata. */
+export const axisGap = (x0, y0, x1, y1, box) => Math.hypot(Math.max(box.x0 - x1, x0 - box.x1, 0), Math.max(box.y0 - y1, y0 - box.y1, 0));
+
+function nearestOn(px, py, [ax, ay], [bx, by]) {
+  const [dx, dy] = [bx - ax, by - ay];
+  const size = dx * dx + dy * dy;
+  const t = size ? Math.min(1, Math.max(0, ((px - ax) * dx + (py - ay) * dy) / size)) : 0;
+  return {x: ax + t * dx, y: ay + t * dy};
+}
+const pointGap = (px, py, p, q) => { const n = nearestOn(px, py, p, q); return Math.hypot(px - n.x, py - n.y); };
+const edgesOf = (points) => (points.length === 2 ? [[points[0], points[1]]] : points.map((p, i) => [p, points[(i + 1) % points.length]]));
+const side = ([ax, ay], [bx, by], px, py) => (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+
+/* Distância entre o trecho a–b e uma peça convexa (lista de [x, y]; dois pontos = parede fina). Zero se cruza ou está dentro. */
+export function pieceGap(a, b, points) {
+  const edges = edgesOf(points);
+  if (points.length > 2) {
+    const turns = edges.map(([p, q]) => Math.sign(side(p, q, a.x, a.y)));
+    if (!turns.includes(1) || !turns.includes(-1)) return 0;
+  }
+  const [s, e] = [[a.x, a.y], [b.x, b.y]];
+  let gap = Infinity;
+  for (const [p, q] of edges) {
+    if (side(p, q, a.x, a.y) * side(p, q, b.x, b.y) < 0 && side(s, e, ...p) * side(s, e, ...q) < 0) return 0;
+    gap = Math.min(gap, pointGap(a.x, a.y, p, q), pointGap(b.x, b.y, p, q), pointGap(...p, s, e), pointGap(...q, s, e));
+  }
+  return gap;
+}
+
+const cornersOf = (o) => (o.x0 === o.x1 || o.y0 === o.y1 ? [[o.x0, o.y0], [o.x1, o.y1]] : [[o.x0, o.y0], [o.x1, o.y0], [o.x1, o.y1], [o.x0, o.y1]]);
+/* O ponto do contorno do obstáculo mais perto de p, que está fora dele. */
+export function nearestPoint(p, o) {
+  const list = edgesOf(o.points ?? cornersOf(o)).map(([a, b]) => nearestOn(p.x, p.y, a, b));
+  return list.reduce((best, q) => (distance(p, q) < distance(p, best) ? q : best));
+}
+/* O círculo, indo reto de a até b, encosta no obstáculo? `points` é a forma dele quando não é uma caixa. */
+export function circleHits(a, b, radius, o) {
+  const gap = !o.points && (a.x === b.x || a.y === b.y) ? axisGap(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.max(a.x, b.x), Math.max(a.y, b.y), o) : pieceGap(a, b, o.points ?? cornersOf(o));
+  return gap < radius + SLACK - TOUCH;
+}

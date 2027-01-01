@@ -9,6 +9,24 @@ export const toBox = (r) => ({x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h});
 export const inBox = (b, p) => p.x >= b.x0 && p.x <= b.x1 && p.y >= b.y0 && p.y <= b.y1;
 export const planesOf = (map) => map.planeGroups.flatMap((g) => g.planes);
 
+/* Índice por célula, para não olhar o mapa inteiro a cada pergunta. Devolve near(a, b, pad): obstáculos a até `pad` px do retângulo entre a e b. */
+export function nearby(obstacles, cols, rows) {
+  const bins = Array.from({length: cols * rows}, () => []);
+  const span = (lo, hi, n) => [Math.max(0, Math.floor(lo / CELL)), Math.min(n - 1, Math.floor(hi / CELL))];
+  for (const o of obstacles) {
+    const [c0, c1] = span(o.x0, o.x1, cols);
+    const [r0, r1] = span(o.y0, o.y1, rows);
+    for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) bins[cy * cols + cx].push(o);
+  }
+  return (a, b, pad) => {
+    const found = new Set();
+    const [c0, c1] = span(Math.min(a.x, b.x) - pad, Math.max(a.x, b.x) + pad, cols);
+    const [r0, r1] = span(Math.min(a.y, b.y) - pad, Math.max(a.y, b.y) + pad, rows);
+    for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) for (const o of bins[cy * cols + cx]) found.add(o);
+    return [...found];
+  };
+}
+
 /* Obstáculo = {x0, y0, x1, y1, type, needs, id}
      type   cell (célula sólida), ledge (beirada sem espessura), water (material com habilidade), body (corpo de entidade)
      needs  habilidade que tira o obstáculo do caminho, ou null */
@@ -61,22 +79,7 @@ export function buildModel(map) {
   }
   for (const e of map.entities) if (e.solid) { const b = toBox(e.solid); add(b.x0, b.y0, b.x1, b.y1, 'body', e.solid.opensWith ?? null, e.id); }
 
-  /* Índice por célula, para não olhar o mapa inteiro a cada pergunta. */
-  const bins = Array.from({length: cols * rows}, () => []);
-  const span = (lo, hi, n) => [Math.max(0, Math.floor(lo / CELL)), Math.min(n - 1, Math.floor(hi / CELL))];
-  for (const o of obstacles) {
-    const [c0, c1] = span(o.x0, o.x1, cols);
-    const [r0, r1] = span(o.y0, o.y1, rows);
-    for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) bins[cy * cols + cx].push(o);
-  }
-  /* Obstáculos a até `pad` px do retângulo entre a e b. */
-  function near(a, b, pad) {
-    const found = new Set();
-    const [c0, c1] = span(Math.min(a.x, b.x) - pad, Math.max(a.x, b.x) + pad, cols);
-    const [r0, r1] = span(Math.min(a.y, b.y) - pad, Math.max(a.y, b.y) + pad, rows);
-    for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) for (const o of bins[cy * cols + cx]) found.add(o);
-    return [...found];
-  }
+  const near = nearby(obstacles, cols, rows);
 
   /* Andar sob um ponto. Na escada ele troca na metade, como na FIELD-B. */
   function levelAt(p) {

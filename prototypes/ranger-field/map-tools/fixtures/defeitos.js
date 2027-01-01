@@ -53,6 +53,14 @@ export const DEFECTS = [
   d('polígono torto', 'shape-invalid', (b) => { map(b).collisionShapes = [{id: 'cunha', level: 0, points: [[0, 0], [32, 0], [16, 8], [32, 32]]}]; }),
   d('polígono por cima de chão livre', 'shape-not-covered', (b) => { map(b).collisionShapes = [{id: 'cunha', level: 0, points: [[0, 64], [16, 64], [0, 80]]}]; }),
 
+  d('recorte de célula livre', 'refine-target', (b) => { map(b).refine = [{cell: [10, 4], shape: 'half-n'}]; }),
+  d('recorte no corpo de um NPC', 'refine-target', (b) => { map(b).refine = [{entityId: 'guia', pieces: [{segment: [[163, 132], [173, 138]]}]}]; }),
+  d('recorte maior que o objeto', 'refine-outside', (b) => { map(b).refine = [{entityId: 'arvore-sul', pieces: [{points: [[170, 256], [191, 256], [184, 265]]}]}]; }),
+  d('recorte torto', 'shape-invalid', (b) => { map(b).refine = [{entityId: 'arvore-sul', pieces: [{points: [[177, 256], [191, 256], [184, 259], [184, 265]]}]}]; }),
+  d('recorte que abre a beirada do platô', 'refine-level', (b) => { map(b).refine = [{cell: [18, 7], shape: 'half-s'}]; }),
+  d('recorte que abre para a lateral da escada', 'refine-level', (b) => { map(b).refine = [{cell: [20, 8], shape: 'half-w'}]; }),
+  d('recorte numa pedra dentro do lago', ['refine-gated', 'invisible-wall'], (b) => { put(map(b).grids.collision, 20, 13, '#'); map(b).refine = [{cell: [20, 13], shape: 'half-n'}]; }),
+
   /* ---- planos, altitude e material pintado ---- */
   d('grupo sem marcador de atores', 'actor-marker', (b) => { planes(map(b)).splice(7, 1); }),
   d('dois marcadores', 'actor-marker', (b) => { planes(map(b)).splice(7, 0, {id: 'atores-de-novo', role: 'actors'}); }),
@@ -119,6 +127,22 @@ export const DEFECTS = [
   d('gatilho do mirante que passa da beirada', 'door-level', (b) => { door(b, 'portao-mirante').trigger = {x: 320, y: 48, w: 144, h: 8}; }),
   d('porta ligada a objeto que não existe', 'door-entity', (b) => { door(b, 'portao-mirante').entityId = 'arco'; }),
 
+  /* ---- corpos que o mapa exige ---- */
+  d('mapa pede corpo que o mundo não tem', 'body-ref', (b) => { map(b).bodies = [{id: 'gigante'}]; }),
+  d('corpo com porta que não existe', 'body-ref', (b) => { ask(b, 7, {doors: ['janela']}, {}); }),
+  d('chegada onde só o treinador cabe', 'body-arrival-blocked', (b) => { ask(b, 7); door(b, 'saida-gruta').arrival = {x: 85, y: 140}; }),
+  d('gatilho raso demais para o corpo', 'body-door-unusable', (b) => { ask(b, 7); door(b, 'boca-gruta').trigger.h = 6; }),
+  d('árvore na escada: o corpo não sobe', 'body-door-unreachable', (b) => { ask(b, 7, {targets: []}, {targets: []}); narrowStair(b); }),
+  d('porta pedida só de um lado', 'body-door-one-sided', (b) => { ask(b, 7, {doors: ['boca-gruta']}, {doors: ['fundo-gruta'], targets: []}); }),
+  d('porta para mapa que não pede o corpo', 'body-door-skipped', (b) => { ask(b, 7, {}, null); }),
+  d('ponto seguro colado na rocha', 'body-safe-point-blocked', (b) => { ask(b, 7); map(b).safePoints.push({id: 'canto', x: 26, y: 8, level: 0}); }),
+  d('cercado com saída de 12 px', 'body-route-broken', (b) => { ask(b, 7); pen(b); }),
+  d('corpo que começa num mapa que não o pede', 'body-map-unreachable', (b) => { ask(b, 7, null, {doors: []}); }),
+  d('baú pedido para corpo que não entra', 'body-target-unreachable', (b) => { ask(b, 8, {doors: [], targets: ['bau-cercado']}, null); }),
+  d('baú que só o treinador alcança', 'body-target-missed', (b) => { ask(b, 8, {doors: []}, null); }),
+  d('caminho seco estreito: o corpo só chega nadando', 'body-needs-ability', (b) => { ask(b, 7); shoreWalk(b); }),
+  d('escada estreita com volta pela gruta', ['body-path-split', 'body-route-broken'], (b) => { ask(b, 7); narrowStair(b); joinCave(b); }),
+
   /* ---- retorno e missões ---- */
   d('ponto seguro na água funda', ['safe-point-blocked'], (b) => { map(b).safePoints.push({id: 'boia', x: 328, y: 232, level: 0}); }),
   d('ponto seguro na ilha', ['safe-point-isolated'], (b) => { map(b).safePoints.push({id: 'ilha', x: 376, y: 240, level: 0}); }),
@@ -145,6 +169,30 @@ export const DEFECTS = [
   d('portão pede etapa inventada', ['unknown-step', 'quest-stuck'], (b) => { door(b, 'portao-mirante').requiresSteps = ['achar-pedra']; }),
   d('etapa com o mesmo nome em duas missões', 'ambiguous-step', (b) => { const q = structuredClone(b.world.quests[0]); q.id = 'outra-concha'; b.world.quests.push(q); })
 ];
+
+/* Um corpo redondo de teste, pedido nos dois mapas ou só num deles (null). O raio é de prova: não é de nenhum personagem. */
+export function ask(b, radius, vale = {}, gruta = {}) {
+  b.world.bodies = [{id: 'redondo', kind: 'circle', radius}];
+  for (const [m, more] of [[map(b), vale], [cave(b), gruta]]) if (more) m.bodies = [{id: 'redondo', ...more}];
+}
+/* Um tronco qualquer, só para ocupar lugar. */
+function block(b, id, x, y, w, h) { map(b).entities.push({...structuredClone(entity(b, 'arvore-sul')), id, x: x + (w >> 1), y: y + h - 1, level: 0, solid: {x, y, w, h}}); }
+/* Sobram 13 px de um lado da escada e 11 do outro. */
+function narrowStair(b) { block(b, 'tronco-escada', 349, 124, 8, 9); }
+function pen(b) {
+  [[180, 190, 60, 8], [180, 232, 60, 8], [172, 190, 8, 50], [240, 190, 8, 19], [240, 221, 8, 19]].forEach((r, i) => block(b, 'cerca-' + i, ...r));
+  map(b).safePoints.push({id: 'cercado', x: 210, y: 215, level: 0});
+}
+/* Cerca encostada no lago. A pé sobra uma faixa de 12 px entre a cerca e a água funda. */
+function shoreWalk(b) {
+  [[312, 162, 136, 6], [312, 168, 8, 24], [440, 168, 8, 12]].forEach((r, i) => block(b, 'cerca-' + i, ...r));
+  Object.assign(entity(b, 'concha-margem'), {x: 376, y: 180});
+}
+/* Abre a parede entre as duas salas da gruta. */
+function joinCave(b) {
+  const m = cave(b);
+  for (const y of [4, 5]) { put(m.grids.collision, 5, y, '.'); for (const p of planes(m)) if (p.rows) put(p.rows, 5, y, p.rows[3][5]); }
+}
 
 /* As duas entradas da gruta pedem corte, e as saídas também. */
 function gateCave(b) { for (const id of ['boca-gruta', 'portao-mirante', 'saida-gruta', 'fundo-gruta']) door(b, id).requiresAbility = 'corte'; }

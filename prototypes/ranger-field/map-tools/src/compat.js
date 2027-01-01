@@ -1,9 +1,10 @@
 /* O mesmo mapa nas FIELD-A, B e C de verdade. Recebe os módulos prontos (study.js) e não muda nenhum.
    crossCheck   o validador e os módulos concordam?
+   bodyCheck    o mesmo corpo redondo chega aos mesmos lugares na FIELD-G, com a FIELD-B e a FIELD-D?
    differences  onde os três discordam entre si, com o que foi visto rodando
    escapes      quais estragos os três aceitariam hoje */
 import {buildModel} from './model.js';
-import {exportHost, exportMotion, exportRender, measureAtlas} from './export.js';
+import {exportBridge, exportHost, exportMotion, exportRender, measureAtlas} from './export.js';
 import {createReach} from './reach.js';
 import {storyFrom} from './load.js';
 import {checkFormat} from './check-map.js';
@@ -51,6 +52,84 @@ export function sameGround(bundle, b) {
     }
   }
   return {wrong, count};
+}
+
+/* A ponte da FIELD-G com estes mapas, mais o que ela precisa saber de cada mapa. */
+export function openBridge(bundle, {d, g}) {
+  const motion = exportMotion(bundle, {guard: false});
+  const bridge = g.createBridge({motion: g.motion, geometry: d, maps: motion.maps, refine: exportBridge(bundle).refine});
+  return {bridge, stateOf: (mapId, abilities = []) => ({abilities, blockers: motion.blockers.filter((q) => q.mapId === mapId).map((q) => q.rect)})};
+}
+
+/* Anda com a ponte por cada trecho da malha do validador, a partir do ponto seguro. Devolve onde um chega e o outro não. */
+export function sameWalk(bundle, {bridge, stateOf}, map, body, abilities) {
+  const reach = createReach(buildModel(map), bundle.world, body);
+  const home = map.safePoints[0];
+  const bits = reach.bitsOf(abilities);
+  const seen = reach.blank();
+  if (!reach.fits(home, bits)) return {wrong: [], count: 0};
+  reach.flood(seen, home, bits);
+  let nx = 1;
+  while (nx < seen.length && reach.at(nx).y === reach.at(0).y) nx++;
+  const start = seen.findIndex((_, n) => { const p = reach.at(n); return p.x === home.x && p.y === home.y; });
+  const walked = new Uint8Array(seen.length);
+  walked[start] = 1;
+  const stack = [start];
+  const state = stateOf(map.id, abilities);
+  while (stack.length) {
+    const n = stack.pop();
+    const from = reach.at(n);
+    for (const m of [n % nx ? n - 1 : -1, (n + 1) % nx ? n + 1 : -1, n - nx, n + nx]) {
+      if (m < 0 || m >= seen.length || walked[m]) continue;
+      const to = reach.at(m);
+      const r = bridge.move({mapId: map.id, profile: body, from, intent: {dx: Math.sign(to.x - from.x), dy: Math.sign(to.y - from.y)}, distance: Math.abs(to.x - from.x) + Math.abs(to.y - from.y), state});
+      if (r.ok && r.status === 'free') { walked[m] = 1; stack.push(m); }
+    }
+  }
+  const wrong = [];
+  seen.forEach((v, n) => { if (v !== walked[n]) { const p = reach.at(n); wrong.push(map.id + ' ' + p.x + ',' + p.y + ': validador ' + !!v + ', FIELD-G ' + !v); } });
+  return {wrong, count: seen.length};
+}
+
+/* O que a ponte diz de cada porta e ponto seguro, e o que o validador diz. Quem está a exatos um raio da parede cabe parado na
+   ponte e não cabe aqui: esse caso volta em `tight`, e não em `wrong`. */
+export function sameDoors(bundle, {bridge}, body) {
+  const theirs = new Map(bridge.validate(body).map((f) => [f.mapId + '/' + f.id, f.code]));
+  const wrong = [];
+  let [count, tight] = [0, 0];
+  for (const map of bundle.maps) {
+    const reach = createReach(buildModel(map), bundle.world, body);
+    const look = (id, mine) => {
+      count++;
+      const other = theirs.get(map.id + '/' + id) ?? null;
+      if (mine === other) return;
+      if (mine?.endsWith('does-not-fit') && other !== mine) tight++;
+      else wrong.push(map.id + '/' + id + ': validador ' + mine + ', FIELD-G ' + other);
+    };
+    for (const d of map.doors) look(d.id, !reach.fits(d.arrival, 0) ? 'arrival-does-not-fit' : reach.pushes(d, 0) ? null : 'door-out-of-reach');
+    for (const p of map.safePoints) look(p.x + ',' + p.y, reach.fits(p, 0) ? null : 'safe-point-does-not-fit');
+  }
+  return {wrong, count, tight};
+}
+
+export function bodyCheck(bundles, study) {
+  const wrong = [];
+  let [points, doors] = [0, 0];
+  for (const bundle of bundles) {
+    const open = openBridge(bundle, study);
+    for (const body of bundle.world.bodies) {
+      const r = sameDoors(bundle, open, body);
+      wrong.push(...r.wrong);
+      doors += r.count;
+      for (const map of bundle.maps) for (const abilities of [[], bundle.world.abilities]) {
+        const w = sameWalk(bundle, open, map, body, abilities);
+        wrong.push(...w.wrong);
+        points += w.count;
+      }
+    }
+  }
+  return {id: 'corpos', title: 'Validador e FIELD-G (com a FIELD-B e a FIELD-D) chegam aos mesmos lugares com o corpo redondo', ok: !wrong.length,
+    detail: wrong.length ? wrong.slice(0, 5).join('; ') : points + ' pontos e ' + doors + ' portas e pontos seguros, com raios de ' + [...new Set(bundles.flatMap((b) => b.world.bodies.map((q) => q.radius)))].join(', ') + ' px'};
 }
 
 export function crossCheck(bundle, {a, b, c}) {
@@ -241,6 +320,8 @@ export function differences(bundle, {a, b, c}, channel) {
     'Três campos: `shade` no objeto e no ator, `shades` no chão e `actorShade` para escurecer quem passa. Nenhum entra na física');
   row('Portas', '`x, y, objectId`', '`trigger, enter, arrival, to.mapId, to.doorId`', '`x, y, toMapId, toEntry`', !!a.fixture.doors[0].objectId && !!b.fixture.doors[0].trigger && !!mock.doors[0].toMapId,
     'O formato usa os nomes de B e liga a porta ao objeto por `entityId`');
+  row('Tamanho do corpo', 'só visual', 'base retangular, com menos de 8 px por lado; o círculo entra pela FIELD-G', 'não usa', null,
+    '`bodies` no mundo dá a medida e `bodies` no mapa diz quem precisa passar; a saída para a FIELD-G leva os perfis e os recortes');
   row('Nome em `requiresSteps`', 'não usa', 'qualquer nome simples; só repassa a pergunta', 'etapa da única missão que ela conhece. O host da STORY-C usa a tabela `requirements`, que dá o sentido de cada nome', null,
     'Com a história, o nome é uma entrada de `requirements`, e nome sem entrada é erro (`gate-undefined`). Sem ela, é o ID de uma etapa: erro se nenhuma missão tem ou se duas têm');
   row('Onde ficam os alvos', 'só objetos desenhados', 'não sabe', 'precisa de `objects` e `actors`', !('objects' in field.snapshotView()) && host.maps.some((m) => m.objects.length),

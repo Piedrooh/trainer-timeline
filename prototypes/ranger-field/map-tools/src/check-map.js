@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {finding} from './codes.js';
 import {overlap, polygonHitsBox, polygonProblem} from './geometry.js';
 import {ALONG, CELL, OPPOSITE, buildModel, inBox, planesOf, toBox} from './model.js';
+import {checkRefine} from './refine.js';
 import {schemaErrors} from './schema.js';
 
 const SCHEMAS = Object.fromEntries(['map', 'world', 'art'].map((n) => [n, JSON.parse(readFileSync(new URL('../schema/' + n + '.schema.json', import.meta.url)))]));
@@ -119,6 +120,8 @@ function checkGrids(map, art, world, say) {
   for (const p of map.safePoints) { claim(p.id); known(p.level, p.id); if (!inside(p)) say('out-of-bounds', p.id, p.x + ', ' + p.y); }
   for (const s of map.shades ?? []) { claim(s.id); known(s.level, s.id); sprite(s.sprite, 'shade', s.id); if (!inside(s)) say('out-of-bounds', s.id, s.x + ', ' + s.y); }
   for (const s of map.collisionShapes ?? []) { claim(s.id); known(s.level, s.id); }
+  const asked = (map.bodies ?? []).map((b) => b.id);
+  for (const id of new Set(asked.filter((id, i) => asked.indexOf(id) !== i))) say('duplicate-id', 'bodies', id);
 }
 
 /* Junta células vizinhas, para dizer "12 células perto de 3,4" em vez de 12 linhas. */
@@ -379,5 +382,6 @@ export function checkMap(map, art, world) {
   checkPlanes(model, art, world, say);
   checkEntities(model, art, say);
   checkPlaces(model, say);
+  checkRefine(model, say);
   return {findings, model};
 }

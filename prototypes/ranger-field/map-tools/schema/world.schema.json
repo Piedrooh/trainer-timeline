@@ -33,6 +33,10 @@
         }
       }
     },
+    "bodies": {
+      "description": "Corpos que algum mapa exige além do treinador, com a medida de cada um. O validador não escolhe medida nenhuma. circle é o círculo da FIELD-D no pé; footprint é uma base retangular como a do treinador.",
+      "type": "array", "items": {"$ref": "#/$defs/body"}
+    },
     "interactionReach": {"description": "alcance entre os pés, em px", "type": "number", "minimum": 1, "maximum": 256},
     "story": {"description": "arquivo da história, relativo a este arquivo. Com ele, quests sai daqui", "type": "string"},
     "quests": {
@@ -54,6 +58,25 @@
         "stepEffect": {"description": "efeito solto a cada passo, como poeira ou respingo. Não cobre o corpo nem muda a velocidade", "$ref": "#/$defs/id"}
       },
       "allOf": [{"if": {"properties": {"cover": {"const": "foot-effect"}}}, "then": {"required": ["coverEffect"]}, "else": {"properties": {"coverEffect": false}}}]
+    },
+    "body": {
+      "type": "object", "additionalProperties": false, "required": ["id", "kind"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "note": {"type": "string"},
+        "kind": {"enum": ["circle", "footprint"]},
+        "radius": {"description": "só no circle, em px. 64 é o limite da FIELD-D", "type": "number", "minimum": 1, "maximum": 64},
+        "footprint": {
+          "description": "só no footprint, com os limites da FIELD-B",
+          "type": "object", "additionalProperties": false, "required": ["left", "right", "up", "down"],
+          "properties": {"left": {"$ref": "#/$defs/half"}, "right": {"$ref": "#/$defs/half"}, "up": {"$ref": "#/$defs/half"}, "down": {"$ref": "#/$defs/half"}}
+        },
+        "start": {
+          "description": "onde o corpo começa; sem o campo, é o start do mundo",
+          "type": "object", "additionalProperties": false, "required": ["mapId", "safePointId"], "properties": {"mapId": {"$ref": "#/$defs/id"}, "safePointId": {"$ref": "#/$defs/id"}}
+        }
+      },
+      "allOf": [{"if": {"properties": {"kind": {"const": "circle"}}}, "then": {"required": ["radius"], "properties": {"footprint": false}}, "else": {"required": ["footprint"], "properties": {"radius": false}}}]
     },
     "ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
     "quest": {

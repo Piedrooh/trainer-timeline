@@ -6,10 +6,10 @@ Não desenha nada, não anda com ninguém e não substitui a FIELD-A, B ou C.
 
 - **Branch:** `duet/ranger-field-map-tools`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Versão:** R3. A R2 (`5df200e`) corrigiu a revisão da R1, e a R3 recusa requisito que se contradiz
-- **Código e testes:** commit `9caecd4d22adb5671d71448206d62424e326d8d7` (o commit seguinte só põe este SHA no README)
+- **Versão:** R4. A R2 (`5df200e`) corrigiu a revisão da R1, a R3 (`5b54071`) recusa requisito que se contradiz, e a R4 confere os mapas pelo tamanho de corpo que cada um exige
+- **Código e testes:** commit `SHA_DO_CODIGO` (o commit seguinte só põe este SHA no README)
 - **Contrato:** seção FIELD-E de `docs/coordination/SPRINT-PARALELO-04-GEOMETRIA-MAPA-HOST.md`, na branch `coordination/pokeranch`
-- **Estudadas, só leitura:** FIELD-A-R1 `fea51fc`, FIELD-B-R2 `dcd9f3a`, FIELD-C-R1 `9ad6e07`. Nenhum código delas está aqui
+- **Estudadas, só leitura:** FIELD-A-R1 `fea51fc`, FIELD-B-R2 `dcd9f3a`, FIELD-C-R1 `9ad6e07` e, na R4, FIELD-D-R1 `bd495a2`, FIELD-G-R2 `a3a4e5d` e FIELD-H `dc54d66`. Nenhum código delas está aqui
 - **Complemento:** faixas de desenho, sombra do ator e material em três partes seguem a pesquisa F05 (`f99d60d`), registrada na coordenação em `012c18d`
 
 O contrato cita a FIELD-A em `5860553`. A R1 saiu durante esta tarefa e mudou o formato do platô, então os adaptadores seguem a R1.
@@ -40,11 +40,11 @@ Não entra: 1 erro(s), 0 alerta(s).
 - **História:** `--historia arquivo.json` traz missões, flags e a tabela `requirements`. Aceita o formato daqui ou o catálogo da STORY-B com `requirements` ao lado.
 - **Missões de fora:** `--missoes arquivo.json` aceita a definição do D01 ou o catálogo da STORY-B e confere contra o mapa.
 
-Pelo código: `loadWorld`, `withStory`, `validateWorld`, `exportRender` (A), `exportMotion` (B), `exportHost` (C), em `index.js`.
+Pelo código: `loadWorld`, `withStory`, `validateWorld`, `exportRender` (A), `exportMotion` (B), `exportHost` (C), `exportBridge` (G), em `index.js`.
 
 ## O que ele detecta
 
-São 75 tipos de problema, todos em [CODIGOS.md](CODIGOS.md), cada um com um estrago de propósito nos testes. O que foi pedido:
+São 92 tipos de problema, todos em [CODIGOS.md](CODIGOS.md), cada um com um estrago de propósito nos testes. O que foi pedido:
 
 | Pedido | Como é conferido |
 |---|---|
@@ -55,6 +55,8 @@ São 75 tipos de problema, todos em [CODIGOS.md](CODIGOS.md), cada um com um est
 | Caminho com habilidade | Soma o chão e as portas até cada alvo. Porta com habilidade no caminho, sem aviso no mapa, é alerta; aviso que não bate com o caminho é erro |
 | IDs repetidos | No mapa, entre personagens de mapas diferentes, entre missões, entre etapas da mesma missão, entre partes do mesmo objeto, e treinador com companheiro |
 | Quem é desenhado | `npc` precisa de `sprite` e não leva `parts`; `target` e `scenery` precisam de `parts` e não levam `sprite` |
+| Corpos maiores ou menores | Para cada corpo que o mapa pede: chegada, gatilho, ponto seguro, rota sem habilidade, corredor, alvo e habilidade a mais |
+| Recortes de parede | Cada um troca um sólido que existe por algo menor, convexo, sem abrir para outro andar, escada ou material com habilidade |
 | Conflito de planos | Faixa que não combina com o plano, ordem, marcador de atores, tampo fora do andar, dois planos altos na mesma célula, linha de apoio que não bate com a altura, água ou folha pintada que discorda do material |
 | Missões e história | Requisito de porta sem definição ou que se contradiz, condição com missão, etapa ou flag que não existe, alvo que não existe ou não oferece a ação, portão que só abre depois do que está atrás dele, etapa que ninguém tem |
 
@@ -81,7 +83,9 @@ O mapa:
 | `entities` | NPCs, alvos e cenário numa lista só, sempre com `role` e o ponto do pé |
 | `doors` | Gatilho, direção de entrar, chegada e destino. `requiresAbility` e `requiresSteps` são separados |
 | `safePoints` | Chão onde se fica sem habilidade nenhuma |
-| `collisionShapes` | Reservado para polígonos da FIELD-D |
+| `bodies` | Corpos que precisam passar por este mapa |
+| `refine` | Recortes de parede, que só o corpo redondo enxerga |
+| `collisionShapes` | Reservado. Nenhum módulo lê; para o círculo, use `refine` |
 
 Numa entidade, três campos falam de habilidade e cada um quer dizer uma coisa:
 
@@ -108,6 +112,50 @@ A tabela `requirements` é da história, e nenhum mapa a repete. A porta guarda 
 - O validador joga as missões no papel, com flags, capítulos e estados. `not` conta como possível, porque vale no começo; portão que se fecha depois não é simulado.
 
 `fixtures/mundo-prova/historia-prova.json` é um exemplo com duas missões e a mesma etapa nas duas.
+
+### Corpos que o mapa exige
+
+O mundo dá a medida de cada corpo, e cada mapa diz quais precisam passar por ele. **Corpo que o mapa não pede não é conferido**, então nenhuma espécie é obrigada a caber em todo vão.
+
+```json
+"bodies": [{"id": "montaria", "kind": "circle", "radius": 7}]
+```
+
+```json
+"bodies": [{"id": "montaria", "doors": ["boca-gruta"], "targets": ["placa"]}]
+```
+
+O primeiro vai no mundo, e o segundo, no mapa. O nome e o raio são exemplos: **nenhuma medida foi escolhida para ninguém**, e os raios dos testes são só de prova.
+
+- **`kind`:** `circle` é o círculo da FIELD-D no pé, de 1 a 64 px. `footprint` é uma base retangular, com os limites da FIELD-B (menos de 8 px por lado).
+- **`doors`:** sem o campo, valem todas as portas que levam a um mapa que também pede o corpo. Porta para um mapa que não pede vira alerta. Com o campo, só as listadas, e os dois lados precisam pedir.
+- **`targets`:** sem o campo, alvo que o treinador alcança e o corpo não vira alerta. Com o campo, os listados são obrigatórios, e dos outros não se fala.
+- **`start`**, no corpo: onde ele começa, quando não é no começo do mundo.
+
+Para cada corpo pedido, o validador confere:
+
+1. **Chegada e gatilho:** ele cabe na chegada e, empurrando reto, o ponto do pé toca o gatilho antes de o corpo bater. Numa quina, o círculo escorrega, como na FIELD-D.
+2. **Rota segura:** sem habilidade nenhuma, ele vai de cada ponto seguro a uma porta livre. Se entrou por uma porta livre e a volta é trancada, precisa haver outra saída livre em que ele caiba.
+3. **Corredor:** se o treinador liga dois lugares por dentro do mapa e o corpo só por fora, sai o alerta `body-path-split`.
+4. **Habilidade:** se ele só chega com uma habilidade que o treinador dispensa, sai o alerta `body-needs-ability`.
+5. **Alvos**, como dito acima.
+
+O que já está errado para o treinador sai uma vez só. `validateWorld` devolve `bodies`, com as portas e os alvos de cada corpo em cada mapa.
+
+**Um vão de exatamente dois raios não é passagem.** O círculo precisa do raio mais 1/4096 px, que é a folga da FIELD-D no contato. Uma chegada a exatos um raio da parede também é recusada aqui, embora a FIELD-G a aceite parada: afaste 1 px.
+
+### Recortes de parede
+
+`refine` tem o sentido da FIELD-G: troca uma célula `#` ou o corpo de um objeto por peças menores.
+
+```json
+"refine": [
+  {"cell": [2, 0], "shape": "corner-se"},
+  {"entityId": "arvore-sul", "pieces": [{"segment": [[177, 256], [191, 265]]}]}
+]
+```
+
+`shape` aceita as 25 peças da FIELD-D. `pieces` aceita polígono convexo ou parede fina, em px do mapa. A base retangular, a linha de interação e a FIELD-B continuam vendo o sólido inteiro.
 
 ### Faixas de desenho
 
@@ -141,7 +189,7 @@ Com `foot-effect`, folha pintada no mapa é erro, porque a perna seria coberta d
 
 ## FIELD-A, B e C
 
-[RELATORIO.md](RELATORIO.md) tem as 20 diferenças entre os três, com o que apareceu ao rodar e o que só foi lido no código. Ele é gerado com os módulos de verdade, extraídos do git pelo SHA para uma pasta temporária. As que mais importam:
+[RELATORIO.md](RELATORIO.md) tem as 21 diferenças entre os três, com o que apareceu ao rodar e o que só foi lido no código. Ele é gerado com os módulos de verdade, extraídos do git pelo SHA para uma pasta temporária. As que mais importam:
 
 1. **`requiresAbility` tem dois sentidos:** num objeto da FIELD-B o corpo some; num alvo da FIELD-C, só interage quem tem. Copiar o campo de um para o outro abriria uma parede.
 2. **Água funda no meio:** com B e C juntas, dá para pegar um alvo na outra margem. É o furo que o Dot já fechou no adaptador dele. O validador avisa antes.
@@ -159,41 +207,55 @@ Quando algo do mapa não cabe num dos módulos, a saída traz o motivo em `issue
 node --test "prototypes/ranger-field/map-tools/tests/*.test.js"
 ```
 
-Resultado em 1 de janeiro de 2027, com Node 22: **204 testes, 204 passaram, nenhum pulado**. Os 198 da R2 estão entre eles, sem mudança.
+Resultado em 1 de janeiro de 2027, com Node 22: **263 testes, 263 passaram, nenhum pulado**. Os 204 da R3 estão entre eles, sem mudança.
 
 | Arquivo | O que prova |
 |---|---|
 | `defeitos.test.js` | O mundo de prova passa limpo; cada estrago dá exatamente os códigos esperados, nem um a mais; todo código tem estrago; mais de mil campos trocados por lixo não derrubam o validador |
 | `regras.test.js` | Casos válidos que um validador apressado recusaria, as contas de geometria e os schemas |
 | `bordas.test.js` | O último pixel, o vão justo, os quatro lados, o alcance exato |
-| `saidas.test.js` | As três saídas, o que não cabe nelas, a linha de comando e arquivos ruins |
+| `saidas.test.js` | As saídas para A, B e C, o que não cabe nelas, a linha de comando e arquivos ruins |
 | `r2.test.js` | As regressões da R2: gatilho inteiro, IDs, desenho, caminho com habilidade e história, com a FIELD-B e a STORY-C de verdade |
 | `r3.test.js` | Requisito que se contradiz: recusado aqui e nunca aberto pela STORY-C, em todos os estados de uma missão, uma etapa e uma flag |
+| `r4.test.js` | Corpos e recortes: quem pede e quem não pede, corredores no limite, quinas, peças e a saída para a FIELD-G |
+| `r4-ponte.test.js` | As comparações com a FIELD-G, a FIELD-B e a FIELD-D de verdade |
 | `compat.test.js` | O mesmo mapa nas FIELD-A, B e C de verdade, e 40 mundos sorteados comparados com a FIELD-B célula por célula |
 
 O `compat.test.js` lê os três módulos do git. Se os commits não estiverem no clone, ele os busca no `origin`; sem rede, esses testes são pulados e dizem isso.
 
-**O quanto os testes percebem (medido na R1):** troquei sinais e condições do próprio código, uma de cada vez, em 408 lugares de alcance, geometria, mapa e saídas. Os testes pegaram 313. Dos 95 que passaram, acrescentei teste para os que mostravam falta de verdade (área alcançada pela metade, miolo da água, chegada e sombra fora do mapa, papéis de alvo). O resto é quase todo limite de laço e tolerância, que não muda a resposta, mas não revisei um a um. A parte menos coberta é o alerta de beirada de platô sem paredão (`ledge-without-face`). Na R2 fiz o mesmo em 82 lugares do código novo: 65 foram pegos, e cobri depois os que mostravam falta de teste.
+**O quanto os testes percebem (medido na R1):** troquei sinais e condições do próprio código, uma de cada vez, em 408 lugares de alcance, geometria, mapa e saídas. Os testes pegaram 313. Dos 95 que passaram, acrescentei teste para os que mostravam falta de verdade (área alcançada pela metade, miolo da água, chegada e sombra fora do mapa, papéis de alvo). O resto é quase todo limite de laço e tolerância, que não muda a resposta, mas não revisei um a um. A parte menos coberta é o alerta de beirada de platô sem paredão (`ledge-without-face`). Na R2 fiz o mesmo em 82 lugares do código novo: 65 foram pegos, e cobri depois os que mostravam falta de teste. Na R4, em 252 lugares do código dos corpos e dos recortes: 198 pegos, e mais um caso real coberto depois. O resto é, pela leitura, limite de laço, tolerância ou conta repetida.
 
 **Não testado:** navegador, celular, desenho de verdade (a FIELD-A monta a fila, mas nenhum pixel é pintado aqui), UI, D01 e STORY-B rodando, o host da STORY-C inteiro (só a leitura das tabelas dela roda aqui), o adaptador de interação do Dot, e qualquer mapa real. Nada foi comparado com os jogos Ranger.
 
-## Polígonos da FIELD-D
+## FIELD-G, FIELD-D e FIELD-H
+
+`exportBridge` entrega à FIELD-G os perfis (`profiles`), os recortes (`refine`) e em que mapas cada corpo foi pedido (`mapsOf`). Os mapas são os da saída para a FIELD-B. Na linha de comando, `field-g.json` sai quando algum mapa fala de corpos ou recortes, ou com `--para g`.
+
+**As respostas batem.** O validador faz a conta por conta própria, e os testes andam com a ponte de verdade por cada trecho da mesma malha:
+
+| Comparação | Quanto | Diferenças |
+|---|---|---|
+| Chão alcançado no mundo de prova, raios 3, 5 e 7, sem e com habilidade | 426.024 pontos | nenhuma |
+| Chão em 24 mapas sorteados com 413 recortes, raios 3,5, 6 e 9 | 2.035.910 pontos | nenhuma |
+| Recorte aceito ou recusado | 465 | nenhuma, e o motivo é o mesmo |
+| Chegada e gatilho de portas sorteadas, cinco raios | 9.565 | em 189 a chegada está a exatos um raio da parede, e só o validador recusa; em 1, raspando o canto do gatilho, também |
+
+Nenhuma porta ou passagem que a FIELD-G recusa foi aprovada. As linhas dos mapas e das portas sorteadas vêm de uma rodada à parte; uma amostra delas fica nos testes.
+
+O que continua sendo escolha de quem monta o mundo, e não deste validador:
+
+- **Que raio cada um usa.** A FIELD-H sabe a largura de cada espécie, e a base 10 × 6 segue sendo o padrão.
+- **Encaixar o círculo na FIELD-B.** A proposta está na FIELD-G, para uma branch de integração.
+- **Portas de fora da lista.** `validate()` da FIELD-G e a FIELD-B olham todas as portas dos mapas que recebem. Com `doors`, a saída avisa `every-door`.
+- **Toque.** Com raio de 8 px ou mais, o toque não entra em corredor de uma ou duas células, e a saída avisa `tap-needs-room`.
 
 Os polígonos daqui são escritos por nós. Não são os de Guardian nem os de Almia, e um não serve de modelo para o outro: a F05 não localizou a geometria das paredes parciais de Guardian, e a tabela de formas de Almia não pode ser reaproveitada nele. O validador não traduz nenhuma das duas.
-
-`collisionShapes` já é conferido: convexo, dentro do mapa, andar que existe. A FIELD-B-R2 não lê polígono, então hoje o validador também exige que a grade cubra o polígono (`shape-not-covered`).
-
-Conferi à parte, com a FIELD-D em `bd495a2`, que a conversão para o `createWorld` dela é direta: cada ponto `[x, y]` vira `{x, y}`, `mask` vira bits em `groups`, `level` é igual e `#` vira a peça `full`. Chegadas e pontos seguros dos dois mapas cabem com raio 5 e com raio 7. Para adotar o círculo faltam:
-
-- um perfil de corpo com raio no mundo, além da base retangular;
-- as peças de célula dela (meia, triângulo, cunha) na grade de colisão, que hoje só tem `#` e `.`;
-- refazer a conta de alcance com o raio, porque passagens de 14 px deixam de servir.
 
 ## Pontos do contrato para o Dot decidir
 
 1. **FIELD-A:** o contrato foi escrito com a R1 ainda aberta. Usei a R1 `fea51fc`.
 2. **"Posição de quest em água funda sem política":** a política é `requiresAbility` igual à habilidade do material. Para quem só conversa, `expectsAbilities` basta, porque dá para falar da margem.
-3. **"Inacessível pelo perfil esperado":** o perfil é a base do pé do treinador mais as habilidades que o alvo declara. Outros corpos, como Pokémon grandes, não são conferidos.
+3. **"Inacessível pelo perfil esperado":** o perfil é a base do pé do treinador mais as habilidades que o alvo declara. Desde a R4, outros corpos entram quando o mapa os pede em `bodies`.
 4. **Faixa `sorted`:** a F05 não tem uma faixa assim. Ela existe porque a FIELD-A põe tampo, paredão e folhas na mesma fila dos atores. Se a FIELD-A passar a usar as faixas da F05, platôs precisam de outra solução, provavelmente um grupo de planos por andar, que o formato já aceita.
 
 Já decididos pelo Dot: a FIELD-A desenhará o efeito preso ao pé, e a tabela de requisitos mora na história.
@@ -209,6 +271,8 @@ Já decididos pelo Dot: a FIELD-A desenhará o efeito preso ao pé, e a tabela d
 - **NPC conta como parado:** o corpo dele entra na conta onde está no arquivo. Rotina e movimento não são simulados.
 - **Quem está no mapa:** o validador conta todas as entidades como presentes. No host da STORY-C, pessoas e objetos aparecem conforme a história (`scenes`), e isso não é conferido aqui.
 - **Toque e direcional:** em passagem estreita fora da malha, feita por corpos de objetos, o validador pode achar caminho onde o toque da FIELD-B não acha, porque ela anda pelo centro das células. Com o direcional dá para passar. Um vão do tamanho exato do pé pode contar como passagem, e na prática é justo demais.
+- **Corpos sozinhos no mapa:** o corpo pedido não divide espaço com o treinador nem com outro corpo, e as missões são jogadas no papel só com o treinador. A recuperação de posição é da FIELD-G.
+- **Encosta muito justa:** numa passagem diagonal entre recortes com menos de 1 ou 2 px de sobra, a malha pode não achar o caminho. O erro é para o lado de recusar.
 - **Gatilho sobre parede:** o andar conta também nas células sólidas debaixo do gatilho. Encurtar o gatilho resolve.
 - **Portas de história contam como abertas** ao calcular as habilidades do caminho. O caminho das missões é conferido à parte, com os portões abrindo conforme as etapas saem.
 - **Nada é adivinhado:** letra sem legenda é erro. Não há tradução de códigos, prioridades ou planos dos jogos.
@@ -223,6 +287,6 @@ Tudo foi escrito nesta tarefa. Os mapas são sintéticos e o catálogo só tem n
 
 - `cli.js`, `index.js`: uso pela linha de comando e pelo código.
 - `schema/`: o formato. `src/schema.js` lê esses arquivos; não há segunda cópia das regras.
-- `src/codes.js`: a lista de problemas. `check-map.js` (um mapa), `check-world.js` (portas, alcance e missões), `reach.js` (aonde o pé chega), `model.js`, `geometry.js`.
-- `src/export.js`: as três saídas. `compat.js`, `study.js`, `report.js`: a comparação com os módulos de verdade.
+- `src/codes.js`: a lista de problemas. `check-map.js` (um mapa), `check-world.js` (portas, alcance e missões), `reach.js` (aonde o pé chega), `check-bodies.js` (os corpos pedidos), `refine.js` (os recortes), `model.js`, `geometry.js`.
+- `src/export.js`: as quatro saídas. `compat.js`, `study.js`, `report.js`: a comparação com os módulos de verdade.
 - `fixtures/`: o mundo de prova, `defeitos.js` (os estragos) e `sorteio.js` (mundos sorteados).

@@ -3,7 +3,7 @@
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {exportHost, exportMotion, exportRender, loadWorld, LoadError, questsFrom, validateWorld, withStory} from './index.js';
+import {exportBridge, exportHost, exportMotion, exportRender, loadWorld, LoadError, questsFrom, validateWorld, withStory} from './index.js';
 import {readJson} from './src/load.js';
 
 const HELP = `Uso: node cli.js <comando> <mundo.json> [opções]
@@ -13,9 +13,9 @@ const HELP = `Uso: node cli.js <comando> <mundo.json> [opções]
                 --estrito         alerta também reprova
                 --missoes <arq>   usa as missões de uma definição do D01 ou de um catálogo da STORY-B
                 --historia <arq>  usa missões, flags e requirements de um arquivo de história
-  exportar    grava os dados para as FIELD-A, B e C; recusa mundo com erro
+  exportar    grava os dados para as FIELD-A, B, C e G; recusa mundo com erro
                 --saida <pasta>   onde gravar (obrigatório)
-                --para a|b|c      só uma das saídas
+                --para a|b|c|g    só uma das saídas
   relatorio   roda o mundo nas FIELD-A, B e C de verdade, lidas do git pelo SHA
                 --saida <arq>     grava o Markdown em vez de mostrar
   codigos     a lista de tudo que o validador detecta (não pede mundo)
@@ -77,13 +77,15 @@ export async function main(argv, print = console.log) {
   if (command === 'exportar') {
     const {file, options} = parse(rest, {saida: true, para: true});
     if (!options.saida) throw new UsageError('diga a pasta em --saida');
-    const makers = {a: ['field-a.json', exportRender], b: ['field-b.json', exportMotion], c: ['field-c.json', exportHost]};
-    if (options.para && !Object.hasOwn(makers, options.para)) throw new UsageError('--para aceita a, b ou c');
+    const makers = {a: ['field-a.json', exportRender], b: ['field-b.json', exportMotion], c: ['field-c.json', exportHost], g: ['field-g.json', exportBridge]};
+    if (options.para && !Object.hasOwn(makers, options.para)) throw new UsageError('--para aceita a, b, c ou g');
     const bundle = loadWorld(file);
     const result = validateWorld(bundle);
     if (!result.ok) { printFindings(result, print); return 1; }
     mkdirSync(resolve(options.saida), {recursive: true});
-    for (const key of options.para ? [options.para] : Object.keys(makers)) {
+    /* A da FIELD-G só existe quando algum mapa fala de corpos ou recortes, ou quando alguém pede. */
+    const forBodies = bundle.world.bodies?.length || bundle.maps.some((m) => m.refine?.length);
+    for (const key of options.para ? [options.para] : Object.keys(makers).filter((k) => k !== 'g' || forBodies)) {
       const [name, make] = makers[key];
       const data = make(bundle);
       writeFileSync(join(resolve(options.saida), name), JSON.stringify(data) + '\n');
@@ -98,15 +100,17 @@ export async function main(argv, print = console.log) {
     const bundle = loadWorld(file);
     const result = validateWorld(bundle);
     if (!result.ok) { printFindings(result, print); return 1; }
-    const [{openStudy}, {crossCheck, differences, escapes, storyCheck}, {reportMarkdown}, {DEFECTS}] = await Promise.all([import('./src/study.js'), import('./src/compat.js'), import('./src/report.js'), import('./fixtures/defeitos.js')]);
+    const [{openStudy}, {bodyCheck, crossCheck, differences, escapes, storyCheck}, {reportMarkdown}, {DEFECTS, ask}] = await Promise.all([import('./src/study.js'), import('./src/compat.js'), import('./src/report.js'), import('./fixtures/defeitos.js')]);
     const study = await openStudy();
     /* As diferenças e os estragos usam sempre o mundo de prova, que tem um exemplo de cada caso. */
     const proof = () => loadWorld(fileURLToPath(new URL('./fixtures/mundo-prova/mundo.json', import.meta.url)));
     const channel = proof();
     DEFECTS.find((d) => d.codes.includes('reach-across-gate') && d.codes.includes('target-needs-ability') && !d.codes.includes('target-in-gated-material')).change(channel);
-    const checks = [...crossCheck(bundle, study), storyCheck(study.s)];
+    /* Três raios de prova no mundo de prova. Nenhum é de personagem nenhum. */
+    const sized = [3, 5, 7].map((radius) => { const b = proof(); ask(b, radius); return b; });
+    const checks = [...crossCheck(bundle, study), bodyCheck(sized, study), storyCheck(study.s)];
     const text = reportMarkdown({worldId: bundle.world.id, checks, rows: differences(proof(), study, channel), missed: escapes(DEFECTS, proof, study),
-      issues: [exportRender(bundle), exportMotion(bundle), exportHost(bundle)].flatMap((e) => e.issues)});
+      issues: [exportRender(bundle), exportMotion(bundle), exportHost(bundle), exportBridge(bundle)].flatMap((e) => e.issues)});
     if (options.saida) { writeFileSync(resolve(options.saida), text); print('gravado em ' + options.saida); } else print(text);
     return checks.every((c) => c.ok) ? 0 : 1;
   }

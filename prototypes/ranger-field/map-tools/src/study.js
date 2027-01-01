@@ -1,4 +1,4 @@
-/* Lê FIELD-A, B, C e a STORY-C do git, pelo SHA, para uma pasta temporária que some no fim. Nada delas fica nesta branch. */
+/* Lê FIELD-A, B, C, D, G e a STORY-C do git, pelo SHA, para uma pasta temporária que some no fim. Nada delas fica nesta branch. */
 import {execFileSync} from 'node:child_process';
 import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -19,7 +19,7 @@ async function bring(git, sha) {
   }
 }
 
-/* Devolve {a, b, c, s}: os módulos e as fixtures próprias de cada um. Lança se o commit não estiver ao alcance. */
+/* Devolve {a, b, c, d, g, s}: os módulos e as fixtures próprias de cada um. Lança se o commit não estiver ao alcance. */
 export async function openStudy() {
   const git = (...args) => execFileSync('git', args, {cwd: here, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe']});
   const root = git('rev-parse', '--show-toplevel').toString().trim();
@@ -38,6 +38,9 @@ export async function openStudy() {
     a: {...await load('a', 'index.js'), fixture: json('a', 'fixtures/campo-prova.json')},
     b: {...await load('b', 'index.js'), fixture: json('b', 'fixtures/campo-prova.json')},
     c: {...await load('c', 'index.js'), ...await load('c', 'src/proximity.js'), ...await load('c', 'src/gate.js'), ...await load('c', 'mocks/world.js')},
+    d: await load('d', 'index.js'),
+    /* A ponte pede moveBody e overlapsSolid, que a FIELD-B-R2 ainda não exporta no index dela. */
+    g: {...await load('g', 'index.js'), motion: {...await load('b', 'index.js'), ...await load('b', 'src/collision.js')}},
     s: {...await load('s', 'src/script.js'), ...await load('s', 'content/teste.js'), catalog: json('s', 'fixtures/campanha-host.json')}
   };
 }

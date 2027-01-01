@@ -5,7 +5,7 @@ import {inBox, toBox} from './model.js';
 import {createReach} from './reach.js';
 import {checkGate, checkQuestIds, checkReferences, createProgress, questsOf} from './story.js';
 
-const gated = (d) => !!d.requiresAbility || !!d.requiresSteps;
+export const gated = (d) => !!d.requiresAbility || !!d.requiresSteps;
 const isTarget = (e) => e.role !== 'scenery' && e.interactions?.length > 0;
 
 /* places: Map de id → {map, model, reach}, só com mapas legíveis. */

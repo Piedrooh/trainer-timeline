@@ -9,6 +9,8 @@ export const TARGETS = Object.freeze({
   a: Object.freeze({name: 'FIELD-A-R1', sha: 'fea51fc9676c3e990edfab9708af413e5ede926a', path: 'prototypes/ranger-field/render'}),
   b: Object.freeze({name: 'FIELD-B-R2', sha: 'dcd9f3a7be309682d9efd9efe8f80d5889278ecb', path: 'prototypes/ranger-field/motion'}),
   c: Object.freeze({name: 'FIELD-C-R1', sha: '9ad6e07dcaa1a7cecba9b82d3b9e16128dcd256a', path: 'prototypes/ranger-field/host'}),
+  d: Object.freeze({name: 'FIELD-D-R1', sha: 'bd495a21366ce64e801298065b560247c5d8a986', path: 'prototypes/ranger-field/geometry'}),
+  g: Object.freeze({name: 'FIELD-G-R2', sha: 'a3a4e5d7d350bee50cc7ca9b4577f879e5d6e1cb', path: 'prototypes/ranger-field/geometry-bridge'}),
   s: Object.freeze({name: 'STORY-C-R1', sha: 'c4933aa638b08861f5773a60bd09fd3a5e752739', path: 'prototypes/story/host'})
 });
 
@@ -136,6 +138,31 @@ export function exportHost({world, maps, story}) {
     };
   });
   return {maps: out, roles, interactionReach: world.interactionReach, quests: copy(questsOf({world, story})), issues};
+}
+
+/* ---- FIELD-G: corpos e recortes ----
+   profiles é o `profile` de cada corpo, refine é o parâmetro de mesmo nome da ponte, e mapsOf diz em que mapas cada corpo foi pedido.
+   Os mapas em si são os da saída para a FIELD-B. */
+export function exportBridge({world, maps}) {
+  const issues = [];
+  const spot = ([x, y]) => ({x, y});
+  const bodies = world.bodies ?? [];
+  const asks = (id) => maps.filter((m) => m.bodies?.some((b) => b.id === id));
+  for (const b of bodies) {
+    for (const m of asks(b.id).filter((q) => q.bodies.find((a) => a.id === b.id).doors)) issues.push({target: 'g', code: 'every-door', mapId: m.id, where: b.id, message: 'validate() da ponte e a FIELD-B conferem todas as portas dos mapas que recebem, e não só as que este corpo usa'});
+    if (b.kind === 'circle' && b.radius >= CELL / 2) issues.push({target: 'g', code: 'tap-needs-room', mapId: null, where: b.id, message: 'com raio de 8 px ou mais, o toque não entra em corredor de uma ou duas células; com o direcional entra onde o corpo cabe'});
+  }
+  for (const m of maps) if (m.refine?.length) issues.push({target: 'g', code: 'whole-solid-for-others', mapId: m.id, where: null, message: 'recorte só existe para o corpo redondo; a base retangular e a linha de interação continuam vendo o sólido inteiro'});
+  return {
+    maps: maps.map((m) => ({id: m.id})),
+    profiles: Object.fromEntries(bodies.map((b) => [b.id, pick(b, ['kind', 'radius', 'footprint'])].map(copy))),
+    mapsOf: Object.fromEntries(bodies.map((b) => [b.id, asks(b.id).map((m) => m.id)])),
+    refine: Object.fromEntries(maps.filter((m) => m.refine?.length).map((m) => [m.id, m.refine.map((r) => ({
+      ...(r.cell ? {cell: [...r.cell]} : {objectId: r.entityId}),
+      ...(r.shape ? {shape: r.shape} : {pieces: r.pieces.map((p) => (p.points ? {points: p.points.map(spot)} : {segment: p.segment.map(spot)}))})
+    }))])),
+    issues
+  };
 }
 
 /* Atlas de mentira com as medidas do catálogo, para a FIELD-A conferir o mapa sem nenhuma imagem. Não serve para desenhar. */

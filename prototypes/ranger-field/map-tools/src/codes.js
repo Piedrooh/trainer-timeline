@@ -35,6 +35,11 @@ export const CODES = Object.freeze({
   'shape-invalid': c(P, E, 'Polígono de colisão inválido', 'Use um polígono convexo, com área, dentro do mapa e com pontos em sentido constante.'),
   'shape-not-covered': c(P, E, 'Polígono em célula livre: a FIELD-B-R2 deixaria passar', 'Enquanto a física só lê a grade, marque a célula como sólida.'),
 
+  'refine-target': c(P, E, 'Recorte de algo que não é sólido parado, ou repetido', 'Recorte uma célula sólida (#) ou um objeto com solid, uma vez só.'),
+  'refine-outside': c(P, E, 'Recorte que sai do sólido que ele substitui', 'A peça só pode tirar parede, nunca pôr onde não havia.'),
+  'refine-level': c(P, E, 'Recorte que abre para outro andar ou para uma escada', 'Feche esse lado da peça: ali não há beirada que segure ninguém.'),
+  'refine-gated': c(P, E, 'Recorte em célula de material que pede habilidade', 'Troque o material da célula ou deixe a parede inteira.'),
+
   /* ---- planos, altitude e material pintado ---- */
   'actor-marker': c(D, E, 'Grupo sem marcador de atores, ou com mais de um', 'Um grupo com andares tem exatamente um plano actors; um grupo só de cenário não tem nenhum.'),
   'plane-band': c(D, E, 'Faixa que não combina com o papel do plano', 'ground vai em backdrop, base, detail-low ou detail-high; strips, face e surface em sorted; foreground em over.'),
@@ -78,6 +83,21 @@ export const CODES = Object.freeze({
   'safe-point-blocked': c(P, E, 'Ponto seguro onde o pé não cabe sem habilidade', 'Mova o ponto para chão livre.'),
   'safe-point-isolated': c(P, E, 'Ponto seguro sem saída a pé', 'Ligue o trecho ao chão principal ou a uma porta livre.'),
   'no-safe-point': c(D, A, 'Mapa sem ponto seguro', 'Declare um: sem ele, a física usa o maior chão do mapa.'),
+
+  /* ---- corpos que o mapa exige ---- */
+  'body-ref': c(F, E, 'Pedido de corpo com ID que não existe', 'Declare o corpo em bodies, no mundo, ou corrija a porta, o alvo ou o começo.'),
+  'body-arrival-blocked': c(P, E, 'Chegada onde o corpo exigido não cabe', 'Afaste a chegada da parede ou use um corpo menor.'),
+  'body-door-unusable': c(P, E, 'Porta que o corpo exigido não abre', 'Empurrando reto da chegada, o ponto do pé precisa tocar o gatilho antes de o corpo bater. Aprofunde o gatilho ou alargue o vão.'),
+  'body-door-unreachable': c(P, E, 'Porta aonde o corpo exigido não chega', 'Alargue o caminho até ela, ou liste em doors só as portas deste corpo.'),
+  'body-door-one-sided': c(D, E, 'Porta pedida para um corpo só de um lado', 'Peça o mesmo corpo e a porta de volta no outro mapa.'),
+  'body-door-skipped': c(D, A, 'Porta que leva a um mapa que não pede o corpo', 'Peça o corpo lá também, ou liste em doors só as portas dele.'),
+  'body-safe-point-blocked': c(P, E, 'Ponto seguro onde o corpo exigido não cabe', 'Mova o ponto para um lugar mais aberto.'),
+  'body-route-broken': c(P, E, 'Corpo exigido sem rota segura', 'Sem habilidade nenhuma, ele precisa ir do ponto seguro a uma porta livre, e voltar de onde entrou.'),
+  'body-map-unreachable': c(P, E, 'Mapa que exige um corpo que não chega até ele', 'Peça o corpo nos mapas do caminho ou diga onde ele começa em start.'),
+  'body-target-unreachable': c(P, E, 'Alvo pedido para o corpo, e ele não alcança', 'Abra espaço em volta do alvo ou tire-o de targets.'),
+  'body-target-missed': c(D, A, 'Alvos que o treinador alcança e o corpo exigido não', 'Abra espaço, ou liste em targets só os alvos que este corpo precisa alcançar.'),
+  'body-path-split': c(D, A, 'Passagem em que o treinador cabe e o corpo exigido não', 'Alargue a passagem, se ela for para ele. Por dentro do mapa, os dois lugares ficam separados.'),
+  'body-needs-ability': c(P, A, 'Corpo exigido que só chega com uma habilidade que o treinador dispensa', 'Alargue o caminho seco, ou declare em expectsAbilities que é de propósito.'),
 
   /* ---- mundo e missões ---- */
   'start-missing': c(P, E, 'Começo do jogo num mapa ou ponto que não existe', 'Aponte start para um ponto seguro.'),

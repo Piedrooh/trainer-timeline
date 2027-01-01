@@ -2,7 +2,7 @@
 
 Gerado por `node cli.js codigos`. Erro barra o mapa; alerta pede que alguém olhe.
 
-## formato (14)
+## formato (15)
 
 O arquivo não está no formato. Enquanto houver um destes, o resto do mapa não é lido.
 
@@ -22,8 +22,9 @@ O arquivo não está no formato. Enquanto houver um destes, o resto do mapa não
 | `out-of-bounds` | erro | Posição ou retângulo fora do mapa | O mapa vai de 0 até width e height, sem incluir o fim. |
 | `unknown-art` | erro | Tile, sprite ou efeito que não existe no catálogo, ou de outro tipo | Use um nome do catálogo de arte. |
 | `unknown-ability` | erro | Habilidade que o mundo não declara | Declare em abilities ou corrija o nome. |
+| `body-ref` | erro | Pedido de corpo com ID que não existe | Declare o corpo em bodies, no mundo, ou corrija a porta, o alvo ou o começo. |
 
-## fisica (34)
+## fisica (46)
 
 A física ou o host se comportariam errado.
 
@@ -37,6 +38,10 @@ A física ou o host se comportariam errado.
 | `deep-water-without-access` | erro | Água funda sem regra de acesso | Declare access.deepWater. |
 | `shape-invalid` | erro | Polígono de colisão inválido | Use um polígono convexo, com área, dentro do mapa e com pontos em sentido constante. |
 | `shape-not-covered` | erro | Polígono em célula livre: a FIELD-B-R2 deixaria passar | Enquanto a física só lê a grade, marque a célula como sólida. |
+| `refine-target` | erro | Recorte de algo que não é sólido parado, ou repetido | Recorte uma célula sólida (#) ou um objeto com solid, uma vez só. |
+| `refine-outside` | erro | Recorte que sai do sólido que ele substitui | A peça só pode tirar parede, nunca pôr onde não havia. |
+| `refine-level` | erro | Recorte que abre para outro andar ou para uma escada | Feche esse lado da peça: ali não há beirada que segure ninguém. |
+| `refine-gated` | erro | Recorte em célula de material que pede habilidade | Troque o material da célula ou deixe a parede inteira. |
 | `entity-level` | erro | Andar anotado diferente do andar do chão | O host e a física recusam o alvo. Corrija o level ou o lugar. |
 | `entity-in-wall` | erro | Alvo dentro de parede ou de outro corpo | Ponha o pé do alvo em chão livre ou dentro do próprio solid. |
 | `body-away-from-foot` | erro | Corpo do alvo longe do pé dele | O pé precisa estar dentro do solid; senão o próprio corpo barra a interação. |
@@ -54,6 +59,14 @@ A física ou o host se comportariam errado.
 | `door-unreachable` | erro | Porta aonde não se chega | Abra um caminho até o gatilho. |
 | `safe-point-blocked` | erro | Ponto seguro onde o pé não cabe sem habilidade | Mova o ponto para chão livre. |
 | `safe-point-isolated` | erro | Ponto seguro sem saída a pé | Ligue o trecho ao chão principal ou a uma porta livre. |
+| `body-arrival-blocked` | erro | Chegada onde o corpo exigido não cabe | Afaste a chegada da parede ou use um corpo menor. |
+| `body-door-unusable` | erro | Porta que o corpo exigido não abre | Empurrando reto da chegada, o ponto do pé precisa tocar o gatilho antes de o corpo bater. Aprofunde o gatilho ou alargue o vão. |
+| `body-door-unreachable` | erro | Porta aonde o corpo exigido não chega | Alargue o caminho até ela, ou liste em doors só as portas deste corpo. |
+| `body-safe-point-blocked` | erro | Ponto seguro onde o corpo exigido não cabe | Mova o ponto para um lugar mais aberto. |
+| `body-route-broken` | erro | Corpo exigido sem rota segura | Sem habilidade nenhuma, ele precisa ir do ponto seguro a uma porta livre, e voltar de onde entrou. |
+| `body-map-unreachable` | erro | Mapa que exige um corpo que não chega até ele | Peça o corpo nos mapas do caminho ou diga onde ele começa em start. |
+| `body-target-unreachable` | erro | Alvo pedido para o corpo, e ele não alcança | Abra espaço em volta do alvo ou tire-o de targets. |
+| `body-needs-ability` | alerta | Corpo exigido que só chega com uma habilidade que o treinador dispensa | Alargue o caminho seco, ou declare em expectsAbilities que é de propósito. |
 | `start-missing` | erro | Começo do jogo num mapa ou ponto que não existe | Aponte start para um ponto seguro. |
 | `map-unreachable` | erro | Mapa aonde nenhuma porta leva | Ligue o mapa ao começo. |
 | `quest-target-missing` | erro | Missão aponta para alvo ou mapa que não existe | Corrija o ID na missão ou ponha o alvo no mapa. |
@@ -64,7 +77,7 @@ A física ou o host se comportariam errado.
 | `requirement-ref` | erro | Condição da história malformada ou com ID que não existe | Use {flagId}, {questId}, {questId, stepId} ou {questId, status}, com IDs que a história declara. |
 | `requirement-impossible` | erro | Requisito que se contradiz: a porta nunca abre | As condições de uma lista valem todas juntas. Tire a que nega a outra, ou separe em dois nomes. |
 
-## editorial (27)
+## editorial (31)
 
 Os módulos aceitariam, mas o mapa diz duas coisas diferentes ou ficou pela metade.
 
@@ -92,6 +105,10 @@ Os módulos aceitariam, mas o mapa diz duas coisas diferentes ou ficou pela meta
 | `entity-state` | erro | Peça que depende de estado sem estado inicial | Declare state com um dos valores usados em when. |
 | `door-entity` | erro | Porta ligada a um objeto que não existe | Corrija entityId. |
 | `no-safe-point` | alerta | Mapa sem ponto seguro | Declare um: sem ele, a física usa o maior chão do mapa. |
+| `body-door-one-sided` | erro | Porta pedida para um corpo só de um lado | Peça o mesmo corpo e a porta de volta no outro mapa. |
+| `body-door-skipped` | alerta | Porta que leva a um mapa que não pede o corpo | Peça o corpo lá também, ou liste em doors só as portas dele. |
+| `body-target-missed` | alerta | Alvos que o treinador alcança e o corpo exigido não | Abra espaço, ou liste em targets só os alvos que este corpo precisa alcançar. |
+| `body-path-split` | alerta | Passagem em que o treinador cabe e o corpo exigido não | Alargue a passagem, se ela for para ele. Por dentro do mapa, os dois lugares ficam separados. |
 | `unreachable-area` | alerta | Chão livre aonde ninguém chega | Feche a área ou abra um caminho. |
 | `id-in-two-maps` | alerta | O mesmo ID de alvo em dois mapas | O host guarda o tipo de botão só pelo ID. Use IDs diferentes. |
 | `ambiguous-step` | erro | Porta pede etapa que existe em mais de uma missão | O nome sozinho não diz de qual missão é. Diga na tabela requirements da história. |
