@@ -309,3 +309,7 @@ A pedido de Midas: [CON-19 — Main Story & Side Quests](CON-19-MAIN-STORY-SIDE-
 
 ### Sprint paralelo 05 — 01/01 14h54 BRT
 [Contrato micro de movimentação local e diário](SPRINT-RANCH-MICRO-05.md), fundamentado em F06 e auditoria real de tools/tt.js/ranch-v3-engine.js. Campo V2 já integrado tecnicamente (2827 frames, duas quests) sem navegador/arte final. MICRO-A scheduler+índice; MICRO-B navegação compartilhada/seguidores; STORY-D interface do diário multiquest; Fable F07 pesquisa combate Guardian/raids. Preservar macro BHVV3, Natures, 13 habitats, origem/atividade/contas/população sem cap, e não migrar engine publicada até prova visual/funcional e aprovação do Midas. FIELD-E segue independente. 
+
+
+### Sprint paralelo 06 — 01/01 15h15 BRT
+[Contrato das sete frentes adicionais](SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md): FIELD-F efeitos/planos, FIELD-G ponte geométrica B/D, FIELD-H perfis de atores, EXP-ART-01 concept regional privado; DECOR-01, CLASSIC-01, TRAIN-01 em paralelo. Midas pediu todas as frentes não conflitantes. [Sala compartilhada de coordenação #4](https://github.com/Piedrooh/trainer-timeline/issues/4): entregas, decisões e perguntas assíncronas, sempre respeitando branches/contratos, sem dados privados, merge ou deploy. Acompanhamento do Dot por polling (não acorda outros agentes automaticamente). Mantém FIELD-E-R2, MICRO-A/B, STORY-D e F07 sem duplicar.
