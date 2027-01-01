@@ -133,10 +133,10 @@ Registro em 31/12/2026, ampliado em 01/01/2027. O mantenedor pediu o planejament
 
 | ID | Tarefa | Status | Responsável / branch | Próximo marco |
 | --- | --- | --- | --- | --- |
-| CON-04 | Quests | Pesquisa/concept em conjunto com CON-07 | A combinar | Aprovar arco interligado, tipos de quests, mural e recompensas. |
+| CON-04 | Quests | Concept 01 em revisão, junto com CON-07 | Dot/Codex (concept apenas) | [Concept 01 — O Arquivo das Três Relíquias](CON-04-07-ARQUIVO-TRES-RELIQUIAS.md): revisar fluxo de NPC/Mural, acompanhamento, objetivos e campanha. |
 | CON-05 | Torneios com bots | Concept a definir | A combinar | Comparar estratégia competitiva/treinamento e dificuldade. |
 | CON-06 | Batalhas online / modo VS | Concept a definir | A combinar | Aprovar experiência e requisitos de sincronização/segurança. |
-| CON-07 | Mais exploração / dungeons | Prioridade atual: pesquisa e concept | Dot/Codex | [Rede de Aventuras](CON-04-07-11-12-REDE-DE-AVENTURAS.md): pesquisa concluída, validar primeiro arco com o mantenedor. Primeiras prévias rejeitadas; sem publish. |
+| CON-07 | Mais exploração / dungeons | Prioridade atual: pesquisa e concept | Dot/Codex | [Rede de Aventuras](CON-04-07-11-12-REDE-DE-AVENTURAS.md): pesquisa concluída; [Concept 01 — O Arquivo das Três Relíquias](CON-04-07-ARQUIVO-TRES-RELIQUIAS.md) entregue para revisão. Primeiras prévias rejeitadas; sem publish. |
 | CON-08 | Breeding | Concept a definir | A combinar | Aprovar compatibilidade, consentimento e destino do ovo. |
 | CON-09 | Batalha clássica | Concept a definir | A combinar | Aprovar formato por turnos e regras competitivas. |
 | CON-10 | Torneios online | Concept a definir | A combinar | Aprovar chave, formato de competição e requisitos online. |
@@ -154,3 +154,8 @@ Registro em 31/12/2026, ampliado em 01/01/2027. O mantenedor pediu o planejament
 3. Atualizar nesta fila o status (concept, aprovado, em implementação, revisão, teste, publicado ou bloqueado), base e branch/SHA de resultado, testes executados/limitações, decisões e quem está responsável. Não marcar resultado como publicado sem verificar a main e, quando aplicável, o deploy.
 4. Isolar mudanças e revisar o diff; se a main avançar, reconciliar/rebasear preservando o trabalho do outro agente. Nunca sobrescrever a main ou fazer force-push. Publicação/merge de gameplay somente com autorização explícita do mantenedor para o escopo validado.
 5. Manter o Dojo atual, Expedições publicadas, saves e beta em funcionamento. Android continua tarefa independente; Firebase, arquitetura online, treinamento/custos externos e redesign de UI não são liberados por esta fila.
+
+
+## 01/01/2027 — Conceito da primeira campanha
+
+Mantenedor autorizou iniciar o concept. [Concept 01 — O Arquivo das Três Relíquias](CON-04-07-ARQUIVO-TRES-RELIQUIAS.md) detalha seis capítulos, três ramos em ordem livre, quatro dungeons (incluindo uma inédita), recompensas/acessos, quests secundárias e critérios. Aguardar feedback conceitual antes de implementar. Não duplicar trabalho nem retomar candidatos rejeitados. Frontes e contratos serão definidos antes da implementação.
