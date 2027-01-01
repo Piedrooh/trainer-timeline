@@ -6,7 +6,7 @@ Não escolhe destino, não procura caminho, não conhece parede, não escreve po
 
 - **Branch:** `duet/ranch-micro-scheduler`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `SHA_DO_CODIGO` (o commit seguinte só põe este SHA no README)
+- **Código e testes:** commit `098177435ab4d395c45f010f6af5d18e3cff6028` (o commit seguinte só põe este SHA no README)
 - **Contrato:** seção MICRO-A de `docs/coordination/SPRINT-RANCH-MICRO-05.md`, na branch `coordination/pokeranch`
 
 ## O resultado em três linhas
@@ -57,7 +57,7 @@ Resultado com Node 22.24: 128 testes, 128 passaram.
 
 Também quebrei o código de propósito. Antes da R1 foram 200 trocas sorteadas: os testes acusaram 186, 5 viraram teste novo e 9 não mudam o resultado. Na R1 foram 29 trocas escolhidas nas linhas novas. Sete passaram despercebidas e viraram teste; agora as 29 são acusadas.
 
-**Conferência avulsa com a MICRO-B** (`4cf2a325`, fora desta pasta): 60 andantes, um minuto, uma parede sintética, com `around` indo direto para `blockers`. Nenhuma entrada recusada, nenhum passo na parede, nenhum salto, ninguém preso. Não é um teste de integração.
+**Conferência avulsa com a MICRO-B** (`4cf2a325` e a R1 dela, `89e61e6a`, com o mesmo resultado; fora desta pasta): 60 andantes, um minuto, uma parede sintética, com `around` indo direto para `blockers`. Nenhuma entrada recusada, nenhum passo na parede, nenhum salto, ninguém preso. Não é um teste de integração.
 
 **Não testado:** navegador, celular, a junção com o `tt.js` ou uma conta de verdade. O `macro.test.js` roda o motor real ao lado da fila; não existe um adaptador do `tt.js`.
 
