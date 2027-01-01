@@ -6,7 +6,7 @@ Protótipo isolado do sprint paralelo 04. Um círculo no ponto do pé, com raio 
 
 - **Branch:** `duet/ranger-field-geometry`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `SHA_DO_CODIGO` (o commit seguinte só põe este SHA no README)
+- **Código e testes:** commit `3180bae7da6cd64d538f0c69d42135bef2c81e68` (o commit seguinte só põe este SHA no README)
 - **Entrega anterior:** `64877f4512874165d85038f73b28317583a59563`
 - **Contrato:** seção FIELD-D de `docs/coordination/SPRINT-PARALELO-04-GEOMETRIA-MAPA-HOST.md`, na branch `coordination/pokeranch`
 
