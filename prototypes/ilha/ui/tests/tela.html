@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prova de tela da UI (D03)</title>
+<style>body{margin:16px;font:15px/1.5 system-ui,sans-serif;background:#f4faf6;color:#214e4b}pre{white-space:pre-wrap}#telas{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}iframe{border:2px solid #42a99b;border-radius:12px;background:#0b1a2b}figure{margin:0}figcaption{font-weight:700}</style></head>
+<body><h1>Prova de tela da UI</h1><p>Abre a prévia em cinco tamanhos, joga a missão inteira em cada um (toques nos pequenos, teclado nos grandes) e mede o que aparece.</p><pre id="saida">Rodando…</pre><div id="telas"></div>
+<script type="module">
+const TAM = [[390, 844, 'toque'], [844, 390, 'toque'], [360, 640, 'toque'], [768, 1024, 'teclado'], [1280, 800, 'teclado']];
+const dorme = ms => new Promise(r => setTimeout(r, ms)), saida = document.getElementById('saida'), linhas = [];
+const ate = async (f, oque) => { for (let i = 0; i < 400; i++) { const v = f(); if (v) return v; await dorme(25); } throw Error('não aconteceu: ' + oque); };
+async function prova([w, h, jeito]) {
+  const fig = document.createElement('figure'), q = document.createElement('iframe'); q.width = w; q.height = h; q.src = '../index.html'; fig.append(Object.assign(document.createElement('figcaption'), {textContent: w + '×' + h + ' · ' + jeito}), q); document.getElementById('telas').append(fig);
+  await new Promise(r => { q.onload = r; }); const win = q.contentWindow; await ate(() => win.ilhaPrevia, 'carregar'); await win.document.fonts.ready;
+  const d = win.document, jogo = d.getElementById('jogo'), {palco, registro} = win.ilhaPrevia, erros = [], falhas = []; win.addEventListener('error', e => erros.push(e.message));
+  const $ = s => d.querySelector(s), ve = e => e && e.getClientRects().length > 0, modo = () => jogo.dataset.ilhaUi; let medidas = 0;
+  const tecla = code => { const a = d.activeElement || d.body; a.dispatchEvent(new win.KeyboardEvent('keydown', {code, key: code, bubbles: true, cancelable: true})); a.dispatchEvent(new win.KeyboardEvent('keyup', {code, key: code, bubbles: true})); };
+  /* toque de verdade na posição: só vale se o elemento for mesmo o que está por cima ali */
+  const toca = e => { const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, c = d.elementFromPoint(x, y); if (!c || !(c === e || e.contains(c))) throw Error('coberto: ' + e.className); c.dispatchEvent(new win.PointerEvent('pointerdown', {bubbles: true, clientX: x, clientY: y, pointerType: 'touch'})); c.click(); };
+  const mede = async onde => {
+    await dorme(480); medidas++;
+    const vis = [...d.querySelectorAll('.iq-chip,.iq-diario,.iq-acao,.iq-quadro,.iq-nome,.iq-opcoes,.iq-opcao,.iq-carta,.iq-aviso.vendo')].filter(ve);
+    for (const e of vis) {
+      const r = e.getBoundingClientRect(), n = onde + ' ' + e.className;
+      if (r.left < 0 || r.top < 0 || r.right > w + .5 || r.bottom > h + .5) falhas.push(n + ' sai da tela');
+      if (e.tagName === 'BUTTON' && (r.width < 44 || r.height < 44)) falhas.push(n + ' menor que 44 px: ' + Math.round(r.width) + '×' + Math.round(r.height));
+      if (!/iq-(chip|diario)/.test(e.className) && e.scrollWidth > e.clientWidth + 1) falhas.push(n + ' corta texto');
+    }
+    for (const e of d.querySelectorAll('.iq-pe button')) if (ve(e) && e.getBoundingClientRect().height < 44) falhas.push(onde + ' botão do caderno baixo');
+    const f = $('.iq-frase'); if (ve(f) && f.scrollHeight > f.clientHeight + 1) falhas.push(onde + ' fala com rolagem');
+    const par = [['.iq-acao', '.iq-chip'], ['.iq-acao', '.iq-diario'], ['.iq-aviso.vendo', '.iq-quadro'], ['.iq-opcoes', '.iq-nome']].map(p => p.map($));
+    for (const [a, b] of par) if (ve(a) && ve(b)) { const r = a.getBoundingClientRect(), s = b.getBoundingClientRect(); if (r.left < s.right && s.left < r.right && r.top < s.bottom && s.top < r.bottom) falhas.push(onde + ' ' + a.className + ' em cima de ' + b.className); }
+    if (d.documentElement.scrollWidth > w) falhas.push(onde + ' rola para o lado');
+  };
+  const confirma = e => jeito === 'toque' ? toca(e) : tecla('KeyE');
+  const conversa = async (onde, resposta) => {
+    await ate(() => modo() === 'fala', onde);
+    for (let i = 0; i < 12 && modo() === 'fala'; i++) {
+      await ate(() => $('.iq-quadro.pronta'), 'fala pronta'); await mede(onde);
+      if (ve($('.iq-opcoes'))) { const b = [...d.querySelectorAll('.iq-opcao')], n = b.findIndex(x => x.textContent === resposta); if (n < 0) throw Error('sem resposta ' + resposta); if (jeito === 'toque') toca(b[n]); else { for (let k = 0; k < n; k++) tecla('ArrowDown'); tecla('KeyE'); } await dorme(60); return; }
+      confirma($('.iq-segue')); await dorme(60);
+    }
+  };
+  const chega = async (mapa, x, y, nome) => { if (palco.onde().mapa !== mapa) palco.vai(mapa); palco.poe(x, y); await ate(() => ve($('.iq-acao')), 'botão em ' + nome); await dorme(650); await mede(nome); confirma($('.iq-acao')); };
+  await chega('vila-mares', 404, 276, 'pescador'); await conversa('oferta', 'Agora não'); if (modo() !== 'livre' || ve($('.iq-chip'))) falhas.push('ignorar deixou rastro');
+  await dorme(650); confirma($('.iq-acao')); await conversa('oferta', 'Eu ajudo'); await conversa('aceita', 'O que você viu?'); await conversa('pista');
+  if (jeito === 'toque') toca($('.iq-chip')); else tecla('KeyQ'); await mede('caderno'); if (!ve($('.iq-diario'))) falhas.push('caderno não abriu'); if (jeito === 'toque') toca($('.iq-chip')); else tecla('KeyQ');
+  await chega('costa-piscinas', 388, 326, 'caixa'); await conversa('caixa'); await chega('costa-piscinas', 244, 84, 'areia'); await conversa('areia');
+  await chega('farol-interior', 352, 200, 'mecanismo'); await conversa('mecanismo'); await chega('observatorio-mare', 240, 268, 'pesquisadora'); await conversa('relato', 'Receber');
+  await ate(() => ve($('.iq-carta')), 'recompensa'); await mede('recompensa'); confirma($('.iq-carta')); await dorme(60); if (modo() !== 'livre') falhas.push('recompensa não fechou');
+  const tipos = registro.map(r => r.type).join(' '), quer = 'dialogue dialogue accept dialogue inspect collect interact dialogue claim'; if (tipos !== quer) falhas.push('intenções: ' + tipos);
+  return {tela: w + '×' + h, jeito, medidas, falhas: falhas.concat(erros)};
+}
+const r = [];
+for (const t of TAM) { try { r.push(await prova(t)); } catch (e) { r.push({tela: t[0] + '×' + t[1], jeito: t[2], medidas: 0, falhas: [String(e.message || e)]}); } saida.textContent = r.map(x => `${x.falhas.length ? 'FALHOU' : 'ok'}  ${x.tela} · ${x.jeito} · ${x.medidas} medidas${x.falhas.map(f => '\n        ' + f).join('')}`).join('\n'); }
+window.resultado = r; saida.textContent += '\n' + (r.every(x => !x.falhas.length) ? 'TUDO OK' : 'HÁ FALHAS');
+</script></body></html>

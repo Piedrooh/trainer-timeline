@@ -1,0 +1,111 @@
+/* Ilha das Marés · UI (D03). Tudo vive dentro de .iq; nada aqui mexe na página do host.
+   O host declara a família "Round" (M PLUS Rounded 1c, a mesma do rancho) e a escala dos sprites em --z. */
+.iq{--tinta:#214e4b;--mar:#137f76;--mar-claro:#42a99b;--papel:#fffef5;--menta:#dff5ea;--sol:#ffd86b;--z:3;
+  position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none;color:var(--tinta);
+  font:700 16px/1.45 Round,Nunito,system-ui,sans-serif;text-align:left;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.iq *{box-sizing:border-box}
+.iq [hidden]{display:none!important}
+.iq button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.iq button:focus{outline:0}
+.iq button:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+.iq-leitor{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.iq-sprite{position:relative;display:block;overflow:hidden;width:var(--w);height:var(--h);flex:none;transform:scale(var(--z))}
+.iq-sprite img{position:absolute;max-width:none;image-rendering:pixelated}
+
+/* ---------- objetivos: um botão redondo que só abre a boca quando algo muda ---------- */
+.iq-missao{position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));width:min(300px,calc(100% - 24px))}
+.iq .iq-chip{pointer-events:auto;display:flex;align-items:center;max-width:100%;min-height:46px;padding:4px;border-radius:23px;background:var(--papel);border:2px solid var(--mar-claro);box-shadow:0 3px 10px #0f3d3a3d}
+.iq-farol{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--mar);color:#fff}
+.iq-chip-texto{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:0;opacity:0;font-size:14px;transition:max-width .35s ease,opacity .25s,padding .35s}
+.iq-chip.cheia .iq-chip-texto,.iq-chip[aria-expanded=true] .iq-chip-texto{max-width:230px;opacity:1;padding:0 12px 0 9px}
+.iq-chip[aria-expanded=true] .iq-chip-texto{white-space:normal;line-height:1.25}
+.iq-tecla{display:none;font:800 12px/20px Round,Nunito,sans-serif;min-width:20px;padding:0 5px;margin:0 6px 0 7px;border-radius:6px;background:var(--menta);color:var(--mar);text-align:center}
+.iq-chip.cheia .iq-tecla,.iq-chip[aria-expanded=true] .iq-tecla{margin-left:0}
+.pausada .iq-farol{background:#8aa8a3}
+.iq-diario{pointer-events:auto;margin-top:8px;padding:12px 14px 10px;border-radius:18px;background:var(--papel);border:2px solid var(--mar-claro);box-shadow:0 6px 18px #0f3d3a47;max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow:auto;animation:iqDesce .18s ease-out}
+.iq-titulo{margin:0 0 8px;font:800 16px/1.3 Round,Nunito,sans-serif;color:var(--mar)}
+.iq-passos{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px;line-height:1.35}
+.iq-passos li{position:relative;padding-left:25px;min-height:19px}
+.iq-passos li:before{content:"";position:absolute;left:1px;top:2px;width:15px;height:15px;border-radius:50%;border:2px solid #b9d6cd}
+.iq-passos .feito{color:#56807b}
+.iq-passos .feito:before{background:var(--mar-claro);border-color:var(--mar-claro)}
+.iq-passos .feito:after{content:"";position:absolute;left:6px;top:4px;width:5px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(40deg)}
+.iq-passos .agora:before{border-color:var(--mar);background:radial-gradient(circle,var(--sol) 0 4px,#0000 4.5px)}
+.iq-passos .depois:after{content:"";display:block;width:54px;height:6px;margin-top:7px;border-radius:3px;background:#dcebe4}
+.iq-pe{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:8px;border-top:2px dotted #cfe5da;padding-top:6px;font-size:14px}
+.iq .iq-pe button{min-height:44px;padding:0 12px;border-radius:14px;color:var(--mar);font-weight:800}
+.iq .iq-pe button:hover{background:var(--menta)}
+.iq .iq-pe .leve{color:#56807b;margin-left:auto}
+.iq .iq-pe .perigo{color:#a33d2c}
+.iq-certeza{margin-right:auto}
+
+/* ---------- botão de ação: o laço se fecha em volta quando há algo por perto ---------- */
+.iq .iq-acao{pointer-events:auto;position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:0;min-height:72px}
+.iq-acao-nome{background:var(--papel);border:2px solid var(--mar-claro);border-right:0;border-radius:18px 0 0 18px;padding:5px 24px 5px 15px;margin-right:-16px;font-weight:800;box-shadow:0 3px 10px #0f3d3a3d}
+.iq-bola{position:relative;display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle,var(--mar) 0 25px,var(--papel) 25.5px 35px,#0000 35.5px);color:#fff;font:800 24px/1 Round,Nunito,sans-serif;filter:drop-shadow(0 3px 5px #0f3d3a4d)}
+.iq-bola svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.iq-laco,.iq-laco-fundo{fill:none;stroke-width:4;stroke:#cfe5da}
+.iq-laco{stroke:var(--sol);stroke-linecap:round;stroke-dasharray:100}
+.iq-bola.fecha .iq-laco{animation:iqLaco .45s ease-out}
+.iq-acao:active .iq-bola{transform:scale(.94)}
+.iq-tec{display:none}
+
+/* ---------- conversa ---------- */
+.iq-veu{pointer-events:auto;position:absolute;inset:0}
+.iq-fala{pointer-events:none;position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));width:min(640px,calc(100% - 24px));transform:translateX(-50%);animation:iqSobe .2s ease-out}
+.iq-quadro{pointer-events:auto;position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;min-height:118px;padding:18px 34px 14px 14px;border-radius:24px;background:linear-gradient(100deg,#dff5ea 0,var(--papel) 34%);border:3px solid var(--papel);box-shadow:0 0 0 3px var(--mar-claro),0 8px 22px #0f3d3a59}
+.iq-quadro.sem-rosto{grid-template-columns:1fr;padding-left:24px}
+.iq-rosto{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 30%,#eafaff,#a8dfe0);box-shadow:0 0 0 3px var(--papel),0 0 0 6px var(--sol)}
+.sem-rosto .iq-rosto{display:none}
+.iq-nome{position:absolute;left:112px;top:-19px;padding:3px 16px;border-radius:14px;background:var(--mar);color:#fff;font-weight:800;font-size:15px;line-height:1.5;border:3px solid var(--papel)}
+.sem-rosto .iq-nome{left:20px}
+.iq-frase{margin:0;font-size:18px;line-height:1.45;overflow-wrap:anywhere;max-height:40vh;overflow:auto}
+.iq-resto{opacity:0}
+.iq .iq-segue{position:absolute;inset:0;border-radius:22px}
+.iq-seta{position:absolute;right:15px;bottom:12px;width:0;height:0;border:8px solid #0000;border-top:10px solid var(--mar);border-bottom:0;opacity:0}
+.pronta .iq-seta{opacity:1;animation:iqPula .7s steps(2) infinite}
+.pronta.fim .iq-seta{border-radius:50%;width:10px;height:10px;border:0;background:var(--mar);animation:none}
+.iq-opcoes:not([hidden])+.iq-quadro .iq-seta{opacity:0}
+.iq-opcoes{pointer-events:auto;position:absolute;right:8px;bottom:calc(100% + 14px);min-width:170px;max-width:calc(100% - 16px);padding:5px;border-radius:18px;background:var(--papel);box-shadow:0 0 0 3px var(--mar-claro),0 6px 16px #0f3d3a4d;animation:iqDesce .14s ease-out}
+.iq .iq-opcao{position:relative;display:block;width:100%;min-height:46px;padding:8px 20px 8px 34px;border-radius:13px;text-align:left;font-weight:800;font-size:16px;line-height:1.3}
+.iq .iq-opcao:hover{background:#eef8f2}
+.iq .iq-opcao:focus{background:var(--menta)}
+.iq .iq-opcao:focus-visible{outline-offset:-3px}
+.iq-opcao:focus:before{content:"";position:absolute;left:14px;top:50%;margin-top:-7px;border:7px solid #0000;border-left:10px solid var(--mar);border-right:0}
+
+/* ---------- recompensa ---------- */
+.iq-ganho{pointer-events:none;position:absolute;inset:0;display:grid;place-items:center;padding:16px}
+.iq .iq-carta{pointer-events:auto;position:relative;display:grid;justify-items:center;gap:10px;width:min(270px,100%);padding:24px 20px 20px;border-radius:28px;background:linear-gradient(#dff5ea,var(--papel) 60%);border:3px solid var(--papel);box-shadow:0 0 0 3px var(--mar-claro),0 10px 30px #0f3d3a66;animation:iqCarta .3s cubic-bezier(.2,1.3,.5,1)}
+.iq-ganho-img{display:grid;place-items:center;width:124px;height:124px;border-radius:50%;background:radial-gradient(circle,#fff8dc,#a8dfe0 72%);box-shadow:0 0 0 4px var(--papel),0 0 0 8px var(--sol)}
+.iq-ganho-txt{display:grid;gap:1px;margin-top:8px;text-align:center}
+.iq-ganho-txt strong{font-weight:800;font-size:20px;line-height:1.3;color:var(--mar)}
+.iq-ganho-txt small{font-size:14px;color:#41706b}
+
+.iq-aviso{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-8px);width:max-content;max-width:calc(100% - 32px);padding:8px 16px;border-radius:16px;background:#163f3dee;color:#fff;font-size:15px;text-align:center;opacity:0;transition:opacity .2s,transform .2s}
+.iq-aviso.vendo{opacity:1;transform:translate(-50%,0)}
+
+@media (hover:hover) and (pointer:fine){
+  .iq-tecla{display:block}
+  .iq-dedo{display:none}.iq-tec{display:block}
+}
+@media (max-width:480px){
+  .iq-quadro{gap:12px;padding:18px 26px 14px 12px}
+  .iq-rosto{width:64px;height:64px}
+  .iq-fala{--z:2}
+  .iq-nome{left:88px}
+  .iq-frase{font-size:16px}
+}
+/* celular deitado: a conversa fica baixinha */
+@media (max-height:430px){
+  .iq-quadro{min-height:88px;padding-top:15px;padding-bottom:10px}
+  .iq-rosto{width:64px;height:64px}.iq-fala{--z:2;bottom:calc(10px + env(safe-area-inset-bottom))}
+  .iq-nome{left:92px}
+  .iq-frase{font-size:16px}
+  .iq .iq-carta{padding:14px 18px 12px;gap:4px}.iq-ganho-img{width:96px;height:96px}
+}
+@keyframes iqLaco{from{stroke-dashoffset:100}}
+@keyframes iqPula{50%{transform:translateY(3px)}}
+@keyframes iqSobe{from{opacity:0;transform:translate(-50%,10px)}}
+@keyframes iqDesce{from{opacity:0;transform:translateY(-6px)}}
+@keyframes iqCarta{from{opacity:0;transform:scale(.85)}}
+@media (prefers-reduced-motion:reduce){.iq *,.iq *:before,.iq *:after{animation:none!important;transition:none!important}}
