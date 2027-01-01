@@ -50,3 +50,7 @@ Glossário corrigido em [GAMEPLAY-STUDY](ranger-tools/GAMEPLAY-STUDY.md): fuga d
 
 ### Atualização de QA 12h25 BRT
 [Testes transversais do Dot](https://github.com/Piedrooh/trainer-timeline/tree/codex/ilha-integration/prototypes/ilha/integration), commit 8090906845a80753d590a04e176dd515ef549324. Somente seis arquivos novos no diretório autorizado; base main intacta. Root reexecutou diretamente os módulos sintéticos no Node: **16 grupos positivos, 5 falhas deliberadas detectadas, zero falhas inesperadas**. Probe UI em DOM simulado detectou duas falhas adicionais; browser real não testado por binário Chromium ausente no runner. Não é prova de funcionamento dos módulos de Duet. Quando chegarem, revisar os diffs, montar adaptador revisado e rodar os testes sobre os módulos reais, inclusive playtest visual. Não bloquear desenvolvimento paralelo.
+
+
+### Entrega D01 — 12h31 BRT
+[Revisão Dot e decisões dos oito pontos](D01-REVISAO-DOT.md). SHA 53bce9e1: 92 testes internos reproduzidos; 16 grupos do harness com D01 real + mundo simulado (após alinhar alvo de controle). Encontradas três falhas complementares de replay de recompensa, história divergente e identidade de save, além de risco conhecido de corrida localStorage. D01-R1 solicitado via briefing ao Midas, mesma branch/diretório. Não aceitar integração antes de corrigir. D02, D03, F02 seguem em paralelo. [Concept de recompensas e decoração](CON-07B-15-RECOMPENSAS-PERSONALIZACAO.md) avançado pelo Dot sem editar protótipos.
