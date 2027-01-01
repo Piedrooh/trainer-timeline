@@ -200,6 +200,8 @@ html.modo-jogo .reserva .mapa-box::-webkit-scrollbar{display:none}
 /* câmera livre: os dedos arrastam o mapa (rancho-ui.js), sem o zoom do navegador. Quem anda é o joystick */
 html.modo-jogo .reserva .mapa-box{overscroll-behavior:none}
 html.modo-jogo .reserva .mapa,html.modo-jogo .reserva .mapa *,.mj-volta,.mj-hud,.mj-hud *{touch-action:none}
+/* lista comprida dentro da plaquinha (Swift, Teleport): o dedo rola a lista, não o mapa */
+html.modo-jogo .reserva .mapa .ops.lista,html.modo-jogo .reserva .mapa .ops.lista *{touch-action:pan-y}
 /* câmera afastada: em volta do mapa aparecem as áreas vizinhas, do mapa-múndi, mais escuras porque ali não se anda */
 .mj-volta{position:absolute;left:0;top:0;overflow:hidden;isolation:isolate;transform-origin:0 0;background-repeat:no-repeat}
 html.modo-jogo .reserva .mapa{box-shadow:0 0 8px #06140eb0}
@@ -209,7 +211,7 @@ html.modo-jogo .reserva .mapa{box-shadow:0 0 8px #06140eb0}
 .mj-joy i{position:absolute;inset:0;width:54px;height:56px;margin:auto;background:url(img/reserva/controle/botao.png?v=1) center/100% 100% no-repeat;opacity:.9;pointer-events:none}
 .mapa-box:has(.eu) .mj-joy,.explora>.mj-joy{display:block}
 /* na corrida, no treino e no torneio ele não anda: o toque em qualquer lugar é do jogo */
-.mapa-box:has(.dica-jogo:not(.aviso-jogo) :is(.punho,.asa)) .mj-joy{display:none}
+.mapa-box:has(.dica-jogo:not(.aviso-jogo) .punho) .mj-joy,.mapa-box:has(.corrida):has(.dica-jogo:not(.aviso-jogo) .asa) .mj-joy{display:none}
 .mapa-box:has(.menu-nome) .mj-joy:not(.on){opacity:.3}
 /* os botões, com pelo menos 44 px */
 .mj-hud{position:fixed;inset:0;z-index:9;pointer-events:none}

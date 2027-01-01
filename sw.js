@@ -2,7 +2,7 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-41f3210c51',IMG='tt-img-1',PMD='tt-pmd-1';
+var CACHE='tt-e3d75a06ea',IMG='tt-img-1',PMD='tt-pmd-1';
 var FILES=[
 "./",
 "app.js",
@@ -58,8 +58,8 @@ var FILES=[
 "manifest.webmanifest",
 "mapa-reserva/mapa.css",
 "mapa-reserva/mapa.js",
-"rancho-ui.1d710040.css",
-"rancho-ui.deaf59e5.js",
+"rancho-ui.76ecd9b8.js",
+"rancho-ui.a612daaa.css",
 "rancho.html",
 "regiao/alola.html",
 "regiao/champions.html",
@@ -83,12 +83,13 @@ var FILES=[
 "trainer-sprites.7d4d64e5.js",
 "trainer-sprites.af1e7dd9.js",
 "trainer-sprites.c9952e48.js",
-"tt.01631fc6.ranch.js",
-"tt.6c0641b4.home.js",
+"tt.42d2ff60.home.js",
+"tt.68d564a3.ranch.js",
 "tt.86392267.css",
-"tt.e3900a39.card.js",
+"tt.910d24e6.card.js",
 "velocidade.json"
 ];
+var MARCAS={"app.js":["f6192425","182c0a3a"],"beta-data.js":["0041b991","bb75c1cf"],"beta-ranch-ui.css":["e97b5a5e","7b06eefd"],"dojo/entrada.js":["affacd5c","dbfad185"],"dojo/tela.js":["e84636de","3ebf0d93"],"dojo/treino-regras.js":["24ceb7d7","b597abc1"],"expedicoes/expedicoes.css":["259c16af","a1d21f85"],"expedicoes/expedicoes.js":["8e511af7","6ba59dfd"],"expedicoes/explorar.css":["a8034ca2","22fee7dd"],"expedicoes/explorar.js":["e1a3bf02","e218ba90"],"fb.js":["e88ccb4d","cbc5d54c"],"ficha/ficha.css":["f98bbd03","555970f7"],"ficha/ficha.js":["9b1c9eae","2457b7ec"],"fit.js":["e158dc1a","e9f50964"],"jornada.css":["7faac934","5df06b1a"],"mapa-reserva/mapa.css":["f1567d2c","fe5a9095"],"mapa-reserva/mapa.js":["1275509d","713f8e13"]};
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){
     // Prioritize app shell, then download the remaining offline pages in small batches.
@@ -101,7 +102,10 @@ self.addEventListener('install',function(e){
     return batch();
   }).then(function(){
     // Atualiza apenas o treinador, sem apagar os mapas já baixados.
-    return caches.open(IMG).then(function(c){return c.addAll(["img/ranch-logo.webp", "img/reserva/treinador/piedro.png?v=5", "img/reserva/treinador/piedro-land-c3592fd5.png", "img/reserva/treinador/piedro-dive-f962f58b.png", "img/reserva/treinador/piedro-portrait-312290c6.png", "img/reserva/barco/sentado-piedro-8c7ac47f.png", "img/reserva/treinador/hitomi-land-9ea56c9d.png", "img/reserva/treinador/hitomi-portrait-e08da970.png", "img/reserva/treinador/hitomi-gestures-27c1b667.png", "img/reserva/barco/sentado-hitomi-3a62e448.png", "img/reserva/treinador/hajime-land-10cb4fe7.png", "img/reserva/treinador/hajime-portrait-9a00ed36.png", "img/reserva/treinador/hajime-gestures-79d1ff23.png", "img/reserva/barco/sentado-hajime-3c10a381.png"].map(function(n){return new Request(n,{cache:'reload'});}));});}).then(function(){return self.skipWaiting();}));
+    return caches.open(IMG).then(function(c){return Promise.all(["img/ranch-logo.webp", "img/reserva/treinador/piedro.png?v=5", "img/reserva/treinador/piedro-land-c3592fd5.png", "img/reserva/treinador/piedro-dive-f962f58b.png", "img/reserva/treinador/piedro-portrait-312290c6.png", "img/reserva/barco/sentado-piedro-8c7ac47f.png", "img/reserva/treinador/hitomi-land-9ea56c9d.png", "img/reserva/treinador/hitomi-portrait-e08da970.png", "img/reserva/treinador/hitomi-gestures-27c1b667.png", "img/reserva/barco/sentado-hitomi-3a62e448.png", "img/reserva/treinador/hajime-land-10cb4fe7.png", "img/reserva/treinador/hajime-portrait-9a00ed36.png", "img/reserva/treinador/hajime-gestures-79d1ff23.png", "img/reserva/barco/sentado-hajime-3c10a381.png"].map(function(n){
+      // com o conteúdo no nome, a cópia guardada continua valendo; e uma imagem que falhe não segura a versão nova
+      var pronta=/-[0-9a-f]{8}\.(?:png|webp)$/.test(n)?c.match(n):Promise.resolve(null);
+      return pronta.then(function(r){return r||c.add(new Request(n,{cache:'reload'}));}).catch(function(){});}));});}).then(function(){return self.skipWaiting();}));
 });
 self.addEventListener('activate',function(e){
   e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('tt-')===0&&k!==CACHE&&k!==IMG&&k!==PMD;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));
@@ -120,14 +124,25 @@ self.addEventListener('fetch',function(e){
   }
   var page=e.request.mode==='navigate'||rel.slice(-5)==='.html'||rel===''||rel.slice(-1)==='/';
   if(page){
-    // páginas: rede primeiro (sempre a versão nova), cache só sem internet
-    e.respondWith(fetch(e.request,{cache:'no-cache'}).then(function(res){
-      if(res.ok){var cp=res.clone();caches.open(CACHE).then(function(c){c.put(e.request,cp);});}return res;
-    }).catch(function(){return caches.match(e.request,{ignoreSearch:true}).then(function(r){return r||caches.match('./index.html');});}));
+    // páginas: rede primeiro (sempre a versão nova). Sem internet, ou se ela não responder em 4 segundos, abre a que está guardada
+    e.respondWith(new Promise(function(ok,falha){
+      var foi=false,espera=null;
+      function da(r){if(foi||!r)return false;foi=true;clearTimeout(espera);ok(r);return true;}
+      function guardada(){return caches.match(e.request,{ignoreSearch:true});}
+      espera=setTimeout(function(){guardada().then(da).catch(function(){});},4000);
+      fetch(e.request,{cache:'no-cache'}).then(function(res){
+        // chegou tarde: a página guardada já abriu; não guarda esta, porque os scripts dela ainda não vieram
+        if(foi)return;
+        if(res.ok){var cp=res.clone();caches.open(CACHE).then(function(c){c.put(e.request,cp);});}da(res);
+      }).catch(function(erro){if(foi)return;guardada().then(function(r){return r||caches.match('./index.html');}).then(function(r){if(!da(r)&&!foi)falha(erro);},falha);});
+    }));
     return;
   }
   if(FILES.indexOf(rel)>=0){
-    e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(function(r){return r||rede(e.request,CACHE);}));
+    // página nova pedindo uma versão que esta instalação ainda não tem: vem da rede, senão ela rodaria com o script velho
+    var v=u.searchParams.get('v'),outra=v&&MARCAS[rel]&&MARCAS[rel].indexOf(v)<0;
+    e.respondWith((outra?fetch(e.request).then(function(r){if(!r.ok)throw 0;return r;}).catch(function(){return null;}):Promise.resolve(null)).then(function(n){
+      return n||caches.match(e.request,{ignoreSearch:true}).then(function(r){return r||rede(e.request,CACHE);});}));
     return;
   }
   if(/^img\//.test(rel)){

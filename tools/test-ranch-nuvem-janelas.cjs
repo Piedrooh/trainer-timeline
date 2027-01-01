@@ -15,7 +15,7 @@ const win=function(cloud,disk,uid,opt={}){
  const DT=opt.Date||Date;
  const c=vm.createContext({console:{warn(){}, error:console.error},setTimeout,clearTimeout,setInterval(){},Promise,localStorage:ls,Date:DT,
   document:{get hidden(){return w.hidden;},addEventListener:(k,f)=>(docL[k]=docL[k]||[]).push(f)},addEventListener:(k,f)=>(L[k]=L[k]||[]).push(f),
-  DESC:false,BETA_MODE:!!opt.beta,VINC:!opt.beta,JOGO:null,TOR:null,DOJO_MANUAL:null,EXPL:null,EU:null,CENA:null,MENU:null,ATUAL:null,GEN:'piedro',FICHA:null,mapaUI:null,diarioUI:null,quadroStore:null,diarioPasso:null,
+  DESC:false,BETA_MODE:!!opt.beta,VINC:!opt.beta,JOGO:null,TOR:null,DOJO_MANUAL:null,EXPL:null,EU:null,CENA:null,ENCF:null,MENU:null,ATUAL:null,GEN:'piedro',FICHA:null,mapaUI:null,diarioUI:null,quadroStore:null,diarioPasso:null,
   V3rosterReady:true,V3rosterFresh:true,V3ready:false,V3scope:null,V3pendingUid:undefined,D:{mons},posicoesV3(){},fechaDojoManual(){},fechaExpedConta(){},painelAberto:()=>!!w.painel,betaTrainerKey:()=>'reserva-eu',marcaEu(){},criaEu(){},
   PokeRanchBeta:{linked:async()=>true,saveGet:async()=>{await 0;if(cloud.off)throw Error('net');cloud.gets++;if(cloud.wait)await new Promise(f=>setTimeout(f,cloud.wait));return cloud.doc&&{...cloud.doc};},
    savePut:async(text,tr,before)=>{await 0;if(cloud.off)throw Error('net');if((cloud.doc?cloud.doc.updateTime:null)!==(before||null))throw Object.assign(Error('c'),{code:'conflict'});cloud.puts++;cloud.doc={text,trainer:tr,updateTime:'u'+(++cloud.n)};cloud.log.push(opt.name);return cloud.doc.updateTime;}}});

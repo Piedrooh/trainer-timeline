@@ -20,8 +20,10 @@
     // No rancho isso cortava o jogo no meio (várias publicações por dia): lá aparece um aviso, e quem joga escolhe a hora.
     // O descanso de tela não tem quem toque no botão, então segue recarregando sozinho.
     var jogando=/(^|\/)rancho(\.html)?$/.test(location.pathname)&&!/[?&]descanso\b/.test(location.search);
+    // no meio de uma edição do Trainer Card, recarregar apagaria o que foi digitado
+    var editando=function(){var a=document.activeElement;return !!document.querySelector('.tt-janela,dialog[open]')||!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);};
     var hadCtrl=!!navigator.serviceWorker.controller,reloaded=false;
-    navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadCtrl||reloaded)return;reloaded=true;if(jogando)toast('Versão nova disponível','Atualizar',function(){location.reload();});else location.reload();});
+    navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadCtrl||reloaded)return;reloaded=true;if(jogando||editando())toast('Versão nova disponível','Atualizar',function(){location.reload();});else location.reload();});
     window.addEventListener('load',function(){
       navigator.serviceWorker.register(base+'sw.js',{scope:base}).then(function(reg){
         if(!localStorage.getItem('tt-offline-ok')){
