@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SCOPE, actor, crowd, drain, frameInput, random, scene, walk} from './helpers.js';
+import {SCOPE, actor, crowd, drain, frameInput, random, ref, scene, walk} from './helpers.js';
 import {createMicroScheduler} from '../index.js';
 
 /* Uma sessão cheia de acontecimentos, toda anotada. */
@@ -10,7 +10,7 @@ function session(s, place) {
   crowd(300).forEach(put);
   put(actor('lancha', 400, 300, {movementMode: 'boat'}));
   for (let f = 0; f < 240; f++) {
-    if (f === 50) s.hold('m9', 1);
+    if (f === 50) s.hold(ref('m9'), 1);
     if (f === 90) put(actor('m10', 50, 50, {intentVersion: 1, target: null}));
     const view = {x: f * 4, y: 0, w: 320, h: 400};
     const {head, grants, tail} = drain(s, {...frameInput({...place, view, clock: f * 17 + 1, dt: 0.013, companionId: 'm7', budget: {ops: 150}})}, (g) => (g.target ? walk()(g) : {...g.position}));

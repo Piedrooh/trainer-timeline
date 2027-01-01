@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Grid} from '../src/grid.js';
-import {SCOPE, actor, crowd, drain, frameInput, random, scene} from './helpers.js';
+import {SCOPE, actor, crowd, drain, frameInput, random, ref, scene} from './helpers.js';
 
 const ALL = {view: null, dt: 0.1};
 
@@ -73,7 +73,7 @@ test('atravessar células não deixa rastro nem perde ninguém', () => {
   s.upsert(actor('olha', 300, 300, {target: null, radius: 10}));
   s.upsert(actor('anda', 20, 300, {radius: 22}));
   for (let x = 20; x < 700; x += 7) {
-    assert.equal(s.touch('anda', x, 300), x === 20 ? 'same' : 'updated');
+    assert.equal(s.touch(ref('anda'), x, 300), x === 20 ? 'same' : 'updated');
     const near = Math.abs(x - 300) < 32;
     assert.equal(s.densityAt(300, 300, 10), near ? 2 : 1, String(x));
     assert.equal(s.densityAt(x, 300, 1), Math.abs(x - 300) < 11 ? 2 : 1);
@@ -92,11 +92,11 @@ test('fora do habitat continua achável e volta inteiro', () => {
   s.upsert(actor('a', -500, 9000));
   assert.equal(s.densityAt(-500, 9000, 1), 1);
   assert.equal(s.densityAt(10, 550, 1), 0);
-  s.touch('a', 1e6, -1e6);
+  s.touch(ref('a'), 1e6, -1e6);
   assert.equal(s.densityAt(1e6, -1e6, 1), 1);
-  s.touch('a', 50, 50);
+  s.touch(ref('a'), 50, 50);
   assert.equal(s.densityAt(50, 50, 1), 1);
-  assert.equal(s.remove('a'), true);
+  assert.equal(s.remove(ref('a')), 'removed');
   assert.equal(s.densityAt(50, 50, 500), 0);
 });
 
@@ -126,7 +126,7 @@ test('bloqueado diz por quem, e a resposta muda no quadro em que o obstáculo sa
   s.upsert(actor('a', 100, 300, {radius: 10, target: {x: 400, y: 300}}));
   s.upsert(actor('porta', 123.2, 300, {radius: 10, movementMode: 'external', target: null}));
   assert.equal(look(s).a.ahead.blockedBy, 'porta');
-  s.touch('porta', 200, 300);
+  s.touch(ref('porta'), 200, 300);
   assert.deepEqual(look(s).a.ahead, {status: 'moving', blockedBy: null, hit: null});
 });
 
@@ -181,7 +181,7 @@ test('pergunta sobre concessão vencida responde stale e lista vazia', () => {
   s.beginFrame(frameInput(ALL));
   const g = s.next();
   assert.equal(s.around(g).length, 1);
-  s.touch(g.actorId, 500, 300);
+  s.touch(ref(g.actorId), 500, 300);
   assert.equal(s.ahead(g).status, 'stale');
   assert.deepEqual(s.around(g), []);
   assert.equal(s.ahead(null).status, 'stale');

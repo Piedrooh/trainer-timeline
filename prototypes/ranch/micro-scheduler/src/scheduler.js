@@ -64,6 +64,12 @@ export function createMicroScheduler(options) {
     return {status: 'ok'};
   }
 
+  function leave(ref) {
+    if (!isHere(ref)) return {status: 'stale'};
+    reset();
+    return {status: 'ok'};
+  }
+
   function reset() {
     place = null;
     grid = null;
@@ -288,21 +294,28 @@ export function createMicroScheduler(options) {
     reband(r);
   }
 
-  function remove(actorId) {
-    const r = actors.get(actorId);
-    if (!r) return false;
+  /* De quem a chamada fala: {scope, sceneSerial, actorId}; a própria concessão serve. Um aviso atrasado de outra conta
+     ou de outro habitat não pode achar um ator vivo que por acaso tem o mesmo nome. */
+  const find = (ref) => (isHere(ref) ? actors.get(ref.actorId) : undefined);
+
+  function remove(ref) {
+    const r = find(ref);
+    return r ? drop(r) : 'stale';
+  }
+
+  function drop(r) {
     if (open && open.rec === r) open = null;
     unqueue(r);
     externals.delete(r);
     grid.remove(r);
     setBand(r, -1);
-    actors.delete(actorId);
-    return true;
+    actors.delete(r.id);
+    return 'removed';
   }
 
   /* Alguém de fora pôs o ator em outro ponto (treinador, lancha, pulo, arraste). Não mexe no tempo dele. */
-  function touch(actorId, x, y) {
-    const r = actors.get(actorId);
+  function touch(ref, x, y) {
+    const r = find(ref);
     if (!r) return 'stale';
     if (!Number.isFinite(x) || !Number.isFinite(y)) return 'invalid';
     if (x === r.x && y === r.y) return 'same';
@@ -314,8 +327,8 @@ export function createMicroScheduler(options) {
 
   /* Deixa o ator quieto por um tempo (segundos): espera na trombada, descanso no ponto, cochilo. Ele sai da fila e não
      gasta nada até lá, e a espera não vira passo depois. Destino, intenção, corpo ou modo novo cancelam a espera. */
-  function hold(actorId, seconds) {
-    const r = actors.get(actorId);
+  function hold(ref, seconds) {
+    const r = find(ref);
     if (!r) return 'stale';
     if (!(seconds >= 0 && seconds <= MAX_WAIT)) return 'invalid';
     if (r.kind === EXTERNAL) return 'same';
@@ -338,7 +351,7 @@ export function createMicroScheduler(options) {
     }
     for (const r of actors.values()) {
       if (r.mark !== mark) {
-        remove(r.id);
+        drop(r);
         count.removed++;
       }
     }
@@ -626,5 +639,5 @@ export function createMicroScheduler(options) {
       cells: grid ? grid.cells.length : 0, ...total};
   }
 
-  return Object.freeze({enter, leave: reset, upsert, remove, touch, hold, sync, beginFrame, next, ahead, around, commit, endFrame, statusOf, densityAt, stats});
+  return Object.freeze({enter, leave, upsert, remove, touch, hold, sync, beginFrame, next, ahead, around, commit, endFrame, statusOf, densityAt, stats});
 }

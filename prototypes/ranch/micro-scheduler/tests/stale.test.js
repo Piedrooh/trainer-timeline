@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SCOPE, actor, crowd, deepFreeze, drain, frameInput, scene, walk} from './helpers.js';
+import {SCOPE, actor, crowd, deepFreeze, drain, frameInput, ref, scene, walk} from './helpers.js';
 import {createMicroScheduler, SchedulerError} from '../index.js';
 
 /* Abre uma concessão para 'a', faz a mudança e confere que o resultado antigo é recusado sem mexer em nada. */
@@ -46,7 +46,7 @@ test('modo novo cancela o passo antigo', () => changeDuring(
   {after: again((g) => assert.equal(g.movementMode, 'swim'))}));
 
 test('posição mudada por fora cancela o passo antigo', () => changeDuring(
-  (s) => assert.equal(s.touch('a', 300, 300), 'updated'),
+  (s) => assert.equal(s.touch(ref('a'), 300, 300), 'updated'),
   {after: again((g) => assert.ok(g.position.y === 300))}));
 
 test('passar para as mãos do anfitrião tira da fila e continua ocupando lugar', () => changeDuring(
@@ -63,7 +63,7 @@ test('sair e voltar com o mesmo nome não revive o passo antigo', () => {
   s.upsert(actor('a', 100, 100));
   s.beginFrame(frameInput({dt: 0.1}));
   const g = s.next();
-  s.remove('a');
+  s.remove(ref('a'));
   s.upsert(actor('a', 100, 100));
   assert.equal(s.commit(g, {x: 1, y: 1}), 'stale');
   assert.equal(s.statusOf('a').x, 100);
@@ -164,8 +164,10 @@ test('entrada ruim não lança e não conta tempo', () => {
     assert.equal(s.upsert(v), 'stale');
     assert.equal(s.beginFrame(v).status, 'stale');
     assert.equal(s.commit(v, v), 'stale');
-    assert.equal(s.remove(v), false);
+    assert.equal(s.remove(v), 'stale');
     assert.equal(s.touch(v, 1, 1), 'stale');
+    assert.equal(s.hold(v, 1), 'stale');
+    assert.equal(s.leave(v).status, 'stale');
   }
   for (const more of [{actorId: ''}, {actorId: 7}, {position: null}, {position: {x: NaN, y: 1}}, {radius: 0}, {radius: Infinity},
     {target: {x: 1}}, {intentVersion: -1}, {bodyVersion: 1.5}, {movementMode: 3}, {speed: 0}, {space: 0.5}]) {
@@ -193,7 +195,32 @@ test('configuração ou habitat impossível é erro de montagem', () => {
   assert.equal(s.upsert(actor('a', 1, 1)), 'stale');
   s.enter({scope: SCOPE, sceneSerial: 1, width: 704, height: 416});
   s.upsert(actor('a', 1, 1));
-  s.leave();
+  assert.equal(s.leave({scope: SCOPE, sceneSerial: 2}).status, 'stale');
+  assert.equal(s.stats().actors, 1);
+  assert.equal(s.leave({scope: SCOPE, sceneSerial: 1}).status, 'ok');
   assert.equal(s.beginFrame(frameInput()).status, 'stale');
   assert.equal(s.densityAt(1, 1, 50), 0);
+});
+
+test('aviso atrasado de outra conta ou de outro habitat não toca em quem está vivo, mesmo com o mesmo nome', () => {
+  const now = {scope: 'conta-nova', sceneSerial: 4};
+  const s = scene({}, now);
+  crowd(50).forEach((a) => s.upsert({...a, ...now}));
+  for (const old of [{scope: SCOPE, sceneSerial: 4}, {scope: 'conta-nova', sceneSerial: 3}, {scope: SCOPE, sceneSerial: 9}, {}]) {
+    s.beginFrame({...frameInput(now), dt: 0.1});
+    const g = s.next();
+    const before = JSON.stringify([s.stats(), s.statusOf(g.actorId)]);
+    const id = g.actorId;
+    assert.equal(s.remove({...old, actorId: id}), 'stale');
+    assert.equal(s.touch({...old, actorId: id}, 1, 1), 'stale');
+    assert.equal(s.hold({...old, actorId: id}, 60), 'stale');
+    assert.equal(s.upsert({...actor(id, 1, 1, {intentVersion: 99}), scope: undefined, sceneSerial: undefined, ...old}), 'stale');
+    assert.equal(s.sync({...old, actors: []}).status, 'stale');
+    assert.equal(s.leave(old).status, 'stale');
+    assert.equal(JSON.stringify([s.stats(), s.statusOf(id)]), before);
+    /* A vez que estava aberta continua valendo. */
+    assert.equal(s.commit(g, {...g.position}), 'moving');
+    s.endFrame();
+  }
+  assert.equal(s.stats().actors, 50);
 });

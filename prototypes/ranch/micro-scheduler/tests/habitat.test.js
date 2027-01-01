@@ -42,7 +42,7 @@ test('obstáculo que entra na frente para quem vinha, e ele segue quando sai', (
   for (let f = 0; f < 120; f++) run.frame(1 / 60);
   assert.ok(wall - W.x >= 18 * W.reach - 1e-6);
   const stopped = W.x;
-  run.sched.remove('caixote');
+  run.sched.remove({...here, actorId: 'caixote'});
   for (let f = 0; f < 180; f++) run.frame(1 / 60);
   assert.ok(W.x > stopped + 20 || W.dir === -1);
 });

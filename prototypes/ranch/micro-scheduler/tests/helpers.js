@@ -17,6 +17,9 @@ export function scene(options = {}, {scope = SCOPE, sceneSerial = 1, width = 153
   return sched;
 }
 
+/* De quem uma chamada fala. */
+export const ref = (actorId, at) => ({scope: SCOPE, sceneSerial: 1, ...at, actorId});
+
 export function actor(actorId, x, y, more = {}) {
   return {scope: SCOPE, sceneSerial: 1, actorId, intentVersion: 0, bodyVersion: 0, movementMode: 'walk',
     position: {x, y}, radius: 9, target: {x: x + 200, y}, speed: 24, ...more};

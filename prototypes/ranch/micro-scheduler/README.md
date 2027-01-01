@@ -24,7 +24,7 @@ node --test "prototypes/ranch/micro-scheduler/tests/*.test.js"
 node --expose-gc prototypes/ranch/micro-scheduler/tools/medir.mjs
 ```
 
-Resultado com Node 22.24: 110 testes, 110 passaram.
+Resultado com Node 22.24: 111 testes, 111 passaram.
 
 | Arquivo | O que prova |
 |---|---|
@@ -34,7 +34,7 @@ Resultado com Node 22.24: 110 testes, 110 passaram.
 | `grid.test.js` | Vizinhos conferidos contra uma conta sem índice, com todos mudando de célula; corpo grande, fora do mapa, lugar lotado, obstáculo que sai |
 | `edges.test.js` | Casos pequenos achados quebrando o código de propósito |
 | `state.test.js` | Trocar de habitat ou de conta recomeça igual a uma fila nova; faixas e contagens conferidas à mão |
-| `stale.test.js` | Passo antigo recusado depois de mudar intenção, alvo, corpo, modo, posição, habitat ou conta; entrada ruim |
+| `stale.test.js` | Passo antigo recusado depois de mudar intenção, alvo, corpo, modo, posição, habitat ou conta; aviso atrasado de outra conta; entrada ruim |
 | `macro.test.js` | O `tools/ranch-v3-engine.js` real, com as 25 Natures e os 13 habitats, rodando com e sem a fila: viagens, humor, rotina, número de sorteios e save idênticos |
 | `habitat.test.js` | Chão, água e colisão reais do rancho com até 1200 andantes sintéticos: ninguém pisa onde não pode, ninguém salta |
 
@@ -68,13 +68,16 @@ fila.endFrame();
 | `enter({scope, sceneSerial, width, height})` | Abre um habitat. Apaga tudo do anterior |
 | `upsert(ator)` | Inclui ou atualiza um. Responde `added`, `updated`, `same`, `stale` ou `invalid` |
 | `sync({scope, sceneSerial, actors})` | O mesmo com a lista inteira, e tira quem não veio |
-| `touch(id, x, y)` | Avisa que outro módulo pôs o ator em outro ponto |
-| `hold(id, segundos)` | Deixa quieto: trombada, descanso, cochilo. Até 1 hora |
+| `touch(quem, x, y)` | Avisa que outro módulo pôs o ator em outro ponto |
+| `hold(quem, segundos)` | Deixa quieto: trombada, descanso, cochilo. Até 1 hora |
 | `beginFrame(...)`, `next()`, `commit(vez, resultado)`, `endFrame()` | O quadro |
 | `ahead(vez, ponto?)` | `moving` ou `blocked`, por quem (`blockedBy`) e a quantos pixels (`hit`) |
 | `around(vez, ponto?)` | A lista de corpos em volta do trecho, do primeiro contato ao mais longe |
 | `densityAt(x, y, raio)` | Quantos corpos tocam um círculo |
-| `remove(id)`, `leave()`, `statusOf(id)`, `stats()` | Tirar um, fechar, olhar |
+| `remove(quem)`, `leave({scope, sceneSerial})` | Tirar um, fechar o habitat |
+| `statusOf(id)`, `stats()` | Só olhar |
+
+`quem` é `{scope, sceneSerial, actorId}`, e a própria vez serve. Chamada atrasada de outra conta ou de outro habitat responde `stale` e não muda nada, mesmo que exista alguém com o mesmo nome.
 
 Cada vez traz os mesmos campos combinados com a MICRO-B: `scope`, `sceneSerial`, `actorId`, `intentVersion`, `bodyVersion`, `movementMode`, `position`, `target` e `dt`. Traz também:
 
@@ -103,7 +106,7 @@ Erro de montagem lança `SchedulerError` com `code`. Entrada ruim durante o jogo
   - Um quadro conta no máximo 0,1 s, como hoje.
   - Uma vez entrega no máximo 0,1 s a quem está à vista e 0,4 s aos outros. O que passar é descartado: sob sobrecarga, andam mais devagar em vez de saltar.
   - Pausa, tela escondida, relógio repetido e espera não geram passo.
-- **Orçamento:** `ops` conta vezes, micropassos e vizinhos lidos, e dá sempre o mesmo resultado. `ms` usa o relógio injetado em `now` e varia com a máquina. Sem orçamento, todos os que venceram são atendidos.
+- **Orçamento:** `ops` conta vezes, micropassos e vizinhos lidos, e dá sempre o mesmo resultado. `ms` usa o relógio injetado em `now` e varia com a máquina. Sem orçamento, todos os que venceram são atendidos. O limite é conferido entre uma vez e outra: se uma única vez for cara, como planejar uma rota longa, ela passa dele.
 - **Cancelar:** mudar `intentVersion`, `bodyVersion`, `movementMode`, alvo, posição, habitat ou conta invalida a vez aberta. O `commit` antigo responde `stale` e nada muda. Versão menor que a atual é recusada.
 - **Vizinhos:** a posição é a do momento da pergunta, já com quem andou antes no mesmo quadro. Cada corpo está em todas as células que toca, então um grande é achado mesmo com o centro longe.
 - **Obstáculo móvel:** treinador, lancha, porta ou caixote entram com `movementMode: 'external'`. Ocupam lugar e nunca entram na fila. Avise com `touch`, ou passe `positionOf` na criação para serem relidos a cada quadro.
@@ -194,5 +197,6 @@ Nada disto foi feito; é o que sugiro olhar antes.
 - Os vizinhos são círculos no pé, como no `bloqueador` de hoje.
 - Dois atores que andam no mesmo quadro têm ordem. Com outra taxa de quadros, a ordem muda, e um encontro entre eles pode terminar diferente. O tempo recebido por cada um é o mesmo.
 - Ao entrar na vista de repente, um distante perde até cerca de 0,25 s de tempo acumulado, para não aparecer saltando.
+- `enter` recusa um número de habitat mais velho na mesma conta, mas não sabe qual de duas contas é a atual. Quem abre precisa chamar na ordem certa.
 - O módulo não confere se o passo entregue é possível. Quem calcula é responsável por parede e distância.
 - A mesma entrada dá o mesmo resultado no mesmo motor de JavaScript. Não comparei navegadores.

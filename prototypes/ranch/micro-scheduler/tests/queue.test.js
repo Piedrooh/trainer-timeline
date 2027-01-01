@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {actor, crowd, drain, frameInput, random, scene, walk} from './helpers.js';
+import {actor, crowd, drain, frameInput, random, ref, scene, walk} from './helpers.js';
 
 const SIZES = [100, 500, 501, 900, 1500];
 
@@ -166,7 +166,7 @@ test('quem entra ou sai no meio não atrapalha a fila', () => {
         alive.set(a.actorId, f);
       } else {
         const gone = [...alive.keys()][Math.floor(rnd() * alive.size)];
-        assert.equal(s.remove(gone), true);
+        assert.equal(s.remove(ref(gone)), 'removed');
         alive.delete(gone);
       }
     }

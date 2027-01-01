@@ -1,7 +1,7 @@
 /* Casos pequenos que só apareceram quebrando o código de propósito. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {actor, crowd, drain, frameInput, random, scene, walk} from './helpers.js';
+import {actor, crowd, drain, frameInput, random, ref, scene, walk} from './helpers.js';
 
 const turnsUntil = (s, id, input = {}, limit = 60) => {
   for (let f = 1; f <= limit; f++) if (drain(s, frameInput(input)).grants.some((g) => g.actorId === id)) return f;
@@ -15,14 +15,14 @@ test('quem está com o anfitrião não conta como visível, e sai sem bagunçar 
   assert.deepEqual([s.stats().visible, s.stats().external], [96, 50]);
   for (let i = 0; i < 40; i++) s.upsert({...crowd(96)[i], position: {x: 100, y: 100}, movementMode: 'jump'});
   assert.deepEqual([s.stats().visible, s.stats().external], [56, 90]);
-  for (let i = 0; i < 20; i++) s.remove('m' + i);
-  for (let i = 0; i < 50; i++) s.remove('barco' + i);
+  for (let i = 0; i < 20; i++) s.remove(ref('m' + i));
+  for (let i = 0; i < 50; i++) s.remove(ref('barco' + i));
   for (let i = 20; i < 40; i++) s.upsert({...crowd(96)[i], position: {x: 100, y: 100}});
   assert.deepEqual([s.stats().visible, s.stats().external, s.stats().actors], [76, 0, 76]);
   const seen = new Set();
   for (let f = 0; f < 6; f++) drain(s, frameInput()).grants.forEach((g) => seen.add(g.actorId));
   assert.equal(seen.size, 76);
-  for (let i = 40; i < 96; i++) s.remove('m' + i);
+  for (let i = 40; i < 96; i++) s.remove(ref('m' + i));
   assert.equal(s.stats().visible, 20);
 });
 
@@ -84,9 +84,9 @@ test('ponto impossível em touch é recusado; ponto à vista adianta a vez', () 
   const s = scene();
   for (let i = 0; i < 30; i++) s.upsert(actor('m' + i, 1400, 300));
   for (let f = 0; f < 20; f++) drain(s, frameInput());
-  for (const [x, y] of [[NaN, 1], [1, NaN], [Infinity, Infinity]]) assert.equal(s.touch('m0', x, y), 'invalid');
+  for (const [x, y] of [[NaN, 1], [1, NaN], [Infinity, Infinity]]) assert.equal(s.touch(ref('m0'), x, y), 'invalid');
   assert.equal(s.statusOf('m0').x, 1400);
-  for (let i = 0; i < 30; i++) s.touch('m' + i, 100, 100);
+  for (let i = 0; i < 30; i++) s.touch(ref('m' + i), 100, 100);
   const seen = new Set();
   for (let f = 0; f < 4; f++) drain(s, frameInput()).grants.forEach((g) => seen.add(g.actorId));
   assert.equal(seen.size, 30);
