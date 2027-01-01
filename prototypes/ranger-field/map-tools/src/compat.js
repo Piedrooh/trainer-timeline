@@ -223,7 +223,7 @@ export function differences(bundle, {a, b, c}, channel) {
     'Três campos: `shade` no objeto e no ator, `shades` no chão e `actorShade` para escurecer quem passa. Nenhum entra na física');
   row('Portas', '`x, y, objectId`', '`trigger, enter, arrival, to.mapId, to.doorId`', '`x, y, toMapId, toEntry`', !!a.fixture.doors[0].objectId && !!b.fixture.doors[0].trigger && !!mock.doors[0].toMapId,
     'O formato usa os nomes de B e liga a porta ao objeto por `entityId`');
-  row('Nome em `requiresSteps`', 'não usa', 'qualquer nome simples; só repassa a pergunta', 'etapa da única missão que ela conhece. O host da STORY-C (`a107631`) usa a tabela `requirements`, que dá o sentido de cada nome', null,
+  row('Nome em `requiresSteps`', 'não usa', 'qualquer nome simples; só repassa a pergunta', 'etapa da única missão que ela conhece. O host da STORY-C (`c4933aa`) usa a tabela `requirements`, que dá o sentido de cada nome', null,
     'O validador entende o nome como ID de etapa: avisa se nenhuma missão tem (`unknown-step`) ou se duas têm (`ambiguous-step`). Ainda não lê a tabela `requirements`');
   row('Onde ficam os alvos', 'só objetos desenhados', 'não sabe', 'precisa de `objects` e `actors`', !('objects' in field.snapshotView()) && host.maps.some((m) => m.objects.length),
     '`entities` é a única lista; cada saída leva a parte dela');

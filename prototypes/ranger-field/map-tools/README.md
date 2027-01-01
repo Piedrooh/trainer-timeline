@@ -157,7 +157,7 @@ Os polígonos daqui são escritos por nós. Não são os de Guardian nem os de A
 
 `collisionShapes` já é conferido: convexo, dentro do mapa, andar que existe. A FIELD-B-R2 não lê polígono, então hoje o validador também exige que a grade cubra o polígono (`shape-not-covered`).
 
-Conferi à parte, com a FIELD-D em `64877f4`, que a conversão para o `createWorld` dela é direta: cada ponto `[x, y]` vira `{x, y}`, `mask` vira bits em `groups`, `level` é igual e `#` vira a peça `full`. Chegadas e pontos seguros dos dois mapas cabem com raio 5 e com raio 7. Para adotar o círculo faltam:
+Conferi à parte, com a FIELD-D em `bd495a2`, que a conversão para o `createWorld` dela é direta: cada ponto `[x, y]` vira `{x, y}`, `mask` vira bits em `groups`, `level` é igual e `#` vira a peça `full`. Chegadas e pontos seguros dos dois mapas cabem com raio 5 e com raio 7. Para adotar o círculo faltam:
 
 - um perfil de corpo com raio no mundo, além da base retangular;
 - as peças de célula dela (meia, triângulo, cunha) na grade de colisão, que hoje só tem `#` e `.`;
@@ -170,7 +170,7 @@ Conferi à parte, com a FIELD-D em `64877f4`, que a conversão para o `createWor
 3. **"Inacessível pelo perfil esperado":** o perfil é a base do pé do treinador mais as habilidades que o alvo declara. Outros corpos, como Pokémon grandes, não são conferidos.
 4. **Faixa `sorted`:** a F05 não tem uma faixa assim. Ela existe porque a FIELD-A põe tampo, paredão e folhas na mesma fila dos atores. Se a FIELD-A passar a usar as faixas da F05, platôs precisam de outra solução, provavelmente um grupo de planos por andar, que o formato já aceita.
 5. **Mapa com `cover: foot-effect`:** nenhum módulo desenha isso ainda. Falta decidir se entra na FIELD-A ou no host.
-6. **Nome em `requiresSteps`:** aqui ele é o ID de uma etapa, como em B e C. O host da STORY-C (`a107631`), entregue durante esta tarefa, usa uma tabela `requirements` que também aceita flag e estado de missão, para quando duas missões têm etapas de mesmo nome. Com nomes dessa tabela, o validador acusa `unknown-step`. Falta decidir onde a tabela mora: no mundo, aqui, ou no conteúdo da história, lá.
+6. **Nome em `requiresSteps`:** aqui ele é o ID de uma etapa, como em B e C. O host da STORY-C (`c4933aa`), entregue durante esta tarefa, usa uma tabela `requirements` que também aceita flag e estado de missão, para quando duas missões têm etapas de mesmo nome. Com nomes dessa tabela, o validador acusa `unknown-step`. Falta decidir onde a tabela mora: no mundo, aqui, ou no conteúdo da história, lá.
 
 ## Limites
 
