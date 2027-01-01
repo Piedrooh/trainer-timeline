@@ -169,7 +169,7 @@ Na montagem: `invalid-scope`, `invalid-id` e `invalid-catalog`, com `errors`.
 ## Decisões para o Dot conferir
 
 1. **Envelope:** `scope` e `questId` entraram, e a sequência é por missão. O host da FIELD-C, feito para a V1, vai precisar de adaptação.
-2. **Flags:** ligam só na conclusão e nunca desligam. Não há flag no meio da missão nem escolha com resultados diferentes; se a STORY-A precisar disso, o formato muda.
+2. **Flags e escolhas:** flags ligam só na conclusão e nunca desligam. O save guarda qual alvo o jogador usou em cada etapa, mas isso ainda não liga flags diferentes. O conceito da STORY-A (`531a788`) prevê escolhas que o mundo lembra. O briefing da STORY-B não pede isso; se for aprovado, o catálogo precisa de flag por alvo.
 3. **Flag nova em missão já concluída** não vale para trás. Quem concluiu antes não a ganha sozinho.
 4. **Campanha sem depender de secundária** virou regra do catálogo, a partir do CON-19.
 5. **O Farol** está no catálogo de teste como secundária sem capítulo, porque o CON-19 pede para não declará-lo capítulo 1.
