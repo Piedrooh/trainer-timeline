@@ -157,7 +157,7 @@
 
 /* ---------- a missão escolhida ---------- */
 .jq-det{flex:none;display:flex;flex-direction:column;padding:0 12px}
-.jq-heroi{--j:clamp(124px,23cqh,188px);position:relative;flex:none;display:grid;grid-template:1fr 1fr/1fr var(--j) 1fr;grid-template-areas:"escolhe cena anel" "pausa cena larga";justify-items:center;align-items:center;height:calc(var(--j) + 40px);margin-bottom:6px}
+.jq-heroi{--j:min(clamp(124px,23cqh,188px),45cqw);position:relative;flex:none;display:grid;grid-template:1fr 1fr/1fr var(--j) 1fr;grid-template-areas:"escolhe cena anel" "pausa cena larga";justify-items:center;align-items:center;height:calc(var(--j) + 40px);margin-bottom:6px}
 .jq-cena{grid-area:cena;position:relative;width:var(--j);height:var(--j);border:5px solid #fff;border-radius:50%;background:#ffffff8c;box-shadow:0 0 0 7px #ffffff59,0 8px 20px #1c5a5a40;overflow:hidden}
 .jq-chao,.jq-eu{position:absolute;image-rendering:pixelated;transform-origin:0 0;transform:scale(2)}
 .jq-chao{inset:0 50% 50% 0;background-repeat:no-repeat}
@@ -176,8 +176,8 @@
 .jq-selo:after{background:#fff}
 .jq .pause{grid-area:pausa;--i:var(--i-pausa)}
 .jq .resume{grid-area:pausa;--i:var(--i-volta)}
-.jq .abandon{grid-area:larga;--i:var(--i-larga);color:#a33a4a}
-.jq .abandon:after{background:#c04457}
+.jq .jq-bt.abandon{grid-area:larga;--i:var(--i-larga);color:#a33a4a}
+.jq .jq-bt.abandon:after{background:#c04457}
 .jq-anel{grid-area:anel}
 .jq-anel b{display:flex;align-items:center;justify-content:center;background:radial-gradient(var(--papel) 20.5px,#0000 21px),conic-gradient(var(--cor) var(--feito),#fff9 0);box-shadow:none;font:800 20px/1 Round,Nunito,sans-serif}
 .jq-anel small{padding-top:5px;font-size:13px;font-weight:700}
@@ -188,7 +188,7 @@
 .jq-barra{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:6px 16px;background:var(--cor);color:#fff}
 .jq .jq-nome{font-size:17px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
 .jq-cap{flex:none;max-width:45%;font-size:13px;font-weight:500}
-.jq-dentro{max-height:30cqh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px 16px 20px;background-image:linear-gradient(to top right,var(--cor-clara) 49.5%,#0000 50.5%),linear-gradient(to top left,var(--cor-clara) 49.5%,#0000 50.5%);background-position:0 100%,100% 100%;background-size:44% 9px,60% 14px;background-repeat:no-repeat}
+.jq-dentro{max-height:30cqh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b9c6c4 #0000;padding:12px 16px 20px;background-image:linear-gradient(to top right,var(--cor-clara) 49.5%,#0000 50.5%),linear-gradient(to top left,var(--cor-clara) 49.5%,#0000 50.5%);background-position:0 100%,100% 100%;background-size:44% 9px,60% 14px;background-repeat:no-repeat}
 .jq-passos{display:grid;gap:8px}
 .jq-passos li,.jq p.jq-alvo{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-height:20px;padding-left:28px;font-weight:500;color:var(--calmo)}
 .jq-passos li:before,.jq p.jq-alvo:before{content:"";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:#e3e9e7}
@@ -196,8 +196,8 @@
 .jq-passos .feito{--i:var(--i-certo)}
 .jq-passos .feito:before,.jq p.fim:before{background:var(--cor)}
 .jq-passos small,.jq p.jq-alvo small{flex:none;max-width:45%;font-size:13px;text-align:right}
-.jq .jq-alvo{color:var(--tinta);font-weight:800}
-.jq .jq-alvo:before{background:var(--sol)}
+.jq-det .jq-passos .jq-alvo,.jq-det p.premio{color:var(--tinta);font-weight:800}
+.jq-det p.premio:before{background:var(--sol)}
 .jq-passos .agora{--i:var(--i-volta)}
 .jq-passos .agora:not(.jq-alvo){color:var(--tinta);font-weight:700}
 .jq-passos .agora:before{background:var(--sol)}
@@ -212,7 +212,7 @@
 .jq .jq-certeza .perigo{background:#b83b4d}
 
 /* ---------- a lista ---------- */
-.jq-corpo{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scroll-padding:12px 0 92px;padding:4px 14px calc(92px + env(safe-area-inset-bottom));-webkit-mask:linear-gradient(#0000,#000 12px);mask:linear-gradient(#0000,#000 12px)}
+.jq-corpo{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scroll-padding:12px 0 92px;padding:4px 14px calc(92px + env(safe-area-inset-bottom));-webkit-mask:var(--some);mask:var(--some);--some:linear-gradient(#0000,#000 12px calc(100% - 92px),#0000 calc(100% - 52px));scrollbar-color:#ffffffb3 #0000}
 .jq .jq-grupo{margin:13px 16px 7px;font-size:13px;color:var(--cor)}
 .jq .jq-grupo:first-child{margin-top:10px}
 .jq-lista{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
@@ -251,18 +251,22 @@
 
 /* ---------- computador e celular deitado: a missão de um lado, a lista do outro ---------- */
 @container(min-width:701px){
-  .jq-painel{inset:0;margin:auto;width:min(1040px,calc(100% - 32px));height:min(660px,calc(100% - 24px));border-radius:28px;box-shadow:0 14px 44px #12333d73,0 0 0 4px #ffffffa6}
+  .jq-painel{inset:0;margin:auto;width:min(1040px,calc(100% - 32px));height:min(640px,calc(100% - 24px));border-radius:28px;box-shadow:0 14px 44px #12333d73,0 0 0 4px #ffffffa6}
   .jq-topo{padding-top:10px}
   .jq-palco{display:grid;grid-template:minmax(0,1fr)/54% 46%}
   .jq-det{padding:6px 8px 20px 26px}
-  .jq-heroi{--j:clamp(120px,34cqh,250px);margin-bottom:10px}
+  .jq-heroi{--j:clamp(120px,36cqh,270px);margin-bottom:12px}
   .jq .jq-bt.redondo,.jq-selo,.jq-anel{font-size:14px}
   .jq .jq-bt.redondo:before,.jq-selo:before,.jq-anel b{width:64px;height:64px}
   .jq .jq-bt.redondo:after,.jq-selo:after{left:calc(50% - 16px);top:16px;width:32px;height:32px}
   .jq-anel b{background:radial-gradient(var(--papel) 25px,#0000 25.5px),conic-gradient(var(--cor) var(--feito),#fff9 0);font-size:23px}
   .jq-cartao{min-height:0}
-  .jq-dentro{max-height:none}
+  .jq-barra{min-height:46px;padding:8px 20px}
+  .jq .jq-nome{font-size:19px}
+  .jq-dentro{max-height:none;padding:16px 20px 26px;font-size:16px}
+  .jq-passos{gap:11px}
   .jq-corpo{padding-left:16px;padding-right:22px}
+  .jq .jq-linha{min-height:58px}
   .jq .jq-x{left:77%}
   .sem-lista .jq-palco{display:flex}
   .sem-lista .jq-heroi{margin-top:7cqh}
@@ -273,6 +277,7 @@
   .jq-painel{width:100%;height:100%;border-radius:0;box-shadow:none}
   .jq-topo{padding-top:0}
   .jq .jq-aba{min-height:44px}
+  .jq .jq-linha{min-height:54px}
   .jq-det{padding-bottom:8px;padding-left:calc(14px + env(safe-area-inset-left))}
   .jq-heroi{--j:128px;height:150px;margin-bottom:4px}
   .jq .jq-bt.redondo:before,.jq-selo:before,.jq-anel b{width:46px;height:46px}
@@ -280,7 +285,8 @@
   .jq .jq-bt.redondo,.jq-selo,.jq-anel{gap:3px;font-size:13px}
   .jq-anel b{background:radial-gradient(var(--papel) 17px,#0000 17.5px),conic-gradient(var(--cor) var(--feito),#fff9 0);font-size:17px}
   .jq-barra{min-height:34px;padding:4px 14px}
-  .jq-dentro{padding:9px 14px 16px}
+  .jq .jq-nome{font-size:17px}
+  .jq-dentro{padding:9px 14px 16px;font-size:15px}
   .jq-passos{gap:5px}
   .sem-lista .jq-heroi{margin-top:12px}
 }

@@ -16,7 +16,7 @@ test('acompanhar, pausar e retomar mandam {type, questId, runId, session} e só 
 test('acompanhar outra só troca o destaque: nenhuma etapa muda', async () => {
   const s = await abre(), etapas = () => JSON.stringify(s.x.session.view().quests.map((q) => [q.id, q.status, q.steps, q.completions]));
   const antes = etapas(); await s.toca('O sino que ficou mudo'); await s.toca('Acompanhar'); s.x.session.refresh();
-  assert.equal(etapas(), antes); assert.equal(s.missao('sino').selected, true); assert.equal(s.missao('ponte').selected, false); assert.equal(s.todos('.seguida').length, 1);
+  assert.equal(etapas(), antes); assert.equal(s.missao('sino').selected, true); assert.equal(s.missao('ponte').selected, false); assert.equal(s.todos('.jq-estrela').length, 1); assert.match(s.um('.aberta').textContent, /^O sino.*acompanhando$/);
 });
 
 test('abandonar pede confirmação, e um toque dobrado não confirma', async () => {
