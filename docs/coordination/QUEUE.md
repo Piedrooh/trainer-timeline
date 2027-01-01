@@ -1,5 +1,7 @@
 # Fila de coordenação
 
+**12h48 BRT — novas frentes:** [SPRINT FIELD PARALELO 02](SPRINT-FIELD-PARALELO-02.md). Midas pediu mais atividades para o Duet; os três briefings FIELD-A renderer / FIELD-B movimento / FIELD-C host foram enviados, contrato congelado e arquivos exclusivos. Dot conduz FIELD-01 e QA. Fable F02 permanece combate. Não refazer a Ilha grande antes de aprovar a prova de campo; não modificar main/beta.
+
 > **12h42 BRT — Nova prioridade de campo (CON-18):** Midas rejeitou D02 visualmente e solicitou recomeçar do zero, com comportamento fiel ao motor de campo Ranger. [CON-18 — Motor de campo estilo Ranger](CON-18-MOTOR-CAMPO-RANGER.md) define FIELD-01 (estudo de planos), FIELD-02 (protótipo original pequeno), FIELD-03 (playtest/fidelidade) e FIELD-04 (só depois novo mapa regional). D02 apenas blockout/IDs/testes, não renderer nem arte final; D01/D03 e Fable continuam independentes. Sem alterar main/beta.
 
 **12:18 BRT — sprint atual:** [Sprint paralelo 01: Ilha das Marés](SPRINT-ILHA-PARALELO-01.md). Midas pediu Fable na investigação complexa, Duet em três protótipos independentes (quest core, mapa regional e interface NPC/quests), Dot na coordenação e QA. O Fable 01 foi entregue e revisado; segunda rodada encaminhada em briefing. D01–D03 preparados para Midas encaminhar. O contrato define branches, diretórios exclusivos, IDs de missão, API e testes; não autoriza deploy ou merge. Este sprint substitui apenas a ordem do próximo protótipo, não o roadmap completo.
