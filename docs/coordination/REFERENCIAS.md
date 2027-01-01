@@ -187,3 +187,7 @@ Ao adicionar uma referência, registrar nome, URL exata, categoria, finalidade, 
 
 ## 10. Mapas prontos e ferramentas de origem
 Ver [avaliação de mapas existentes](CON-07-ILHA-BLOCKOUT.md). [Renbow Island](https://bulbapedia.bulbagarden.net/wiki/Renbow_Island), [mapas de Oblivia](https://archives.bulbagarden.net/wiki/Category:Oblivia_maps) (referência visual, não licença de redistribuição); [The Pokémon World Project](https://eeveeexpo.com/resources/1877/), [Remastered Kanto/Johto](https://eeveeexpo.com/resources/828/), [Essentials FRLG](https://eeveeexpo.com/resources/1797/), [Spriteworld/overworld-poc](https://github.com/Spriteworld/overworld-poc), [blixxurd/kanto](https://github.com/blixxurd/kanto), [Tuxemon](https://github.com/Tuxemon/Tuxemon), [Regiondex](https://www.regiondex.com/docs). Mapas e metadados somente quando licenciados/autorizados; não importar áudio de packs, nem mudar a engine.
+
+
+### Acervo Ranger — 01/01/2027
+[Inventário e ferramentas de estudo Ranger](ranger-tools/README.md): 20 arquivos em Drive restrito, 1.088 mapas/variantes, recursos de sprites e terreno dos três jogos, 3.034 recursos de áudio originais e 4.725 WAVs de amostras/streams. O GitHub contém somente documentação, metadados e ferramentas originais; sem assets protegidos. Próxima investigação técnica: estudar grades de colisão, rotas, pontos de spawn e eventos/NPCs; implementar navegação própria. Não importar automaticamente nem alterar o beta/main. Dot e Duet usarão o mesmo catálogo para selecionar referências e priorizar as expedições regionais.
