@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "id": "campanha-decor-teste",
+  "flags": [],
+  "chapters": [],
+  "quests": [
+    {"id": "ilha-farol", "revision": 1, "kind": "side", "chapterId": null, "title": "Farol (teste)", "requires": {"quests": [], "flags": []}, "repeatPolicy": "once", "accept": {"targetId": "npc-teste", "mapId": "vila-teste"}, "steps": [{"id": "procurar", "type": "inspect", "targets": ["alvo-teste"], "mapId": "vila-teste", "requires": [], "text": "Procurar"}], "claim": {"targetId": "npc-teste", "mapId": "vila-teste"}, "rewards": [{"id": "recompensa-farol-v1", "kind": "decorationUnlock", "itemId": "luminaria-maritima", "grant": "once"}], "setsFlags": []},
+    {"id": "teste-piscinas", "revision": 1, "kind": "side", "chapterId": null, "title": "Piscinas (teste)", "requires": {"quests": [], "flags": []}, "repeatPolicy": "once", "accept": {"targetId": "npc-teste", "mapId": "vila-teste"}, "steps": [{"id": "procurar", "type": "inspect", "targets": ["alvo-teste"], "mapId": "vila-teste", "requires": [], "text": "Procurar"}], "claim": {"targetId": "npc-teste", "mapId": "vila-teste"}, "rewards": [{"id": "premio-coral", "kind": "decorationUnlock", "itemId": "coral-ornamental", "grant": "once"}], "setsFlags": []},
+    {"id": "teste-ruinas", "revision": 1, "kind": "side", "chapterId": null, "title": "Ruínas (teste)", "requires": {"quests": [], "flags": []}, "repeatPolicy": "once", "accept": {"targetId": "npc-teste", "mapId": "vila-teste"}, "steps": [{"id": "procurar", "type": "inspect", "targets": ["alvo-teste"], "mapId": "vila-teste", "requires": [], "text": "Procurar"}], "claim": {"targetId": "npc-teste", "mapId": "vila-teste"}, "rewards": [{"id": "premio-mosaico", "kind": "decorationUnlock", "itemId": "mosaico-das-ruinas", "grant": "once"}], "setsFlags": []},
+    {"id": "teste-guardiao", "revision": 1, "kind": "side", "chapterId": null, "title": "Guardião (teste)", "requires": {"quests": [], "flags": []}, "repeatPolicy": "once", "accept": {"targetId": "npc-teste", "mapId": "vila-teste"}, "steps": [{"id": "procurar", "type": "inspect", "targets": ["alvo-teste"], "mapId": "vila-teste", "requires": [], "text": "Procurar"}], "claim": {"targetId": "npc-teste", "mapId": "vila-teste"}, "rewards": [{"id": "premio-trofeu", "kind": "decorationUnlock", "itemId": "trofeu-do-guardiao", "grant": "once"}], "setsFlags": []}
+  ]
+}

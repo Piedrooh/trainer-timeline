@@ -1,0 +1,11 @@
+{
+  "name": "pokeranch-ranch-decoration",
+  "version": "0.1.0",
+  "description": "Protótipo isolado: desbloqueio e posição de decorações do rancho (DECOR-01)",
+  "private": true,
+  "type": "module",
+  "exports": "./index.js",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  }
+}

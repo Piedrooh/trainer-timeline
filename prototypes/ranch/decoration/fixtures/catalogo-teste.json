@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "decor-teste",
+  "grid": 8,
+  "items": [
+    {"id": "luminaria-maritima", "name": "Luminária marítima", "category": "lights", "layer": "object", "base": {"w": 16, "h": 8}, "rotations": [0], "variants": ["padrao"], "copies": 1, "unlockedBy": [{"questId": "ilha-farol", "rewardId": "recompensa-farol-v1"}]},
+    {"id": "coral-ornamental", "name": "Coral ornamental", "category": "keepsakes", "layer": "object", "base": {"w": 16, "h": 16}, "rotations": [0], "variants": ["rosa", "azul"], "copies": 1, "unlockedBy": [{"questId": "teste-piscinas", "rewardId": "premio-coral"}]},
+    {"id": "mosaico-das-ruinas", "name": "Mosaico das ruínas", "category": "keepsakes", "layer": "floor", "base": {"w": 32, "h": 24}, "rotations": [0, 90], "variants": ["padrao"], "copies": 1, "unlockedBy": [{"questId": "teste-ruinas", "rewardId": "premio-mosaico"}]},
+    {"id": "trofeu-do-guardiao", "name": "Troféu do Guardião", "category": "keepsakes", "layer": "object", "base": {"w": 16, "h": 8}, "rotations": [0], "variants": ["padrao"], "copies": 1, "unlockedBy": [{"questId": "teste-guardiao", "rewardId": "premio-trofeu"}]},
+    {"id": "banco-de-madeira", "name": "Banco de madeira", "category": "furniture", "layer": "object", "base": {"w": 32, "h": 8}, "rotations": [0, 90, 180, 270], "variants": ["claro", "escuro"], "copies": null, "unlockedBy": []},
+    {"id": "vaso-de-barro", "name": "Vaso de barro", "category": "plants", "layer": "object", "base": {"w": 8, "h": 8}, "rotations": [0], "variants": ["samambaia", "flores"], "copies": null, "unlockedBy": []},
+    {"id": "cerca-baixa", "name": "Cerca baixa", "category": "furniture", "layer": "object", "base": {"w": 32, "h": 4}, "rotations": [0, 90], "variants": ["padrao"], "copies": null, "unlockedBy": []},
+    {"id": "poste-de-luz", "name": "Poste de luz", "category": "lights", "layer": "object", "base": {"w": 8, "h": 8}, "rotations": [0], "variants": ["padrao"], "copies": null, "unlockedBy": []}
+  ]
+}
