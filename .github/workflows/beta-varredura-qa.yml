@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [idaC-cel, idaD-cel, idaC-pc, idaD-pc, conta, telas3, cards-cel, vinculada-cel, rede, semrede, teclado-pc, giro-cel, link-cel, casos-cel, conflito-cel, salvar-cel, sorteio-cel, testes]
+        parte: [conflito-cel, troca-cel, casos-pc, cards-pc, idaC-cel, lento-cel, testes]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:

@@ -204,7 +204,6 @@
   // Traz a versão nova dos cards sem mexer na tela: outro aparelho salvou, ou um Pokémon evoluiu no rancho.
   async function refreshCards() {
     const current=state.epoch;
-    state.readAt=Date.now();
     try {
       const list=await api.listCards();
       if(current===state.epoch&&state.user&&state.cardsLoaded&&Array.isArray(list)&&!state.busy&&JSON.stringify(list)!==JSON.stringify(state.cards)) { state.cards=list; renderCatalog(); }
@@ -224,7 +223,7 @@
       if(current!==state.epoch||!state.user) return;
       state.cards=list; state.legacy=legacy;
       ['ranch-link','ranch-mini'].forEach(id=>{$(id).href=linked?'../rancho.html?conta=beta':'../rancho.html?beta=1';});
-      state.cardsLoaded=true; state.readAt=Date.now();
+      state.cardsLoaded=true;
       if(linked&&!state.linkedShown&&!state.draft) { state.linkedShown=true; setTab('mine'); } else renderCatalog();
       returnToPlace();
       if(deepLink) {
@@ -603,7 +602,7 @@
   });
   window.addEventListener('popstate',onBack);
   window.addEventListener('pagehide',keepPlace);
-  const backToPage=()=>{if(state.user&&state.cardsLoaded&&!state.draft&&!state.busy&&Date.now()-state.readAt>20000)refreshCards();};
+  const backToPage=()=>{if(state.user&&state.cardsLoaded&&!state.draft&&!state.busy)refreshCards();};
   window.addEventListener('pageshow',e=>{if(e.persisted)backToPage();});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)backToPage();});
   window.addEventListener('beforeunload',e=>{if(state.dirty||state.busy){e.preventDefault();e.returnValue='';}});
