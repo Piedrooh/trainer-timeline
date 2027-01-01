@@ -7,7 +7,7 @@ Não desenha nada, não anda com ninguém e não substitui a FIELD-A, B ou C.
 - **Branch:** `duet/ranger-field-map-tools`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
 - **Versão:** R3. A R2 (`5df200e`) corrigiu a revisão da R1, e a R3 recusa requisito que se contradiz
-- **Código e testes:** commit `SHA_DO_CODIGO` (o commit seguinte só põe este SHA no README)
+- **Código e testes:** commit `9caecd4d22adb5671d71448206d62424e326d8d7` (o commit seguinte só põe este SHA no README)
 - **Contrato:** seção FIELD-E de `docs/coordination/SPRINT-PARALELO-04-GEOMETRIA-MAPA-HOST.md`, na branch `coordination/pokeranch`
 - **Estudadas, só leitura:** FIELD-A-R1 `fea51fc`, FIELD-B-R2 `dcd9f3a`, FIELD-C-R1 `9ad6e07`. Nenhum código delas está aqui
 - **Complemento:** faixas de desenho, sombra do ator e material em três partes seguem a pesquisa F05 (`f99d60d`), registrada na coordenação em `012c18d`
