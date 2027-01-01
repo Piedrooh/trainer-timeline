@@ -211,3 +211,7 @@ Midas pediu reiniciar o concept de Expedições: rancho cozy como base, destinos
 
 ### Trabalho paralelo ao Fable — 01/01, 11h34 BRT
 [CON-07A: Contrato de quests, eventos e expedições](CON-07A-QUESTS-EVENTOS.md). Dot prepara design de módulos, dados versionados, missão vertical e testes isolados; Fable revisa engenharia reversa. Preserva o save v1, a main e o beta. Próximo passo: concept visual e aprovação; protótipo isolado em dados sintéticos, sem integração automática.
+
+
+### CON-19 — Main Story / Side Quests
+[Briefing do concept](CON-19-MAIN-STORY-SIDE-QUESTS.md), pedido Midas 01/01 às 12h52 BRT. História principal em capítulos e missões centrais, estrutura de Ranger adaptada a narrativa original; quests independentes e opcionais; progressão desbloqueia destinos narrativos, nunca obriga o rancho cozy. Status: direção registrada, concept do enredo ainda a definir. CON-18/FIELD e multi-quest V2 são dependências; não bloquear o sprint em curso, nem publicar.
