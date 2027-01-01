@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [contas, contas-main, vinculada, nuvem, evoluir, persistencia, navegador, avisos, dojo]
+        parte: [contas, contas-main, vinculada, nuvem, evoluir, persistencia, navegador, avisos, dojo, geral, boca, toque, modo, calmo]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -39,6 +39,11 @@ jobs:
             dojo) unset FOTO; node tools/test-dojo-browser.cjs;;
             avisos) unset FOTO; node tests/open-world/update-browser.cjs && node tests/open-world/backup-browser.cjs && node tests/open-world/expeditions-save-browser.cjs;;
             persistencia) unset FOTO; node tests/open-world/persistence-browser.cjs && DESKTOP=1 node tests/open-world/persistence-browser.cjs && PWA=1 node tests/open-world/persistence-browser.cjs;;
+            geral) unset FOTO; node tests/open-world/geral-browser.cjs;;
+            boca) unset FOTO; node tests/open-world/boca-browser.cjs;;
+            toque) unset FOTO; node tests/open-world/touch-browser.cjs && node tests/open-world/sound-browser.cjs;;
+            modo) SO=em-pe node tests/open-world/modo-jogo-browser.cjs;;
+            calmo) unset FOTO; node tests/open-world/reduced-motion.cjs;;
             navegador) unset FOTO; node tests/open-world/browser.cjs;;
           esac
       - name: Telas no registro
