@@ -15,6 +15,10 @@ Dar motivo para explorar e dominar desafios, sem transformar o rancho em checkli
 - Troféus: futuras recompensas únicas de dungeons, chefes, raids e torneios quando os desafios forem aprovados. Nenhuma recompensa por visitar mapas via menu; nenhum prêmio de gameplay ainda inexistente. Tela vazia explica o propósito sem checklist de tarefas.
 - O protótipo apresentado usa dados fictícios para ilustrar os estados. Reaproveita os sprites existentes de Pérola de água doce, Amonite e Folha dourada; a descoberta escondida permanece sem spoiler. Nenhum dado real de conta.
 
+## Direção de recompensas — 01/01/2027
+
+O mantenedor gostou da direção de tornar as dungeons mais recompensadoras e solicitou customização do rancho (CON-15). A proposta é que algumas conquistas rendam decoração exclusiva, outras revelem pistas/acesso a novos segredos, e outras concedam troféus; possíveis cosméticos/interações ficam a avaliar. A vitrine é um primeiro recorte de exposição, não substitui o concept de personalização completa. Exemplos (a conceitualizar): decoração aquática por concluir a Gruta, câmara secreta nas Galerias dos Fósseis e árvore ornamental rara no Bosque. Sem benefícios de poder que tornem exploração obrigatória no competitivo.
+
 ## Vertical slice após aprovação do concept
 
 1. Integrar aba e visualização responsiva em branch isolada; usar a leitura atual de `Expedicoes().progresso` com filtro de itens descobertos. Não reescrever o registro.
