@@ -1,5 +1,7 @@
 # PokéRanch — concepts da próxima fase
 
+> **17h36 BRT — CON-20 / UI-01:** Midas definiu Pokémon HOME como referência obrigatória única de todos os menus. [Contrato e briefing compartilhado](CON-20-UI-SYSTEM-HOME.md): auditoria, biblioteca comum de tokens/componentes/motion, concept visual e aprovação antes da migração. Preservar Trainer Cards por geração, título e Diário aprovados; jogo/engine e arte da Ilha independentes. Nenhum agente cria um design concorrente. Sem alteração ou deploy de main/beta.
+
 **10:19 BRT — próximo concept:** [Planta navegável e fontes de mapas](CON-07-ILHA-BLOCKOUT.md) apresentada; blockout de 144 × 72, seis setores e dois interiores com alcance validado. Midas sugeriu aproveitar mapas existentes de Pokémon ou de fãs. Avaliar Renbow/Oblivia (referência visual), projetos Essentials e base Tuxemon (licença aberta); decidir fonte editável e autorizada antes de continuar arte ou implementar. O blockout original fica como estudo, nenhum deploy aprovado.
 
 **Biblioteca permanente:** [Referências GameDev](REFERENCIAS.md) — 20 sites, repositórios, skills, assets, MCP e pesquisas; consultar pelo objetivo da tarefa, sem instalar automaticamente.
@@ -187,7 +189,7 @@ Pedido adicional do mantenedor: mais dungeons (expedições), melhores recompens
 - **Dados:** salvar por conta e ID permanente do Pokémon, preservar após evolução e mudança de habitat, distinguir valores reais/cálculo de modo, migração de moradores antigos e novos incluindo formas; validação de limites e deduplicação, nenhuma escrita em saves reais durante QA.
 - **Aceitação:** protótipo com casos de Pokémon fraco e forte, diferentes espécies/formas, limites, redistribuição, evolução, persistência e isolamento de contas; verificar atributos resultantes e compatibilidade com cada modo de combate antes de publicação.
 
-**Entrega mínima de cada concept:** problema/objetivo, alternativas comparadas, imagem ou vídeo/GIF quando ajudar a decidir, loop e regras propostas, impacto no que já está publicado, riscos/dependências, critérios de sucesso e perguntas ainda abertas. A aprovação do concept antecede qualquer implementação. Conceitos podem ser estudados em paralelo quando independentes; não duplicar a mesma tarefa entre agentes. Android e redesign da interface permanecem fora deste escopo.
+**Entrega mínima de cada concept:** problema/objetivo, alternativas comparadas, imagem ou vídeo/GIF quando ajudar a decidir, loop e regras propostas, impacto no que já está publicado, riscos/dependências, critérios de sucesso e perguntas ainda abertas. A aprovação do concept antecede qualquer implementação. Conceitos podem ser estudados em paralelo quando independentes; não duplicar a mesma tarefa entre agentes. Android nativo permanece fora deste escopo; redesign transversal web/PWA passa a ter contrato próprio em CON-20, sem alterar telas aprovadas antes da avaliação visual.
 
 
 ### Revisão 01/01/2027 — dungeon piloto aprofundada
