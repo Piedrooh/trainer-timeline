@@ -71,6 +71,8 @@ O mantenedor rejeitou o minigame de esquiva por timing em overlay: quebra o flow
 
 ## Próximas etapas — revisão do mantenedor
 
+**Nova direção (01/01):** pesquisa e concept de sistema interligado em [Rede de Aventuras](CON-04-07-11-12-REDE-DE-AVENTURAS.md). CON-04 e CON-07 devem ser concebidos juntos, com campanhas, acesso a dungeons, recompensas e progressão; bosses e raids permanecem etapas futuras. Não retomar as primeiras salas extras rejeitadas ou integrar o Compêndio antes de revisar a expansão. 
+
 Entre 31/12/2026 e 01/01/2027, o mantenedor solicitou treze novos **concepts a definir**. Nenhum deles foi detalhado ou autorizado para implementação por esta anotação. Os registros anteriores permanecem como histórico das decisões; o Dojo manual atual já foi publicado e as Expedições Dive/Dig/Cut já existem. Usar a main atual como referência, sem refazer a base.
 
 ### 04 — Quests (CON-04)
