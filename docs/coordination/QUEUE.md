@@ -1,5 +1,7 @@
 # Fila de coordenação
 
+> **17h36 BRT — CON-20 / UI-01:** Midas definiu Pokémon HOME como referência obrigatória única de todos os menus. [Contrato e briefing compartilhado](CON-20-UI-SYSTEM-HOME.md): auditoria, biblioteca comum de tokens/componentes/motion, concept visual e aprovação antes da migração. Preservar Trainer Cards por geração, título e Diário aprovados; jogo/engine e arte da Ilha independentes. Nenhum agente cria um design concorrente. Sem alteração ou deploy de main/beta.
+
 **13h02 BRT — frentes adicionais:** [SPRINT STORY 03](SPRINT-STORY-PARALELO-03.md), STORY-A (concept original da campanha) e STORY-B (progresso multiquest V2 isolado). Briefings enviados para Midas encaminhar ao Duet; não interferir em FIELD-A/B/C, F03 nem D01/D03 aprovados para protótipo. Sem merge/deploy.
 
 **12h48 BRT — novas frentes:** [SPRINT FIELD PARALELO 02](SPRINT-FIELD-PARALELO-02.md). Midas pediu mais atividades para o Duet; os três briefings FIELD-A renderer / FIELD-B movimento / FIELD-C host foram enviados, contrato congelado e arquivos exclusivos. Dot conduz FIELD-01 e QA. Fable F02 permanece combate. Não refazer a Ilha grande antes de aprovar a prova de campo; não modificar main/beta.
