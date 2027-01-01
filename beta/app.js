@@ -240,7 +240,7 @@
   const PLACE='pokeranch-lugar';
   function keepPlace() {
     if(!state.user||!state.cardsLoaded) return;
-    try{sessionStorage.setItem(PLACE,JSON.stringify({uid:state.user.uid,tab:state.tab,q:$('game-search').value,y:state.draft?0:Math.round(window.scrollY)}));}catch(e){}
+    try{sessionStorage.setItem(PLACE,JSON.stringify({uid:state.user.uid,tab:state.tab,q:$('game-search').value,y:state.draft?state.listY||0:Math.round(window.scrollY)}));}catch(e){}
   }
   function returnToPlace() {
     let p=null;try{p=JSON.parse(sessionStorage.getItem(PLACE)||'null');sessionStorage.removeItem(PLACE);}catch(e){}
@@ -288,8 +288,9 @@
   }
   function showCatalog() {
     $('editor-screen').hidden=true; $('catalog-screen').hidden=false; $('app-main').classList.remove('is-editor');
+    const y=state.draft?state.listY||0:0;
     if(state.draft){state.draft=null;state.game=null;state.dirty=false;state.original='';if(history.state?.editor){history.replaceState(null,'');state.spare=true;}}
-    window.scrollTo(0,0);
+    window.scrollTo(0,y); // quem fecha um card continua na mesma altura da lista
   }
   function leaveEditor() {
     if(state.busy) return false;
@@ -305,6 +306,7 @@
     state.game=game; state.draft=saved?clone(saved):{gameId:game.id,trainerName:'',trainerId:'',portrait:game.portraits[0].id,pokemon:[]};
     state.draft.pokemon=Array.isArray(state.draft.pokemon)?state.draft.pokemon:[];
     state.original=JSON.stringify(state.draft); state.dirty=false;
+    state.listY=Math.round(window.scrollY);
     $('catalog-screen').hidden=true; $('editor-screen').hidden=false; $('app-main').classList.add('is-editor');
     text('editor-heading',saved?'Editar Trainer Card':'Criar Trainer Card');
     text('selected-game-name','Pokémon '+game.title+' · '+game.region);
@@ -520,7 +522,7 @@
       if(!saved||!saved.id)throw new Error('Resposta de salvamento inválida');
       const i=state.cards.findIndex(c=>c.id===saved.id);
       if(i>=0)state.cards[i]=saved;else state.cards.push(saved);
-      state.dirty=false;setSaveBusy(false);leaveEditor();setTab('mine');$('game-search').value='';renderCatalog();
+      state.dirty=false;setSaveBusy(false);if(state.tab!=='mine'||$('game-search').value)state.listY=0;leaveEditor();setTab('mine');$('game-search').value='';renderCatalog();
       toast('Trainer Card salvo. Seus Pokémon estão disponíveis no rancho.');
     } catch(e) {
       if(current!==state.epoch||!state.user)return;
@@ -537,7 +539,7 @@
       await api.deleteCard(id);
       if(current!==state.epoch||!state.user)return;
       state.cards=state.cards.filter(c=>c.id!==id);
-      state.dirty=false;setSaveBusy(false);leaveEditor();setTab('mine');toast('Trainer Card excluído.');
+      state.dirty=false;setSaveBusy(false);if(state.tab!=='mine')state.listY=0;leaveEditor();setTab('mine');toast('Trainer Card excluído.');
     } catch(e) {
       if(current!==state.epoch||!state.user)return;
       setSaveBusy(false);errorBox('editor-error',errorText(e,'Não foi possível excluir o card. Tente novamente.'));

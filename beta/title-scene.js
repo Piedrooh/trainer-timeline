@@ -56,9 +56,15 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 function layout(rebuild=true){const w=login.clientWidth,h=login.clientHeight;if(!w||!h)return;const portrait=isTall(),s=Math.ceil(Math.max(w/768,h/480)),fit=(v,min)=>Math.round(Math.max(min,Math.min(0,v)));
  const sign=login.querySelector('.login-logo').getBoundingClientRect().top-login.getBoundingClientRect().top;
  const x=portrait?Math.round(w/2-568*s):fit(Math.min((w-768*s)/2,w-672*s),w-768*s),y=portrait?Math.max(h-480*s,6-53*s,Math.round((h-480*s)*.15-31*s)):fit(Math.min((h-480*s)*.24,h-322*s),h-480*s);
- const f=portrait?Math.min(284,Math.floor((sign+12-y)/s)):284,moved=f!==floor;floor=f;const zones=pick();if(portrait&&moved||zones.length!==ZONES.length||!portrait&&zones!==ZONES){ZONES=zones;if(active&&rebuild)play();}
+ const f=portrait?Math.min(284,Math.floor((sign+12-y)/s)):284,moved=f!==floor;floor=f;const zones=pick();if(portrait&&moved||zones.length!==ZONES.length||!portrait&&zones!==ZONES){ZONES=zones;if(active&&rebuild){if(portrait===wasPortrait&&states.some(a=>a.assigned))settle();else play();}}
+ wasPortrait=portrait;
  scene.style.transform='translate('+x+'px,'+y+'px) scale('+s+')';}
-let generation=0,active=false,states=[],raf=0,last=0;
+// A barra do navegador que abre ou fecha só muda o espaço: os mesmos visitantes continuam, sem novo sorteio.
+function settle(){
+ states.slice(ZONES.length).forEach(a=>a.el.remove());states.length=Math.min(states.length,ZONES.length);
+ states.forEach((a,i)=>{a.zone=ZONES[i];if(!a.s)return;a.path=[];a.stuck=0;if(!a.assigned||!safe(a,a.x,a.y)){a.assigned=false;place(a,[a.x,a.y]);}a.el.classList.toggle('ready',a.assigned);render(a);});
+}
+let generation=0,active=false,wasPortrait=isTall(),states=[],raf=0,last=0;
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(layout).observe(login);
 login.querySelector('.login-logo').addEventListener('load',layout);
 function visible(){return !login.hidden&&login.getClientRects().length>0;}

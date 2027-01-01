@@ -304,3 +304,5 @@ dialog::backdrop{background:#184d3c77;backdrop-filter:blur(2px)}
 @media(max-width:350px){.dialog-footer{gap:6px}.dialog-footer .delete-card{padding:10px 4px;font-size:12px}.dialog-footer .save{padding:11px 12px;font-size:13px}}
 /* No iPhone, campo com letra menor que 16 px dá zoom na página ao tocar. */
 @supports(-webkit-touch-callout:none){.input,select.input,.search input{font-size:16px}}
+/* Com a letra do aparelho maior, os dois botões não cabem lado a lado: o de salvar sobe e nenhum fica cortado. */
+.dialog-footer{flex-wrap:wrap-reverse}
