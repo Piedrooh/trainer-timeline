@@ -4,7 +4,7 @@ Protótipo isolado do sprint 06: o que cada Pokémon tem de IV, EV e Stat Points
 
 - **Branch:** `duet/ranch-training-model`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `SHA_DO_CODIGO` (o seguinte só põe este SHA aqui)
+- **Código e testes:** commit `77a7e66cc32366b1b873f526ced47ceab9979721` (o seguinte só põe este SHA aqui)
 - **Entregas anteriores:** `6344a714718d27193ccc9f86011cc396bd35e929` e R1 `1a7f12be52ac3216da93d2a10a7d7f1f7434bffc`
 - **Contrato:** `SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md` (TRAIN-01) e CON-16 em `NEXT-CONCEPTS.md`, na branch `coordination/pokeranch`
 
