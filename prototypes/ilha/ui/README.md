@@ -111,7 +111,7 @@ npm install --prefix /tmp/qa jsdom
 NODE_PATH=/tmp/qa/node_modules node --test prototypes/ilha/ui/tests/*.test.mjs
 ```
 
-Resultado com Node 22.24: 38 testes, 38 passaram. São os 23 da entrega e 15 da R1; 10 dos novos falhavam no código anterior. Cobrem teclado, toque, foco, respostas, objetivos, pausa, recompensa, falha ao guardar, view torto, `destroy`, a missão inteira com as peças nas duas ordens e os caminhos a pé na prévia.
+Resultado com Node 22.24: 38 testes, 38 passaram. São os 23 da entrega e 15 da R1; 12 dos novos falhavam no código anterior. Cobrem teclado, toque, foco, respostas, objetivos, pausa, recompensa, falha ao guardar, view torto, `destroy`, a missão inteira com as peças nas duas ordens e os caminhos a pé na prévia.
 
 Dois dos 23 mudaram: eles esperavam a festa só porque `rewardClaimed` virou, sem ninguém apertar "Receber". É o defeito da troca de conta. Agora apertam o botão antes.
 
