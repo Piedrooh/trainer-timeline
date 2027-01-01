@@ -6,7 +6,7 @@ Não há preço, moeda, manutenção, limite de acervo nem efeito em luta, IV ou
 
 - **Branch:** `duet/ranch-decoration-core`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `@@CODE@@` (o seguinte só põe este SHA no README)
+- **Código e testes:** commit `59c8a4eafa369bb2ee51abfe63e3df7c77c50ab9` (o seguinte só põe este SHA no README)
 - **Contrato:** seção DECOR-01 de `docs/coordination/SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md` e `CON-07B-15-RECOMPENSAS-PERSONALIZACAO.md`, na branch `coordination/pokeranch`
 - **Estudada, só leitura:** STORY-B-R1 `4ed9506b89ee3d911ae4fc08d82425a645a57875`. Nenhum código dela está aqui
 
@@ -43,7 +43,7 @@ Resultado com Node 22.24 e `STORY_V2`: 75 testes, 75 passaram. Sem `STORY_V2`: 7
 | Prêmio da STORY-B real | `story-v2.test.js` |
 
 - **120 partidas aleatórias**, com três abas e falhas de gravação: 1.412 mudanças aceitas e 3.388 recusadas. Depois de cada passo, uma conferência independente do oráculo anda pelo mapa e confirma que tudo continua alcançável.
-- **4 threads na mesma conta**, 40 rodadas com trava: nenhum defeito em 1.480 recusas. Sem trava, no controle, quase todas as rodadas quebram (39 ou 40 de 40, conforme a execução).
+- **4 threads na mesma conta**, 40 rodadas com trava: nenhum defeito em 1.480 recusas. Sem trava, no controle, quase todas as rodadas quebram (37 a 40 de 40, conforme a execução).
 - **Código quebrado de propósito**, fora do repositório: 361 trocas de operador, uma por vez, e os testes pegaram 328. Revi as que sobraram: são tamanhos máximos exatos, conferências repetidas em outro ponto e a beirada da grade do oráculo de estudo.
 
 ## Usar
