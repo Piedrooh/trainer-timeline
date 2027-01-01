@@ -1,6 +1,6 @@
 # PokéRanch — concepts da próxima fase
 
-> **Leitura atual:** o [roadmap completo](ROADMAP.md) e a [fila](QUEUE.md) refletem as entregas mais recentes. Os briefs 01–03 e as revisões de Expedições/Dojo abaixo mantêm o histórico de decisões. Na main, Diário com Rivalidades atuais, talentos do companheiro (as 11 ideias aprovadas, mais cenas complementares já integradas), três Expedições e treino de ação manual já existem. O Compêndio de troféus/medalhas e integração de torneio comandado permanecem lacunas a confirmar, e as onze ideias CON-04–14 estão a conceitualizar. Não executar protótipos rejeitados nem refazer sistemas publicados; preservar as decisões mais recentes do mantenedor.
+> **Leitura atual:** o [roadmap completo](ROADMAP.md) e a [fila](QUEUE.md) refletem as entregas mais recentes. Os briefs 01–03 e as revisões de Expedições/Dojo abaixo mantêm o histórico de decisões. Na main, Diário com Rivalidades atuais, talentos do companheiro (as 11 ideias aprovadas, mais cenas complementares já integradas), três Expedições e treino de ação manual já existem. O Compêndio de troféus/medalhas e integração de torneio comandado permanecem lacunas a confirmar, e as doze ideias CON-04–15 estão a conceitualizar. Não executar protótipos rejeitados nem refazer sistemas publicados; preservar as decisões mais recentes do mantenedor.
 
 Decisões de design de 31/12/2026. Conceitos para aprovação e detalhamento, não código autorizado para publicação. A versão integrada de persistência, desempenho e rotinas está publicada na main (`0f64f4fb5fc53016253d0af603a1fdec15d41520`). A reformulação do Android será uma tarefa independente; preservar interface, Trainer Cards e mapas atuais.
 
@@ -71,7 +71,7 @@ O mantenedor rejeitou o minigame de esquiva por timing em overlay: quebra o flow
 
 ## Próximas etapas — revisão do mantenedor
 
-Em 31/12/2026, o mantenedor solicitou onze novos **concepts a definir**. Nenhum deles foi detalhado ou autorizado para implementação por esta anotação. Os registros anteriores permanecem como histórico das decisões; o Dojo manual atual já foi publicado e as Expedições Dive/Dig/Cut já existem. Usar a main atual como referência, sem refazer a base.
+Entre 31/12/2026 e 01/01/2027, o mantenedor solicitou doze novos **concepts a definir**. Nenhum deles foi detalhado ou autorizado para implementação por esta anotação. Os registros anteriores permanecem como histórico das decisões; o Dojo manual atual já foi publicado e as Expedições Dive/Dig/Cut já existem. Usar a main atual como referência, sem refazer a base.
 
 ### 04 — Quests (CON-04)
 
@@ -130,7 +130,7 @@ Em 31/12/2026, o mantenedor solicitou onze novos **concepts a definir**. Nenhum 
 
 ### Extensão do CON-07 — Dungeons, recompensas e motivos para explorar
 
-Pedido adicional do mantenedor: mais dungeons (expedições), melhores recompensas nas dungeons e mais motivos para explorar. Tratar como três subentregas explícitas, não apenas mais mapas: **CON-07A** dungeons com ambientes e desafios diferentes; **CON-07B** recompensas relevantes (relíquias, troféus, cosméticos/decoração a avaliar) com registro no Compêndio; **CON-07C** motivos reais para explorar (pistas, segredos, caminhos, habilidades do companheiro e decisões). Propor concepts visuais e loop de exemplo antes da implementação. Não criar uma obrigação diária, checklist, ida por menu ou grind. Preservar exploração tranquila e descobertas já publicadas.
+Pedido adicional do mantenedor: mais dungeons (expedições), melhores recompensas nas dungeons e mais motivos para explorar. Tratar como três subentregas explícitas, não apenas mais mapas: **CON-07A** dungeons com ambientes e desafios diferentes; **CON-07B** recompensas relevantes (relíquias, troféus, cosméticos/decoração a avaliar) com registro no Compêndio; **CON-07C** motivos reais para explorar (pistas, segredos, caminhos, habilidades do companheiro e decisões). Em 01/01/2027, o mantenedor gostou da direção de recompensas diversas: personalização, relíquias que revelam segredos/novas dungeons, troféus e, opcionalmente, cosméticos/interações com Pokémon, sem bônus exigidos para competir. Exemplos a detalhar: decoração aquática na Gruta, câmara fóssil secreta nas Galerias e árvore ornamental rara no Bosque. Ver CON-15; não presumir que os exemplos estão prontos ou autorizados para produção. Propor concepts visuais e loop de exemplo antes da implementação. Não criar uma obrigação diária, checklist, ida por menu ou grind. Preservar exploração tranquila e descobertas já publicadas.
 
 ### 11 — Boss Battles em dungeons (CON-11)
 
@@ -160,5 +160,13 @@ Pedido adicional do mantenedor: mais dungeons (expedições), melhores recompens
 - **Dependências:** sessões autenticadas e eventos multiplayer; não compartilhar informações privadas e não permitir spam persistente.
 - **Aceitação:** teste com dois jogadores sintéticos, reação visível ao destinatário autorizado, cooldown, bloqueio, desconexão e acessibilidade.
 
+
+### 15 — Customização do rancho (CON-15)
+
+- **Objetivo:** permitir que o jogador deixe o rancho com sua identidade, dando valor tangível a descobertas, relíquias, medalhas e troféus. Explorar decoração de áreas próprias, Posto/casa e vitrine; definir quais regiões podem ser editadas.
+- **Concept visual:** catálogo de itens obtidos, preview de encaixe, colocar/mover/retirar e salvar, categorias por tema, origem da recompensa e exibição no mapa. Avaliar opções discretas (pontos de decoração) versus posicionamento livre em áreas designadas; não presumir redesign de mapas ou construção livre. Reaproveitar pixel art PMD com escala e colisões coerentes.
+- **Recompensas:** itens ornamentais exclusivos de dungeons e quests, cosméticos, relíquias expostas, troféus e outros itens por desafios legítimos. Melhorar o loop explorar → conquistar → decorar → abrir novas possibilidades de exploração. Não exigir coleta repetitiva, manutenção ou bônus de poder para competir; não criar compras ou economia sem decisão específica.
+- **Dependências:** CON-02 Compêndio e CON-07B melhores recompensas; integração com quests/bosses/raids somente após seus próprios concepts. Save por conta, catálogo, IDs estáveis e deduplicação.
+- **Aceitação:** demonstrar personalização com dados fictícios, posição válida/inválida, preview/undo, retirada sem perder item, persistência após recarga e troca de conta; não bloquear entradas, caminhos, NPCs, Pokémon, colisões ou expedições. Verificar viewport mobile, pixel grid e desempenho; definir propriedade, visibilidade e permissão em futuras visitas online. Não tocar na main antes de aprovação e revisão.
 
 **Entrega mínima de cada concept:** problema/objetivo, alternativas comparadas, imagem ou vídeo/GIF quando ajudar a decidir, loop e regras propostas, impacto no que já está publicado, riscos/dependências, critérios de sucesso e perguntas ainda abertas. A aprovação do concept antecede qualquer implementação. Conceitos podem ser estudados em paralelo quando independentes; não duplicar a mesma tarefa entre agentes. Android e redesign da interface permanecem fora deste escopo.
