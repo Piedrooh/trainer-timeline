@@ -1,85 +1,84 @@
 # EXP-ART-01: conceito visual da Ilha das Marés
 
-Conceito da primeira região de expedição, montado com os tiles reais das amostras privadas. As imagens foram entregues só ao mantenedor. Aqui ficam a descrição, os IDs das amostras e um layout sintético original, sem nenhum pixel do acervo.
+Conceito da primeira região de expedição, montado com os mapas reais das amostras privadas. As imagens foram entregues só ao mantenedor. Aqui ficam a descrição, os IDs das amostras e um layout sintético, sem nenhum pixel do acervo.
 
-- **Estado:** terceira versão (R2), espera a aprovação visual do mantenedor. Não é mapa final nem colisão final.
+- **Estado:** quarta versão (R3), espera a aprovação visual do mantenedor. Não é mapa final nem colisão final.
 - **Base:** `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
 - **Contrato:** `docs/coordination/SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md`, na branch `coordination/pokeranch`
 
 ![Esboço sintético da ilha](esboco.svg)
 
+## O que mudou nesta versão
+
+O mantenedor recusou a R2 e pediu o design do Pokémon Ranger. O método mudou: antes o chão e a rocha eram costurados com retalhos pequenos; agora a ilha usa trechos grandes e inteiros dos mapas de Guardian Signs. As emendas passam pela grama e pela mata, e plantas inteiras cobrem o que ficaria cortado. Ele aprovou o estilo numa área-piloto antes da ilha toda.
+
 ## A região
 
-Uma baía aberta para o sul, com 2880 × 1952 px em escala nativa (180 × 122 células de 16). O jogador chega de barco no nível do mar, sobe por uma de duas rotas ao planalto e encontra dois pontos altos atrás dele. Num celular de 390 × 844 cabem cerca de 6% do mapa por vez.
+São 1792 × 1568 px em escala nativa (112 × 98 células de 16). O jogador chega de barco ao sul, entra por uma das duas praias e sobe por dois lados até a estação da falésia, ao norte. Os dois lados se encontram lá em cima e formam um circuito.
 
 | Área | Nível | Para que serve |
 |---|---|---|
-| Porto e cais | 0 | Chegada e volta. Cargas e uma casa de frente para a água |
-| Vila | 0 | Praça com a sede ao fundo e três casas. Ponto de conversa e de aceitar missão |
-| Estação da ponta | 0 | Prédio grande na beira da falésia. Candidata a interior de pesquisa |
-| Praia grande | 0 | Exploração livre, com duas trilhas vindas da vila |
-| Praia leste | 0 | Ponta mais calma, com vista para a ilhota |
-| Subida leste | 0 → 1 | Subida curta, do lado do porto: a trilha passa entre duas pontas de rocha |
-| Toca | 0 | Toco oco ao pé da rocha, ao lado da subida leste. Candidato a entrada |
-| Trilha oeste | 0 → 1 | Subida longa, do lado da vila. Forma um circuito com a subida leste |
-| Planalto e celeiro | 1 | Campo aberto, para encontro ou atividade |
-| Torre | 2 | Ponto alto do leste, visto de longe |
-| Clareira escondida | 2 | Segredo. A trilha passa por baixo das copas e some de vista |
-| Ilhota | à parte | Só de barco ou com um Pokémon que nade. Tem ponto de desembarque |
+| Píer | 0 | Chegada e volta de barco, entre as pedras da praia |
+| Praia oeste e praia leste | 0 | Exploração livre. Cada uma leva a um lado da ilha |
+| Fazenda | 0 | Celeiro e silo ao pé da rocha |
+| Toca no toco oco | 0 | Candidato a entrada |
+| Recanto da rocha | 0 | Canto escondido atrás da rocha, no lado leste |
+| Vila | 1 | Sede e duas casas. Ponto de conversa e de aceitar missão |
+| Recanto atrás da casa | 1 | Canto escondido, com entrada ao lado da casa da direita |
+| Terraço do leste | 1 | Campo entre a toca e a clareira |
+| Planalto oeste | 2 | Campo aberto, com uma trilha que segue para o norte |
+| Estação da falésia | 2 | Prédio na beira do mar, com o pátio do círculo |
+| Clareira do leste | 2 | Campo ao lado da mata da costa |
 
-Ligações entre níveis, todas declaradas em `passagens`: subida leste e trilha oeste (0 → 1), trilha das copas até a clareira e trilha da torre (1 → 2). A ida e volta da ilhota está em `travessias`, do píer ao desembarque.
+Trocas de nível, todas em `passagens`: `descida-da-fazenda` e `descida-da-toca` (1 → 0), `trilha-oeste` e `trilha-do-leste` (2 → 1). Fechar uma delas não prende ninguém.
 
-### Regras de altura
+Nenhum item desta tabela escolhe enredo, recompensa ou NPC. A região é contínua para quem joga; setores ou pedaços são só internos.
 
-- **Parede:** 57 px nas pontas e 87 px no meio. O pé fica sempre no nível de baixo; é o topo que desce até a ponta, onde a trilha sobe.
-- **Encosta:** todo degrau termina na mata ou numa subida. Nenhuma rocha fica solta no meio da grama.
-- **Objetos:** o pé de cada árvore, moita e casa fica no chão do seu nível, nunca na parede.
-- **Mar:** a falésia termina em pedras antes da areia, e o píer sai da praia, rente à água. O muro do cais é mais alto e não liga com ele.
-
-Nenhum item desta tabela escolhe enredo, recompensa ou NPC.
+**Saiu desta versão:** a ilhota, a torre e o cais de pedra. A trilha do norte termina na borda do mapa e fica fechada por enquanto.
 
 ## Camadas e colisão pretendidas
 
 1. **Chão:** grama, terra, areia e água.
-2. **Rocha:** degraus de relevo, falésias do mar e muro do cais. Bloqueia.
-3. **Objetos com pé:** casas, árvores, palmeiras, pedras e cargas, ordenados pelo Y do pé junto com os atores. Nas casas só a parte de baixo bloqueia; nas palmeiras, só o tronco.
-4. **Mata fechada:** bloqueia como área.
+2. **Rocha:** degraus de relevo e falésia do mar. Bloqueia.
+3. **Mata:** bloqueia como área.
+4. **Objetos com pé:** casas, árvores soltas e cargas, ordenados pelo Y do pé junto com os atores.
 
-`layout.json` traz isso numa malha de 16 px, com três níveis e as trocas entre eles. As passagens de nível são intenção de design; a forma final depende do formato de mapa da FIELD-E.
+Hoje as árvores dos trechos nativos fazem parte do fundo. Para o personagem passar atrás de uma copa, elas precisam ser separadas em camada na autoria do mapa.
 
 ## De onde vem cada peça
 
 | Peça | Amostra privada |
 |---|---|
-| Grama, terra, mata, árvores, moitas, rocha clara, toco | Guardian `m002_01` |
-| Areia, mar raso, palmeiras, pedras | Guardian `m002_00` |
-| Mar fundo, falésia, estação, círculo da clareira | Guardian `m009_00` |
-| Muro do cais | Almia `m001_001` |
-| Casas, sede, celeiro, torre, feno | Almia `m004_001` |
+| Encostas, trilhas, mata, toco oco | Guardian `m002_01` |
+| Praias, mar raso, palmeiras, pedras | Guardian `m002_00` |
+| Estação, pátio do círculo, falésia, mar fundo | Guardian `m009_00` |
+| Casas, sede, celeiro, silo, feno | Almia `m004_001` |
 | Píer, lancha, caixas, barris, Piedro e Greninja | Já aprovados no rancho |
 
-Almia `m003_001` foi estudada e não entrou. O traçado é original: nenhum mapa das amostras aparece inteiro.
+Almia `m001_001` e `m003_001` foram estudadas e não entraram.
+
+**Atenção:** os trechos são grandes e continuam reconhecíveis. O traçado geral é original, mas a mesma encosta aparece três vezes, uma delas espelhada, porque só há uma nas amostras.
 
 ## O que o tratamento mudou nos pixels
 
-- As peças não foram redesenhadas nem escaladas. Algumas aparecem espelhadas. Onde o recorte atravessava a folhagem, a borda foi aparada entre as folhas. O chão é uma costura de retalhos das amostras, e a rocha clara são colunas delas deslocadas em pixel inteiro para seguir a curva. Onde a parede é alta, são duas faixas nativas empilhadas.
-- Nas três amostras do Guardian, uma cor de cada paleta veio transparente. Essas cores foram estimadas pela vizinhança.
-- A passagem do mar raso para o fundo, a espuma ao pé das falésias e as sombras de casas, plantas e toco foram calculadas, com cores que não estão na amostra.
-- O topo do telhado da estação vem cortado na amostra. Aparei o resto em linha paralela ao beiral, para a cumeeira fechar.
+- Nada foi redesenhado nem escalado. Alguns trechos aparecem espelhados.
+- Bloquinhos lisos de 8 × 8, que apareciam como manchas, receberam um pedaço vizinho da mesma amostra.
+- O mar fundo ao norte foi ampliado com remendos grandes da própria amostra.
+- Nas três amostras do Guardian, uma cor de cada paleta veio transparente e foi estimada pela vizinhança.
+- As sombras das casas, das plantas acrescentadas e do píer foram calculadas.
+- O telhado da estação vem cortado na amostra, porque ela encosta na borda de cima do mapa. Aqui ela também fica na borda norte.
 
 ## Peças que faltam nas amostras
 
-- **Píer e barco de Ranger:** usei os do rancho.
-- **Ruínas ou templo:** por isso a área "Ruínas do Guardião" do CON-07 ficou de fora.
-- **Farol, feira e placas.**
-- **Boca de caverna no estilo Guardian:** por isso a toca é o toco oco. A boca da amostra de Almia tem outro traço e destoava.
-- **Escada ou rampa no estilo Guardian:** a trilha sobe pelo vão entre duas pontas de rocha, como nos mapas da amostra.
-- **Rio, cachoeira e ponte:** a Mata da Nascente do CON-07 também espera por isso.
+- **Mais encostas, falésias e praias de Guardian:** é o que mais reduziria a repetição.
+- **Casas, píer e barco no traço de Guardian:** as casas são de Almia e têm um traço mais simples.
+- **Boca de caverna no mesmo estilo:** por isso a toca é o toco oco.
+- **Ruínas, farol, feira, placas, rio, cachoeira e ponte.**
 - **Grama alta, interiores e animação da água.**
 
 ## Testes
 
-`node --test docs/expedition-art/conferir.test.mjs`, com 11 de 11 no Node local. Confere que toda área é alcançável a pé a partir do píer, menos a ilhota; que a ilhota tem desembarque e volta; que fechar uma subida não prende ninguém; que toda troca de nível passa por uma passagem declarada; que a rocha não vaza entre níveis; e que a pasta não leva imagem do acervo.
+`node --test docs/expedition-art/conferir.test.mjs`, com 9 de 9 no Node local. Confere que toda área é alcançável a pé, ida e volta; que cada âncora está no centro de uma célula firme; que fechar uma passagem não prende ninguém; que a rocha não vaza entre níveis; e que a pasta não leva imagem do acervo.
 
 Na resolução do pixel, o mesmo percurso passou com um corpo circular de raio 7.
 
@@ -87,7 +86,7 @@ Na resolução do pixel, o mesmo percurso passou com um corpo circular de raio 7
 
 ## Para decidir depois da aprovação visual
 
-1. Como dividir por dentro: a região é contínua para quem joga, e setores ou pedaços são só internos.
-2. Quais portas abrem de verdade.
-3. Se a toca e a estação ganham interior.
-4. Se o toco oco fica: ele vem da amostra e tem um estilo de tronco diferente dos dois usados no rancho.
+1. Quais portas abrem de verdade.
+2. Se a toca e a estação ganham interior.
+3. Se o toco oco fica: ele tem um estilo de tronco diferente dos dois usados no rancho.
+4. Para onde leva a trilha do norte.
