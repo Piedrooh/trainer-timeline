@@ -201,3 +201,7 @@ Midas pediu reiniciar o concept de Expedições: rancho cozy como base, destinos
 
 ### Pesquisa Ranger: gameplay e revisão independente
 [Estudo técnico](ranger-tools/GAMEPLAY-STUDY.md) e [briefing Fable](ranger-tools/FABLE-BRIEF.md). 24 missões multiplayer com identificação de bosses e objetivos; 135 grafos de navegação; catálogos de eventos, NPCs, quests, diálogos e dados de combate. Quatro pacotes privados adicionais entregues; análise estática parcial confirma máquina de estados e comando, não fórmulas completas. Fable revisa lacunas em branch `review/fable-ranger-systems`; Dot coordena referências, nenhuma implementação ou deploy automaticamente aprovado.
+
+
+### Trabalho paralelo ao Fable — 01/01, 11h34 BRT
+[CON-07A: Contrato de quests, eventos e expedições](CON-07A-QUESTS-EVENTOS.md). Dot prepara design de módulos, dados versionados, missão vertical e testes isolados; Fable revisa engenharia reversa. Preserva o save v1, a main e o beta. Próximo passo: concept visual e aprovação; protótipo isolado em dados sintéticos, sem integração automática.
