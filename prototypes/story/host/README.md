@@ -4,13 +4,25 @@ Protótipo isolado do sprint paralelo 04. Liga o motor de história V2 (STORY-B)
 
 - **Branch:** `duet/story-host-v2`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `f381e199527ab76f71ea961da4dcc69f2a1d80c5` (o seguinte só atualiza este README)
+- **Código e testes:** commit `359af3930ff8abf5af587bece9e57162f4357817` (o seguinte só atualiza este README)
 - **Contrato:** seção STORY-C de `docs/coordination/SPRINT-PARALELO-04-GEOMETRIA-MAPA-HOST.md`, na branch `coordination/pokeranch`, mais os cenários S01, S02, S03, S06, S12, S13 e S14 de `FABLE-REVIEW-04.md` (`45323c4`), pedidos depois
 - **Testado com:** STORY-B-R1 `4ed9506`, D01-R1 `f73045a`, D03-R2 `da066c5`, FIELD-B-R2 `dcd9f3a` e FIELD-C-R1 `9ad6e07`
 
 Nenhum arquivo dessas versões está aqui: os testes as leem do git, pelo SHA, para uma pasta temporária. Elas não foram alteradas. O verificador do F04 não foi usado.
 
 **Não está pronto para produção.** Falta navegador de verdade, e a troca V1→V2 tem um [limite que código nenhum daqui resolve](#o-que-o-corte-não-resolve).
+
+## O que mudou na R1
+
+A revisão do Dot achou duas falhas, e as duas se repetiram aqui antes da correção.
+
+1. **Conta trocada antes do quadro seguinte:** `scene`, `journal`, `zone` e `status` ainda respondiam com os dados da conta anterior. Agora cada um confere conta e ator na hora. Se mudaram, a resposta é vazia: nenhum objeto de missão, todos no lugar sem história, nenhuma missão, flag ou sessão, e `zone` recusa com `account-changed`. Essas perguntas nunca montam nada; quem monta a conta nova é `tick`, `sync` ou a próxima ação. `doorClosed` também não redesenha a tela da conta anterior, e uma ação que termina depois da troca devolve só `ok`, `reason` e `dropped`.
+2. **Mapa trocado com a trava ocupada:** se o mesmo ID existia nos dois mapas, o aperto do primeiro gravava a partir do segundo. Agora o fato guarda mapa, alvo, ação, etapa, missão, sessão e execução de antes da espera, e tudo isso é conferido de novo com a trava na mão. Mudou o mapa, `map-changed`; mudou a etapa que o alvo oferece, `step-changed`. Nada é gravado, e repetir no lugar novo vale para a etapa de lá.
+
+- Vale também sem trava ocupada: botão ou resposta desenhados em um mapa não valem no outro.
+- **Pausar, retomar e largar** seguem a mesma regra do mapa, contado do momento do pedido. Selecionar não é fato e não depende do mapa.
+- Quem sai e volta ao mesmo mapa antes de a trava vir não perde a ação.
+- O corte V1→V2 não mudou, e nenhum dos 90 testes anteriores foi alterado.
 
 ## Rodar os testes
 
@@ -20,7 +32,7 @@ Na raiz do repositório, com Node 22 ou mais novo, sem instalar nada:
 node --test "prototypes/story/host/tests/*.test.js"
 ```
 
-Resultado com Node 22.24 e 24, e em um clone novo: **90 testes, 90 passaram**. Se um commit de estudo não estiver no clone, o teste busca no `origin`.
+Resultado com Node 22.24 e 24, e em um clone novo: **102 testes, 102 passaram** (os 90 de antes e 12 novos). Se um commit de estudo não estiver no clone, o teste busca no `origin`.
 
 | Arquivo | O que prova |
 |---|---|
@@ -30,10 +42,11 @@ Resultado com Node 22.24 e 24, e em um clone novo: **90 testes, 90 passaram**. S
 | `abas.test.js` | Duas abas, troca de conta em cada momento, falha de gravação, trava ausente ou presa, save ruim, 120 partidas ao acaso em três abas |
 | `corte.test.js` | V1→V2, V2→V1 e disputa, interrupção em cada gravação, recusa, marca ruim, e o host V1 real (FIELD-C) com a marca |
 | `threads.test.js` | Quatro threads em paralelo na mesma conta, com corte e recompensa disputados |
+| `identidade.test.js` | R1: conta ou ator trocado antes do quadro, mapa trocado durante a espera, o mesmo ID em dois mapas, etapa, tentativa e missão trocadas por outra aba |
 | `bordas.test.js` | Casos em que só a segunda barreira segura |
 
 - **Threads:** com trava, 80 disputas, um prêmio em cada; a V1 e a V2 ganharam rodadas. Sem trava, no controle, 36 a 40 das 40 rodadas deram problema, conforme a execução.
-- **Quebras de propósito:** quebrei 100 regras do host e do corte, uma por vez, fora do repositório. Os testes pegam 99. A outra é uma barreira dobrada: a trava do movimento durante a conversa, que o host também garante ao zerar teclado e joystick.
+- **Quebras de propósito:** quebrei 126 regras do host e do corte, uma por vez, fora do repositório. Os testes pegam 125. A outra é uma barreira dobrada: a trava do movimento durante a conversa, que o host também garante ao zerar teclado e joystick.
 - **Custo no Node:** um quadro do host leva 0,02 ms com 6 missões e 0,04 ms com 64 abertas; reler o save e redesenhar leva 0,1 e 0,4 ms. Não é medida de celular.
 
 ## Usar
@@ -71,7 +84,7 @@ O mundo tem o formato da FIELD-C (`state`, `map`, `clearInteractionPath`, `tick`
 
 1. A UI e o mundo mandam `{type, targetId}`. O host descobre de qual missão se trata: a selecionada primeiro, depois a ordem do catálogo. Um aperto vale um fato de uma missão.
 2. Ele confere montagem, conta, tentativa (`runId`), mapa, nível, distância, caminho, habilidade e estado.
-3. Com a trava da conta na mão, confere tudo outra vez sobre o save relido. Só então o motor V2 grava.
+3. O fato fica preso ao mapa, alvo, ação, etapa, missão, sessão e `runId` desse momento. Com a trava da conta na mão, o host confere tudo outra vez sobre o save relido. Só então o motor V2 grava.
 4. `rewardNotice` sai em um único render, quando a resposta desta ação trouxe `rewardGranted`. Recarga, outra aba, repetição e falha não festejam.
 
 O motor pede a trava por dentro do `dispatch`. Por isso a conferência do passo 3 viaja junto da trava que o host entrega a ele (`src/locks.js`): se algo não bate, o motor recebe "sem trava" e não toca em nada.
@@ -131,15 +144,16 @@ await runCutover({story, storage, locks, catalog, scope, actorId, legacyExcluded
 
 ## Motivos de recusa do host
 
-- **Identidade:** `session-changed`, `account-changed`, `run-changed`, `unknown-quest`
+- **Identidade:** `session-changed`, `account-changed`, `run-changed`, `step-changed`, `unknown-quest`
 - **Intenção:** `invalid-intent`, `not-offered`, `wrong-target`, `modal-open`, `busy`, `not-eligible`, `quest-unavailable`
-- **Lugar:** `world-not-ready`, `wrong-actor`, `target-not-here`, `wrong-level`, `out-of-range`, `path-blocked`, `path-unverified`, `ability-missing`, `returning`
+- **Lugar:** `world-not-ready`, `wrong-actor`, `target-not-here`, `map-changed`, `wrong-level`, `out-of-range`, `path-blocked`, `path-unverified`, `ability-missing`, `returning`
 - **Conta parada:** `cutover-required`, `cutover-frozen`, `cutover-refused`, `legacy-changed`, `fence-invalid`, e as de save da STORY-B
 - **Corte:** `not-a-test-account`, `legacy-not-excluded`, `fence-not-saved`, `cutover-refused` com `cause`. Na V1: `legacy-closed`, `story-save-found`
 - **Outros:** `host-error`. Os do motor V2 passam como vieram.
 
 ## Limites
 
+- **Tela na troca de conta:** as respostas do host ficam vazias na hora, mas o que a D03 já desenhou só sai no quadro seguinte. Quem troca a conta deve chamar `sync()` logo em seguida.
 - **Sem trava, só consulta:** sem `navigator.locks`, dá para ver, e nada é gravado.
 - **Gravou sem confirmar:** se o navegador acusa erro depois de ter gravado, a recompensa fica guardada e não há festa.
 - **Aba atrasada:** se outra aba andou na mesma missão no mesmo instante, a ação é recusada, a tela se atualiza e a pessoa repete.
@@ -149,6 +163,8 @@ await runCutover({story, storage, locks, catalog, scope, actorId, legacyExcluded
 - As conferências pegam erro, aba e corrupção, não fraude.
 
 ## Decisões para o Dot conferir
+
+Depois da entrega, o Dot concordou com a 1 e a 8. Na 4, o adaptador de água funda já existe em `2de4a07`; ligá-lo à V2 é trabalho dele.
 
 1. **`session` da D03** é uma por montagem da conta, e não por tentativa. Se mudasse com a missão selecionada, a UI fecharia o cartão de recompensa de outra missão. A tentativa é conferida pelo host em cada ação.
 2. **Diário:** a D03 mostra uma missão por vez e não tem lista. `journal()` e `command()` são o contrato para ela; nenhuma tela foi feita. Ao pausar pela D03, a tela continua com a missão para dar como retomar, mas uma recarga a tira dali, e aí só pela lista.
