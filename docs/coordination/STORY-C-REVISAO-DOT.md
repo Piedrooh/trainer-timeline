@@ -11,7 +11,7 @@ Entrega `duet/story-host-v2` @ a10763129b2bf6e7d6f24d626332e9de5e6011c1. Diff 4 
 - Session por montagem de conta é correta, guardar run/quest em cada ação e validar em lock.
 - Lista de diário via journal/command, nova UI futura sem alterar D03-R2.
 - `requiresSteps` nomes simples mapeados para requisito namespaced de missão + etapa/flag; FIELD-E valida editorialmente.
-- Água funda: adapter Dot 2de4a07 já corrigiu (11/11), STORY-C inclui action na query; adaptar para ação e role autoritativos e verificar material/ability, rejeitar desconhecido; não reabrir B por isso.
+- Água funda: adapter Dot 2de4a07 já corrigiu (11/11), STORY-C inclui action na query. Adapter atual é D01 de uma quest, ignora action e não é plug-and-play para V2/mixed; Dot deve compilar mapa+target→ações exatas permitidas a partir do catálogo V2 validado e diálogo idle autorado, aceitar somente ação registrada pelo host (não UI), accept/claim/dialogue→LOS e inspect/collect/interact→LOS+material. Preservar posição, bounds e retorno, rejeitar ação desconhecida; não reabrir B por isso.
 - Campanha por flags/prerequisitos, sem contador único nem cap arbitrário.
 - Porta física precisa intenção+progresso durável, retorno separado e livre.
 - Um target compartilhado, um fato/quest por ação; múltiplos efeitos só se explicitamente autorados depois.
