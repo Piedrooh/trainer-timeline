@@ -1,4 +1,6 @@
 # Concept 03 — Progressão viva, revisão B: recompensas com função
+
+> **Histórico, não aprovado:** Midas não curtiu a revisão e pediu recomeçar do zero. A nova direção é [Expedições como destinos independentes (Fallout 76)](CON-07-EXPEDICOES-DESTINOS.md). Não implementar este piloto nem circuito de agilidade. As decisões anteriores de não impor mochila, manutenção e grind permanecem restrições.
 **01/01/2027:** após revisar a proposta inspirada em Stardew Valley, Midas questionou a existência da mochila. A mochila, slots, peso, limite artificial de inventário e upgrades desse limite saem do design. Não criar problema para vender solução. O [concept anterior](CON-03-04-07-15-PROGRESSAO-VIVA.md) e a [pesquisa de Stardew Valley](CON-03-04-07-15-PROGRESSAO-VIVA.md#1-pesquisa-por-que-stardew-valley-funciona) são histórico de design. Nenhuma alteração na main, Firebase ou saves está autorizada por este documento.
 
 ## 1. Regra para aprovar uma recompensa
