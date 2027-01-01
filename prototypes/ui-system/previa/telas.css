@@ -100,6 +100,7 @@
 .t-palco{position:relative;height:130px;overflow:hidden}
 .t-palco+.dentro{padding-top:6px}
 .t-pecas,.t-rel{--pr-lado:96px}
+.t-pecas .canto{top:-8px;right:-8px}
 /* decorar */
 .t-dec{position:absolute;inset:auto 0 0;display:grid;gap:14px;padding:0 12px 14px}
 .t-decbt{display:flex;align-items:flex-end;justify-content:center;gap:12px}
@@ -123,7 +124,7 @@
 .t-golpes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .t-golpes .pr-golpe{flex-wrap:nowrap;padding-right:12px;gap:7px}
 .t-golpes .pr-golpe strong{font-size:14px}
-.t-golpes .pr-golpe{position:relative}.t-golpes .pr-golpe>small{position:absolute;right:13px;bottom:5px;font-size:11.5px}
+.t-golpes .pr-golpe{position:relative}.t-golpes .pr-golpe span small{font-size:12px}.t-golpes .pr-golpe>small{position:absolute;right:12px;bottom:8px;font-size:11px}
 .t-pergunta{padding-left:4px}
 .t-fim{gap:12px;padding-top:0;overflow:visible}
 .t-medalha{display:grid;place-items:center;margin-top:-34px}
@@ -153,7 +154,7 @@
 }
 @container pr (min-width:600px){
   .t-acima{grid-template-columns:auto 260px;justify-content:space-between}
-  .t-golpes .pr-golpe strong{font-size:16px}.t-golpes .pr-golpe>small{position:static;font-size:13px}
+  .t-golpes .pr-golpe strong{font-size:16px}.t-golpes .pr-golpe>small{position:static;font-size:13px}.t-golpes .pr-golpe span small{font-size:13px}
   .t-centro{justify-content:center}
   .t-menu{grid-template-columns:repeat(4,1fr)}
 }
