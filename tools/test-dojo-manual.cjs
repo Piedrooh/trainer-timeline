@@ -57,4 +57,6 @@ const faz=(p,o,m,mo,x={})=>{const b=new E.Battle(D,{player:p,enemy:o,playerMoves
 {const f=()=>{s=99;return JSON.stringify(luta('448','83',{seed:12,na:'Adamant',nz:'Quirky'}).snapshot().events);};assert.equal(f(),f());}
 /* ---- a página não pede nada de fora ---- */
 const pasta=path.join(__dirname,'../dojo'),pg=fs.readFileSync(path.join(pasta,'arena.html'),'utf8');assert(!/https?:/.test(pg));for(const m of pg.matchAll(/(?:src|href)="([^"]+)"/g))assert(fs.existsSync(path.join(pasta,m[1])),m[1]);for(const m of pg.matchAll(/url\(([^)]+)\)/g))assert(fs.existsSync(path.join(pasta,m[1])),m[1]);
+/* navegador sem dvh: a altura em 100% vem antes, senão o painel vira uma faixa de 150 px */
+{const tt=fs.readFileSync(path.join(__dirname,'tt.js'),'utf8'),q=tt.slice(tt.indexOf('DOJO_MANUAL_V1_START'),tt.indexOf('DOJO_MANUAL_V1_END'));assert(q.indexOf("height:'100%',overflow")>0&&q.indexOf("height:'100%',overflow")<q.indexOf("el.style.height='100dvh'"),'altura do painel do treino');}
 console.log(`PASS ${n} fichas lutaram até o fim (as 1083 do compêndio e 7 formas dos residentes), 47 golpes, 25 Natures diferentes; meio-termo vence ${(venceu/n*100).toFixed(0)}%, só atacar ${(cru*100).toFixed(0)}%, esquivando ${(bom*100).toFixed(0)}%; luta de ${tempo[Math.floor(n*.1)].toFixed(0)} a ${tempo[Math.floor(n*.9)].toFixed(0)} s`);
