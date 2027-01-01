@@ -286,3 +286,7 @@ Midas pediu reiniciar o concept de Expedições: rancho cozy como base, destinos
 
 ### Pesquisa Ranger: gameplay e revisão independente
 [Estudo técnico](ranger-tools/GAMEPLAY-STUDY.md) e [briefing Fable](ranger-tools/FABLE-BRIEF.md). 24 missões multiplayer com identificação de bosses e objetivos; 135 grafos de navegação; catálogos de eventos, NPCs, quests, diálogos e dados de combate. Quatro pacotes privados adicionais entregues; análise estática parcial confirma máquina de estados e comando, não fórmulas completas. Fable revisa lacunas em branch `review/fable-ranger-systems`; Dot coordena referências, nenhuma implementação ou deploy automaticamente aprovado.
+
+
+### 01/01 — Recompensas e personalização, frente de concept independente
+Midas gostou da direção de levar lembranças das expedições para o rancho e combinar loja básica com desbloqueios temáticos. [CON-07B + CON-15 — Tesouros de viagem](CON-07B-15-RECOMPENSAS-PERSONALIZACAO.md) detalha a luminária do Farol, corais ornamentais, pedras evolutivas compatíveis, mosaico/segredos das ruínas, prêmio opcional do guardião e loja com peças básicas. Próximo: validar prévia visual da loja/colocação. Sem economia, preço, inventário, novos mapas ou alteração do piloto D01–D03 aprovada por esta anotação.
