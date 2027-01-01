@@ -28,3 +28,11 @@ Pedido do Bruno: "no card do pokémon, adicionar um botão Evoluir, que faz o po
 - **Erro:** aparece junto dos botões, também em tela pequena. Se a ficha foi fechada enquanto guardava, o aviso sai no mapa.
 - **Teclado:** o foco volta para o botão depois de "Agora não" e de um erro.
 - **Conta:** a evolução sobe em segundos, como as brincadeiras.
+
+## Terceira revisão (31/12, "Revisa mais uma vez")
+
+As 495 evoluções foram montadas com as folhas de verdade do PMD, e 84 também em shiny: todas carregam, no tamanho da régua.
+
+- **Retrato errado:** quem evolui para uma espécie de folha avulsa (Tranquill, Carracosta, Mabosstiff, Crustle, Zebstrika, Amoonguss) ficava sem `ret`. O morador fixo mostrava o rosto da espécie antiga, e o do [+] só a sprite. `montaAvulsa` agora guarda o retrato, também em quem entra pelo card.
+- **Na água:** a silhueta aparecia inteira em cima da água e o evoluído surgia mais baixo, com o corpo mergulhado. `evoPosto` senta a silhueta onde o corpo senta: folha de nado, linha d'água do Lago ou perna na água rasa.
+- **Internet lenta:** depois de 8 segundos a ficha diz "Internet lenta. Ainda tentando…" em vez de parecer travada.

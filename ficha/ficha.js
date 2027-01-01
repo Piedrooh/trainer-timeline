@@ -140,7 +140,8 @@ function criaFicha(o){
     l.forEach(function(q){var c=cara(retrato({ret:q.ret},['Happy','Joyous']),q.nome);if(l.length>1){var b=el('button');b.type='button';b.setAttribute('aria-pressed','false');b.appendChild(c);b.onclick=function(){op=q;sim.disabled=false;[].forEach.call(para.children,function(z){z.setAttribute('aria-pressed',z===b);});};c=b;}para.appendChild(c);});
     sim.disabled=!op;nao.onclick=function(){monta(m,true);};
     sim.onclick=function(){if(!op)return;sim.disabled=nao.disabled=true;sim.textContent='Evoluindo…';av.hidden=true;
-      o.evolui(m,op).then(function(cena){if(quem===m)fecha();cena();},function(e){sim.disabled=nao.disabled=false;sim.textContent='Evoluir';var t=e&&e.message||'Não deu para evoluir agora.';
+      var lenta=setTimeout(function(){av.textContent='Internet lenta. Ainda tentando…';av.hidden=false;},8000);   /* senão parece travado */
+      o.evolui(m,op).then(function(cena){clearTimeout(lenta);if(quem===m)fecha();cena();},function(e){clearTimeout(lenta);sim.disabled=nao.disabled=false;sim.textContent='Evoluir';var t=e&&e.message||'Não deu para evoluir agora.';
         if(!aberta||!av.isConnected){if(o.avisa)o.avisa(f.nome+' não evoluiu. '+t);return;}   /* fechou a ficha enquanto guardava */
         av.textContent=t;av.hidden=false;sim.focus({preventScroll:true});});};
     dialog.replaceChildren(junta(el('div','fi-evo-top'),h,x),junta(cx,de,seta,para),junta(el('div','fi-evo-bts'),av,nao,sim));dialog.scrollTop=0;(l.length>1?para.firstChild:sim).focus({preventScroll:true});
