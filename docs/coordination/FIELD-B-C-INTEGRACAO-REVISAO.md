@@ -38,3 +38,14 @@ HEAD 9ad6e07dcaa1a7cecba9b82d3b9e16128dcd256a; 2 commits, 10 arquivos modificado
 **Gate restante para integração:** o adaptador FIELD-B deve impedir interação durante permissão de retorno emergencial inclusive com alvos sem requiresAbility; `world.clearInteractionPath` precisa consultar geometria real, não mock. Não liberar itens ou progresso por returnPermit. Aprovado somente como componente isolado, aguardando B/A-R1, Fable F03 e mundo/renderer reais; sem merge/deploy.
 
 Complemento: as quatro contraprovas originais do Dot também foram reexecutadas à parte contra R1: **4/4 pass**, total 76 verificações independentes (72 da suíte + 4 custom). A integração real continua pendente.
+
+
+### FIELD-B-R1 revisada — 13h41 BRT
+Commit b3774d39cce14c19a0ab1aae265b049e8ec2e32f, 2 commits, 9 paths somente motion. Dot reexecutou Node24.24.0: **103/103 + 14/14 contraprovas anteriores**, quatro falhas originais corrigidas. Retorno: margem oposta normal sem permissão, restored:true com ponto seguro válido autoriza rota limitada, revoga ao chegar à costa segura; porta de retorno ID desconhecido recusada, restore confiável permite saída única sem reentrada. Entradas inválidas/huge dt e alvo inválido robustos. Sem navegador, celular, integração real, ou calibrar F03.
+
+Midas autorizou complemento B-R2 para `clearInteractionPath`: geometria real, paredes/quinas/diagonais, portas fechadas, níveis, alvo acessível; bloquear toda interação durante returnPermit sem depender da habilidade do alvo. Host C-R1 continua isolado, adaptador conectará a consulta. 
+Três contraprovas adicionais devem entrar nessa mesma revisão:
+- `setBlocker(id,null)` remove obstáculo antes da checagem busy de callback de gate; adição recusa busy, remoção retorna ok. Checar busy antes das duas operações.
+- `safePoints` só verifica bounds; x24,y40 dentro de parede aceito, restored na margem oposta fica sem permissão e moveTo costa pretendida x24,y24 retorna parcial. Validar ponto seguro declarado contra pegada, material, barreira/portão/acessibilidade; não aceitar ponto irreal que impede saída.
+- Callback de portão que retorna Promise rejeitada mantém portão fechado mas gera unhandled rejection. Consumir rejeição sem await ou liberar acesso; contrato segue síncrono e fail-closed.
+R1 corrigiu escopo anterior e é avanço aprovado isoladamente; não finalizar integração enquanto B-R2 faltar. Critérios de formas poligonais/perfil de ator/camadas do F03 serão próximo incremento de fidelidade, não regressão de R1. FIELD-C permanece fechado até integração pelo Dot.
