@@ -9,7 +9,7 @@ const CENAS = {
   'vila-mares': {
     nome: 'Vila das Marés', fundo: R + 'cena/centro-b010f403.webp', w: 704, h: 416, chao: [[40, 70], [664, 70], [664, 372], [40, 372]], nasce: [346, 300],
     objetos: [O('house_laranja.png', 190, 196, 182, 123, 150, 44), O('house_azul.png', 528, 196, 172, 123, 150, 44), O('well_hay_1.png', 346, 246, 56, 75, 44, 20), O('barrel_small_empty.png', 286, 200, 16, 20, 16, 8), O('palmeira.png', 90, 330, 48, 64, 12, 8), O('palmeira.png', 612, 344, 48, 64, 12, 8)],
-    alvos: [{id: 'npc-pescador', x: 428, y: 268, npc: NPC('menino.png')}],
+    alvos: [{id: 'npc-pescador', x: 428, y: 268, npc: {...NPC('menino.png'), frente: true}}],
     saidas: [{para: 'costa-piscinas', nome: 'Costa', area: [0, 200, 52, 300], chega: [476, 214]}, {para: 'observatorio-mare', nome: 'Observatório', area: [652, 200, 704, 300], chega: [74, 218]}]
   },
   'costa-piscinas': {
@@ -94,7 +94,7 @@ export function createPalco(canvas, {host, livre}) {
       if (host.some(a.id)) continue;
       fila.push([a.y, () => {
         if (a.npc) {
-          const perto = alvo === a, dx = x - a.x, dy = y - a.y, l = !perto ? 0 : Math.abs(dx) > Math.abs(dy) ? dx < 0 ? 1 : 2 : dy < 0 ? 3 : 0;
+          const perto = alvo === a, dx = x - a.x, dy = y - a.y, l = !perto || a.npc.frente ? 0 : Math.abs(dx) > Math.abs(dy) ? dx < 0 ? 1 : 2 : dy < 0 ? 3 : 0;
           sombra(a.x, a.y); poe(a.npc.src, 24, l * 32, 24, 32, a.x - 12, a.y - 31);
           if (host.chama(a.id) && !(perto && !livre())) poe(BALAO.src, (parado ? 0 : Math.floor(t / 130) % BALAO.n) * 16, BALAO.y, 16, 16, a.x - 6, a.y - 50);
         } else {
@@ -111,8 +111,8 @@ export function createPalco(canvas, {host, livre}) {
     /* plaquinha das passagens */
     ctx.font = '800 7px Round,Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const s of cena.saidas) {
-      const l = ctx.measureText(s.nome).width + 12, px = Math.min(Math.max((s.area[0] + s.area[2]) / 2, b[0] + l / 2 + 4), b[2] - l / 2 - 4) - cx, py = Math.min(Math.max((s.area[1] + s.area[3]) / 2 - 24, b[1] + 12), b[3] - 12) - cy;
-      ctx.fillStyle = '#0f3d3ab8'; ctx.beginPath(); ctx.roundRect(px - l / 2, py - 6, l, 12, 6); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(s.nome, px, py + .5);
+      const l = ctx.measureText(s.nome).width + 12, px = Math.min(Math.max((s.area[0] + s.area[2]) / 2, b[0] + l / 2 + 4), b[2] - l / 2 - 4) - cx, pz = px > -60 && px < w / z + 60 ? Math.min(Math.max(px, l / 2 + 4), w / z - l / 2 - 4) : px, py = Math.min(Math.max((s.area[1] + s.area[3]) / 2 - 24, b[1] + 12), b[3] - 12) - cy;
+      ctx.fillStyle = '#0f3d3ab8'; ctx.beginPath(); ctx.roundRect(pz - l / 2, py - 6, l, 12, 6); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(s.nome, pz, py + .5);
     }
   }
   function quadro(t) {
@@ -131,6 +131,6 @@ export function createPalco(canvas, {host, livre}) {
   addEventListener('blur', () => apertadas.clear(), s);
   addEventListener('resize', mede, s);
   vai('vila-mares'); mede(); raf = requestAnimationFrame(quadro);
-  return {vai, onde: () => ({mapa: onde, x, y}), poe(px, py) { x = px; y = py; rumo = null; procura(); }, destroy() { cancelAnimationFrame(raf); corta.abort(); }};
+  return {vai, pode, onde: () => ({mapa: onde, x, y}), poe(px, py) { x = px; y = py; rumo = null; procura(); }, destroy() { cancelAnimationFrame(raf); corta.abort(); }};
 }
 export {CENAS};
