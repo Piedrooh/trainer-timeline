@@ -113,7 +113,8 @@ function RanchV3(profiles, options) {
     if(r.energy<24)return 'tired';
     if(r.comfort<27)return 'uncomfortable';
     if(r.social<25)return 'lonely';
-    if(time-r.lastEmotion<45000&&['happy','excited','frustrated'].indexOf(r.mood)>=0)return r.mood;
+    // A Dojo result stays for five minutes; a friendly moment (touch, play, a good encounter) replaces it earlier.
+    if(time-r.lastEmotion<(r.lastEvent==='dojo'?300000:45000)&&['happy','excited','frustrated'].indexOf(r.mood)>=0)return r.mood;
     if(r.curiosity>72)return 'curious';
     if(r.social>76&&r.comfort>67)return 'happy';
     return 'calm';

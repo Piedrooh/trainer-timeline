@@ -6,7 +6,9 @@ var FICHA_EMO=['Normal','Happy','Joyous','Inspired','Surprised','Determined','Sh
 var FICHA_NOME={Normal:'Normal',Happy:'Feliz',Joyous:'Alegre',Inspired:'Inspirado',Surprised:'Surpreso',Determined:'Determinado',Shouting:'Gritando',Angry:'Bravo',Sigh:'Suspirando',Dizzy:'Zonzo',Worried:'Preocupado',Stunned:'Atordoado',Sad:'Triste',Pain:'Com dor','Teary-Eyed':'Com lágrimas',Crying:'Chorando'};
 /* rosto pelo humor e pelo que acabou de acontecer; se o Pokémon não tiver esse retrato, vale o seguinte da lista e por fim o normal.
    Tristeza, dor e choro (Sad, Pain, Teary-Eyed, Crying) não são usados aqui, para não soar como pedido de cuidado. */
-function fichaRosto(r){
+/* perdeu no Dojo, pela família da Nature (1/1/2027): os mesmos rostos do balão (PERDEU em tools/tt.js) */
+var FICHA_PERDEU={ag:['Determined','Shouting','Angry'],fi:['Determined','Shouting','Angry'],tr:['Sigh','Dizzy','Worried'],cu:['Sigh','Dizzy','Worried'],ge:['Sigh','Dizzy','Worried'],re:['Worried','Stunned','Surprised'],ar:['Angry','Shouting','Determined']};
+function fichaRosto(r,fam){
   var h=r.mood,e=r.lastEvent;
   if(h==='happy')return ['Happy','Joyous'];
   if(h==='curious')return ['Inspired','Surprised'];
@@ -14,6 +16,7 @@ function fichaRosto(r){
   if(h==='tired')return r.energy<12?['Dizzy','Sigh']:['Sigh','Dizzy'];
   if(h==='lonely')return ['Worried'];
   if(h==='uncomfortable')return ['Stunned','Worried'];
+  if(h==='frustrated'&&e==='dojo'&&FICHA_PERDEU[fam])return FICHA_PERDEU[fam];
   if(h==='frustrated')return e==='encounter'?['Shouting','Angry']:['Angry','Shouting'];   /* discutiu com um rival, ou perdeu no Dojo */
   return r.area==='dojo'?['Determined']:['Normal'];   /* no Dojo, pronto para lutar */
 }
@@ -42,7 +45,7 @@ function fichaDoMorador(m,d){
   var lem=(d.entradas||[]).filter(function(e){return e&&Array.isArray(e.people)&&e.people.some(function(p){return p&&p.id===m.id;});})
     .sort(function(a,b){return b.time-a.time;}).slice(0,5).map(function(e){return {dia:fichaDia(e.day,d.hoje),data:e.day,texto:d.frase?d.frase(e):''};});
   return {id:m.id,nome:n,especie:esp===n?'':esp,nature:m.nature||'',casa:r.home,agora:r.area||r.home,emCasa:(r.area||r.home)===r.home,
-    humor:FICHA_NOME[fichaRosto(r)[0]],rosto:fichaRosto(r),coracoes:Math.max(0,Math.min(5,Math.floor((+r.affinity||0)/20))),
+    humor:FICHA_NOME[fichaRosto(r,m.pe)[0]],rosto:fichaRosto(r,m.pe),coracoes:Math.max(0,Math.min(5,Math.floor((+r.affinity||0)/20))),
     amigos:tres(amigos,1),rivais:tres(rivais,-1),vitorias:r.wins||0,derrotas:r.losses||0,lembrancas:lem,card:/^[A-Za-z0-9_-]{1,160}$/.test(m.eq||'')?m.eq:''};
 }
 function fichaDia(dia,hoje){

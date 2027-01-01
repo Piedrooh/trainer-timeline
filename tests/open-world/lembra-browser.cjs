@@ -1,0 +1,54 @@
+// Memória dos Pokémon (1/1/2027): memória, retribuição pelas sete famílias de Nature e humor depois da luta, no mapa de verdade. Só dados sintéticos, sem rede.
+// SO=parte do nome roda uma cena; RAIZ=pasta testa outra cópia; FOTO=pasta guarda as telas.
+const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const stage=process.env.RAIZ||path.resolve(__dirname,'../..'),FOTO=process.env.FOTO,SO=process.env.SO||'';
+const D=JSON.parse(fs.readFileSync(stage+'/rancho.html','utf8').match(/id="reserva-dados">(.*?)<\/script>/s)[1]),S='pokeranch-v3:A';
+const mons=D.mons.filter(m=>m.id&&!m.npc),casa=a=>mons.filter(m=>m.a===a&&!m.n&&!m.v),MIN=6e4;
+const morador=(m,x={})=>({home:m.a,area:m.a,energy:90,social:70,curiosity:30,comfort:90,affinity:60,mood:'calm',last:Date.now(),nextTrip:Date.now()+12e5,target:null,visitUntil:0,legReady:0,routine:'idle',xp:0,wins:0,losses:0,lastTouch:0,lastEmotion:0,plays:0,lastPlay:0,lastEvent:'',...x});
+const save=l=>JSON.stringify({version:3,calm:1,residents:Object.fromEntries(l.map(([m,x])=>[m.id,morador(m,x)])),bonds:{},dojo:[],follow:''});
+const diario=l=>JSON.stringify({version:2,ids:l.map(([m])=>[m.id,m.nm||m.r,(m.nm||m.r).split(' · ').pop(),m.eq||'',0]),events:l.map(([m,t,ha,a],i)=>[t,[i],a||m.a,Date.now()-ha]),roster:{},vistas:[]});
+(async()=>{const b=await chromium.launch({args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});let falhas=0,ULT=null;
+ const abre=async({mapa='campo',guarda={},hora=10,w=1200,h=800,toque=false}={})=>{const erros=[],ctx=await b.newContext({viewport:{width:w,height:h},hasTouch:toque,isMobile:toque,deviceScaleFactor:toque?2:1,serviceWorkers:'block'}),p=ULT=await ctx.newPage();p.on('pageerror',e=>erros.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load|ERR_FAILED/.test(m.text()))erros.push(m.text());});
+  await ctx.route('**/*',r=>{const u=new URL(r.request().url()),f=path.join(stage,u.pathname);if(u.hostname==='firestore.googleapis.com')return r.fulfill({json:{documents:[]},headers:{'access-control-allow-origin':'*'}});if(u.hostname==='test.local'&&fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f});return r.abort();});
+  await p.addInitScript(g=>{if(location.protocol==='about:')return;localStorage.setItem('reserva-eu','piedro');localStorage.setItem('tt-offline-ok','1');for(const k in g)if(!localStorage.getItem(k))localStorage.setItem(k,g[k]);window.TTFB={init(){},quem(cb){cb({uid:'A'});}};
+   /* diário de bordo: tudo que aparece nos balões e avisos, com a hora */
+   window.LOG=[];const t0=performance.now();let ant={};setInterval(()=>{const T=window.ranchoV3Teste;if(!T||!T.trainer)return;for(const a of document.querySelectorAll('.aviso-jogo')){if(!a._v){a._v=1;LOG.push(['aviso',a.textContent]);}}const e=T.trainer();if(!e)return;for(const W of T.visible()){if(!W.id||W.hidden)continue;const k=(W.call?'vem':'')+'|'+W.state;if(W.call&&ant[W.id]!==k)LOG.push([W.id,k,Math.round(Math.hypot(W.x-e.x,W.y-e.y)),Math.round(W.x),Math.round(W.y),Math.round(performance.now()-t0)]);if(!W.call&&/^vem/.test(ant[W.id]||''))LOG.push([W.id,'fim']);ant[W.id]=k;}},60);},guarda);
+  await p.goto('https://test.local/rancho.html?hora='+hora+'&clima=limpo&aves=0&rancho-teste#'+mapa);await p.waitForFunction(()=>window.ranchoV3Teste&&ranchoV3Teste.scope()==='pokeranch-v3:A'&&ranchoV3Teste.visible().length>0);return {p,erros,ctx};};
+ async function cena(nome,fn){if(!nome.includes(SO))return;try{await fn();console.log('OK '+nome);}catch(e){falhas++;console.error('FALHOU '+nome,String(e.message).slice(0,900));if(process.env.VER&&ULT)console.error(JSON.stringify(await ULT.evaluate(()=>({eu:ranchoV3Teste.trainer(),l:ranchoV3Teste.visible().filter(W=>!W.hidden),log:LOG.slice(-12)}))).slice(0,1800));}}
+ const log=p=>p.evaluate(()=>LOG),fim=async o=>{assert.deepEqual(o.erros,[]);await o.ctx.close();};
+ const perto=(p,id,dx=70)=>p.evaluate(([id,dx])=>{const T=ranchoV3Teste,e=T.trainer();for(const r of [dx,dx+20,dx-20])for(let k=0;k<16;k++){const x=e.x+Math.cos(k*Math.PI/8)*r,y=e.y+Math.sin(k*Math.PI/8)*r;if(T.pode(x,y,12,40))return T.poe(id,x,y,'para',60,0);}return false;},[id,dx]);
+ const meio=async(p,mapa)=>{const r=await p.evaluate(([w,h])=>{const T=ranchoV3Teste;for(const f of [60,40,26])for(let r=0;r<300;r+=10)for(let k=0;k<12;k++){const x=w/2+Math.cos(k*Math.PI/6)*r,y=h/2+Math.sin(k*Math.PI/6)*r;if(x<110||y<110||x>w-110||y>h-90)continue;let ok=1;for(let q=0;q<16&&ok;q++)if(!T.pode(x+Math.cos(q*Math.PI/8)*f,y+Math.sin(q*Math.PI/8)*f,10,40))ok=0;if(ok){T.vai(x,y);return [x,y];}}return null;},[D.cenas[mapa].w,D.cenas[mapa].h]);assert(r,'sem lugar livre em '+mapa);return r;};
+
+ await cena('memória da corrida: ele vem, leva até a largada e a plaquinha abre com Correr',async()=>{const m=casa('campo')[0],o=await abre({guarda:{[S]:save([[m]]),['pokeranch-diario-v2:'+S]:diario([[m,'race',20*60*MIN]])}}),{p}=o;
+  await meio(p,'campo');await perto(p,m.id,110);
+  await p.waitForFunction(()=>LOG.some(l=>l[0]==='aviso'&&/lembrou da corrida/.test(l[1])),null,{timeout:30000});if(FOTO){await p.waitForTimeout(500);await p.screenshot({path:FOTO+'/memoria-1.png'});}
+  const K=D.cenas.campo.corrida;await p.waitForFunction(([id,l])=>{const W=ranchoV3Teste.visible().find(W=>W.id===id);return W&&W.call&&Math.abs(W.x-l-30)<8;},[m.id,K.l],{timeout:25000});await p.waitForTimeout(700);
+  await p.evaluate(id=>{const T=ranchoV3Teste,W=T.visible().find(W=>W.id===id);T.vai(W.x+34,W.y);},m.id);await p.waitForSelector('.menu-nome .ops button',{timeout:5000});assert(await p.evaluate(()=>[...document.querySelectorAll('.menu-nome .ops button')].some(b=>/Correr/.test(b.textContent))));if(FOTO)await p.screenshot({path:FOTO+'/memoria-2.png'});await fim(o);});
+
+ await cena('memória da corrida: se o treinador não for junto, ele desiste sozinho e volta à vida dele',async()=>{const m=casa('campo')[0],o=await abre({guarda:{[S]:save([[m]]),['pokeranch-diario-v2:'+S]:diario([[m,'race',20*60*MIN]])}}),{p}=o;await meio(p,'campo');await perto(p,m.id,90);
+  await p.waitForFunction(id=>LOG.some(l=>l[0]===id&&l[1]==='fim'),m.id,{timeout:60000});await fim(o);});
+
+ await cena('memória do treino: no Dojo, ele leva até um alvo que dá para quebrar',async()=>{const m=casa('dojo').filter(m=>m.ba)[+process.env.QUEM||0],o=await abre({mapa:'dojo',guarda:{[S]:save([[m]]),['pokeranch-diario-v2:'+S]:diario([[m,'train',30*60*MIN]])}}),{p}=o;// sem tirá-lo do lugar: no Dojo ele luta sozinho, e a lembrança espera ele ficar livre
+  for(let i=0;i<40&&!(await log(p)).some(l=>/^vem/.test(l[1]));i++){await p.evaluate(id=>{const T=ranchoV3Teste,W=T.visible().find(W=>W.id===id);if(!W||W.hidden||!/^(para|anda)$/.test(W.state))return;const e=T.trainer();if(Math.hypot(e.x-W.x,e.y-W.y)<150)return;for(let k=0;k<16;k++){const x=W.x+Math.cos(k*Math.PI/8)*80,y=W.y+Math.sin(k*Math.PI/8)*80;if(x>110&&x<600&&T.pode(x,y)){T.vai(x,y);return;}}},m.id);await p.waitForTimeout(1000);}
+  await p.waitForFunction(()=>LOG.some(l=>l[0]==='aviso'&&/lembrou do treino/.test(l[1])),null,{timeout:45000});await p.waitForTimeout(6000);for(let i=0;i<8;i++){await p.evaluate(id=>{const T=ranchoV3Teste,W=T.visible().find(W=>W.id===id);if(!W||!W.call)return;for(const [a,b] of [[30,8],[-30,8],[0,30],[0,-30],[34,0],[-34,0]])if(T.pode(W.x+a,W.y+b)){T.vai(W.x+a,W.y+b);return;}},m.id);await p.waitForTimeout(700);if(await p.locator('.menu-nome .ops button').count())break;}
+  assert(await p.evaluate(()=>[...document.querySelectorAll('.menu-nome .ops button')].some(b=>/Treinar/.test(b.textContent))),JSON.stringify(await log(p)).slice(-500));await fim(o);});
+
+ await cena('memória do canteiro: no Jardim, ele vai cuidar das plantas',async()=>{const m=casa('jardim')[0],o=await abre({mapa:'jardim',guarda:{[S]:save([[m]]),['pokeranch-diario-v2:'+S]:diario([[m,'garden',26*60*MIN]])}}),{p}=o;await meio(p,'jardim');for(let i=0;i<5;i++){await perto(p,m.id,80);await p.waitForTimeout(1500);}
+  await p.waitForFunction(()=>LOG.some(l=>l[0]==='aviso'&&/lembrou do canteiro/.test(l[1])),null,{timeout:60000});await fim(o);});
+
+ for(const [t,txt] of [['play','da bolinha'],['walk','do passeio'],['team','das gomas']])await cena('memória '+txt,async()=>{const m=casa('vale')[0]||casa('montanha')[0],o=await abre({mapa:m.a,guarda:{[S]:save([[m]]),['pokeranch-diario-v2:'+S]:diario([[m,t,40*MIN]])}}),{p}=o;await meio(p,m.a);await perto(p,m.id,80);
+  await p.waitForFunction(x=>LOG.some(l=>l[0]==='aviso'&&l[1].includes('lembrou '+x)),txt,{timeout:30000});if(FOTO){await p.waitForTimeout(1500);await p.screenshot({path:FOTO+'/memoria-'+t+'.png'});}await fim(o);});
+
+ // retribuição: uma de cada família, no mapa de casa de cada um
+ const fams=['ag','fi','tr','cu','ge','re','ar'];for(const f of fams)await cena('retribuição da família '+f,async()=>{const m=mons.find(m=>m.pe===f&&!m.n&&!m.v&&['campo','floresta','vale','montanha','centro','jardim'].includes(m.a))||mons.find(m=>m.pe===f&&!m.n);assert(m,'ninguém da família '+f);const o=await abre({mapa:m.a,guarda:{[S]:save([[m,{lastTouch:Date.now()-60*MIN}]])}}),{p}=o;await meio(p,m.a);await perto(p,m.id,110);
+  await p.waitForFunction(id=>LOG.some(l=>l[0]===id&&/^vem/.test(l[1])),m.id,{timeout:45000});if(FOTO)for(let i=0;i<5;i++){await p.waitForTimeout(1100);await p.screenshot({path:FOTO+'/carinho-'+f+'-'+i+'.png'});}
+  await p.waitForFunction(id=>LOG.some(l=>l[0]===id&&l[1]==='fim'),m.id,{timeout:60000});const l=(await log(p)).filter(l=>l[0]===m.id&&l.length>3),menor=Math.min(...l.map(x=>x[2]));assert(menor<90,f+' não chegou perto: '+menor);
+  const s=await p.evaluate(()=>ranchoV3Teste.snapshot());assert.equal(s.residents[m.id].affinity,60,'a amizade não muda sozinha');await fim(o);});
+
+ await cena('humor: quem perdeu recebe diferente, e o carinho encerra',async()=>{const m=casa('campo').find(m=>m.pe)||casa('campo')[0],o=await abre({guarda:{[S]:save([[m,{mood:'frustrated',lastEvent:'dojo',lastEmotion:Date.now()-30e3}]])}}),{p}=o;await meio(p,'campo');await perto(p,m.id,60);
+  await p.waitForFunction(id=>{const W=ranchoV3Teste.visible().find(W=>W.id===id);return W&&W.state==='fila';},m.id,{timeout:20000});await p.waitForTimeout(500);if(FOTO)await p.screenshot({path:FOTO+'/humor-perdeu.png'});
+  assert.equal((await p.evaluate(()=>ranchoV3Teste.snapshot())).residents[m.id].lastEvent,'dojo');await fim(o);});
+
+ await cena('de noite, em painel aberto e sem nada vivido: ninguém vem',async()=>{const m=casa('campo')[0];for(const q of [{hora:23,g:diario([[m,'play',60*MIN]])},{hora:10,g:diario([[m,'visit',60*MIN]])}]){const o=await abre({hora:q.hora,guarda:{[S]:save([[m]]),['pokeranch-diario-v2:'+S]:q.g}}),{p}=o;await p.waitForTimeout(14000);assert(!(await log(p)).some(l=>/^vem/.test(l[1])||l[0]==='aviso'&&/lembrou/.test(l[1])),JSON.stringify(await log(p)));await fim(o);}});
+ await b.close();process.exitCode=falhas?1:0;
+})().catch(e=>{console.error(e);process.exitCode=1;});

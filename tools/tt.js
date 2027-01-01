@@ -415,7 +415,8 @@ function RanchV3(profiles, options) {
     if(r.energy<24)return 'tired';
     if(r.comfort<27)return 'uncomfortable';
     if(r.social<25)return 'lonely';
-    if(time-r.lastEmotion<45000&&['happy','excited','frustrated'].indexOf(r.mood)>=0)return r.mood;
+    // A Dojo result stays for five minutes; a friendly moment (touch, play, a good encounter) replaces it earlier.
+    if(time-r.lastEmotion<(r.lastEvent==='dojo'?300000:45000)&&['happy','excited','frustrated'].indexOf(r.mood)>=0)return r.mood;
     if(r.curiosity>72)return 'curious';
     if(r.social>76&&r.comfort>67)return 'happy';
     return 'calm';
@@ -1767,6 +1768,27 @@ function RanchV3(profiles, options) {
   }
   /* DIARY_UI_END */
 
+  /* LEMBRA_CORE_START — memória dos Pokémon (Bruno, 1/1/2027). Só lê o Diário e o estado que já vão no save da conta: não grava, não dá amizade e não cria necessidade.
+     memoria: a última coisa que ele viveu com o treinador, de 10 minutos a 3 dias atrás, e que dá para lembrar neste mapa. carinho: brincou ou ganhou carinho, de 3 minutos a 20 horas atrás.
+     Vale para qualquer espécie e Nature, morador novo ou antigo. */
+  function RanchLembra(){
+    'use strict';
+    var MIN=6e4,DIA=864e5,ONDE={race:'campo',train:'dojo',garden:'jardim',play:'',walk:'',team:'',tourney:''};
+    function memoria(id,entradas,agora,area){
+      for(var i=0;i<entradas.length;i++){var e=entradas[i],d=agora-e.time;
+        if(d>3*DIA)return null;
+        if(d<10*MIN||!Object.prototype.hasOwnProperty.call(ONDE,e.type)||ONDE[e.type]&&ONDE[e.type]!==area)continue;
+        if(e.type==='tourney'){if(e.from&&e.people[0].id===id)return e.type;continue;}   /* só o campeão, e só se ganhou a torcida do treinador */
+        if(e.people.some(function(p){return p.id===id;}))return e.type;}
+      return null;}
+    function carinho(r,agora){var t=Math.max(+r.lastTouch||0,+r.lastPlay||0),d=agora-t;return t>0&&d>=3*MIN&&d<=20*60*MIN;}
+    /* como acabou a última luta do Dojo, enquanto ele ainda pensa nela: 'venceu', 'perdeu' ou nada. Um carinho, uma brincadeira ou uma conversa boa encerram antes */
+    function luta(r,agora){if(!r||r.lastEvent!=='dojo'||agora-r.lastEmotion>=5*MIN||agora<r.lastEmotion)return '';return r.mood==='frustrated'?'perdeu':r.mood==='excited'?'venceu':'';}
+    /* quem perdeu, pela família da Nature: uns já querem outra luta, uns suspiram, o arteiro emburra e o reservado fica sem jeito */
+    var PERDEU={ag:'batalha',fi:'batalha',tr:'cansado',cu:'cansado',ge:'cansado',re:'duvida',ar:'raiva'};
+    return {memoria:memoria,carinho:carinho,luta:luta,rosto:function(fim,fam){return fim==='venceu'?'musica':fim==='perdeu'?PERDEU[fam]||'cansado':'';}};
+  }
+  /* LEMBRA_CORE_END */
   /* QUADRO_CORE_START — "Hoje no rancho", o quadro de avisos do Posto (conceito aprovado pelo Bruno em 31/12: "Construir assim").
      Só lê: Diário de ontem e de hoje, campeão do torneio, clima do dia e quem está em outro habitat. Não muda simulação, save, amizade nem rotina.
      pokeranch-visitas-v1:<conta> guarda a última visita do treinador a cada Pokémon e as notas escolhidas no dia. Regras em docs/quadro-do-posto.md. */
@@ -2615,7 +2637,7 @@ function RanchV3(profiles, options) {
           /* na hora do descanso cochila até recuperar a energia; já descansado, só de vez em quando (revisão de 31/12: as Natures calmas passavam o meio-dia inteiro dormindo) */
           if((mem.energy<24||mem.routine==='rest'&&r<(mem.energy<86?.45:hora()>=18?.2:.06))&&m.z){W.st='dorme';folha(W);W.tt=15+Math.random()*10;return;}
           if((W.humorCd||0)<Date.now()&&r<.30){
-            var ico={tired:'sono',lonely:'duvida',uncomfortable:'suor',curious:'curioso',excited:'musica',frustrated:'raiva'}[mem.mood];
+            var ico={tired:'sono',lonely:'duvida',uncomfortable:'suor',curious:'curioso',excited:'musica',frustrated:'raiva'}[mem.mood];if(mem.mood==='frustrated')ico=humorLuta(W)||ico;
             if(ico){W.humorCd=Date.now()+60000;fila(W,reacao(W,ico,0),6);return;}
           }
         }
@@ -3048,7 +3070,8 @@ function RanchV3(profiles, options) {
     if(EU.renderCol!==col||EU.renderDir!==row){EU.renderCol=col;EU.renderDir=row;e.style.backgroundPosition=(-col*fw)+'px '+(-row*fh)+'px';}
     EU.spriteMode=mode;var x=Math.round(EU.x-fw/2),y=Math.round(EU.y-ay+1-(EU.alt||0))+(EU.raso||0),z=Math.round(EU.y)+(EU.pulo?14:0);
     if(EU.renderX!==x||EU.renderY!==y){EU.renderX=x;EU.renderY=y;e.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+escalaEu+')';}if(EU.renderZ!==z){EU.renderZ=z;e.style.zIndex=z;}}
-  function cutuca(O){if(!livreP(O))return;O.d=dirDe(EU.x-O.x,EU.y-O.y);fila(O,reacao(O,V3.touch(O.m)||'alegria',0),10+Math.random()*10);}
+  function cutuca(O){if(!livreP(O))return;O.d=dirDe(EU.x-O.x,EU.y-O.y);var h=humorLuta(O),t=V3.touch(O.m)||'alegria';   /* quem acabou de perder mostra isso primeiro, e o carinho encerra */
+    fila(O,(h&&h!=='musica'&&t!=='duvida'?[{s:O.m.i,t:1.1,b:h}]:[]).concat(reacao(O,t,0)),10+Math.random()*10);}
   /* ---------- Fase 4 (Bruno, 30/12): chamar, seguir e brincar ----------
      As opções moram na plaquinha do nome (Bruno, 30/12: o menu separado ficou grande e invasivo).
      Toque num Pokémon: de longe, Chamar; de perto, Vem comigo e Brincar. Encostar nele continua sendo o carinho (cutuca).
@@ -3061,11 +3084,11 @@ function RanchV3(profiles, options) {
   function gardenEligible(W){return !W.m.npc&&!W.fora&&!W.partiuV3&&!W.nada&&!W.bordo&&!W.treinando&&!W.alt&&W.st==='para'&&livreP(W);}
   function gardenWeight(W){var p=Object.prototype.hasOwnProperty.call(PERFIS,W.m.nature)?PERFIS[W.m.nature]:[50,55,50,50,22];return .55+p[0]/100+p[3]/200;}
   function gardenReady(){return ATUAL==='jardim'&&!DESC&&V3ready&&!(CEU&&CEU.dormir)&&!document.hidden;}
-  function gardenChoose(){
+  function gardenChoose(quem){
     if(!podePlanejar())return false;
     // Weighted selection: every eligible Nature has a positive chance, with no full-population sorting.
     var W=null,best=Infinity;
-    for(var i=0;i<ws.length;i++){var O=ws[i];if(!gardenEligible(O))continue;
+    for(var i=0;i<ws.length;i++){var O=ws[i];if(quem&&O!==quem||!gardenEligible(O))continue;
       var rank=-Math.log(Math.max(1e-9,Math.random()))/gardenWeight(O)+(gardenLast===O.m.id?2:0);
       if(rank<best){best=rank;W=O;}}
     if(!W)return false;
@@ -3237,14 +3260,72 @@ function RanchV3(profiles, options) {
     return false;}
   /* ---- chamar ---- */
   function chama(W){if(!EU||!opcoes(W).length)return;if(W.viagem)V3.defer(W.m,60000);largaTudo(W);EU.rota=[];EU.d=dirDe(W.x-EU.x,W.y-EU.y);desenhaEu();oi(EU);W.vem={f:'ouve',t:ritmo(W).a+.2};}
-  function passoVem(W,dt){var c=W.vem;
+  /* LEMBRA_UI_START — memória, retribuição e humor que passa (Bruno, 1/1/2027; ideias do post "Game Psychology for AI NPCs").
+     Um de cada vez, com pausa entre um e outro, e no máximo uma lembrança e uma retribuição por Pokémon no dia. O que já aconteceu hoje fica só nesta aba, separado por conta. */
+  var LEMBRA=RanchLembra(),LEM={ser:-1,t:8,conta:'',dia:'',feito:null},LEM_TXT={race:'da corrida',train:'do treino',garden:'do canteiro',play:'da bolinha',walk:'do passeio',team:'das gomas',tourney:'da sua torcida'};
+  function lemFeito(){var c=V3scope,d=diarioStore.day(Date.now());
+    if(LEM.conta!==c||LEM.dia!==d||!LEM.feito){LEM.conta=c;LEM.dia=d;LEM.feito={};try{var g=JSON.parse(sessionStorage.getItem('pokeranch-lembra:'+c)||'null');if(g&&g.dia===d&&g.feito&&typeof g.feito==='object')LEM.feito=g.feito;}catch(e){}}
+    return LEM.feito;}
+  function lemMarca(k){lemFeito()[k]=1;try{sessionStorage.setItem('pokeranch-lembra:'+LEM.conta,JSON.stringify({dia:LEM.dia,feito:LEM.feito}));}catch(e){}}
+  function humorLuta(W){return LEMBRA.rosto(LEMBRA.luta(V3.state(W.m),Date.now()),W.m.pe);}
+  function lemPode(){return !!EU&&!DESC&&V3ready&&!!CEU&&!noiteA()&&!JOGO&&!TOR&&!MENU&&!CENA&&!EVENTO&&!(garden&&(garden.help||garden.approach))&&!EU.nav&&!EU.pulo&&!painelAberto()&&!document.hidden&&!naBoca(EU)&&!ws.some(function(W){return W.vem;});}
+  function lembraTick(dt){
+    if(LEM.ser!==sceneSerial){LEM.ser=sceneSerial;LEM.t=8;}
+    if((LEM.t-=dt)>0)return;LEM.t=2;if(!lemPode())return;
+    var feito=lemFeito(),agora=Date.now(),l=pertoA(EU.x,EU.y,280,function(O){return !O.eu&&!O.m.npc&&!!O.m.id&&livreP(O,true)&&V3.joins(O.m);}),i,W,r,h;   /* a pausa entre dois encontros (cd) não segura: é só entre Pokémon */
+    for(i=0;i<l.length&&distEu(l[i])<130;i++){W=l[i];r=V3.state(W.m);h=humorLuta(W);if(!h||feito['h'+W.m.id]===r.lastEmotion||!reto(EU,EU.x,EU.y,W.x,W.y))continue;
+      feito['h'+W.m.id]=r.lastEmotion;LEM.t=12;W.d=dirDe(EU.x-W.x,EU.y-W.y);fila(W,h==='musica'?reacao(W,h,0):[{s:W.m.i,t:2,b:h}],8);return;}
+    var ent=diarioStore.entries();
+    for(i=0;i<l.length;i++){W=l[i];var id=W.m.id,t=feito['m'+id]?null:LEMBRA.memoria(id,ent,agora,ATUAL);
+      if(t&&!(W.nada&&/^(race|train|garden)$/.test(t))){lemMarca('m'+id);lemVem(W,{k:'memoria',q:t});return;}
+      if(!feito['c'+id]&&LEMBRA.carinho(V3.state(W.m),agora)){lemMarca('c'+id);lemVem(W,{k:'carinho',q:W.nada?'ge':W.m.pe||'ge'});return;}}
+    LEM.t=6;}
+  /* ele lembra (o rosto muda), vem até o treinador e só então mostra o quê */
+  function lemVem(W,o){LEM.t=75+Math.random()*45;largaTudo(W);o.d=o.q==='re'&&o.k==='carinho'?64:0;W.vem={f:'vai',t:16,lem:o};encara1(W);
+    fila(W,[{s:W.m.i,t:ritmo(W).a+.7,b:o.k==='memoria'?'curioso':'alegria'},{s:W.m.i,t:.05,b:0}],0);if(o.k==='memoria')grito(W,0,1);}
+  function encara1(W){W.d=dirDe(EU.x-W.x,EU.y-W.y);folha(W);}
+  function pulinho(W,n,b,t){var h=W.m.x[W.m.x.length-1];return h?{s:h,n:n,b:b}:{s:W.m.i,t:t||1.2,b:b};}
+  /* onde a lembrança aconteceu: a largada, um alvo do Dojo. O canteiro é da própria jardinagem */
+  function lemLugar(W,q){var p=null,md=1e9;
+    if(q==='race'&&podeCorrer(W)){var x=C.corrida.l+30;[0,10,-10].some(function(d){var y=eixoPista(x)+d;if(!pode(W,x,y))return false;p=[x,y];return true;});}
+    if(q==='train'&&W.m.ba)ALVOS_Q.forEach(function(A){if(A.quebrado||A.ocupado||!QUEBRA[A.tipo])return;[-1,1].forEach(function(l){var x=A.x+l*(QUEBRA[A.tipo][0]*.38+16+(W.m.lw||20)*(W.m.k||1)/2),d=Math.hypot(x-W.x,A.y-W.y);if(d<md&&pode(W,x,A.y)){md=d;p=[x,A.y];}});});
+    return p;}
+  /* chegou perto: mostra a lembrança com o objeto dela, ou devolve o carinho do jeito da Nature */
+  function lemChega(W,c){var o=c.lem,m=W.m,p;c.lem=null;c.f='espera';c.t=9;
+    if(o.k==='memoria'){avisoJogo(apelido(W)+' lembrou '+LEM_TXT[o.q],1);p=lemLugar(W,o.q);
+      if(p){c.f='leva';c.p=p;c.t=20;}
+      else if(o.q==='garden'&&!garden&&gardenReady()){fila(W,[pulinho(W,2,'alegria'),{s:m.i,t:1,b:'jardim'}],0);c.jd=1;c.t=3;return;}
+      fila(W,p?[pulinho(W,2,o.q==='train'?'batalha':'alegria'),{s:m.i,t:.3,b:0}]:[{s:m.i,t:1,b:'alegria'},pulinho(W,3,{play:'bola',walk:'laco',team:'goma-0'}[o.q]||'musica')],0);return;}
+    var f=o.q;
+    if(f==='ag'){c.f='gira';c.n=0;c.a=Math.atan2(W.y-EU.y,W.x-EU.x);c.t=9;return;}                                                  /* dá uma volta correndo em torno do treinador */
+    if(f==='fi'){c.f='guarda';c.t=7;c.v=EU.d;fila(W,[{s:m.i,t:.9,b:'alegria'},{s:m.i,t:.05,b:0}],0);return;}                     /* fica de guarda ao lado, olhando para o mesmo lado que ele */
+    if(f==='tr'){fila(W,[{s:m.i,t:1.2,b:'alegria'}].concat(m.z?[{s:m.z,t:7,b:'dorme'}]:[{s:m.i,t:5,b:0}]),0);c.t=.5;return;}     /* deita para descansar perto */
+    if(f==='cu'){fila(W,[{s:m.i,t:1.1,b:'curioso'},pulinho(W,2,'coracao')],0);return;}                                              /* olha primeiro, depois agradece */
+    if(f==='re'){fila(W,[{s:m.i,t:1.5,b:'coracao'},{s:m.i,t:.05,b:0}],0);c.t=.1;return;}                                           /* agradece de longe e volta para o canto dele */
+    if(f==='ar'){balaoEu('emocao');fila(W,[pulinho(W,2,'emocao'),pulinho(W,2,'musica')],0);return;}                                /* um susto de brincadeira, e os dois riem */
+    fila(W,[{s:m.i,t:1,b:'alegria'},pulinho(W,3,'coracao')],0);}
+  /* passos próprios; devolve verdadeiro quando cuidou do quadro */
+  function lemPasso(W,c,dt){var r,a,x,y;
+    if(c.f==='leva'){c.t-=dt;r=c.t<0?-1:irAte(W,c.p[0],c.p[1],5,ritmo(W).v*1.2,dt);if(!r)return true;para1(W,EU);if(r<0){lemFim(W);return true;}c.f='espera';c.la=1;c.t=18;fila(W,[pulinho(W,2,'nota')],0);return true;}
+    if(c.f==='gira'){c.t-=dt;if(c.n>=8||c.t<0){para1(W,EU);c.f='espera';c.t=5;fila(W,[pulinho(W,2,'musica')],0);return true;}
+      a=c.a+(c.n+1)*Math.PI/4;r=espacoEu(W)+8;x=EU.x+Math.cos(a)*r;y=EU.y+Math.sin(a)*r*.8;
+      if(!pode(W,x,y)||!reto(W,W.x,W.y,x,y)||anda1(W,x,y,ritmo(W).v*1.5,dt))c.n++;return true;}
+    if(c.f==='guarda'){c.t-=dt;para1(W);if(c.v!==W.d&&W.st==='para'){W.d=c.v;folha(W);}if(c.t<0||distEu(W)>espacoEu(W)+70){c.f='espera';c.t=2;if(distEu(W)<=espacoEu(W)+70)fila(W,[pulinho(W,1,'nota')],0);}return true;}
+    if(c.la){c.t-=dt;para1(W,EU);if(c.t<=0||distEu(W)>420){lemFim(W);return true;}   /* chamou para o lugar: se o treinador for até lá, a plaquinha abre com Correr ou Treinar */
+      if(pertoEu(W)&&!MENU&&!JOGO&&!painelAberto()){c.la=0;c.t=8;abreMenu(W);}return true;}
+    if(c.jd&&(c.t-=dt)<=0){lemFim(W);W.cd=0;if(!garden)gardenChoose(W);return true;}
+    return false;}
+  function lemFim(W){W.vem=null;W.cam=null;W.vel=1;semBalao(W);W.st='para';W.tt=1;folha(W);}
+  /* LEMBRA_UI_END */
+  function passoVem(W,dt){var c=W.vem;if(c.f!=='vai'&&lemPasso(W,c,dt))return;
     if(c.f==='ouve'){c.t-=dt;if(c.t>0)return;grito(W,0,1);encara(W,EU);c.f='vai';c.t=30;
       var re=W.m.pe==='re';fila(W,[{s:W.m.i,t:re?.9:.55,b:re?'duvida':'emocao'},{s:W.m.i,t:.05,b:0}],0);return;}
-    if(c.f==='vai'){c.t-=dt;var r=c.t<0?-1:irAte(W,EU.x,EU.y,espacoEu(W),ritmo(W).v*(1+Math.min(1,(W.cam?volta1(W,W.cam):0)/500)),dt);if(!r)return;   /* de longe vem correndo */
+    if(c.f==='vai'){c.t-=dt;var r=c.t<0?-1:irAte(W,EU.x,EU.y,Math.max(espacoEu(W),c.lem&&c.lem.d||0),ritmo(W).v*(1+Math.min(1,(W.cam?volta1(W,W.cam):0)/500)),dt);if(!r)return;   /* de longe vem correndo */
       if(r<0&&c.t>0&&!W.nada&&(c.p=(c.p||0)+1)<3&&pulaCerca(W,EU.x,EU.y))return;
       para1(W,EU);
+      if(c.lem){if(r<0)lemFim(W);else lemChega(W,c);return;}
       if(r<0){W.vem=null;fila(W,reacao(W,'duvida',0),4);return;}
-      c.f='espera';c.t=14;var e=V3.state(W.m);fila(W,reacao(W,W.m.pe==='ar'||W.m.pe==='ag'?'nota':e&&e.affinity>50?'coracao':'alegria',0),0);
+      c.f='espera';c.t=14;var e=V3.state(W.m),hl=humorLuta(W);fila(W,(hl&&hl!=='musica'?[{s:W.m.i,t:1.1,b:hl}]:[]).concat(reacao(W,W.m.pe==='ar'||W.m.pe==='ag'?'nota':e&&e.affinity>50?'coracao':'alegria',0)),0);
       if(!MENU&&!JOGO)abreMenu(W);return;}
     c.t-=dt;para1(W,EU);
     if(MENU&&MENU.W===W)c.t=Math.max(c.t,3);
@@ -5219,6 +5300,7 @@ function RanchV3(profiles, options) {
     _c('pokemon');stepAudio.flush(t);waterAudio.update(t);motorAudio.update(t);_c('som');
     try{passoG(dt);passoJogo(dt);passoMenu(dt);passoTorneio(dt);passoBarco();passoEntrada();if(ATUAL==='jardim'){gardenAcc+=dt;if(gardenAcc>=.25){gardenTick(gardenAcc);gardenAcc=0;}}else gardenAcc=0;}catch(er){console.error(er);acabaJogo();fechaMenu();paraT();}
     _c('jogo');
+    try{lembraTick(dt);}catch(er){console.error(er);LEM.t=60;}
     try{cenaTick(dt);passoFx(dt);}catch(er){console.error(er);limpaCenas(0,1);}
     _c('cenas');
   })(t0);
