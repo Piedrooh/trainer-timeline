@@ -21,7 +21,7 @@
 .t-faz{display:grid;justify-items:center;gap:3px;min-width:56px;color:var(--pr-tinta)}
 .t-faz>i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--pr-papel);box-shadow:var(--pr-s2)}
 .t-faz>span{font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap}
-.t-faz.golpe>i{background:var(--pr-sol-clara);box-shadow:0 0 0 3px var(--pr-sol),var(--pr-s2)}
+.t-faz.golpe>i{background:var(--pr-cor-funda);box-shadow:0 0 0 3px var(--pr-sol),var(--pr-s2)}
 .t-nomeMon{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 6px;border-radius:999px;background:var(--pr-papel);box-shadow:var(--pr-s2);color:var(--pr-tinta);white-space:nowrap}
 .t-nomeMon b{font-size:16px;font-weight:800}
 .t-nomeMon>svg{width:16px;height:16px;color:var(--pr-cor)}
@@ -39,8 +39,8 @@
 .t-barraMon .pr-coracoes{zoom:.72}
 .t-barraMon .t-fazs{display:flex;gap:10px}
 .t-barraMon .t-faz>i{background:var(--pr-menta);box-shadow:none}
-.t-barraMon .t-faz.golpe>i{background:var(--pr-sol-clara);box-shadow:0 0 0 2px var(--pr-sol)}
-.t-barraMon.n5{display:grid}
+.t-barraMon .t-faz.golpe>i{background:var(--pr-cor-funda);box-shadow:0 0 0 2px var(--pr-sol)}
+.t-barraMon.n5{display:grid;grid-template-columns:1fr;justify-content:stretch;padding-right:10px}
 .t-barraMon.n5 .t-fazs{justify-content:space-between;padding:0 2px}
 .t-com-b .t-joy,.t-com-b .pr-coluna{display:none}
 .t-plaquinha{position:absolute;z-index:2;transform:translate(-50%,-100%);display:grid;border-radius:18px;background:var(--pr-papel);box-shadow:0 0 0 2px var(--pr-borda),var(--pr-s2)}
@@ -52,7 +52,7 @@
 .t-plaquinha.n5 .t-fazs{grid-template-columns:repeat(3,1fr)}
 .t-plaquinha .t-faz{min-width:74px;min-height:52px;align-content:center;padding:4px;border-radius:12px;gap:2px}
 .t-plaquinha .t-faz>i{width:30px;height:30px;background:none;box-shadow:none}
-.t-plaquinha .t-faz.golpe{background:var(--pr-sol-clara)}
+.t-plaquinha .t-faz.golpe>i{width:34px;height:34px;margin:-2px 0;background:var(--pr-cor-funda);box-shadow:0 0 0 2px var(--pr-sol)}
 /* entrada: a placa e o botão Google ficam como estão no ar */
 .t-entrar{position:absolute;inset:auto 0 0;z-index:2;display:grid;justify-items:center;gap:12px;padding:0 20px 34px}
 .t-entrar>img{width:min(300px,76cqw);margin-bottom:-14px;filter:drop-shadow(0 6px 5px #0b2a2466)}
@@ -288,5 +288,5 @@ body{margin:0;background:#d6f1dd}
 @media(max-width:700px){.nav{display:block}.nav aside{position:static;max-height:none;padding:10px 12px}.nav aside nav{display:flex;overflow-x:auto;gap:4px}.nav aside nav h3{display:none}.nav aside nav a{white-space:nowrap}.nav main{padding:0}.nav .em{display:none}}
 @container pr (min-width:900px){
   .t-barraMon{left:50%;right:auto;bottom:18px;transform:translateX(-50%);gap:26px}
-  .t-barraMon.n5{display:flex}
+  .t-barraMon.n5{display:flex;padding-right:14px}
 }
