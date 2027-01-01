@@ -1,0 +1,156 @@
+# Treino opcional de IVs e EVs por Pokémon (TRAIN-01)
+
+Protótipo isolado do sprint 06: o que cada Pokémon tem de IV, EV e Stat Points, os limites de cada formato, a mudança e o "zerar" com confirmação, e um perfil pronto para a batalha. JavaScript puro em módulos ES, sem dependências, sem tela, sem rede, sem Firebase e sem ligação com o rancho. Os dados de teste são inventados.
+
+- **Branch:** `duet/ranch-training-model`
+- **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
+- **Código e testes:** commit `SHA_DO_CODIGO` (o seguinte só põe este SHA aqui)
+- **Contrato:** `SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md` (TRAIN-01) e CON-16 em `NEXT-CONCEPTS.md`, na branch `coordination/pokeranch`
+
+O Dojo publicado não muda e não lê nada daqui. Não há preço, tempo, grind, prêmio nem bônus de PvP: o módulo só diz o que cabe no limite. Quem dá os pontos, e por quê, é decisão futura.
+
+## Os três formatos
+
+| Formato | Nível | IV | Treino | Limite por atributo | Limite total |
+|---|---|---|---|---|---|
+| `dojo-atual` | 50 | todos 31 | nenhum: ignora o que estiver guardado | – | – |
+| `serie-nv50` | 50 | o do Pokémon, ou 31 onde foi treinado | EV | 252 | 510 |
+| `champions-nv50` | 50 | todos 31 | Stat Points | 32 | 66 |
+
+As regras dos jogos variam mesmo. No Pokémon Champions não existem EVs nem IVs para treinar: existem os Stat Points. Por isso EV e Stat Points têm distribuições separadas no registro, e uma nunca vira a outra sozinha.
+
+`defineFormat({...})` monta outro formato. Ele pode apertar os limites, nunca passar deles, e o campo `source` é obrigatório: limite sem fonte não entra.
+
+## Contas
+
+- **Série:** vida = ⌊(2 × base + IV + ⌊EV/4⌋) × nível / 100⌋ + nível + 10. Os outros = ⌊(⌊(2 × base + IV + ⌊EV/4⌋) × nível / 100⌋ + 5) × Nature⌋.
+- **Champions:** vida = base + pontos + 75. Os outros = ⌊(base + pontos + 20) × Nature⌋. Só vale no nível 50.
+- **Nature:** 1,1 no atributo que sobe e 0,9 no que desce, nunca na vida. A conta é feita em inteiros.
+- **Vida fixa** (Shedinja): 1 nos dois formatos dos jogos. O `dojo-atual` usa 45 de base, a regra própria do Dojo.
+
+## Fontes
+
+| | O que sustenta | Onde |
+|---|---|---|
+| F1 | EV: 252 por atributo (da sexta geração em diante) e 510 no total; conta de 4 em 4 | [Bulbapedia, Effort values](https://bulbapedia.bulbagarden.net/wiki/Effort_Values) |
+| F2 | IV: de 0 a 31, fixo; no Champions todos valem 31 | [Bulbapedia, Individual values](https://bulbapedia.bulbagarden.net/wiki/Individual_values) |
+| F3 | As duas contas, os arredondamentos e o exemplo do Garchomp nível 78 | [Bulbapedia, Stat](https://bulbapedia.bulbagarden.net/wiki/Stat) |
+| F4 | Treinar o IV faz valer 31 sem trocar o IV original | [Bulbapedia, Hyper Training](https://bulbapedia.bulbagarden.net/wiki/Hyper_Training) |
+| F5 | Os mesmos limites e contas, em código: [limites](https://github.com/smogon/pokemon-showdown/blob/858c72bd444e79a7a6b39c0219f0d2ecbebcc0f8/sim/team-validator.ts), [série](https://github.com/smogon/pokemon-showdown/blob/858c72bd444e79a7a6b39c0219f0d2ecbebcc0f8/sim/battle.ts), [Champions](https://github.com/smogon/pokemon-showdown/blob/858c72bd444e79a7a6b39c0219f0d2ecbebcc0f8/data/mods/champions/scripts.ts) | Pokémon Showdown, `858c72bd` |
+| F6 | Stat Points: 32 por atributo e 66 no total | [Bulbapedia, Stat point](https://bulbapedia.bulbagarden.net/wiki/Stat_point) |
+| O1 | Oficial: existe limite por atributo e no total, e dá para encher dois atributos com uma sobra pequena para um terceiro | [pokemon.com, Raising Battle-Ready Pokémon](https://api.pokemon.com/us/strategy/raising-battle-ready-pokemon/) |
+| O2 | Oficial: no Champions os atributos mudam pelo treino; o que foi treinado se perde se o Pokémon sai e volta em outra forma | [champions.pokemon.com](https://champions.pokemon.com/en-us/pokemon/) |
+| O3 | Oficial: na competição, todo Pokémon luta no nível 50 | [Regras do Play! Pokémon](https://play.pokemon.com/en-us/resources/documents/play-pokemon-vg-rules-formats) (Scarlet e Violet, edição antiga) |
+
+**O que não está confirmado por fonte oficial:** os números 252, 510, 32, 66 e 31, e as duas contas. As páginas oficiais que li confirmam que os limites existem, mas não dizem os valores. Eles vêm da Bulbapedia e do Showdown, que concordam entre si. Nenhum código do Showdown foi copiado para cá.
+
+## Rodar os testes
+
+Na raiz do repositório, com Node 22 ou mais novo, sem instalar nada:
+
+```sh
+node --test "prototypes/ranch/training/tests/*.test.js"
+```
+
+Resultado com Node 22.24: 63 testes, 63 passaram, nenhum pulado. A comparação com o Dojo usa o `dojo/treino-regras.js` e o `dojo/data.json` desta árvore, só para leitura.
+
+Fora do repositório, comparei 1,2 milhão de atributos sorteados com o trecho de conta real do Showdown (F5), nos dois formatos: todos iguais. Também plantei 500 erros no código, um por vez. Os testes pegaram 478; os 22 que sobraram não mudam uma resposta do módulo, a não ser no texto interno do código de confirmação, no nome do formato ou por uma unidade em tetos de tamanho.
+
+| Pedido do contrato | Onde está |
+|---|---|
+| Limites por atributo e no total, estouro e entrada inválida | `limits.test.js` |
+| Zerar consciente, redistribuir, evento repetido, 20 mil mudanças sorteadas | `changes.test.js` |
+| Evolução e forma preservadas, treino opcional, população sem alteração, sem vantagem inventada | `profile.test.js` |
+| Dojo igual ao publicado, nas 1.090 fichas e 25 Natures | `profile.test.js` |
+| Bordas de tamanho e de tipo, achadas ao plantar erros | `edges.test.js` |
+| Contas A e B, versão futura do save, save corrompido, duas abas, falha ao gravar, tamanho | `store.test.js` |
+
+## Usar
+
+```js
+import {FORMATS, exportProfile, openTraining} from './prototypes/ranch/training/index.js';
+
+const {ok, reason, session} = openTraining({storage: localStorage, locks: navigator.locks, scope: 'conta-teste-a'});   // não grava nada
+const treino = session.training('a1b2c3d4');        // null se ele nunca treinou
+const evento = {
+  eventId: novoId(), scope: 'conta-teste-a', pokemonId: 'a1b2c3d4', rev: treino?.rev ?? 0,
+  type: 'add', target: 'sp', values: {speed: 4}, confirm: null
+};
+const previa = session.preview(evento);             // {ok, before, after, lowers, needsConfirm, confirm}
+const feito = await session.dispatch(evento);       // {ok: true, training} ou {ok: false, reason}
+```
+
+| `type` | `target` | `values` | O que faz |
+|---|---|---|---|
+| `ivs` | `ivs` | os seis, de 0 a 31 | Registra o IV original. Corrigir depois pede confirmação |
+| `hyper` | `hyper` | lista de atributos | Marca o IV como treinado (vale 31). O original fica guardado |
+| `add` | `ev` ou `sp` | só os que sobem | Soma pontos |
+| `set` | `ev` ou `sp` | os seis | Troca a distribuição. Pede confirmação se algum atributo perder |
+| `reset` | `ev`, `sp` ou `hyper` | `null` | Zera. Sempre pede confirmação |
+
+**Confirmação.** Quando a mudança apaga algo, `dispatch` responde `confirmation-required`. A tela mostra o `before` e o `after` da prévia, pergunta, e só depois do sim manda o mesmo evento com `confirm: previa.confirm`. Esse código vale só para aquela mudança, naquele Pokémon, conta e revisão. Ele evita engano, não é segurança.
+
+**Voltar atrás.** `training.history` traz as últimas 10 mudanças, com antes e depois. Para desfazer um "zerar", mande um `set` com o `before`.
+
+**Repetição.** `rev` tem de ser a revisão atual, senão a resposta é `stale-revision`. Um evento repetido responde `already-applied` e não soma de novo.
+
+**Gravação.** Uma chave por conta (`pokeranch-training-v1:<scope>`), fora do save do rancho. Cada mudança pede a trava da conta, relê, aplica, grava e confere. Save corrompido, de versão futura ou de outra conta não abre e não é sobrescrito. Ao trocar de login, o host abre outra sessão.
+
+### Identidade e evolução
+
+O registro guarda só conta, ID do Pokémon e números. Espécie, forma, Nature, apelido e Trainer Card não são copiados para ele e nunca são escritos. Evoluir ou mudar de forma não toca no treino: na exportação, a mesma distribuição vale com os atributos da espécie nova. Se o host mandar os atributos da fase anterior, a resposta é `species-mismatch`.
+
+## Perfil para a batalha
+
+```js
+const {ok, reason, problems, profile} = exportProfile({
+  format: FORMATS['champions-nv50'], scope: 'conta-teste-a',
+  card: {id: 'a1b2c3d4', species: 'Brasinha', form: '', nickname: 'Faísca', nature: 'Timid'},   // pode ter outros campos
+  species: {species: 'Brasinha', form: '', base: [40, 50, 35, 60, 45, 70], fixedHp: null},       // base na ordem de dojo/data.json
+  training: session.training('a1b2c3d4')                                                          // ou null
+});
+```
+
+```json
+{
+  "schema": "pokeranch-battle-profile",
+  "version": 1,
+  "format": {"id": "champions-nv50", "level": 50, "formula": "champions"},
+  "pokemon": {"id": "a1b2c3d4", "species": "Brasinha", "form": "", "nickname": "Faísca", "nature": "Timid"},
+  "base": {"hp": 40, "attack": 50, "defense": 35, "special-attack": 60, "special-defense": 45, "speed": 70},
+  "ivs": {"hp": 31, "attack": 31, "defense": 31, "special-attack": 31, "special-defense": 31, "speed": 31},
+  "points": {"system": "sp", "values": {"hp": 0, "attack": 0, "defense": 2, "special-attack": 32, "special-defense": 0, "speed": 32}},
+  "stats": {"hp": 115, "attack": 63, "defense": 57, "special-attack": 112, "special-defense": 65, "speed": 134}
+}
+```
+
+Quem luta só precisa de `stats` e `format.level`. O resto explica de onde os números vieram. O perfil é uma cópia solta em JSON, sem a conta e sem o histórico. Tipos, golpes, habilidade e item não estão nele: vêm do catálogo da batalha. A CLASSIC-01 não depende deste módulo.
+
+- **Sem treino:** `training: null` funciona no `dojo-atual` e no `champions-nv50`, igual a zero pontos.
+- **Sem IV registrado:** o `serie-nv50` responde `format-limit` com `iv-missing`. O módulo não inventa IV para ninguém.
+- **Treino acima do formato:** o perfil é recusado com a lista do que passou, e o treino guardado fica inteiro. `checkFormat(format, training)` dá a mesma lista antes da luta.
+- **Nature vazia** conta como neutra e sai como `null`. Nature desconhecida é recusada.
+
+## Motivos de recusa
+
+- **Mudança:** `invalid-event`, `invalid-values`, `stat-limit`, `total-limit`, `no-change`, `stale-revision`, `already-applied`, `event-id-reused`, `confirmation-required`, `confirmation-mismatch`, `scope-mismatch`, `revision-limit`.
+- **Save:** `invalid-scope`, `storage-unavailable`, `corrupt-save`, `future-version`, `scope-mismatch`, `lock-unavailable`, `save-too-large`, `write-failed`, `write-conflict`, `write-unconfirmed`.
+- **Perfil:** `invalid-format`, `invalid-scope`, `invalid-card`, `invalid-nature`, `invalid-species`, `invalid-training`, `species-mismatch`, `scope-mismatch`, `pokemon-mismatch`, `format-limit`.
+
+## Limites conhecidos
+
+- **Tamanho:** no pior caso medido, cada Pokémon treinado ocupa 1.657 letras, e cerca de 1.200 cabem no teto de 2 milhões. Depois disso a mudança é recusada com `save-too-large`. Quem nunca treinou não ocupa nada.
+- **Histórico:** só as últimas 10 mudanças de cada Pokémon. As mais antigas saem; o treino não.
+- **Pokémon que sai do rancho:** o treino dele continua guardado. Apagar é decisão futura, com aprovação.
+- **Dois aparelhos:** não há junção entre saves. O formato só cuida de abas no mesmo aparelho.
+- **Save futuro:** só existe a versão 1. A versão 2 dos testes é hipotética, e não há migração escrita.
+- **Jogos de fora:** Let's Go, Legends: Arceus e as duas primeiras gerações têm outras contas e não estão aqui.
+- **Nível mínimo para treinar o IV** (50 em Scarlet e Violet): não é conferido, porque o rancho não tem nível.
+- **Não testado:** navegador, celular, `localStorage` e `navigator.locks` reais, CLASSIC-01 real e save real.
+
+## Para decidir
+
+1. **IV de quem já mora no rancho.** Ninguém tem IV registrado. Ou cada um informa os seus, ou o formato trata todos como 31, como o Dojo e o Champions já fazem. Sugiro 31 para todos, e então o `serie-nv50` muda só o campo `ivs`.
+2. **Qual formato a batalha clássica usa.** O CON-09 fala em Pokémon Champions, e para ele o caminho é `champions-nv50`.
+3. **Mudar de forma.** No Champions oficial o treino se perde quando o Pokémon volta em outra forma (O2). Aqui ele fica, como o contrato pede.
+4. **EV para Stat Points.** A F6 descreve a conversão que o jogo faz ao trazer alguém do HOME. Não está implementada, porque juntaria dois sistemas que aqui são separados.

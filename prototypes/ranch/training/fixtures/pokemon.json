@@ -1,0 +1,13 @@
+{
+  "nota": "Tudo inventado para os testes: espécies, atributos, apelidos e contas. Nada vem de um save real.",
+  "especies": {
+    "brasinha": {"species": "Brasinha", "form": "", "base": [40, 50, 35, 60, 45, 70], "fixedHp": null},
+    "brasaurion": {"species": "Brasaurion", "form": "", "base": [80, 90, 75, 110, 85, 100], "fixedHp": null},
+    "brasaurion-gelo": {"species": "Brasaurion", "form": "0001", "base": [90, 70, 105, 100, 95, 80], "fixedHp": null},
+    "casquinha": {"species": "Casquinha", "form": "", "base": [1, 90, 45, 30, 30, 40], "fixedHp": 1}
+  },
+  "cards": {
+    "faisca": {"id": "a1b2c3d4", "species": "Brasinha", "form": "", "nickname": "Faísca", "nature": "Timid", "shiny": true, "habitat": "vulcao"},
+    "vazio": {"id": "casca-1", "species": "Casquinha", "form": "", "nickname": "", "nature": "", "shiny": false, "habitat": "auto"}
+  }
+}
