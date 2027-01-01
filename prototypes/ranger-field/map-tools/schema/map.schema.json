@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mapa de campo (fonte única)",
+  "description": "Tudo em px inteiros do mapa, com y para baixo. Posição de ator, objeto, porta e ponto seguro é sempre o ponto do pé.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "formatVersion", "id", "stage", "width", "height", "cellSize", "levels", "levelHeight", "grids", "access", "stairs", "planeGroups", "entities", "doors", "safePoints"],
+  "properties": {
+    "format": {"const": "ranger-field-map"},
+    "formatVersion": {"const": 1},
+    "id": {"$ref": "#/$defs/id"},
+    "title": {"type": "string"},
+    "note": {"type": "string"},
+    "stage": {"description": "blockout = prova com arte provisória. final = não pode usar nada marcado como provisório.", "enum": ["blockout", "final"]},
+    "width": {"$ref": "#/$defs/size"},
+    "height": {"description": "Tamanho do mapa em px. Altura do chão é levels, não height.", "$ref": "#/$defs/size"},
+    "cellSize": {"const": 16},
+    "levels": {
+      "description": "Andares. rise = quantos px a arte desenha aquele andar acima do chão (projeção, só visual).",
+      "type": "array", "minItems": 1, "maxItems": 10,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["level", "rise"],
+        "properties": {"level": {"$ref": "#/$defs/level"}, "rise": {"type": "integer", "minimum": 0, "maximum": 1024}}
+      }
+    },
+    "levelHeight": {"description": "Altura física de um andar, em px (zOffset). Não precisa ser igual a rise.", "type": "integer", "minimum": 1, "maximum": 256},
+    "grids": {
+      "description": "Uma letra por célula de 16 px. É a física: nada aqui depende do que está pintado.",
+      "type": "object", "additionalProperties": false, "required": ["collision", "level", "material", "materialLegend"],
+      "properties": {
+        "collision": {"description": "# sólido, . livre", "$ref": "#/$defs/rows"},
+        "level": {"description": "andar do chão em cada célula, 0 a 9", "$ref": "#/$defs/rows"},
+        "material": {"$ref": "#/$defs/rows"},
+        "materialLegend": {
+          "type": "object", "propertyNames": {"pattern": "^[^.]$"},
+          "additionalProperties": {"enum": ["shortGrass", "tallGrass", "shallowWater", "deepWater", "stone", "stairs", "ground"]}
+        }
+      }
+    },
+    "access": {
+      "description": "Material que só se atravessa com uma habilidade.",
+      "type": "object", "propertyNames": {"enum": ["shortGrass", "tallGrass", "shallowWater", "deepWater", "stone", "stairs", "ground"]},
+      "additionalProperties": {"$ref": "#/$defs/id"}
+    },
+    "waterMask": {
+      "description": "Lâmina d'água fina, só visual: 0 seco, 1 beirada, 2 raso, 3 fundo. Quem manda no movimento é o material.",
+      "type": "object", "additionalProperties": false, "required": ["cellSize", "rows"],
+      "properties": {"cellSize": {"enum": [4, 8]}, "rows": {"$ref": "#/$defs/rows"}}
+    },
+    "actorShade": {
+      "description": "Onde o ator é desenhado mais escuro (embaixo de copa, dentro de beco). s = escuro, . = normal. Não é colisão nem sombra pintada no chão: a física nunca lê este campo.",
+      "type": "object", "additionalProperties": false, "required": ["rows"], "properties": {"rows": {"$ref": "#/$defs/rows"}}
+    },
+    "stairs": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "kind", "up", "from", "to", "cell"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "kind": {"description": "stairs exige material stairs; ramp aceita qualquer chão.", "enum": ["stairs", "ramp"]},
+          "up": {"description": "lado para onde sobe", "enum": ["N", "S", "E", "W"]},
+          "from": {"$ref": "#/$defs/level"}, "to": {"$ref": "#/$defs/level"},
+          "cell": {
+            "type": "object", "additionalProperties": false, "required": ["cx", "cy", "cw", "ch"],
+            "properties": {"cx": {"type": "integer", "minimum": 0}, "cy": {"type": "integer", "minimum": 0}, "cw": {"type": "integer", "minimum": 1}, "ch": {"type": "integer", "minimum": 1}}
+          }
+        }
+      }
+    },
+    "planeGroups": {
+      "description": "Grupos na ordem de desenho. Dentro do grupo, cada plano diz a sua faixa (band), do fundo para a frente: backdrop, base, detail-low, detail-high, sorted, o marcador actors e over.",
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "levels", "planes"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "levels": {"description": "andares cujos atores entram no marcador deste grupo; vazio = grupo só de cenário", "type": "array", "items": {"$ref": "#/$defs/level"}},
+          "planes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/plane"}}
+        }
+      }
+    },
+    "entities": {"type": "array", "items": {"$ref": "#/$defs/entity"}},
+    "doors": {"type": "array", "items": {"$ref": "#/$defs/door"}},
+    "safePoints": {
+      "description": "Chão normal, onde se pode ficar sem habilidade nenhuma.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "x", "y", "level"],
+        "properties": {"id": {"$ref": "#/$defs/id"}, "x": {"type": "integer"}, "y": {"type": "integer"}, "level": {"$ref": "#/$defs/level"}}
+      }
+    },
+    "shades": {
+      "description": "Sombras paradas que não são de um objeto.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "sprite", "x", "y", "level"],
+        "properties": {"id": {"$ref": "#/$defs/id"}, "sprite": {"type": "string"}, "x": {"type": "integer"}, "y": {"type": "integer"}, "level": {"$ref": "#/$defs/level"}}
+      }
+    },
+    "collisionShapes": {
+      "description": "Reservado para a FIELD-D: polígonos convexos em px, escritos por nós. Não são código de nenhum jogo: as formas vistas em Almia não valem para Guardian. A FIELD-B-R2 não lê; enquanto isso a grade precisa cobrir o polígono.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "level", "points"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"}, "level": {"$ref": "#/$defs/level"},
+          "mask": {"description": "perfis de colisão que o polígono barra; sem o campo, todos", "type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}},
+          "points": {"type": "array", "minItems": 3, "maxItems": 32, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 64},
+    "size": {"type": "integer", "minimum": 16, "maximum": 32768},
+    "level": {"type": "integer", "minimum": 0, "maximum": 9},
+    "side": {"enum": ["N", "S", "E", "W"]},
+    "rows": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "rect": {
+      "type": "object", "additionalProperties": false, "required": ["x", "y", "w", "h"],
+      "properties": {"x": {"type": "integer"}, "y": {"type": "integer"}, "w": {"type": "integer", "minimum": 1}, "h": {"type": "integer", "minimum": 1}}
+    },
+    "plane": {
+      "type": "object", "additionalProperties": false, "required": ["id", "role"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "role": {"enum": ["ground", "strips", "face", "surface", "actors", "foreground"]},
+        "band": {"description": "faixa de desenho. backdrop = visto pelos vãos do base; detail-low e detail-high = sobre o base e sob os atores; sorted = disputa a ordem com os atores; over = por cima dos atores comuns", "enum": ["backdrop", "base", "detail-low", "detail-high", "sorted", "over"]},
+        "level": {"$ref": "#/$defs/level"},
+        "legend": {"description": "letra → nome do tile no catálogo de arte; . é vazio", "type": "object", "propertyNames": {"pattern": "^[^.]$"}, "additionalProperties": {"type": "string"}},
+        "rows": {"$ref": "#/$defs/rows"},
+        "sprite": {"type": "string"},
+        "pitch": {"enum": [1, 2, 4, 8, 16]},
+        "anchorY": {"description": "face: linha do chão em que o paredão se apoia", "type": "integer"},
+        "frontY": {"description": "surface: linha do chão logo à frente do paredão", "type": "integer"},
+        "stairId": {"$ref": "#/$defs/id"}
+      },
+      "allOf": [
+        {"if": {"properties": {"role": {"const": "actors"}}}, "then": {"properties": {"band": false, "level": false, "legend": false, "rows": false}}, "else": {"required": ["band", "level", "rows"]}},
+        {"if": {"properties": {"role": {"const": "strips"}}}, "then": {"required": ["sprite", "pitch"], "properties": {"legend": false}}, "else": {"properties": {"sprite": false, "pitch": false}}},
+        {"if": {"properties": {"role": {"const": "face"}}}, "then": {"required": ["anchorY"]}, "else": {"properties": {"anchorY": false}}},
+        {"if": {"properties": {"role": {"const": "surface"}}}, "then": {"required": ["frontY"]}, "else": {"properties": {"frontY": false, "stairId": false}}},
+        {"if": {"properties": {"role": {"enum": ["ground", "face", "surface", "foreground"]}}}, "then": {"required": ["legend"]}}
+      ]
+    },
+    "entity": {
+      "type": "object", "additionalProperties": false, "required": ["id", "role", "x", "y", "level"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "role": {"description": "npc = alguém com quem se fala. target = algo que se olha, pega ou aciona. scenery = só cenário.", "enum": ["npc", "target", "scenery"]},
+        "kind": {"description": "rótulo livre para quem edita (arvore, casa, placa)", "$ref": "#/$defs/id"},
+        "x": {"type": "integer"}, "y": {"type": "integer"}, "level": {"$ref": "#/$defs/level"},
+        "solid": {
+          "description": "Corpo em px do mapa. opensWith = habilidade que tira o corpo do caminho (atalho). Não é a mesma coisa que requiresAbility.",
+          "type": "object", "additionalProperties": false, "required": ["x", "y", "w", "h"],
+          "properties": {"x": {"type": "integer"}, "y": {"type": "integer"}, "w": {"type": "integer", "minimum": 1}, "h": {"type": "integer", "minimum": 1}, "opensWith": {"$ref": "#/$defs/id"}}
+        },
+        "interactions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["dialogue", "inspect", "collect", "interact"]}},
+        "requiresAbility": {"description": "habilidade que o host confere na hora de interagir", "$ref": "#/$defs/id"},
+        "expectsAbilities": {"description": "só editorial: habilidades que quem edita sabe que são precisas para chegar até aqui", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "drawAs": {"description": "exceção à ordem pelo pé. above-over = desenhado por cima até da faixa over, como algo que voa. Sem o campo, a ordem é a do pé", "const": "above-over"},
+        "sprite": {"description": "folha de ator, para npc", "type": "string"},
+        "direction": {"description": "0 S, 1 SE, 2 E, 3 NE, 4 N, 5 NW, 6 W, 7 SW", "type": "integer", "minimum": 0, "maximum": 7},
+        "parts": {
+          "type": "array", "minItems": 1, "maxItems": 16,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "sprite"],
+            "properties": {"id": {"$ref": "#/$defs/id"}, "sprite": {"type": "string"}, "depth": {"type": "integer"}, "when": {"$ref": "#/$defs/id"}}
+          }
+        },
+        "state": {"$ref": "#/$defs/id"},
+        "shade": {
+          "type": "object", "additionalProperties": false, "required": ["sprite", "dx", "dy"],
+          "properties": {"sprite": {"type": "string"}, "dx": {"type": "integer"}, "dy": {"type": "integer"}}
+        }
+      }
+    },
+    "door": {
+      "type": "object", "additionalProperties": false, "required": ["id", "level", "trigger", "enter", "arrival", "to"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "level": {"$ref": "#/$defs/level"},
+        "trigger": {"$ref": "#/$defs/rect"},
+        "enter": {"description": "direção em que se empurra para entrar", "$ref": "#/$defs/side"},
+        "arrival": {"description": "pé de quem chega por esta porta", "type": "object", "additionalProperties": false, "required": ["x", "y"], "properties": {"x": {"type": "integer"}, "y": {"type": "integer"}}},
+        "to": {"type": "object", "additionalProperties": false, "required": ["mapId", "doorId"], "properties": {"mapId": {"$ref": "#/$defs/id"}, "doorId": {"$ref": "#/$defs/id"}}},
+        "requiresAbility": {"description": "habilidade de campo, conferida pela física", "$ref": "#/$defs/id"},
+        "requiresSteps": {"description": "etapas de missão, conferidas pelo host", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "entityId": {"description": "objeto que desenha esta porta", "$ref": "#/$defs/id"}
+      }
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mundo: os mapas que se ligam e o que vale para todos",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "formatVersion", "id", "art", "maps", "start", "abilities", "terrain", "player", "interactionReach"],
+  "properties": {
+    "format": {"const": "ranger-field-world"},
+    "formatVersion": {"const": 1},
+    "id": {"$ref": "#/$defs/id"},
+    "note": {"type": "string"},
+    "art": {"description": "catálogo de arte, relativo a este arquivo", "type": "string"},
+    "maps": {"description": "arquivos de mapa, relativos a este arquivo", "type": "array", "minItems": 1, "items": {"type": "string"}},
+    "start": {"type": "object", "additionalProperties": false, "required": ["mapId", "safePointId"], "properties": {"mapId": {"$ref": "#/$defs/id"}, "safePointId": {"$ref": "#/$defs/id"}}},
+    "abilities": {"description": "todas as habilidades de campo que existem", "type": "array", "maxItems": 30, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "terrain": {
+      "description": "O que cada material faz. Velocidade, cobertura e efeito de passo são três coisas independentes.",
+      "type": "object", "additionalProperties": false, "required": ["shortGrass", "tallGrass", "shallowWater", "deepWater", "stone", "stairs", "ground"],
+      "properties": {
+        "shortGrass": {"$ref": "#/$defs/terrain"}, "tallGrass": {"$ref": "#/$defs/terrain"}, "shallowWater": {"$ref": "#/$defs/terrain"}, "deepWater": {"$ref": "#/$defs/terrain"},
+        "stone": {"$ref": "#/$defs/terrain"}, "stairs": {"$ref": "#/$defs/terrain"}, "ground": {"$ref": "#/$defs/terrain"}
+      }
+    },
+    "player": {
+      "type": "object", "additionalProperties": false, "required": ["id", "footprint"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "companionId": {"$ref": "#/$defs/id"},
+        "footprint": {
+          "description": "base do pé em px, a partir do ponto x, y",
+          "type": "object", "additionalProperties": false, "required": ["left", "right", "up", "down"],
+          "properties": {"left": {"$ref": "#/$defs/half"}, "right": {"$ref": "#/$defs/half"}, "up": {"$ref": "#/$defs/half"}, "down": {"$ref": "#/$defs/half"}}
+        }
+      }
+    },
+    "interactionReach": {"description": "alcance entre os pés, em px", "type": "number", "minimum": 1, "maximum": 256},
+    "quests": {
+      "description": "Só o que o mapa precisa saber de cada missão. Os nomes são os do D01 e da STORY-B.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "accept", "steps", "claim"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "accept": {"$ref": "#/$defs/contact"}, "claim": {"$ref": "#/$defs/contact"},
+          "steps": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["id", "type", "mapId", "targets", "requires"],
+              "properties": {
+                "id": {"$ref": "#/$defs/id"}, "type": {"enum": ["dialogue", "inspect", "collect", "interact"]}, "mapId": {"$ref": "#/$defs/id"},
+                "targets": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+                "requires": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 64},
+    "terrain": {
+      "type": "object", "additionalProperties": false, "required": ["speed", "cover"],
+      "properties": {
+        "speed": {"description": "fator sobre a velocidade normal", "type": "number", "exclusiveMinimum": 0, "maximum": 2},
+        "cover": {
+          "description": "none = nada cobre o corpo. strips = folhas pintadas no mapa, em faixas. foot-effect = efeito preso ao ator, que liga quando o pé entra e desliga quando sai. waterline = o corpo afunda.",
+          "enum": ["none", "strips", "foot-effect", "waterline"]
+        },
+        "coverEffect": {"description": "só com foot-effect: nome do efeito no catálogo", "$ref": "#/$defs/id"},
+        "stepEffect": {"description": "efeito solto a cada passo, como poeira ou respingo. Não cobre o corpo nem muda a velocidade", "$ref": "#/$defs/id"}
+      },
+      "allOf": [{"if": {"properties": {"cover": {"const": "foot-effect"}}}, "then": {"required": ["coverEffect"]}, "else": {"properties": {"coverEffect": false}}}]
+    },
+    "half": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 8, "multipleOf": 0.0625},
+    "contact": {"type": "object", "additionalProperties": false, "required": ["targetId", "mapId"], "properties": {"targetId": {"$ref": "#/$defs/id"}, "mapId": {"$ref": "#/$defs/id"}}}
+  }
+}

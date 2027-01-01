@@ -1,0 +1,129 @@
+{
+  "format": "ranger-field-map",
+  "formatVersion": 1,
+  "id": "gruta-prova",
+  "title": "Gruta de prova",
+  "note": "Sintético. Não é mapa do jogo nem proposta visual.",
+  "stage": "blockout",
+  "width": 192,
+  "height": 160,
+  "cellSize": 16,
+  "levels": [
+    {"level": 0, "rise": 0}
+  ],
+  "levelHeight": 16,
+  "grids": {
+    "collision": [
+      "############",
+      "############",
+      "...........#",
+      "#..........#",
+      "############",
+      "############",
+      "#..........#",
+      "#..........#",
+      "#..........#",
+      "#####.######"
+    ],
+    "level": [
+      "000000000000",
+      "000000000000",
+      "000000000000",
+      "000000000000",
+      "000000000000",
+      "000000000000",
+      "000000000000",
+      "000000000000",
+      "000000000000",
+      "000000000000"
+    ],
+    "material": ["pppppppppppp", "pppppppppppp", "cccccccccccp", "pccccccccccp", "pppppppppppp", "pppppppppppp", "pccccccccccp", "pccccccccccp", "pccccccccccp", "pppppcpppppp"],
+    "materialLegend": {"p": "stone", "c": "ground"}
+  },
+  "access": {},
+  "stairs": [],
+  "planeGroups": [
+    {
+      "id": "dentro",
+      "levels": [0],
+      "planes": [
+        {
+          "id": "piso",
+          "role": "ground",
+          "band": "base",
+          "level": 0,
+          "legend": {"p": "piso-gruta"},
+          "rows": ["pppppppppppp", "pppppppppppp", "pppppppppppp", "pppppppppppp", "pppppppppppp", "pppppppppppp", "pppppppppppp", "pppppppppppp", "pppppppppppp", "pppppppppppp"]
+        },
+        {
+          "id": "paredes",
+          "role": "ground",
+          "band": "detail-high",
+          "level": 0,
+          "legend": {"R": "rocha"},
+          "rows": [
+            "RRRRRRRRRRRR",
+            "RRRRRRRRRRRR",
+            "...........R",
+            "R..........R",
+            "RRRRRRRRRRRR",
+            "RRRRRRRRRRRR",
+            "R..........R",
+            "R..........R",
+            "R..........R",
+            "RRRRR.RRRRRR"
+          ]
+        },
+        {"id": "atores", "role": "actors"}
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "mecanismo",
+      "role": "target",
+      "kind": "mecanismo",
+      "x": 120,
+      "y": 48,
+      "level": 0,
+      "solid": {"x": 112, "y": 40, "w": 16, "h": 9},
+      "interactions": ["inspect", "interact"],
+      "parts": [
+        {"id": "base", "sprite": "mecanismo"}
+      ]
+    },
+    {
+      "id": "pedra",
+      "role": "scenery",
+      "kind": "pedra",
+      "x": 136,
+      "y": 120,
+      "level": 0,
+      "solid": {"x": 126, "y": 111, "w": 20, "h": 10},
+      "parts": [
+        {"id": "pedra", "sprite": "pedra"}
+      ]
+    }
+  ],
+  "doors": [
+    {
+      "id": "saida-gruta",
+      "level": 0,
+      "trigger": {"x": 80, "y": 152, "w": 16, "h": 8},
+      "enter": "S",
+      "arrival": {"x": 88, "y": 136},
+      "to": {"mapId": "vale-prova", "doorId": "boca-gruta"}
+    },
+    {
+      "id": "fundo-gruta",
+      "level": 0,
+      "trigger": {"x": 0, "y": 32, "w": 8, "h": 16},
+      "enter": "W",
+      "arrival": {"x": 24, "y": 42},
+      "to": {"mapId": "vale-prova", "doorId": "portao-mirante"}
+    }
+  ],
+  "safePoints": [
+    {"id": "entrada", "x": 56, "y": 120, "level": 0}
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "format": "ranger-field-world",
+  "formatVersion": 1,
+  "id": "mundo-prova",
+  "note": "Dois mapas sintéticos ligados por duas portas. Serve de prova para o validador e para a integração.",
+  "art": "arte-sintetica.json",
+  "maps": [
+    "vale-prova.json",
+    "gruta-prova.json"
+  ],
+  "start": {"mapId": "vale-prova", "safePointId": "centro"},
+  "abilities": ["mergulho", "corte"],
+  "terrain": {
+    "shortGrass": {"speed": 1, "cover": "none", "stepEffect": "folhas"},
+    "tallGrass": {"speed": 0.85, "cover": "strips", "stepEffect": "folhas"},
+    "shallowWater": {"speed": 0.7, "cover": "waterline", "stepEffect": "respingo"},
+    "deepWater": {"speed": 0.8, "cover": "waterline"},
+    "stone": {"speed": 1, "cover": "none", "stepEffect": "poeira"},
+    "stairs": {"speed": 0.8, "cover": "none", "stepEffect": "poeira"},
+    "ground": {"speed": 1, "cover": "none", "stepEffect": "poeira"}
+  },
+  "player": {
+    "id": "trainer",
+    "companionId": "companion",
+    "footprint": {"left": 5, "right": 5, "up": 4, "down": 2}
+  },
+  "interactionReach": 34,
+  "quests": [
+    {
+      "id": "concha-perdida",
+      "accept": {"targetId": "guia", "mapId": "vale-prova"},
+      "steps": [
+        {
+          "id": "ouvir-guia",
+          "type": "dialogue",
+          "mapId": "vale-prova",
+          "targets": ["guia"],
+          "requires": []
+        },
+        {
+          "id": "achar-concha",
+          "type": "collect",
+          "mapId": "vale-prova",
+          "targets": ["concha-margem", "concha-funda"],
+          "requires": ["ouvir-guia"]
+        },
+        {
+          "id": "ligar-mecanismo",
+          "type": "interact",
+          "mapId": "gruta-prova",
+          "targets": ["mecanismo"],
+          "requires": ["achar-concha"]
+        }
+      ],
+      "claim": {"targetId": "guia", "mapId": "vale-prova"}
+    }
+  ]
+}

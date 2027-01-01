@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Catálogo de arte: o que existe para pintar, sem nenhum pixel",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "formatVersion", "id", "stage", "tileSize", "tiles", "sprites", "effects"],
+  "properties": {
+    "format": {"const": "ranger-field-art"},
+    "formatVersion": {"const": 1},
+    "id": {"$ref": "#/$defs/id"},
+    "note": {"type": "string"},
+    "stage": {"description": "placeholder = tudo aqui é provisório, menos o que disser o contrário", "enum": ["placeholder", "final"]},
+    "tileSize": {"const": 16},
+    "tiles": {
+      "type": "object", "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["index"],
+        "properties": {
+          "index": {"description": "posição no atlas; 0 é o vazio", "type": "integer", "minimum": 1},
+          "frames": {"type": "array", "minItems": 2, "items": {"type": "integer", "minimum": 1}},
+          "frameMs": {"type": "integer", "minimum": 1},
+          "wall": {"description": "true = parece parede: a célula precisa ser sólida", "type": "boolean"},
+          "material": {"description": "água: o material que este tile representa", "enum": ["shallowWater", "deepWater"]},
+          "placeholder": {"type": "boolean"}
+        },
+        "allOf": [{"if": {"required": ["frames"]}, "then": {"required": ["frameMs"]}}]
+      }
+    },
+    "effects": {
+      "description": "efeitos de passo e de cobertura que existem",
+      "type": "object", "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"type": "object", "additionalProperties": false, "properties": {"placeholder": {"type": "boolean"}}}
+    },
+    "sprites": {
+      "type": "object", "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["type", "w", "h"],
+        "properties": {
+          "type": {"enum": ["object", "actor", "strips", "shade"]},
+          "w": {"description": "de um quadro", "type": "integer", "minimum": 1}, "h": {"type": "integer", "minimum": 1},
+          "anchor": {"description": "ponto do pé dentro do quadro", "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer"}},
+          "shade": {"description": "só para ator: a sombra que ele leva no pé. Não tem relação com a base de colisão", "$ref": "#/$defs/id"},
+          "blocks": {"description": "true = parece um corpo: o objeto precisa de solid", "type": "boolean"},
+          "variants": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[^.]$"}},
+          "placeholder": {"type": "boolean"}
+        },
+        "allOf": [
+          {"if": {"properties": {"type": {"const": "strips"}}}, "then": {"required": ["variants"]}, "else": {"required": ["anchor"], "properties": {"variants": false}}},
+          {"if": {"properties": {"type": {"const": "actor"}}}, "then": {"required": ["shade"]}, "else": {"properties": {"shade": false}}}
+        ]
+      }
+    }
+  },
+  "$defs": {"id": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 64}}
+}

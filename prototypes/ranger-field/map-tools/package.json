@@ -1,0 +1,9 @@
+{
+  "name": "ranger-field-map-tools",
+  "private": true,
+  "type": "module",
+  "description": "FIELD-E: formato único de mapa de campo, validador e exportação para FIELD-A, B e C (protótipo isolado, sem dependências)",
+  "main": "index.js",
+  "bin": {"field-map": "cli.js"},
+  "scripts": {"test": "node --test \"tests/*.test.js\""}
+}

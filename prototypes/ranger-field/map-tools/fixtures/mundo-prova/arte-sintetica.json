@@ -1,0 +1,143 @@
+{
+  "format": "ranger-field-art",
+  "formatVersion": 1,
+  "id": "arte-sintetica",
+  "note": "Só nomes e medidas. Não há imagem aqui, e nenhuma destas peças é arte aprovada.",
+  "stage": "placeholder",
+  "tileSize": 16,
+  "tiles": {
+    "grama": {"index": 1},
+    "terra": {"index": 2},
+    "rocha": {"index": 3, "wall": true},
+    "agua-rasa": {
+      "index": 4,
+      "frames": [4, 5],
+      "frameMs": 320,
+      "material": "shallowWater"
+    },
+    "agua-funda": {
+      "index": 6,
+      "frames": [6, 7],
+      "frameMs": 320,
+      "material": "deepWater"
+    },
+    "paredao-alto": {"index": 8, "wall": true},
+    "paredao-pe": {"index": 9, "wall": true},
+    "degrau": {"index": 10},
+    "grama-alta-do-plato": {"index": 11},
+    "copa": {"index": 12},
+    "piso-gruta": {"index": 13}
+  },
+  "effects": {
+    "folhas": {},
+    "poeira": {},
+    "respingo": {},
+    "moita-no-pe": {}
+  },
+  "sprites": {
+    "capim-alto": {
+      "type": "strips",
+      "w": 16,
+      "h": 14,
+      "variants": ["a"]
+    },
+    "pessoa": {
+      "type": "actor",
+      "w": 24,
+      "h": 32,
+      "anchor": [12, 30],
+      "shade": "sombra-pe"
+    },
+    "treinador": {
+      "type": "actor",
+      "w": 24,
+      "h": 32,
+      "anchor": [12, 30],
+      "shade": "sombra-pe"
+    },
+    "companheiro": {
+      "type": "actor",
+      "w": 24,
+      "h": 32,
+      "anchor": [12, 30],
+      "shade": "sombra-pe"
+    },
+    "placa": {
+      "type": "object",
+      "w": 18,
+      "h": 20,
+      "anchor": [9, 19]
+    },
+    "concha": {
+      "type": "object",
+      "w": 10,
+      "h": 8,
+      "anchor": [5, 7]
+    },
+    "bau": {
+      "type": "object",
+      "w": 18,
+      "h": 16,
+      "anchor": [9, 15],
+      "blocks": true
+    },
+    "moita": {
+      "type": "object",
+      "w": 18,
+      "h": 18,
+      "anchor": [9, 17],
+      "blocks": true
+    },
+    "portao-folha": {
+      "type": "object",
+      "w": 16,
+      "h": 24,
+      "anchor": [8, 23]
+    },
+    "portao-arco": {
+      "type": "object",
+      "w": 24,
+      "h": 30,
+      "anchor": [12, 29]
+    },
+    "arvore-tronco": {
+      "type": "object",
+      "w": 48,
+      "h": 64,
+      "anchor": [24, 63],
+      "blocks": true
+    },
+    "arvore-copa": {
+      "type": "object",
+      "w": 48,
+      "h": 64,
+      "anchor": [24, 63]
+    },
+    "mecanismo": {
+      "type": "object",
+      "w": 18,
+      "h": 22,
+      "anchor": [9, 21],
+      "blocks": true
+    },
+    "pedra": {
+      "type": "object",
+      "w": 22,
+      "h": 17,
+      "anchor": [11, 16],
+      "blocks": true
+    },
+    "sombra-arvore": {
+      "type": "shade",
+      "w": 40,
+      "h": 16,
+      "anchor": [20, 8]
+    },
+    "sombra-pe": {
+      "type": "shade",
+      "w": 14,
+      "h": 6,
+      "anchor": [7, 3]
+    }
+  }
+}
