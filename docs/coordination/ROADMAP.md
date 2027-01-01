@@ -244,3 +244,8 @@ Os sites abaixo complementam as skills. Não são dependências do runtime, e n�
 - **18. [How to Market a Game](https://howtomarketagame.com/)** — estratégia de lançamento e divulgação de um jogo independente. Não faz parte de uma fase de desenvolvimento do gameplay; eventual lançamento comercial deve considerar também os direitos de uso dos assets e da propriedade intelectual.
 
 **Aplicação prática imediata:** usar A* e campos de fluxo como referências para a Fase 1; considerar arquitetura de eventos para publicar resultados de jardinagem, Dojo e exploração ao Diário sem atualizar tudo a cada frame. Tiled e Lospec são as próximas referências para o pipeline de novos mapas e assets, quando houver necessidade.
+
+
+### Revisão 01/01/2027 — dungeon piloto aprofundada
+
+Mantenedor considerou o Concept 01 (Arquivo das Três Relíquias) simples demais. **Nova prioridade de concept:** [Concept 02 — Gruta da Nascente: As Profundezas](CON-07-GRUTA-PROFUNDEZAS.md) — três profundezas, rotas opcionais, campanha de quests interligadas, encontros de ação, elite, boss de fases, checkpoints e recompensas que desbloqueiam novo destino. Concept 01 preservado como histórico, não aprovado; não iniciar sua implementação. O concept 02 está em revisão; nenhuma autorização de implementação/merge/deploy. Após validação, executar piloto B1 antes de escalar dungeon e outros arcos; CON-02 Compêndio permanece adiado. Antes de paralelizar, alinhar contratos/arquivos entre Dot/Codex e Duet.
