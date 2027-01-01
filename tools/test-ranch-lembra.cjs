@@ -13,14 +13,18 @@ assert.equal(L.memoria('b',[e('race',['a'],DIA)],t,'campo'),null);
 assert.equal(L.memoria('a',[e('race',['a'],DIA),e('play',['a'],2*DIA)],t,'lago'),'play');
 assert.equal(L.memoria('b',[e('team',['a','b','c'],DIA)],t,'vale'),'team');
 // o que não foi vivido com o treinador não vira memória dele: batalha solta, visita, reencontro, evolução
-for(const k of ['dojo','visit','encounter','evolution','constructor'])assert.equal(L.memoria('a',[e(k,['a','b'],DIA)],t,'dojo'),null,k);
+for(const k of ['dojo' /* luta deles, sem from */,'visit','encounter','evolution','constructor'])assert.equal(L.memoria('a',[e(k,['a','b'],DIA)],t,'dojo'),null,k);
 assert.equal(L.memoria('a',[e('tourney',['a','b'],DIA,{from:'torcida'})],t,'dojo'),'tourney');
 assert.equal(L.memoria('b',[e('tourney',['a','b'],DIA,{from:'torcida'})],t,'dojo'),null);
 assert.equal(L.memoria('a',[e('tourney',['a','b'],DIA)],t,'dojo'),null);
 // retribuição: só depois de carinho ou brincadeira, e nunca cobra quem nunca foi visitado
-assert.equal(L.carinho({lastTouch:0,lastPlay:0},t),false);assert.equal(L.carinho({},t),false);
-assert.equal(L.carinho({lastTouch:t-MIN},t),false);assert.equal(L.carinho({lastTouch:t-4*MIN},t),true);
-assert.equal(L.carinho({lastPlay:t-19*60*MIN},t),true);assert.equal(L.carinho({lastPlay:t-21*60*MIN},t),false);assert.equal(L.carinho({lastPlay:t+DIA},t),false);
+for(const r of [{lastTouch:0,lastPlay:0},{},{lastTouch:t-MIN},{lastPlay:t-21*60*MIN},{lastPlay:t+DIA}])assert(!L.carinho(r,t));
+assert.equal(L.carinho({lastTouch:t-4*MIN},t),t-4*MIN);assert.equal(L.carinho({lastPlay:t-19*60*MIN},t),t-19*60*MIN);
+// o mesmo carinho não é retribuído duas vezes; um novo é
+assert(!L.carinho({lastTouch:t-4*MIN},t,t-4*MIN));assert.equal(L.carinho({lastTouch:t-4*MIN,lastPlay:0},t,t-DIA),t-4*MIN);
+// do Dojo, só a luta que o treinador jogou; das gomas, só um do time por dia
+assert.equal(L.memoria('b',[e('dojo',['a','b'],DIA,{from:'treino'})],t,'lago'),'dojo');
+assert.equal(L.memoria('a',[e('team',['a','b'],DIA),e('play',['a'],2*DIA)],t,'vale',1),'play');
 // humor da luta: passa em 5 minutos, e outro acontecimento encerra antes
 const r=(mood,lastEvent,ha)=>({mood,lastEvent,lastEmotion:t-ha});
 assert.equal(L.luta(r('frustrated','dojo',4*MIN),t),'perdeu');assert.equal(L.luta(r('excited','dojo',0),t),'venceu');
@@ -33,7 +37,11 @@ assert.equal(L.rosto('perdeu',undefined),'cansado');assert.equal(L.rosto('venceu
  S.state(a).social=S.state(b).social=60;S.finishDojo(a,b,3);n+=4*MIN;S.tick(a,{});S.tick(b,{});assert.equal(L.luta(S.state(b),n),'perdeu');assert.equal(L.luta(S.state(a),n),'venceu');
  S.touch(b);assert.equal(L.luta(S.state(b),n),'');n+=2*MIN;S.tick(a,{});assert.equal(L.luta(S.state(a),n),'');
  const antes=JSON.stringify(S.snapshot());L.carinho(S.state(b),n);L.luta(S.state(b),n);assert.equal(JSON.stringify(S.snapshot()),antes);}
+// um encontro bom depois da luta vale os 45 segundos de sempre, não os 5 minutos
+{const E={};let n=1e9;vm.runInNewContext(fs.readFileSync(R+'/tools/ranch-v3-engine.js','utf8'),E);const S=E.RanchV3({},{now:()=>n,random:()=>.4}),a={id:'a',a:'campo'},b={id:'b',a:'campo'};
+ S.state(a).social=S.state(b).social=50;S.finishDojo(a,b,3);S.state(b).mood='happy';S.state(b).lastEmotion=n;S.state(b).social=50;n+=6e4;S.tick(b,{});assert.notEqual(S.state(b).mood,'happy');}
 // a interface não grava no save nem dá amizade
 const ui=src.slice(src.indexOf('/* LEMBRA_UI_START'),src.indexOf('/* LEMBRA_UI_END */'));
-assert(!/localStorage|salvaV3|nuvemLogo|diarioEvento|V3\.(touch|play|stroll|relate|training)/.test(ui));
+assert(!/salvaV3|nuvemLogo|diarioEvento|V3\.(touch|play|stroll|relate|training)/.test(ui));
+assert(src.includes("'pokeranch-lembra:'")&&!/PARTES=\{[^}]*pokeranch-lembra/.test(src),'o que já aconteceu hoje não entra no save da conta');
 console.log('ok memória, retribuição e humor da luta');
