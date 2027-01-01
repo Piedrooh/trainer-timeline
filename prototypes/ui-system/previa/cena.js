@@ -33,6 +33,8 @@ async function cena(cv) {
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.translate(-Math.round(x0 * S), -Math.round(y0 * S));
   g.drawImage(await foto('img/reserva/cena/' + c.chao), 0, 0, c.w * S, c.h * S);
   for (const n of cv.parentElement.querySelectorAll('[data-mx]')) { n.style.left = (n.dataset.mx - x0) * z + 'px'; n.style.top = (n.dataset.my - y0) * z + 'px'; }
+  /* menu do Pokémon: um anel dourado no chão diz com quem é */
+  if (d.marca) { const [ax, ay] = d.marca.split(',').map(Number); g.lineWidth = 1.6 * S; g.strokeStyle = '#7a4b00aa'; g.beginPath(); g.ellipse(ax * S, (ay + .8) * S, 17 * S, 7 * S, 0, 0, 7); g.stroke(); g.strokeStyle = '#ffb510'; g.beginPath(); g.ellipse(ax * S, ay * S, 17 * S, 7 * S, 0, 0, 7); g.stroke(); }
   const fl = await pecas(c), fila = c.objs.map((o) => ({z: o[3], o})).concat(JSON.parse(d.gente || '[]').map((m) => ({z: m[2], m}))).sort((a, b) => a.z - b.z);
   for (const {o, m} of fila) {
     if (m) { await poeMon(g, m, S); continue; }

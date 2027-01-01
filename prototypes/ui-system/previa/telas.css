@@ -17,6 +17,42 @@
 .t-tira.g{width:58px;height:58px}
 .t-tira.g:has(canvas+canvas){grid-auto-flow:column;gap:0}
 .t-vago{filter:grayscale(1) brightness(1.15);opacity:.28}
+/* menu do Pokémon, as três propostas */
+.t-faz{display:grid;justify-items:center;gap:3px;min-width:56px;color:var(--pr-tinta)}
+.t-faz>i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--pr-papel);box-shadow:var(--pr-s2)}
+.t-faz>span{font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap}
+.t-faz.golpe>i{background:var(--pr-sol-clara);box-shadow:0 0 0 3px var(--pr-sol),var(--pr-s2)}
+.t-nomeMon{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 6px;border-radius:999px;background:var(--pr-papel);box-shadow:var(--pr-s2);color:var(--pr-tinta);white-space:nowrap}
+.t-nomeMon b{font-size:16px;font-weight:800}
+.t-nomeMon>svg{width:16px;height:16px;color:var(--pr-cor)}
+.t-roda{position:absolute;z-index:2;width:0;height:0}
+.t-roda .t-faz{position:absolute;left:0;top:-42px;transform:translate(-50%,-26px) rotate(var(--g)) translateY(-104px) rotate(calc(var(--g)*-1))}
+.t-roda .t-faz>span{padding:2px 8px;border-radius:999px;background:var(--pr-papel);box-shadow:var(--pr-s1)}
+.t-roda.n1 .t-faz{--g:0deg}
+.t-roda.n2 .t-faz:nth-child(1){--g:-42deg}.t-roda.n2 .t-faz:nth-child(2){--g:42deg}
+.t-roda.n5 .t-faz:nth-child(1){--g:-92deg}.t-roda.n5 .t-faz:nth-child(2){--g:-46deg}.t-roda.n5 .t-faz:nth-child(3){--g:0deg}.t-roda.n5 .t-faz:nth-child(4){--g:46deg}.t-roda.n5 .t-faz:nth-child(5){--g:92deg}
+.t-roda .t-nomeMon{position:absolute;left:0;top:18px;transform:translateX(-50%)}
+.t-barraMon{position:absolute;z-index:3;left:10px;right:10px;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 10px 10px;border-radius:24px;background:var(--pr-papel);box-shadow:0 0 0 2px var(--pr-borda),var(--pr-s2)}
+.t-barraMon .t-nomeMon{padding:0;background:none;box-shadow:none;text-align:left}
+.t-barraMon .t-nomeMon>span{display:grid;gap:3px}
+.t-barraMon .t-nomeMon b{font-size:18px}
+.t-barraMon .pr-coracoes{zoom:.72}
+.t-barraMon .t-fazs{display:flex;gap:10px}
+.t-barraMon .t-faz>i{background:var(--pr-menta);box-shadow:none}
+.t-barraMon .t-faz.golpe>i{background:var(--pr-sol-clara);box-shadow:0 0 0 2px var(--pr-sol)}
+.t-barraMon.n5{display:grid}
+.t-barraMon.n5 .t-fazs{justify-content:space-between;padding:0 2px}
+.t-com-b .t-joy,.t-com-b .pr-coluna{display:none}
+.t-plaquinha{position:absolute;z-index:2;transform:translate(-50%,-100%);display:grid;border-radius:18px;background:var(--pr-papel);box-shadow:0 0 0 2px var(--pr-borda),var(--pr-s2)}
+.t-plaquinha:after{content:"";position:absolute;left:50%;bottom:-9px;width:16px;height:16px;margin-left:-8px;background:var(--pr-papel);border:solid var(--pr-borda);border-width:0 2px 2px 0;transform:rotate(45deg);border-radius:0 0 4px}
+.t-plaquinha .t-nomeMon{border-radius:18px 18px 0 0;background:var(--pr-cor);color:#fff;box-shadow:none;min-height:42px}
+.t-plaquinha .t-nomeMon>svg{color:#fff;margin-left:auto}
+.t-plaquinha .t-fazs{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,1fr);gap:2px;padding:7px 8px 8px}
+.t-plaquinha.n1 .t-fazs{grid-template-columns:1fr}
+.t-plaquinha.n5 .t-fazs{grid-template-columns:repeat(3,1fr)}
+.t-plaquinha .t-faz{min-width:74px;min-height:52px;align-content:center;padding:4px;border-radius:12px;gap:2px}
+.t-plaquinha .t-faz>i{width:30px;height:30px;background:none;box-shadow:none}
+.t-plaquinha .t-faz.golpe{background:var(--pr-sol-clara)}
 /* entrada: a placa e o botão Google ficam como estão no ar */
 .t-entrar{position:absolute;inset:auto 0 0;z-index:2;display:grid;justify-items:center;gap:12px;padding:0 20px 34px}
 .t-entrar>img{width:min(300px,76cqw);margin-bottom:-14px;filter:drop-shadow(0 6px 5px #0b2a2466)}
@@ -250,3 +286,7 @@ body{margin:0;background:#d6f1dd}
 .nav .em{display:flex;gap:4px;margin:10px 0;padding:4px;border-radius:22px;background:#e4f3e9}.nav .em a{flex:1;padding:7px 4px;text-align:center;font-size:14px}
 .nav main{display:grid;place-items:center;padding:24px;min-width:0;overflow:auto}
 @media(max-width:700px){.nav{display:block}.nav aside{position:static;max-height:none;padding:10px 12px}.nav aside nav{display:flex;overflow-x:auto;gap:4px}.nav aside nav h3{display:none}.nav aside nav a{white-space:nowrap}.nav main{padding:0}.nav .em{display:none}}
+@container pr (min-width:900px){
+  .t-barraMon{left:50%;right:auto;bottom:18px;transform:translateX(-50%);gap:26px}
+  .t-barraMon.n5{display:flex}
+}
