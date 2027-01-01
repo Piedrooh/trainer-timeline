@@ -2,7 +2,7 @@
    Não altera o que recebe. Proximidade, mapa e elegibilidade já foram conferidos pelo host. */
 import {isId, isInt, isRecord} from './common.js';
 import {STEP_TYPES} from './catalog.js';
-import {EVENT_WINDOW, PER_RUN_LIMIT, RUNS_KEPT, allRuns, chapterOpen, isUnlocked, lastRun, ledgerKey, openRun, recordOf, usedRunIds} from './state.js';
+import {EVENT_WINDOW, PER_RUN_LIMIT, RETIRED_LIMIT, RUNS_KEPT, activeQuest, allRuns, chapterOpen, eventIdAt, isOutdated, isUnlocked, lastRun, ledgerKey, markOf, openRun, recordOf, retiredCount, wasUsed} from './state.js';
 
 const CONTROL = ['pause', 'resume', 'abandon'];
 export const EVENT_TYPES = ['accept', ...STEP_TYPES, ...CONTROL, 'claim'];
@@ -37,7 +37,7 @@ export function readEvent(raw) {
 function isCommitted(quest, record, event) {
   const run = record.runs.find((item) => item.runId === event.runId);
   if (!run || event.sequence < run.firstSequence || event.sequence > run.lastSequence) return false;
-  if (run.eventIds[run.eventIds.length - 1 - (run.lastSequence - event.sequence)] !== event.eventId) return false;
+  if (eventIdAt(run, event.sequence) !== event.eventId) return false;
   const step = run.progress.find((done) => done.sequence === event.sequence);
   if (step) return event.targetId === step.targetId && quest.steps.some((item) => item.id === step.stepId && item.type === event.type);
   if (event.sequence === run.firstSequence) return event.type === 'accept';
@@ -79,8 +79,11 @@ function accept(rules, state, quest, event) {
   if (quest.repeatPolicy === 'once' && record.completions) return {reason: 'quest-completed'};
   if (!chapterOpen(rules, state, quest.chapterId)) return {reason: 'chapter-locked'};
   if (!isUnlocked(rules, state, quest)) return {reason: 'prerequisites-not-met'};
-  if (usedRunIds(state).has(event.runId)) return {reason: 'run-id-reused'};
+  if (wasUsed(state, event.runId)) return {reason: 'run-id-reused'};
   if (perRun(quest) && perRunTotal(rules, state) + perRun(quest) > PER_RUN_LIMIT) return {reason: 'reward-limit'};
+  /* terminar esta execução vai tirar outra do histórico: só começa se ainda couber a marca dela */
+  const leaving = state.quests.filter((item) => openRun(state, item.questId) && item.runs.length > RUNS_KEPT).length + 1;
+  if (record.runs.length >= RUNS_KEPT && retiredCount(state) + leaving > RETIRED_LIMIT) return {reason: 'run-limit'};
   const run = {
     runId: event.runId, questRevision: quest.revision, phase: 'accepted', paused: false,
     firstSequence: event.sequence, lastSequence: event.sequence, progress: [], eventIds: [event.eventId]
@@ -93,12 +96,13 @@ function accept(rules, state, quest, event) {
 function withRun(state, questId, event, change) {
   const record = recordOf(state, questId), old = lastRun(record);
   const run = {...old, ...change, lastSequence: event.sequence, eventIds: [...old.eventIds, event.eventId].slice(-EVENT_WINDOW)};
-  let runs = [...record.runs.slice(0, -1), run];
-  if (run.phase !== 'accepted') runs = runs.slice(-RUNS_KEPT);
+  let runs = [...record.runs.slice(0, -1), run], {retired} = state;
+  if (run.phase !== 'accepted') { retired += runs.slice(0, -RUNS_KEPT).map((item) => markOf(item.runId)).join(''); runs = runs.slice(-RUNS_KEPT); }
   const next = {...record, completions: record.completions + (run.phase === 'completed' ? 1 : 0), runs};
   const stopped = run.paused || run.phase !== 'accepted';
   return {
     ...state,
+    retired,
     activeQuestId: stopped && state.activeQuestId === questId ? null : state.activeQuestId,
     quests: state.quests.map((item) => (item === record ? next : item))
   };
@@ -147,7 +151,7 @@ function apply(rules, state, quest, event) {
   }
   if (run.runId !== event.runId) return {reason: 'wrong-run'};
   /* as etapas mudaram numa revisão nova: esta execução só pode ser abandonada e recomeçada */
-  if (run.questRevision !== quest.revision && event.type !== 'abandon') return {reason: 'revision-mismatch'};
+  if (isOutdated(rules, state, quest.id) && event.type !== 'abandon') return {reason: 'revision-mismatch'};
 
   if (CONTROL.includes(event.type)) {
     if (event.targetId !== quest.id) return {reason: 'wrong-target'};
@@ -180,7 +184,7 @@ export function reduce(rules, state, event) {
   const result = apply(rules, state, quest, event);
   if (result.reason) return {ok: false, reason: result.reason};
   const mark = {questId: quest.id, runId: event.runId};
-  return {ok: true, state: {...result.state, revision: state.revision + 1}, effects: result.effects.map((effect) => ({...effect, ...mark}))};
+  return {ok: true, state: {...result.state, activeQuestId: activeQuest(rules, result.state), revision: state.revision + 1}, effects: result.effects.map((effect) => ({...effect, ...mark}))};
 }
 
 /* Objetivo em destaque: escolha da tela, não fato de missão. Não muda progresso e pode ser vazio. */
@@ -189,6 +193,7 @@ export function selectQuest(rules, state, questId) {
     if (!isId(questId) || !rules.quests.has(questId)) return {ok: false, reason: 'unknown-quest'};
     const run = openRun(state, questId);
     if (!run) return {ok: false, reason: 'not-accepted'};
+    if (isOutdated(rules, state, questId)) return {ok: false, reason: 'revision-mismatch'};
     if (run.paused) return {ok: false, reason: 'quest-paused'};
   }
   return {ok: true, state: questId === state.activeQuestId ? state : {...state, activeQuestId: questId, revision: state.revision + 1}, effects: []};

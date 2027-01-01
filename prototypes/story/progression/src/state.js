@@ -1,6 +1,6 @@
 /* Formato salvo, versão 2, e a conferência dele. Um save que o motor não poderia ter gerado é
    tratado como corrompido, nunca consertado em silêncio. */
-import {isId, isIdList, isInt, isRecord, isUnique} from './common.js';
+import {digest, isId, isIdList, isInt, isRecord, isUnique, sameJson} from './common.js';
 import {LIMITS, REWARD_KINDS} from './catalog.js';
 
 export const SCHEMA_VERSION = 2;
@@ -8,11 +8,13 @@ export const SCHEMA_VERSION = 2;
 export const EVENT_WINDOW = 32;
 /* Execuções terminadas guardadas por missão. Totais, flags e ledger não dependem das que saem. */
 export const RUNS_KEPT = 2;
+/* Tentativas antigas que já não estão guardadas, mas cujo runId nunca volta a valer. */
+export const RETIRED_LIMIT = 8192;
 /* Recompensas por execução que uma conta guarda. */
 export const PER_RUN_LIMIT = 256;
 const LEDGER_LIMIT = LIMITS.quests * LIMITS.rewards * 2 + PER_RUN_LIMIT, PAST_RUNS = 65;
 
-const STATE = ['schemaVersion', 'scope', 'actorId', 'campaignId', 'revision', 'activeQuestId', 'quests', 'flags', 'ledger', 'imported'];
+const STATE = ['schemaVersion', 'scope', 'actorId', 'campaignId', 'revision', 'activeQuestId', 'quests', 'flags', 'ledger', 'retired', 'imported'];
 const RUN = ['runId', 'questRevision', 'phase', 'paused', 'firstSequence', 'lastSequence', 'progress', 'eventIds'];
 const ENTRY = ['questId', 'rewardId', 'kind', 'itemId', 'grant', 'runId', 'sequence'];
 const PICK = {
@@ -20,7 +22,7 @@ const PICK = {
 };
 
 export function emptyState({campaignId, scope, actorId}) {
-  return {schemaVersion: SCHEMA_VERSION, scope, actorId, campaignId, revision: 0, activeQuestId: null, quests: [], flags: [], ledger: [], imported: null};
+  return {schemaVersion: SCHEMA_VERSION, scope, actorId, campaignId, revision: 0, activeQuestId: null, quests: [], flags: [], ledger: [], retired: '', imported: null};
 }
 
 /* ---------- consultas ---------- */
@@ -32,10 +34,25 @@ export function openRun(state, questId) {
 }
 export const ledgerKey = (entry) => entry.questId + '/' + entry.rewardId + (entry.grant === 'perRun' ? '/' + entry.runId : '');
 export const allRuns = (state) => state.quests.flatMap((record) => record.runs);
-/* Todo runId que a conta ainda lembra. */
-export function usedRunIds(state) {
-  return new Set([...allRuns(state), ...state.flags, ...state.ledger].map((item) => item.runId).concat(state.imported ? state.imported.pastRunIds : []));
+
+/* ---------- identidade das tentativas ---------- */
+/* De cada execução que sai do histórico fica uma marca de 8 caracteres, para sempre. state.retired é a lista delas, em ordem.
+   Duas marcas iguais para runIds diferentes são quase impossíveis e só causariam uma recusa: o host gera outro runId. */
+const MARK = 8, LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+export const markOf = (runId) => digest(runId).flatMap((n) => [0, 6, 12, 18].map((shift) => LETTERS[(n >>> shift) & 63])).join('');
+export const retiredCount = (state) => state.retired.length / MARK;
+function isRetired(state, runId) {
+  const mark = markOf(runId);
+  for (let at = 0; at < state.retired.length; at += MARK) if (state.retired.startsWith(mark, at)) return true;
+  return false;
 }
+/* Este runId já foi de alguma tentativa desta conta, em qualquer missão? */
+export function wasUsed(state, runId) {
+  const kept = [...allRuns(state).map((run) => run.runId), ...(state.imported ? state.imported.pastRunIds : [])], mark = markOf(runId);
+  return isRetired(state, runId) || kept.some((id) => markOf(id) === mark);
+}
+/* O eventId que ficou nesta posição, enquanto a janela ainda o guarda. */
+export const eventIdAt = (run, sequence) => run.eventIds[run.eventIds.length - 1 - (run.lastSequence - sequence)];
 /* O que falta para um pré-requisito. Só missão concluída e flag ligada contam. */
 export function missingFor(state, requires) {
   const done = (id) => { const record = recordOf(state, id); return Boolean(record && record.completions); };
@@ -98,6 +115,11 @@ function isCoherent(state) {
   if (imported !== null && !(isRecord(imported, PICK.imported) && isId(imported.source) && isId(imported.questId) && isId(imported.fingerprint) &&
     isIdList(imported.pastRunIds, PAST_RUNS) && recordOf(state, imported.questId))) return false;
   const runs = allRuns(state);
+  /* quem perdeu execuções deixou marca; quem não perdeu não tem por que ter */
+  const trimmed = quests.filter((record) => record.runs[0].firstSequence > 1).length;
+  if (typeof state.retired !== 'string' || !/^[A-Za-z0-9_-]*$/.test(state.retired) || state.retired.length % MARK || retiredCount(state) > RETIRED_LIMIT) return false;
+  if (trimmed ? retiredCount(state) < trimmed : state.retired) return false;
+  if (runs.some((run) => isRetired(state, run.runId))) return false;
   if (!isUnique([...runs.map((run) => run.runId), ...(imported ? imported.pastRunIds : [])]) || !isUnique(runs.flatMap((run) => run.eventIds))) return false;
   if (activeQuestId !== null && !(isId(activeQuestId) && openRun(state, activeQuestId) && !openRun(state, activeQuestId).paused)) return false;
 
@@ -106,7 +128,7 @@ function isCoherent(state) {
     const record = recordOf(state, questId);
     if (!record || !record.completions) return null;
     const run = record.runs.find((item) => item.runId === runId);
-    return run ? run.phase === 'completed' && run : record.runs[0].firstSequence > 1 && {lastSequence: null, before: record.runs[0].firstSequence};
+    return run ? run.phase === 'completed' && run : record.runs[0].firstSequence > 1 && isRetired(state, runId) && {lastSequence: null, before: record.runs[0].firstSequence};
   };
   for (const flag of flags) if (!isRecord(flag, PICK.flag) || !isId(flag.flagId) || !isId(flag.runId) || !source(flag)) return false;
   for (const entry of ledger) {
@@ -128,6 +150,39 @@ export function validateState(value) {
   } catch {
     return {ok: false, reason: 'corrupt-snapshot'};
   }
+}
+
+/* ---------- continuidade ---------- */
+/* next é old com mais eventos no fim? Nada do que já tinha acontecido pode mudar. */
+function runContinues(old, next) {
+  if (sameJson(old, next)) return true;
+  if (old.phase !== 'accepted' || next.questRevision !== old.questRevision || next.firstSequence !== old.firstSequence || next.lastSequence <= old.lastSequence) return false;
+  const kept = next.progress.slice(0, old.progress.length);
+  if (!sameJson(kept, old.progress) || next.progress.slice(kept.length).some((done) => done.sequence <= old.lastSequence)) return false;
+  for (let sequence = Math.max(old.firstSequence, next.lastSequence - next.eventIds.length + 1); sequence <= old.lastSequence; sequence++) {
+    const before = eventIdAt(old, sequence);
+    if (before !== undefined && before !== eventIdAt(next, sequence)) return false;
+  }
+  return true;
+}
+function recordContinues(old, next, state) {
+  if (!next || next.questId !== old.questId || next.runs[0].firstSequence < old.runs[0].firstSequence) return false;
+  const find = (record, {runId}) => record.runs.find((run) => run.runId === runId);
+  /* a execução que sumiu precisa ter saído por ser antiga, e deixado a marca */
+  return old.runs.every((run) => { const now = find(next, run); return now ? runContinues(run, now) : next.runs[0].firstSequence > run.lastSequence && isRetired(state, run.runId); }) &&
+    next.completions - old.completions >= next.runs.filter((run) => run.phase === 'completed' && (find(old, run) || {}).phase !== 'completed').length;
+}
+
+/* saved continua a história de known? Os dois já passaram por validateState. Revisão maior, sozinha, não prova nada. */
+export function continues(known, saved) {
+  const starts = (key) => sameJson(saved[key].slice(0, known[key].length), known[key]);
+  if (saved.revision <= known.revision) return sameJson(saved, known);
+  if (!['ledger', 'flags', 'retired'].every(starts) || (known.imported && !sameJson(known.imported, saved.imported))) return false;
+  if (!known.quests.every((record, i) => recordContinues(record, saved.quests[i], saved))) return false;
+  /* cada evento custa uma revisão; a importação da V1 traz vários de uma vez só */
+  const arrived = known.imported || !saved.imported ? null : saved.imported.questId;
+  const events = (state) => state.quests.filter((record) => record.questId !== arrived).reduce((sum, record) => sum + lastRun(record).lastSequence, 0);
+  return events(saved) - events(known) <= saved.revision - known.revision;
 }
 
 /* ---------- catálogo ---------- */
@@ -164,4 +219,7 @@ export function catalogProblem(rules, state) {
   }
   return state.flags.every((flag) => rules.flags.has(flag.flagId)) ? null : 'unknown-flag';
 }
+/* Execução aberta numa revisão que o catálogo já trocou: só pode ser abandonada, e por isso não é objetivo. */
+export const isOutdated = (rules, state, questId) => { const run = openRun(state, questId); return Boolean(run && run.questRevision !== rules.quests.get(questId).revision); };
+export const activeQuest = (rules, state) => (state.activeQuestId !== null && isOutdated(rules, state, state.activeQuestId) ? null : state.activeQuestId);
 export const isReward = (reward, entry) => reward.id === entry.rewardId && reward.kind === entry.kind && reward.itemId === entry.itemId && reward.grant === entry.grant;

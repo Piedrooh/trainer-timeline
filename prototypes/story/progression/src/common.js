@@ -9,6 +9,17 @@ export const isIdList = (value, max) => Array.isArray(value) && value.length <= 
 export const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export const copy = (value) => JSON.parse(JSON.stringify(value));
 
+/* Dois números de 32 bits tirados de um texto. Serve para comparar e reconhecer, não é segurança. */
+export function digest(text) {
+  let a = 0x811c9dc5, b = 0x9e3779b9;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    a = Math.imul(a ^ code, 0x01000193);
+    b = Math.imul(b ^ code, 0x85ebca6b); b ^= b >>> 13;
+  }
+  return [a >>> 0, b >>> 0];
+}
+
 /* Objeto simples com estes campos: nem a mais, nem a menos. */
 export function isRecord(value, keys) {
   if (value === null || typeof value !== 'object') return false;
