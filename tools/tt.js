@@ -626,6 +626,7 @@ function RanchV3(profiles, options) {
       if(VINC_BETA){portaSai(u+'beta/');return Promise.resolve(false);}
       if(antes&&VINC){portaSai();return Promise.resolve(false);}   /* saiu da conta: os Pokémon dos cards dela não ficam na tela */
       PORTA_UID=null;PORTA_VISITA=true;portaMostra();return Promise.resolve(true);}
+    if(!user.email){PORTA_UID=user.uid;portaMostra();return Promise.resolve(true);}   /* o Google sempre manda o e-mail; sem ele não dá para saber de quem é a conta, e nada muda */
     return B.owner(user).then(function(dona){
       if(n!==PORTA_N||PORTA_SAI)return false;
       B.mark(user,dona);

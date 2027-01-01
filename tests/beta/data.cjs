@@ -112,3 +112,6 @@ async function main(){
  console.log('PASS: 521 residents, pagination, strict per-UID paths, two accounts, update/delete, staging failure rollback, missing PMD flag, account-switch invalidation, signed-out block, linked account');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
+// a mesma lista de contas donas nos dois arquivos
+{const fs=require('node:fs'),path=require('node:path'),le=f=>fs.readFileSync(path.resolve(__dirname,'../..',f),'utf8'),h=(t,r)=>(t.match(r)[1].match(/[0-9a-f]{64}/g)||[]).join();
+ require('node:assert/strict').equal(h(le('beta-data.js'),/LINKED=new Set\(\[([^\]]*)\]/),h(le('tools/tt.js'),/TT_DONAS=\[([^\]]*)\]/));}
