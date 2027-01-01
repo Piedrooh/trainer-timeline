@@ -6,7 +6,7 @@ Protótipo isolado do sprint paralelo 06. Responde, para qualquer espécie ou fo
 
 - **Branch:** `duet/ranger-field-actor-profiles`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `SHA_DO_CODIGO` (o commit seguinte só põe este SHA no README)
+- **Código e testes:** commit `f1e6b8eb502501f559b0283128712b1ef7595e2d` (o commit seguinte só põe este SHA no README)
 - **Contrato:** seção FIELD-H de `docs/coordination/SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md`, na branch `coordination/pokeranch`
 
 ## Quantos têm perfil de verdade
