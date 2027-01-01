@@ -29,9 +29,9 @@ Rodado em Node 24.24.0, biblioteca `@napi-rs/canvas` já presente no ambiente, s
 
 `unified-fixture.mjs` deriva os mapas de teste `vila-mares`, `costa-piscinas`, `farol-interior` e `observatorio-mare` da geometria original FIELD-03. Converte a mesma fonte para B (grid/retângulos/portas) e A (materiais, face, superfície, rampa, partes de árvore/casa e marcadores sintéticos). Gating real do host: Farol só abre depois de peca-a e peca-b. Source B inclui o mesmo alvo/posição que o host usa; renderer usa a projeção correspondente. Validação de altura, mapa/actorId, câmera, fase do passo calculada pela distância física, limites de posição, ausência de teleporte de movimento no mapa e ausência de altura duplicada a cada frame. Mudança de mapa descarta o renderer anterior e reinicia câmera/fase. A geometria física continua B-R2, não a F03 final (sem círculo/polígonos). Não afirmar fidelidade estética.
 
-## Resultado final nativo (duas execuções finais)
+## Resultado final (duas execuções nativas e uma software)
 
-**PASS** caminho completo, **3.055 frames** de simulação + desenho, 181.917 draws, média 59,55 por frame. CPU síncrona de host.tick + render + validações: medianas 0,77 e 1,26 ms, p95 1,82 ms nas duas execuções (320×240, 1 treinador e 1 companheiro, máquina cloud). Isso não é FPS de navegador, Android, carga do rancho com 900 Pokémon, nem benchmark de arte final. Inclui asserções durante a medição e não inclui tempo de digitação/render de CSS da UI. Screenshot local com desenho sintético, não incluído no repositório.
+**PASS** caminho completo, **3.055 frames** de simulação + desenho, 181.917 draws, média 59,55 por frame. CPU síncrona de host.tick + render + validações: medianas 0,77 e 1,26 ms, p95 1,82 ms nas duas execuções (320×240, 1 treinador e 1 companheiro, máquina cloud). Isso não é FPS de navegador, Android, carga do rancho com 900 Pokémon, nem benchmark de arte final. Inclui asserções durante a medição e não inclui tempo de digitação/render de CSS da UI. Screenshot local com desenho sintético, não incluído no repositório. Fallback Soft Canvas também PASS com os mesmos 3.055 frames e 181.917 draws; CPU p50 12,44 ms/p95 16,45 ms, apenas referência do rasterizador software.
 
 ### O que o caminho prova
 
