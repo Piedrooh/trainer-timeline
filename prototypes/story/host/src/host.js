@@ -2,9 +2,11 @@
 
    A UI e o mundo mandam intenção {type, targetId}. O host descobre de qual missão se trata, confere conta, execução, mapa,
    nível, distância, caminho, habilidade e estado, e só então monta o envelope. Tudo é conferido outra vez com a trava da
-   conta na mão (locks.js), e quem grava é o motor. A recompensa só é anunciada quando ESTA ação recebeu rewardGranted.
+   conta na mão (locks.js), contra o fato original: o mesmo mapa, alvo, ação, etapa, missão, sessão e execução. Quem grava é o
+   motor. A recompensa só é anunciada quando ESTA ação recebeu rewardGranted.
 
-   `me` é uma montagem: uma conta, uma UI. Trocou a conta, ela é desfeita, e o que ainda vier dela é descartado. */
+   `me` é uma montagem: uma conta, uma UI, uma sessão. Trocou a conta, ela é desfeita, e o que ainda vier dela é descartado.
+   Quem só pergunta (scene, journal, zone, status) confere a conta antes de responder; quem monta de novo é o quadro ou o sync. */
 import {storyProblem, fenceKey} from './fence.js';
 import {createFacts} from './facts.js';
 import {doorNames, sameNames} from './gate.js';
@@ -18,10 +20,10 @@ const RUNNING = new Set(['accepted', 'active', 'rewardPending']);
 const STILL = {dx: 0, dy: 0};
 /* motivo → aviso na tela. Motivo sem aviso fica só no resultado da ação. */
 const NOTICE = {
-  'out-of-range': 'out-of-range', 'target-not-here': 'out-of-range', 'wrong-level': 'out-of-range',
+  'out-of-range': 'out-of-range', 'target-not-here': 'out-of-range', 'map-changed': 'out-of-range', 'wrong-level': 'out-of-range',
   'path-blocked': 'path-blocked', 'path-unverified': 'path-blocked', 'returning': 'path-blocked', 'ability-missing': 'ability-missing',
   'write-failed': 'not-saved', 'write-unconfirmed': 'not-saved', 'storage-unavailable': 'not-saved', 'lock-aborted': 'not-saved', 'host-error': 'not-saved',
-  'write-conflict': 'saved-elsewhere', 'stale-sequence': 'saved-elsewhere', 'sequence-gap': 'saved-elsewhere', 'run-changed': 'saved-elsewhere', 'not-eligible': 'saved-elsewhere',
+  'write-conflict': 'saved-elsewhere', 'stale-sequence': 'saved-elsewhere', 'sequence-gap': 'saved-elsewhere', 'run-changed': 'saved-elsewhere', 'step-changed': 'saved-elsewhere', 'not-eligible': 'saved-elsewhere',
   'already-committed': 'already-saved', 'lock-unavailable': 'no-lock'
 };
 
@@ -97,6 +99,9 @@ export function createStoryHost({
     mount(who);
     return false;
   }
+  /* A montagem, se a conta e o ator em uso ainda são os dela; senão null, e quem pergunta recebe a resposta vazia. Não monta
+     nada: o mundo chama scene() no meio do desenho, e montar ali daria a volta. */
+  const mine = () => (m && samePerson(person(), m) ? m : null);
 
   /* ---------- o que aparece ---------- */
   const questOf = (me, id) => me.view.quests.find((q) => q.id === id) ?? null;
@@ -127,9 +132,9 @@ export function createStoryHost({
   /* O botão deste alvo. `fact` diz a missão certa; sem ele, apertar só abre uma conversa ou um texto. */
   function offerAt(me, targetId, mapId) {
     const [fact] = facts.at(me.view, targetId, mapId);
-    if (fact && PHYSICAL.has(fact.type)) return {type: fact.type, targetId, fact};
-    if (topic(me, targetId, mapId)) return {type: 'dialogue', targetId, fact: null};
-    return look(me, targetId, mapId) ? {type: 'inspect', targetId, fact: null} : null;
+    if (fact && PHYSICAL.has(fact.type)) return {type: fact.type, targetId, mapId, fact};
+    if (topic(me, targetId, mapId)) return {type: 'dialogue', targetId, mapId, fact: null};
+    return look(me, targetId, mapId) ? {type: 'inspect', targetId, mapId, fact: null} : null;
   }
   const offer = (me) => (me.blocked || !me.view ? null : nearestOffer({world, actorId: me.actorId, reach, isHere: isHere(me), offer: (targetId, mapId) => offerAt(me, targetId, mapId)}));
   const stamp = (me, near) => JSON.stringify([near, me.view?.revision, me.blocked]);
@@ -204,8 +209,8 @@ export function createStoryHost({
     const {answered} = me; me.answered = null;
     const closed = closedNow(me);
     if (closed) return stop(closed);
-    const open = (targetId, show) => {
-      const here = reaches(me, targetId, intent.type);
+    const open = ({targetId, mapId}, show) => {
+      const here = sameMap(reaches(me, targetId, intent.type), mapId);
       me.notice = null;
       if (!here.ok) { warn(me, NOTICE[here.reason]); draw(me); return stop(here.reason); }
       show(here.mapId);
@@ -216,26 +221,30 @@ export function createStoryHost({
     if (answered) {
       const choice = answered.choices.find((item) => sameIntent(item.intent, intent));
       if (!choice) return stop('not-offered');
-      if (choice.about) return open(answered.targetId, (mapId) => converse(me, answered.targetId, mapId, choice.about));
+      if (choice.about) return open(answered, (mapId) => converse(me, answered.targetId, mapId, choice.about));
       return void act(me, choice.fact, intent);
     }
     if (talking(me)) return stop('modal-open');
     if (CONTROL.has(intent.type)) return me.hud?.questId === intent.targetId ? void act(me, {...intent, ...me.hud}, intent) : stop('wrong-target');
     if (!sameIntent(me.offer, intent)) return stop('not-offered');
     if (me.offer.fact) return void act(me, me.offer.fact, intent);
-    return open(intent.targetId, (mapId) => {
+    return open(me.offer, (mapId) => {
       if (intent.type === 'dialogue') converse(me, intent.targetId, mapId); else speak(me, {targetId: intent.targetId, mapId}, look(me, intent.targetId, mapId));
     });
   }
 
-  /* Lugar, identidade e estado de um fato, conferidos na hora com o que se sabe do save. */
+  /* o alvo está ao alcance, mas é o do mapa em que tudo começou? O mesmo ID pode existir em dois mapas */
+  const sameMap = (here, mapId) => (here.ok && here.mapId !== mapId ? refuse('map-changed') : here);
+  /* Confere o fato original com o mundo e o save de agora: mapa, alvo, ação, missão, execução e etapa. A sessão e a conta são
+     conferidas em hold(). O motor conta a primeira etapa que serve; se ela não é mais a que a pessoa viu, não vale. */
   function verify(me, fact) {
     const control = CONTROL.has(fact.type);
-    const here = control ? standing(world, me.actorId) : reaches(me, fact.targetId, fact.type);
+    const here = sameMap(control ? standing(world, me.actorId) : reaches(me, fact.targetId, fact.type), fact.mapId);
     if (!here.ok) return here;
     if (questOf(me, fact.questId)?.runId !== fact.runId) return refuse('run-changed');
-    if (!control && !facts.at(me.view, fact.targetId, here.mapId).some((item) => item.type === fact.type && item.questId === fact.questId)) return refuse('not-eligible');
-    return here;
+    if (control) return here;
+    const now = facts.at(me.view, fact.targetId, fact.mapId).find((item) => item.type === fact.type && item.questId === fact.questId);
+    return !now ? refuse('not-eligible') : now.stepId !== fact.stepId ? refuse('step-changed') : here;
   }
   /* A parte comum de tudo o que grava: uma operação por vez, com prazo, conferida dentro da trava. */
   async function hold(me, check, task) {
@@ -259,9 +268,10 @@ export function createStoryHost({
     return here;
   }
 
-  /* fact: {type, targetId, questId, runId}, a missão já escolhida. Grava e mostra. */
-  async function act(me, fact, intent) {
-    const {type, targetId, questId, runId} = fact;
+  /* given: {type, targetId, mapId, questId, runId, stepId}, a missão já escolhida. Grava e mostra. Pausar, retomar e largar
+     não têm alvo no mapa: valem para o mapa em que a pessoa estava ao pedir. */
+  async function act(me, given, intent) {
+    const fact = Object.freeze({mapId: world.state()?.mapId, ...given}), {type, targetId, mapId, questId, runId} = fact;
     me.notice = null;
     follow(me);
     const fits = me.blocked ? refuse(me.blocked) : verify(me, fact);
@@ -269,12 +279,12 @@ export function createStoryHost({
 
     const event = {
       eventId: newId('ev'), scope: me.scope, actorId: me.actorId, questId, runId: type === 'accept' ? newId('run') : runId,
-      sequence: questOf(me, questId).nextSequence, type, mapId: fits.mapId, targetId, payload: {}
+      sequence: questOf(me, questId).nextSequence, type, mapId, targetId, payload: {}
     };
     const {ok, reason, effects} = await hold(me, () => verify(me, fact).reason ?? null, (options) => me.session.dispatch(event, options));
     const outcome = {ok, ...(reason ? {reason} : {}), effects, event};
 
-    if (!settle(me)) return tell({...outcome, dropped: true}, intent);
+    if (!settle(me)) return tell({ok, ...(reason ? {reason} : {}), effects: [], dropped: true}, intent);   // a resposta já é para outra conta
     if (!ok) {
       if (!me.blocked) warn(me, NOTICE[reason]);
       draw(me);
@@ -304,8 +314,9 @@ export function createStoryHost({
 
   /* ---------- diário: a lista é contrato, não tela ---------- */
   function journal() {
-    if (!m?.view) return {session: m?.id ?? null, blocked: m?.blocked ?? null, revision: null, activeQuestId: null, flags: [], chapters: [], main: [], side: []};
-    const {id, view, blocked} = m;
+    const me = mine();
+    if (!me?.view) return {session: me?.id ?? null, blocked: me?.blocked ?? null, revision: null, activeQuestId: null, flags: [], chapters: [], main: [], side: []};
+    const {id, view, blocked} = me;
     const list = (kind) => view.quests.filter((q) => q.kind === kind).map((q) => {
       const open = !blocked && (RUNNING.has(q.status) || q.status === 'paused'), running = open && RUNNING.has(q.status) && !q.outdated;
       return {
@@ -362,14 +373,16 @@ export function createStoryHost({
   }
 
   /* ---------- mapa e eventos de entrada ---------- */
-  const current = () => (m && !m.blocked ? m.view : null);
+  /* a história da conta em uso. null = mundo sem história: nenhum objeto de missão, ninguém fora do lugar de sempre */
+  function current() { const me = mine(); return me && !me.blocked ? me.view : null; }
   /* O mundo avisa {zoneId, phase: enter | leave}, e pode repetir `enter` a cada quadro: o evento sai uma vez por entrada.
      Lembrar que o treinador está dentro é coisa da visita, não da história, e por isso não é salvo. Evento de uma vez só na
      história se escreve com `when`. Evento nunca é fato de missão. */
   function zone({zoneId, phase} = {}) {
     const no = (reason) => ({ok: false, reason, zoneId});
-    if (!alive || !samePlayer() || !m) return no('account-changed');
-    const me = m, here = standing(world, me.actorId);
+    const me = mine();
+    if (!me) return no('account-changed');
+    const here = standing(world, me.actorId);
     if (!here.ok) return no(here.reason);
     const id = here.mapId + '/' + zoneId, place = script.zone(here.mapId, zoneId);
     if (!place || !['enter', 'leave'].includes(phase)) return no('unknown-zone');
@@ -412,14 +425,14 @@ export function createStoryHost({
     canPassQuestGate: (question) => gate(() => question ?? {}),
     /* a mesma pergunta para uma porta do mapa atual */
     canPass: (doorId) => gate((map) => ({mapId: map?.id, doorId, requiresSteps: map?.doors?.find((door) => door.id === doorId)?.requiresSteps})),
-    doorClosed(doorId) { if (m && !api.canPass(doorId)) { warn(m, 'door-closed'); draw(m); } },
+    doorClosed(doorId) { if (mine() && !api.canPass(doorId)) { warn(m, 'door-closed'); draw(m); } },
     /* só leitura, para diagnóstico */
-    status: () => ({session: m?.id ?? null, mode: m?.mode ?? 'livre', busy: Boolean(m?.cancel), blocked: m?.blocked ?? null, questId: m?.hud?.questId ?? null}),
+    status() { const me = mine(); return {session: me?.id ?? null, mode: me?.mode ?? 'livre', busy: Boolean(me?.cancel), blocked: me?.blocked ?? null, questId: me?.hud?.questId ?? null}; },
     /* teclado, outras abas e volta para a página */
     bind(win) {
       const end = new win.AbortController(), {signal} = end;
-      const mine = (key) => key === null || [story.storageKey, fenceKey, (scope) => story.V1_PREFIX + scope].some((name) => name(m.scope) === key);
-      win.addEventListener('storage', (e) => { if (m && mine(e.key)) api.sync(); }, {signal});
+      const ours = (key) => key === null || [story.storageKey, fenceKey, (scope) => story.V1_PREFIX + scope].some((name) => name(m.scope) === key);
+      win.addEventListener('storage', (e) => { if (m && ours(e.key)) api.sync(); }, {signal});
       win.document.addEventListener('visibilitychange', () => { if (!win.document.hidden) api.sync(); }, {signal});
       unbind.push(input.bind(win), () => end.abort());
     },

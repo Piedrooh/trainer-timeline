@@ -3,7 +3,7 @@
 const CELL = 16, SPEED = 90;
 export const center = (cx, cy, level = 0) => ({x: cx * CELL + CELL / 2, y: cy * CELL + CELL / 2, level});
 
-const ROOMS = {
+export const ROOMS = {
   'praca-teste': {
     rows: ['################', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '################'],
     npcs: {'npc-guia': [3, 2], 'npc-sineira': [8, 2], 'npc-guarda': [13, 2], 'npc-pastora': [11, 4]}, objects: {'canteiro': [3, 5], 'lampiao': [13, 5]},
