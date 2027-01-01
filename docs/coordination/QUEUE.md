@@ -133,7 +133,7 @@ Registro em 31/12/2026, ampliado em 01/01/2027. O mantenedor pediu o planejament
 | CON-12 | Raids | Concept a definir | A combinar | Aprovar formato cooperativo, lobby e segurança. |
 | CON-13 | Mais atividades online | Concept a definir | A combinar | Aprovar visitas/experiências sociais opcionais e consentimento. |
 | CON-14 | Emojis online | Concept a definir | A combinar | Aprovar reações predefinidas e limites de interação. |
-| CON-15 | Customização do rancho | Concept a definir | A combinar | Aprovar espaços editáveis, decoração/exposição, recompensas, colisões e persistência por conta. |
+| CON-15 | Loja/desbloqueio e customização do rancho | Concept a definir | A combinar | Aprovar loja ou desbloqueios, aquisição/inventário, espaços editáveis e decoração, colisões e save por conta. |
 
 **Coordenação entre Dot (Codex) e Claude Duet:**
 
