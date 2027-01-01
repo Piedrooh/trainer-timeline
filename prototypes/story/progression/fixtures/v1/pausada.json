@@ -1,0 +1,32 @@
+{
+ "schemaVersion": 1,
+ "scope": "conta-teste-a",
+ "run": {
+  "runId": "run-a-1",
+  "actorId": "jogador-a",
+  "questId": "ilha-farol",
+  "questRevision": 1,
+  "phase": "accepted",
+  "paused": true
+ },
+ "past": {
+  "runIds": [],
+  "eventIds": []
+ },
+ "progress": [
+  {
+   "stepId": "pista",
+   "targetId": "npc-pescador",
+   "sequence": 2
+  }
+ ],
+ "ledger": [],
+ "cursor": {
+  "lastSequence": 3,
+  "eventIds": [
+   "run-a-1-ev-1",
+   "run-a-1-ev-2",
+   "run-a-1-ev-3"
+  ]
+ }
+}

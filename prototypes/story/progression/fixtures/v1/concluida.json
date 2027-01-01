@@ -1,0 +1,65 @@
+{
+ "schemaVersion": 1,
+ "scope": "conta-teste-a",
+ "run": {
+  "runId": "run-a-1",
+  "actorId": "jogador-a",
+  "questId": "ilha-farol",
+  "questRevision": 1,
+  "phase": "completed",
+  "paused": false
+ },
+ "past": {
+  "runIds": [],
+  "eventIds": []
+ },
+ "progress": [
+  {
+   "stepId": "pista",
+   "targetId": "npc-pescador",
+   "sequence": 2
+  },
+  {
+   "stepId": "peca-a",
+   "targetId": "caixa-praia",
+   "sequence": 3
+  },
+  {
+   "stepId": "peca-b",
+   "targetId": "componente-litoral",
+   "sequence": 4
+  },
+  {
+   "stepId": "restaurar",
+   "targetId": "mecanismo-farol",
+   "sequence": 5
+  },
+  {
+   "stepId": "relato",
+   "targetId": "npc-pesquisador",
+   "sequence": 6
+  }
+ ],
+ "ledger": [
+  {
+   "questId": "ilha-farol",
+   "rewardId": "recompensa-farol-v1",
+   "kind": "decorationUnlock",
+   "itemId": "luminaria-maritima",
+   "runId": "run-a-1",
+   "sequence": 7
+  }
+ ],
+ "cursor": {
+  "lastSequence": 7,
+  "eventIds": [
+   "run-a-1-ev-1",
+   "run-a-1-ev-2",
+   "run-a-1-ev-3",
+   "run-a-1-ev-4",
+   "run-a-1-ev-5",
+   "run-a-1-ev-6",
+   "run-a-1-ev-7"
+  ]
+ }
+}

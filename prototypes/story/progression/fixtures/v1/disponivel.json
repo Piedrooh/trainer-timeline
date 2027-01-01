@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "scope": "conta-teste-a",
+ "run": {
+  "runId": "run-a-1",
+  "actorId": "jogador-a",
+  "questId": "ilha-farol",
+  "questRevision": 1,
+  "phase": "available",
+  "paused": false
+ },
+ "past": {
+  "runIds": [],
+  "eventIds": []
+ },
+ "progress": [],
+ "ledger": [],
+ "cursor": {
+  "lastSequence": 0,
+  "eventIds": []
+ }
+}

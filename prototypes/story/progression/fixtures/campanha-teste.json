@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 2,
+  "id": "campanha-teste",
+  "flags": ["ponte-liberada", "sino-tocou", "horta-viva"],
+  "chapters": [
+    {"id": "capitulo-um", "title": "Capítulo de teste 1", "requires": {"quests": [], "flags": []}},
+    {"id": "capitulo-dois", "title": "Capítulo de teste 2", "requires": {"quests": [], "flags": ["ponte-liberada"]}}
+  ],
+  "quests": [
+    {
+      "id": "principal-um", "revision": 1, "kind": "main", "chapterId": "capitulo-um", "title": "Principal de teste 1",
+      "requires": {"quests": [], "flags": []}, "repeatPolicy": "once",
+      "accept": {"targetId": "npc-guia", "mapId": "praca-teste"},
+      "steps": [
+        {"id": "ouvir", "type": "dialogue", "targets": ["npc-guia"], "mapId": "praca-teste", "requires": [], "text": "Ouvir o pedido"},
+        {"id": "achar-corda", "type": "collect", "targets": ["corda-velha", "cipo-firme"], "mapId": "mata-teste", "requires": ["ouvir"], "text": "Achar algo que segure a ponte"},
+        {"id": "olhar-ponte", "type": "inspect", "targets": ["ponte-caida"], "mapId": "rio-teste", "requires": ["ouvir"], "text": "Ver o estrago da ponte"},
+        {"id": "consertar", "type": "interact", "targets": ["ponte-caida"], "mapId": "rio-teste", "requires": ["achar-corda", "olhar-ponte"], "text": "Consertar a ponte"}
+      ],
+      "claim": {"targetId": "npc-guia", "mapId": "praca-teste"},
+      "rewards": [{"id": "premio-ponte", "kind": "decorationUnlock", "itemId": "placa-da-ponte", "grant": "once"}],
+      "setsFlags": ["ponte-liberada"]
+    },
+    {
+      "id": "principal-dois", "revision": 1, "kind": "main", "chapterId": "capitulo-dois", "title": "Principal de teste 2",
+      "requires": {"quests": ["principal-um"], "flags": []}, "repeatPolicy": "once",
+      "accept": {"targetId": "npc-sineiro", "mapId": "torre-teste"},
+      "steps": [
+        {"id": "subir", "type": "interact", "targets": ["escada-torre"], "mapId": "torre-teste", "requires": [], "text": "Abrir a escada da torre"},
+        {"id": "tocar-sino", "type": "interact", "targets": ["sino-antigo"], "mapId": "torre-teste", "requires": ["subir"], "text": "Tocar o sino"}
+      ],
+      "claim": {"targetId": "npc-sineiro", "mapId": "torre-teste"},
+      "rewards": [{"id": "premio-sino", "kind": "decorationUnlock", "itemId": "sino-pequeno", "grant": "once"}],
+      "setsFlags": ["sino-tocou"]
+    },
+    {
+      "id": "ilha-farol", "revision": 1, "kind": "side", "chapterId": null, "title": "O Farol Adormecido",
+      "requires": {"quests": [], "flags": []}, "repeatPolicy": "once",
+      "accept": {"targetId": "npc-pescador", "mapId": "vila-mares"},
+      "steps": [
+        {"id": "pista", "type": "dialogue", "targets": ["npc-pescador"], "mapId": "vila-mares", "requires": [], "text": "Ouvir o pescador"},
+        {"id": "peca-a", "type": "inspect", "targets": ["caixa-praia"], "mapId": "costa-piscinas", "requires": ["pista"], "text": "Procurar uma peça na praia"},
+        {"id": "peca-b", "type": "collect", "targets": ["componente-litoral", "componente-dive"], "mapId": "costa-piscinas", "requires": ["pista"], "text": "Encontrar a outra peça"},
+        {"id": "restaurar", "type": "interact", "targets": ["mecanismo-farol"], "mapId": "farol-interior", "requires": ["peca-a", "peca-b"], "text": "Consertar o mecanismo"},
+        {"id": "relato", "type": "dialogue", "targets": ["npc-pesquisador"], "mapId": "observatorio-mare", "requires": ["restaurar"], "text": "Contar ao pesquisador"}
+      ],
+      "claim": {"targetId": "npc-pesquisador", "mapId": "observatorio-mare"},
+      "rewards": [{"id": "recompensa-farol-v1", "kind": "decorationUnlock", "itemId": "luminaria-maritima", "grant": "once"}],
+      "setsFlags": []
+    },
+    {
+      "id": "lateral-horta", "revision": 1, "kind": "side", "chapterId": null, "title": "Secundária de teste: horta",
+      "requires": {"quests": [], "flags": []}, "repeatPolicy": "once",
+      "accept": {"targetId": "npc-jardineira", "mapId": "horta-teste"},
+      "steps": [
+        {"id": "sementes", "type": "collect", "targets": ["saco-sementes"], "mapId": "mata-teste", "requires": [], "text": "Trazer sementes"},
+        {"id": "plantar", "type": "interact", "targets": ["canteiro-vazio"], "mapId": "horta-teste", "requires": ["sementes"], "text": "Plantar no canteiro"}
+      ],
+      "claim": {"targetId": "npc-jardineira", "mapId": "horta-teste"},
+      "rewards": [{"id": "premio-horta", "kind": "decorationUnlock", "itemId": "vaso-florido", "grant": "once"}],
+      "setsFlags": ["horta-viva"]
+    },
+    {
+      "id": "lateral-eco", "revision": 1, "kind": "side", "chapterId": "capitulo-dois", "title": "Secundária de teste: eco do sino",
+      "requires": {"quests": [], "flags": ["sino-tocou", "horta-viva"]}, "repeatPolicy": "once",
+      "accept": {"targetId": "npc-crianca", "mapId": "praca-teste"},
+      "steps": [{"id": "escutar", "type": "inspect", "targets": ["poco-fundo"], "mapId": "praca-teste", "requires": [], "text": "Escutar o poço"}],
+      "claim": {"targetId": "npc-crianca", "mapId": "praca-teste"},
+      "rewards": [],
+      "setsFlags": []
+    },
+    {
+      "id": "lateral-ronda", "revision": 1, "kind": "side", "chapterId": null, "title": "Secundária repetível de teste: ronda",
+      "requires": {"quests": [], "flags": []}, "repeatPolicy": "repeatable",
+      "accept": {"targetId": "npc-guarda", "mapId": "praca-teste"},
+      "steps": [{"id": "lampiao", "type": "interact", "targets": ["lampiao-rua"], "mapId": "praca-teste", "requires": [], "text": "Acender o lampião"}],
+      "claim": {"targetId": "npc-guarda", "mapId": "praca-teste"},
+      "rewards": [
+        {"id": "premio-ronda", "kind": "decorationUnlock", "itemId": "lampiao-decorativo", "grant": "once"},
+        {"id": "lembranca-ronda", "kind": "souvenir", "itemId": "fosforo-guardado", "grant": "perRun"}
+      ],
+      "setsFlags": []
+    }
+  ]
+}
