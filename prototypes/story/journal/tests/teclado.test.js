@@ -44,12 +44,11 @@ test('a D03 continua sendo o único cartão do objetivo fora do painel', async (
 test('abrir e fechar avisam uma vez, e o foco volta para quem abriu', async () => {
   const s = await abre(); s.ui.close(); const b = s.doc.createElement('button'); s.doc.body.appendChild(b); b.focus(); s.aberturas.length = 0;
   s.ui.open(); s.ui.open(); s.um('.jq-veu').click(); s.ui.close(); assert.deepEqual(s.aberturas, [{open: true, reason: 'player'}, {open: false, reason: 'player'}]); assert(s.doc.activeElement === b);
-  s.ui.toggle(); await s.toca('×'); assert.equal(s.ui.isOpen(), false);
+  s.ui.toggle(); await s.toca('Fechar'); assert.equal(s.ui.isOpen(), false);
 });
 
-test('no celular, tocar na missão aberta fecha só ela', async () => {
-  const s = await abre({largo: false}); await s.toca('A ponte caída'); assert.equal(s.todos('.aberta').length, 0); assert.deepEqual(s.botoes(), []); await s.toca('O sino que ficou mudo'); assert.equal(s.todos('.aberta').length, 1);
-  const pc = await abre(); await pc.toca('A ponte caída'); assert.equal(pc.todos('.aberta').length, 1, 'no computador o lado direito nunca fica vazio');
+test('tocar de novo na missão aberta não a fecha: a parte de cima nunca fica vazia', async () => {
+  const s = await abre(); await s.toca('A ponte caída'); assert.equal(s.todos('.aberta').length, 1); assert.deepEqual(s.alvo(), ['Achar a corda no deque', 'Lago']);
 });
 
 test('monta uma vez por elemento, desmonta limpo e monta de novo', () => {

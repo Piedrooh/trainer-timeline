@@ -1,5 +1,5 @@
 /* Painel de missões (STORY-D, protótipo isolado).
-   mountJournalUI(root, {journal, command, places, onOpenChange?}) -> {open, close, toggle, sync, isOpen, destroy}
+   mountJournalUI(root, {journal, command, places, trainer?, onOpenChange?}) -> {open, close, toggle, sync, isOpen, destroy}
 
    Lê journal() e pede por command({type, questId, runId, session}), os dois da STORY-C. Não guarda nada, não decide
    progresso nem recompensa, e nunca mostra um pedido como feito: o que muda na tela vem do próximo journal().
@@ -27,7 +27,7 @@ const texto = (x) => (typeof x === 'string' ? x : '');
 const pode = (q, type) => Boolean(q?.can?.[type]) && !(type === 'abandon' && q.rewardClaimable);
 const lista = (x) => (Array.isArray(x) ? x : []);
 
-export function mountJournalUI(root, {journal, command, places = {}, onOpenChange, report, now = () => performance.now()} = {}) {
+export function mountJournalUI(root, {journal, command, places = {}, trainer = '', onOpenChange, report, now = () => performance.now()} = {}) {
   if (!root || root.nodeType !== 1) throw new TypeError('mountJournalUI: root precisa ser um elemento');
   if (typeof journal !== 'function' || typeof command !== 'function') throw new TypeError('mountJournalUI: journal e command precisam ser funções');
   if (root.dataset.storyJournal !== undefined) throw new Error('mountJournalUI: já existe um painel montado neste elemento');
@@ -50,10 +50,11 @@ export function mountJournalUI(root, {journal, command, places = {}, onOpenChang
   const veu = el('div', 'jq-veu', caixa);
   const painel = el('section', 'jq-painel', caixa, {role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': id('titulo')});
   const topo = el('header', 'jq-topo', painel);
-  diz(el('h2', 'jq-titulo', topo, {id: id('titulo')}), 'Missões');
+  diz(el('h2', 'jq-leitor', topo, {id: id('titulo')}), 'Missões');
   const abas = el('div', 'jq-abas', topo, {role: 'tablist', 'aria-labelledby': id('titulo')});
-  const fecha = diz(el('button', 'jq-x', topo, {'aria-label': 'Fechar'}), '×');
-  const corpo = el('div', 'jq-corpo', painel, {role: 'tabpanel', id: id('corpo')});
+  const palco = el('div', 'jq-palco', painel, {role: 'tabpanel', id: id('palco')});
+  const det = el('section', 'jq-det', palco, {id: id('det'), role: 'group'}), corpo = el('div', 'jq-corpo', palco);
+  const fecha = el('button', 'jq-x', painel); diz(el('span', 'jq-leitor', fecha), 'Fechar');
   const aviso = el('div', 'jq-aviso', painel, {role: 'status'});
   root.appendChild(caixa);
 
@@ -107,16 +108,17 @@ export function mountJournalUI(root, {journal, command, places = {}, onOpenChang
     abas.textContent = '';
     for (const a of ABAS) {
       const on = a.id === aba, n = visto[a.id].filter((q) => grupoDe(q) === GRUPOS[0]).length;
-      const b = botao('aba-' + a.id, 'jq-aba', abas, () => vaiPara(a.id), {role: 'tab', 'aria-selected': String(on), 'aria-controls': id('corpo'), id: id('aba-' + a.id)});
+      const b = botao('aba-' + a.id, 'jq-aba', abas, () => vaiPara(a.id), {role: 'tab', 'aria-selected': String(on), 'aria-controls': id('palco'), id: id('aba-' + a.id)});
       b.tabIndex = on ? 0 : -1;
       diz(el('span', '', b), a.nome);
       if (n) { diz(el('b', '', b, {'aria-hidden': 'true'}), String(n)); diz(el('span', 'jq-leitor', b), ', ' + n + ' em andamento'); }
     }
-    corpo.setAttribute('aria-labelledby', id('aba-' + aba));
-    corpo.textContent = '';
+    palco.setAttribute('aria-labelledby', id('aba-' + aba));
+    caixa.classList.toggle('side', aba === 'side');
+    det.textContent = corpo.textContent = '';
     const linhas = visto[aba];
     caixa.classList.toggle('sem-lista', visto.fora || !linhas.length);
-    caixa.classList.toggle('sem-nada', visto.fora || !ABAS.some((x) => visto[x.id].length));
+    desenhaMissao(visto.fora ? null : linhas.find((q) => q.questId === aberta) ?? null);
     if (visto.fora) diz(el('p', 'jq-vazio', corpo), 'Missões indisponíveis agora.');
     else if (!linhas.length) diz(el('p', 'jq-vazio', corpo), ABAS.find((a) => a.id === aba).vazia);
     else for (const g of GRUPOS) {
@@ -133,73 +135,83 @@ export function mountJournalUI(root, {journal, command, places = {}, onOpenChang
   }
 
   function desenhaLinha(q, ul) {
-    const on = q.questId === aberta, {nome, onde} = objetivo(q), passos = lista(q.steps), feitos = passos.filter((s) => FEITO.has(s.status)).length;
-    const li = el('li', 'jq-item' + (on ? ' aberta' : '') + (q.selected ? ' seguida' : ''), ul), det = id('det-' + q.questId);
-    const b = botao('quest-' + q.questId, 'jq-linha', li, () => abreMissao(on && !largo() ? null : q.questId), {'aria-expanded': String(on), 'aria-controls': det});
+    const on = q.questId === aberta, {onde} = objetivo(q), passos = lista(q.steps), feitos = passos.filter((s) => FEITO.has(s.status)).length;
+    const li = el('li', 'jq-item' + (on ? ' aberta' : ''), ul);
+    const b = botao('quest-' + q.questId, 'jq-linha', li, () => abreMissao(q.questId), {'aria-controls': id('det'), ...(on && {'aria-current': 'true'})});
     const foto = el('span', 'jq-foto', b, {'aria-hidden': 'true'});
     if (onde?.thumb) foto.style.backgroundImage = 'url("' + onde.thumb + '")';
     const meio = el('span', 'jq-meio', b);
     diz(el('strong', '', meio), texto(q.title));
-    const sub = el('span', 'jq-sub', meio);
-    if (onde) diz(el('span', 'jq-onde', sub), onde.name);
-    if (q.status === 'completed') { if (q.completions > 1) diz(el('span', '', sub), q.completions + ' vezes'); }
-    else {
-      const pips = el('span', 'jq-pips', sub, {'aria-hidden': 'true'});
+    if (onde || q.completions > 1) {
+      const sub = el('span', 'jq-sub', meio);
+      if (onde) diz(el('span', '', sub), onde.name);
+      if (q.completions > 1) diz(el('span', '', sub), q.completions + ' vezes');
+    }
+    if (q.status !== 'completed') {
+      const pips = el('span', 'jq-pips', b, {'aria-hidden': 'true'});
       for (const s of passos) el('i', FEITO.has(s.status) ? 'f' : AGORA.has(s.status) ? 'a' : '', pips);
-      diz(el('span', 'jq-leitor', sub), ' ' + feitos + ' de ' + passos.length + ' etapas');
+      diz(el('span', 'jq-leitor', b), ' ' + feitos + ' de ' + passos.length + ' etapas');
     }
     if (q.selected) diz(el('span', 'jq-leitor', el('span', 'jq-estrela', b)), 'acompanhando');
-    if (on) desenhaDetalhe(q, el('div', 'jq-det', li, {id: det, role: 'group', 'aria-label': texto(q.title)}), nome, onde);
   }
 
-  function desenhaDetalhe(q, det, nome, onde) {
-    const cena = el('div', 'jq-cena', det);
-    if (onde?.scene) { cena.style.backgroundImage = 'url("' + onde.scene + '")'; if (onde.at) cena.style.backgroundPosition = onde.at; }
-    if (q.selected) diz(el('span', 'jq-selo', cena), 'Acompanhando');
-    const alvo = el('div', 'jq-alvo', cena);
-    diz(el('strong', '', alvo), nome);
-    if (onde) diz(el('span', '', alvo), onde.name);
+  /* A missão escolhida: a janela redonda do lugar com os botões em volta, e o cartão com as etapas. Sem missão, só a janela vazia. */
+  function desenhaMissao(q) {
+    const {nome, onde} = q ? objetivo(q) : {}, passos = lista(q?.steps), palcoDele = el('div', 'jq-heroi', det);
+    det.setAttribute('aria-label', q ? texto(q.title) : 'Nenhuma missão');
+    const cena = el('div', 'jq-cena', palcoDele, {'aria-hidden': 'true'}), chao = el('i', 'jq-chao', cena);
+    if (onde?.scene) { chao.style.backgroundImage = 'url("' + onde.scene + '")'; if (onde.at) chao.style.backgroundPosition = onde.at; }
+    if (trainer) el('i', 'jq-eu', cena).style.backgroundImage = 'url("' + trainer + '")';
+    if (!q) return;
+    if (onde) diz(el('span', 'jq-onde', palcoDele), onde.name);
+    if (passos.length) {
+      const feitos = passos.filter((s) => FEITO.has(s.status)).length, anel = el('div', 'jq-anel', palcoDele, {'aria-hidden': 'true'});
+      const roda = el('b', '', anel); roda.style.setProperty('--feito', Math.round(feitos / passos.length * 100) + '%');
+      diz(el('span', '', roda), String(feitos)); diz(el('small', '', roda), '/' + passos.length); diz(el('span', '', anel), 'Etapas');
+    }
 
-    const meio = el('div', 'jq-passos-caixa', det), cap = q.chapterId && visto.chapters.find((c) => c.id === q.chapterId && c.status !== 'locked');
-    const nomes = el('div', 'jq-nomes', meio);
-    if (cap) diz(el('span', 'jq-cap', nomes), texto(cap.title));
-    diz(el('h4', 'jq-nome', nomes), texto(q.title));
-    const ol = el('ol', 'jq-passos', meio);
-    for (const s of lista(q.steps)) {
+    const cartao = el('div', 'jq-cartao', det), barra = el('header', 'jq-barra', cartao), dentro = el('div', 'jq-dentro', cartao);
+    const cap = q.chapterId && visto.chapters.find((c) => c.id === q.chapterId && c.status !== 'locked');
+    diz(el('h3', 'jq-nome', barra), texto(q.title));
+    if (cap) diz(el('span', 'jq-cap', barra), texto(cap.title));
+    if (certeza?.questId === q.questId) {
+      const pe = el('div', 'jq-certeza', dentro);
+      diz(el('p', '', pe, {id: id('certeza')}), 'Abandonar? As etapas feitas se perdem.');
+      diz(botao('sim-' + q.questId, 'jq-bt perigo', pe, () => { if (now() - certeza.em >= FIRME_MS) pede('abandon', q.questId); }, {'aria-describedby': id('certeza')}), 'Abandonar');
+      diz(botao('fica', 'jq-bt fica', pe, () => { certeza = null; desenha('abandon-' + q.questId); }), 'Ficar');
+      return;
+    }
+    const ol = el('ol', 'jq-passos', dentro);
+    let alvo = null;
+    for (const s of passos) {
       const f = FEITO.has(s.status), a = !f && AGORA.has(s.status), li = el('li', f ? 'feito' : a ? 'agora' : 'depois', ol);
       if (!f && !a) { li.setAttribute('aria-label', 'Ainda por descobrir'); continue; }
       diz(el('span', '', li), texto(s.text));
       const mapa = lugar(mapaDa(q, s.id));
-      if (mapa && mapa !== onde) diz(el('small', '', li), mapa.name);           // a da cena já está dita em cima
-      if (f) diz(el('span', 'jq-leitor', li), ' (feito)');
+      if (mapa) diz(el('small', '', li), mapa.name);
+      if (f) diz(el('span', 'jq-leitor', li), ' (feito)'); else if (!alvo) { alvo = li; li.classList.add('jq-alvo'); }
     }
-    if (q.outdated) diz(el('p', 'jq-nota', meio), 'Esta missão mudou. Abandone e aceite de novo.');
+    if (!alvo) {
+      const p = el('p', 'jq-alvo ' + (q.status === 'completed' ? 'fim' : 'premio'), dentro);
+      diz(el('span', '', p), nome); if (onde) diz(el('small', '', p), onde.name);
+    }
+    if (q.outdated) diz(el('p', 'jq-nota', dentro), 'Esta missão mudou. Abandone e aceite de novo.');
 
-    const pe = el('div', 'jq-pe', det);
-    if (certeza?.questId === q.questId) {
-      pe.classList.add('certeza');
-      diz(el('p', '', pe, {id: id('certeza')}), 'Abandonar? As etapas feitas se perdem.');
-      /* "Ficar" nasce onde estava "Abandonar": um toque dobrado cai no lado seguro */
-      diz(botao('sim-' + q.questId, 'jq-bt perigo', pe, () => { if (now() - certeza.em >= FIRME_MS) pede('abandon', q.questId); }, {'aria-describedby': id('certeza')}), 'Abandonar');
-      diz(botao('fica', 'jq-bt', pe, () => { certeza = null; desenha('abandon-' + q.questId); }), 'Ficar');
-      return;
-    }
-    const poe = (type, classe, fn = () => pede(type, q.questId)) => { const b = diz(botao(type + '-' + q.questId, 'jq-bt ' + classe, pe, fn), PEDIDOS[type]); if (ocupado) b.setAttribute('aria-disabled', 'true'); };
-    if (pode(q, 'select') && !q.selected) poe('select', 'forte');
-    if (pode(q, 'resume')) poe('resume', 'forte');
-    if (pode(q, 'pause')) poe('pause', '');
-    if (pode(q, 'abandon')) poe('abandon', 'leve', () => { if (!ocupado) { certeza = {questId: q.questId, runId: q.runId, em: now()}; desenha('fica'); } });
-    if (!pe.children.length) pe.remove();
+    if (q.selected) diz(el('span', 'jq-selo', palcoDele), 'Acompanhando');
+    const poe = (type, fn = () => pede(type, q.questId)) => { const b = diz(botao(type + '-' + q.questId, 'jq-bt redondo ' + type, palcoDele, fn), PEDIDOS[type]); if (ocupado) b.setAttribute('aria-disabled', 'true'); };
+    if (pode(q, 'select') && !q.selected) poe('select');
+    if (pode(q, 'resume')) poe('resume');
+    if (pode(q, 'pause')) poe('pause');
+    if (pode(q, 'abandon')) poe('abandon', () => { if (!ocupado) { certeza = {questId: q.questId, runId: q.runId, em: now()}; desenha('fica'); } });
   }
 
   /* ---------- navegar ---------- */
-  const largo = () => Boolean(win.matchMedia?.('(min-width:701px)').matches);
   function mostra() { const li = botoes.get('quest-' + aberta)?.parentNode; li?.scrollIntoView?.({block: 'nearest'}); }
   function vaiPara(kind) {
     if (kind !== aba) { aba = kind; aberta = primeira(kind); certeza = null; corpo.scrollTop = 0; }
     desenha('aba-' + aba);
   }
-  function abreMissao(questId, chave = 'quest-' + (questId ?? aberta)) { aberta = questId; certeza = null; desenha(chave); mostra(); }
+  function abreMissao(questId) { aberta = questId; certeza = null; desenha('quest-' + questId); mostra(); }
 
   function avisa(t) {
     win.clearTimeout(avisoRelogio); aviso.textContent = t; aviso.classList.toggle('vendo', Boolean(t));
@@ -256,7 +268,7 @@ export function mountJournalUI(root, {journal, command, places = {}, onOpenChang
     if (!aberto) return;
     const dentro = painel.contains(doc.activeElement);
     aberto = ocupado = false; pedido++; geracao++; visto = marca = aberta = certeza = null;
-    caixa.hidden = true; abas.textContent = corpo.textContent = ''; botoes.clear(); avisa('');
+    caixa.hidden = true; abas.textContent = det.textContent = corpo.textContent = ''; botoes.clear(); avisa('');
     const f = voltaFoco; voltaFoco = null;
     if (dentro && f?.isConnected && f !== doc.body) f.focus({preventScroll: true}); else if (dentro) doc.activeElement.blur?.();
     conta(reason);

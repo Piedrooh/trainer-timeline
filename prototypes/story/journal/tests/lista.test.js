@@ -9,8 +9,8 @@ test('abre na missão acompanhada, com objetivo, região, etapas e capítulo', a
   assert.deepEqual(s.linhas(), ['A ponte caída', 'O sino que ficou mudo']);
   assert.deepEqual(s.alvo(), ['Achar a corda no deque', 'Lago']);
   assert.equal(s.um('.jq-selo').textContent, 'Acompanhando'); assert.equal(s.um('.jq-cap').textContent, 'Capítulo 1');
-  assert.deepEqual(s.passos().map((li) => li.className), ['feito', 'feito', 'agora', 'depois']);
-  assert.deepEqual(s.passos().map((li) => li.querySelector('small')?.textContent ?? null), ['Campo', 'Floresta', null, null], 'a região da cena não se repete');
+  assert.deepEqual(s.passos().map((li) => li.className), ['feito', 'feito', 'agora jq-alvo', 'depois']);
+  assert.deepEqual(s.passos().map((li) => li.querySelector('small')?.textContent ?? null), ['Campo', 'Floresta', 'Lago', null]);
   assert.match(s.um('.jq-linha').textContent, /2 de 4 etapas/);
 });
 
@@ -47,11 +47,18 @@ test('vazio e indisponível dizem isso, sem botão', async () => {
   assert.equal(fora.corpo(), 'Missões indisponíveis agora.'); assert.deepEqual(fora.botoes(), []);
 });
 
-test('a folha só encolhe quando não há missão em nenhuma das abas', () => {
-  const encolhe = (s) => /\bsem-nada\b/.test(s.um('.jq').className);
-  const so = solto(diario([], [linha('a')]));
-  for (const aba of ['História', 'Side Quests']) { so.acha(aba).click(); assert.equal(encolhe(so), false, aba); }
-  assert.equal(encolhe(solto(diario())), true); assert.equal(encolhe(solto(null)), true);
+test('cada aba tem a sua luz, e sem missão fica só a janela vazia', () => {
+  const tem = (s, c) => s.um('.jq').classList.contains(c), s = solto(diario([], [linha('a')]), {trainer: 'eu.png'});
+  s.acha('História').click(); assert.deepEqual(['side', 'sem-lista'].map((c) => tem(s, c)), [false, true]);
+  assert.equal(s.todos('.jq-cena').length, 1); assert.equal(s.todos('.jq-eu').length, 1); assert.equal(s.todos('.jq-cartao,.jq-anel,.jq-onde,.jq-bt').length, 0);
+  s.acha('Side Quests').click(); assert.deepEqual(['side', 'sem-lista'].map((c) => tem(s, c)), [true, false]); assert.equal(s.todos('.jq-cartao').length, 1);
+  assert.equal(tem(solto(null), 'sem-lista'), true);
+});
+
+test('a janela mostra o lugar da missão escolhida e quantas etapas já foram', async () => {
+  const s = await abre(), ve = () => [s.um('.jq-onde').textContent, s.um('.jq-chao').style.backgroundImage.includes('lago'), s.um('.jq-anel').textContent];
+  assert.deepEqual(ve(), ['Lago', true, '2/4Etapas']); await s.toca('O sino que ficou mudo'); assert.deepEqual(ve(), ['Montanha', false, '0/2Etapas']);
+  assert.equal(s.todos('.jq-det').length, 1); assert.equal(s.todos('.aberta').length, 1);
 });
 
 test('journal torto, vazio ou que falha vira lista indisponível', () => {

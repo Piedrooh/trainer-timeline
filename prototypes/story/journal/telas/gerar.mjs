@@ -8,7 +8,7 @@ import {tmpdir} from 'node:os';
 import {extname, join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {montar} from '../previa/montar.mjs';
-import {MAPAS} from '../previa/mapas.js';
+import {MAPAS, TREINADOR} from '../previa/mapas.js';
 
 const {JSDOM} = createRequire(import.meta.url)('jsdom');
 const aqui = fileURLToPath(new URL('.', import.meta.url)), base = mkdtempSync(join(tmpdir(), 'pokeranch-telas-'));
@@ -29,8 +29,7 @@ const fundo = (w, h) => { const f = join(base, `fundo-${w}-${h}.webp`); execFile
 
 async function quadro({w, h, toque, cenario = 'exemplo', joga, foco}) {
   const {window: win} = new JSDOM('<!doctype html><main id="jogo"></main>', {pretendToBeVisual: true}), root = win.document.getElementById('jogo');
-  win.matchMedia = (q) => ({matches: q.includes('min-width:701px') ? w >= 701 : true});
-  const s = await criaCena({pecas, root, catalog, mapas: MAPAS, cenario});
+  const s = await criaCena({pecas, root, catalog, mapas: MAPAS, cenario, trainer: TREINADOR});
   s.ui.open();
   const $ = (sel) => root.querySelector(sel), toca = async (nome) => { const b = [...root.querySelectorAll('.jq button')].find((x) => x.textContent.startsWith(nome)); b.click(); for (let i = 0; i < 8; i++) await new Promise((r) => setImmediate(r)); };
   await joga?.({s, $, toca, root, win});

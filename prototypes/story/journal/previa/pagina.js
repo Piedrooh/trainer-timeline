@@ -5,7 +5,7 @@ import {createMockWorld, roomsFor} from '../../host/mocks/world.js';
 import {mountQuestUI} from '../../../ilha/ui/quest-ui.js';
 import {createFieldInput} from '../../../ranger-field/host/src/input.js';
 import {criaCena} from './cena.js';
-import {MAPAS} from './mapas.js';
+import {MAPAS, TREINADOR} from './mapas.js';
 
 const $ = (id) => document.getElementById(id), jogo = $('jogo');
 const catalog = await (await fetch(new URL('../fixtures/campanha-exemplo.json', import.meta.url))).json();
@@ -14,7 +14,7 @@ let cena = null, solta = null, antes = performance.now();
 
 async function liga(cenario) {
   solta?.(); cena?.desmonta(); cena = null;
-  const nova = await criaCena({pecas, root: jogo, catalog, mapas: MAPAS, cenario});
+  const nova = await criaCena({pecas, root: jogo, catalog, mapas: MAPAS, cenario, trainer: TREINADOR});
   solta = nova.input.bind(window); cena = nova; window.previaMissoes = nova;
   for (const b of document.querySelectorAll('[data-cenario]')) b.setAttribute('aria-pressed', String(b.dataset.cenario === cenario));
   cena.ui.open();

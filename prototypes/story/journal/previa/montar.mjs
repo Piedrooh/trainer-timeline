@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {cpSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {MAPAS} from './mapas.js';
+import {MAPAS, TREINADOR} from './mapas.js';
 
 export const PECAS = {
   storyB: ['4ed9506b89ee3d911ae4fc08d82425a645a57875', 'prototypes/story/progression', ['index.js', 'src']],
@@ -36,7 +36,7 @@ export function montar(destino) {
   const daqui = 'prototypes/story/journal/';
   for (const f of ['index.js', 'journal-ui.js', 'journal-ui.css', 'places.js', 'fixtures/campanha-exemplo.json', 'previa/cena.js', 'previa/mapas.js', 'previa/pagina.js']) copia(daqui + f);
   for (const m of Object.values(MAPAS)) { copia(m.thumb); copia(m.scene); }
-  for (const f of ['img/reserva/fx/at-icones-97c0f6d6.webp', 'img/reserva/mundo-0211c818.webp', ...[500, 700, 800].map((w) => `fonts/m-plus-rounded-1c-latin-${w}-normal.woff2`)]) copia(f);
+  for (const f of [TREINADOR, 'img/reserva/fx/at-icones-97c0f6d6.webp', 'img/reserva/mundo-0211c818.webp', ...[500, 700, 800].map((w) => `fonts/m-plus-rounded-1c-latin-${w}-normal.woff2`)]) copia(f);
   writeFileSync(join(destino, 'index.html'), readFileSync(join(aqui, 'index.html')));
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) { montar(process.argv[2] ?? '/tmp/previa-missoes'); console.log('pronto: ' + (process.argv[2] ?? '/tmp/previa-missoes')); }

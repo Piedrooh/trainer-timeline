@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 import {mountJournalUI} from '../index.js';
 import {pecasPara} from '../previa/montar.mjs';
 import {criaCena} from '../previa/cena.js';
-import {MAPAS} from '../previa/mapas.js';
+import {MAPAS, TREINADOR} from '../previa/mapas.js';
 
 const base = mkdtempSync(join(tmpdir(), 'pokeranch-story-d-'));
 process.on('exit', () => rmSync(base, {recursive: true, force: true}));
@@ -23,7 +23,7 @@ export const respira = async () => { for (let i = 0; i < 8; i++) await new Promi
 function tela(pg) {
   const todos = (sel) => [...pg.root.querySelectorAll(sel)];
   const t = {
-    todos, um: (sel) => todos(sel)[0] ?? null, corpo: () => t.um('.jq-corpo').textContent,
+    todos, um: (sel) => todos(sel)[0] ?? null, corpo: () => t.um('.jq-palco').textContent,
     abas: () => todos('.jq-aba').map((b) => b.textContent), grupos: () => todos('.jq-grupo').map((e) => e.textContent),
     linhas: () => todos('.jq-linha').map((b) => b.querySelector('strong').textContent),
     botoes: () => todos('.jq-bt').map((b) => b.textContent), passos: () => todos('.jq-passos').flatMap((ol) => ol.children.length ? [...ol.children] : []),
@@ -36,9 +36,8 @@ function tela(pg) {
 }
 /* relógio de mão: `s.hora` anda com s.passa(ms) */
 export async function abre(opcoes = {}) {
-  const pg = dom.page(), {largo = true, ...resto} = opcoes; let hora = 1000;
-  pg.win.matchMedia = (q) => ({matches: q.includes('min-width') ? largo : true});
-  const s = await criaCena({pecas, root: pg.root, catalog: CATALOGO, mapas: MAPAS, now: () => hora, ...resto});
+  const pg = dom.page(); let hora = 1000;
+  const s = await criaCena({pecas, root: pg.root, catalog: CATALOGO, mapas: MAPAS, now: () => hora, trainer: TREINADOR, ...opcoes});
   s.input.bind(pg.win);
   Object.assign(s, pg, tela(pg), {passa(ms) { hora += ms; pg.pass(ms); }, missao: (id) => { const j = s.host.journal(); return [...j.main, ...j.side].find((q) => q.questId === id); }, quadros(n = 1) { for (let i = 0; i < n; i++) { s.host.tick(1 / 60); s.ui.sync(); } }});
   s.ui.open();
