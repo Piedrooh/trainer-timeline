@@ -1,0 +1,1341 @@
+{
+ "about": "Synthetic scenarios for FABLE-REVIEW-07 (action combat: warnings, dodging, boss phases, team play). Every number is invented for the test; none comes from a game. Ticks are 1/60 s. Damage values are inputs: the model has no damage formula.",
+ "scenarios": [
+  {
+   "id": "R01 every attack is announced before it can hit",
+   "ticks": 600,
+   "seed": 1,
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 1000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "slam": {
+      "warning": 30,
+      "active": 10,
+      "rest": 30,
+      "damage": 5,
+      "aim": "player",
+      "shape": {
+       "type": "circle",
+       "radius": 24
+      }
+     }
+    }
+   },
+   "players": [
+    {
+     "pos": [
+      240,
+      120
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay"
+    }
+   ],
+   "expect": {
+    "telegraphs_min": 8,
+    "hits_min": 8,
+    "minLead_eq": 30
+   }
+  },
+  {
+   "id": "R02 moving out during the warning avoids the hit",
+   "ticks": 600,
+   "seed": 1,
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 1000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "slam": {
+      "warning": 30,
+      "active": 10,
+      "rest": 30,
+      "damage": 5,
+      "aim": "player",
+      "shape": {
+       "type": "circle",
+       "radius": 24
+      }
+     }
+    }
+   },
+   "players": [
+    {
+     "pos": [
+      240,
+      120
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "flee",
+     "react": 6
+    }
+   ],
+   "expect": {
+    "telegraphs_min": 8,
+    "hits_eq": 0
+   }
+  },
+  {
+   "id": "R03 a reaction slower than the warning allows is hit",
+   "ticks": 600,
+   "seed": 1,
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 1000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "slam": {
+      "warning": 30,
+      "active": 10,
+      "rest": 30,
+      "damage": 5,
+      "aim": "player",
+      "shape": {
+       "type": "circle",
+       "radius": 24
+      }
+     }
+    }
+   },
+   "players": [
+    {
+     "pos": [
+      240,
+      120
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "flee",
+     "react": 24
+    }
+   ],
+   "expect": {
+    "hits_min": 8,
+    "minLead_eq": 30
+   }
+  },
+  {
+   "id": "R04 a player who is not exposed cannot be hit",
+   "ticks": 600,
+   "seed": 1,
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 1000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "slam": {
+      "warning": 30,
+      "active": 10,
+      "rest": 30,
+      "damage": 5,
+      "aim": "player",
+      "shape": {
+       "type": "circle",
+       "radius": 24
+      }
+     }
+    }
+   },
+   "players": [
+    {
+     "pos": [
+      240,
+      120
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "lift",
+     "react": 10
+    }
+   ],
+   "expect": {
+    "telegraphs_min": 8,
+    "hits_eq": 0,
+    "unexposedTicks_min": 200
+   }
+  },
+  {
+   "id": "R05 body contact interrupts without damage, an attack hit interrupts and damages",
+   "ticks": 300,
+   "seed": 1,
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 1000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "slam": {
+      "warning": 30,
+      "active": 10,
+      "rest": 30,
+      "damage": 5,
+      "aim": "fixed",
+      "shape": {
+       "type": "circle",
+       "radius": 24
+      },
+      "aimAt": [
+       60,
+       200
+      ]
+     }
+    }
+   },
+   "players": [
+    {
+     "pos": [
+      170,
+      120
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay"
+    },
+    {
+     "pos": [
+      60,
+      200
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay"
+    }
+   ],
+   "expect": {
+    "contactFlags_eq": [
+     1,
+     0
+    ],
+    "hitFlags_eq": [
+     0,
+     1
+    ],
+    "damage_eq": [
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "id": "R06 the hit area is small while it appears and full once established",
+   "ticks": 80,
+   "seed": 1,
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 1000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "burst": {
+      "warning": 30,
+      "active": 12,
+      "rest": 60,
+      "damage": 5,
+      "aim": "fixed",
+      "aimAt": [
+       60,
+       200
+      ],
+      "shape": {
+       "type": "circle",
+       "radius": 32,
+       "appearRadius": 8,
+       "appearTicks": 6
+      }
+     }
+    }
+   },
+   "players": [
+    {
+     "pos": [
+      64,
+      200
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay"
+    },
+    {
+     "pos": [
+      80,
+      200
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay"
+    },
+    {
+     "pos": [
+      110,
+      200
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay"
+    }
+   ],
+   "expect": {
+    "firstHitOffset_eq": [
+     0,
+     6,
+     null
+    ],
+    "hitFlags_eq": [
+     1,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "R07 a line attack is tested as a capsule",
+   "ticks": 80,
+   "seed": 1,
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 1000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "beam": {
+      "warning": 30,
+      "active": 10,
+      "rest": 60,
+      "damage": 5,
+      "aim": "fixed",
+      "aimAt": [
+       260,
+       120
+      ],
+      "shape": {
+       "type": "capsule",
+       "length": 120,
+       "width": 8
+      }
+     }
+    }
+   },
+   "players": [
+    {
+     "pos": [
+      240,
+      120
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay"
+    },
+    {
+     "pos": [
+      240,
+      140
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay"
+    },
+    {
+     "pos": [
+      300,
+      120
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay"
+    }
+   ],
+   "expect": {
+    "hitFlags_eq": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "R08 boss phases follow the remaining percentage",
+   "ticks": 900,
+   "seed": 1,
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 1000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "slam": {
+      "warning": 30,
+      "active": 10,
+      "rest": 30,
+      "damage": 5,
+      "aim": "fixed",
+      "shape": {
+       "type": "circle",
+       "radius": 24
+      },
+      "aimAt": [
+       40,
+       40
+      ]
+     }
+    }
+   },
+   "players": [
+    {
+     "pos": [
+      240,
+      120
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay",
+     "dps": 2
+    }
+   ],
+   "expect": {
+    "phaseSeq_eq": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "outcome_eq": "win",
+    "hits_eq": 0
+   }
+  },
+  {
+   "id": "R09 a gate stops the gauge and raises a guard",
+   "ticks": 900,
+   "seed": 1,
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 1000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "slam": {
+      "warning": 30,
+      "active": 10,
+      "rest": 30,
+      "damage": 5,
+      "aim": "fixed",
+      "shape": {
+       "type": "circle",
+       "radius": 24
+      },
+      "aimAt": [
+       40,
+       40
+      ]
+     }
+    },
+    "gates": [
+     50
+    ],
+    "guardMax": 60
+   },
+   "players": [
+    {
+     "pos": [
+      240,
+      120
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay",
+     "dps": 4
+    }
+   ],
+   "expect": {
+    "gateEvents_eq": 1,
+    "gaugeAtGate_eq": [
+     500
+    ],
+    "guardTicks_eq": [
+     60
+    ],
+    "outcome_eq": "win"
+   }
+  },
+  {
+   "id": "R10 recovery can lower the phase but never re-arms a gate",
+   "ticks": 1500,
+   "seed": 1,
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 1000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "slam": {
+      "warning": 30,
+      "active": 10,
+      "rest": 30,
+      "damage": 5,
+      "aim": "fixed",
+      "shape": {
+       "type": "circle",
+       "radius": 24
+      },
+      "aimAt": [
+       40,
+       40
+      ]
+     }
+    },
+    "gates": [
+     60
+    ],
+    "guardMax": 10,
+    "recover": {
+     "delay": 60,
+     "every": 6,
+     "step": 20
+    }
+   },
+   "players": [
+    {
+     "pos": [
+      240,
+      120
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay",
+     "dps": 4,
+     "attackUntil": 125
+    },
+    {
+     "pos": [
+      240,
+      140
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay",
+     "dps": 4,
+     "attackFrom": 400
+    }
+   ],
+   "expect": {
+    "gateEvents_eq": 1,
+    "phaseSeq_eq": [
+     0,
+     1,
+     2,
+     1,
+     0,
+     1,
+     2,
+     3
+    ],
+    "outcome_eq": "win"
+   }
+  },
+  {
+   "id": "R11 each phase has its own moves",
+   "ticks": 900,
+   "seed": 1,
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 1000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "slam": {
+      "warning": 30,
+      "active": 10,
+      "rest": 30,
+      "damage": 5,
+      "aim": "fixed",
+      "shape": {
+       "type": "circle",
+       "radius": 24
+      },
+      "aimAt": [
+       40,
+       40
+      ]
+     },
+     "sweep": {
+      "warning": 45,
+      "active": 10,
+      "rest": 30,
+      "damage": 5,
+      "aim": "fixed",
+      "shape": {
+       "type": "circle",
+       "radius": 24
+      },
+      "aimAt": [
+       40,
+       40
+      ]
+     }
+    },
+    "phaseSkills": {
+     "0": [
+      "slam"
+     ],
+     "1": [
+      "slam"
+     ],
+     "2": [
+      "sweep"
+     ],
+     "3": [
+      "sweep",
+      "slam"
+     ]
+    }
+   },
+   "players": [
+    {
+     "pos": [
+      240,
+      120
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay",
+     "dps": 2
+    }
+   ],
+   "expect": {
+    "usedInPhase0_eq": [
+     "slam"
+    ],
+    "firstPhase.sweep_eq": 2,
+    "outcome_eq": "win"
+   }
+  },
+  {
+   "id": "R12 targets are drawn among the players in play",
+   "ticks": 16800,
+   "seed": 5,
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 1000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "slam": {
+      "warning": 30,
+      "active": 10,
+      "rest": 30,
+      "damage": 0,
+      "aim": "player",
+      "shape": {
+       "type": "circle",
+       "radius": 24
+      }
+     }
+    }
+   },
+   "players": [
+    {
+     "pos": [
+      60,
+      60
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay"
+    },
+    {
+     "pos": [
+      260,
+      60
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay"
+    },
+    {
+     "pos": [
+      60,
+      200
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay"
+    },
+    {
+     "pos": [
+      260,
+      200
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay",
+     "exposed": false
+    }
+   ],
+   "expect": {
+    "targeted_eq": 240,
+    "targetedIneligible_eq": 0,
+    "targetMin_min": 60,
+    "seedChanges_eq": 1
+   }
+  },
+  {
+   "id": "R13 with nobody in play the attack still comes, untargeted",
+   "ticks": 600,
+   "seed": 1,
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 1000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "slam": {
+      "warning": 30,
+      "active": 10,
+      "rest": 30,
+      "damage": 5,
+      "aim": "player",
+      "shape": {
+       "type": "circle",
+       "radius": 24
+      }
+     }
+    }
+   },
+   "players": [
+    {
+     "pos": [
+      60,
+      60
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay",
+     "exposed": false
+    },
+    {
+     "pos": [
+      260,
+      200
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay",
+     "exposed": false
+    }
+   ],
+   "expect": {
+    "targeted_eq": 0,
+    "untargeted_min": 8,
+    "hits_eq": 0
+   }
+  },
+  {
+   "id": "R14 a team action breaks the guard quickly",
+   "ticks": 1200,
+   "seed": 1,
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 1000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "slam": {
+      "warning": 30,
+      "active": 10,
+      "rest": 30,
+      "damage": 5,
+      "aim": "fixed",
+      "shape": {
+       "type": "circle",
+       "radius": 24
+      },
+      "aimAt": [
+       40,
+       40
+      ]
+     }
+    },
+    "gates": [
+     50
+    ],
+    "guardMax": 300
+   },
+   "players": [
+    {
+     "pos": [
+      240,
+      120
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay",
+     "dps": 2
+    },
+    {
+     "pos": [
+      240,
+      140
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay",
+     "dps": 2,
+     "assistTicks": [
+      140,
+      170,
+      200
+     ],
+     "assistDamage": 100
+    }
+   ],
+   "expect": {
+    "gateEvents_eq": 1,
+    "guardTicks_max": 80,
+    "outcome_eq": "win"
+   }
+  },
+  {
+   "id": "R15 without the team action the same guard takes twice as long",
+   "ticks": 1200,
+   "seed": 1,
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 1000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "slam": {
+      "warning": 30,
+      "active": 10,
+      "rest": 30,
+      "damage": 5,
+      "aim": "fixed",
+      "shape": {
+       "type": "circle",
+       "radius": 24
+      },
+      "aimAt": [
+       40,
+       40
+      ]
+     }
+    },
+    "gates": [
+     50
+    ],
+    "guardMax": 300
+   },
+   "players": [
+    {
+     "pos": [
+      240,
+      120
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay",
+     "dps": 2
+    },
+    {
+     "pos": [
+      240,
+      140
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay",
+     "dps": 2
+    }
+   ],
+   "expect": {
+    "gateEvents_eq": 1,
+    "guardTicks_min": 150,
+    "outcome_eq": "win"
+   }
+  },
+  {
+   "id": "R16 rule 'any': one player down ends the raid for everyone",
+   "ticks": 900,
+   "seed": 3,
+   "rules": {
+    "loseRule": "any"
+   },
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 1000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "slam": {
+      "warning": 30,
+      "active": 10,
+      "rest": 30,
+      "damage": 5,
+      "aim": "player",
+      "shape": {
+       "type": "circle",
+       "radius": 24
+      }
+     }
+    }
+   },
+   "players": [
+    {
+     "pos": [
+      240,
+      120
+     ],
+     "energy": 10,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay"
+    },
+    {
+     "pos": [
+      60,
+      200
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "flee",
+     "react": 4,
+     "dps": 1
+    }
+   ],
+   "expect": {
+    "outcome_eq": "lose",
+    "hitCounts_eq": [
+     2,
+     0
+    ]
+   }
+  },
+  {
+   "id": "R17 rule 'all': the raid goes on while someone stands",
+   "ticks": 2400,
+   "seed": 3,
+   "rules": {
+    "loseRule": "all"
+   },
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 1000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "slam": {
+      "warning": 30,
+      "active": 10,
+      "rest": 30,
+      "damage": 5,
+      "aim": "player",
+      "shape": {
+       "type": "circle",
+       "radius": 24
+      }
+     }
+    }
+   },
+   "players": [
+    {
+     "pos": [
+      240,
+      120
+     ],
+     "energy": 10,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay"
+    },
+    {
+     "pos": [
+      60,
+      200
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "flee",
+     "react": 4,
+     "dps": 1
+    }
+   ],
+   "expect": {
+    "outcome_eq": "win",
+    "hitCounts_eq": [
+     2,
+     0
+    ]
+   }
+  },
+  {
+   "id": "R18 mission timer: a bonus counts once and the rank comes from the time left",
+   "ticks": 4000,
+   "seed": 1,
+   "rules": {
+    "timer": 23400,
+    "rankAt": [
+     18000,
+     10800,
+     5400
+    ],
+    "bonus": [
+     {
+      "tick": 500,
+      "id": "a",
+      "seconds": 30
+     },
+     {
+      "tick": 700,
+      "id": "a",
+      "seconds": 30
+     },
+     {
+      "tick": 900,
+      "id": "b",
+      "seconds": 30
+     }
+    ]
+   },
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 3000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "slam": {
+      "warning": 30,
+      "active": 10,
+      "rest": 30,
+      "damage": 5,
+      "aim": "fixed",
+      "shape": {
+       "type": "circle",
+       "radius": 24
+      },
+      "aimAt": [
+       40,
+       40
+      ]
+     }
+    }
+   },
+   "players": [
+    {
+     "pos": [
+      240,
+      120
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay",
+     "dps": 1
+    }
+   ],
+   "expect": {
+    "outcome_eq": "win",
+    "bonusApplied_eq": 2,
+    "timeLeft_eq": 24000,
+    "rank_eq": 0
+   }
+  },
+  {
+   "id": "R19 the timer running out ends the mission",
+   "ticks": 4000,
+   "seed": 1,
+   "rules": {
+    "timer": 600,
+    "rankAt": [
+     18000,
+     10800,
+     5400
+    ]
+   },
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 1000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "slam": {
+      "warning": 30,
+      "active": 10,
+      "rest": 30,
+      "damage": 5,
+      "aim": "fixed",
+      "shape": {
+       "type": "circle",
+       "radius": 24
+      },
+      "aimAt": [
+       40,
+       40
+      ]
+     }
+    }
+   },
+   "players": [
+    {
+     "pos": [
+      240,
+      120
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay",
+     "dps": 1
+    }
+   ],
+   "expect": {
+    "outcome_eq": "timeout",
+    "endTick_eq": 599
+   }
+  },
+  {
+   "id": "R20 same inputs, same fight",
+   "ticks": 1800,
+   "seed": 9,
+   "boss": {
+    "pos": [
+     160,
+     120
+    ],
+    "bodyRadius": 16,
+    "max": 1000,
+    "phaseTable": [
+     95,
+     70,
+     50
+    ],
+    "skills": {
+     "slam": {
+      "warning": 30,
+      "active": 10,
+      "rest": 30,
+      "damage": 5,
+      "aim": "player",
+      "shape": {
+       "type": "circle",
+       "radius": 24
+      }
+     }
+    },
+    "gates": [
+     50
+    ],
+    "guardMax": 40
+   },
+   "players": [
+    {
+     "pos": [
+      60,
+      60
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "stay",
+     "dps": 1
+    },
+    {
+     "pos": [
+      260,
+      60
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "flee",
+     "react": 8,
+     "dps": 1
+    },
+    {
+     "pos": [
+      60,
+      200
+     ],
+     "energy": 1000,
+     "speed": 2.0,
+     "radius": 4,
+     "policy": "lift",
+     "react": 12,
+     "dps": 1
+    }
+   ],
+   "expect": {
+    "replayEqual_eq": 1,
+    "seedChanges_eq": 1
+   }
+  }
+ ]
+}
