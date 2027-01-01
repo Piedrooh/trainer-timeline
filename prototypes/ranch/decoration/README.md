@@ -7,7 +7,7 @@ Não há preço, moeda, manutenção, limite de acervo nem efeito em luta, IV ou
 - **Branch:** `duet/ranch-decoration-core`
 - **Versão:** R1, com as duas falhas da revisão da R0 (`5912ca8`) corrigidas
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `@@CODE@@` (o seguinte só põe este SHA no README)
+- **Código e testes:** commit `9538165189ef647a685454e3b25a2377c1c968c5` (o seguinte só põe este SHA no README)
 - **Contrato:** seção DECOR-01 de `docs/coordination/SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md` e `CON-07B-15-RECOMPENSAS-PERSONALIZACAO.md`, na branch `coordination/pokeranch`
 - **Estudada, só leitura:** STORY-B-R1 `4ed9506b89ee3d911ae4fc08d82425a645a57875`. Nenhum código dela está aqui
 
