@@ -27,7 +27,7 @@ const calma=()=>new Promise(f=>setImmediate(f)),md5=p=>createHash('md5').update(
  // imagem que falha não impede a versão nova; a que já está guardada com o conteúdo no nome não baixa de novo
  {modo='sem-imagem';const U=monta(rede);await U.instala();modo='';pedidos.length=0;await U.instala();assert(pedidos.some(p=>/piedro-land-/.test(p)));pedidos.length=0;await U.instala();assert(!pedidos.some(p=>/piedro-land-/.test(p)),'baixou de novo');assert(pedidos.some(p=>/piedro\.png/.test(p)));}
  // beta: sempre da rede; sem ela, ou travada por 6 segundos, a página "Sem internet"
- modo='';assert.match((await S.pede('beta/','navigate')).t,/^novo \/tt\/beta\//);modo='fora';assert.match((await S.pede('beta/?card=a','navigate')).t,/beta-sem-internet/);
+ modo='';versao='novo';assert.match((await S.pede('beta/','navigate')).t,/^novo \/tt\/beta\//);modo='fora';assert.match((await S.pede('beta/?card=a','navigate')).t,/beta-sem-internet/);
  modo='trava';{let r=null;const p=S.pede('beta/','navigate').then(x=>{r=x;});await calma();assert.equal(r,null);const t=S.tempos.at(-1);assert.equal(t[1],6000);t[0]();await p;assert.match(r.t,/beta-sem-internet/);}modo='';
  assert.equal(S.pede('beta/app.js'),null,'o beta não passa pelo guardado');
  console.log('OK: '+refs.length+' arquivos com a marca certa, script novo com página nova, rede travada abre a guardada, imagem não segura a versão.');
