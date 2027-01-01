@@ -3161,7 +3161,7 @@ function RanchV3(profiles, options) {
   function passoRoda(W,dt){var M=MENU,h=(W.m.ch||24)*(W.m.k||1),cy=W.y-W.alt-h/2,corpo=Math.min(90,h/2*S),f=8,r=M.r,
       cx={e:(W.x-vx0)*S-f,d:(vx0+vw-W.x)*S-f,c:(cy-vy0)*S-f,b:(vy0+vh-cy)*S-f};
     /* no celular o nome da área fica sempre à mão: a roda começa embaixo dele */
-    if(MJ){if(M.alto===undefined){var na=document.querySelector('.mj-hud .mapa-btn');M.alto=na?na.getBoundingClientRect().bottom+6:f;}cx.c=Math.min(cx.c,cy*S+OY-box.scrollTop-M.alto);}
+    if(MJ){if(M.alto===undefined){var na=document.querySelector('.mj-hud .mapa-btn');M.alto=na?na.getBoundingClientRect().bottom+6:f;}cx.c=Math.min(cx.c,(cy-vy0)*S+Math.max(0,OY)-M.alto);}
     M.rt=(M.rt||0)-dt;
     if(!r||Math.abs(M.corpo-corpo)>4||r.e<-cx.e-1||r.c<-cx.c-1||r.d>cx.d+1||r.b>cx.b+1||r.custo>12&&M.rt<=0){M.rt=.5;
       var bt=[].slice.call(M.el.lastChild.children),nm=M.el.firstChild,mede=function(b){return {l:b.offsetWidth,a:b.offsetHeight};};

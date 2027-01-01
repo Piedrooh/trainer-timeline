@@ -2,7 +2,7 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-beb88cf3c8',IMG='tt-img-1',PMD='tt-pmd-1';
+var CACHE='tt-75dcde6891',IMG='tt-img-1',PMD='tt-pmd-1';
 var FILES=[
 "./",
 "app.js",
@@ -85,8 +85,8 @@ var FILES=[
 "trainer-sprites.c9952e48.js",
 "tt.1b2152b3.card.js",
 "tt.301f05a9.css",
-"tt.935b24e9.ranch.js",
 "tt.9fde5927.home.js",
+"tt.f6e6c234.ranch.js",
 "ui/pr-ui.css",
 "velocidade.json"
 ];
