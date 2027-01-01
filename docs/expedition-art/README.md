@@ -2,7 +2,7 @@
 
 Conceito da primeira região de expedição, montado com os mapas reais das amostras privadas. As imagens foram entregues só ao mantenedor. Aqui ficam a descrição, os IDs das amostras e um layout sintético, sem nenhum pixel do acervo.
 
-- **Estado:** quinta versão (R4), espera a aprovação visual do mantenedor. Não é mapa final nem colisão final.
+- **Estado:** sexta versão (R5), espera a aprovação visual do mantenedor. Não é mapa final nem colisão final.
 - **Base:** `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
 - **Contrato:** `docs/coordination/SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md`, na branch `coordination/pokeranch`
 
@@ -10,12 +10,12 @@ Conceito da primeira região de expedição, montado com os mapas reais das amos
 
 ## O que mudou nesta versão
 
-O mantenedor apontou dois erros na R3: a fazenda parecia estar em cima da montanha, e a clareira do leste ficou inatural.
+O mantenedor viu a R4 e pediu um só ajuste: a estação estava muito perto do penhasco.
 
-- **Prédios:** os terraços eram mais rasos do que os prédios são altos, então os telhados cobriam a encosta. Agora a vila e a fazenda ficam em terraços mais fundos, com chão livre entre o telhado e a rocha.
-- **Norte:** a mata terminava reta no mar. A estação foi para o canto, a falésia nativa sai pela borda do mapa e duas trilhas descem para a clareira.
+- **Estação:** ela e o pátio do círculo foram 140 px para dentro da ilha. Entre a varanda e a beirada há mata e grama.
+- **Descidas para a clareira:** mudaram junto com a estação, e a areia não termina mais em corte reto.
 
-O método continua o da R3: trechos grandes e inteiros dos mapas de Guardian Signs, com emendas na grama e na mata.
+O resto da ilha é o da R4. O método também: trechos grandes e inteiros dos mapas de Guardian Signs, com emendas na grama e na mata.
 
 ## A região
 
@@ -33,7 +33,7 @@ São 1792 × 1728 px em escala nativa (112 × 108 células de 16). O jogador che
 | Fazenda | 1 | Celeiro e silo em terraço aberto |
 | Planalto oeste | 2 | Campo aberto, com uma trilha que segue para o norte |
 | Trilha do norte | 2 | Liga o planalto à estação, por dentro da mata |
-| Estação da falésia | 2 | Prédio na beira do mar, com o pátio do círculo |
+| Estação da falésia | 2 | Prédio com o pátio do círculo e um campo cercado até a falésia |
 | Clareira do leste | 2 | Cruzamento entre a trilha, a estação e a fazenda |
 
 Trocas de nível, todas em `passagens`: `descida-da-vila` e `descida-da-fazenda` (1 → 0), `trilha-oeste` e `trilha-do-leste` (2 → 1). Fechar uma delas não prende ninguém.
