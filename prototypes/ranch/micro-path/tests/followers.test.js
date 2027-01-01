@@ -108,7 +108,7 @@ test('o treinador salta de lugar: ninguém salta junto; quem tem caminho vai and
   }
 });
 
-test('treinador sumiu, trocou de cena ou de conta: cancela e ninguém anda', () => {
+test('treinador sumiu: cancela. Pedido de outra conta ou cena: só responde stale, e a fila viva continua', () => {
   const w = world(400, 200, []);
   const leader = {id: 'eu', x: 200, y: 100, r: 6};
   const followers = row(2, 100, 100);
@@ -117,7 +117,7 @@ test('treinador sumiu, trocou de cena ou de conta: cancela e ninguém anda', () 
     play(w, queue, leader, followers.map((f) => ({...f})), 10);
     assert.equal(queue.size, 2);
     const r = queue.update({scope: 'conta', sceneSerial: 1, dt: DT, leader, followers, ...more});
-    assert.deepEqual([r.status, r.reason, queue.size], ['stale', reason, 0]);
+    assert.deepEqual([r.status, r.reason, queue.size], ['stale', reason, reason === 'scene' ? 2 : 0]);
     assert(r.followers.length === 2 && r.followers.every((f) => f.status === 'stale' && f.step === null));
   }
 });

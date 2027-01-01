@@ -4,6 +4,8 @@
 import {performance} from 'node:perf_hooks';
 import {cpus} from 'node:os';
 import {createFollowQueue, createNavigator, ranchOracle} from '../index.js';
+import {Field} from '../src/field.js';
+import {createPlanner} from '../src/planner.js';
 import {engineFor, reserve, residentBody} from './base-rancho.mjs';
 
 const WIDTHS = [17, 24, 32, 40, 52, 64, 78];
@@ -164,6 +166,111 @@ function queue(name) {
   }
 }
 
+/* Todos pedem caminho no mesmo passo, com o trabalho caro limitado por quadro. Mostra o que o limite segura e o que custa em espera. */
+function limited(name) {
+  console.log('\n### Trabalho caro limitado por quadro: todos pedem no primeiro, destinos próprios no mapa todo (' + name + ')\n');
+  console.log('| Atores | Unidades por quadro | Pior quadro | p95 dos quadros com conta | Maior gasto num quadro | Última resposta no quadro | Tempo somado |\n|---|---|---|---|---|---|---|');
+  for (const n of [100, 500, 900]) {
+    const list = requests(name, n, 0);
+    for (const most of [Infinity, 8000, 4000, 2000, 1000]) {
+      const runs = [];
+      for (let k = 0; k < REPEAT; k++) {
+        const nav = createNavigator();
+        nav.setScene({scope: 'm', sceneSerial: 1, mapId: name, oracle: ranchOracle(reserve.cenas[name])});
+        const ticks = [];
+        let big = 0;
+        let wait = list;
+        while (wait.length) {
+          const before = nav.stats().work;
+          const a = performance.now();
+          nav.beginFrame({work: most === Infinity ? null : most});
+          wait = wait.filter((r) => nav.navigate(ask(r)).reason === 'planning');
+          ticks.push(performance.now() - a);
+          big = Math.max(big, nav.stats().work - before);
+        }
+        runs.push({max: Math.max(...ticks), p95: at(ticks, 0.95), big, frames: ticks.length, total: ticks.reduce((a, b) => a + b, 0)});
+      }
+      const m = (k) => mid(runs.map((r) => r[k]));
+      console.log('| ' + [n, most === Infinity ? 'sem limite' : most, br(m('max')) + ' ms', br(m('p95')) + ' ms', m('big').toLocaleString('pt-BR'), m('frames'), br(m('total'), 0) + ' ms'].join(' | ') + ' |');
+    }
+  }
+}
+
+/* Quanto custa cada pedaço que a busca não conta, sozinho, no pior caso visto. */
+function pieces(name) {
+  const oracle = ranchOracle(reserve.cenas[name]);
+  const rnd = lcg(3);
+  const rows = {};
+  const note = (k, ms, units) => { const r = rows[k] ??= {ms: [], units: []}; r.ms.push(ms); r.units.push(units); };
+  for (const v of [17, 40, 78]) {
+    const raw = residentBody(v);
+    const body = oracle.readBody(raw);
+    const free = () => { for (;;) { const p = {x: rnd() * oracle.width, y: rnd() * oracle.height}; if (oracle.canStand(body, p.x, p.y)) return p; } };
+    for (let k = 0; k < 12; k++) {
+      const planner = createPlanner();
+      const map = planner.openMap(name, oracle);
+      const {work} = planner;
+      const time = (label, run) => { const u = work.spent; const a = performance.now(); const out = run(); note(label, performance.now() - a, work.spent - u); return out; };
+      const [a, b] = [free(), free()];
+      const grid = time('Abrir a grade de um tamanho novo', () => planner.gridOf(map, body));
+      const [c] = time('Entrar na grade (até 4 casas), casas nunca vistas', () => grid.attach(a.x, a.y, body, 4));
+      time('Entrar na grade, casas já vistas', () => grid.attach(a.x, a.y, body, 4));
+      if (c === undefined) continue;
+      time('Marcar o pedaço inteiro do mapa, grade vazia', () => grid.partOf(c));
+      const [g] = grid.attach(b.x, b.y, body, 1);
+      if (g === undefined) continue;
+      const field = time('Abrir um campo', () => new Field(grid, [[g, 0]]));
+      time('Campo do mapa inteiro, grade pronta', () => { const wide = {left: Infinity, cells: Infinity, spent: 0}; field.settle(-1, wide); work.spent += wide.spent; });
+      if (!field.has(c)) continue;
+      planner.search.drop();
+      const t0 = planner.search(grid, [[c, 0]], g);
+      time('Esticar o caminho achado', () => planner.pull(grid, body, [{...a, room: 0}, ...grid.points(t0.cells), {...b, room: 0}]));
+      time('Parar perto: olhar 64 px em volta do destino', () => { for (const s of planner.nearby(grid, b, 64)) void s; });
+      time('Parar perto: olhar 512 px em volta do destino', () => { for (const s of planner.nearby(grid, b, 512)) void s; });
+    }
+  }
+  /* Uma volta por pessoas, com 6000 casas de teto por procura, no aperto de um anel fechado de gente. */
+  for (let k = 0; k < 12; k++) {
+    const nav = createNavigator();
+    nav.setScene({scope: 'm', sceneSerial: 1, mapId: name, oracle});
+    const body = oracle.readBody(residentBody(24));
+    let p;
+    do p = {x: 80 + rnd() * (oracle.width - 160), y: 80 + rnd() * (oracle.height - 160)}; while (!oracle.canStand(body, p.x, p.y));
+    const list = requests(name, 1, 0, {seed: 40 + k});
+    const q = {...ask({...list[0], body: residentBody(24)}), dt: 0.033, speed: 60};
+    const first = nav.navigate(q);
+    if (first.status !== 'moving') continue;
+    const people = Array.from({length: 24}, (_, i) => ({id: 'g' + i, x: q.position.x + Math.cos(i * Math.PI / 12) * 70, y: q.position.y + Math.sin(i * Math.PI / 12) * 70, r: 12, moving: false}));
+    people.push({id: 'perto', x: q.position.x + (first.nextWaypoint.x - q.position.x) * 0.01 + Math.sign(first.nextWaypoint.x - q.position.x) * 24, y: q.position.y, r: 8, moving: false});
+    const a = performance.now();
+    const r = nav.navigate({...q, blockers: people});
+    if (r.work > 0) note('Volta em torno de 25 pessoas em anel', performance.now() - a, r.work);
+  }
+  /* Obstáculo que entra com todos andando: cada um confere de novo o próprio caminho. */
+  for (const n of [100, 900]) for (const most of [null, 4000]) {
+    const list = requests(name, n, 12);
+    const own = ranchOracle(reserve.cenas[name]);
+    const nav = createNavigator();
+    nav.setScene({scope: 'm', sceneSerial: 1, mapId: name, oracle: own});
+    for (const r of list) nav.navigate(ask(r));
+    for (let k = 0; k < 6; k++) {
+      const spot = list[k >> 1].to;
+      const a = performance.now();
+      const u = nav.stats().work;
+      nav.beginFrame({work: most});
+      own.setBlocked({x: spot.x + 8, y: spot.y + 8, width: 4, height: 4}, k % 2 === 0);
+      for (const r of list) nav.navigate(ask(r));
+      note('Obstáculo entra ou sai com ' + n + ' andando, ' + (most ? 'limite de ' + most + ' por quadro' : 'sem limite'), performance.now() - a, nav.stats().work - u);
+      /* Deixa todos com caminho outra vez antes da próxima mudança. */
+      nav.beginFrame({work: null});
+      for (const r of list) nav.navigate(ask(r));
+    }
+  }
+  console.log('\n### Pedaços fora da conta das casas abertas (' + name + ')\n');
+  console.log('| Pedaço | Mediana | Pior | Unidades: mediana / pior |\n|---|---|---|---|');
+  for (const [k, r] of Object.entries(rows)) console.log('| ' + [k, br(mid(r.ms), 3) + ' ms', br(Math.max(...r.ms), 2) + ' ms', Math.round(mid(r.units)).toLocaleString('pt-BR') + ' / ' + Math.max(...r.units).toLocaleString('pt-BR')].join(' | ') + ' |');
+}
+
 /* Aquecimento do compilador dos dois lados, fora da conta. */
 for (const goals of [6, 0]) { const l = requests('campo', 400, goals); for (let k = 0; k < 3; k++) { runEngine('campo', l, false); runMine('campo', l, false); } }
 
@@ -176,7 +283,9 @@ const parts = {
   perto: () => table('Um destino por ator, a até 128 px', scene, 0, {near: 128}),
   andando: () => walking(scene),
   fila: () => queue(scene),
-  memoria: () => memory(scene)
+  memoria: () => memory(scene),
+  limite: () => limited(scene),
+  pedacos: () => pieces(scene)
 };
 if (only !== undefined && !Object.hasOwn(parts, only)) throw new Error('partes: ' + Object.keys(parts).join(', '));
 for (const [k, run] of Object.entries(parts)) if (only === undefined || only === k) run();

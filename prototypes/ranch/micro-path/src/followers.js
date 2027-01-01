@@ -16,21 +16,30 @@ const isId = (v) => (typeof v === 'string' && v.length > 0) || Number.isFinite(v
 export function createFollowQueue(nav, {comfort = comfortFor, catchUp = 1.8, farGap = 90, leap = 48, retarget = 64} = {}) {
   need(nav && typeof nav.navigate === 'function', 'bad-navigator');
   need(typeof comfort === 'function' && catchUp >= 1 && catchUp <= 4 && farGap > 0 && leap > 0 && retarget > 0, 'bad-options');
+  /* Os pedidos da fila ao navegador levam um papel próprio: não se misturam com os que o host faz para o mesmo Pokémon. */
+  const role = nav.newRole('fila');
+  /* Nunca volta atrás, nem quando a fila recomeça: resposta de uma fila velha não passa por atual. */
+  let serial = 0;
   let who = null;
+  /* Última versão aceita nesta cena. Sobrevive a um cancelamento, para o pedido atrasado continuar atrasado. */
+  let last = null;
   let states = new Map();
   let leaderLast = null;
 
   const reply = (f, status, reason, more) => ({actorId: f?.actorId, status, reason, handled: true, step: null, nextWaypoint: null, path: [], gap: null, replanReason: null, blockedBy: [], ...more});
 
+  /* Pedido que não é desta fila viva: responde e não encosta em nada do que ela lembra. */
+  const old = (followers, reason) => ({status: 'stale', reason, followers: followers.map((f) => reply(f, 'stale', reason))});
+
   function cancel(followers, reason) {
-    for (const id of states.keys()) nav.forget(id);
+    for (const id of states.keys()) nav.forget(id, role);
     states = new Map();
     who = null;
     leaderLast = null;
-    return {status: 'stale', reason, followers: followers.map((f) => reply(f, 'stale', reason))};
+    return old(followers, reason);
   }
 
-  const fresh = (f) => ({version: f.bodyVersion, body: f.body, ahead: null, trail: [], via: 'trail', goal: null, goalAhead: null, goalIndex: -1, moving: false, seen: null, wait: 0, serial: 0});
+  const fresh = (f) => ({version: f.bodyVersion, body: f.body, ahead: null, trail: [], via: 'trail', goal: null, goalAhead: null, goalIndex: -1, moving: false, seen: null, wait: 0, serial: ++serial});
 
   function lengthOf(from, trail, to) {
     let size = 0;
@@ -40,17 +49,24 @@ export function createFollowQueue(nav, {comfort = comfortFor, catchUp = 1.8, far
   }
 
   /* leader: {id, x, y, r, movementMode} | null. followers: na ordem da fila, [{actorId, x, y, body, bodyVersion, movementMode, speed}]. */
-  function update({scope, sceneSerial, dt, leader, followers}) {
+  /* `queueVersion` (opcional): sobe quando muda o treinador ou a lista. Depois de usado, versão menor, ausente ou igual com outra lista é recusada. */
+  function update({scope, sceneSerial, queueVersion, dt, leader, followers}) {
     need(Array.isArray(followers), 'bad-followers');
     const list = Array.from(followers);
     need(list.every((f) => f !== null && typeof f === 'object' && isId(f.actorId)) && new Set(list.map((f) => f.actorId)).size === list.length, 'bad-followers');
     if (!(dt >= 0 && Number.isFinite(dt))) return {status: 'blocked', reason: 'bad-input', followers: list.map((f) => reply(f, 'blocked', 'bad-input'))};
     const now = nav.scene;
-    if (now === null || scope !== now.scope || sceneSerial !== now.sceneSerial) return cancel(list, 'scene');
+    if (now === null || scope !== now.scope || sceneSerial !== now.sceneSerial) return old(list, 'scene');
+    need(queueVersion === undefined || (Number.isInteger(queueVersion) && queueVersion >= 0), 'bad-queue-version');
+    const live = who !== null && who.epoch === nav.epoch;
+    if (last !== null && last.epoch !== nav.epoch) last = null;
+    const roster = JSON.stringify([leader?.id ?? null, ...list.map((f) => f.actorId)]);
+    if (last !== null && (!(queueVersion >= last.version) || (queueVersion === last.version && roster !== last.roster))) return old(list, 'queue');
+    if (queueVersion !== undefined) last = {epoch: nav.epoch, version: queueVersion, roster};
     if (leader === null || leader === undefined || !isId(leader.id) || !isPoint(leader) || !(leader.r >= 0)) return cancel(list, 'leader-gone');
-    if (who !== null && (who.scope !== scope || who.sceneSerial !== sceneSerial || who.leader !== leader.id)) cancel(list, 'changed');
-    who = {scope, sceneSerial, leader: leader.id};
-    for (const id of states.keys()) if (!list.some((f) => f.actorId === id)) { states.delete(id); nav.forget(id); }
+    if (who !== null && (!live || who.leader !== leader.id)) cancel(list, 'changed');
+    who = {epoch: nav.epoch, leader: leader.id};
+    for (const id of states.keys()) if (!list.some((f) => f.actorId === id)) { states.delete(id); nav.forget(id, role); }
 
     const t = Math.min(MAX_DT, dt);
     /* O treinador de barco ou no ar não deixa rastro para quem vai a pé: todos esperam onde estão. */
@@ -69,7 +85,7 @@ export function createFollowQueue(nav, {comfort = comfortFor, catchUp = 1.8, far
 
   function one(f, line, {scope, sceneSerial, t, away, leapt}) {
     const no = (status, reason, more) => ({ok: false, reply: reply(f, status, reason, more)});
-    if (!WALK_MODES.includes(f.movementMode)) { states.delete(f.actorId); nav.forget(f.actorId); return no('blocked', 'mode-excluded', {handled: false}); }
+    if (!WALK_MODES.includes(f.movementMode)) { states.delete(f.actorId); nav.forget(f.actorId, role); return no('blocked', 'mode-excluded', {handled: false}); }
     const oracle = nav.oracle;
     if (!isPoint(f) || !(f.speed >= 0 && Number.isFinite(f.speed)) || !Number.isInteger(f.bodyVersion) || f.bodyVersion < 0) return no('blocked', 'bad-input');
     const body = f.body !== null && typeof f.body === 'object' ? oracle.readBody({...f.body, mode: f.movementMode}) : null;
@@ -137,11 +153,11 @@ export function createFollowQueue(nav, {comfort = comfortFor, catchUp = 1.8, far
       if (goal === null && oracle.canStand(body, pred.x, pred.y)) { goal = {x: pred.x, y: pred.y}; s.goalIndex = s.trail.length - 1; }
       s.goal = goal;
       s.goalAhead = {x: pred.x, y: pred.y};
-      s.serial++;
+      s.serial = ++serial;
       s.wait = 0.5;
       if (goal === null) return {ok: false, reply: reply(f, 'unreachable', 'no-place', {gap})};
     }
-    const r = nav.navigate({scope, sceneSerial, actorId: f.actorId, intentVersion: s.serial, bodyVersion: f.bodyVersion, movementMode: f.movementMode,
+    const r = nav.navigate({scope, sceneSerial, role, actorId: f.actorId, intentVersion: s.serial, bodyVersion: f.bodyVersion, movementMode: f.movementMode,
       position: pos, target: s.goal, dt: t, body: f.body, speed: paceOf(f.speed, gap - want)});
     if (r.status === 'arrived') {
       s.trail.splice(0, Math.max(0, s.goalIndex + 1));
@@ -150,8 +166,8 @@ export function createFollowQueue(nav, {comfort = comfortFor, catchUp = 1.8, far
       return {ok: true, reply: reply(f, 'moving', null, {gap, step: pos, nextWaypoint: s.trail[0] ?? {x: pred.x, y: pred.y}})};
     }
     s.moving = r.status === 'moving';
-    /* Sem caminho, quem vem atrás segue o próximo da frente em vez de parar junto. */
-    return {ok: r.status === 'moving', reply: reply(f, r.status, r.reason, {gap, step: r.step, nextWaypoint: r.nextWaypoint, path: r.path, replanReason: r.replanReason, blockedBy: r.blockedBy})};
+    /* Sem caminho, quem vem atrás segue o próximo da frente em vez de parar junto. Se só está esperando a conta, continua valendo. */
+    return {ok: r.status === 'moving' || r.reason === 'planning', reply: reply(f, r.status, r.reason, {gap, step: r.step, nextWaypoint: r.nextWaypoint, path: r.path, replanReason: r.replanReason, blockedBy: r.blockedBy})};
   }
 
   /* Ritmo: o do próprio Pokémon; longe, acelera aos poucos até um limite. */

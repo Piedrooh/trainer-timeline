@@ -2,6 +2,7 @@
    Cada casa de 4 px guarda um ponto em que o corpo cabe e quais vizinhas ele alcança em linha reta, com o trecho varrido.
    Um corredor fora do compasso da grade não some: se o centro da casa não serve, vale outro ponto dela. */
 import {CELL, PLAN} from './common.js';
+import {charge} from './work.js';
 
 export const DX = [1, -1, 0, 0, 1, 1, -1, -1];
 export const DY = [0, 0, 1, -1, 1, -1, 1, -1];
@@ -41,6 +42,8 @@ export class Grid {
     /* Pedaço do mapa a que a casa pertence; 0 = ainda não se sabe. */
     this.part = null;
     this.parts = 0;
+    /* Pedaço que ainda está sendo marcado: um de cada vez, então dois números diferentes são sempre dois pedaços. */
+    this.wave = [];
     this.bytes = this.size * 5;
   }
 
@@ -147,22 +150,28 @@ export class Grid {
     return found;
   }
 
-  /* Todas as casas que se ligam a esta, marcadas de uma vez com o mesmo número. */
-  partOf(c) {
+  /* Número do pedaço do mapa desta casa. Marca todas as que se ligam a ela. Com `work`, marca só até onde se pode gastar e
+     devolve 0 se ainda não chegou a esta; a próxima pergunta continua de onde parou. */
+  partOf(c, work = null) {
     if (!this.fits(c)) return 0;
     if (this.part === null) { this.part = new Uint16Array(this.size); this.bytes += this.size * 2; }
-    if (this.part[c]) return this.part[c];
-    const id = ++this.parts;
-    const queue = [c];
-    this.part[c] = id;
-    while (queue.length) {
-      const k = queue.pop();
+    while (!this.part[c]) {
+      if (this.wave.length === 0) { this.part[c] = ++this.parts; this.wave.push(c); }
+      if (!this.flood(work)) break;
+    }
+    return this.part[c];
+  }
+  flood(work) {
+    const {part, parts, wave} = this;
+    while (wave.length) {
+      if (work !== null) { if (work.left <= 0) return false; charge(work, 1); }
+      const k = wave.pop();
       for (let v = 0; v < 8; v++) {
         const n = this.next(k, v);
-        if (n >= 0 && !this.part[n]) { this.part[n] = id; queue.push(n); }
+        if (n >= 0 && !part[n]) { part[n] = parts; wave.push(n); }
       }
     }
-    return id;
+    return true;
   }
 
   /* Esquece o que foi visto perto de uma área que mudou. O resto da grade continua valendo. */
@@ -184,6 +193,7 @@ export class Grid {
         this.bent[r * this.cols + c] = 0;
       }
     }
+    this.wave.length = 0;
     if (this.part) { this.part.fill(0); this.parts = 0; }
   }
 }

@@ -4,6 +4,7 @@ import {COMFORT, PLAN} from './common.js';
 import {Field} from './field.js';
 import {Grid} from './grid.js';
 import {createSearch} from './search.js';
+import {charge, createWork, paidOracle} from './work.js';
 
 const ENTRIES = 4;
 /* Abaixo desta folga o trecho é apertado, e aí o caminho pode passar rente à parede. */
@@ -17,7 +18,8 @@ export function createPlanner({maxBytes = 12 * 1024 * 1024} = {}) {
   const fields = new Map();
   const asked = new Map();
   let tally = 0;
-  const search = createSearch();
+  const work = createWork();
+  const search = createSearch(work);
   const stats = {plans: 0, direct: 0, fieldsBuilt: 0, fieldHits: 0, evicted: 0, settled: 0, searches: 0, searched: 0, detours: 0, detourCells: 0};
   let bytes = 0;
 
@@ -32,7 +34,7 @@ export function createPlanner({maxBytes = 12 * 1024 * 1024} = {}) {
   function openMap(id, oracle) {
     let map = maps.get(id);
     if (map && map.oracle !== oracle) { dropMap(id); map = undefined; }
-    if (!map) map = {id, oracle, revision: oracle.revision, grids: new Map()};
+    if (!map) map = {id, oracle, paid: paidOracle(oracle, work), revision: oracle.revision, grids: new Map()};
     maps.delete(id);
     maps.set(id, map);
     return map;
@@ -42,6 +44,7 @@ export function createPlanner({maxBytes = 12 * 1024 * 1024} = {}) {
   function refresh(map) {
     if (map.revision === map.oracle.revision) return false;
     const areas = map.oracle.changesSince(map.revision);
+    search.drop();
     for (const k of [...fields.keys()]) if (fields.get(k).map === map) dropField(k);
     if (areas === null) { for (const g of map.grids.values()) bytes -= g.counted; map.grids.clear(); }
     else for (const g of map.grids.values()) for (const a of areas) g.forget(a);
@@ -52,7 +55,8 @@ export function createPlanner({maxBytes = 12 * 1024 * 1024} = {}) {
   function gridOf(map, body) {
     let g = map.grids.get(body.key);
     if (g) { map.grids.delete(body.key); map.grids.set(body.key, g); return g; }
-    g = new Grid(map.oracle, body);
+    g = new Grid(map.paid, body);
+    charge(work, Math.ceil(g.size / 256));
     g.counted = g.size * 7;
     map.grids.set(body.key, g);
     bytes += g.counted;
@@ -111,7 +115,9 @@ export function createPlanner({maxBytes = 12 * 1024 * 1024} = {}) {
       }
     }
     f = new Field(grid, sources());
+    charge(work, Math.ceil(grid.size / 256));
     f.map = map;
+    f.id = id;
     fields.set(id, f);
     bytes += f.bytes;
     stats.fieldsBuilt++;
@@ -120,21 +126,19 @@ export function createPlanner({maxBytes = 12 * 1024 * 1024} = {}) {
   }
 
   /* Destino onde o corpo não cabe, com permissão para parar perto: vale qualquer casa livre até `approach` px dele. */
-  function nearby(grid, target, approach) {
-    const list = [];
+  function* nearby(grid, target, approach) {
     const reach = Math.ceil(approach / 4) + 1;
     const cx = Math.floor(target.x / 4);
     const cy = Math.floor(target.y / 4);
     for (let y = Math.max(0, cy - reach); y <= Math.min(grid.rows - 1, cy + reach); y++) {
       for (let x = Math.max(0, cx - reach); x <= Math.min(grid.cols - 1, cx + reach); x++) {
         const c = y * grid.cols + x;
-        if (!grid.fits(c)) continue;
+        if (!grid.fits(c)) { yield null; continue; }
         const d = Math.hypot(grid.x(c) - target.x, grid.y(c) - target.y);
         /* Parar mais longe do destino custa o dobro de andar, então ele chega o mais perto que valer a pena. */
-        if (d <= approach) list.push([c, Math.round(d * 20)]);
+        yield d <= approach ? [c, Math.round(d * 20)] : null;
       }
     }
-    return list;
   }
 
   /* O trecho serve? Com folga sempre; rente à parede só quando o lugar é apertado mesmo. */
@@ -187,9 +191,10 @@ export function createPlanner({maxBytes = 12 * 1024 * 1024} = {}) {
   }
   const spot = (grid, c) => ({x: grid.x(c), y: grid.y(c), room: grid.room[c]});
 
-  /* Devolve {kind: 'path', path, exact} | {kind: 'none', reason} | {kind: 'wait'} | {kind: 'lost'}. */
-  function plan(map, body, from, target, {approach = 0, budget = Infinity, again = false} = {}) {
-    const {oracle} = map;
+  /* Gerador: cede a vez (yield) quando acaba o que se podia gastar e, chamado de novo, continua de onde parou.
+     Devolve {kind: 'path', path, exact} | {kind: 'none', reason} | {kind: 'lost'}. Só vale enquanto o mapa for o mesmo. */
+  function* plan(map, body, from, target, {approach = 0, again = false} = {}) {
+    const oracle = map.paid;
     stats.plans++;
     const exact = oracle.canStand(body, target.x, target.y);
     if (!exact && !(approach > 0)) return {kind: 'none', reason: 'target-solid'};
@@ -201,7 +206,8 @@ export function createPlanner({maxBytes = 12 * 1024 * 1024} = {}) {
     }
     let lost = false;
     let reason = 'no-route';
-    for (const wide of oracle.planBodies(body)) {
+    for (const wide of map.oracle.planBodies(body)) {
+      if (work.left <= 0) yield;
       const grid = gridOf(map, wide);
       const entry = grid.attach(from.x, from.y, body, ENTRIES);
       if (!entry.length) { lost = true; continue; }
@@ -214,32 +220,41 @@ export function createPlanner({maxBytes = 12 * 1024 * 1024} = {}) {
         if (grid.part && grid.part[goal] && grid.part[entry[0]] && grid.part[goal] !== grid.part[entry[0]]) { lost = false; continue; }
         field = fieldOf(map, grid, goal, () => [[goal, 0]], again);
         if (field === null) {
-          const got = search(grid, entry.map((c) => [c, Math.round(Math.hypot(grid.x(c) - from.x, grid.y(c) - from.y) * 10)]), goal, {limit: budget});
           stats.searches++;
+          const ticket = search.start(grid, entry.map((c) => [c, Math.round(Math.hypot(grid.x(c) - from.x, grid.y(c) - from.y) * 10)]), goal);
+          let got;
+          while ((got = search.run(ticket)).status === 'pause') { stats.searched += got.opened; yield; }
           stats.searched += got.opened;
-          if (got.status === 'limit') return {kind: 'wait'};
           if (got.status === 'none') {
-            /* Marca os pedaços uma vez: a próxima pergunta entre eles já sai respondida. */
-            grid.partOf(goal);
-            grid.partOf(entry[0]);
+            /* Marca os pedaços, até onde der: a próxima pergunta entre eles já sai respondida. */
+            grid.partOf(goal, work);
+            grid.partOf(entry[0], work);
             lost = false;
             continue;
           }
-          cells = got.cells;
+          /* Outra busca tomou o lugar desta no meio: termina pelo campo, que ninguém toma. */
+          if (got.status === 'lost') field = fieldOf(map, grid, goal, () => [[goal, 0]], true);
+          else cells = got.cells;
         }
       } else {
         field = fieldOf(map, grid, target.x + ',' + target.y + '~' + approach, () => nearby(grid, target, approach), true);
       }
       if (cells === null) {
-        const before = field.settled;
-        const size = field.bytes;
-        const got = field.settle(entry[0], budget);
-        bytes += field.bytes - size;
-        stats.settled += field.settled - before;
-        if (got === 'budget') return {kind: 'wait'};
+        let got;
+        for (;;) {
+          const before = field.settled;
+          const size = field.bytes;
+          got = field.settle(entry[0], work);
+          /* Enquanto esperava, o campo pode ter saído do cache: continua servindo a este pedido, fora da conta. */
+          if (fields.get(field.id) === field) bytes += field.bytes - size;
+          stats.settled += field.settled - before;
+          if (got !== 'budget') break;
+          yield;
+        }
         if (got === 'none') { lost = false; continue; }
         cells = field.chain(entry[0]);
       }
+      if (work.left <= 0) yield;
       const points = [start, ...grid.points(cells)];
       if (exact) points.push(end);
       const path = pull(grid, body, points);
@@ -251,13 +266,17 @@ export function createPlanner({maxBytes = 12 * 1024 * 1024} = {}) {
   }
 
   /* Volta em torno de quem está no caminho. O resto da rota já é bom: procura só até um ponto dela, depois do aperto, em que
-     não há ninguém encostado, e segue dali. `clear(a, b)` diz se o trecho não encosta em ninguém. */
-  function detour(map, body, from, route, clear, {limit = 6000, look = 64} = {}) {
-    const {oracle} = map;
+     não há ninguém encostado, e segue dali. `free(a, b)` diz se o trecho não encosta em ninguém, e `people` quantos são.
+     Gerador, como `plan`: devolve o caminho novo ou null. */
+  function* detour(map, body, from, route, free, {limit = 6000, look = 64, people = 1} = {}) {
+    const oracle = map.paid;
+    const price = Math.ceil(people / 8);
+    const clear = (a, b) => { charge(work, price); return free(a, b); };
     stats.detours++;
     const start = {x: from.x, y: from.y, room: oracle.clearance(body, from.x, from.y)};
     const joins = rejoin(from, route, clear, look);
-    for (const wide of oracle.planBodies(body)) {
+    for (const wide of map.oracle.planBodies(body)) {
+      if (work.left <= 0) yield;
       const grid = gridOf(map, wide);
       const entry = grid.attach(from.x, from.y, body, ENTRIES).filter((c) => clear(start, spot(grid, c)))
         .map((c) => [c, Math.round(Math.hypot(grid.x(c) - from.x, grid.y(c) - from.y) * 10)]);
@@ -265,7 +284,15 @@ export function createPlanner({maxBytes = 12 * 1024 * 1024} = {}) {
       for (const {p, next} of joins) {
         const [goal] = grid.attach(p.x, p.y, body, 1);
         if (goal === undefined) continue;
-        const got = search(grid, entry, goal, {limit, clear: (a, b) => clear({x: grid.x(a), y: grid.y(a)}, {x: grid.x(b), y: grid.y(b)})});
+        const begin = () => search.start(grid, entry, goal, {limit, clear: (a, b) => clear({x: grid.x(a), y: grid.y(a)}, {x: grid.x(b), y: grid.y(b)})});
+        let ticket = begin();
+        let got;
+        let whole = false;
+        while ((got = search.run(ticket, whole)).status === 'pause' || got.status === 'lost') {
+          stats.detourCells += got.opened;
+          /* Perdeu o lugar para outra busca: recomeça e vai até o fim, para não ficar nessa roda. */
+          if (got.status === 'lost') { whole = true; ticket = begin(); } else yield;
+        }
         stats.detourCells += got.opened;
         if (got.status !== 'found') continue;
         const path = pull(grid, body, [start, ...grid.points(got.cells), {...p, room: oracle.clearance(body, p.x, p.y)}], clear);
@@ -301,9 +328,9 @@ export function createPlanner({maxBytes = 12 * 1024 * 1024} = {}) {
   }
 
   return {
-    openMap, refresh, plan, detour, gridOf, stats,
+    openMap, refresh, plan, detour, gridOf, pull, nearby, search, stats, work,
     bytes: () => bytes,
     size: () => ({maps: maps.size, fields: fields.size, grids: [...maps.values()].reduce((n, m) => n + m.grids.size, 0), bytes}),
-    clear() { asked.clear(); tally = 0; for (const id of [...maps.keys()]) dropMap(id); }
+    clear() { search.drop(); asked.clear(); tally = 0; for (const id of [...maps.keys()]) dropMap(id); }
   };
 }

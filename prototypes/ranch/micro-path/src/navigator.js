@@ -12,6 +12,8 @@ const RETRY = [0.5, 1, 2, 4];
 const MAX_YIELDS = 4;
 const MAX_DETOURS = 3;
 const STALL = 1;
+/* Quadros sem perguntar até quem está na fila do planejamento perder o lugar. */
+const PATIENCE = 8;
 
 const isId = (v) => (typeof v === 'string' && v.length > 0) || Number.isFinite(v);
 const isAmount = (v) => Number.isFinite(v) && v >= 0;
@@ -35,19 +37,59 @@ export function createNavigator({maxBytes, spacing = 1.15} = {}) {
   const planner = createPlanner({maxBytes});
   const actors = new Map();
   let scene = null;
-  const counts = {queries: 0, replans: 0};
+  const counts = {queries: 0, replans: 0, frames: 0, denied: 0, worstCall: 0};
+  const {work} = planner;
+  let epoch = 0;
+  let roles = 0;
+  /* Trabalho caro por quadro: null = sem limite. Com limite, um planeja por vez, na ordem em que precisaram esperar. */
+  let frame = null;
+  const line = new Map();
+
+  /* Abre um quadro. `work` é quanto se pode gastar planejando até o próximo; null tira o limite. */
+  function beginFrame({work: most} = {}) {
+    need(most === null || (typeof most === 'number' && most > 0), 'bad-work');
+    counts.frames++;
+    frame = most === null ? null : {n: (frame?.n ?? 0) + 1, left: most};
+    if (frame === null) line.clear();
+    else for (const [k, rec] of line) if (frame.n - rec.asked > PATIENCE) line.delete(k);
+  }
+  /* A vez de planejar é deste ator? Quem ouve não entra na fila e mantém o lugar nela. */
+  function admit(key, rec) {
+    if (frame === null) return true;
+    rec.asked = frame.n;
+    const [head] = line.keys();
+    if (frame.left > 0 && (head === undefined || head === key)) return true;
+    if (!line.has(key)) line.set(key, rec);
+    counts.denied++;
+    return false;
+  }
+  /* Roda um pedaço de trabalho caro dentro do que se pode gastar. */
+  function spend(key, rec, budget, run) {
+    const before = work.spent;
+    work.left = frame?.left ?? Infinity;
+    work.cells = budget ?? Infinity;
+    try { return run(); } finally {
+      const used = work.spent - before;
+      work.left = work.cells = Infinity;
+      if (frame !== null) frame.left -= used;
+      rec.used += used;
+      counts.worstCall = Math.max(counts.worstCall, used);
+    }
+  }
 
   function setScene({scope, sceneSerial, mapId, oracle}) {
     need(isId(scope) && isId(sceneSerial) && isId(mapId), 'bad-scene');
     need(oracle && typeof oracle.canStepSegment === 'function' && typeof oracle.canStand === 'function' && Number.isFinite(oracle.revision), 'bad-oracle');
     /* Trocar de conta, de cena ou de mapa encerra todo pedido anterior. As grades do mapa continuam guardadas. */
     actors.clear();
+    line.clear();
+    epoch++;
     scene = {scope, sceneSerial, map: planner.openMap(mapId, oracle)};
   }
 
   const answer = (q, status, reason, more) => ({
-    status, reason, handled: true, replanReason: null, nextWaypoint: null, path: [], step: null, blockedBy: [], lastSafe: null, retryIn: 0,
-    token: {scope: q?.scope, sceneSerial: q?.sceneSerial, actorId: q?.actorId, intentVersion: q?.intentVersion, bodyVersion: q?.bodyVersion},
+    status, reason, handled: true, replanReason: null, nextWaypoint: null, path: [], step: null, blockedBy: [], lastSafe: null, retryIn: 0, work: 0,
+    token: {scope: q?.scope, sceneSerial: q?.sceneSerial, actorId: q?.actorId, intentVersion: q?.intentVersion, bodyVersion: q?.bodyVersion, ...(q?.role === undefined ? {} : {role: q.role})},
     ...more
   });
 
@@ -81,11 +123,12 @@ export function createNavigator({maxBytes, spacing = 1.15} = {}) {
 
   /* Volta pelo próprio rastro: o ponto mais recente, alcançável em linha reta, de onde há entrada para a grade. */
   function crumbBack(rec, body, pos, grids) {
+    const oracle = scene.map.paid;
     let from = pos;
     const way = [];
     for (let i = rec.crumbs.length - 1; i >= 0; i--) {
       const c = rec.crumbs[i];
-      if (!scene.map.oracle.canStepSegment(body, from.x, from.y, c.x, c.y)) return null;
+      if (!oracle.canStepSegment(body, from.x, from.y, c.x, c.y)) return null;
       way.push(c);
       from = c;
       if (grids.some((g) => g.attach(c.x, c.y, body, 1).length)) return way;
@@ -93,24 +136,56 @@ export function createNavigator({maxBytes, spacing = 1.15} = {}) {
     return null;
   }
 
-  function makePlan(q, rec, pos, why) {
-    counts.replans++;
+  /* `go`: o mesmo pedido de antes, que ficou no meio. Continua dali, a não ser que o ator tenha mudado de lugar. */
+  function makePlan(q, key, rec, pos, why, go) {
     const {map} = scene;
     const {oracle} = map;
-    const options = {approach: q.approach ?? 0, budget: q.budget ?? Infinity, again: rec.state === 'wait'};
     rec.replan = why;
     rec.i = 0;
     rec.path = [];
     rec.exact = true;
     rec.stuck = null;
     rec.stall = 0;
-    const got = planner.plan(map, rec.body, pos, rec.target, options);
+    rec.around = null;
+    if (!go) { rec.job = null; rec.begun = false; }
+    rec.state = 'wait';
+    if (!admit(key, rec)) return;
+    const moved = rec.job !== null && (rec.jobAt.x !== pos.x || rec.jobAt.y !== pos.y);
+    if (rec.job === null || moved) {
+      counts.replans++;
+      rec.job = planner.plan(map, rec.body, pos, rec.target, {approach: q.approach ?? 0, again: moved || rec.begun});
+      rec.jobAt = pos;
+      rec.begun = true;
+    }
+    const {done, value: got} = spend(key, rec, q.budget, () => rec.job.next());
+    if (!done) { if (frame !== null && !line.has(key)) line.set(key, rec); return; }
+    rec.job = null;
+    line.delete(key);
     if (got.kind === 'path') { rec.path = got.path; rec.exact = got.exact; rec.state = 'path'; return; }
     if (got.kind === 'none') { rec.state = 'unreachable'; rec.why = got.reason; return; }
-    if (got.kind === 'wait') { rec.state = 'wait'; return; }
-    const back = crumbBack(rec, rec.body, pos, oracle.planBodies(rec.body).map((b) => planner.gridOf(map, b)));
+    const back = spend(key, rec, q.budget, () => crumbBack(rec, rec.body, pos, oracle.planBodies(rec.body).map((b) => planner.gridOf(map, b))));
     if (back) { rec.path = back; rec.state = 'back'; rec.replan = 'recovery'; rec.crumbs.length = 0; return; }
     rec.state = 'lost';
+  }
+
+  /* A volta em torno de alguém. undefined = ainda está procurando; null = não há. */
+  function goAround(q, key, rec, pos, crowd) {
+    const {map} = scene;
+    const old = rec.around;
+    if (old && (old.pos.x !== pos.x || old.pos.y !== pos.y || old.path !== rec.path || old.i !== rec.i || old.revision !== map.oracle.revision)) rec.around = null;
+    if (!admit(key, rec)) return undefined;
+    if (rec.around === null) {
+      /* As pessoas ficam como estavam quando a conta começou. O caminho que sair é conferido com as de agora antes de andar. */
+      const people = crowd.map(({b, gap}) => ({b: {id: b.id, x: b.x, y: b.y}, gap}));
+      const wide = people.reduce((m, c) => Math.max(m, c.gap), 0);
+      rec.around = {pos, path: rec.path, i: rec.i, revision: map.oracle.revision,
+        job: planner.detour(map, rec.body, pos, rec.path.slice(rec.i), (a, c) => !hitOn(people, a, c), {look: wide * 2 + 32, people: people.length})};
+    }
+    const {done, value} = spend(key, rec, q.budget, () => rec.around.job.next());
+    if (!done) { if (frame !== null && !line.has(key)) line.set(key, rec); return undefined; }
+    rec.around = null;
+    line.delete(key);
+    return value;
   }
 
   function block(rec, reason, by) {
@@ -120,13 +195,16 @@ export function createNavigator({maxBytes, spacing = 1.15} = {}) {
     rec.stuck = {reason, by};
   }
 
+  /* O mesmo Pokémon pode ter dois pedidos ao mesmo tempo, um do host e outro da fila de seguidores: cada papel tem o seu registro. */
+  const keyOf = (actorId, role) => (role === undefined ? actorId : role + '\u0000' + typeof actorId + '\u0000' + actorId);
+
   function navigate(q) {
     counts.queries++;
     if (q === null || typeof q !== 'object' || !isId(q.actorId) || !isId(q.scope) || !isId(q.sceneSerial)
       || !isVersion(q.intentVersion) || !isVersion(q.bodyVersion) || !isPoint(q.position) || !isPoint(q.target)
       || !isAmount(q.dt) || !(q.speed === undefined || isAmount(q.speed))
       || !(q.approach === undefined || (isAmount(q.approach) && q.approach <= 512)) || !(q.budget === undefined || (typeof q.budget === 'number' && q.budget > 0))
-      || !(q.arriveRadius === undefined || isAmount(q.arriveRadius))) return answer(q, 'blocked', 'bad-input');
+      || !(q.arriveRadius === undefined || isAmount(q.arriveRadius)) || !(q.role === undefined || (typeof q.role === 'string' && q.role !== ''))) return answer(q, 'blocked', 'bad-input');
     if (!WALK_MODES.includes(q.movementMode)) return answer(q, 'blocked', 'mode-excluded', {handled: false});
     if (scene === null || q.scope !== scene.scope || q.sceneSerial !== scene.sceneSerial) return answer(q, 'stale', 'scene');
     const {map} = scene;
@@ -134,7 +212,8 @@ export function createNavigator({maxBytes, spacing = 1.15} = {}) {
     const people = readBlockers(q.blockers, q.actorId);
     if (people === null) return answer(q, 'blocked', 'bad-input');
 
-    let rec = actors.get(q.actorId);
+    const key = keyOf(q.actorId, q.role);
+    let rec = actors.get(key);
     if (rec && q.intentVersion < rec.intent) return answer(q, 'stale', 'intent');
     if (rec && q.bodyVersion < rec.version) return answer(q, 'stale', 'body');
     const b = q.body;
@@ -143,12 +222,13 @@ export function createNavigator({maxBytes, spacing = 1.15} = {}) {
       const body = b !== null && typeof b === 'object' ? oracle.readBody({r: b.r, h: b.h, footprint: b.footprint, mode: q.movementMode}) : null;
       if (body === null) return answer(q, 'blocked', 'bad-body');
       if (!rec) {
-        rec = {crumbs: [], path: [], i: 0, revision: map.oracle.revision, tries: 0, hold: 0, yields: 0, pause: 0, turns: 0, stall: 0, walked: 0, last: null, stuck: null, state: 'new', replan: null, why: null, exact: true};
-        actors.set(q.actorId, rec);
+        rec = {crumbs: [], path: [], i: 0, revision: map.oracle.revision, tries: 0, hold: 0, yields: 0, pause: 0, turns: 0, stall: 0, walked: 0, last: null, stuck: null, state: 'new', replan: null, why: null, exact: true, job: null, jobAt: null, begun: false, around: null, asked: 0, used: 0};
+        actors.set(key, rec);
         why = 'start';
       } else why = 'body';
       Object.assign(rec, {body, raw: {r: b.r, h: b.h, footprint: b.footprint}, version: q.bodyVersion, mode: q.movementMode});
     }
+    rec.used = 0;
     const dt = Math.min(MAX_DT, q.dt);
     const pos = {x: q.position.x, y: q.position.y};
     if (planner.refresh(map)) { /* as grades já sabem da mudança; cada ator confere o próprio caminho abaixo */ }
@@ -161,19 +241,21 @@ export function createNavigator({maxBytes, spacing = 1.15} = {}) {
     rec.hold = Math.max(0, rec.hold - dt);
     rec.pause = Math.max(0, rec.pause - dt);
 
+    /* Posição em que o corpo não cabe: nada anda e nada chega, mesmo em cima do destino. O host leva a um lugar seguro com as regras dele. */
+    if (!oracle.canStand(rec.body, pos.x, pos.y)) {
+      rec.state = 'new';
+      rec.path = [];
+      line.delete(key);
+      return answer(q, 'blocked', 'unsafe-start', {lastSafe: rec.crumbs.length ? {...rec.crumbs[rec.crumbs.length - 1]} : null});
+    }
+
     /* Chegou? Com raio de chegada maior, só vale se não há parede entre os dois. */
     const left = Math.hypot(pos.x - rec.target.x, pos.y - rec.target.y);
     const near = q.arriveRadius ?? 0.5;
     if (left <= near && (left < 1e-9 || oracle.canStepSegment(rec.body, pos.x, pos.y, rec.target.x, rec.target.y))) {
       rec.path = []; rec.i = 0; rec.state = 'arrived'; rec.last = pos;
+      line.delete(key);
       return answer(q, 'arrived', null, {exact: true});
-    }
-
-    /* Posição em que o corpo não cabe: nada anda. O host leva a um lugar seguro com as regras dele. */
-    if (!oracle.canStand(rec.body, pos.x, pos.y)) {
-      rec.state = 'new';
-      rec.path = [];
-      return answer(q, 'blocked', 'unsafe-start', {lastSafe: rec.crumbs.length ? {...rec.crumbs[rec.crumbs.length - 1]} : null});
     }
     const lastCrumb = rec.crumbs[rec.crumbs.length - 1];
     if (!lastCrumb || Math.hypot(lastCrumb.x - pos.x, lastCrumb.y - pos.y) >= CRUMB_GAP) {
@@ -191,6 +273,7 @@ export function createNavigator({maxBytes, spacing = 1.15} = {}) {
       });
       if (!good) why ??= 'map';
     }
+    const go = why === null && rec.state === 'wait';
     if (why === null && (rec.state === 'wait' || rec.state === 'arrived' || rec.state === 'new')) why = rec.state === 'wait' ? rec.replan : 'moved';
 
     /* Aplicou o passo sugerido e ele virava a esquina: continua do trecho em que o passo terminou. */
@@ -212,10 +295,14 @@ export function createNavigator({maxBytes, spacing = 1.15} = {}) {
     rec.moving = false;
 
     let replanned = null;
-    const replan = (reason) => { makePlan(q, rec, pos, reason); replanned = rec.replan; };
-    if (why !== null) { rec.hold = 0; rec.stuck = null; rec.pause = 0; replan(why); }
+    const replan = (reason, on = false) => { makePlan(q, key, rec, pos, reason, on); replanned = rec.replan; };
+    if (why !== null) { rec.hold = 0; rec.stuck = null; rec.pause = 0; replan(why, go); }
 
-    const out = (status, reason, more) => answer(q, status, reason, {replanReason: replanned, ...more});
+    const out = (status, reason, more) => {
+      /* Quem não precisa mais planejar sai da fila na hora, para não segurar os outros. */
+      if (reason !== 'planning') line.delete(key);
+      return answer(q, status, reason, {replanReason: replanned, work: rec.used, ...more});
+    };
     for (let round = 0; round < 4; round++) {
       if (rec.state === 'unreachable') return out('unreachable', rec.why);
       if (rec.state === 'wait') return out('blocked', 'planning');
@@ -253,8 +340,8 @@ export function createNavigator({maxBytes, spacing = 1.15} = {}) {
           return out('blocked', 'yield', {blockedBy: [soon.b.id], retryIn: rec.pause, path: rest()});
         }
       } else if (hit) {
-        const wide = crowd.reduce((m, c) => Math.max(m, c.gap), 0);
-        const way = rec.turns >= MAX_DETOURS ? null : planner.detour(map, rec.body, pos, rec.path.slice(rec.i), (a, c) => !hitOn(crowd, a, c), {look: wide * 2 + 32});
+        const way = rec.turns >= MAX_DETOURS ? null : goAround(q, key, rec, pos, crowd);
+        if (way === undefined) return out('blocked', 'planning', {blockedBy: [hit.b.id], path: rest()});
         if (way) {
           rec.turns++;
           rec.yields = 0;
@@ -308,7 +395,12 @@ export function createNavigator({maxBytes, spacing = 1.15} = {}) {
 
   return {
     setScene, navigate,
-    forget(actorId) { return actors.delete(actorId); },
+    beginFrame,
+    forget(actorId, role) { const key = keyOf(actorId, role); line.delete(key); return actors.delete(key); },
+    /* Nome de papel que ninguém mais usa neste navegador. */
+    newRole(name) { return name + '#' + ++roles; },
+    /* Muda a cada setScene, mesmo que a cena seja a mesma de antes. */
+    get epoch() { return epoch; },
     /* Consulta sem ator: há caminho a pé entre dois pontos? Usada pelas vagas e por quem quer conferir um destino antes. */
     reaches(rawBody, from, to, movementMode = 'walk') {
       if (scene === null || !isPoint(from) || !isPoint(to) || !WALK_MODES.includes(movementMode)) return false;
@@ -323,7 +415,7 @@ export function createNavigator({maxBytes, spacing = 1.15} = {}) {
     },
     get scene() { return scene && {scope: scene.scope, sceneSerial: scene.sceneSerial, mapId: scene.map.id}; },
     get oracle() { return scene?.map.oracle ?? null; },
-    stats: () => ({...counts, ...planner.stats, actors: actors.size, cache: planner.size()}),
-    clearCache() { const s = scene; planner.clear(); actors.clear(); if (s) scene = {...s, map: planner.openMap(s.map.id, s.map.oracle)}; }
+    stats: () => ({...counts, ...planner.stats, work: work.spent, waiting: line.size, actors: actors.size, cache: planner.size()}),
+    clearCache() { const s = scene; planner.clear(); actors.clear(); line.clear(); epoch++; if (s) scene = {...s, map: planner.openMap(s.map.id, s.map.oracle)}; }
   };
 }

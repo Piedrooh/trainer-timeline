@@ -12,11 +12,16 @@ export function createSlots(nav, anchor, {gap = 2} = {}) {
   /* Para cada tamanho, o primeiro anel que ainda pode ter lugar. Volta ao começo quando alguém sai ou o mapa muda. */
   const from = new Map();
   let revision = null;
+  /* As vagas são da cena em que a primeira foi pedida. */
+  let epoch = null;
 
   /* `position` é onde o Pokémon está: o lugar precisa ser alcançável a pé a partir dali. */
   function claim(actorId, body, position, movementMode = 'walk') {
     const oracle = nav.oracle;
     need(oracle !== null, 'no-scene');
+    epoch ??= nav.epoch;
+    /* Pedido que chegou depois da troca de cena: a âncora não é daqui. Não mexe em quem já tem lugar. */
+    if (epoch !== nav.epoch) return null;
     if (revision !== oracle.revision) { revision = oracle.revision; from.clear(); }
     const shape = oracle.readBody({...body, mode: movementMode});
     need(shape !== null && isPoint(position), 'bad-claim');
