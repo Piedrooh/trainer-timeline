@@ -1,6 +1,7 @@
 /* Só da prévia: desenha os mapas, os objetos e os Pokémon com as folhas que o rancho já usa, lidas do próprio repositório.
    Nenhuma arte entra nesta pasta. Na cópia particular, window.PR_DADOS traz os mesmos dados já separados. */
 import {RECORTES} from './recortes.js';
+import {roda} from '../pr-roda.js';
 const RAIZ = window.PR_RAIZ ?? '../../../';
 const fotos = new Map();
 const foto = (src) => { if (!fotos.has(src)) fotos.set(src, new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error(src)); i.src = RAIZ + src; })); return fotos.get(src); };
@@ -33,6 +34,9 @@ async function cena(cv) {
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.translate(-Math.round(x0 * S), -Math.round(y0 * S));
   g.drawImage(await foto('img/reserva/cena/' + c.chao), 0, 0, c.w * S, c.h * S);
   for (const n of cv.parentElement.querySelectorAll('[data-mx]')) { n.style.left = (n.dataset.mx - x0) * z + 'px'; n.style.top = (n.dataset.my - y0) * z + 'px'; }
+  for (const n of cv.parentElement.querySelectorAll('.pr-roda')) { const meio = 21 * z, x = (n.dataset.mx - x0) * z, y = (n.dataset.my - y0) * z - meio, pecas = [...n.children], mede = (b) => ({l: b.offsetWidth, a: b.offsetHeight});
+    n.style.left = x + 'px'; n.style.top = y + 'px'; const r = roda(pecas.slice(1).map(mede), mede(pecas[0]), {e: x - 8, c: y - 8, d: W - x - 8, b: H - y - 8}, meio);
+    [r.nome, ...r.itens].forEach((q, i) => { pecas[i].style.setProperty('--x', q.x.toFixed(1) + 'px'); pecas[i].style.setProperty('--y', q.y.toFixed(1) + 'px'); }); }
   /* menu do Pokémon: um anel dourado no chão diz com quem é */
   if (d.marca) { const [ax, ay] = d.marca.split(',').map(Number); g.lineWidth = 1.6 * S; g.strokeStyle = '#7a4b00aa'; g.beginPath(); g.ellipse(ax * S, (ay + .8) * S, 17 * S, 7 * S, 0, 0, 7); g.stroke(); g.strokeStyle = '#ffb510'; g.beginPath(); g.ellipse(ax * S, ay * S, 17 * S, 7 * S, 0, 0, 7); g.stroke(); }
   const fl = await pecas(c), fila = c.objs.map((o) => ({z: o[3], o})).concat(JSON.parse(d.gente || '[]').map((m) => ({z: m[2], m}))).sort((a, b) => a.z - b.z);

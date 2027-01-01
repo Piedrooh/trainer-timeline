@@ -1,19 +1,20 @@
-# PokéRanch UI · UI-01 (v0.1, concept)
+# PokéRanch UI · UI-01 (v0.2)
 
 Um design system só para todos os menus, com **Pokémon HOME como modelo**. Briefing: CON-20, na branch `coordination/pokeranch`.
 
-**Situação:** concept e kit isolado. Aguarda a aprovação visual do Midas. Nada aqui está ligado ao rancho, ao beta ou à main, e nenhum menu foi migrado.
+**Situação:** concept aprovado pelo Midas em 1/1/2027, com a Roda no menu do Pokémon. Nesta pasta nada está ligado ao rancho, ao beta ou à main; a migração anda em branches próprias, uma por onda.
 
 | Arquivo | O que é |
 |---|---|
 | `pr-ui.css` | tokens `--pr-*` e componentes, tudo dentro de `.pr` |
 | `pr-ui.js` | abas, foco preso em folha e diálogo, aviso curto, chave |
+| `pr-roda.js` | o lugar de cada ação em volta do Pokémon; só o rancho usa |
 | `pr-icones.js` | ícones de traço, desenhados para este kit |
 | `CONTRATO.md` | as regras que todo menu segue, tokens, componentes e exceções |
 | `AUDITORIA.md` | o inventário do que existe hoje e onde diverge |
 | `MIGRACAO.md` | consumidores e proposta de migração em ondas |
-| `previa/` | 24 telas de exemplo com dados inventados (a aba Meus cards lê os 17 cards da página inicial); não é produto |
-| `tests/` | o que dá para conferir sem navegador |
+| `previa/` | 32 telas de exemplo com dados inventados (a aba Meus cards lê os 17 cards da página inicial); não é produto |
+| `tests/` | `*.test.mjs` sem navegador; `navegador.html` confere foco, Esc, painéis empilhados, aviso e remontagem dos cards |
 
 ## Usar
 
@@ -34,6 +35,4 @@ Sirva a raiz do repositório por HTTP e abra `prototypes/ui-system/previa/index.
 
 ## O que não foi testado
 
-Celular e tablet reais, leitor de tela, zoom de texto do sistema, medição de CPU da animação, textos muito longos e listas muito grandes. Teclado, foco e Esc estão escritos em `pr-ui.js`, mas ainda não foram exercitados num navegador.
-
-As telas foram vistas só num Chromium de computador, em molduras de 320×568, 390×844, 800×360 e 1280×760. Faltam 360×800, 412×915, tablet e 1440×900.
+Em conferência.

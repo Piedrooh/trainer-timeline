@@ -1,6 +1,9 @@
-/* Comportamento comum dos menus: abas, diálogo com foco preso e devolvido, aviso e chave. Não lê nem grava nada do jogo:
+/* Comportamento comum dos menus: abas, foco de folha e diálogo, aviso e chave. Não lê nem grava nada do jogo:
    quem usa passa as funções. Nenhum evento de jogo sai daqui por redesenhar a tela. */
-const focaveis = 'button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),[tabindex]:not([tabindex="-1"])';
+import {icone as desenho} from './pr-icones.js';
+const focaveis = 'a[href],button,input,select,textarea,summary,[tabindex],[contenteditable=true]';
+/* só o que o Tab alcança de verdade: nada escondido por CSS, inerte, desligado (também por fieldset) ou com tabindex negativo */
+const alcanca = (n) => n.tabIndex >= 0 && !n.matches(':disabled') && !n.closest('[inert]') && n.getClientRects().length > 0 && getComputedStyle(n).visibility === 'visible';
 
 /* setas, Home e End trocam de aba; aoTrocar só dispara quando a aba muda de verdade */
 export function ligaAbas(lista, aoTrocar) {
@@ -22,29 +25,39 @@ export function ligaAbas(lista, aoTrocar) {
   return () => { lista.removeEventListener('click', clique); lista.removeEventListener('keydown', tecla); };
 }
 
-/* Folha ou diálogo: o foco entra, circula, e volta para quem abriu. Esc fecha. Em ação destrutiva, comece pelo botão seguro. */
+/* Folha ou diálogo: o foco entra, circula, e volta para quem abriu. Esc pede para fechar. Empilhados, só o de cima manda.
+   Em ação destrutiva, comece pelo botão seguro. */
+const pilha = [];
 export function prendeFoco(painel, {aoFechar, comeca} = {}) {
-  const doc = painel.ownerDocument, antes = doc.activeElement;
-  const lista = () => [...painel.querySelectorAll(focaveis)].filter((n) => !n.closest('[hidden]'));
+  if (typeof aoFechar !== 'function') throw new TypeError('prendeFoco precisa de aoFechar');
+  const doc = painel.ownerDocument, antes = doc.activeElement, eu = {}, punha = !painel.hasAttribute('tabindex');
+  const lista = () => [...painel.querySelectorAll(focaveis)].filter(alcanca), topo = () => pilha.at(-1) === eu;
+  const entra = () => (comeca && painel.contains(comeca) && alcanca(comeca) ? comeca : lista()[0] ?? painel).focus();
   const tecla = (e) => {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); aoFechar?.('esc'); return; }
+    if (!topo()) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); aoFechar('esc'); return; }
     if (e.key !== 'Tab') return;
-    const l = lista(); if (!l.length) return;
-    const fora = !painel.contains(doc.activeElement);
-    if (e.shiftKey && (fora || doc.activeElement === l[0])) { e.preventDefault(); l.at(-1).focus(); }
-    else if (!e.shiftKey && (fora || doc.activeElement === l.at(-1))) { e.preventDefault(); l[0].focus(); }
+    const l = lista(), i = l.indexOf(doc.activeElement);
+    if (!l.length) { e.preventDefault(); painel.focus(); return; }
+    if (i < 0 && painel.contains(doc.activeElement) && doc.activeElement !== painel) return;
+    if (e.shiftKey ? i <= 0 : i < 0 || i === l.length - 1) { e.preventDefault(); l.at(e.shiftKey ? -1 : 0).focus(); }
   };
-  painel.addEventListener('keydown', tecla);
-  (comeca ?? lista()[0] ?? painel).focus();
-  return () => { painel.removeEventListener('keydown', tecla); if (antes?.isConnected) antes.focus(); };
+  const fugiu = (e) => { if (topo() && !painel.contains(e.target)) entra(); };
+  if (punha) painel.tabIndex = -1;
+  pilha.push(eu); doc.addEventListener('keydown', tecla, true); doc.addEventListener('focusin', fugiu); entra();
+  return () => {
+    const k = pilha.indexOf(eu); if (k < 0) return;
+    pilha.splice(k, 1); doc.removeEventListener('keydown', tecla, true); doc.removeEventListener('focusin', fugiu); if (punha) painel.removeAttribute('tabindex');
+    if (antes?.isConnected) antes.focus();
+  };
 }
 
-/* O aviso é curto e some; erro que precisa de ação não é aviso, é .pr-nota na própria tela. */
+/* O aviso é curto e some; erro que precisa de ação não é aviso, é .pr-nota na própria tela. icone é um nome de pr-icones.js, nunca HTML. */
 export function avisa(tela, texto, {icone = '', ms = 3200} = {}) {
   tela.querySelector(':scope > .pr-aviso')?.remove();
-  const n = tela.ownerDocument.createElement('div');
-  n.className = 'pr-aviso'; n.setAttribute('role', 'status'); n.innerHTML = icone;
-  const s = tela.ownerDocument.createElement('span'); s.textContent = texto; n.append(s); tela.append(n);
+  const n = tela.ownerDocument.createElement('div'), s = tela.ownerDocument.createElement('span');
+  n.className = 'pr-aviso'; n.setAttribute('role', 'status'); if (icone) n.innerHTML = desenho(icone);
+  s.textContent = texto; n.append(s); tela.append(n);
   const t = setTimeout(() => n.remove(), ms);
   return () => { clearTimeout(t); n.remove(); };
 }

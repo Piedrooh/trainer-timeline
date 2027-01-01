@@ -3,15 +3,16 @@ import {telas, kit} from './telas.js';
 import {pinta} from './cena.js';
 import {capitulos} from './capitulos.js';
 import {ligaAbas, ligaChave, avisa, prendeFoco} from '../pr-ui.js';
-import {icone} from '../pr-icones.js';
 const q = new URLSearchParams(location.search);
 const TAM = {cel: [390, 844], pc: [1280, 760], tab: [820, 1100], deitado: [800, 360], mini: [320, 568], and: [360, 800]};
-const APROVADO = window.PR_APROVADO ?? ((em) => `https://raw.githack.com/Piedrooh/trainer-timeline/3f7b6a4fabe6a1571f9c37db55a21ba99de30c6f/prototypes/story/journal/telas/${em === 'cel' ? '1-celular-historia' : em === 'deitado' ? '7-deitado' : '8-computador-historia'}.svg`);
+/* a tela aprovada da STORY-D (3f7b6a4) está em outra branch: só aparece onde o próprio endereço da prévia serve o repositório; nada vem de outro servidor */
+const base = location.href.match(/^(https:\/\/[^/]+\/Piedrooh\/trainer-timeline\/)[0-9a-f]{40}\//)?.[1];
+const APROVADO = window.PR_APROVADO ?? ((em) => base && `${base}3f7b6a4fabe6a1571f9c37db55a21ba99de30c6f/prototypes/story/journal/telas/${em === 'cel' ? '1-celular-historia' : em === 'deitado' ? '7-deitado' : '8-computador-historia'}.svg`);
 const quadro = (id, em, z, nome = true) => {
   const [w, h] = id === 'kit' ? [TAM[em][0], +q.get('h') || (em === 'cel' ? 2620 : 1010)] : TAM[em], t = telas[id];
   const n = document.createElement('figure'); n.className = 'q ' + em; n.style.cssText = `--w:${w};--h:${h};--z:${z};margin:0`;
   n.innerHTML = `${nome ? `<h2>${t ? t.nome : 'A base'}</h2>` : ''}<div class="q-cx"><div class="q-tela"><div class="pr pr-tela">${t ? t.html : kit}</div></div></div>`;
-  n.querySelectorAll('.t-aprovado').forEach((a) => { a.innerHTML = `<img alt="Missões, visual aprovado da STORY-D" src="${APROVADO(em)}">`; });
+  n.querySelectorAll('.t-aprovado').forEach((a) => { const u = APROVADO(em); a.innerHTML = u ? `<img alt="Missões, visual aprovado da STORY-D" src="${u}">` : '<p class="pr-vazio">Missões: visual aprovado na STORY-D</p>'; });
   return n;
 };
 function vive(n) {
@@ -20,8 +21,17 @@ function vive(n) {
     const par = {'Meus cards': 'meus-cards', 'Todos os jogos': 'biblioteca'}[b.textContent]; if (par && !q.has('folha')) { location.hash = par; return; }
     const g = b.closest('.pr-seg,.pr-filtros,.pr-grade,.t-menu,.t-caixas'); if (g && b.hasAttribute('aria-pressed')) { for (const x of g.querySelectorAll('[aria-pressed]')) x.setAttribute('aria-pressed', String(x === b)); return; }
     if (b.matches('.t-estrela')) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
-    if (/^(Salvar|Colocar)/.test(b.textContent.trim())) avisa(n.querySelector('.pr-tela'), 'Exemplo: aqui salvaria', {icone: icone('certo')}); });
-  const d = n.querySelector('[role=alertdialog],[aria-modal]'); if (d && !q.has('folha')) prendeFoco(d, {});
+    if (/^(Salvar|Colocar)/.test(b.textContent.trim())) avisa(n.querySelector('.pr-tela'), 'Exemplo: aqui salvaria', {icone: 'certo'}); });
+  if (!q.has('folha') || q.has('vivo')) abrePaineis(n);
+}
+/* folha e diálogo abrem com a tela; ×, véu, Cancelar e Esc fecham, e o que os abriu abre de novo */
+function abrePaineis(n) {
+  const veu = n.querySelector('.pr-veu'), p = n.querySelector('.pr-dialogo') ?? n.querySelector('.pr-folha'); if (!p) return;
+  const quem = [...n.querySelectorAll('[aria-expanded=true]')].find((b) => b.offsetWidth) ?? [...n.querySelectorAll('button')].find((b) => !p.contains(b) && b.offsetWidth); let solta;
+  const fecha = () => { p.hidden = true; if (veu) veu.hidden = true; quem?.setAttribute('aria-expanded', 'false'); solta?.(); solta = null; };
+  const abre = () => { quem?.focus(); p.hidden = false; if (veu) veu.hidden = false; quem?.setAttribute('aria-expanded', 'true'); solta = prendeFoco(p, {aoFechar: fecha, comeca: p.querySelector('[data-seguro]')}); };
+  veu?.addEventListener('click', fecha); p.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && /^(Fechar|Cancelar|Voltar|Ficar)/.test(b.getAttribute('aria-label') ?? b.textContent.trim())) fecha(); });
+  quem?.addEventListener('click', () => { if (p.hidden) abre(); }); abre();
 }
 await document.fonts.ready;
 const em = TAM[q.get('em')] ? q.get('em') : innerWidth < 700 ? 'cel' : 'pc', z = +q.get('z') || 1; document.documentElement.dataset.z = z;
