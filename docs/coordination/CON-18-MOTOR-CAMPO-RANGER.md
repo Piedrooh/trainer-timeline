@@ -32,3 +32,7 @@ Percurso contínuo no protótipo: grama curta → alta (pernas parcialmente enco
 3. Render não modifica estado. Separação de atributos, altura e oclusão testada. Interações próximas explícitas/selecionáveis, não prioridade ambígua. Saída de área sempre disponível.
 4. Testar carregamento/setor, orçamento, FPS, memória, teclado e touchscreen. Nenhum acesso a debug menu para atravessar barreira. Não tocar saves antigos.
 5. Só após aprovação visual e jogável, expandir conteúdo da ilha; não gastar tempo polindo o D02 rejeitado. D01-R1/D03-R1 e Fable F02 seguem em paralelo. Preservar demais conceitos e roadmap.
+
+
+### FIELD-01 — primeira verificação, 12h46 BRT
+Rodado localmente sobre os ZIPs privados de Shadows of Almia: 441 PNGs coincidem com dimensões do catálogo; **439 grades de colisão** coincidem exatamente com os PNGs a 16 px por célula; **443 grades de atributos**, distribuídas em 435 mapas, também coincidem com as extensões nativas. Zero incompatibilidades geométricas. Código próprio [verify_almia_geometry.py](ranger-tools/field-qa/verify_almia_geometry.py) publicado sem dados. A coincidência comprova alinhamento espacial, não o significado dos códigos, camada visual ou comportamento de colisão original. Guardian: estudo de exportação de planos separados em andamento, recomposição visual primeiro, prioridade dinâmica ainda a identificar.
