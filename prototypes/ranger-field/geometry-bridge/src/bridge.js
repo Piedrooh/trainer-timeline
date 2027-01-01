@@ -6,7 +6,7 @@ import {createRecovery, planRecovery} from './recovery.js';
 import {createWorlds} from './world.js';
 
 const MOTION = ['DEFAULT_FOOTPRINT', 'DIRECTIONS', 'compileMap', 'moveBody', 'overlapsSolid'];
-const GEOMETRY = ['MAX_RADIUS', 'clearanceAt', 'compileShape', 'createWorld', 'intentDelta', 'moveCircle', 'shapePoints', 'sweepCircle'];
+const GEOMETRY = ['MAX_RADIUS', 'SKIN', 'clearanceAt', 'compileShape', 'createWorld', 'intentDelta', 'moveCircle', 'shapePoints', 'sweepCircle'];
 /* Quanto se empurra, a partir da chegada, até alcançar o gatilho. É o mesmo teste da FIELD-B. */
 const DOOR_REACH = 64;
 const MAX_DISTANCE = 4096;
@@ -49,21 +49,23 @@ export function createBridge({motion, geometry, maps: sources, refine = {}}) {
 
   /* ---- Estado do host, só lido ---- */
 
-  /* state = {abilities, blockers, returnPath, returnPermit}, como em status() da FIELD-B. Devolve {space} ou {error}. */
+  /* state = {abilities, blockers, returnPath, returnPermit, returnDoorId}, como em status() da FIELD-B. Devolve {space} ou {error}. */
   function readState(mapId, state) {
     const map = worlds.maps.get(mapId);
     if (!map) return {error: 'unknown-map'};
-    const {abilities = [], blockers = [], returnPath = [], returnPermit = []} = state ?? {};
+    const {abilities = [], blockers = [], returnPath = [], returnPermit = [], returnDoorId = null} = state ?? {};
     if (!isNames(abilities) || !isNames(returnPermit)) return {error: 'bad-abilities'};
     if (!Array.isArray(blockers) || !Array.from(blockers).every(isRect)) return {error: 'bad-blockers'};
     if (!Array.isArray(returnPath) || !Array.from(returnPath).every(isPoint)) return {error: 'bad-return-path'};
-    /* As células do corredor de volta que o campo anunciou. A folga de uma célula em volta delas só o campo conhece. */
+    if (returnDoorId !== null && !map.doors.some((d) => d.id === returnDoorId)) return {error: 'bad-return-door'};
+    /* As células do corredor de volta que o campo anunciou, e só as que a permissão dele cobre. Nenhum outro portão
+       do mapa se abre por haver uma volta em curso. A folga de uma célula em volta delas só o campo conhece. */
     const open = new Set();
     for (const c of returnPath) if (c.x >= 0 && c.y >= 0 && c.x < map.width && c.y < map.height) {
       const gate = map.cellGate[Math.floor(c.y / 16) * map.cols + Math.floor(c.x / 16)];
-      if (gate) open.add(gate);
+      if (gate && returnPermit.includes(gate.requires)) open.add(gate);
     }
-    return {map, permit: returnPermit.length > 0, space: {map, pass: new Set(abilities), open,
+    return {map, returnDoorId, permit: returnPermit.length > 0, space: {map, pass: new Set(abilities), open,
       blockers: blockers.map(boxOf)}};
   }
 
@@ -109,17 +111,16 @@ export function createBridge({motion, geometry, maps: sources, refine = {}}) {
     return {ok: true, reason: null, ...describe(map, p), status, moved, fits: true};
   }
 
-  /* O que este corpo pode fazer parado aqui. Só é true o que está provado; dúvida é false.
-     Água sem habilidade não é caso daqui: quem está voltando por ela tem returnPermit, e isso já trava interação e progresso. */
+  /* O que este corpo pode fazer parado aqui. Só é true o que está provado; dúvida é false. Cabe aqui quem caberia em move().
+     Com uma volta em curso (returnPermit), tudo fica travado, menos a porta de volta que a FIELD-B garantiu. Quem decide se
+     uma porta abre continua sendo a FIELD-B; isto só diz se vale a pena perguntar. */
   function locks({mapId, profile = LEGACY, at, state} = {}) {
     const solver = solverOf(profile);
     const read = readPlace(mapId, at, state);
-    const answer = (fits, free, reason) => ({fits, doors: fits, interaction: free, progress: free, reason});
+    const answer = (fits, free, reason, returnDoorId = null) => ({fits, doors: free, interaction: free, progress: free, returnDoorId, reason});
     if (read.error) return answer(false, false, read.error);
-    const {map, space, permit} = read;
-    const fits = !solver.overlapsSolid(permit ? {...space, pass: new Set([...space.pass, ...map.required])} : space, at.x, at.y);
-    if (!fits) return answer(false, false, 'does-not-fit');
-    return answer(true, !permit, permit ? 'returning' : null);
+    if (solver.overlapsSolid(read.space, at.x, at.y)) return answer(false, false, 'does-not-fit');
+    return read.permit ? answer(true, false, 'returning', read.returnDoorId) : answer(true, true, null);
   }
 
   /* ---- Conferência antes de usar um perfil ---- */
@@ -187,7 +188,7 @@ export function createBridge({motion, geometry, maps: sources, refine = {}}) {
       if (blockers !== undefined && (!Array.isArray(blockers) || !Array.from(blockers).every(isRect))) return null;
       const now = blockers === undefined ? space : {...space, blockers: blockers.map(boxOf)};
       const {world, maskOf} = worlds.of(map);
-      return {world, space: now, body: {mask: maskOf(space.pass), extra: now.blockers.map((b) => worlds.shapeOf(map, b))}};
+      return {world, body: {mask: maskOf(space.pass), extra: now.blockers.map((b) => worlds.shapeOf(map, b))}};
     };
     const shared = {geometry, worlds, solver, radius: profile.radius, bodyWith};
     const plan = read.error ? {status: 'refused', reason: read.error} : planRecovery({...shared, ...read}, at);

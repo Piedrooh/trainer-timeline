@@ -1,7 +1,8 @@
 /* Recuperação de posição em que o círculo não cabe: sai andando até um ponto seguro de verdade, ou recusa. */
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {DIR, WATER, actor, box, bridgeOf, campo, casa, encosta, field, gap, motion, plain, random, round, run, walls} from './helpers.js';
+import {createRecovery} from '../src/recovery.js';
+import {DIR, THICKET, WATER, actor, box, bridgeOf, campo, casa, encosta, field, gap, geometry, hooked, motion, plain, random, round, run, walls} from './helpers.js';
 
 const SAFE = {safePoints: [{x: 24, y: 24}]};
 const PX = 80 / 60;
@@ -12,12 +13,12 @@ function follow(rec, list, radius, start, abilities = []) {
   let last = start;
   let space = gap(list, start.x, start.y, abilities);
   for (let i = 0; i < 2000 && rec.view().status === 'recovering'; i++) {
-    const was = rec.view().released;
     const v = rec.step(PX);
     assert.ok(Math.hypot(v.at.x - last.x, v.at.y - last.y) <= PX + 1e-9, 'salto');
     const d = gap(list, v.at.x, v.at.y, abilities);
     assert.ok(d >= Math.min(space, radius) - 1e-6, 'entrou mais na parede: ' + space + ' → ' + d);
-    assert.equal(v.released, was || d >= radius, 'liberou com ' + d);
+    assert.equal(v.released, v.status === 'done', 'liberou antes do fim');
+    assert.ok(!v.released || d >= radius);
     assert.deepEqual(v.locks, {doors: v.released, interaction: v.released, progress: v.released});
     space = d;
     last = v.at;
@@ -25,13 +26,13 @@ function follow(rec, list, radius, start, abilities = []) {
   return rec.view();
 }
 
-test('save encostado na parede com a base antiga: sai andando, e só libera quando o raio cabe', () => {
+test('save encostado na parede com a base antiga: sai andando, e só destrava no ponto seguro', () => {
   const map = plain(12, 12, {objects: [box('bloco', 80, 80, 32, 32)], ...SAFE});
   const b = bridgeOf([map]);
   const list = walls(map);
   for (const radius of [7, 7.5, 10]) for (const at of [{x: 75, y: 90}, {x: 117, y: 90}, {x: 90, y: 78}, {x: 90, y: 116}, {x: 5, y: 60}, {x: 187, y: 190}]) {
     assert.equal(b.locks({mapId: 'liso', at}).fits, true);
-    assert.deepEqual(b.locks({mapId: 'liso', profile: round(radius), at}), {fits: false, doors: false, interaction: false, progress: false, reason: 'does-not-fit'});
+    assert.deepEqual(b.locks({mapId: 'liso', profile: round(radius), at}), {fits: false, doors: false, interaction: false, progress: false, returnDoorId: null, reason: 'does-not-fit'});
     const rec = b.recovery({mapId: 'liso', profile: round(radius), at});
     assert.equal(rec.view().released, false);
     /* A saída é a mais curta, não qualquer uma. */
@@ -47,11 +48,19 @@ test('save encostado na parede com a base antiga: sai andando, e só libera quan
   }
 });
 
-test('assim que libera, o host já pode abrir o campo naquele ponto e andar com o círculo', () => {
+test('as travas ficam até o fim, mesmo depois de o raio caber; no fim, o host abre o campo ali', () => {
   const b = bridgeOf([campo(), casa()]);
   const at = {x: 27, y: 50};
   const rec = b.recovery({mapId: 'campo-prova', profile: round(7), at});
-  while (!rec.view().released) rec.step(PX);
+  let early = 0;
+  while (rec.view().status === 'recovering') {
+    const v = rec.step(PX);
+    if (v.status === 'recovering' && b.locks({mapId: 'campo-prova', profile: round(7), at: v.at}).fits) {
+      early++;
+      assert.deepEqual(v.locks, {doors: false, interaction: false, progress: false});
+    }
+  }
+  assert.ok(early > 20);
   const {x, y} = rec.view().at;
   const f = field(round(7), {x, y});
   run(f, 30, DIR.S);
@@ -152,10 +161,13 @@ test('todo lugar onde a base antiga cabe: a recuperação termina num ponto segu
 });
 
 test('parede fina ao lado do ponto seguro: quem está do outro lado não vale', () => {
-  const map = plain(12, 12, {objects: [box('muro', 47, 0, 1, 192)], safePoints: [{x: 40, y: 40}]});
+  const map = plain(12, 12, {objects: [box('muro', 47, 0, 1, 192)], safePoints: [{x: 39, y: 40}]});
   const b = bridgeOf([map]);
   assert.equal(b.recovery({mapId: 'liso', profile: round(7), at: {x: 53, y: 60}}).view().reason, 'no-short-exit');
   assert.equal(b.recovery({mapId: 'liso', profile: round(7), at: {x: 42, y: 60}}).view().status, 'recovering');
+  /* Um ponto seguro com a distância exata do raio, sem a folga da FIELD-D, não serve de chegada. */
+  const tight = bridgeOf([{...map, safePoints: [{x: 40, y: 40}]}]);
+  assert.equal(tight.recovery({mapId: 'liso', profile: round(7), at: {x: 42, y: 60}}).view().reason, 'no-safe-point');
 });
 
 test('chegada de porta com requisito não conta como ponto seguro', () => {
@@ -203,4 +215,148 @@ test('com vários pontos seguros, cada lado vai para o seu', () => {
     near(end.at.x, want);
     near(end.safePoint.x, want);
   }
+});
+
+/* ---- R1: revisão do Dot ---- */
+
+/* Contraprova dele, girada e espelhada: o plano conferia diagonal e reto, e o passo ia pela reta direta. */
+test('R1: o percurso andado é o conferido, nas 8 orientações e em qualquer passo', () => {
+  for (let turn = 0; turn < 8; turn++) {
+    const put = (x, y) => {
+      let p = [x - 64, y - 64];
+      if (turn >= 4) p = [-p[0], p[1]];
+      for (let i = 0; i < turn % 4; i++) p = [-p[1], p[0]];
+      return {x: p[0] + 64, y: p[1] + 64};
+    };
+    const solid = (id, x, y, w, h) => {
+      const a = put(x, y);
+      const c = put(x + w, y + h);
+      return box(id, Math.min(a.x, c.x), Math.min(a.y, c.y), w === h || turn % 2 === 0 ? w : h, w === h || turn % 2 === 0 ? h : w);
+    };
+    const map = plain(8, 8, {objects: [solid('a', 41, 50, 12, 8), solid('b', 14, 43, 3, 4)], safePoints: [put(15, 34)]});
+    const at = put(5, 85);
+    const list = walls(map);
+    for (const px of [0.3, PX, 2, 5, 16]) {
+      const rec = bridgeOf([map]).recovery({mapId: 'liso', profile: round(7), at});
+      const plan = [at, ...rec.view().path];
+      for (let i = 2; i < plan.length; i++) {
+        const dx = Math.abs(plan[i].x - plan[i - 1].x);
+        const dy = Math.abs(plan[i].y - plan[i - 1].y);
+        assert.ok(dx === 0 || dy === 0 || Math.abs(dx - dy) < 1e-9, 'trecho que não é diagonal nem reto');
+      }
+      let steps = 0;
+      while (rec.view().status === 'recovering' && steps++ < 2000) {
+        const {at: now} = rec.step(px);
+        const off = Math.min(...plan.slice(1).map((b, i) => {
+          const a = plan[i];
+          const l = (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
+          const t = Math.min(1, Math.max(0, ((now.x - a.x) * (b.x - a.x) + (now.y - a.y) * (b.y - a.y)) / l));
+          return Math.hypot(now.x - a.x - t * (b.x - a.x), now.y - a.y - t * (b.y - a.y));
+        }));
+        assert.ok(off < 1e-6, 'saiu do percurso por ' + off);
+      }
+      assert.equal(rec.view().status, 'done', `orientação ${turn} passo ${px}`);
+      assert.ok(gap(list, rec.view().at.x, rec.view().at.y) >= 7);
+    }
+  }
+});
+
+/* Mapas apertados sorteados, com medidas inteiras: é onde aparece distância exatamente igual ao raio. */
+test('R1: em 6000 mapas sorteados, toda recuperação aceita termina, e todo toque completo chega', () => {
+  const count = {done: 0, refused: 0, touch: 0};
+  for (let seed = 1; seed <= 6000; seed++) {
+    const rnd = random(seed);
+    const int = (n) => Math.floor(rnd() * n);
+    const radius = [3, 5, 7, 8, 10][seed % 5];
+    const objects = Array.from({length: 2 + int(6)}, (_, i) => box('o' + i, int(110), int(110), 3 + int(15), 3 + int(15)));
+    const map = plain(8, 8, {objects, safePoints: [{x: 8 + int(112), y: 8 + int(112)}]});
+    const at = {x: 5 + int(118), y: 4 + int(121)};
+    const b = bridgeOf([map]);
+    if (!b.locks({mapId: 'liso', at}).fits) continue;
+    const list = walls(map);
+    const rec = b.recovery({mapId: 'liso', profile: round(radius), at});
+    if (rec.view().status === 'recovering') {
+      for (const p of rec.view().path) assert.ok(gap(list, p.x, p.y) > radius + geometry.SKIN - 2e-6, `semente ${seed}: parada sem folga`);
+      for (let i = 0; i < 1000 && rec.view().status === 'recovering'; i++) rec.step([0.7, PX, 2, 5][seed % 4]);
+      assert.equal(rec.view().status, 'done', `semente ${seed} raio ${radius} em ${JSON.stringify(rec.view().at)}`);
+      count.done++;
+    } else if (rec.view().status === 'refused') count.refused++;
+    else if (seed % 2) {
+      const f = hooked.createField({maps: [{...map, safePoints: []}], start: {mapId: 'liso', ...at}, player: {footprint: b.footprint(round(radius))}, companion: null});
+      if (!f.moveTo({x: int(128), y: int(128)}).complete) continue;
+      let end = null;
+      for (let i = 0; i < 900 && !end; i++) end = f.tick(1 / 60, {}).events.find((e) => e.type === 'path-ended');
+      assert.equal(end.reason, 'arrived', `semente ${seed} raio ${radius}`);
+      count.touch++;
+    }
+  }
+  assert.ok(count.done > 300 && count.refused > 100 && count.touch > 500, JSON.stringify(count));
+});
+
+/* Achado na mesma procura: quem partia colado na borda virava a exatos 5 px do bloco, e o toque parava no meio. */
+test('R1: toque que só sairia por uma quina a exatos um raio é recusado na hora, sem parar no meio', () => {
+  const map = plain(8, 8, {objects: [box('a', 77, 10, 7, 3), box('b', 86, 12, 3, 14)]});
+  const go = (x) => {
+    const f = hooked.createField({maps: [map], start: {mapId: 'liso', x, y: 5}, player: {footprint: bridgeOf([map]).footprint(round(5))}, companion: null});
+    const r = f.moveTo({x: 29, y: 99});
+    let end = null;
+    for (let i = 0; i < 600 && !end; i++) end = f.tick(1 / 60, {}).events.find((e) => e.type === 'path-ended');
+    return {ok: r.ok, end: end?.reason ?? null, at: actor(f)};
+  };
+  const shut = go(89);
+  assert.deepEqual([shut.ok, shut.end, shut.at.x, shut.at.y], [false, null, 89, 5]);
+  const open = go(100);
+  assert.deepEqual([open.ok, open.end], [true, 'arrived']);
+  assert.ok(Math.hypot(open.at.x - 29, open.at.y - 99) < 1e-6);
+});
+
+test('R1: parede no caminho durante a execução vira recusa, e não espera sem fim', () => {
+  const map = motion.compileMap(plain(8, 8));
+  const world = geometry.createWorld({width: 128, height: 128, shapes: [{id: 'nova', segment: [{x: 60, y: 0}, {x: 60, y: 128}]}]});
+  const rec = createRecovery({status: 'recover', reason: null, path: [{x: 100, y: 40}], safePoint: {x: 100, y: 40}},
+    {geometry, radius: 7, at: {x: 20, y: 40}, describe: (p) => ({...p, ...map.ground(p.x, p.y)}), bodyWith: () => ({world, body: {extra: []}})});
+  for (let i = 0; i < 100; i++) rec.step(2);
+  assert.deepEqual([rec.view().status, rec.view().reason, rec.view().released], ['refused', 'path-blocked', false]);
+  const stop = rec.view();
+  assert.ok(stop.at.x <= 53);
+  assert.deepEqual(rec.step(2), stop);
+});
+
+test('R1: alguém parado em cima do ponto seguro segura as travas até sair', () => {
+  const rec = bridgeOf([plain(12, 12, SAFE)]).recovery({mapId: 'liso', profile: round(7), at: {x: 5, y: 60}});
+  const npc = [{x: 20, y: 20, w: 8, h: 8}];
+  for (let i = 0; i < 300; i++) rec.step(PX, npc);
+  assert.deepEqual([rec.view().status, rec.view().blocked, rec.view().released], ['recovering', true, false]);
+  for (let i = 0; i < 300; i++) rec.step(PX, []);
+  assert.deepEqual([rec.view().status, rec.view().released], ['done', true]);
+});
+
+/* Segunda contraprova dele: uma volta pela água não abre o atalho. */
+test('R1: a permissão de volta só abre as células anunciadas e cobertas por ela', () => {
+  const map = plain(8, 8, {objects: [box('moita', 48, 48, 32, 32, {requiresAbility: THICKET})], materials: {rows: Array(8).fill('ccccccff'), legend: {c: 'ground', f: 'deepWater'}}});
+  const b = bridgeOf([map]);
+  const shut = {fits: false, doors: false, interaction: false, progress: false, returnDoorId: null, reason: 'does-not-fit'};
+  const both = (at, state) => {
+    const r = b.move({mapId: 'liso', profile: round(7), from: at, intent: {dx: 1, dy: 0}, distance: 0, state});
+    const l = b.locks({mapId: 'liso', profile: round(7), at, state});
+    assert.equal(l.fits, r.ok, 'locks e move discordam');
+    return l;
+  };
+  assert.deepEqual(both({x: 64, y: 64}, {returnPermit: [WATER]}), shut);
+  assert.deepEqual(both({x: 64, y: 64}, {returnPermit: []}), shut);
+  assert.deepEqual(both({x: 64, y: 64}, {returnPermit: [WATER], returnPath: [{x: 104, y: 40}]}), shut);
+  const wet = {x: 104, y: 40};
+  assert.deepEqual(both(wet, {returnPermit: [WATER]}), shut);
+  assert.deepEqual(both(wet, {returnPermit: [THICKET], returnPath: [wet]}), shut);
+  assert.deepEqual(both(wet, {returnPermit: [], returnPath: [wet]}), shut);
+  assert.deepEqual(both(wet, {returnPermit: [WATER], returnPath: [wet]}), {...shut, fits: true, reason: 'returning'});
+});
+
+test('R1: durante a volta, só a porta que a FIELD-B garantiu é citada', () => {
+  const b = bridgeOf([campo(), casa()]);
+  const ask = (state) => b.locks({mapId: 'casa-prova', profile: round(5), at: {x: 72, y: 90}, state});
+  assert.deepEqual(ask({returnPermit: ['chave'], returnDoorId: 'porta-saida'}), {fits: true, doors: false, interaction: false, progress: false, returnDoorId: 'porta-saida', reason: 'returning'});
+  assert.equal(ask({returnPermit: ['chave']}).returnDoorId, null);
+  assert.equal(ask({returnPermit: ['chave'], returnDoorId: 'nada'}).reason, 'bad-return-door');
+  assert.deepEqual(ask({returnPermit: [], returnDoorId: 'porta-saida'}), {fits: true, doors: true, interaction: true, progress: true, returnDoorId: null, reason: null});
 });

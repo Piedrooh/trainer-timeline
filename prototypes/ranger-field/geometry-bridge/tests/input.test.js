@@ -12,7 +12,7 @@ test('move: cada campo ruim é recusado com motivo, nos dois perfis', () => {
     assert.equal(b.move({...good, profile}).ok, true);
     for (const [reason, change] of [
       ['unknown-map', {mapId: 'nada'}], ['unknown-map', {mapId: undefined}], ['bad-position', {from: {x: NaN, y: 1}}], ['bad-position', {from: {x: -1, y: 1}}],
-      ['bad-position', {from: {x: 384, y: 1}}], ['bad-position', {from: undefined}], ['bad-position', {from: null}], ['bad-position', {from: {x: '5', y: 5}}],
+      ['bad-position', {from: {x: 384, y: 1}}], ['bad-position', {from: {x: 1, y: -1}}], ['bad-position', {from: {x: 1, y: 1e6}}], ['bad-position', {from: undefined}], ['bad-position', {from: null}], ['bad-position', {from: {x: '5', y: 5}}],
       ['level-mismatch', {from: {x: 184, y: 136, level: 1}}], ['bad-intent', {intent: undefined}], ['bad-intent', {intent: {dx: NaN, dy: 0}}], ['bad-intent', {intent: {dx: Infinity, dy: 0}}],
       ['bad-distance', {distance: -1}], ['bad-distance', {distance: NaN}], ['bad-distance', {distance: 1e9}], ['bad-distance', {distance: undefined}],
       ['bad-abilities', {state: {abilities: 'x'}}], ['bad-abilities', {state: {abilities: new Array(1)}}], ['bad-blockers', {state: {blockers: [{x: 0, y: 0, w: 0, h: 1}]}}],

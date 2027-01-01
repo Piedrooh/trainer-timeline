@@ -155,7 +155,9 @@ test('perder a habilidade na água: a volta abre, trava interação, e termina e
       const q = {mapId: 'campo-prova', profile: p, at: near8, state: s};
       assert.equal(f.bridge.locks(q).interaction, false);
       assert.equal(f.bridge.locks(q).progress, false);
-      assert.equal(f.bridge.locks(q).reason, 'returning');
+      assert.equal(f.bridge.locks(q).doors, false);
+      /* No centro das células do corredor o raio cabe, e o motivo é a volta. */
+      for (const c of s.returnPath) assert.equal(f.bridge.locks({...q, at: c}).reason, 'returning');
       assert.equal(f.clearInteractionPath({mapId: 'campo-prova', from: near8, to: near8, targetId: 'x'}), false);
       assert.equal(f.moveTo({x: 200, y: 200}).complete, true, label(p) + ' ' + steps);
       let last = actor(f);

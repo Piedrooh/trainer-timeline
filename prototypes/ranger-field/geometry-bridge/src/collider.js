@@ -9,6 +9,8 @@ const SUBSTEP = 1;
 const NEAR = 1e-6;
 /* Voltas de deslize numa chamada. Só protege contra laço sem fim. */
 const MAX_LEGS = 64;
+/* Arredondamento aceito nessa folga. É o mesmo que a FIELD-D usa para dizer "encostado". */
+const EASE = 1 / 1048576;
 
 const close = (a, b) => Math.abs(b.x - a.x) < NEAR && Math.abs(b.y - a.y) < NEAR;
 
@@ -23,6 +25,19 @@ function leg(a, b, most) {
     return {x: Math.sign(dx) * s, y: Math.sign(dy) * s};
   }
   return {x: Math.sign(dx) * Math.min(ax, most), y: Math.sign(dy) * Math.min(ay, most)};
+}
+
+/* Os pontos em que o caminho de a até b vira, terminando em b. É o que hullFree varre e o que a recuperação anda:
+   uma lista só, para ninguém conferir um percurso e andar outro. */
+export function corners(a, b) {
+  const list = [];
+  let p = a;
+  while (!close(p, b)) {
+    const d = leg(p, b, Infinity);
+    p = {x: p.x + d.x, y: p.y + d.y};
+    list.push(p);
+  }
+  return list;
 }
 
 export function createCollider(geometry, worlds, radius) {
@@ -44,6 +59,10 @@ export function createCollider(geometry, worlds, radius) {
 
   const fitsAt = (space, x, y) => geometry.clearanceAt(worldOf(space), bodyOf(space), {x, y}, radius).fits;
 
+  /* Cabe com a folga que a FIELD-D deixa no contato. Quem está justo, entre o raio e essa folga, cabe parado, mas uma
+     varredura que recomeça dali perto cobra a folga. Onde um percurso planejado vira ou para, ela precisa estar inteira. */
+  const roomy = (space, x, y) => geometry.clearanceAt(worldOf(space), {...bodyOf(space), radius: radius + geometry.SKIN - EASE}, {x, y}, radius + 1).fits;
+
   function moveBody(space, from, dx, dy, onSubstep) {
     const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / SUBSTEP));
     const world = worldOf(space);
@@ -57,19 +76,17 @@ export function createCollider(geometry, worlds, radius) {
     return p;
   }
 
-  /* Varre o caminho que stepToward faria: diagonal e depois reto. Partindo de onde cabe, varredura livre também prova a chegada. */
+  /* Varre o caminho que stepToward faria: diagonal e depois reto. */
   function hullFree(space, ax, ay, bx, by) {
     if (!fitsAt(space, ax, ay)) return false;
     const world = worldOf(space);
     const body = bodyOf(space);
-    const to = {x: bx, y: by};
     let p = {x: ax, y: ay};
-    while (!close(p, to)) {
-      const d = leg(p, to, Infinity);
-      if (geometry.sweepCircle(world, body, p, d).status !== 'free') return false;
-      p = {x: p.x + d.x, y: p.y + d.y};
-    }
-    return true;
+    return corners(p, {x: bx, y: by}).every((q) => {
+      const free = geometry.sweepCircle(world, body, p, {x: q.x - p.x, y: q.y - p.y}).status === 'free' && roomy(space, q.x, q.y);
+      p = q;
+      return free;
+    });
   }
 
   function stepToward(space, from, target, budget) {
@@ -88,7 +105,7 @@ export function createCollider(geometry, worlds, radius) {
     return {...p, left: 0, arrived: close(p, target), blocked: false};
   }
 
-  const collider = {moveBody, hullFree, stepToward, overlapsSolid: (space, x, y) => !fitsAt(space, x, y)};
+  const collider = {moveBody, hullFree, stepToward, roomy, overlapsSolid: (space, x, y) => !fitsAt(space, x, y)};
   /* A caixa em volta do círculo serve às contas da FIELD-B que só querem saber "perto de quê" (obstáculo em cima de
      alguém, água que o corpo toca). Ela nunca decide parede. */
   const around = {left: radius, right: radius, up: radius, down: radius};
