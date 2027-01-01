@@ -1,0 +1,5 @@
+{"0x0020":"fxmul","0x0024":"rand","0x002b":"rand_spread","0x003c":"fx2int","0x0003":"dbg",
+ "0x040f":"set_anim","0x0407":"move_to","0x0427":"get_x","0x0428":"get_y","0x0450":"cos","0x044f":"sin",
+ "0x044a":"snd_a","0x0426":"get_18c","0x042e":"is_moving","0x0406":"spawn_effect","0x0418":"turn_to","0x0416":"tween2",
+ "0x0403":"snd_load","0x0419":"turn_stop","0x0417":"tween_byte","0x0431":"anim_playing","0x040e":"timed_fx","0x0451":"atan2",
+ "0x0409":"move_dir","0x042b":"get_angle","0x0400":"req_res","0x0414":"deactivate","0x041a":"face_point","0x044c":"snd_b","0x041c":"N_041c"}
