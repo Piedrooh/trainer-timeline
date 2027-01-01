@@ -217,3 +217,6 @@ Midas pediu reiniciar o concept de Expedições: rancho cozy como base, destinos
 
 ### CON-19 — Main Story / Side Quests
 [Briefing do concept](CON-19-MAIN-STORY-SIDE-QUESTS.md), pedido Midas 01/01 às 12h52 BRT. História principal em capítulos e missões centrais, estrutura de Ranger adaptada a narrativa original; quests independentes e opcionais; progressão desbloqueia destinos narrativos, nunca obriga o rancho cozy. Status: direção registrada, concept do enredo ainda a definir. CON-18/FIELD e multi-quest V2 são dependências; não bloquear o sprint em curso, nem publicar.
+
+
+**01/01, 13h08 BRT — FIELD-05 / engine comum ao rancho:** Midas pediu aproveitar a tecnologia Ranger estudada também no próprio rancho, considerando a população de Pokémon. [CON-18, FIELD-05](CON-18-MOTOR-CAMPO-RANGER.md#field-05--aplicar-a-tecnologia-ao-próprio-rancho-decisão-midas-0101-13h08-brt) define migração futura gradual por habitat, preservar 13 mapas, identidade/contas/Natures/rotinas, todas as espécies/formas elegíveis, performance sem cap artificial e rollback. Priorizar prova de campo e validação antes de mudar jogo publicado. Não reescrever core durante FIELD-A/B/C; a implementação e publicação serão etapas aprovadas separadamente.
