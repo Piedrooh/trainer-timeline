@@ -70,7 +70,7 @@ Sombras: a sombra de contato acompanha o contorno da base da peça (tocos, cerca
 - Quem entra ou evolui pelo card usa só a régua (`ttTamK`), sem piso: antes o mínimo de 1.1 deixava uns 230 maiores que os moradores. Exceções de propósito: Raichu e Dragonite.
 - Voo: quem tem folha Hover ou FlapAround voa com ela (`tools/reserva_voo.py <pasta do SpriteCollab>` refaz as dos moradores). `NAOVOA` são os Voadores sem pose de voo, que só andam. Quem nasce no chão também decola.
 - Sono: com energia sobrando ninguém passa o meio-dia dormindo, nem as Natures calmas; à tarde e à noite a rotina continua igual.
-- Boca das trilhas: ninguém para, cochila ou escolhe destino a menos de 58 px de uma saída (`tapaTrilha`, `saiDaBoca`), porque fechava a passagem do treinador.
+- Boca das trilhas: ninguém para, cochila ou escolhe destino a menos de 58 px de uma saída, mais o próprio corpo (`tapaTrilha`, `saiDaBoca`), porque fechava a passagem do treinador. Quem chega com o mapa fechado já aparece do lado de dentro, e quem levou um cutucão ali também sai andando. Se mesmo assim houver alguém na saída, o treinador passa por ele. Teste: `tests/open-world/boca-browser.cjs`.
 - Sharpedo na régua (k 1.53, escolha do Bruno em 31/12: "Aumentar o Sharpedo"). Já não cabe na proa: quem é do Lago e não cabe no casco pula na água e vai nadando do lado da lancha (`passoSegue`).
 - Saída do mapa: só conta quando o treinador anda para fora e o destino do toque é a própria saída (`vaiPraLonge`). Antes, tocar na lancha logo depois de chegar no Lago o levava de volta ao Posto.
 
