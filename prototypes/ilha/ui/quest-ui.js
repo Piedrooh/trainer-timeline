@@ -15,6 +15,9 @@ const NO_HUD = new Set(['accepted', 'active', 'paused', 'objectivesComplete', 'r
 const ANDA = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD']);
 const LETRA_MS = 24, CHIP_MS = 5000, AVISO_MS = 4200, TRAVA_MS = 600;
 
+/* avisos de recompensa já mostrados em cada elemento: remontar a UI no mesmo lugar não repete a festa */
+const MOSTRADOS = new WeakMap();
+
 const intencao = x => !!x && TIPOS.has(x.type) && typeof x.targetId === 'string' && ID.test(x.targetId);
 const lista = x => Array.isArray(x) ? x : [];
 const texto = x => typeof x === 'string' ? x : '';
@@ -92,7 +95,9 @@ export function mountQuestUI(root, {onIntent, onModalChange} = {}) {
   /* ---------- estado só de tela ---------- */
   let vivo = true, aberta = null, fechada = null, linha = 0, pronta = true, letra = 0, sel = 0;
   let interacao = null, missaoAtual = null, premio = null, voltaFoco = null;
-  let sessao = null, questId = null, recebida = null, pedida = null;      // de quem é o que está na tela, e se "Receber" saiu daqui
+  let sessao = null, geracao = 0;                                  // de quem é o que está na tela; a geração muda a cada troca
+  if (!MOSTRADOS.has(root)) MOSTRADOS.set(root, new Set());
+  const mostrados = MOSTRADOS.get(root);
   let diarioAberto = false, confirmando = false, travada = '', trava = 0, chipRelogio = 0, avisoRelogio = 0, avisoId = null;
   const marca = {};                                                // última versão desenhada de cada parte
   const mudou = (k, v) => { const s = JSON.stringify(v === undefined ? null : v); if (marca[k] === s) return false; marca[k] = s; return true; };
@@ -132,11 +137,13 @@ export function mountQuestUI(root, {onIntent, onModalChange} = {}) {
     if (travada === chave) return;                                 // dois toques seguidos viram um pedido só
     travada = chave; para(trava); trava = espera(() => { travada = ''; }, TRAVA_MS);
     if (libera) fechada = null;                                    // só o toque que saiu mesmo; o engolido não traz a fala velha de volta
-    if (i.type === 'claim') pedida = questId;
     onIntent({type: i.type, targetId: i.targetId});
   }
   /* falar de novo com alguém libera a mesma conversa, se o host repetir o id */
   const age = () => emite(interacao, true);
+  /* conta ao host o que fechou e só então manda a intenção. Se o host trocou de sessão ou desmontou nesse meio-tempo,
+     a intenção era da sessão antiga e morre aqui */
+  function soltaEPede(i) { const g = geracao; solta(); if (vivo && g === geracao) emite(i); }
   /* botão criado a cada desenho: só vale enquanto é ele que está na tela. Guardado depois disso, não faz nada */
   const liga = (b, fn) => { b.onclick = () => { if (vivo && b.isConnected) { fn(); solta(); } }; return b; };
 
@@ -193,8 +200,7 @@ export function mountQuestUI(root, {onIntent, onModalChange} = {}) {
   }
   function escolhe(i) {
     const o = aberta && aberta.choices[i]; if (!o) return;
-    fechaFala(o.intent ? 'answer' : 'dismiss'); solta();           // primeiro o host sabe que fechou, depois vem a intenção
-    if (o.intent) emite(o.intent);
+    fechaFala(o.intent ? 'answer' : 'dismiss'); if (o.intent) soltaEPede(o.intent);
   }
   function fechaFala(motivo) {
     if (!aberta) return;
@@ -238,16 +244,16 @@ export function mountQuestUI(root, {onIntent, onModalChange} = {}) {
     const b = (t, classe, fn) => { const x = el('button', classe, pe); x.textContent = t; liga(x, fn); };
     if (confirmando) {
       el('span', 'iq-certeza', pe).textContent = 'Largar a missão?';
-      b('Largar', 'perigo', () => { confirmando = false; fechaDiario('player'); solta(); pede2('abandon'); });
+      b('Largar', 'perigo', () => { const i = daMissao('abandon'); confirmando = false; fechaDiario('player'); soltaEPede(i); });
       b('Ficar', '', () => { confirmando = false; desenhaPe(); });
       return;
     }
-    if (q.status === 'paused') b('Retomar', '', () => pede2('resume'));
-    else if (q.status === 'accepted' || q.status === 'active') b('Pausar', '', () => pede2('pause'));
+    if (q.status === 'paused') b('Retomar', '', () => emite(daMissao('resume')));
+    else if (q.status === 'accepted' || q.status === 'active') b('Pausar', '', () => emite(daMissao('pause')));
     if (q.status !== 'rewardPending' && !q.rewardClaimable) b('Largar', 'leve', () => { confirmando = true; desenhaPe(); foca(pe.lastChild); });
     if (dentro) foca(pe.firstChild || chip);                       // trocar os botões não solta o foco do teclado
   }
-  const pede2 = type => emite({type, targetId: missaoAtual && missaoAtual.id});
+  const daMissao = type => ({type, targetId: missaoAtual && missaoAtual.id});
   function trocaDiario() { if (diarioAberto) fechaDiario('player'); else { diarioAberto = true; confirmando = false; desenhaPe(); arruma(); anota('player'); } }
   function fechaDiario(motivo) { if (!diarioAberto) return; const dentro = diario.contains(doc.activeElement); diarioAberto = confirmando = false; arruma(); if (dentro) foca(chip); anota(motivo); }
 
@@ -292,9 +298,9 @@ export function mountQuestUI(root, {onIntent, onModalChange} = {}) {
 
   /* ---------- render ---------- */
   function render(view) { if (vivo) { desenha(view || {}); solta(); } }
-  /* outra conta ou outra tentativa: nada do que estava na tela, nem o "Receber" já apertado, vale para ela */
+  /* outra conta ou outra tentativa: nada do que estava na tela vale para ela */
   function outraSessao(s) {
-    sessao = s; recebida = pedida = fechada = premio = avisoId = null; travada = ''; para(trava);
+    sessao = s; geracao++; fechada = premio = avisoId = null; travada = ''; para(trava);
     if (aberta) fechaFala('session'); else { diarioAberto = confirmando = false; arruma(); devolveFoco(); anota('session'); }
     fechada = null; aviso.classList.remove('vendo'); aviso.textContent = ''; for (const k in marca) delete marca[k];
   }
@@ -313,16 +319,9 @@ export function mountQuestUI(root, {onIntent, onModalChange} = {}) {
     if (!missaoAtual) { if (!aberta && !premio) fechaDiario('host'); diarioAberto = confirmando = false; marca.chip = undefined; }
     if (mudou('missao', q && [q.id, q.title, q.status, q.steps, !!q.rewardClaimable]) && missaoAtual) { confirmando = false; desenhaMissao(q); }
 
-    /* só comemora a recompensa que foi pedida daqui e que o host confirmou. Ver "não recebida" virar "recebida" não basta:
-       é o que acontece ao trocar de conta ou abrir um save já pago */
-    let virou = false;
-    if (q) {
-      const paga = q.rewardClaimed === true;
-      if (q.id !== questId) { questId = q.id; recebida = pedida = null; }
-      virou = paga && recebida === false && pedida === q.id;
-      if (paga || !q.rewardClaimable) pedida = null;
-      recebida = paga;
-    }
+    /* a festa só vem do aviso do host, mandado quando a ação desta sessão concedeu e gravou a recompensa. Nem o botão
+       "Receber" nem rewardClaimed provam isso: outra aba, outra conta ou um save antigo também deixam a missão paga */
+    const r = v.rewardNotice, premiar = !!(r && texto(r.id) && typeof r.session === 'string' && r.session === sessao && v.session === sessao && q && q.reward) && !mostrados.has(JSON.stringify([r.session, r.id]));
 
     const a = v.notice;
     if (a && texto(a.text) && a.id !== avisoId) {
@@ -332,7 +331,7 @@ export function mountQuestUI(root, {onIntent, onModalChange} = {}) {
 
     arruma();
     const d = v.dialogue;
-    if (virou && q.reward) { if (aberta && !(d && d.id === aberta.id)) fechaFala('host'); abreGanho(q.reward); }
+    if (premiar) { mostrados.add(JSON.stringify([r.session, r.id])); if (aberta && !(d && d.id === aberta.id)) fechaFala('host'); abreGanho(q.reward); }
 
     if (!d || !lista(d.lines).length) { fechada = null; if (aberta) { fechaFala('host'); fechada = null; } return; }
     if (d.id === fechada) return;
@@ -344,7 +343,7 @@ export function mountQuestUI(root, {onIntent, onModalChange} = {}) {
   function destroy() {
     if (!vivo) return;
     const antes = dito; aberta = premio = interacao = missaoAtual = null; diarioAberto = false;
-    vivo = false; corta.abort(); relogios.forEach(t => win.clearTimeout(t)); relogios.clear();
+    vivo = false; geracao++; corta.abort(); relogios.forEach(t => win.clearTimeout(t)); relogios.clear();
     caixa.querySelectorAll('button').forEach(b => { b.onclick = b.onfocus = null; });
     caixa.remove(); delete root.dataset.ilhaUi; avisos.length = 0;
     if (antes.mode !== 'livre') conta({mode: 'livre', previousMode: antes.mode, ...(antes.dialogueId === undefined ? {} : {dialogueId: antes.dialogueId}), reason: 'destroy'});

@@ -8,6 +8,7 @@ const ROSTO = {
   'npc-pesquisador': {src: ART + 'reserva/treinador/menina.png', x: 24, y: 0, w: 24, h: 24}
 };
 const NOME = {'npc-pescador': 'Pescador', 'npc-pesquisador': 'Pesquisadora'};
+const SESSAO = 'previa:run-1';
 const PASSOS = [
   ['pista', 'Ouvir o que o pescador viu'],
   ['peca-a', 'Procurar uma peça na praia'],
@@ -22,7 +23,7 @@ export const ALVOS = {
 };
 
 export function createMockHost({onView, falhaAoReceber = false} = {}) {
-  let status = 'available', feito = new Set(), recebida = false, perto = null, fala = null, aviso = null, n = 0, falhas = falhaAoReceber ? 1 : 0;
+  let status = 'available', feito = new Set(), recebida = false, perto = null, fala = null, aviso = null, concedida = null, n = 0, falhas = falhaAoReceber ? 1 : 0;
   const tem = (...p) => p.every(x => feito.has(x));
   const ativa = () => status === 'active';
 
@@ -36,7 +37,7 @@ export function createMockHost({onView, falhaAoReceber = false} = {}) {
   function view() {
     const sumiu = perto === 'componente-litoral' && (!ativa() || passo('peca-b') !== 'active');
     return {
-      session: 'previa:run-1',
+      session: SESSAO, rewardNotice: concedida,
       quest: {
         id: 'ilha-farol', title: 'O farol adormecido', status,
         steps: PASSOS.map(([id, text]) => ({id, text, status: passo(id)})),
@@ -47,7 +48,8 @@ export function createMockHost({onView, falhaAoReceber = false} = {}) {
       dialogue: fala, notice: aviso
     };
   }
-  const manda = () => onView && onView(view());
+  /* o aviso da recompensa vai em um view só: o que nasceu da gravação */
+  const manda = () => { const v = view(); concedida = null; if (onView) onView(v); };
   const diz = (quem, lines, choices) => { fala = {id: 'fala-' + (++n), name: NOME[quem] || '', portrait: ROSTO[quem] || null, lines, choices: choices || []}; };
   const avisa = text => { aviso = {id: 'aviso-' + (++n), text}; };
   const para = (type, targetId) => ({type, targetId});
@@ -86,7 +88,7 @@ export function createMockHost({onView, falhaAoReceber = false} = {}) {
     'claim npc-pesquisador'() {
       if (status !== 'rewardPending') return;
       if (falhas-- > 0) return avisa('Não deu para guardar agora. Tente de novo.');
-      status = 'completed'; recebida = true;
+      status = 'completed'; recebida = true; concedida = {id: 'concessao-' + (++n), session: SESSAO};
     },
     'pause ilha-farol'() { if (ativa()) status = 'paused'; },
     'resume ilha-farol'() { if (status === 'paused') status = 'active'; },

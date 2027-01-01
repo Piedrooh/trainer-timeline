@@ -34,6 +34,8 @@ const missao = (extra = {}) => ({id: 'ilha-farol', title: 'O farol', status: 'ac
 const conversa = (extra = {}) => ({id: 'd1', name: 'Pescador', lines: ['Oi.', 'Ajuda?'], choices: [{label: 'Sim', intent: {type: 'accept', targetId: 'npc-pescador'}}, {label: 'Não'}], ...extra});
 /* o jogador aperta "Receber" numa conversa */
 const recebe = (c, quest, extra = {}) => { c.ui.render({...extra, quest, dialogue: {id: 'premio', lines: ['Toma.'], choices: [{label: 'Receber', intent: {type: 'claim', targetId: 'npc-pesquisador'}}]}}); c.ate(); c.$('.iq-opcao').click(); };
+/* o host confirma: foi esta ação, gravada agora, que concedeu a recompensa */
+const concede = (id, session = 's') => ({session, rewardNotice: {id, session}});
 
 test('render não pede nada, não muda o view e, repetido, não mexe na tela', () => {
   const c = cena(), v = {quest: missao(), interaction: {type: 'inspect', targetId: 'caixa-praia'}, dialogue: conversa(), notice: {id: 'a', text: 'Oi'}}, antes = JSON.stringify(v);
@@ -129,14 +131,14 @@ test('pausar, retomar e largar; largar pede certeza', () => {
 
 test('recompensa: só na virada confirmada pelo host, uma vez, e não ao reabrir já recebida', () => {
   const premio = {name: 'Luminária', kind: 'Decoração'}, c = cena(), q = x => ({quest: missao({status: x ? 'completed' : 'rewardPending', rewardClaimable: !x, rewardClaimed: x, reward: premio})});
-  c.ui.render(q(false)); assert(!c.ve('.iq-ganho')); recebe(c, q(false).quest); c.ui.render(q(true)); assert(c.ve('.iq-ganho')); assert.equal(c.$('.iq-ganho strong').textContent, 'Luminária');
+  c.ui.render(q(false)); assert(!c.ve('.iq-ganho')); recebe(c, q(false).quest); c.ui.render({...q(true), ...concede('p1')}); assert(c.ve('.iq-ganho')); assert.equal(c.$('.iq-ganho strong').textContent, 'Luminária');
   c.tecla('KeyE'); assert(!c.ve('.iq-ganho')); c.ui.render(q(true)); assert(!c.ve('.iq-ganho')); assert.deepEqual(c.pedidos.map(p => p.type), ['claim']);
   const r = cena(); r.ui.render(q(true)); assert(!r.ve('.iq-ganho'));
 });
 
 test('recompensa e conversa no mesmo view: primeiro uma, depois a outra', () => {
   const c = cena(), q = x => missao({status: x ? 'completed' : 'rewardPending', rewardClaimable: !x, rewardClaimed: x, reward: {name: 'L'}});
-  recebe(c, q(false)); c.ui.render({quest: q(true), dialogue: conversa()}); assert.equal(c.modo(), 'ganho'); c.$('.iq-carta').click(); assert.equal(c.modo(), 'fala');
+  recebe(c, q(false)); c.ui.render({...concede('p1'), quest: q(true), dialogue: conversa()}); assert.equal(c.modo(), 'ganho'); c.$('.iq-carta').click(); assert.equal(c.modo(), 'fala');
 });
 
 test('texto do host nunca vira HTML', () => {
@@ -201,7 +203,7 @@ test('R1.1 reabrir um save já pago não festeja, nem depois de um view vazio; r
 });
 
 test('R1.1 a festa certa continua: pedida e confirmada na mesma sessão, mesmo com renders no meio', () => {
-  const c = cena(), s = {session: 'conta-a:run-1'}; recebe(c, paga(false), s); c.ui.render({...s, quest: paga(false)}); c.ui.render(null); c.ui.render({...s, quest: paga(true)}); assert.equal(c.modo(), 'ganho');
+  const c = cena(), s = {session: 'conta-a:run-1'}; recebe(c, paga(false), s); c.ui.render({...s, quest: paga(false)}); c.ui.render(null); c.ui.render({...concede('p1', s.session), quest: paga(true)}); assert.equal(c.modo(), 'ganho');
 });
 
 test('R1.1 trocar a sessão fecha o que era da anterior', () => {
@@ -256,13 +258,13 @@ test('R1.4 trocar de fala fecha uma e abre a outra; caderno e recompensa também
   assert.deepEqual(c.modais, [{mode: 'livre', previousMode: 'fala', dialogueId: 'd1', reason: 'replace'}, {mode: 'fala', previousMode: 'livre', dialogueId: 'd2', reason: 'host'}]);
   c.tecla('Escape'); c.modais.length = 0; c.tecla('KeyQ'); c.tecla('Escape'); c.$('.iq-chip').click(); c.ui.render({quest: missao({status: 'completed'})});
   assert.deepEqual(c.modais, [{mode: 'diario', previousMode: 'livre', reason: 'player'}, {mode: 'livre', previousMode: 'diario', reason: 'escape'}, {mode: 'diario', previousMode: 'livre', reason: 'player'}, {mode: 'livre', previousMode: 'diario', reason: 'host'}]);
-  const r = cena(); recebe(r, paga(false)); r.modais.length = 0; r.ui.render({quest: paga(true), dialogue: conversa({id: 'd9'})}); r.$('.iq-carta').click();
+  const r = cena(); recebe(r, paga(false)); r.modais.length = 0; r.ui.render({...concede('p1'), quest: paga(true), dialogue: conversa({id: 'd9'})}); r.$('.iq-carta').click();
   assert.deepEqual(r.modais, [{mode: 'ganho', previousMode: 'livre', reason: 'reward'}, {mode: 'fala', previousMode: 'ganho', dialogueId: 'd9', reason: 'host'}]);
 });
 
 test('R1.4 recompensa por cima de uma fala: se a fala saiu, avisa; se ficou, ela volta depois', () => {
   for (const fica of [false, true]) {
-    const c = cena(); recebe(c, paga(false)); c.ui.render({quest: paga(false), dialogue: conversa()}); c.modais.length = 0; c.ui.render({quest: paga(true), dialogue: fica ? conversa() : null}); c.$('.iq-carta').click();
+    const c = cena(); recebe(c, paga(false), {session: 's'}); c.ui.render({session: 's', quest: paga(false), dialogue: conversa()}); c.modais.length = 0; c.ui.render({...concede('p1'), quest: paga(true), dialogue: fica ? conversa() : null}); c.$('.iq-carta').click();
     assert.deepEqual(c.modais, fica ? [{mode: 'ganho', previousMode: 'fala', reason: 'reward'}, {mode: 'fala', previousMode: 'ganho', dialogueId: 'd1', reason: 'host'}]
       : [{mode: 'livre', previousMode: 'fala', dialogueId: 'd1', reason: 'host'}, {mode: 'ganho', previousMode: 'livre', reason: 'reward'}, {mode: 'livre', previousMode: 'ganho', reason: 'player'}]);
   }
@@ -285,4 +287,82 @@ test('R1.5 as nove intenções continuam saindo com type e targetId, e só isso'
 test('R1.4 o host de mentira limpa só a conversa que fechou', () => {
   const h = createMockHost({onView() {}}); h.perto('npc-pescador'); h.intent({type: 'dialogue', targetId: 'npc-pescador'}); const id = h.view().dialogue.id;
   h.fechou('outra'); assert.equal(h.view().dialogue.id, id); h.fechou(id); assert.equal(h.view().dialogue, null); assert.equal(h.view().quest.status, 'available');
+});
+
+/* ---------- R2: a festa só vem do aviso do host ---------- */
+/* duas abas da mesma conta sobre o mesmo save, como no D01: só quem gravou recebe o efeito; a outra recebe already-committed */
+function abas(quantas) {
+  const save = {pago: false}, lista = [];
+  for (let n = 0; n < quantas; n++) {
+    const a = {falhar: false, grants: 0}, s = 'conta-a:run-1'; let c, ve = {session: s, quest: paga(save.pago)};
+    a.c = c = cena({modal: () => {}}); a.sincroniza = () => c.ui.render(ve = {session: s, quest: paga(save.pago)});
+    const empurra = c.pedidos.push.bind(c.pedidos);
+    c.pedidos.push = i => { const r = empurra(i); if (i.type !== 'claim') return r; if (a.falhar) { c.ui.render({session: s, quest: paga(false), notice: {id: 'f' + r, text: 'Não deu para guardar.'}}); return r; }
+      const meu = !save.pago; save.pago = true; a.grants += +meu; c.ui.render({session: s, quest: paga(true), ...(meu ? {rewardNotice: {id: 'aba-' + n + '-ev-' + r, session: s}} : {})}); return r; };
+    a.recebe = () => { c.passa(700); recebe(c, paga(false), {session: s}); }; c.ui.render(ve); lista.push(a);
+  }
+  return lista;
+}
+
+test('R2.1 duas abas apertam Receber: só a que gravou festeja', () => {
+  const [a, b] = abas(2); a.recebe(); b.recebe(); assert.deepEqual([a.grants, b.grants], [1, 0]); assert.deepEqual([a.c.modo(), b.c.modo()], ['ganho', 'livre']); assert.equal(b.c.pedidos.length, 1);
+  b.sincroniza(); assert.equal(b.c.modo(), 'livre');
+});
+
+test('R2.1 a minha gravação falhou e outra aba pagou: sincronizar não festeja', () => {
+  const [a, b] = abas(2); a.falhar = true; a.recebe(); assert.equal(a.c.modo(), 'livre'); b.recebe(); assert.equal(b.c.modo(), 'ganho'); a.sincroniza(); assert.equal(a.c.modo(), 'livre');
+  a.falhar = false; a.recebe(); assert.equal(a.c.modo(), 'livre', 'tentar de novo encontra already-committed');
+});
+
+test('R2.1 falhou, tentei de novo e gravou: festeja uma vez', () => {
+  const [a] = abas(1); a.falhar = true; a.recebe(); a.falhar = false; a.recebe(); assert.equal(a.c.modo(), 'ganho'); a.c.$('.iq-carta').click(); a.sincroniza(); assert.equal(a.c.modo(), 'livre');
+  assert.equal(a.c.modais.filter(m => m.mode === 'ganho').length, 1);
+});
+
+test('R2.1 recarregar com a recompensa já paga não festeja', () => {
+  const [a] = abas(1); a.recebe(); assert.equal(a.c.modo(), 'ganho'); a.c.ui.destroy();
+  const r = cena(); r.ui.render({session: 'conta-a:run-1', quest: paga(true)}); assert.equal(r.modo(), 'livre');
+});
+
+test('R2.1 sem aviso, ou com aviso torto ou de outra sessão, nada aparece', () => {
+  const tortos = [undefined, null, true, 'p1', {}, {id: 'p1'}, {session: 's'}, {id: '', session: 's'}, {id: 7, session: 's'}, {id: 'p1', session: 'outra'}, {id: 'p1', session: null}];
+  for (const rewardNotice of tortos) { const c = cena(); recebe(c, paga(false), {session: 's'}); c.ui.render({session: 's', quest: paga(true), rewardNotice}); assert.equal(c.modo(), 'livre', JSON.stringify(rewardNotice)); }
+  const c = cena(); c.ui.render({quest: paga(true), rewardNotice: {id: 'p1', session: 's'}}); assert.equal(c.modo(), 'livre', 'view sem session não confirma nada');
+});
+
+test('R2.2 o mesmo aviso não repete: nem em renders seguidos, nem indo e voltando de sessão, nem remontando', () => {
+  const c = cena(), v = {...concede('p1', 'a'), quest: paga(true)}; c.ui.render(v); c.ui.render(v); c.$('.iq-carta').click(); for (let i = 0; i < 5; i++) c.ui.render(v); assert.equal(c.modo(), 'livre');
+  c.ui.render({session: 'b', quest: paga(false)}); c.ui.render(v); assert.equal(c.modo(), 'livre'); assert.equal(c.modais.filter(m => m.mode === 'ganho').length, 1);
+  c.ui.destroy(); const n = mountQuestUI(c.raiz, {onIntent() {}}); n.render(v); assert.equal(c.modo(), 'livre');
+  n.render({...concede('p2', 'a'), quest: paga(true)}); assert.equal(c.modo(), 'ganho', 'outro aviso é outra concessão'); c.$('.iq-carta').click(); n.render({...concede('p1', 'b'), quest: paga(true)}); assert.equal(c.modo(), 'ganho', 'o id vale por sessão');
+});
+
+test('R2.3 trocar de sessão dentro do onModalChange descarta a resposta antiga', () => {
+  for (const aperta of [c => c.$('.iq-opcao').click(), c => c.tecla('KeyE'), c => c.tecla('Enter')]) {
+    const c = cena({modal: m => { if (m.reason === 'answer') c.ui.render({session: 'b', quest: missao(), dialogue: conversa({id: 'de-b'})}); }});
+    c.ui.render({session: 'a', quest: missao(), dialogue: conversa()}); c.ate(); aperta(c); assert.deepEqual(c.pedidos, []); assert.equal(c.modo(), 'fala');
+    c.ate(); c.$('.iq-opcao').click(); assert.equal(c.pedidos.length, 1, 'a resposta de B continua valendo');
+  }
+  /* ida e volta: é a mesma sessão no fim, mas a resposta já era de outra passagem */
+  const v = cena({modal: m => { if (m.reason === 'answer') { v.ui.render({session: 'b'}); v.ui.render({session: 'a', quest: missao()}); } }}); v.ui.render({session: 'a', dialogue: conversa()}); v.ate(); v.$('.iq-opcao').click(); assert.deepEqual(v.pedidos, []);
+});
+
+test('R2.3 largar a missão não atravessa a troca de sessão', () => {
+  const c = cena({modal: m => { if (m.previousMode === 'diario' && m.reason === 'player') c.ui.render({session: 'b', quest: missao()}); }}); c.ui.render({session: 'a', quest: missao()}); c.$('.iq-chip').click();
+  const b = () => [...c.raiz.querySelectorAll('.iq-pe button')].find(x => x.textContent === 'Largar'); b().click(); b().click(); assert.deepEqual(c.pedidos, []);
+});
+
+test('R2.3 desmontar e montar outra dentro do callback: a resposta antiga não sai por nenhuma das duas', () => {
+  const novos = []; let n; const c = cena({modal: m => { if (m.reason === 'answer') { c.ui.destroy(); n = mountQuestUI(c.raiz, {onIntent: i => novos.push(i)}); n.render({session: 'b', quest: missao(), dialogue: conversa({id: 'de-b'})}); } }});
+  c.ui.render({session: 'a', quest: missao(), dialogue: conversa()}); c.ate(); c.$('.iq-opcao').click(); assert.deepEqual([c.pedidos, novos], [[], []]); assert.equal(c.modo(), 'fala'); n.destroy();
+});
+
+test('R2.3 um callback que só limpa a conversa não atrapalha a resposta', () => {
+  const c = cena({modal: m => { if (m.reason === 'answer') c.ui.render({session: 'a', quest: missao()}); }}); c.ui.render({session: 'a', quest: missao(), dialogue: conversa()}); c.ate(); c.$('.iq-opcao').click(); assert.deepEqual(c.pedidos, [{type: 'accept', targetId: 'npc-pescador'}]);
+});
+
+test('R2 o host de mentira manda o aviso uma vez, e nunca quando falha', () => {
+  const vistos = [], h = createMockHost({falhaAoReceber: true, onView: v => vistos.push(v.rewardNotice)}), faz = (alvo, ...tipos) => { h.perto(alvo); tipos.forEach(type => h.intent({type, targetId: alvo})); };
+  faz('npc-pescador', 'dialogue', 'accept', 'dialogue'); faz('caixa-praia', 'inspect'); faz('componente-litoral', 'collect'); faz('mecanismo-farol', 'interact'); faz('npc-pesquisador', 'dialogue', 'claim'); assert(vistos.every(x => !x));
+  faz('npc-pesquisador', 'claim', 'claim', 'dialogue'); assert.equal(vistos.filter(Boolean).length, 1); assert.equal(h.view().rewardNotice, null);
 });
