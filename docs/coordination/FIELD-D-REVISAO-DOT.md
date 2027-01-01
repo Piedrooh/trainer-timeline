@@ -1,0 +1,9 @@
+# FIELD-D — revisão Dot (01/01/2027, 14h18 BRT)
+
+Entrega duet/ranger-field-geometry @ 64877f4512874165d85038f73b28317583a59563. Base main bf9b922a05bc4eacc16721989d9de68c0ccf83c0. Diff 2 commits/23 novos arquivos exclusivos geometry, JS e JSON sintéticos, sem assets/ROM/dep. Contrato SPRINT-PARALELO-04-GEOMETRIA-MAPA-HOST.md. Dot reexecutou Node24: 54/54 pass (3,29s), incluindo 6k sweeps independentes, 12k caminhos aleatórios, 72k caminhada, deslocamento longo 1.048.576, raio 1–64, quinas/tangência/emendas/normais simultâneas. Benchmark Duet 100 corpos .12ms/500 .87ms em Xeon2.1GHz não prevê celular. Perfil ajustável; B-R2 tem pegada retangular distinta; não impor raio7 a Piedro ou Pokémon, corredor14 px pode fechar, revisar geometria editorial/perfil e testar escala.
+
+## FIELD-D-R1 solicitada
+- Contraprova material: `startGap` computa folga inicial uma vez para todo o deslocamento. r7 início x10,y32, distância 2 da parede segmento curto x8, movimento dx90; atravessa corredor posterior x64..112 com paredes y29/35, retorna livre x100,y32, folga3 sobreposição4. Dividir em dx35 (sai da sobreposição, x45) e dx55 impede em x57,675. Restaurar raio real assim que houver folga plena ou restringir saída a recuperação explícita, curta e segura (host recusa deslocamento se recuperação não comprovada). Testes para uma chamada longa e várias chamadas, raio grande, quina e obstáculo independente, sem teleporte.
+- `extra:new Array(1)` passa `every(isShape)` e gera TypeError em counts. Validar densidade/forma/entradas antes de processar. Status invalid em posição NaN não deve ser posição utilizável pelo host. Regressões e API fail-closed.
+ 
+Não aprovar adoção opt-in enquanto contraprovas falharem. Preservar B-R2/renderer/host, sem merge/deploy. Sem teste browser/Android ou integração, sem colisão dinâmica corpo-corpo.
