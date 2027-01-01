@@ -33,6 +33,10 @@ Sirva a raiz do repositório por HTTP e abra `prototypes/ui-system/previa/index.
 
 `node --test tests/*.test.mjs` (Node 22, sem instalar nada).
 
+## O que já foi conferido num navegador
+
+Chromium de computador: `tests/navegador.html` (12 de 12), Tab, Shift+Tab e Esc de verdade na Ficha, e as telas em molduras de 390×844, 800×360 e 1280×760. Na branch da onda a, a Roda roda no rancho em 320×568, 390×844, 412×915, 820×1100, 844×390 e 1280×760.
+
 ## O que não foi testado
 
-Em conferência.
+Celular e tablet reais, Safari, leitor de tela, zoom de texto do sistema, CPU da animação, textos muito longos e listas muito grandes.
