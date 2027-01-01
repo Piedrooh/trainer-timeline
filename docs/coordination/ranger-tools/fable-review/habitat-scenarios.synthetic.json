@@ -1,0 +1,567 @@
+{
+ "about": "Synthetic scenarios for FABLE-REVIEW-06. Worlds, numbers and names are invented; nothing comes from any game's maps, scripts or data. 'pace' and 'activity' stand in for whatever the existing Natures and routines decide; the model only receives them.",
+ "worlds": {
+  "meadow": {
+   "width": 640,
+   "height": 480,
+   "walls": []
+  },
+  "orchard": {
+   "width": 640,
+   "height": 480,
+   "walls": [
+    [
+     300,
+     100,
+     40,
+     280
+    ],
+    [
+     100,
+     220,
+     120,
+     24
+    ],
+    [
+     420,
+     60,
+     24,
+     160
+    ]
+   ]
+  },
+  "pocket": {
+   "width": 320,
+   "height": 240,
+   "walls": [
+    [
+     140,
+     80,
+     8,
+     80
+    ],
+    [
+     140,
+     80,
+     80,
+     8
+    ],
+    [
+     140,
+     152,
+     80,
+     8
+    ]
+   ]
+  }
+ },
+ "scenarios": [
+  {
+   "id": "H01 100 residents wander one habitat without piling up",
+   "world": "meadow",
+   "residents": 100,
+   "ticks": 600,
+   "seed": 7,
+   "buckets": 4,
+   "cellSoftCap": 3,
+   "leash": 200,
+   "spawn": [
+    [
+     160,
+     120
+    ],
+    [
+     480,
+     120
+    ],
+    [
+     160,
+     360
+    ],
+    [
+     480,
+     360
+    ],
+    [
+     320,
+     240
+    ]
+   ],
+   "expect": {
+    "inWall_eq": 0,
+    "endMaxCell_max": 3,
+    "maxUpdates_max": 25,
+    "maxProbes_max": 60,
+    "movers_eq": 100,
+    "accepted_eq": 100
+   }
+  },
+  {
+   "id": "H02 500 residents: per-tick work stays near N/buckets",
+   "world": "meadow",
+   "residents": 500,
+   "ticks": 400,
+   "seed": 11,
+   "buckets": 10,
+   "cellSoftCap": 4,
+   "leash": 220,
+   "spawn": [
+    [
+     80,
+     80
+    ],
+    [
+     240,
+     80
+    ],
+    [
+     400,
+     80
+    ],
+    [
+     560,
+     80
+    ],
+    [
+     80,
+     240
+    ],
+    [
+     240,
+     240
+    ],
+    [
+     400,
+     240
+    ],
+    [
+     560,
+     240
+    ],
+    [
+     80,
+     400
+    ],
+    [
+     240,
+     400
+    ],
+    [
+     400,
+     400
+    ],
+    [
+     560,
+     400
+    ],
+    [
+     320,
+     160
+    ]
+   ],
+   "expect": {
+    "inWall_eq": 0,
+    "maxUpdates_max": 50,
+    "maxProbes_max": 120,
+    "movers_eq": 500,
+    "accepted_eq": 500,
+    "fineMin_min": 40,
+    "fineMax_max": 40,
+    "endMaxCell_max": 4
+   }
+  },
+  {
+   "id": "H03 only residents near the camera run fine steps",
+   "world": "meadow",
+   "residents": 500,
+   "ticks": 300,
+   "seed": 3,
+   "buckets": 5,
+   "cellSoftCap": 4,
+   "leash": 60,
+   "camera": [
+    80,
+    80
+   ],
+   "activeRadius": 150,
+   "spawn": [
+    [
+     80,
+     80
+    ],
+    [
+     240,
+     80
+    ],
+    [
+     400,
+     80
+    ],
+    [
+     560,
+     80
+    ],
+    [
+     80,
+     240
+    ],
+    [
+     240,
+     240
+    ],
+    [
+     400,
+     240
+    ],
+    [
+     560,
+     240
+    ],
+    [
+     80,
+     400
+    ],
+    [
+     240,
+     400
+    ],
+    [
+     400,
+     400
+    ],
+    [
+     560,
+     400
+    ],
+    [
+     320,
+     160
+    ]
+   ],
+   "expect": {
+    "inWall_eq": 0,
+    "maxUpdates_max": 24,
+    "parkedMoved_eq": 0.0,
+    "accepted_eq": 500
+   }
+  },
+  {
+   "id": "H04 six followers keep the line behind the trainer",
+   "world": "meadow",
+   "residents": 6,
+   "ticks": 400,
+   "state": "follow",
+   "comfort": 18,
+   "farGap": 90,
+   "catchUp": 3.0,
+   "followSpeed": 2.0,
+   "leaderSpeed": 1.5,
+   "spawn": [
+    [
+     100,
+     240
+    ]
+   ],
+   "leaderPath": [
+    [
+     300,
+     240
+    ],
+    [
+     500,
+     240
+    ],
+    [
+     500,
+     400
+    ],
+    [
+     200,
+     400
+    ]
+   ],
+   "expect": {
+    "inWall_eq": 0,
+    "maxGap_max": 40,
+    "minGap_min": 10,
+    "movers_eq": 6,
+    "endMaxGap_max": 20
+   }
+  },
+  {
+   "id": "H05 followers catch up after the trainer gets far ahead",
+   "world": "meadow",
+   "residents": 3,
+   "ticks": 300,
+   "state": "follow",
+   "comfort": 18,
+   "farGap": 90,
+   "catchUp": 3.0,
+   "followSpeed": 2.0,
+   "leaderSpeed": 6.0,
+   "spawn": [
+    [
+     60,
+     60
+    ]
+   ],
+   "leaderPath": [
+    [
+     600,
+     60
+    ],
+    [
+     600,
+     440
+    ],
+    [
+     600,
+     440
+    ],
+    [
+     600,
+     440
+    ],
+    [
+     600,
+     440
+    ],
+    [
+     600,
+     440
+    ]
+   ],
+   "expect": {
+    "endMaxGap_max": 20,
+    "movers_eq": 3,
+    "inWall_eq": 0
+   }
+  },
+  {
+   "id": "H06 walls are never entered and nobody stays blocked",
+   "world": "orchard",
+   "residents": 80,
+   "ticks": 800,
+   "seed": 5,
+   "buckets": 2,
+   "cellSoftCap": 3,
+   "leash": 260,
+   "spawn": [
+    [
+     200,
+     150
+    ],
+    [
+     460,
+     300
+    ],
+    [
+     200,
+     380
+    ]
+   ],
+   "expect": {
+    "inWall_eq": 0,
+    "maxStuck_max": 6,
+    "movers_eq": 80,
+    "endMaxCell_max": 3
+   }
+  },
+  {
+   "id": "H07 a concave pocket does not trap a wanderer",
+   "world": "pocket",
+   "residents": 12,
+   "ticks": 900,
+   "seed": 9,
+   "leash": 400,
+   "spawn": [
+    [
+     180,
+     120
+    ]
+   ],
+   "expect": {
+    "inWall_eq": 0,
+    "maxStuck_max": 6,
+    "movers_eq": 12
+   }
+  },
+  {
+   "id": "H08 residents pushed far out walk back to their home anchor",
+   "world": "orchard",
+   "residents": 20,
+   "ticks": 4000,
+   "seed": 2,
+   "state": "return",
+   "leash": 80,
+   "spawn": [
+    [
+     200,
+     150
+    ]
+   ],
+   "expect": {
+    "inWall_eq": 0,
+    "reachedHome_eq": 20
+   },
+   "startOffset": [
+    200,
+    120
+   ]
+  },
+  {
+   "id": "H09 thirty residents share one feeder: slots in rings, none shared",
+   "world": "meadow",
+   "residents": 30,
+   "ticks": 400,
+   "state": "slot",
+   "poi": [
+    320,
+    240
+   ],
+   "slotSpacing": 18,
+   "spawn": [
+    [
+     100,
+     100
+    ],
+    [
+     540,
+     100
+    ],
+    [
+     100,
+     380
+    ],
+    [
+     540,
+     380
+    ]
+   ],
+   "expect": {
+    "slotShare_eq": 0,
+    "atSlot_eq": 30,
+    "accepted_eq": 30
+   }
+  },
+  {
+   "id": "H10 sleeping residents do not move, whatever the crowding",
+   "world": "meadow",
+   "residents": 100,
+   "ticks": 200,
+   "state": "sleep",
+   "cellSoftCap": 1,
+   "spawn": [
+    [
+     320,
+     240
+    ]
+   ],
+   "expect": {
+    "moved_eq": 0.0,
+    "accepted_eq": 100
+   }
+  },
+  {
+   "id": "H11 a higher pace covers more ground; the model does not reorder it",
+   "world": "meadow",
+   "residents": 90,
+   "ticks": 300,
+   "seed": 4,
+   "leash": 400,
+   "paces": [
+    0.5,
+    1.0,
+    1.5
+   ],
+   "spawn": [
+    [
+     200,
+     240
+    ],
+    [
+     440,
+     240
+    ],
+    [
+     320,
+     120
+    ]
+   ],
+   "expect": {
+    "distByPace_increasing": true,
+    "inWall_eq": 0
+   }
+  },
+  {
+   "id": "H12 the 501st resident is accepted; nothing is rejected",
+   "world": "meadow",
+   "residents": 501,
+   "ticks": 60,
+   "seed": 13,
+   "buckets": 10,
+   "cellSoftCap": 4,
+   "leash": 220,
+   "spawn": [
+    [
+     80,
+     80
+    ],
+    [
+     240,
+     80
+    ],
+    [
+     400,
+     80
+    ],
+    [
+     560,
+     80
+    ],
+    [
+     80,
+     240
+    ],
+    [
+     240,
+     240
+    ],
+    [
+     400,
+     240
+    ],
+    [
+     560,
+     240
+    ],
+    [
+     80,
+     400
+    ],
+    [
+     240,
+     400
+    ],
+    [
+     400,
+     400
+    ],
+    [
+     560,
+     400
+    ],
+    [
+     320,
+     160
+    ]
+   ],
+   "expect": {
+    "accepted_eq": 501,
+    "inWall_eq": 0,
+    "maxUpdates_max": 51,
+    "endMaxCell_max": 4
+   }
+  }
+ ]
+}
