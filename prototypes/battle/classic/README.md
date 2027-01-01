@@ -6,7 +6,7 @@ Não substitui nem toca o Dojo de ação, e não usa nenhuma regra dele: aqui n�
 
 - **Branch:** `duet/classic-battle-core`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `@@SHA@@` (o seguinte só põe este SHA aqui)
+- **Código e testes:** commit `3aeffc23ba6379d329e80f78206da809425f3920` (o seguinte só põe este SHA aqui)
 - **Contrato:** seção CLASSIC-01 de `docs/coordination/SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md`, na branch `coordination/pokeranch`
 - **Regras, fontes e o que ficou de fora:** [REGRAS.md](REGRAS.md)
 
