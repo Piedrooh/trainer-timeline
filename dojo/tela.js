@@ -64,7 +64,10 @@ function area(s,u,cor){const d=(k,al)=>{g.fillStyle=`rgba(${cor},${al})`;g.begin
 /* ---- efeitos: uma lista só, no tempo da tela ---- */
 const poe=(dur,des,frente=1)=>{fx.push({t:vt,dur,des,frente});if(fx.length>60)fx.shift();};
 function efeitoGolpe(e){
- const m=F.moves[e.move],s=e.shape;if(!m||!s)return;const a=m.primary,z=m.secondary,acertou=e.result==='hit',t=Math.atan2(s.aim.y,s.aim.x),fim={x:s.from.x+s.aim.x*s.range*.8,y:s.from.y+s.aim.y*s.range*.8},q=acertou||e.result==='protect'?e.pos:s.kind==='circle'?s.center:s.kind==='self'||s.kind==='burst'?s.from:fim,al=u=>u>.8?(1-u)/.2:1;
+ const m=F.moves[e.move],s=e.shape;if(!m||!s)return;
+ /* o raio deitado da folha só serve para quem dispara numa direção: num ponto ele sairia para a direita, longe do alvo */
+ const raioDeitado=k=>/:raio$/.test(k||'')&&k!=='electric:raio';let a=m.primary,z=m.secondary;if(raioDeitado(z))z=null;if(raioDeitado(a)&&z&&s.kind!=='line'&&s.kind!=='cone'){a=z;z=null;}
+ const acertou=e.result==='hit',t=Math.atan2(s.aim.y,s.aim.x),fim={x:s.from.x+s.aim.x*s.range*.8,y:s.from.y+s.aim.y*s.range*.8},q=acertou||e.result==='protect'?e.pos:s.kind==='circle'?s.center:s.kind==='self'||s.kind==='burst'?s.from:fim,al=u=>u>.8?(1-u)/.2:1;
  if(s.kind==='line'&&/:raio$/.test(a))poe(.42,u=>raio(a,u,s,al(u)));
  else if(s.kind==='line'){const ate=acertou?Math.min(s.range,E.distance(s.from,e.pos)):s.range,k=clamp(s.width/11,.6,.95);poe(.4,u=>{for(let i=1;i<5;i++){const v=u*1.7-i*.17;if(v>0&&v<1)part(a,v,s.from.x+s.aim.x*ate*i/4,s.from.y+s.aim.y*ate*i/4-9,k,/vento/.test(a)?t:0);}});}   /* bola, terra e vento viajam pela linha em vez de esticar */
  else if(m.style==='shield')poe(1.1,u=>part(a,u,b.p[e.side].pos.x,b.p[e.side].pos.y-13,.75,0,al(u)*.5));
@@ -83,7 +86,8 @@ function ouve(e){
  if(e.kind==='hit'){const o=b.p[e.target];o.pose={t:vt,forte:e.tier!=='leve'};sente(e.tier);som(e.tier==='leve'?'golpe':'forte');if(e.soco!=null)poe(e.tier==='leve'?.26:.34,u=>part('fighting:bate',u,e.pos.x,e.pos.y-14,e.tier==='leve'?.6:.85));if(e.tier!=='leve')poe(.4,u=>poeira(u,e.pos.x,e.pos.y),0);if(e.tier==='forte')pulos=vt;}
  else if(e.kind==='swing'){p.bate={t:vt,espera:e.tell||0,dur:.32};}
  else if(e.kind==='windup'){p.solta=0;if(e.side===1&&D.moves[e.move].target!=='user')som('grito',p.key);}
- else if(e.kind==='move'){p.bate={t:vt-.1,espera:0,dur:.4};efeitoGolpe(e);if(e.result==='evade'&&e.shape.kind!=='self'&&e.side===1&&!CALMO())trauma=Math.max(trauma,.22);}
+ else if(e.kind==='move'){if(e.shape.kind!=='self')p.bate={t:vt-.1,espera:0,dur:.4};   /* golpe em si mesmo não avança: o efeito ficaria para trás */
+  efeitoGolpe(e);if(e.result==='evade'&&e.shape.kind!=='self'&&e.side===1&&!CALMO())trauma=Math.max(trauma,.22);}
  else if(e.kind==='dash'){const q=e.pos;poe(.45,u=>poeira(u,q.x,q.y),0);rastro.push({side:e.side,t:vt});}
  else if(e.kind==='perfect'){lento=.32;zoom=CALMO()?0:.6;b.p[e.target].zonzo=vt;pulos=vt;const o=b.p[e.target];poe(.5,u=>part('normal:junta',u,o.pos.x,o.pos.y-altura(o.key),.5));}
  else if(e.kind==='block')poe(.5,u=>part('a:bolha-verde',u,e.pos.x,e.pos.y-13,.75+u*.2,0,.6*(1-u)));
@@ -95,15 +99,15 @@ function ouve(e){
 /* ---- quadro ---- */
 function lutador(n,al){
  const p=b.p[n],o=b.p[1-n],q=ant&&ant[n]?{x:lerp(ant[n].x,p.pos.x,al),y:lerp(ant[n].y,p.pos.y,al)}:{...p.pos},olha=E.direction({x:o.pos.x-p.pos.x,y:(o.pos.y-p.pos.y)*.6}),op={},id=p.renderKey||p.key;let pose='parado',u=vt,d=olha;
- const ap=p.pose?(vt-p.pose.t)/.3:9,bt=p.bate?vt-p.bate.t-p.bate.espera:9,zonzo=p.dizzyUntil>b.time,caiu=!!b.result&&b.result.winner!==n;
+ const ap=p.pose?(vt-p.pose.t)/.3:9,bt=p.bate?vt-p.bate.t-p.bate.espera:9,vale=!b.result,zonzo=vale&&p.dizzyUntil>b.time,caiu=!vale&&b.result.winner!==n;   /* o relógio da luta para no fim: o que depende dele não pode ficar na tela */
  if(ap<1&&(!p.cast||zonzo||p.pose.forte)){pose='leva';u=ap;op.branco=vt-p.pose.t<.05&&!CALMO();if(p.pose.forte&&!CALMO()){op.sx=1+.24*(1-ap);op.sy=1-.18*(1-ap);}}
  else if(caiu||zonzo){pose='leva';u=.95;if(!CALMO())op.sx=1+Math.sin(vt*9)*.03;}
- else if(p.dash){pose='anda';u=vt*1.6;d=p.facing;}
- else if(p.cast){const k=clamp((b.time-p.cast.start)/p.cast.profile.windup);if(k>.8){pose='bate';u=(k-.8)*.8;}if(!CALMO()){op.sy=1-.12*k;op.sx=1+.09*k;}}
+ else if(vale&&p.dash){pose='anda';u=vt*1.6;d=p.facing;}
+ else if(vale&&p.cast){const k=clamp((b.time-p.cast.start)/p.cast.profile.windup);if(k>.8&&p.cast.profile.kind!=='self'){pose='bate';u=(k-.8)*.8;}if(!CALMO()){op.sy=1-.12*k;op.sx=1+.09*k;}}
  else if(p.bate&&bt<p.bate.dur){if(bt<0){if(!CALMO()){op.sy=.92;op.sx=1.05;}}else{pose='bate';u=bt/p.bate.dur;}}
- else if(p.moving){pose='anda';d=p.facing;}
- if(p.invul>b.time&&!p.dash&&p.side===0&&!CALMO()&&p.hurtAt>b.time-1)op.al=Math.floor(vt*18)%2?.55:1;
- if(p.status==='paralysis'&&!CALMO()&&Math.floor(vt*3)%4===0)op.sx=.97;
+ else if(vale&&p.moving){pose='anda';d=p.facing;}
+ if(vale&&p.invul>b.time&&!p.dash&&p.side===0&&!CALMO()&&p.hurtAt>b.time-1)op.al=Math.floor(vt*18)%2?.55:1;
+ if(vale&&p.status==='paralysis'&&!CALMO()&&Math.floor(vt*3)%4===0)op.sx=.97;
  if(caiu){const w=clamp((real-acabou)/.45),v={x:p.pos.x-o.pos.x,y:p.pos.y-o.pos.y},l=Math.hypot(v.x,v.y)||1,f={x:p.pos.x+v.x/l*Math.max(0,54-l),y:p.pos.y+v.y/l*Math.max(0,54-l)*.8},k=1-(1-w)**3;q.x=lerp(p.pos.x,f.x,k);q.y=lerp(p.pos.y,f.y,k);op.alt=CALMO()?0:Math.sin(w*Math.PI)*9;}
  if(n===0&&!b.result){g.strokeStyle='#9cf3b7';g.lineWidth=1.3;g.beginPath();g.ellipse(q.x,q.y,11,4.4,0,0,7);g.stroke();}
  mon(id,q.x,q.y,pose,u,d,op);p.q=q;

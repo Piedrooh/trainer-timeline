@@ -63,3 +63,9 @@ Jogadores simulados, 400 lutas cada: quem só ataca vence perto de 4 em 10, quem
 - Navegador que não conhece `dvh` (Chrome de antes do fim de 2022): o treino abria numa faixa de 150 px. Agora a tela tem 100% de altura e só depois pede 100dvh.
 - No teclado, o foco entra na grade e na troca de golpe, em vez de se perder.
 - Conferidos sem mudança: noite, Reduzir movimento, girar o aparelho com cada painel aberto, tela dividida, Transform (os botões viram os golpes copiados), o beta (conta com cards, conta vinculada e rancho vazio) e o joystick, 577 toques com o aparelho até seis vezes mais lento, sem falha.
+
+## Sexta e sétima revisões (31/12, à noite)
+- Golpe em si mesmo (Protect, Swords Dance, Dragon Dance...) não toca mais a pose de ataque: o Pokémon avançava e a bolha ou a espada ficavam vazias atrás dele.
+- O raio deitado da folha de efeitos só aparece em golpe de linha ou cone. Em Bite, Nasty Plot e Hidden Power ele saía para a direita, longe do alvo.
+- O relógio da luta para no fim: quem vencia logo depois de apanhar ficava piscando no painel. Nada que dependa dele continua na tela.
+- Conferidos sem mudança: os 47 golpes quadro a quadro, Wailord, Eternatus, Steelix, Joltik e Comfey no [+], 18 lutas seguidas e 26 aberturas sem acumular memória, aparelho sem espaço para gravar e 51 mil lutas aleatórias sem estado impossível.
