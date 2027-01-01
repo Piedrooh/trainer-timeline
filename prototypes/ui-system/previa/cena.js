@@ -4,11 +4,12 @@ const RAIZ = window.PR_RAIZ ?? '../../../';
 const fotos = new Map();
 const foto = (src) => { if (!fotos.has(src)) fotos.set(src, new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error(src)); i.src = RAIZ + src; })); return fotos.get(src); };
 let D, R;
-export async function carrega() {
+async function carrega() {
   if (window.PR_DADOS) { D = window.PR_DADOS.reserva; R = window.PR_DADOS.retratos; return; }
   const [h, r] = await Promise.all([fetch(RAIZ + 'rancho.html').then((x) => x.text()), fetch(RAIZ + 'ficha/retratos.json').then((x) => x.json())]);
   D = JSON.parse(h.match(/id="reserva-dados">([\s\S]*?)<\/script>/)[1]); R = r;
 }
+await carrega();   /* as telas já nascem com os retratos certos */
 export const mon = (id) => { const m = D.mons.find((x) => x.id === id); if (!m) throw new Error('mon ' + id); return m; };
 const olhar = {baixo: 0, direita: 2, cima: 4, esquerda: 6, bd: 1, be: 7};
 

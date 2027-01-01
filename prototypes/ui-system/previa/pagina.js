@@ -1,6 +1,6 @@
 /* A prévia. ?folha=menu,ficha&em=cel&z=1.5 põe telas lado a lado; sem isso, abre o navegador das telas. */
 import {telas, kit} from './telas.js';
-import {carrega, pinta} from './cena.js';
+import {pinta} from './cena.js';
 import {ligaAbas, ligaChave, avisa, prendeFoco} from '../pr-ui.js';
 import {icone} from '../pr-icones.js';
 const q = new URLSearchParams(location.search);
@@ -21,7 +21,7 @@ function vive(n) {
     if (/^(Salvar|Colocar)/.test(b.textContent.trim())) avisa(n.querySelector('.pr-tela'), 'Exemplo: aqui salvaria', {icone: icone('certo')}); });
   const d = n.querySelector('[role=alertdialog],[aria-modal]'); if (d) prendeFoco(d, {});
 }
-await carrega(); await document.fonts.ready;
+await document.fonts.ready;
 const em = TAM[q.get('em')] ? q.get('em') : innerWidth < 700 ? 'cel' : 'pc', z = +q.get('z') || 1; document.documentElement.dataset.z = z;
 if (q.has('folha')) {
   const f = document.createElement('div'); f.className = 'folha'; document.body.append(f);
