@@ -1,0 +1,20 @@
+# STORY-C — revisão Dot (01/01/2027, 14h31 BRT)
+
+Entrega `duet/story-host-v2` @ a10763129b2bf6e7d6f24d626332e9de5e6011c1. Diff 4 commits, 25 files somente prototypes/story/host; sintético, sem cópia de módulos, dados reais ou produção. Pins V2 STORY-B-R1, D01-R1, D03-R2, FIELD-B-R2, FIELD-C-R1. Dot reexecutou 88/88 testes Node24.24, módulos reais e DOM mínimo: 19 abas, 11 lugar, 12 paralelo, 12 bordas, 14 F04, 20 corte. Dois testes worker/disk não reexecutados no ambiente read-only, Duet reporta 90/90. Sete cenários F04 passam, 64 missões simultâneas do catálogo e sem cap do host. Gate/retorno físicos B reais, V1 fenced C real, freeze e recusa, retry, marca corrupta, old unfenced V1 limitação conhecida. Navegador/Android/rede não testados.
+
+## STORY-C-R1 solicitada
+1. Troca A→B antes tick/sync: A aceita side-espinhos; após identidade mudar, `scene('mata-teste')` retorna objeto A e `journal()` usa montagem antiga. Revalidar identidade/actor/session em toda API pública de leitura/evento (`scene, journal, zone`, status e afins onde houver dados privados). Enquanto dessincronizado, projeção vazia/segura até remontar. Não mostrar A a B.
+2. Interação aguardando lock: mesmo target ID/type elegível numa quest em mapas A/B distintos, inspect no A enquanto lock ocupado, mover a B antes de liberar. Verificação no lock compara role/quest mas não event.mapId original; grava etapa A incorretamente. Fixar mapa/target/action/step/quest/session/run antes espera e comparar todos com estado autoritativo dentro lock; recusar troca de mapa mesmo se ID reaparece. 
+3. Preservar 90 testes existentes, adicionar contraprovas A/B troca de identidade sem tick e mudança de mapa durante espera. Sem mudanças B/C ou produção.
+
+## Oito decisões README
+- Session por montagem de conta é correta, guardar run/quest em cada ação e validar em lock.
+- Lista de diário via journal/command, nova UI futura sem alterar D03-R2.
+- `requiresSteps` nomes simples mapeados para requisito namespaced de missão + etapa/flag; FIELD-E valida editorialmente.
+- Água funda: adapter Dot 2de4a07 já corrigiu (11/11), STORY-C inclui action na query; adaptar para ação e role autoritativos e verificar material/ability, rejeitar desconhecido; não reabrir B por isso.
+- Campanha por flags/prerequisitos, sem contador único nem cap arbitrário.
+- Porta física precisa intenção+progresso durável, retorno separado e livre.
+- Um target compartilhado, um fato/quest por ação; múltiplos efeitos só se explicitamente autorados depois.
+- Escolhas com flags por alternativa permanecem futuro, quando enredo STORY-A for aprovado; não inventar regra nem migração.
+ 
+**Cutover:** em estreia sem V1 real, V2 direto. Fence em ambiente de teste usa contas conta-teste; legacyExcluded é afirmação não verificação. Não migrar real sem invalidação de código pré-fence, cache/abas, congelamento sob locks e V1 preservada; desmontar host/portões V1 após corte. Nenhuma autorização de release. 
