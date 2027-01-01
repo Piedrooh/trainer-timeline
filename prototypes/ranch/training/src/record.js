@@ -26,7 +26,7 @@ export function isValidRecord(record) {
   const {rev, history} = record;
   if (!isInt(rev, 1, Number.MAX_SAFE_INTEGER) || !TARGETS.every((target) => validValue(target, record[target]))) return false;
   if (!Array.isArray(history) || history.length !== Math.min(rev, HISTORY_LIMIT)) return false;
-  const complete = history.length === rev, last = {}, ids = new Set();
+  const first = {}, last = {}, ids = new Set();
   for (let i = 0; i < history.length; i++) {
     const entry = history[i];
     if (!isRecord(entry, ['rev', 'eventId', 'type', 'target', 'before', 'after'])) return false;
@@ -34,12 +34,19 @@ export function isValidRecord(record) {
     if (entry.rev !== rev - history.length + 1 + i || !isEventId(entry.eventId) || ids.has(entry.eventId)) return false;
     if (typeof type !== 'string' || !Object.hasOwn(TYPES, type) || !TYPES[type].includes(target)) return false;
     if (!validValue(target, before) || !validValue(target, after) || after === null || sameJson(before, after)) return false;
-    const previous = target in last ? last[target] : complete ? blankOf(target) : before;
-    if (!sameJson(previous, before)) return false;
+    if (target in last && !sameJson(last[target], before)) return false;
+    /* zerar só dá zeros; somar e treinar o IV nunca tiram */
+    if (type === 'reset' && sum(after) !== 0) return false;
+    if ((type === 'add' || type === 'hyper') && after.some((n, k) => n < before[k])) return false;
+    if (!(target in first)) first[target] = before;
     last[target] = after;
     ids.add(entry.eventId);
   }
-  return TARGETS.every((target) => sameJson(record[target], target in last ? last[target] : complete ? blankOf(target) : record[target]));
+  if (!TARGETS.every((target) => !(target in last) || sameJson(record[target], last[target]))) return false;
+  /* o que já existia antes da primeira linha visível precisa caber nas mudanças que saíram do histórico */
+  const hidden = rev - history.length;
+  const earlier = TARGETS.filter((target) => !sameJson(target in first ? first[target] : record[target], blankOf(target))).length;
+  return earlier <= hidden && !(hidden === 1 && earlier === 0);
 }
 
 /* O valor novo que o evento pede, ou a recusa. */

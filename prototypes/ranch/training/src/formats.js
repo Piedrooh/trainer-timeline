@@ -38,8 +38,9 @@ const list = [
   /* O Dojo publicado: nível 50, IV 31, sem treino. Existe para mostrar que nada aqui muda a luta de hoje. */
   {id: 'dojo-atual', name: 'Dojo publicado', level: 50, formula: 'series', ivs: 'max', hyper: false, points: null,
     fixedHpAsBase: 45, source: 'dojo/treino-regras.js (baseStats) em bf9b922'},
-  /* Scarlet e Violet, com o nível ajustado para 50 */
-  {id: 'serie-nv50', name: 'Série principal, nível 50', level: 50, formula: 'series', ivs: 'own', hyper: true, points: {system: 'ev', perStat: 252, total: 510},
+  /* Scarlet e Violet, com o nível ajustado para 50. IV 31 para todos é escolha do mantenedor (01/01/2027), não regra dos jogos:
+     o formato só calcula com 31, e o IV original desconhecido continua desconhecido no registro */
+  {id: 'serie-nv50', name: 'Série principal, nível 50', level: 50, formula: 'series', ivs: 'max', hyper: false, points: {system: 'ev', perStat: 252, total: 510},
     fixedHpAsBase: null, source: 'README, fontes F1 a F5 e O3'},
   {id: 'champions-nv50', name: 'Pokémon Champions, nível 50', level: 50, formula: 'champions', ivs: 'max', hyper: false, points: {system: 'sp', perStat: 32, total: 66},
     fixedHpAsBase: null, source: 'README, fontes F2, F3, F5 e F6'}

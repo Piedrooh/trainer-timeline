@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {existsSync, readFileSync} from 'node:fs';
 import {FORMATS, NATURES, STATS, blankRecord, defineFormat, exportProfile} from '../index.js';
-import {A, B, MAX, cards, confirmed, especies, freeze, open, six} from './helpers.js';
+import {A, B, ESTRITA, MAX, cards, confirmed, especies, freeze, open, six} from './helpers.js';
 
 const DOJO = FORMATS['dojo-atual'], SERIE = FORMATS['serie-nv50'], CHAMPIONS = FORMATS['champions-nv50'];
 const ID = cards.faisca.id;
@@ -13,7 +13,7 @@ const stats = (format, over) => { const r = out(format, over); assert.equal(r.ok
 const plain = (base, nature, t, format = SERIE) => stats(format, {card: {...cards.faisca, nature}, species: {...especies.brasinha, base}, training: t});
 
 test('conta da série: o Garchomp nível 78 do exemplo público (F3)', () => {
-  const nv78 = defineFormat({...SERIE, id: 'teste-nv78', level: 78, source: 'F3'});
+  const nv78 = defineFormat({...ESTRITA, id: 'teste-nv78', level: 78, source: 'F3'});
   const t = training({ivs: six(24, 12, 30, 16, 23, 5), ev: six(74, 190, 91, 48, 84, 23)});
   assert.deepEqual(plain([108, 130, 95, 80, 85, 102], 'Adamant', t, nv78), [289, 278, 193, 135, 171, 171]);
 });
@@ -99,23 +99,36 @@ test('evoluir ou mudar de forma: o treino fica igual, e a conta usa a espécie n
   assert.ok(!/Faísca|Brasinha|Timid/.test(raw[0][1]), 'nada do card entra no save do treino');
 });
 
-test('IV treinado vale 31 na conta da série; o original continua no registro', () => {
+test('IV treinado vale 31 no formato com IV próprio; o original continua no registro', () => {
   const t = training({ivs: six(0, 0, 0, 0, 0, 0), hyper: ['speed']});
-  const {profile} = out(SERIE, {training: t});
+  const {profile} = out(ESTRITA, {training: t});
   assert.deepEqual(profile.ivs, six(0, 0, 0, 0, 0, 31));
   assert.deepEqual(t.ivs, six());
 });
 
-test('treino é opcional: quem nunca treinou exporta no Dojo e no Champions, e fica igual a quem tem zero pontos', () => {
-  for (const format of [DOJO, CHAMPIONS]) {
+test('treino é opcional: quem nunca treinou exporta nos três formatos, e fica igual a quem tem zero pontos', () => {
+  for (const format of [DOJO, SERIE, CHAMPIONS]) {
     assert.deepEqual(out(format), out(format, {training: training()}));
   }
 });
 
-test('na série, sem IV registrado não sai perfil, e o módulo não inventa um', () => {
-  assert.deepEqual(out(SERIE), {ok: false, reason: 'format-limit', problems: [{code: 'iv-missing', stats: [...STATS]}]});
-  assert.deepEqual(out(SERIE, {training: training({ivs: null, hyper: ['hp', 'attack', 'defense', 'special-attack']})}).problems, [{code: 'iv-missing', stats: ['special-defense', 'speed']}]);
-  assert.equal(out(SERIE, {training: training({ivs: null, hyper: [...STATS]})}).ok, true);
+test('no formato com IV próprio, sem IV registrado não sai perfil, e o módulo não inventa um', () => {
+  assert.deepEqual(out(ESTRITA), {ok: false, reason: 'format-limit', problems: [{code: 'iv-missing', stats: [...STATS]}]});
+  assert.deepEqual(out(ESTRITA, {training: training({ivs: null, hyper: ['hp', 'attack', 'defense', 'special-attack']})}).problems, [{code: 'iv-missing', stats: ['special-defense', 'speed']}]);
+  assert.equal(out(ESTRITA, {training: training({ivs: null, hyper: [...STATS]})}).ok, true);
+});
+
+test('série com IV 31 para todos: o que está registrado não pesa, e o IV desconhecido continua desconhecido', async () => {
+  const none = out(SERIE);
+  assert.equal(none.ok, true);
+  assert.deepEqual(none.profile.ivs, MAX);
+  for (const t of [training({ivs: null}), training({ivs: six()}), training({ivs: six(3, 7, 0, 31, 12, 1), hyper: ['speed']})]) assert.deepEqual(out(SERIE, {training: t}), none);
+  /* só os EVs fazem diferença */
+  assert.notDeepEqual(out(SERIE, {training: training({ivs: null, ev: six(252)})}).profile.stats, none.profile.stats);
+  const {session, go} = open();
+  await go({values: {speed: 252}});
+  assert.equal(out(SERIE, {training: session.training(ID)}).profile.ivs.speed, 31);
+  assert.equal(session.training(ID).ivs, null);
 });
 
 test('treino que passa do formato recusa o perfil inteiro, sem cortar', () => {

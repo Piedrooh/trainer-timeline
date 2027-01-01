@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {FORMATS, HISTORY_LIMIT, SAVE_VERSION, STATS, applyChange, blankRecord, checkFormat, defineFormat, exportProfile, openTraining, previewChange, storageKey} from '../index.js';
-import {A, MAX, MemoryLocks, MemoryStorage, cards, change, especies, open, six} from './helpers.js';
+import {A, ESTRITA, MAX, MemoryLocks, MemoryStorage, cards, change, especies, open, six} from './helpers.js';
 
 const CHAMPIONS = FORMATS['champions-nv50'], SERIE = FORMATS['serie-nv50'];
 const apply = (over, record = blankRecord()) => applyChange(record, change({rev: record.rev, ...over}));
@@ -72,7 +72,7 @@ test('formato inválido e treino inválido também param o checkFormat', () => {
 });
 
 test('formato: bordas do id, do nível e da vida fixa', () => {
-  const make = (over) => defineFormat({...SERIE, ...over});
+  const make = (over) => defineFormat({...ESTRITA, ...over});
   for (const over of [{id: 'x'.repeat(64)}, {level: 1}, {level: 100}, {fixedHpAsBase: 1}, {fixedHpAsBase: 255}]) assert.ok(make(over));
   for (const over of [{id: 'x'.repeat(65)}, {id: 5}, {fixedHpAsBase: 256}, {points: {system: 'ev', perStat: 252, total: 510, bonus: 1}}]) assert.throws(() => make(over), /invalid-format/);
 });

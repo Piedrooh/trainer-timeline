@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs';
-import {STATS, openTraining} from '../index.js';
+import {FORMATS, STATS, defineFormat, openTraining} from '../index.js';
 
 const load = () => JSON.parse(readFileSync(new URL('../fixtures/pokemon.json', import.meta.url), 'utf8'));
 export const freeze = (value) => {
@@ -8,6 +8,8 @@ export const freeze = (value) => {
 };
 /* congeladas de propósito: se o módulo tentar mexer no card ou na espécie, o teste quebra */
 export const {especies, cards} = freeze(load());
+/* a mesma conta da série, mas com o IV de cada um: recusa quem não tem */
+export const ESTRITA = defineFormat({...FORMATS['serie-nv50'], id: 'teste-iv-proprio', ivs: 'own', hyper: true, source: 'README, fontes F1 a F4'});
 export const A = 'conta-teste-a', B = 'conta-teste-b';
 export const six = (...row) => Object.fromEntries(STATS.map((stat, i) => [stat, row[i] ?? 0]));
 export const MAX = six(31, 31, 31, 31, 31, 31);

@@ -1,25 +1,40 @@
-# Treino opcional de IVs e EVs por Pokémon (TRAIN-01)
+# Treino opcional de IVs e EVs por Pokémon (TRAIN-01, revisão R1)
 
 Protótipo isolado do sprint 06: o que cada Pokémon tem de IV, EV e Stat Points, os limites de cada formato, a mudança e o "zerar" com confirmação, e um perfil pronto para a batalha. JavaScript puro em módulos ES, sem dependências, sem tela, sem rede, sem Firebase e sem ligação com o rancho. Os dados de teste são inventados.
 
 - **Branch:** `duet/ranch-training-model`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `897581ce8c91473fa6d3e7f2a1efb6ca9d6b0bf6` (o seguinte só põe este SHA aqui)
+- **Código e testes:** commit `SHA_DO_CODIGO` (o seguinte só põe este SHA aqui)
+- **Entrega anterior:** `6344a714718d27193ccc9f86011cc396bd35e929`
 - **Contrato:** `SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md` (TRAIN-01) e CON-16 em `NEXT-CONCEPTS.md`, na branch `coordination/pokeranch`
 
 O Dojo publicado não muda e não lê nada daqui. Não há preço, tempo, grind, prêmio nem bônus de PvP: o módulo só diz o que cabe no limite. Quem dá os pontos, e por quê, é decisão futura.
+
+## O que mudou na R1
+
+1. **IV 31 para todos no `serie-nv50`**, escolha do mantenedor em 01/01/2027. O formato calcula com 31, e nada é preenchido no registro: IV desconhecido continua `null`. Antes ele recusava quem não tinha IV.
+2. **Histórico impossível é recusado** (revisão do Dot): `reset` só pode terminar em zeros, `add` nunca tira, `hyper` só vai de 0 a 1, e o que já existia antes das linhas visíveis precisa caber nas mudanças que saíram do histórico. O save inteiro é recusado, nunca reparado.
+3. **Evento e revisão são um par fixo** (revisão do Dot): o mesmo `eventId` com outra `rev` responde `event-rev-changed`. Veja [Repetição](#repetição-e-novas-tentativas).
+
+O formato do save é o mesmo da entrega anterior.
 
 ## Os três formatos
 
 | Formato | Nível | IV | Treino | Limite por atributo | Limite total |
 |---|---|---|---|---|---|
 | `dojo-atual` | 50 | todos 31 | nenhum: ignora o que estiver guardado | – | – |
-| `serie-nv50` | 50 | o do Pokémon, ou 31 onde foi treinado | EV | 252 | 510 |
+| `serie-nv50` | 50 | todos 31 (escolha do projeto) | EV | 252 | 510 |
 | `champions-nv50` | 50 | todos 31 | Stat Points | 32 | 66 |
 
 As regras dos jogos variam mesmo. No Pokémon Champions não existem EVs nem IVs para treinar: existem os Stat Points. Por isso EV e Stat Points têm distribuições separadas no registro, e uma nunca vira a outra sozinha.
 
-`defineFormat({...})` monta outro formato. Ele pode apertar os limites, nunca passar deles, e o campo `source` é obrigatório: limite sem fonte não entra.
+`defineFormat({...})` monta outro formato. Ele pode apertar os limites, nunca passar deles, e o campo `source` é obrigatório: limite sem fonte não entra. Para usar o IV de cada um, com recusa de quem não tem (`iv-missing`):
+
+```js
+defineFormat({...FORMATS['serie-nv50'], id: 'serie-iv-proprio', ivs: 'own', hyper: true, source: 'README, fontes F1 a F4'});
+```
+
+Hoje nenhum dos três formatos lê o IV original nem o IV treinado. Os dois ficam guardados para um formato assim.
 
 ## Contas
 
@@ -42,7 +57,7 @@ As regras dos jogos variam mesmo. No Pokémon Champions não existem EVs nem IVs
 | O2 | Oficial: no Champions os atributos mudam pelo treino; o que foi treinado se perde se o Pokémon sai e volta em outra forma | [champions.pokemon.com](https://champions.pokemon.com/en-us/pokemon/) |
 | O3 | Oficial: na competição, todo Pokémon luta no nível 50 | [Regras do Play! Pokémon](https://play.pokemon.com/en-us/resources/documents/play-pokemon-vg-rules-formats) (Scarlet e Violet, edição antiga) |
 
-**O que não está confirmado por fonte oficial:** os números 252, 510, 32, 66 e 31, e as duas contas. As páginas oficiais que li confirmam que os limites existem, mas não dizem os valores. Eles vêm da Bulbapedia e do Showdown, que concordam entre si. Nenhum código do Showdown foi copiado para cá.
+**Regras e contas secundárias, não oficiais:** os números 252, 510, 32, 66 e 31, e as duas contas. As páginas oficiais que li confirmam que os limites existem, mas não dizem os valores. Eles vêm da Bulbapedia e do Showdown, que concordam entre si. Nenhum código do Showdown foi copiado para cá.
 
 ## Rodar os testes
 
@@ -52,9 +67,9 @@ Na raiz do repositório, com Node 22 ou mais novo, sem instalar nada:
 node --test "prototypes/ranch/training/tests/*.test.js"
 ```
 
-Resultado com Node 22.24: 63 testes, 63 passaram, nenhum pulado. A comparação com o Dojo usa o `dojo/treino-regras.js` e o `dojo/data.json` desta árvore, só para leitura.
+Resultado com Node 22.24: 72 testes, 72 passaram, nenhum pulado. São os 63 da primeira entrega e 9 novos. Dos antigos, mudaram só os que dependiam do IV próprio no `serie-nv50`: eles usam agora um formato de teste com `ivs: 'own'`. A comparação com o Dojo usa o `dojo/treino-regras.js` e o `dojo/data.json` desta árvore, só para leitura.
 
-Fora do repositório, comparei 1,2 milhão de atributos sorteados com o trecho de conta real do Showdown (F5), nos dois formatos: todos iguais. Também plantei 500 erros no código, um por vez. Os testes pegaram 478; os 22 que sobraram não mudam uma resposta do módulo, a não ser no texto interno do código de confirmação, no nome do formato ou por uma unidade em tetos de tamanho.
+Fora do repositório, comparei 1,2 milhão de atributos sorteados com o trecho de conta real do Showdown (F5), nos dois formatos: todos iguais. Na primeira entrega, também plantei 500 erros no código, um por vez. Os testes pegaram 478; os 22 que sobraram não mudam uma resposta do módulo, a não ser no texto interno do código de confirmação, no nome do formato ou por uma unidade em tetos de tamanho. Na R1, plantei 126 nos trechos que mudaram: 121 foram pegos, e os 5 que sobraram não mudam resposta.
 
 | Pedido do contrato | Onde está |
 |---|---|
@@ -63,6 +78,7 @@ Fora do repositório, comparei 1,2 milhão de atributos sorteados com o trecho d
 | Evolução e forma preservadas, treino opcional, população sem alteração, sem vantagem inventada | `profile.test.js` |
 | Dojo igual ao publicado, nas 1.090 fichas e 25 Natures | `profile.test.js` |
 | Bordas de tamanho e de tipo, achadas ao plantar erros | `edges.test.js` |
+| R1: histórico impossível, evento com a revisão trocada | `r1.test.js` |
 | Contas A e B, versão futura do save, save corrompido, duas abas, falha ao gravar, tamanho | `store.test.js` |
 
 ## Usar
@@ -92,9 +108,18 @@ const feito = await session.dispatch(evento);       // {ok: true, training} ou {
 
 **Voltar atrás.** `training.history` traz as últimas 10 mudanças, com antes e depois. Para desfazer um "zerar", mande um `set` com o `before`.
 
-**Repetição.** `rev` tem de ser a revisão atual, senão a resposta é `stale-revision`. Um evento repetido responde `already-applied` e não soma de novo.
-
 **Gravação.** Uma chave por conta (`pokeranch-training-v1:<scope>`), fora do save do rancho. Cada mudança pede a trava da conta, relê, aplica, grava e confere. Save corrompido, de versão futura ou de outra conta não abre e não é sobrescrito. Ao trocar de login, o host abre outra sessão.
+
+### Repetição e novas tentativas
+
+`rev` tem de ser a revisão atual, senão a resposta é `stale-revision`. Um evento repetido responde `already-applied` e não soma de novo.
+
+**Regra para o host:** `eventId` e `rev` nascem juntos e nunca mudam.
+
+- Para tentar de novo, mande o mesmo objeto. É sempre seguro, mesmo depois de o evento sair do histórico.
+- Se voltou `stale-revision`, mostre o treino atual. Se a pessoa ainda quiser a mudança, crie outro evento, com outro `eventId`.
+
+A sessão lembra a revisão com que cada evento chegou e recusa a troca com `event-rev-changed`. Essa memória acaba quando a sessão fecha: se o host guardar o evento, trocar só a `rev` e abrir outra sessão, ele é aplicado. Por isso a regra é dever do host, e há um teste que mostra esse limite.
 
 ### Identidade e evolução
 
@@ -124,22 +149,22 @@ const {ok, reason, problems, profile} = exportProfile({
 }
 ```
 
-Quem luta só precisa de `stats` e `format.level`. O resto explica de onde os números vieram. O perfil é uma cópia solta em JSON, sem a conta e sem o histórico. Tipos, golpes, habilidade e item não estão nele: vêm do catálogo da batalha. A CLASSIC-01 não depende deste módulo.
+Quem luta só precisa de `stats` e `format.level`. O resto explica de onde os números vieram. O perfil é uma cópia solta em JSON, sem a conta e sem o histórico. Tipos, golpes, habilidade e item não estão nele: vêm do catálogo da batalha. A CLASSIC-01 não depende deste módulo, e a frente dela conferiu que as chaves servem sem adaptador (com `6344a71`, sem treino, nas 1.090 fichas).
 
-- **Sem treino:** `training: null` funciona no `dojo-atual` e no `champions-nv50`, igual a zero pontos.
-- **Sem IV registrado:** o `serie-nv50` responde `format-limit` com `iv-missing`. O módulo não inventa IV para ninguém.
+- **Sem treino:** `training: null` funciona nos três formatos, igual a zero pontos.
+- **IV:** `ivs` no perfil é o valor usado na conta. Não quer dizer que o Pokémon tenha esse IV registrado.
 - **Treino acima do formato:** o perfil é recusado com a lista do que passou, e o treino guardado fica inteiro. `checkFormat(format, training)` dá a mesma lista antes da luta.
 - **Nature vazia** conta como neutra e sai como `null`. Nature desconhecida é recusada.
 
 ## Motivos de recusa
 
-- **Mudança:** `invalid-event`, `invalid-values`, `stat-limit`, `total-limit`, `no-change`, `stale-revision`, `already-applied`, `event-id-reused`, `confirmation-required`, `confirmation-mismatch`, `scope-mismatch`, `revision-limit`.
+- **Mudança:** `invalid-event`, `invalid-values`, `stat-limit`, `total-limit`, `no-change`, `stale-revision`, `event-rev-changed`, `already-applied`, `event-id-reused`, `confirmation-required`, `confirmation-mismatch`, `scope-mismatch`, `revision-limit`.
 - **Save:** `invalid-scope`, `storage-unavailable`, `corrupt-save`, `future-version`, `scope-mismatch`, `lock-unavailable`, `save-too-large`, `write-failed`, `write-conflict`, `write-unconfirmed`.
 - **Perfil:** `invalid-format`, `invalid-scope`, `invalid-card`, `invalid-nature`, `invalid-species`, `invalid-training`, `species-mismatch`, `scope-mismatch`, `pokemon-mismatch`, `format-limit`.
 
 ## Limites conhecidos
 
-- **Tamanho:** no pior caso medido, cada Pokémon treinado ocupa 1.657 letras, e cerca de 1.200 cabem no teto de 2 milhões. Depois disso a mudança é recusada com `save-too-large`. Quem nunca treinou não ocupa nada.
+- **Tamanho:** é um teto técnico do armazenamento, não um limite de Pokémon do rancho. No pior caso medido, cada Pokémon treinado ocupa 1.657 letras, e cerca de 1.200 cabem no teto de 2 milhões. Depois disso a mudança é recusada com `save-too-large`. Quem nunca treinou não ocupa nada.
 - **Histórico:** só as últimas 10 mudanças de cada Pokémon. As mais antigas saem; o treino não.
 - **Pokémon que sai do rancho:** o treino dele continua guardado. Apagar é decisão futura, com aprovação.
 - **Dois aparelhos:** não há junção entre saves. O formato só cuida de abas no mesmo aparelho.
@@ -150,7 +175,6 @@ Quem luta só precisa de `stats` e `format.level`. O resto explica de onde os n�
 
 ## Para decidir
 
-1. **IV de quem já mora no rancho.** Ninguém tem IV registrado. Ou cada um informa os seus, ou o formato trata todos como 31, como o Dojo e o Champions já fazem. Sugiro 31 para todos, e então o `serie-nv50` muda só o campo `ivs`.
-2. **Qual formato a batalha clássica usa.** O CON-09 fala em Pokémon Champions, e para ele o caminho é `champions-nv50`.
-3. **Mudar de forma.** No Champions oficial o treino se perde quando o Pokémon volta em outra forma (O2). Aqui ele fica, como o contrato pede.
-4. **EV para Stat Points.** A F6 descreve a conversão que o jogo faz ao trazer alguém do HOME. Não está implementada, porque juntaria dois sistemas que aqui são separados.
+1. **Qual formato a batalha clássica usa.** O CON-09 fala em Pokémon Champions, e para ele o caminho é `champions-nv50`.
+2. **Mudar de forma.** No Champions oficial o treino se perde quando o Pokémon volta em outra forma (O2). Aqui ele fica, como o contrato pede.
+3. **EV para Stat Points.** A F6 descreve a conversão que o jogo faz ao trazer alguém do HOME. Não está implementada, porque juntaria dois sistemas que aqui são separados.

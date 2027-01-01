@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {FORMATS, STATS, SYSTEMS, applyChange, blankRecord, checkFormat, defineFormat} from '../index.js';
-import {MAX, change, open, six} from './helpers.js';
+import {ESTRITA, MAX, change, open, six} from './helpers.js';
 
 const apply = (record, over) => applyChange(record, change({rev: record.rev, ...over}));
 const reason = (over, record = blankRecord()) => apply(record, over).reason;
@@ -92,7 +92,7 @@ test('formato: nenhum passa do limite do sistema, e todo limite tem fonte', () =
     assert.ok(Object.isFrozen(format) && format.source);
     if (format.points) assert.ok(format.points.perStat <= SYSTEMS[format.points.system].perStat && format.points.total <= SYSTEMS[format.points.system].total);
   }
-  const base = {...FORMATS['serie-nv50']}, champions = {...FORMATS['champions-nv50']};
+  const base = {...ESTRITA}, champions = {...FORMATS['champions-nv50']};
   for (const over of [{source: ''}, {level: 0}, {level: 101}, {level: 50.5}, {id: 'A'}, {name: ' '}, {ivs: 'max'}, {ivs: 'tanto-faz'}, {formula: 'outra'}, {hyper: 1}, {fixedHpAsBase: 0}, {bonus: 1}, {points: 5},
     {points: {system: 'ev', perStat: 253, total: 510}}, {points: {system: 'ev', perStat: 252, total: 511}}, {points: {system: 'sp', perStat: 32, total: 66}}, {points: {system: 'toString', perStat: 1, total: 1}}]) {
     assert.throws(() => defineFormat({...base, ...over}), /invalid-format/, JSON.stringify(over));

@@ -39,6 +39,8 @@ export function openTraining({storage, locks, scope} = {}) {
   let current = read(storage, scope);
   if (!current.ok) return current;
   const recordOf = (id) => current.pokemon.get(id) ?? blankRecord();
+  /* revisão com que cada evento chegou a esta sessão: o par não muda */
+  const sentAt = new Map();
   const foreign = (event) => isRecord(event) && typeof event.scope === 'string' && event.scope !== scope;
 
   function refresh() {
@@ -48,11 +50,13 @@ export function openTraining({storage, locks, scope} = {}) {
     return {ok: true};
   }
 
-  function commit(event) {
+  function commit(event, firstRev) {
     const fresh = refresh();
     if (!fresh.ok) return fresh;
     const result = applyChange(recordOf(event?.pokemonId), event);
     if (!result.ok) return result;
+    /* evento antigo com a revisão trocada: seria aplicar de novo. Quem quer outra mudança manda outro eventId */
+    if (firstRev !== event.rev) return fail('event-rev-changed', {rev: firstRev});
     const pokemon = new Map(current.pokemon).set(event.pokemonId, result.record);
     const problem = write(storage, scope, current.raw, pokemon);
     if (problem) { refresh(); return fail(problem); }
@@ -75,9 +79,12 @@ export function openTraining({storage, locks, scope} = {}) {
       /* cópia antes da espera: mudar o objeto depois de chamar não muda o pedido */
       let sent;
       try { sent = structuredClone(event); } catch { return fail('invalid-event'); }
+      const pair = JSON.stringify([sent?.pokemonId, sent?.eventId]);
+      if (!sentAt.has(pair)) sentAt.set(pair, sent?.rev);
+      const firstRev = sentAt.get(pair);
       let started = false;
       try {
-        return await locks.request(storageKey(scope), {mode: 'exclusive'}, (lock) => { started = true; return lock ? commit(sent) : fail('lock-unavailable'); });
+        return await locks.request(storageKey(scope), {mode: 'exclusive'}, (lock) => { started = true; return lock ? commit(sent, firstRev) : fail('lock-unavailable'); });
       } catch (error) {
         if (started) throw error;
         return fail('lock-unavailable');
