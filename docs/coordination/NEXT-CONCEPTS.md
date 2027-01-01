@@ -1,8 +1,10 @@
 # PokéRanch — concepts da próxima fase
 
+**Biblioteca permanente:** [Referências GameDev](REFERENCIAS.md) — 20 sites, repositórios, skills, assets, MCP e pesquisas; consultar pelo objetivo da tarefa, sem instalar automaticamente.
+
 > **Direção vigente (01/01/2027, 09:54 BRT):** Midas pediu reiniciar o concept de Expedições: rancho cozy como base, destinos independentes grandes e complexos com estruturas próprias, missões e coleta de itens, inspirados em Fallout 76. Consulte [CON-07 — Expedições como destinos independentes](CON-07-EXPEDICOES-DESTINOS.md). Concepts anteriores de salas, andares e progressão/receitas/circuito são histórico não aprovado, **não executar**. Próximo marco: concept visual de um destino regional completo; sem mudança na main, sem alterações no rancho existente. Demais itens do roadmap preservados.
 
-**Concept 04 apresentado:** [Ilha das Marés](CON-07-ILHA-DAS-MARES.md) — região costeira com cais, vila, floresta, estação de pesquisa, ruínas e gruta; missões e exploração livre no mesmo destino, dungeons como estruturas internas. Panorâmica e fluxo apresentados no chat. Aguardar feedback de Midas; somente concept, sem autorização de implementação ou publicação.
+**Concept 04 apresentado:** [Ilha das Marés](CON-07-ILHA-DAS-MARES.md) — região costeira com cais, vila, floresta, estação de pesquisa, ruínas e gruta; missões e exploração livre no mesmo destino, dungeons como estruturas internas. Panorâmica e fluxo apresentados no chat. Midas gostou do conceito (01/01, 10:07 BRT); próximo marco recomendado: planta e blockout no Tiled. Somente concept, sem autorização de implementação ou publicação.
 
 > **Leitura atual:** o [roadmap completo](ROADMAP.md) e a [fila](QUEUE.md) refletem as entregas mais recentes. Os briefs 01–03 e as revisões de Expedições/Dojo abaixo mantêm o histórico de decisões. Na main, Diário com Rivalidades atuais, talentos do companheiro (as 11 ideias aprovadas, mais cenas complementares já integradas), três Expedições e treino de ação manual já existem. O Compêndio de troféus/medalhas e integração de torneio comandado permanecem lacunas a confirmar, e as quatorze ideias CON-04–17 estão a conceitualizar. Não executar protótipos rejeitados nem refazer sistemas publicados; preservar as decisões mais recentes do mantenedor.
 
