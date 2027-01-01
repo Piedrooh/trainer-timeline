@@ -35,7 +35,7 @@
 | F5 | Arte, sprites, animações, efeitos, áudio, mapas, UI e acessibilidade | Melhorias publicadas; polimento contínuo |
 | F6 | Simulação limitada durante ausência do jogador | Opcional; concept/decisão pendente |
 | F7 | Beta: login, isolamento de contas, Trainer Cards, rancho pessoal, evolução e PWA | Base publicada; beta-teste e validação em dispositivos reais contínuos |
-| F8 | Novos sistemas: CON-04 a CON-17 | Concepts a definir, vide tabela abaixo |
+| F8 | Novos sistemas: CON-04 a CON-19 | Concepts a definir, vide tabela abaixo |
 | AND | Reformulação Android | Adiada; tarefa nova e independente |
 
 ## Fase 0 — Fundação, testes e desempenho
@@ -149,6 +149,8 @@ Pedido do mantenedor: definir as quatorze ideias abaixo antes de implementar. S�
 | CON-15 | Loja/desbloqueio e customização do rancho | Concept a definir | Sistema próprio para adquirir/desbloquear itens decorativos, equipar/posicionar no rancho pessoal; comparar loja, catálogo e progressão sem vantagem competitiva. |
 | CON-16 | Treinamento de IVs e EVs | Concept a definir | Treinar atributos individuais, preservar identidade e histórico; definir métodos, limites, edição e aplicação por modalidade sem grind obrigatório. |
 | CON-17 | Mega Evolução e transformações temporárias | Concept a definir | Reutilizar botão Evoluir contextualmente em dungeons/combates elegíveis; regras de forma, duração, balanceamento e reversão; sem alterar coleção permanente. |
+| CON-18 | Motor de campo estilo Ranger | Sprint FIELD em andamento | Motor próprio de renderização, profundidade, movimento, colisão e altura; prova jogável antes da região completa. |
+| CON-19 | Main Story e Side Quests | Direção aprovada; concept a definir | Campanha original em capítulos e missões, personagens recorrentes, side quests independentes; rancho permanece livre. |
 
 Os briefings, critérios de aprovação e dependências estão em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). A [QUEUE.md](QUEUE.md#pr%C3%B3ximos-concepts--status-e-coordena%C3%A7%C3%A3o-dot--claude-duet) acompanha o status de cada item, sem abrir tarefas automaticamente.
 
@@ -292,3 +294,7 @@ Midas pediu reiniciar o concept de Expedições: rancho cozy como base, destinos
 
 ### 01/01 — Recompensas e personalização, frente de concept independente
 Midas gostou da direção de levar lembranças das expedições para o rancho e combinar loja básica com desbloqueios temáticos. [CON-07B + CON-15 — Tesouros de viagem](CON-07B-15-RECOMPENSAS-PERSONALIZACAO.md) detalha a luminária do Farol, corais ornamentais, pedras evolutivas compatíveis, mosaico/segredos das ruínas, prêmio opcional do guardião e loja com peças básicas. Próximo: validar prévia visual da loja/colocação. Sem economia, preço, inventário, novos mapas ou alteração do piloto D01–D03 aprovada por esta anotação.
+
+
+### CON-19 — Main Story e Side Quests (01/01, 12h52 BRT)
+A pedido de Midas: [CON-19 — Main Story & Side Quests](CON-19-MAIN-STORY-SIDE-QUESTS.md). Estrutura inspirada em Ranger, campanha original por capítulos/missões, narrativa de NPCs recorrentes, objetivos e consequências de exploração, quests opcionais independentes. Não bloquear o loop cozy nem os 13 habitats. Depende da engine CON-18, multi-quest V2 e capítulos/mapas aprovados. Próximo concept: arco central, capítulos e elenco, seguido de missão piloto após alinhamento. Sem nova implementação/deploy autorizado.
