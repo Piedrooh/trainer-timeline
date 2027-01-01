@@ -107,9 +107,17 @@
       return null;
     }
     function parse(f){const o=Object.create(null);Object.keys(f||{}).forEach(k=>{o[k]=untyped(f[k]);});return o;}
+    // Leitura que não responde em 20 segundos vira erro com "tentar de novo", em vez de carregar para sempre.
+    // Gravação não tem prazo: ela pode chegar ao banco depois, e desistir no meio apagaria a versão nova.
     async function request(s,url,opt={},missing=false){
+      if(opt.method)return send(s,url,opt,missing);
+      const c=typeof AbortController==='function'?new AbortController():null;let t;
+      const late=new Promise((_,no)=>{t=setTimeout(()=>{no(err('A internet não respondeu.','network-timeout'));c?.abort();},options.readTimeout||20000);});
+      try{return await Promise.race([send(s,url,opt,missing,c?.signal),late]);}finally{clearTimeout(t);}
+    }
+    async function send(s,url,opt,missing,signal){
       assertSession(s);
-      const r=await fetcher(url,{method:opt.method||'GET',headers:{Authorization:'Bearer '+s.token,...(opt.body?{'Content-Type':'application/json'}:{})},body:opt.body?JSON.stringify(opt.body):undefined,keepalive:opt.keepalive===true,cache:'no-store',credentials:'omit',redirect:'error'});
+      const r=await fetcher(url,{signal,method:opt.method||'GET',headers:{Authorization:'Bearer '+s.token,...(opt.body?{'Content-Type':'application/json'}:{})},body:opt.body?JSON.stringify(opt.body):undefined,keepalive:opt.keepalive===true,cache:'no-store',credentials:'omit',redirect:'error'});
       assertSession(s);
       if(missing&&r.status===404)return null;
       if(!r.ok){
