@@ -1,4 +1,4 @@
-# Fila justa e índice espacial do rancho (MICRO-A, R1)
+# Fila justa e índice espacial do rancho (MICRO-A, R2)
 
 Protótipo isolado do sprint paralelo 05. Decide quem anda em cada quadro, quanto tempo cada um recebe e quem está por perto, para o trabalho de um habitat lotado se espalhar entre os quadros. É JavaScript puro em módulos ES, sem tela, sem rede, sem salvamento, sem dependências e sem ligação com o rancho publicado.
 
@@ -6,7 +6,7 @@ Não escolhe destino, não procura caminho, não conhece parede, não escreve po
 
 - **Branch:** `duet/ranch-micro-scheduler`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `098177435ab4d395c45f010f6af5d18e3cff6028` (o commit seguinte só põe este SHA no README)
+- **Código e testes:** commit `SHA_DO_CODIGO` (o commit seguinte só põe este SHA no README)
 - **Contrato:** seção MICRO-A de `docs/coordination/SPRINT-RANCH-MICRO-05.md`, na branch `coordination/pokeranch`
 
 ## O resultado em três linhas
@@ -16,6 +16,15 @@ Não escolhe destino, não procura caminho, não conhece parede, não escreve po
 - **Todos têm a vez:** sem teto de quantidade, sem salto e sem mudar viagens, Natures, sorteios ou save.
 
 **Não é o padrão de nada.** Só deve ser ligada depois de medir num celular de verdade e de uma prova integrada, com desenho, caminho e rotina juntos.
+
+## O que mudou na R2
+
+Na [segunda revisão](https://github.com/Piedrooh/trainer-timeline/issues/4#issuecomment-8290284735), o Dot achou mais uma falha. Um ator saía e voltava com o mesmo nome e as mesmas versões, e uma vez antiga ainda valia em `touch`, `hold` e `remove` contra quem voltou.
+
+- **`actorSerial`:** cada entrada no habitat recebe um número novo. Ele vem em toda vez e em `statusOf`, e não muda enquanto o ator estiver presente.
+- **Mensagem:** precisa trazer o `actorSerial` certo. Com versão ou alvo, mas sem ele, responde `stale`.
+- **`upsert` e `sync`:** aceitam o campo, mas não o exigem. Se vier de alguém que já saiu, respondem `stale` e não trazem o ator de volta.
+- **Ordem direta:** continua igual, só com conta, habitat e nome.
 
 ## O que mudou na R1
 
@@ -40,7 +49,7 @@ node --test "prototypes/ranch/micro-scheduler/tests/*.test.js"
 node --expose-gc prototypes/ranch/micro-scheduler/tools/medir.mjs
 ```
 
-Resultado com Node 22.24: 128 testes, 128 passaram.
+Resultado com Node 22.24: 130 testes, 130 passaram.
 
 | Arquivo | O que prova |
 |---|---|
@@ -55,7 +64,7 @@ Resultado com Node 22.24: 128 testes, 128 passaram.
 | `macro.test.js` | O `tools/ranch-v3-engine.js` real, com as 25 Natures e os 13 habitats, rodando com e sem a fila ao lado: viagens, humor, rotina, número de sorteios e save idênticos |
 | `habitat.test.js` | Chão, água e colisão reais do rancho com até 1200 andantes sintéticos: ninguém pisa onde não pode, ninguém salta |
 
-Também quebrei o código de propósito. Antes da R1 foram 200 trocas sorteadas: os testes acusaram 186, 5 viraram teste novo e 9 não mudam o resultado. Na R1 foram 29 trocas escolhidas nas linhas novas. Sete passaram despercebidas e viraram teste; agora as 29 são acusadas.
+Também quebrei o código de propósito. Antes da R1 foram 200 trocas sorteadas: os testes acusaram 186, 5 viraram teste novo e 9 não mudam o resultado. Na R1 foram 29 trocas escolhidas nas linhas novas. Sete passaram despercebidas e viraram teste; agora as 29 são acusadas. Na R2 foram 14, e as duas que passaram também viraram teste.
 
 **Conferência avulsa com a MICRO-B** (`4cf2a325` e a R1 dela, `89e61e6a`, com o mesmo resultado; fora desta pasta): 60 andantes, um minuto, uma parede sintética, com `around` indo direto para `blockers`. Nenhuma entrada recusada, nenhum passo na parede, nenhum salto, ninguém preso. Não é um teste de integração.
 
@@ -99,7 +108,7 @@ fila.endFrame();
 ### Quem pode mandar o quê
 
 - **Ordem direta:** `quem` só com `{scope, sceneSerial, actorId}`. É para o anfitrião, na hora, falando do ator como ele está agora.
-- **Mensagem de um plano:** `quem` com `intentVersion`, `bodyVersion`, `movementMode` ou `target`; a própria vez serve. Tudo o que vier precisa ser igual ao de agora, senão a resposta é `stale` e nada muda. Use este jeito para qualquer coisa que possa chegar atrasada.
+- **Mensagem:** `quem` com `actorSerial` e, se quiser, `intentVersion`, `bodyVersion`, `movementMode` e `target`; a própria vez serve. Tudo o que vier precisa ser igual ao de agora, senão a resposta é `stale` e nada muda. Use este jeito para qualquer coisa que possa chegar atrasada.
 - **Outra conta ou outro habitat:** sempre `stale`, mesmo que exista alguém com o mesmo nome.
 - **`enter`:** é só do anfitrião. O número deve vir de um contador único da página, que nunca volta, e não de um por conta.
 - **`sync`:** também é ordem direta, porque tira gente. Se um item vier com versão velha, a lista inteira é velha.
@@ -117,6 +126,7 @@ Não cancela a vez: o `commit` dela continua valendo, e a espera conta desde o p
 
 Cada vez traz os mesmos campos combinados com a MICRO-B: `scope`, `sceneSerial`, `actorId`, `intentVersion`, `bodyVersion`, `movementMode`, `position`, `target` e `dt`. Traz também:
 
+- **`actorSerial`:** qual entrada deste nome no habitat é esta. Não influi na ordem nem no tempo.
 - **`steps` e `stepDt`:** o tempo já dividido em micropassos de no máximo 1/30 s.
 - **`ticks`, `band`, `waited`:** o tempo em batidas de 1/60 s, a faixa e quantas batidas passaram da hora.
 - **`roll`:** um número de 0 a 1 só daquela vez, para quem precisar de sorte local, como a duração de uma espera. Sai da semente e do nome do ator.
@@ -207,7 +217,7 @@ Distância andada: no Posto e no Lago, com 500 ou mais, quase ninguém sai do lu
 ## Onde não compensa
 
 - **CPU total em habitat lotado ou pequeno:** a fila gasta mais que hoje. Com 900, são 68% a mais no Posto e 69% a mais no Lago; com 1500, 82% e 97%. O `bloqueador` para no primeiro corpo que encontra, e refazer a grade inteira é muito barato. A fila procura o primeiro contato de verdade e cuida dos prazos.
-- **Custo da R1:** perto de 10% a mais de CPU que a versão anterior da fila, medida alternada na mesma máquina com 900 moradores. É o preço de copiar, conferir e congelar.
+- **Custo da R1:** perto de 10% a mais de CPU que a versão anterior da fila, medida alternada na mesma máquina com 900 moradores. É o preço de copiar, conferir e congelar. A R2 não mudou o custo além da oscilação da máquina, por isso as tabelas acima são as da R1.
 - **Memória:** de 162 KB para 959 KB com 900 no Posto.
 - **Lista inteira todo quadro (`sync`):** 24 ms por segundo com 900 no Posto, contra 3,2 avisando só o que mudou e 1,9 de hoje. Não use assim.
 - **Tamanho do ganho:** nesta máquina, esta parte do rancho custa hoje 1,9 ms por segundo com 900 moradores. O ganho no pico é real, mas pequeno em valor absoluto. Antes de adotar, meça com `?medir` num navegador e num celular de verdade se o peso está aqui, no desenho ou na procura de caminho. Se estiver nos outros dois, esta fila não resolve.
@@ -235,6 +245,6 @@ Nada disto foi feito; é o que sugiro olhar antes.
 - Dois atores que andam no mesmo quadro têm ordem. Com outra taxa de quadros, a ordem muda, e um encontro entre eles pode terminar diferente. O tempo recebido por cada um é o mesmo.
 - Ao entrar na vista de repente, um distante perde até cerca de 0,25 s de tempo acumulado, para não aparecer saltando.
 - `enter` confia no número do habitat. Se o anfitrião der um número novo a uma abertura velha, ela vale.
-- Uma ordem direta atrasada, sem versão, ainda vale se a conta e o habitat forem os mesmos. Por isso ela só serve para chamadas na hora.
+- Uma ordem direta atrasada, só com o nome, ainda vale se a conta e o habitat forem os mesmos. Por isso ela só serve para chamadas na hora.
 - O módulo não confere se o passo entregue é possível. Quem calcula é responsável por parede e distância.
 - A mesma entrada dá o mesmo resultado no mesmo motor de JavaScript. Não comparei navegadores.

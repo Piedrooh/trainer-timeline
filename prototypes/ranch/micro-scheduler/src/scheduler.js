@@ -34,6 +34,7 @@ export function createMicroScheduler(options) {
   let highest = -1;            // maior sceneSerial já aberto; não volta atrás nem ao fechar
   let grid = null;
   let actors = new Map();
+  let born = 0;                // conta quem entra; quem sai e volta recebe número novo
   let externals = new Set();
   let wheel = [];
   let heap = new Heap();
@@ -79,6 +80,7 @@ export function createMicroScheduler(options) {
     place = null;
     grid = null;
     actors = new Map();
+    born = 0;
     externals = new Set();
     wheel = Array.from({length: WHEEL}, () => []);
     heap = new Heap();
@@ -205,7 +207,7 @@ export function createMicroScheduler(options) {
       if (s === null || typeof s !== 'object') return 'invalid';
       if (!isHere(s)) return 'stale';
       const {actorId: id, position: p, target: t = null, radius, speed = o.speed, space = o.space,
-        intentVersion = 0, bodyVersion = 0, movementMode = 'walk'} = s;
+        intentVersion = 0, bodyVersion = 0, movementMode = 'walk', actorSerial} = s;
       const a = {id, x: p.x, y: p.y, target: t === null ? null : Object.freeze({x: t.x, y: t.y}), radius, speed, space, intentVersion, bodyVersion, movementMode};
       const ok = typeof id === 'string' && id.length > 0 && isPoint(a) && (a.target === null || isPoint(a.target)) &&
         isBetween(radius, 0, MAX_RADIUS) && isBetween(speed, 0, Infinity) && Number.isFinite(speed) &&
@@ -213,6 +215,7 @@ export function createMicroScheduler(options) {
         isVersion(intentVersion) && isVersion(bodyVersion) && typeof movementMode === 'string';
       if (!ok) return 'invalid';
       const r = actors.get(id);
+      if (actorSerial !== undefined && actorSerial !== r?.actorSerial) return 'stale';
       return r && (intentVersion < r.intentVersion || bodyVersion < r.bodyVersion) ? 'stale' : a;
     } catch {
       return 'invalid';
@@ -269,7 +272,7 @@ export function createMicroScheduler(options) {
 
   function create(a) {
     const r = {
-      id: a.id, hash: hashText(o.seed, a.id), x: a.x, y: a.y, r: a.radius, speed: a.speed, space: a.space,
+      id: a.id, actorSerial: ++born, hash: hashText(o.seed, a.id), x: a.x, y: a.y, r: a.radius, speed: a.speed, space: a.space,
       intentVersion: a.intentVersion, bodyVersion: a.bodyVersion, movementMode: a.movementMode,
       target: a.target, kind: kindOf(a.movementMode, a.target), band: -1, status: 'moving',
       lastTick: now, until: 0, due: 0, deadline: 0, wi: -1, hi: -1, turns: 0,
@@ -308,14 +311,20 @@ export function createMicroScheduler(options) {
 
   /* De quem a chamada fala. Dois jeitos:
      - só {scope, sceneSerial, actorId}: ordem direta do anfitrião, que fala do ator como ele está agora;
-     - com intentVersion, bodyVersion, movementMode ou target, como uma concessão: mensagem de um plano. Tudo o que
-       vier precisa ser igual ao de agora, senão não acha ninguém. */
+     - com qualquer outro campo de uma concessão: mensagem, que pode chegar atrasada. Precisa trazer o actorSerial, que
+       separa quem saiu de quem voltou com o mesmo nome, e tudo o que vier precisa ser igual ao de agora. */
   function find(ref) {
     if (!isHere(ref)) return undefined;
     const r = actors.get(ref.actorId);
     if (!r) return undefined;
-    for (const k of TOKEN) if (ref[k] !== undefined && ref[k] !== r[k]) return undefined;
     const t = ref.target;
+    let message = t !== undefined;
+    for (const k of TOKEN) {
+      if (ref[k] === undefined) continue;
+      if (ref[k] !== r[k]) return undefined;
+      message = true;
+    }
+    if (ref.actorSerial === undefined ? message : ref.actorSerial !== r.actorSerial) return undefined;
     if (t === undefined || t === r.target) return r;
     return t !== null && r.target !== null && t.x === r.target.x && t.y === r.target.y ? r : undefined;
   }
@@ -519,7 +528,7 @@ export function createMicroScheduler(options) {
     frame.spent += 1 + steps;
     /* Congelada até o fundo: o módulo de passo lê, mas não muda quem é, por quanto tempo nem de onde parte. */
     const grant = Object.freeze({
-      scope: place.scope, sceneSerial: place.sceneSerial, actorId: r.id,
+      scope: place.scope, sceneSerial: place.sceneSerial, actorId: r.id, actorSerial: r.actorSerial,
       intentVersion: r.intentVersion, bodyVersion: r.bodyVersion, movementMode: r.movementMode,
       position: Object.freeze({x: r.x, y: r.y}), target: r.target,
       dt, ticks, steps, stepDt: dt / steps, band: BANDS[r.band], waited, roll: roll(r.hash, r.turns++)
@@ -656,7 +665,7 @@ export function createMicroScheduler(options) {
   function statusOf(actorId) {
     const r = actors.get(actorId);
     if (!r) return {status: 'stale'};
-    return {status: r.status, band: r.kind === EXTERNAL ? 'external' : BANDS[r.band],
+    return {status: r.status, actorSerial: r.actorSerial, band: r.kind === EXTERNAL ? 'external' : BANDS[r.band],
       x: r.x, y: r.y, owedTicks: r.kind === EXTERNAL || r.until > now ? 0 : now - r.lastTick, waitTicks: Math.max(0, r.until - now), queued: r.hi >= 0};
   }
 

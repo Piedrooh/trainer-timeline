@@ -119,7 +119,11 @@ test('a fila não depende da ordem de chegada', () => {
     l.forEach((a) => s.upsert(a));
     const out = [];
     for (let f = 0; f < 300; f++) {
-      for (const g of drain(s, frameInput({budget: {ops: 200}, companionId: 'm8'}), walk()).grants) out.push(JSON.stringify(g));
+      for (const g of drain(s, frameInput({budget: {ops: 200}, companionId: 'm8'}), walk()).grants) {
+        /* actorSerial é a etiqueta da entrada: segue a ordem de chegada e não influi em nada. */
+        const {actorSerial, ...rest} = g;
+        out.push(JSON.stringify(rest));
+      }
     }
     return out;
   };

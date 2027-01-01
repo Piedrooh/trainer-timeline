@@ -135,7 +135,7 @@ test('touch, hold e remove com versão velha, futura ou de outro modo não fazem
   const old = s.next();
   s.upsert(actor('a', 10, 100, {intentVersion: 2, target: {x: 50, y: 50}}));
   const before = JSON.stringify(s.statusOf('a'));
-  const now = {...ref('a'), intentVersion: 2, bodyVersion: 0, movementMode: 'walk'};
+  const now = {...ref('a'), actorSerial: old.actorSerial, intentVersion: 2, bodyVersion: 0, movementMode: 'walk'};
   for (const r of [old, {...now, intentVersion: 1}, {...now, intentVersion: 3}, {...now, bodyVersion: 1}, {...now, movementMode: 'swim'}, {...now, target: {x: 9, y: 9}}, {...now, target: null}, {...now, intentVersion: null}]) {
     assert.equal(s.touch(r, 99, 99), 'stale');
     assert.equal(s.hold(r, 5), 'stale');
@@ -246,8 +246,10 @@ test('quem já chegou não volta a andar só por mudar de velocidade', () => {
 test('alvo da mensagem precisa bater nos dois eixos', () => {
   const s = scene();
   s.upsert(actor('a', 10, 100, {target: {x: 50, y: 60}}));
-  assert.equal(s.touch({...ref('a'), target: {x: 50, y: 61}}, 20, 20), 'stale');
-  assert.equal(s.touch({...ref('a'), target: {x: 51, y: 60}}, 20, 20), 'stale');
+  const now = {...ref('a'), actorSerial: s.statusOf('a').actorSerial};
+  assert.equal(s.touch({...now, target: {x: 50, y: 61}}, 20, 20), 'stale');
+  assert.equal(s.touch({...now, target: {x: 51, y: 60}}, 20, 20), 'stale');
+  assert.equal(s.touch({...now, target: {x: 50, y: 60}}, 20, 20), 'updated');
 });
 
 test('hold durante a vez não põe o ator duas vezes na fila', () => {
@@ -278,4 +280,55 @@ test('rest e sleep são parados na fila, não atores de fora', () => {
   s.upsert(actor('r', 100, 100, {movementMode: 'rest'}));
   s.upsert(actor('z', 200, 100, {movementMode: 'sleep'}));
   assert.deepEqual([s.stats().external, s.statusOf('r').band, s.statusOf('z').band], [0, 'rest', 'rest']);
+});
+
+/* ---------- R2: quem saiu e voltou com o mesmo nome é outro ---------- */
+
+test('mensagem de antes da saída não atinge quem voltou com o mesmo nome e as mesmas versões', () => {
+  const s = scene();
+  const target = {x: 300, y: 300};
+  s.upsert(actor('a', 100, 100, {target}));
+  s.beginFrame(frameInput({dt: 0.1}));
+  const old = s.next();
+  const before = s.statusOf('a').actorSerial;
+  assert.equal(old.actorSerial, before);
+  assert.equal(s.remove(ref('a')), 'removed');
+  assert.equal(s.upsert({...actor('a', 1, 1), actorSerial: before}), 'stale');
+  assert.equal(s.statusOf('a').status, 'stale');
+  assert.equal(s.upsert(actor('a', 200, 200, {target})), 'added');
+  const state = JSON.stringify([s.statusOf('a'), s.stats()]);
+  const plan = {...ref('a'), intentVersion: 0, bodyVersion: 0, movementMode: 'walk'};
+  for (const r of [old, {...old}, {...ref('a'), actorSerial: before}, {...ref('a'), actorSerial: null}, {...ref('a'), actorSerial: before + 2},
+    plan, {...ref('a'), target: old.target}, {...ref('a'), intentVersion: 0}]) {
+    assert.equal(s.touch(r, 99, 99), 'stale');
+    assert.equal(s.hold(r, 5), 'stale');
+    assert.equal(s.remove(r), 'stale');
+  }
+  assert.equal(s.upsert({...actor('a', 99, 99), actorSerial: before}), 'stale');
+  assert.equal(s.sync({...here, actors: [{...actor('a', 99, 99), actorSerial: before}]}).status, 'stale');
+  assert.equal(JSON.stringify([s.statusOf('a'), s.stats()]), state);
+  assert.equal(s.commit(old, {x: 99, y: 99}), 'stale');
+  assert.deepEqual([s.statusOf('a').x, s.statusOf('a').y], [200, 200]);
+  /* Mensagem de agora e ordem direta continuam valendo. */
+  const now = s.statusOf('a').actorSerial;
+  assert.notEqual(now, before);
+  assert.equal(s.touch({...plan, actorSerial: now}, 201, 200), 'updated');
+  assert.equal(s.touch({...ref('a'), actorSerial: now}, 202, 200), 'updated');
+  assert.equal(s.upsert({...actor('a', 203, 200, {target}), actorSerial: now}), 'updated');
+  assert.equal(s.hold(ref('a'), 1), 'updated');
+  assert.equal(s.touch(ref('a'), 204, 200), 'updated');
+  assert.equal(s.remove(ref('a')), 'removed');
+});
+
+test('sair pela lista também encerra a mensagem antiga; quem só mudou continua o mesmo', () => {
+  const s = scene();
+  s.sync({...here, actors: crowd(3)});
+  const serial = (id) => s.statusOf(id).actorSerial;
+  const [m0, m1] = [serial('m0'), serial('m1')];
+  assert.equal(new Set([m0, m1, serial('m2')]).size, 3);
+  s.sync({...here, actors: crowd(3).slice(1)});
+  s.sync({...here, actors: crowd(3).map((a) => ({...a, intentVersion: 4, movementMode: 'external'}))});
+  assert.equal(serial('m1'), m1);
+  assert.notEqual(serial('m0'), m0);
+  assert.equal(s.hold({...ref('m0'), actorSerial: m0}, 1), 'stale');
 });
