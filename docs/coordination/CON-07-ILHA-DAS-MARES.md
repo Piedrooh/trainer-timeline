@@ -1,5 +1,7 @@
 # CON-07 — Concept 04: Ilha das Marés
 
+**10:19 BRT — próximo concept:** [Planta navegável e fontes de mapas](CON-07-ILHA-BLOCKOUT.md) apresentada; blockout de 144 × 72, seis setores e dois interiores com alcance validado. Midas sugeriu aproveitar mapas existentes de Pokémon ou de fãs. Avaliar Renbow/Oblivia (referência visual), projetos Essentials e base Tuxemon (licença aberta); decidir fonte editável e autorizada antes de continuar arte ou implementar. O blockout original fica como estudo, nenhum deploy aprovado.
+
 **Biblioteca permanente:** [Referências GameDev](REFERENCIAS.md) — 20 sites, repositórios, skills, assets, MCP e pesquisas; consultar pelo objetivo da tarefa, sem instalar automaticamente.
 01/01/2027 — direção confirmada pelo mantenedor: expedições inspiradas na estrutura de Fallout 76, regiões independentes de grande porte, exploráveis, com estruturas e missões próprias. Autorização para conceituar uma região; não é autorização para implementar, fazer merge ou publicar. Base: [Expedições como destinos independentes](CON-07-EXPEDICOES-DESTINOS.md).
 
