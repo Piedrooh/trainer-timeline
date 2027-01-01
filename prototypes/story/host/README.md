@@ -4,7 +4,7 @@ Protótipo isolado do sprint paralelo 04. Liga o motor de história V2 (STORY-B)
 
 - **Branch:** `duet/story-host-v2`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `SHA_DO_CODIGO` (o seguinte só atualiza este README)
+- **Código e testes:** commit `91c4cf07dd23dcb622d90281bd6d5de7748be7b3` (o seguinte só atualiza este README)
 - **Contrato:** seção STORY-C de `docs/coordination/SPRINT-PARALELO-04-GEOMETRIA-MAPA-HOST.md`, na branch `coordination/pokeranch`, mais os cenários S01, S02, S03, S06, S12, S13 e S14 de `FABLE-REVIEW-04.md` (`45323c4`), pedidos depois
 - **Testado com:** STORY-B-R1 `4ed9506`, D01-R1 `f73045a`, D03-R2 `da066c5`, FIELD-B-R2 `dcd9f3a` e FIELD-C-R1 `9ad6e07`
 
