@@ -105,7 +105,8 @@ export function mountJournalUI(root, {journal, command, places = {}, onOpenChang
     abas.textContent = '';
     for (const a of ABAS) {
       const on = a.id === aba, n = visto[a.id].filter((q) => grupoDe(q) === GRUPOS[0]).length;
-      const b = botao('aba-' + a.id, 'jq-aba', abas, () => vaiPara(a.id), {role: 'tab', 'aria-selected': String(on), 'aria-controls': id('corpo'), id: id('aba-' + a.id), tabindex: on ? '0' : '-1'});
+      const b = botao('aba-' + a.id, 'jq-aba', abas, () => vaiPara(a.id), {role: 'tab', 'aria-selected': String(on), 'aria-controls': id('corpo'), id: id('aba-' + a.id)});
+      b.tabIndex = on ? 0 : -1;
       diz(el('span', '', b), a.nome);
       if (n) { diz(el('b', '', b, {'aria-hidden': 'true'}), String(n)); diz(el('span', 'jq-leitor', b), ', ' + n + ' em andamento'); }
     }
@@ -166,7 +167,7 @@ export function mountJournalUI(root, {journal, command, places = {}, onOpenChang
       if (!f && !a) { li.setAttribute('aria-label', 'Ainda por descobrir'); continue; }
       diz(el('span', '', li), texto(s.text));
       const mapa = lugar(mapaDa(q, s.id));
-      if (mapa) diz(el('small', '', li), mapa.name);
+      if (mapa && mapa !== onde) diz(el('small', '', li), mapa.name);           // a da cena já está dita em cima
       if (f) diz(el('span', 'jq-leitor', li), ' (feito)');
     }
     if (q.outdated) diz(el('p', 'jq-nota', meio), 'Esta missão mudou. Abandone e aceite de novo.');
@@ -286,7 +287,7 @@ export function mountJournalUI(root, {journal, command, places = {}, onOpenChang
   }, {capture: true, signal: corta.signal});
   /* para onde o Tab dá a volta; null = o navegador segue sozinho */
   function volta(atras) {
-    const todos = [...painel.querySelectorAll('button')].filter((b) => b.getAttribute?.('tabindex') !== '-1');
+    const todos = [...painel.querySelectorAll('button')].filter((b) => b.tabIndex !== -1);
     const i = todos.indexOf(doc.activeElement);
     return i < 0 || (atras ? i === 0 : i === todos.length - 1) ? todos[atras ? todos.length - 1 : 0] : null;
   }

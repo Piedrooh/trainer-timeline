@@ -35,30 +35,25 @@ async function quadro({w, h, toque, cenario = 'exemplo', joga, foco}) {
   const $ = (sel) => root.querySelector(sel), toca = async (nome) => { const b = [...root.querySelectorAll('.jq button')].find((x) => x.textContent.startsWith(nome)); b.click(); for (let i = 0; i < 8; i++) await new Promise((r) => setImmediate(r)); };
   await joga?.({s, $, toca, root, win});
   if (!foco) win.document.activeElement?.blur?.();
-  const rolagem = $('.jq-corpo').scrollTop; void rolagem;
   const corpo = embute(new win.XMLSerializer().serializeToString(root), base);
   s.desmonta(); win.close();
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><style>${esc(fontes + css(toque))} *{animation:none!important;transition:none!important}</style><image href="${fundo(w, h)}" width="${w}" height="${h}"/><foreignObject width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:${w}px;height:${h}px">${corpo.replace('<main', '<main style="position:absolute;inset:0"')}</div></foreignObject></svg>`;
 }
-/* sem base64 por cima de base64: o arquivo fica um terço menor */
-const solto = (t) => t.replace(/[%#<>"&\n]/g, (c) => '%' + c.charCodeAt(0).toString(16).padStart(2, '0'));
-async function folha(nome, colunas, quadros) {
-  let x = 0, y = 0, linha = 0, larg = 0; const partes = [];
-  for (const [i, q] of quadros.entries()) {
-    if (i && i % colunas === 0) { x = 0; y += linha + 16; linha = 0; }
-    partes.push(`<image x="${x}" y="${y}" width="${q.w}" height="${q.h}" href="data:image/svg+xml,${solto(await quadro(q))}"/>`);
-    x += q.w + 16; linha = Math.max(linha, q.h); larg = Math.max(larg, x - 16);
-  }
-  const alto = y + linha, arquivo = join(aqui, nome);
-  writeFileSync(arquivo, `<svg xmlns="http://www.w3.org/2000/svg" width="${larg}" height="${alto}" viewBox="0 0 ${larg} ${alto}"><rect width="100%" height="100%" fill="#d9f1e2"/>${partes.join('')}</svg>\n`);
-  console.log(nome, larg + 'x' + alto, Math.round(readFileSync(arquivo).length / 1024) + ' KB');
+async function guarda(nome, q, escala = 1) {
+  const svg = (await quadro(q)).replace(`width="${q.w}" height="${q.h}"`, `width="${q.w * escala}" height="${q.h * escala}"`);
+  writeFileSync(join(aqui, nome + '.svg'), svg + '\n');
+  console.log(nome, q.w + 'x' + q.h, Math.round(svg.length / 1024) + ' KB');
 }
 
-const cel = (joga, mais) => ({w: 390, h: 844, toque: true, joga, ...mais}), pc = (joga, mais) => ({w: 1280, h: 800, toque: false, joga, ...mais}), deitado = (joga) => ({w: 844, h: 390, toque: true, joga});
+const cel = (joga, mais) => ({w: 390, h: 844, toque: true, joga, ...mais}), pc = (joga) => ({w: 1280, h: 800, toque: false, joga}), deitado = (joga) => ({w: 844, h: 390, toque: true, joga});
 const lado = async ({toca}) => { await toca('Side Quests'); };
-await folha('celular.svg', 3, [cel(), cel(lado), cel(async (t) => { await lado(t); await t.toca('Espinhos'); await t.toca('Abandonar'); })]);
-await folha('celular-2.svg', 3, [cel(async (t) => { await lado(t); await t.toca('A pedra que brilha'); }), cel(lado, {cenario: 'cheio', w: 360, h: 640}), cel(null, {cenario: 'vazio', w: 360, h: 640})]);
-await folha('computador.svg', 1, [pc()]);
-await folha('computador-2.svg', 1, [pc(lado)]);
-await folha('deitado.svg', 1, [deitado(), deitado(lado)]);
+await guarda('celular-historia', cel(), 2);
+await guarda('celular-side', cel(lado), 2);
+await guarda('celular-pausada', cel(async (t) => { await lado(t); await t.toca('A pedra que brilha'); }), 2);
+await guarda('celular-abandonar', cel(async (t) => { await lado(t); await t.toca('Espinhos'); await t.toca('Abandonar'); }), 2);
+await guarda('celular-pequeno-64', cel(lado, {cenario: 'cheio', w: 360, h: 640}), 2);
+await guarda('celular-pequeno-vazio', cel(null, {cenario: 'vazio', w: 360, h: 640}), 2);
+await guarda('deitado', deitado());
+await guarda('computador-historia', pc());
+await guarda('computador-side', pc(async (t) => { await lado(t); await t.toca('Espinhos'); }));
 process.exit(0);
