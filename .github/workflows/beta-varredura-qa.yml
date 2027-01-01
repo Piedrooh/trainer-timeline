@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [rede, semrede, sessao-cel, quarenta-cel, lento-cel, sorteio-cel, testes]
+        parte: [rede, semrede, vinculada-cel, vinculada-pc, cards-cel, mini-cel, ranchonovo-cel, sorteio-cel, abertura-cel, quarenta-cel, testes]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:

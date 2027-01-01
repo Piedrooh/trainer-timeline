@@ -108,5 +108,10 @@ def bundles(root):
         m=re.search(r"--map:url\('(\.\./img/[0-9a-f]+\.png)'\)",source)
         if m:source=source.replace(m[0],'').replace('</head>',"<style>.pg .bg::before{background-image:url('"+m[1]+"')}</style>\n</head>",1)
         p.write_text(source,encoding='utf-8')
+    # A abertura do beta usa o mesmo pacote da página inicial
+    beta=root/'beta/index.html'
+    if beta.exists():
+        source=beta.read_text(encoding='utf-8');novo=re.sub(r'(src="\.\./)tt\.[0-9a-f]{8}\.home\.js"',lambda m:m[1]+assets['home']+'"',source)
+        if novo!=source:beta.write_text(novo,encoding='utf-8')
     return {cssname,uiname,uijs,*assets.values()}
 if __name__=='__main__':print('Page bundles:',', '.join(sorted(bundles(Path(__file__).resolve().parent.parent))))
