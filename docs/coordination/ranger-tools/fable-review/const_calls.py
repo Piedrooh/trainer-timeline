@@ -7,8 +7,11 @@ from ndsimg import Image
 
 def const_arg(img, site, reg, back=10):
     val = None
-    for ins in img.disasm(site - 4 * back, back):
-        if ins.address >= site: break
+    window = []
+    for b in range(back, 0, -1):          # shrink the window until it decodes cleanly up to the call site
+        window = [i for i in img.disasm(site - 4 * b, b) if i.address < site]
+        if window and window[-1].address == site - 4: break
+    for ins in window:
         ops = ins.op_str.replace(' ', '').split(',')
         if ops and ops[0] == reg:
             if ins.mnemonic in ('mov', 'movs') and len(ops) == 2 and ops[1].startswith('#'): val = int(ops[1][1:], 0)
