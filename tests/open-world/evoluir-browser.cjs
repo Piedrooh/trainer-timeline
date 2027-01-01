@@ -96,6 +96,9 @@ const cartao={'betaUsers/C/cards/c1':{gameId:'platinum',trainerName:'Teste',trai
   await Y.p.goto(origin+'/regiao/hoenn.html');await Y.p.waitForSelector('.tt-lapis[aria-label="Editar Karuha"]');await X.abre('vulcao');await X.pede('combusken-s');await X.fim('combusken-s',257);await p.click('.ir[data-ir=campo]');await p.waitForTimeout(500);await X.pede('x-e1','Umbreon');await X.fim('x-e1',197);
   await edita('Karuha','Karu');assert.match(await Y.p.textContent('.tt-aviso'),/mudou em outro lugar/);assert.equal(campo(F,'edicoes/hoenn__karuha','nome'),'Blaziken');assert.equal(campo(F,'edicoes/hoenn__karuha','apelido'),'Karuha');await Y.p.waitForTimeout(500);await edita('Karuha','Karu');assert.equal(campo(F,'edicoes/hoenn__karuha','apelido'),'Karu');assert.equal(campo(F,'edicoes/hoenn__karuha','nome'),'Blaziken');
   await edita('Fofo','Foca');assert.equal(campo(F,'time/e1','nome'),'Umbreon');assert.equal(campo(F,'time/e1','apelido'),'Foca');});
+ cena('celular: a câmera vai até quem vai evoluir',D,{celular:true},async X=>{const {p}=X,id='combusken-s';await X.abre('vulcao');await X.ficha(id);await p.click('.fi-evoluir');
+  const longe=await p.evaluate(i=>{const x=document.querySelector('.mapa-box'),m=ranchoV3Teste.morador(i),l=x.scrollWidth-x.clientWidth;x.scrollLeft=m.x>352?0:l;return [m.x,l,x.scrollLeft];},id);await p.click('.fi-evo-bts .sim');await p.waitForFunction(()=>ranchoV3Teste.cena());await p.waitForTimeout(300);
+  const v=await p.evaluate(i=>{const r=document.querySelector('.mapa').getBoundingClientRect(),m=ranchoV3Teste.morador(i);return [r.left+m.x*r.width/704,innerWidth];},id);assert(v[0]>0&&v[0]<v[1],'fora da tela '+JSON.stringify([longe,v]));await X.fim(id,257);});
  cena('Reduzir movimento',D,{calmo:true},async X=>{await X.abre('vulcao');await X.pede('combusken-s');await X.fim('combusken-s',257);});
  /* quatro de cada vez */
  await Promise.all(Array.from({length:4},async()=>{while(fila.length)await fila.shift()();}));

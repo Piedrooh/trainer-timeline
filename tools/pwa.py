@@ -42,6 +42,11 @@ hsh=hashlib.sha256()
 for p in essencial:hsh.update(p.encode());hsh.update(open(p,'rb').read())
 hsh.update(open('tools/sw.template.js','rb').read())
 ver=hsh.hexdigest()[:10]
-sw=open('tools/sw.template.js').read().replace('__VERSION__',ver).replace('__FILES__',json.dumps(['./']+essencial,indent=0))
+# marca de cada script e estilo sem hash no nome: o sw só usa a cópia guardada quando a página pede aquela mesma versão (?v=)
+marcas={}
+for p in essencial:
+    if p.endswith(('.js','.css')) and not re.search(r'\.[0-9a-f]{8}\.',p):
+        b=open(p,'rb').read();marcas[p]=[hashlib.md5(b).hexdigest()[:8],hashlib.sha256(b).hexdigest()[:8]]
+sw=open('tools/sw.template.js').read().replace('__VERSION__',ver).replace('__FILES__',json.dumps(['./']+essencial,indent=0)).replace('__MARCAS__',json.dumps(marcas,separators=(',',':')))
 open('sw.js','w').write(sw)
 print('sw.js versão',ver,'com',len(essencial)+1,'arquivos na instalação')

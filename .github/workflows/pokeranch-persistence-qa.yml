@@ -8,6 +8,7 @@ on:
       - 'expedicoes/**'
       - 'rancho.html'
       - 'rancho-ui.css'
+      - 'rancho-ui.js'
       - 'sw.js'
       - 'tests/open-world/**'
       - 'tools/page_bundles.py'
@@ -25,6 +26,7 @@ on:
       - 'expedicoes/**'
       - 'rancho.html'
       - 'rancho-ui.css'
+      - 'rancho-ui.js'
       - 'sw.js'
       - 'tests/open-world/**'
       - 'tools/page_bundles.py'
@@ -51,7 +53,7 @@ jobs:
           node "$RUNNER_TEMP/pokeranch-qa/node_modules/playwright/cli.js" install --with-deps chromium
       - name: Run local regression and equivalence tests
         run: |
-          for file in tools/test-ranch-{diary,expedicoes,garden,motor,persistence,steps,water,backup,touch}.cjs tools/test-app-update.cjs; do node "$file" || exit 1; done
+          for file in tools/test-ranch-{diary,expedicoes,garden,motor,persistence,steps,water,backup,touch}.cjs tools/test-app-update.cjs tools/test-sw.cjs; do node "$file" || exit 1; done
           node tests/open-world/engine.cjs
           node tests/open-world/performance.cjs
           node tests/open-world/navigation.cjs
@@ -75,7 +77,7 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pokeranch-qa/node_modules"
           export FOTO="$RUNNER_TEMP/telas"; mkdir -p "$FOTO"
           falhas=0
-          for file in tests/open-world/{reduced-motion,update-browser,backup-browser,touch-browser,sound-browser}.cjs; do echo "== $file"; node "$file" || falhas=1; done
+          for file in tests/open-world/{reduced-motion,update-browser,backup-browser,touch-browser,sound-browser,geral-browser}.cjs; do echo "== $file"; node "$file" || falhas=1; done
           exit $falhas
       - name: Upgrade from the published site and diary migration
         if: ${{ !cancelled() && github.ref == 'refs/heads/duet/pr-009-review-fixes' }}

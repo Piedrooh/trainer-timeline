@@ -118,7 +118,7 @@
      box.camLivre avisa o motor para não puxar a câmera enquanto isso; ela volta ao treinador quando ele anda. */
   const mapa = $('.mapa');
   let de = null, base = null, vao = 0, tela = null, pinca = false, arrastou = false, vel = [0, 0], ultimo = [0, 0, 0], embalo = 0;
-  const noMapa = e => [...e.touches].filter(t => mapa.contains(t.target) || t.target === box || t.target.closest('.mj-volta'));
+  const noMapa = e => [...e.touches].filter(t => !t.target.closest('.ops.lista') && (mapa.contains(t.target) || t.target === box || t.target.closest('.mj-volta')));
   const meio = l => [l.reduce((a, t) => a + t.clientX, 0) / l.length, l.reduce((a, t) => a + t.clientY, 0) / l.length];
   const entre = l => l.length > 1 ? Math.hypot(l[0].clientX - l[1].clientX, l[0].clientY - l[1].clientY) : 0;
   const marca = l => { de = meio(l); base = [box.scrollLeft, box.scrollTop]; vao = entre(l); tela = box.telaMJ(); };
