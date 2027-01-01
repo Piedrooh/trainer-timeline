@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FIELD-C · teste do host</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1d3b1c; overflow: hidden; font: 600 13px system-ui, sans-serif; color: #fff; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  #ui { position: fixed; inset: 0; pointer-events: none; }
+  #contas { position: fixed; right: 8px; top: 8px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 220px; }
+  #contas button { min-height: 44px; }
+  #nota { font-size: 10px; text-align: right; overflow-wrap: anywhere; }
+</style>
+<canvas id="tela"></canvas>
+<div id="ui"></div>
+<div id="contas"><button data-conta="a">Conta A</button><button data-conta="b">Conta B</button><button data-conta="">Sair</button><span id="nota"></span></div>
+<script type="module">
+/* Quadrados e círculos no lugar da arte, de propósito: aqui só se testa o host. Saves sintéticos no localStorage deste endereço. */
+import * as core from '/core/index.js';
+import {createFieldHost, createFieldInput} from '../index.js';
+import {content} from '../content/ilha-farol.js';
+import {createMockWorld} from '../mocks/world.js';
+const query = new URLSearchParams(location.search), version = query.get('ui') === 'r1' ? 'r1' : 'r2';
+document.head.append(Object.assign(document.createElement('link'), {rel: 'stylesheet', href: `/${version}/quest-ui.css`}));
+const {mountQuestUI} = await import(`/${version}/quest-ui.js`), definition = await (await fetch('/core/fixtures/ilha-farol.json')).json();
+
+const PEOPLE = {a: {scope: 'campo-teste-a', actorId: 'jogador-a'}, b: {scope: 'campo-teste-b', actorId: 'jogador-b'}};
+let who = PEOPLE[query.get('conta') ?? 'a'] ?? null;
+const outcomes = [], input = createFieldInput(), world = createMockWorld({actorId: who?.actorId ?? 'ninguem'});
+const host = createFieldHost({core, mountQuestUI, definition, content, world, input, root: document.getElementById('ui'), storage: localStorage, locks: navigator.locks, identity: () => who, abilities: () => query.has('mergulho') ? ['dive'] : [], onOutcome: (o) => outcomes.push(o)});
+world.connect(host); host.bind(window);
+for (const b of document.querySelectorAll('[data-conta]')) b.onclick = () => { who = PEOPLE[b.dataset.conta] ?? null; if (who) world.playAs(who.actorId); };
+
+/* arrastar em qualquer lugar do mapa é o joystick */
+const canvas = document.getElementById('tela'); let from = null;
+canvas.onpointerdown = (e) => { from = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); };
+canvas.onpointermove = (e) => { if (from) input.stick((e.clientX - from[0]) / 40, (e.clientY - from[1]) / 40); };
+canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = () => { from = null; input.stickEnd(); };
+
+const COLOR = {shortGrass: '#6aa84f', tallGrass: '#38761d', stone: '#8a8f98', shallowWater: '#6fa8dc', deepWater: '#1c4587', stairs: '#c9a66b', ground: '#a67c52'};
+function paint() {
+  const s = world.state(), m = world.map(), d = devicePixelRatio || 1, c = canvas.getContext('2d');
+  const w = canvas.width = innerWidth * d, h = canvas.height = innerHeight * d, z = Math.max(1, Math.floor(Math.min(w / 260, h / 200)));
+  c.setTransform(z, 0, 0, z, Math.round(w / 2 - s.actor.x * z), Math.round(h / 2 - s.actor.y * z));
+  m.materials.cells.forEach((row, y) => row.forEach((k, x) => { c.fillStyle = m.collision.solid[y][x] && k !== 'deepWater' ? '#3b2f2f' : COLOR[k]; c.fillRect(x * 16, y * 16, 16, 16); }));
+  for (const p of m.doors) { c.fillStyle = host.canPass(p.id) ? '#ffe599' : '#990000'; c.fillRect(p.x - 8, p.y - 8, 16, 16); }
+  for (const o of m.objects) { c.fillStyle = '#f6b26b'; c.fillRect(o.x - 6, o.y - 6, 12, 12); }
+  for (const [a, color] of [...s.actors.map((a) => [a, a.id === 'companheiro' ? '#fff' : '#b4a7d6']), [s.actor, '#cc0000']]) { c.fillStyle = color; c.beginPath(); c.arc(a.x, a.y - 4, 6, 0, 7); c.fill(); }
+  document.getElementById('nota').textContent = `${version.toUpperCase()} · ${s.mapId} · ${host.status().session ?? 'sem conta'}`;
+}
+let last = performance.now();
+requestAnimationFrame(function frame(now) { host.tick(Math.min(0.05, (now - last) / 1000)); last = now; paint(); requestAnimationFrame(frame); });
+window.teste = {host, world, input, outcomes};
+</script>
+</html>

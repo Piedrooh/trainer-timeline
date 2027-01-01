@@ -1,0 +1,11 @@
+{
+  "name": "pokeranch-ranger-field-host",
+  "version": "0.1.0",
+  "description": "Protótipo isolado: host de quests, diálogo e interação do campo (FIELD-C)",
+  "private": true,
+  "type": "module",
+  "exports": "./index.js",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  }
+}
