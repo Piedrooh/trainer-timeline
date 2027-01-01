@@ -226,7 +226,7 @@
 .pr-luta .n>span{display:flex;justify-content:space-between;gap:8px;font-weight:800;white-space:nowrap}
 .pr-luta .n b{overflow:hidden;text-overflow:ellipsis;font-weight:800}
 .pr-luta.d{flex-direction:row-reverse;padding:4px 4px 4px 12px}
-.pr-golpe{--c:#79838b;display:flex;align-items:center;gap:9px;min-width:0;min-height:54px;padding:5px 14px 5px 5px;border-radius:28px;background:color-mix(in srgb,var(--c) 82%,#12302d);color:#fff;text-align:left;box-shadow:0 3px 0 #1639354d}
+.pr-golpe{--c:#79838b;display:flex;align-items:center;gap:9px;min-width:0;min-height:54px;padding:5px 14px 5px 5px;border-radius:28px;background:color-mix(in srgb,var(--c) 74%,#12302d);color:#fff;text-align:left;box-shadow:0 3px 0 #1639354d}
 .pr-golpe .meio{flex:1;min-width:0;display:grid}
 .pr-golpe strong{font-size:var(--pr-t3);font-weight:800;line-height:1.15}
 .pr-golpe small{font-size:13px;font-weight:500;line-height:1.2}
@@ -235,7 +235,7 @@
 /* ---------- 12. tamanhos ---------- */
 /* celular bem estreito (320 a 359 px) */
 @container pr (max-width:359px){
-  .pr-abas button{padding:0 6px;gap:5px;font-size:var(--pr-t2)}
+  .pr-abas{gap:0}.pr-abas button{padding:0 4px;gap:4px;font-size:var(--pr-t2)}.pr-abas b{min-width:19px;padding:0 4px}
   .pr-bloco .nome{font-size:var(--pr-t1)}
   .pr-dialogo{padding:20px 16px 16px}
 }
