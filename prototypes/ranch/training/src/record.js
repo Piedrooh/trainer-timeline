@@ -94,8 +94,9 @@ function plan(record, event) {
   if (confirm !== null && typeof confirm !== 'string') return fail('invalid-event');
   const seen = record.history.find((entry) => entry.eventId === eventId);
   if (seen) return fail(sameChange(seen, event) ? 'already-applied' : 'event-id-reused');
-  if (rev !== record.rev) return fail('stale-revision', {rev: record.rev});
   const next = nextValue(record, event);
+  if (next.reason === 'invalid-values') return next;
+  if (rev !== record.rev) return fail('stale-revision', {rev: record.rev});
   if (next.ok === false) return next;
   const before = record[target], after = next.after;
   if (sameJson(before, after)) return fail('no-change');

@@ -1,14 +1,18 @@
-# Treino opcional de IVs e EVs por Pokémon (TRAIN-01, revisão R1)
+# Treino opcional de IVs e EVs por Pokémon (TRAIN-01, revisão R2)
 
 Protótipo isolado do sprint 06: o que cada Pokémon tem de IV, EV e Stat Points, os limites de cada formato, a mudança e o "zerar" com confirmação, e um perfil pronto para a batalha. JavaScript puro em módulos ES, sem dependências, sem tela, sem rede, sem Firebase e sem ligação com o rancho. Os dados de teste são inventados.
 
 - **Branch:** `duet/ranch-training-model`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
-- **Código e testes:** commit `cf170ba78e9c378c8149be71b1faf01145478246` (o seguinte só põe este SHA aqui)
-- **Entrega anterior:** `6344a714718d27193ccc9f86011cc396bd35e929`
+- **Código e testes:** commit `SHA_DO_CODIGO` (o seguinte só põe este SHA aqui)
+- **Entregas anteriores:** `6344a714718d27193ccc9f86011cc396bd35e929` e R1 `1a7f12be52ac3216da93d2a10a7d7f1f7434bffc`
 - **Contrato:** `SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md` (TRAIN-01) e CON-16 em `NEXT-CONCEPTS.md`, na branch `coordination/pokeranch`
 
 O Dojo publicado não muda e não lê nada daqui. Não há preço, tempo, grind, prêmio nem bônus de PvP: o módulo só diz o que cabe no limite. Quem dá os pontos, e por quê, é decisão futura.
+
+## O que mudou na R2
+
+Um evento com ID inválido que não vira texto JSON (BigInt, objeto circular) fazia o `dispatch` lançar erro. Agora ele responde `invalid-event`, como qualquer entrada inválida, e evento inválido não fica na memória da sessão. Por isso `invalid-values` também passou a vir antes de `stale-revision`. Regras, limites, contas e formato do save não mudaram.
 
 ## O que mudou na R1
 
@@ -67,7 +71,7 @@ Na raiz do repositório, com Node 22 ou mais novo, sem instalar nada:
 node --test "prototypes/ranch/training/tests/*.test.js"
 ```
 
-Resultado com Node 22.24: 72 testes, 72 passaram, nenhum pulado. São os 63 da primeira entrega e 9 novos. Dos antigos, mudaram só os que dependiam do IV próprio no `serie-nv50`: eles usam agora um formato de teste com `ivs: 'own'`. A comparação com o Dojo usa o `dojo/treino-regras.js` e o `dojo/data.json` desta árvore, só para leitura.
+Resultado com Node 22.24: 77 testes, 77 passaram, nenhum pulado. São os 63 da primeira entrega, 9 da R1 e 5 da R2. Na R2, nenhum teste anterior mudou. Na R1, mudaram só os que dependiam do IV próprio no `serie-nv50`: eles usam agora um formato de teste com `ivs: 'own'`. A comparação com o Dojo usa o `dojo/treino-regras.js` e o `dojo/data.json` desta árvore, só para leitura.
 
 Fora do repositório, comparei 1,2 milhão de atributos sorteados com o trecho de conta real do Showdown (F5), nos dois formatos: todos iguais. Na primeira entrega, também plantei 500 erros no código, um por vez. Os testes pegaram 478; os 22 que sobraram não mudam uma resposta do módulo, a não ser no texto interno do código de confirmação, no nome do formato ou por uma unidade em tetos de tamanho. Na R1, plantei 126 nos trechos que mudaram: 121 foram pegos, e os 5 que sobraram não mudam resposta.
 
@@ -79,6 +83,7 @@ Fora do repositório, comparei 1,2 milhão de atributos sorteados com o trecho d
 | Dojo igual ao publicado, nas 1.090 fichas e 25 Natures | `profile.test.js` |
 | Bordas de tamanho e de tipo, achadas ao plantar erros | `edges.test.js` |
 | R1: histórico impossível, evento com a revisão trocada | `r1.test.js` |
+| R2: entrada que não vira JSON, memória da sessão | `r2.test.js` |
 | Contas A e B, versão futura do save, save corrompido, duas abas, falha ao gravar, tamanho | `store.test.js` |
 
 ## Usar
@@ -119,7 +124,7 @@ const feito = await session.dispatch(evento);       // {ok: true, training} ou {
 - Para tentar de novo, mande o mesmo objeto. É sempre seguro, mesmo depois de o evento sair do histórico.
 - Se voltou `stale-revision`, mostre o treino atual. Se a pessoa ainda quiser a mudança, crie outro evento, com outro `eventId`.
 
-A sessão lembra a revisão com que cada evento chegou e recusa a troca com `event-rev-changed`. Essa memória acaba quando a sessão fecha: se o host guardar o evento, trocar só a `rev` e abrir outra sessão, ele é aplicado. Por isso a regra é dever do host, e há um teste que mostra esse limite.
+A sessão lembra a revisão com que cada evento chegou e recusa a troca com `event-rev-changed`. Essa memória guarda uma entrada por evento válido, menos de 1 KB cada, e cresce enquanto a sessão existe. Nada é podado, para não perder a garantia em silêncio. Uma sessão por conta aberta, largada ao trocar de login ou fechar o rancho, basta. A memória acaba quando a sessão fecha: se o host guardar o evento, trocar só a `rev` e abrir outra sessão, ele é aplicado. Por isso a regra é dever do host, e há um teste que mostra esse limite.
 
 ### Identidade e evolução
 
