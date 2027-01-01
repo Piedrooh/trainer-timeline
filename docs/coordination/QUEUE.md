@@ -5,7 +5,7 @@ Documentação de tarefas, não uma autorização independente. O mantenedor con
 
 ## Visão atual — roadmap completo
 
-O [ROADMAP.md](ROADMAP.md) consolida **todas** as fases originais, inclusive as entregues, o beta, a etapa opcional de ausência, a reformulação Android separada e os onze concepts novos. O estado das entregas abaixo reflete a main conferida em 31/12/2026 (`3cdc016adb3e18d38e387a925176a45fe54b4476`); os relatórios PR-001–008 e o protótipo do Dojo mais abaixo são registros históricos, não tarefas abertas automaticamente.
+O [ROADMAP.md](ROADMAP.md) consolida **todas** as fases originais, inclusive as entregues, o beta, a etapa opcional de ausência, a reformulação Android separada e os doze concepts novos. O estado das entregas abaixo reflete a main conferida em 31/12/2026 (`3cdc016adb3e18d38e387a925176a45fe54b4476`); os relatórios PR-001–008 e o protótipo do Dojo mais abaixo são registros históricos, não tarefas abertas automaticamente.
 
 | ID | Status atual | Próximo marco |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ O [ROADMAP.md](ROADMAP.md) consolida **todas** as fases originais, inclusive as 
 | F7 | Beta, contas, Trainer Cards, abertura e evolução publicados | Beta-teste, regressão e dispositivos físicos |
 | AND | Adiada | Task independente quando o mantenedor solicitar |
 
-A prioridade sugerida é fechar as lacunas da F3/F4 e conceitualizar CON-04–14 em frentes separadas. Nenhum item desta tabela atribui responsável ou autoriza alteração/merge.
+A prioridade sugerida é fechar as lacunas da F3/F4 e conceitualizar CON-04–15 em frentes separadas. Nenhum item desta tabela atribui responsável ou autoriza alteração/merge.
 
 ## PR-001 — Auditoria de gameplay e baseline (Fase 0)
 
@@ -118,7 +118,7 @@ O ajuste `d14a67bc3b24d5c599fafc6d4f9cd09d6ceafa1f` passou nos oito conjuntos de
 
 ## Próximos concepts — status e coordenação Dot / Claude Duet
 
-Registro em 31/12/2026. O mantenedor pediu o planejamento das onze etapas abaixo. **Não implementadas nem atribuídas automaticamente.** Escopo detalhado e critérios em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). Estado histórico das tarefas acima preservado.
+Registro em 31/12/2026, ampliado em 01/01/2027. O mantenedor pediu o planejamento das doze etapas abaixo. **Não implementadas nem atribuídas automaticamente.** Escopo detalhado e critérios em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). Estado histórico das tarefas acima preservado.
 
 | ID | Tarefa | Status | Responsável / branch | Próximo marco |
 | --- | --- | --- | --- | --- |
@@ -133,6 +133,7 @@ Registro em 31/12/2026. O mantenedor pediu o planejamento das onze etapas abaixo
 | CON-12 | Raids | Concept a definir | A combinar | Aprovar formato cooperativo, lobby e segurança. |
 | CON-13 | Mais atividades online | Concept a definir | A combinar | Aprovar visitas/experiências sociais opcionais e consentimento. |
 | CON-14 | Emojis online | Concept a definir | A combinar | Aprovar reações predefinidas e limites de interação. |
+| CON-15 | Customização do rancho | Concept a definir | A combinar | Aprovar espaços editáveis, decoração/exposição, recompensas, colisões e persistência por conta. |
 
 **Coordenação entre Dot (Codex) e Claude Duet:**
 
