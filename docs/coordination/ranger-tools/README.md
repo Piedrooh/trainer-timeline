@@ -84,4 +84,7 @@ O próximo passo de design continua [expedições regionais](../CON-07-EXPEDICOE
 ## 7. Próxima investigação: navegação e NPCs
 Estudar em ambiente privado os dados de mapa, colisões, pontos de spawn, rotas, gatilhos e registros de eventos ou diálogos que forem identificados. Não presumir que o algoritmo de pathfinding esteja nos dados: pode existir apenas no executável. Criar especificações de comportamento e implementações próprias no PokéRanch, usando testes de rotas e obstáculos; sem publicar código extraído do jogo. Planejar separadamente, sem alterar a main. 
 
-Acervo privado confirmado: 19 ZIPs e 1 índice de consulta (20 arquivos). 1.088 imagens de mapa/variantes, 3.034 recursos de áudio originais e 4.725 WAVs de amostras e streams. A coleção não representa uma decompilação completa do jogo nem a conversão de todos os formatos proprietários.
+Primeira remessa privada confirmada: 19 ZIPs e 1 índice de consulta (20 arquivos). 1.088 imagens de mapa/variantes, 3.034 recursos de áudio originais e 4.725 WAVs de amostras e streams. A coleção não representa uma decompilação completa do jogo nem a conversão de todos os formatos proprietários.
+
+## 8. Estudo de gameplay entregue
+[GAMEPLAY-STUDY.md](GAMEPLAY-STUDY.md): estudo dos três títulos com 32.231 registros de texto, 135 grafos de navegação Guardian, 24 missões multiplayer com boss confirmado e referências de campo, quests e combate. Quatro ZIPs adicionais e índice de sistemas confirmados no Drive restrito: **25 arquivos ao todo**. Relatório interno registra máquina de estados, dispatcher e acesso a tabela espacial, sem afirmar fórmula, algoritmo de busca ou protocolo online. [Briefing Fable](FABLE-BRIEF.md) para revisão independente.
