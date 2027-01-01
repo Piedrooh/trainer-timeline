@@ -8,11 +8,11 @@ permissions:
 jobs:
   chromium:
     runs-on: ubuntu-24.04
-    timeout-minutes: 14
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        parte: [roda-em-pe, roda-android, roda-deitado, roda-pequeno, roda-tablet, roda-pc, em-pe, deitado, pequeno, resto, joy-em-pe, joy-deitado, zoom-em-pe, zoom-deitado, node, navegador, rancho, beta]
+        parte: [roda-em-pe, roda-android, roda-deitado, roda-pequeno, roda-tablet, roda-pc, em-pe, deitado, pequeno, resto, joy-em-pe, joy-deitado, zoom-em-pe, zoom-deitado, node, rancho, beta, nav-touch, nav-persistence, nav-navegacao, nav-calmo, nav-lembra, nav-geral, nav-evoluir, deitado-3x, deitado-3x-main]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -40,9 +40,13 @@ jobs:
             node)
               for f in tools/test-*.cjs tests/open-world/{engine,navigation,performance}.cjs; do case $f in *browser*) continue;; esac; roda node "$f"; done
               roda python3 tools/test-page-bundles.py;;
-            navegador)
+            nav-*)
               unset FOTO
-              for f in tests/open-world/{touch-browser,persistence-browser,browser,reduced-motion,lembra-browser,geral-browser,evoluir-browser}.cjs; do roda node "$f"; done;;
+              case '${{ matrix.parte }}' in nav-touch) f=touch-browser;; nav-persistence) f=persistence-browser;; nav-navegacao) f=browser;; nav-calmo) f=reduced-motion;; nav-lembra) f=lembra-browser;; nav-geral) f=geral-browser;; nav-evoluir) f=evoluir-browser;; esac
+              roda node "tests/open-world/$f.cjs";;
+            # a câmera deitada falhou uma vez em três: conta quantas vezes acontece aqui e na main
+            deitado-3x) unset FOTO; for i in 1 2 3; do SO=deitado roda node tests/open-world/modo-jogo-browser.cjs; done;;
+            deitado-3x-main) unset FOTO; git fetch -q --depth 1 origin main && git worktree add -q --detach "$RUNNER_TEMP/base" FETCH_HEAD; for i in 1 2 3; do SO=deitado RAIZ="$RUNNER_TEMP/base" roda node tests/open-world/modo-jogo-browser.cjs; done;;
             rancho)
               python3 -m http.server 8140 >/dev/null 2>&1 & sleep 1
               SITE=http://localhost:8140/ roda node tools/test-ranch-mapa-navegador.mjs
