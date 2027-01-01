@@ -1,7 +1,7 @@
 // Single canonical geometry source for FIELD-03, no game art/data copied.
 import {fixture,clone,mapOf,within} from './fixture.mjs';
 import {toMaps} from './field-b-adapter.mjs';
-import {renderMap,syntheticAtlas} from './field-a-adapter.mjs';
+import {renderMap,syntheticAtlas} from './unified-geometry.mjs';
 
 const base=fixture(),field=mapOf(base),room=mapOf(base,'qa-room');
 const entry=(id,x,y,toMapId,ax,ay,requires=[])=>({id,at:{x,y},radius:6,toMapId,arrival:{x:ax,y:ay,level:0},requires});
