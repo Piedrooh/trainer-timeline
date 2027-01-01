@@ -15,6 +15,35 @@ import {mountQuestUI} from '../ui/quest-ui.js';
 const {createCanvas}=createRequire(import.meta.url)('@napi-rs/canvas');
 const fixture=new URL('../map-tools/fixtures/mundo-prova/',import.meta.url);
 const original=()=>loadWorld(fileURLToPath(new URL('mundo.json',fixture)));
+// Optional isolated F/G/H integration. The default remains the exact older E harness.
+const FGH=process.env.FIELD_FGH==='1';
+let fgh=null;
+if(FGH){
+ const [motion,geometry,geometryBridge,actorProfiles,effectKit,rendererKit,adapter]=await Promise.all([
+  import('../motion/index.js'),import('../geometry/index.js'),import('../geometry-bridge/index.js'),
+  import('../actor-profiles/index.js'),import('../effects/index.js'),import('../render/index.js'),import('./field-fgh-adapter.mjs')]);
+ const bodies=JSON.parse((await import('node:fs')).readFileSync(new URL('../actor-profiles/data/bodies.json',import.meta.url),'utf8'));
+ // One registered species row (main bf9b922 especies.json); H's real measured metadata, no private residents or sprites.
+ const profileCatalog=actorProfiles.createCatalog({bodies,species:[[25,'Pikachu',['electric'],4,'pikachu',15]]});
+ const effectsCatalog={schemaVersion:1,width:128,height:96,covers:{'moita-no-pe':{frames:2,pace:6,sizes:[{x:0,y:0,cap:6,mid:4,h:7,base:2},{x:0,y:14,cap:6,mid:4,h:12,base:3}]}},
+ steps:{poeira:{x:0,y:40,w:8,h:6,frames:4,frameMs:70,anchor:[4,5]},folhas:{x:0,y:48,w:10,h:8,frames:4,frameMs:80,anchor:[5,7]},respingo:{x:0,y:58,w:12,h:8,frames:3,frameMs:90,anchor:[6,6]}}};
+ const effectsImage=createCanvas(128,96),ctx=effectsImage.getContext('2d');
+ ctx.fillStyle='#245629';ctx.fillRect(0,0,32,7);ctx.fillRect(0,14,32,12);
+ ctx.fillStyle='#42b23a';ctx.fillRect(0,7,32,7);ctx.fillRect(0,26,32,12);
+ for(const [i,s] of Object.values(effectsCatalog.steps).entries()){ctx.fillStyle=['#ac914b','#7cab32','#87badd'][i];ctx.fillRect(s.x,s.y,s.w*s.frames,s.h);}
+ const artProfile={footWidth:12,leg:6,body:12,coverMax:6,cycle:12,footfalls:[0,.5],spread:4,accepts:{cover:true,steps:true,shade:true,water:true}};
+ const visualByActor={trainer:artProfile,companion:artProfile,guia:artProfile};
+ const source=()=>{
+  const b=original();b.world.terrain.tallGrass={...b.world.terrain.tallGrass,cover:'foot-effect',coverEffect:'moita-no-pe'};
+  for(const m of b.maps)for(const g of m.planeGroups)g.planes=g.planes.filter(p=>p.role!=='strips');
+  b.maps.find(m=>m.id==='gruta-prova').entities.find(e=>e.id==='mecanismo').interactions=['interact'];
+  return b;
+ };
+ const options={motion,geometry,geometryBridge,actorProfiles,profileCatalog,effectKit,rendererKit,createCanvas,effectsCatalog,effectsImage,visualByActor,
+  companionRequest:{dex:25,collision:{use:'circle',radius:2}},playerChoice:{use:'circle',radius:3}};
+ fgh={adapter,options,source};
+}
+
 const raw=original(),storyData=JSON.parse((await import('node:fs')).readFileSync(new URL('historia-prova.json',fixture),'utf8'));
 const compatible=()=>{
  const b=original();
@@ -42,12 +71,29 @@ bad=structuredClone(storyBundle);bad.story.requirements['achar-concha'].push({..
 assert.ok(validateWorld(bad).findings.some(f=>f.code==='requirement-impossible'));assert.throws(()=>prepareExportWorld(bad,{createCanvas}),/requirement-impossible/);
 console.log('PASS original unsupported visual policies refused; bad door level, undefined gate, contradictory requirement refused');
 const prepared1=prepareExportWorld(authored,{createCanvas}),prepared2=prepareExportWorld(storyBundle,{createCanvas});
+const fgh1=FGH?fgh.adapter.prepareFghWorld(fgh.source(),{createCanvas}):null,fgh2=FGH?fgh.adapter.prepareFghWorld(withStory(fgh.source(),storyData),{createCanvas}):null;
+if(FGH){assert.equal(fgh1.delegated.length,3);assert.ok(Object.isFrozen(fgh1.original.maps[0].grids.material));}
 assert.ok(Object.isFrozen(prepared2.motion.maps[0].collision.rows));assert.ok(Object.isFrozen(prepared2.host.maps[0].objects));
 const main='concha-perdida',q1=raw.world.quests[0];
 const definition={schemaVersion:1,id:q1.id,revision:1,destinationId:'qa-valley',title:'Technical shell',giverId:'guia',availability:{type:'always'},repeatPolicy:'once',accept:q1.accept,steps:q1.steps.map(s=>({...s,policy:'any',text:s.id})),claim:q1.claim,reward:{id:'qa-reward',kind:'decorationUnlock',itemId:'qa-shell'}};
 assert.equal(core.validateDefinition(definition).ok,true);
 const catalog={schemaVersion:2,id:'qa-export-story',flags:storyData.flags,chapters:[],quests:storyData.quests.map(q=>({...q,revision:1,kind:'side',chapterId:null,title:q.id,requires:{quests:[],flags:[],...q.requires},repeatPolicy:'once',steps:q.steps.map(s=>({...s,text:s.id})),rewards:[{id:'reward-'+q.id,kind:'decorationUnlock',itemId:'item-'+q.id,grant:'once'}],setsFlags:q.setsFlags??[]}))};
 assert.equal(story.validateCatalog(catalog).ok,true);
+if(FGH){
+ const opts={...fgh.options,definition,gate:()=>false,session:'arrival-probe'},start={mapId:'vale-prova',x:200,y:318,direction:0};
+ assert.throws(()=>fgh.adapter.openFghWorld(fgh1,{...opts,start}),/invalid spawn/);
+ const arrival=fgh.adapter.prepareFghArrival(fgh1,{...opts,start});
+ assert.equal(arrival.view().status,'recovering');
+ assert.deepEqual(arrival.view().locks,{doors:false,interaction:false,progress:false});
+ assert.throws(()=>fgh.adapter.openFghWorld(fgh1,{...opts,arrival}),/arrival not done/);
+ assert.throws(()=>fgh.adapter.openFghWorld(fgh1,{...opts,arrival,session:'other'}),/wrong arrival token/);
+ let n=0;while(arrival.view().status==='recovering'&&n++<1000){assert.equal(arrival.view().locks.progress,false);arrival.step(2);}
+ assert.equal(arrival.view().status,'done');const a=arrival.view().at;
+ const live=fgh.adapter.openFghWorld(fgh1,{...opts,arrival});assert.equal(live.field.snapshotView().actor.x,a.x);assert.equal(live.field.snapshotView().actor.y,a.y);
+ assert.equal(live.playerProfile.radius,3);assert.equal(live.companionProfile.collision.radius,2);assert.equal(live.companionProfile.status,'real');assert.equal(live.companionProfile.body.lw,20);assert.ok(Object.isFrozen(live.companionProfile.anchor.feet));live.destroy();assert.throws(()=>fgh.adapter.openFghWorld(fgh1,{...opts,arrival}),/wrong arrival token/);
+ assert.throws(()=>fgh.adapter.openFghWorld(fgh1,{...opts,playerChoice:{use:'circle',radius:8}}),/only supports sides/);
+ console.log('PASS safe recovery before host mount, stale arrival/session rejected, H profile unchanged, larger unsupported interaction profile refused');
+}
 const wrongCatalog=structuredClone(catalog);wrongCatalog.quests[0].steps[0].targets=['invented-target'];
 assert.throws(()=>openExportWorld(prepared2,{catalog:wrongCatalog,validateCatalog:story.validateCatalog,gate:()=>false}),/catalog\/export mismatch/);
 const wrongDef=structuredClone(definition);wrongDef.steps[0].targets=['invented-target'];assert.throws(()=>openExportWorld(prepared1,{definition:wrongDef,gate:()=>false}),/definition\/export mismatch/);
@@ -73,7 +119,8 @@ function scene(v2){
  const prep=v2?prepared2:prepared1,pg=page(),input=createFieldInput(),storage=store(),scope='conta-teste-export-'+(v2?'v2':'v1'),who={scope,actorId:prep.motion.player.id};let host,held=[],view,renderer,renderId,camera;
  const events=[],outcomes=[],rewards=[],count={frames:0,draws:0,maps:new Set()},canvas=createCanvas(320,240);
  const gate=q=>host?.canPassQuestGate(q)===true;
- const {field,world,renderState}=openExportWorld(prep,{gate,definition:v2?undefined:definition,catalog:v2?catalog:undefined,validateCatalog:story.validateCatalog});
+ const common={gate,definition:v2?undefined:definition,catalog:v2?catalog:undefined,validateCatalog:story.validateCatalog};const integrated=FGH?fgh.adapter.openFghWorld(v2?fgh2:fgh1,{...fgh.options,...common,session:scope}):null;
+ const {field,world,renderState}=integrated??openExportWorld(prep,common);
  const tick=world.tick;world.tick=(dt,i)=>{const r=tick(dt,i);events.push(...r.events);return r;};
  const options={root:pg.root,world,input,storage,locks:locks(),identity:()=>who,abilities:()=>held,reach:prep.host.interactionReach,newId:p=>p+'-export-'+(++serial),onOutcome:r=>outcomes.push(r),report:e=>{throw e;},
  mountQuestUI(r,c){const ui=mountQuestUI(r,c);return {render(v){view=v;rewards.push(v.rewardNotice??null);ui.render(v);},destroy:ui.destroy};}};
@@ -81,6 +128,7 @@ function scene(v2){
  host.bind(pg.win);
  function render(){
   const s=renderState(),before=JSON.stringify(field.snapshotView()),map=prep.render.maps.find(m=>m.id===s.mapId);
+  if(FGH){if(renderId!==map.id){renderId=map.id;camera=createCamera({zoom:chooseZoom(canvas.width,canvas.height,map)});}camera=followCamera(camera,{...s.actor,moving:s.actor.animation==='walk'},STEP,viewSize(canvas.width,canvas.height,camera.zoom),map);const r=integrated.draw(canvas,{time:count.frames*1000/60,camera});assert.equal(JSON.stringify(field.snapshotView()),before);assert.equal(canvas.getContext('2d').imageSmoothingEnabled,false);assert.ok(r.actors.some(a=>a.id==='trainer'));assert.ok(Object.isFrozen(r.actors));count.frames++;count.draws+=r.draws;count.maps.add(s.mapId);count.foot=(count.foot??0)+r.actors.filter(a=>a.cover==='foot-effect').length;count.tint=(count.tint??0)+r.actors.filter(a=>a.tinted).length;count.steps=(count.steps??0)+r.steps;if(process.env.FIELD_TEST_GC==='1'&&count.frames%60===0)globalThis.gc?.();return r;}
   if(renderId!==map.id){renderer?.destroy();renderId=map.id;camera=createCamera({zoom:chooseZoom(canvas.width,canvas.height,map)});renderer=createFieldRenderer({canvas,map,atlas:prep.atlas,image:prep.image,createCanvas,sprites:{...prep.render.sprites,trainer:'treinador',companion:'companheiro'}});}
   camera=followCamera(camera,{...s.actor,moving:s.actor.animation==='walk'},STEP,viewSize(canvas.width,canvas.height,camera.zoom),map);
   const r=renderer.render({...s,camera},{time:count.frames*1000/60});
@@ -97,11 +145,12 @@ function scene(v2){
  async function press(){pg.pass(700);const b=$('.iq-acao');assert.ok(b,'no visible action '+JSON.stringify(view.interaction));b.click();await flush();return outcomes.at(-1);}
  async function answer(label){for(let i=0;mode()==='fala'&&!$('.iq-opcoes')&&i<20;i++)$('.iq-segue').click();const b=[...pg.root.querySelectorAll('.iq-opcao')].find(x=>x.textContent===label&&!x.closest('[hidden]'));assert.ok(b,'no choice '+label);pg.pass(700);b.click();await flush();assert.equal(outcomes.at(-1).ok,true);return outcomes.at(-1);}
  function ability(a,{sync=true}={}){held=[...a];field.setAbilities(held);if(sync)host.sync();}
- return {field,world,host,go,door,route,frame,press,answer,events,rewards,outcomes,mode,view:()=>view,render,renderState,ability,count,save:()=>v2?JSON.parse(storage.getItem(story.storageKey(scope))??'null'):core.load(storage,scope).snapshot,close(){host.destroy();renderer?.destroy();}};
+ function rejectOld(){if(!FGH)return;const before=Buffer.from(canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data);const pose=JSON.stringify(field.snapshotView());assert.throws(()=>integrated.draw(canvas,{time:Math.max(0,(count.frames-2)*1000/60),camera}),/late render request/);assert.deepEqual(Buffer.from(canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data),before);assert.throws(()=>integrated.draw(canvas,{time:count.frames*1000/60,camera:{...camera,zoom:0}}));assert.deepEqual(Buffer.from(canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data),before);assert.equal(JSON.stringify(field.snapshotView()),pose);}
+ return {field,world,host,go,door,rejectOld,route,frame,press,answer,events,rewards,outcomes,mode,view:()=>view,render,renderState,ability,count,save:()=>v2?JSON.parse(storage.getItem(story.storageKey(scope))??'null'):core.load(storage,scope).snapshot,close(){host.destroy();renderer?.destroy();integrated?.destroy();}};
 }
 async function journey(v2){
  const s=scene(v2);try{
-  s.frame();s.go(168,152);
+  s.frame();if(FGH){s.go(80,200);assert.equal(s.render().actors.find(a=>a.id==='trainer').cover,'foot-effect');s.go(216,304);const shade=s.render().actors.find(a=>a.id==='trainer');assert.equal(shade.cover,null);assert.equal(shade.tinted,true);s.rejectOld();}s.go(168,152);
   if(!v2)assert.equal(locateTarget({world:s.world,actorId:'trainer',targetId:'guia',abilities:[]}).ok,true);
   assert.ok(s.render().list.some(x=>x.id==='guia'),'static NPC absent from actual drawlist');
   const raw=s.save();await s.press();assert.deepEqual(s.save(),raw);await s.answer('Aceitar');await s.press();await s.answer('Contar');
@@ -125,7 +174,11 @@ async function journey(v2){
   if(v2){assert.equal(s.host.journal().side.find(q=>q.questId==='segunda-concha').status,'available');assert.ok(s.host.journal().flags.includes('concha-devolvida'));}
   assert.equal(s.save().ledger.length,1);assert.equal(s.rewards.filter(Boolean).length,1);assert.equal(s.mode(),'ganho');
   assert.deepEqual([...s.count.maps].sort(),['gruta-prova','vale-prova']);
+  if(FGH){assert.ok(s.count.foot>0,'no foot effects rendered');assert.ok(s.count.tint>0,'no tint rendered');assert.ok(s.count.steps>0,'no footsteps rendered');}
   console.log('PASS '+(v2?'STORY V2':'FIELD-C V1')+' actual exported route/quest/return '+JSON.stringify({...s.count,maps:[...s.count.maps]}));
  }finally{s.close();}
 }
-await journey(false);await journey(true);
+if(process.env.FIELD_JOURNEY!=='v2')await journey(false);
+if(process.env.FIELD_JOURNEY!=='v1')await journey(true);
+
+if(FGH)console.log('FGH maxRSS KiB',process.resourceUsage().maxRSS);

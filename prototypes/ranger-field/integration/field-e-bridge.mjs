@@ -57,7 +57,7 @@ export function prepareExportWorld(source,{createCanvas}){
 }
 // Static NPCs are native B blockers + authoritative host-facing objects (not duplicated as state actors).
 // Their renderer actors are the very same exported host entries. Dynamic scenes must get a new adapter.
-export function openExportWorld(prepared,{gate,definition,catalog,validateCatalog,abilities=[],speed=72,start=prepared.motion.start}){
+export function openExportWorld(prepared,{gate,definition,catalog,validateCatalog,abilities=[],speed=72,start=prepared.motion.start,fieldFactory=createField,playerFootprint=prepared.motion.player.footprint,companionFootprint=undefined,interactionFootprint=prepared.motion.player.footprint}){
  const {motion,host,source}=prepared;
  must(Boolean(definition)!==Boolean(catalog),'choose V1 or V2');
  if(catalog){
@@ -65,11 +65,11 @@ export function openExportWorld(prepared,{gate,definition,catalog,validateCatalo
   const projected=storyFrom(catalog,source.story.requirements);
   must(same(projected.flags,source.story.flags)&&same(questShape(projected.quests),questShape(host.quests)),'V2 catalog/export mismatch');
  }else must(!source.story&&same(questShape(definition),questShape(host.quests)),'V1 definition/export mismatch');
- const field=createField({maps:motion.maps,start,player:{...motion.player,speed},companion:motion.companion?{...motion.companion,speed}:null,abilities,terrain:motion.terrain,canPassQuestGate:gate});
+ const field=fieldFactory({maps:motion.maps,start,player:{...motion.player,speed,footprint:playerFootprint},companion:motion.companion?{...motion.companion,speed,...(companionFootprint===undefined?{}:{footprint:companionFootprint})}:null,abilities,terrain:motion.terrain,canPassQuestGate:gate});
  for(const b of motion.blockers)must(field.setBlocker(b.id,b.rect,b.mapId).ok,'blocker refused '+b.id);
  const hostMaps=freeze(host.maps.map(m=>({...m,objects:[...m.objects,...m.actors]})));
  const current=()=>mapOf(hostMaps,field.snapshotView().mapId),world={state:()=>({...field.snapshotView(),returnPermit:field.status().returnPermit}),map:current,tick:field.tick,stop:field.cancelMove};
- world.clearInteractionPath=createInteractionAdapter({field,maps:motion.maps,worldMap:current,definition,catalog,validateCatalog,footprint:motion.player.footprint});
+ world.clearInteractionPath=createInteractionAdapter({field,maps:motion.maps,worldMap:current,definition,catalog,validateCatalog,footprint:interactionFootprint});
  const renderState=()=>{const state=world.state(),m=current(),raw=mapOf(source.maps,m.id),objects=structuredClone(m.objectStates);
   // Exact gate state is a host decision, never inferred from visuals. Only authored closed leaf is toggled.
   for(const d of raw.doors.filter(d=>d.entityId&&d.requiresSteps?.length))if(objects[d.entityId]?.state==='fechado'&&gate({mapId:m.id,doorId:d.id,requiresSteps:d.requiresSteps})===true)objects[d.entityId]={state:'aberto'};
