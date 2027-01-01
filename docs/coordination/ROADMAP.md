@@ -70,7 +70,7 @@
 | --- | --- | --- |
 | F3-D | Diário do Rancho, memórias e Rivalidades atuais | Publicado ([implementação](https://github.com/Piedrooh/trainer-timeline/commit/4707107831fea0f01c25992d96fad7562cf3ff6e)); save por conta e histórico preservado |
 | CON-01 | Talentos do companheiro | Publicados na main: as 11 ideias aprovadas estão presentes, com menu/contexto de golpes só para o companheiro que segue; a base atual contém 24 cenas de golpes. Encore não está presente. |
-| CON-02 | Compêndio de colecionista, descobertas e troféus | Parcial: descobertas na aba Expedições e Diário existentes. Falta consolidar o Compêndio como coleção de conquistas realmente ganhas, com troféus e medalhas individuais. [Concept aprovado para implementação](CON-02-COMPENDIO.md) em 01/01; primeiro recorte em desenvolvimento, sem publicar. |
+| CON-02 | Compêndio de colecionista, descobertas e troféus | Parcial: descobertas na aba Expedições e Diário existentes. Falta consolidar o Compêndio como coleção de conquistas realmente ganhas, com troféus e medalhas individuais. Primeiro recorte implementado/testado em branch isolada, mas adiado a pedido do mantenedor. Priorizar expansão das Expedições antes de voltar ao [Compêndio](CON-02-COMPENDIO.md). |
 | CON-03 | Pequenos acontecimentos opcionais | Direção aprovada: momentos positivos, interações/situações existentes; revisar variações sem criar necessidades/punições, expandir somente conforme concept. |
 | F3-NPC | Diálogos contextuais e eventualmente NPCs/quests | Concept futuro, alinhado ao CON-04; sem inventar NPCs só para preencher sistema. |
 
@@ -128,7 +128,7 @@ Pedido do mantenedor: definir as treze ideias abaixo antes de implementar. São 
 | CON-04 | Quests | Concept a definir | Objetivos opcionais e recompensas significativas, sem transformar o rancho em lista de obrigações; alinhar com Compêndio. |
 | CON-05 | Torneios com bots | Concept a definir | Comparar adversários orientados por estratégia Pokémon competitiva (inclusive eventual treinamento de bots) e níveis de dificuldade; aproveitar o Dojo atual. |
 | CON-06 | Batalhas online / modo VS | Concept a definir | Definir formato de duelo, conexão, pareamento/convite, sincronização, segurança e comportamento em desconexões; depende de regras de combate estáveis. |
-| CON-07 | Mais exploração / dungeons | Overhaul das três existentes autorizado; em desenvolvimento | Mais dungeons (Expedições), recompensas melhores e motivos reais para explorar. Preservar acesso por companheiro habilitado, descoberta e retorno. |
+| CON-07 | Mais exploração / dungeons | Prioridade atual: expansão e revisão das recompensas | Mais dungeons (Expedições), recompensas melhores e motivos reais para explorar. Preservar acesso por companheiro habilitado, descoberta e retorno. |
 | CON-08 | Breeding | Concept a definir | Compatibilidade, reprodução local/entre ranchos e acordo de propriedade do ovo antes de iniciar. |
 | CON-09 | Batalha clássica | Concept a definir | Modo por turnos inspirado em Pokémon Champions, separado do Dojo de ação; formato e regras competitivas a validar. |
 | CON-10 | Torneios online | Concept a definir | Depende de CON-06/CON-09, regras competitivas estáveis, chaves e partidas verificáveis. |
@@ -158,7 +158,7 @@ Os briefings, critérios de aprovação e dependências estão em [NEXT-CONCEPTS
 
 ## Ordem recomendada de execução — a validar com o mantenedor
 
-1. Fechar as lacunas do **roadmap original**: revisar CON-01/03 e principalmente a integração do torneio comandado, medalhas individuais e Compêndio (CON-02). A base do rancho, Diário, treino de ação e três expedições já existe; não refazer.
+1. **ATUALIZAÇÃO 01/01:** o mantenedor preferiu expandir as Expedições antes de retomar o Compêndio. Priorizar CON-07 (overhaul, novos mapas independentes, desafios e recompensas); preservar o candidato CON-02 isolado. Depois fechar as lacunas do **roadmap original**: revisar CON-01/03 e principalmente a integração do torneio comandado, medalhas individuais e Compêndio (CON-02). A base do rancho, Diário, treino de ação e três expedições já existe; não refazer.
 2. Em paralelo, conceitualizar **quests opcionais (CON-04)**, **novos modos de exploração (CON-07)**, **customização do rancho (CON-15)** e **breeding local (CON-08)**, com recompensas e regras aprovadas. Breeding entre amigos depende de consentimento, infraestrutura social e acordo de propriedade antes de gerar ovo.
 3. **Batalha clássica (CON-09)**: concept, duelo local e testes de regras reais, depois equipes. **IV/EV training (CON-16)**: conceitualizar junto às regras de atributos e formatos de batalha, sem alterar o Dojo atual. **Bots/dificuldade (CON-05)**: conceitualizar dentro de cada modalidade e validar estratégia, não força artificial; pode ser trabalhado sem online.
 4. **Batalhas online (CON-06)** somente com regras estáveis e arquitetura de contas, sincronização, segurança/desconexão aprovadas. Depois **torneios online (CON-10)**, com chaves, validação de resultados e troféus. **Boss Battles (CON-11)** podem ser prototipadas localmente após os concepts de dungeons/combate; **raids (CON-12)** dependem de boss + multiplayer. **Mais atividades online (CON-13)** e **emojis (CON-14)** podem ser conceitualizados em paralelo; implementar após fundação online.
