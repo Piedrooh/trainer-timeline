@@ -14,7 +14,7 @@ O [ROADMAP.md](ROADMAP.md) consolida **todas** as fases originais, inclusive as 
 | F2 | Dive, Dig, Cut publicados | Integração com Compêndio; novas experiências em CON-07 |
 | F3-D | Diário e Rivalidades atuais publicados | Preservar memória, histórico e save |
 | CON-01 | Talentos do companheiro presentes na main | Revisão de contexto/learnsets e elegibilidade; não refazer |
-| CON-02 | Compêndio parcial | Definir apresentação de troféus e integrar descobertas/medalhas conquistadas |
+| CON-02 | [Concept visual apresentado](CON-02-COMPENDIO.md); Compêndio parcial | Aguardar revisão da interface e vitrine; depois integrar descobertas/medalhas conquistadas |
 | CON-03 | Direção de acontecimentos opcionais aprovada | Revisar o existente; não adicionar manutenção |
 | F4 | Treino de ação manual 1×1 e torneio autônomo publicados | Verificar integração de chave comandada e medalha individual; manter modalidades |
 | F5 | Arte, animação, áudio e UX em melhoria contínua | QA visual e performance |
