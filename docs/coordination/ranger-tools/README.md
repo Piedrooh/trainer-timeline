@@ -1,0 +1,57 @@
+# Ferramentas locais — Pokémon Ranger / PokéRanch
+## Origem e fronteira de acesso
+O mantenedor forneceu as ROMs das três versões no Drive e declarou tratar-se de suas cópias pessoais. Os conversores abaixo foram escritos para ler somente arquivos locais fornecidos pelo mantenedor. Esta nota registra a origem informada; **não significa que os direitos autorais dos jogos, mapas, sprites ou músicas foram transferidos**, não é licença de distribuição, nem autorização para contornar verificações de segurança.
+
+**No GitHub:** ferramentas originais, documentação técnica, IDs e metadados de catálogo. **No Drive restrito (conta do mantenedor):** pacotes de estudo contendo renders, recursos visuais e conversões de áudio das próprias ROMs. Não commitar ROMs, código de jogo, NDS/ZIP de assets, fontes extraídas, imagens ou áudio do pacote, nem o link privado do Drive no repositório. A pasta do Drive foi compartilhada diretamente com o mantenedor; acesso somente na própria conta. Não buscar ROMs ou músicas fora das cópias fornecidas. Nenhuma mudança de runtime, main ou publicação do PokéRanch está autorizada por este documento.
+ 
+## Estado verificado (01/01/2027)
+| Jogo | Mapas | Visuais | Áudio proveniente exclusivamente das ROMs fornecidas |
+|---|---:|---|---|
+| Shadows of Almia (YP2E) | 441 PNGs de mapas/variantes, 439 CSVs de colisão (16×16 pixels/célula), 441 pares DAT/TEX | 2.501 recursos visuais de origem, 1.857 prévias PNG não vazias, 1.529 folhas de células com 31.348 células decodificadas | 1.073 recursos FAT SDAT, 1.739 WAVs (amostras + streams) |
+| Guardian Signs (B3RE) | 382 imagens estáticas de fundo MBG0, todas validáveis no formato nativo | 5.193 recursos Nitro gráficos, 493 registros COLL, 790 NARCs de layout MPIF/LYR; 1.614 PNGs de texturas para inspeção | 1.322 recursos FAT SDAT; 2.362 WAVs; 1 stream inválido mantido somente em formato original |
+| Ranger (ARGE) | ROM validada; formatos diferentes em análise | Em análise | 639 recursos nativos e 624 WAVs, zero falhas; arquivos tycho/waza separados |
+
+Os números acima contam arquivos e variantes, não regiões distintas. **Os PNGs MBG0 de Guardian Signs são fundos estáticos**, com elementos/colisões ainda em registros separados; não são mapas jogáveis prontos. Shadows of Almia também contém sprites/objetos dinâmicos separados, sem renderização deles nos mapas-base. Códigos de colisão não são booleanos; preservamos os valores originais. Almia `m029_010` e `m001_018` não têm camada de colisão. Algumas folhas são células de animações (não ciclos completos montados em GIF). Texturas pré-visualizadas não equivalem a sprites montados com animações. SDAT é o arquivo de áudio original; WAVs são decodificações de amostras e streams presentes na ROM, sem renderização/reconstrução de músicas sequenciadas externas. Amostras podem ser instrumentos/vozes; não são necessariamente SFX completos.
+
+## 1. Extrair mapa e índice local
+Use Python 3 + Pillow para galerias. Trabalhe em uma pasta local privada fora do checkout, com a ROM pessoal acessível. O parser NitroFS valida intervalos e filtra caminhos reconhecidos antes de escrever. 
+
+```sh
+python catalog_maps.py /private/almia.nds /private/almia-maps --extract
+python catalog_maps.py /private/guardian.nds /private/guardian-maps --extract
+```
+O catálogo sai como JSON local. Para um único mapa, use `--only m001_002`, por exemplo. O extrator geral só cobre caminhos Almia/Guardian; não é decompilador do jogo. Não utilizar a opção extract para outra ROM até confirmar formato e avaliar ferramenta correta.
+
+## 2. Almia, renderização e sprites
+Referência: [PRSA Map Editor](https://github.com/etienerodri/PRSA-MapEditor) (MIT para o programa; código de terceiros não incluído aqui). Versão examinada: commit `68fe39ce25b26ba370160fca772cf414c00244df`, JAR SHA-256 `e132335b59d97ed2a02edce09b28f6d56da2a46326176d271d81c4e38704e324`. Revisar binário e procedência antes de executar. Usar Java 21, headless, em ambiente isolado. O wrapper chama apenas leitura/render de arquivos de mapa selecionados e escreve PNG/CSV locais, não executa a ROM nem altera os mapas originais.
+
+```sh
+java -Djava.awt.headless=true -cp /private/AlmiaMapEditor.jar AlmiaPreview.java /private/almia-maps /private/almia-preview m001_001 m001_002 m001_005
+python make_gallery.py /private/almia-preview /private/gallery
+```
+Para renderizar tudo, passar os 441 IDs de `.map.dat.lz`; verificar o log. Consulte [índice Almia](almia-map-index.csv). A galeria `index.html` usa arquivos locais; manter pasta descompactada.
+
+Visual staging e validação (candidatos passam por classificação de visual antes de empacotar):
+```sh
+python extract_almia_visuals.py /private/almia.nds /private/almia-visual-stage
+java -Djava.awt.headless=true -cp /private/AlmiaMapEditor.jar ExtractVisuals.java /private/almia-visual-stage /private/almia-visual-reviewed
+java -Djava.awt.headless=true -cp /private/AlmiaMapEditor.jar MakeCellSheets.java /private/almia-visual-stage /private/almia-cells
+```
+As três etapas não devem incluir conteúdo não visual. A pasta de staging não é versão distribuível. Conferir manifesto, arquivos rejeitados, pivôs e pixels das células antes de integrar qualquer asset.
+
+## 3. Guardian Signs
+```sh
+python guardian_map.py /private/guardian-maps/data/mapz /private/guardian-preview --render
+```
+Ver [formato Guardian/MGB0](GUARDIAN-FORMAT.md). Decodificação Huffman-8/LZ10, paletas BGR555, blocos e overlays de fundo estático testados nas 382 entradas. Não transformar registros COLL em colisão jogável sem interpretação. O pack de recursos visuais complementar possui seu próprio catálogo de arquivos e ferramentas de leitura.
+
+## 4. Áudio da cópia fornecida (estudo privado)
+```sh
+python extract_audio.py /private/almia.nds /private/Almia-Audio
+python extract_audio.py /private/guardian.nds /private/Guardian-Audio
+python extract_audio.py /private/ranger1.nds /private/Ranger1-Audio
+```
+Produz ZIP original (SDAT e seus componentes) e conversão WAV de amostras/streams, com CSVs de metadados e loops. Não renderiza sequências completas nem reconstrói trilhas que não foram fornecidas. Não commitar, incorporar ou publicar áudio protegido; qualquer uso posterior no jogo depende dos direitos. Música original futura tem fluxo separado.
+
+## 5. Coordenação
+O próximo passo de design continua [expedições regionais](../CON-07-EXPEDICOES-DESTINOS.md). Dot/Codex e Duet usam os mesmos IDs e catálogos para selecionar mapa, região/estrutura, camada, tileset, sprite e variação. Validar adaptação a resolução de pixels, colisões e escala do PokéRanch antes de escolher um mapa. Não reescrever a main ou o rancho atual nem importar lotes de assets automaticamente. Recompensas, missões, bosses e demais concepts seguem no roadmap.
