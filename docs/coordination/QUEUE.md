@@ -1,5 +1,7 @@
 # Fila de coordenação
 
+**10:19 BRT — próximo concept:** [Planta navegável e fontes de mapas](CON-07-ILHA-BLOCKOUT.md) apresentada; blockout de 144 × 72, seis setores e dois interiores com alcance validado. Midas sugeriu aproveitar mapas existentes de Pokémon ou de fãs. Avaliar Renbow/Oblivia (referência visual), projetos Essentials e base Tuxemon (licença aberta); decidir fonte editável e autorizada antes de continuar arte ou implementar. O blockout original fica como estudo, nenhum deploy aprovado.
+
 **Biblioteca permanente:** [Referências GameDev](REFERENCIAS.md) — 20 sites, repositórios, skills, assets, MCP e pesquisas; consultar pelo objetivo da tarefa, sem instalar automaticamente.
 
 > **Direção vigente (01/01/2027, 09:54 BRT):** Midas pediu reiniciar o concept de Expedições: rancho cozy como base, destinos independentes grandes e complexos com estruturas próprias, missões e coleta de itens, inspirados em Fallout 76. Consulte [CON-07 — Expedições como destinos independentes](CON-07-EXPEDICOES-DESTINOS.md). Concepts anteriores de salas, andares e progressão/receitas/circuito são histórico não aprovado, **não executar**. Próximo marco: concept visual de um destino regional completo; sem mudança na main, sem alterações no rancho existente. Demais itens do roadmap preservados.
