@@ -5,7 +5,8 @@ Protótipo isolado do sprint paralelo 01: conversa, objetivos, botão de intera�
 - **Branch:** `duet/ilha-npc-ui`
 - **Base:** main em `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
 - **Entrega:** commit `96a17c488743d87fe34cea58ab4ecc4fd569f5c1`
-- **R1, depois da revisão do Dot:** código e testes no commit `317069aa70ad832b32e040cdbc7eed8e8cf96cd6` (o seguinte só atualiza este README). As telas não mudaram
+- **R1, depois da revisão do Dot:** código e testes no commit `317069aa70ad832b32e040cdbc7eed8e8cf96cd6` 
+- **R2, recompensa por aviso explícito:** código e testes no commit `bf45c4792607c1b8cc18698089681b74d3ddfa15` (o seguinte só atualiza este README). As telas não mudaram
 - **Contrato:** `docs/coordination/SPRINT-ILHA-PARALELO-01.md`, na branch `coordination/pokeranch`
 
 ## Ver e jogar
@@ -57,7 +58,8 @@ O host desmonta (`destroy`) e monta de novo ao trocar de conta ou sair da ilha, 
 
 ```js
 {
-  session: 'conta-a:run-a-1',       // opcional: conta + tentativa. Mudou, a UI esquece tudo da anterior
+  session: 'conta-a:run-a-1',       // conta + tentativa. Mudou, a UI esquece tudo da anterior. Sem ela, não há festa
+  rewardNotice: {id: 'run-a-1-ev-9', session: 'conta-a:run-a-1'},             // só no view que nasceu do rewardGranted; senão null
   quest: {
     ...session.view(),              // D01: status, steps, rewardClaimable, rewardClaimed
     id: 'ilha-farol', title: 'O farol adormecido',
@@ -72,7 +74,7 @@ O host desmonta (`destroy`) e monta de novo ao trocar de conta ou sair da ilha, 
 }
 ```
 
-Tudo é opcional. `x, y, w, h` recortam uma folha de sprites. `label` e `portrait` podem faltar. Todo texto entra como texto, nunca como HTML.
+Os campos podem faltar. `x, y, w, h` recortam uma folha de sprites. `label` e `portrait` podem faltar. Todo texto entra como texto, nunca como HTML.
 
 ### onModalChange
 
@@ -93,11 +95,26 @@ Avisa o que abriu ou fechou na tela. Não é fato de missão, e nenhuma intenç�
 
 Um erro dentro do callback vai para `reportError` e não trava a UI.
 
+### rewardNotice
+
+É a única coisa que mostra a recompensa. O host manda uma vez, quando o `dispatch` desta aba respondeu `ok` com o efeito `rewardGranted` já gravado:
+
+```js
+const res = session.dispatch(evento);
+const ganhou = res.ok && res.effects.some(e => e.type === 'rewardGranted');
+ui.render({...monta(), session: s, rewardNotice: ganhou ? {id: evento.eventId, session: s} : null});
+```
+
+- Nunca em `already-committed`, falha, recarga ou sincronização entre abas.
+- Aviso sem `id` ou `session` em texto, ou com `session` diferente da do `view`, é ignorado.
+- O mesmo `id` na mesma sessão não repete, nem remontando a UI no mesmo elemento. Depois de recarregar a página, a UI não lembra: o host não deve guardar o aviso.
+
 ### O que a UI garante
 
 - Só manda `{type, targetId}`, com os nove tipos do contrato e IDs válidos. Nunca manda `eventId`, `sequence` ou `mapId`.
 - `render` não manda nada, e repetir o mesmo `view` não muda a tela.
-- A recompensa só aparece quando o jogador pediu nesta sessão (`claim` saiu daqui) **e** `rewardClaimed` passou de `false` para `true`. Trocar de conta, abrir um save já pago ou uma falha ao guardar não mostram nada. Enquanto grava, o host mantém `rewardClaimable: true`.
+- A recompensa só aparece com `rewardNotice`. Apertar "Receber" ou ver `rewardClaimed` virar `true` não mostra nada.
+- Se o host trocar de `session` ou desmontar a UI dentro do `onModalChange`, a resposta que fechou a conversa não sai. Vale também para largar a missão.
 - Uma conversa dispensada não volta por causa de um toque que a trava de 600 ms engoliu.
 - Botões guardados de uma conversa antiga ou de uma UI destruída não fazem nada.
 - Ignorar, fechar ou sair da conversa não manda nada.
@@ -111,11 +128,11 @@ npm install --prefix /tmp/qa jsdom
 NODE_PATH=/tmp/qa/node_modules node --test prototypes/ilha/ui/tests/*.test.mjs
 ```
 
-Resultado com Node 22.24: 38 testes, 38 passaram. São os 23 da entrega e 15 da R1; 12 dos novos falhavam no código anterior. Cobrem teclado, toque, foco, respostas, objetivos, pausa, recompensa, falha ao guardar, view torto, `destroy`, a missão inteira com as peças nas duas ordens e os caminhos a pé na prévia.
+Resultado com Node 22.24 e jsdom: 49 testes, 49 passaram. São os 23 da entrega, 15 da R1 e 11 da R2. Dos 11, 7 falhavam no código da R1. Cobrem teclado, toque, foco, respostas, objetivos, pausa, recompensa, falha ao guardar, view torto, `destroy`, a missão inteira com as peças nas duas ordens e os caminhos a pé na prévia.
 
-Dois dos 23 mudaram: eles esperavam a festa só porque `rewardClaimed` virou, sem ninguém apertar "Receber". É o defeito da troca de conta. Agora apertam o botão antes.
+Cinco testes anteriores, dois da entrega e três da R1, mudaram: eles esperavam a festa sem `rewardNotice`. Agora o host do teste manda o aviso.
 
-Também liguei esta UI ao motor do D01 (`f73045a`), fora do repositório: aceitar, pista, pausar, retomar, peça A, peça B pelo Dive, consertar, relatar e receber. Os nove pedidos foram aceitos e a recompensa apareceu.
+Também liguei esta UI ao motor do D01 (`f73045a`), fora do repositório: aceitar, pista, pausar, retomar, peça A, peça B pelo Dive, consertar, relatar e receber. Os nove pedidos foram aceitos. Na R2, com duas abas no mesmo save: só a que recebeu `rewardGranted` festejou, a de `already-committed` não, nem a que falhou ao gravar antes do pagamento da outra, nem a página recarregada.
 
 **Prova de tela:** `/prototypes/ilha/ui/tests/tela.html` joga a missão em 390×844, 844×390, 360×640, 768×1024 e 1280×800, e mede cortes, sobreposições e botões menores que 44 px.
 
@@ -123,7 +140,7 @@ Também liguei esta UI ao motor do D01 (`f73045a`), fora do repositório: aceita
 
 - **A prévia rodando num navegador.** Não havia um no ambiente de trabalho. Vi as telas paradas num Chromium, com o CSS de verdade, mas ninguém rodou ainda a `tela.html`, as animações e o toque real.
 - Android e iPhone reais, leitor de tela, joystick e o mapa do D02.
-- **Limite:** sem `session`, trocar de conta na mesma montagem só é seguro se ninguém tiver acabado de apertar "Receber". Por isso o host desmonta e monta, ou manda `session`.
+- **Limite:** a UI só percebe a troca de conta pela `session` ou pelo `destroy`. Se o host trocar de conta sem nenhum dos dois, a resposta antiga pode sair para a conta nova. Por isso ele desmonta e monta.
 
 ## O que o contrato deixou em aberto
 
