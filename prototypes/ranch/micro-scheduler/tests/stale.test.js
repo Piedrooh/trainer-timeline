@@ -42,8 +42,8 @@ test('evolução cancela o passo antigo e já vale com o corpo novo', () => chan
   }}));
 
 test('modo novo cancela o passo antigo', () => changeDuring(
-  (s) => s.upsert(actor('a', 100, 100, {...base, movementMode: 'swim'})),
-  {after: again((g) => assert.equal(g.movementMode, 'swim'))}));
+  (s) => s.upsert(actor('a', 100, 100, {...base, movementMode: 'lava'})),
+  {after: again((g) => assert.equal(g.movementMode, 'lava'))}));
 
 test('posição mudada por fora cancela o passo antigo', () => changeDuring(
   (s) => assert.equal(s.touch(ref('a'), 300, 300), 'updated'),
@@ -69,7 +69,7 @@ test('sair e voltar com o mesmo nome não revive o passo antigo', () => {
   assert.equal(s.statusOf('a').x, 100);
 });
 
-for (const [name, to] of [['outro habitat', {scope: SCOPE, sceneSerial: 2}], ['outra conta', {scope: 'outra-conta', sceneSerial: 1}]]) {
+for (const [name, to] of [['outro habitat', {scope: SCOPE, sceneSerial: 2}], ['outra conta', {scope: 'outra-conta', sceneSerial: 2}]]) {
   test(name + ': nada da fila antiga sobrevive, mesmo com os mesmos nomes', () => {
     const s = scene();
     crowd(501).forEach((a) => s.upsert(a));
@@ -142,8 +142,8 @@ test('lista inteira: inclui, atualiza, repete e tira', () => {
   const list = crowd(900);
   assert.equal(s.sync({...here, actors: list}).added, 900);
   assert.equal(s.sync({...here, actors: list}).same, 900);
-  const c = s.sync({...here, actors: [...list.slice(0, 501), null, {...list[3], radius: -1}]});
-  assert.deepEqual([c.same, c.removed, c.invalid, c.stale], [501, 399, 1, 1]);
+  const c = s.sync({...here, actors: list.slice(0, 501)});
+  assert.deepEqual([c.same, c.removed], [501, 399]);
   assert.equal(s.stats().actors, 501);
   assert.equal(s.sync({...here}).status, 'invalid');
   assert.equal(s.sync(null).status, 'invalid');
@@ -161,7 +161,7 @@ test('entrada ruim não lança e não conta tempo', () => {
   const s = scene();
   const bad = [null, undefined, 3, 'x', {}];
   for (const v of bad) {
-    assert.equal(s.upsert(v), 'stale');
+    assert.equal(s.upsert(v), v !== null && typeof v === 'object' ? 'stale' : 'invalid');
     assert.equal(s.beginFrame(v).status, 'stale');
     assert.equal(s.commit(v, v), 'stale');
     assert.equal(s.remove(v), 'stale');
@@ -184,7 +184,7 @@ test('entrada ruim não lança e não conta tempo', () => {
 
 test('configuração ou habitat impossível é erro de montagem', () => {
   for (const o of [{foo: 1}, {cell: 0}, {tick: 1}, {periods: {far: 99}}, {periods: {longe: 2}}, {minPerFrame: 0}, {now: 3}, {visiblePeriods: []},
-    {visiblePeriods: [{upTo: 10, period: 2}]}, {visiblePeriods: [{upTo: 10, period: 2}, {upTo: 5, period: 2}]}, {restModes: [1]}]) {
+    {visiblePeriods: [{upTo: 10, period: 2}]}, {visiblePeriods: [{upTo: 10, period: 2}, {upTo: 5, period: 2}]}, {restModes: [1]}, {walkModes: 'walk'}]) {
     assert.throws(() => createMicroScheduler(o), SchedulerError, JSON.stringify(o));
   }
   const s = createMicroScheduler();

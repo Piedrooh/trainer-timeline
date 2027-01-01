@@ -20,7 +20,7 @@ function session(s, place) {
   return out;
 }
 
-for (const [name, to] of [['outro habitat', {scope: SCOPE, sceneSerial: 2}], ['outra conta', {scope: 'outra', sceneSerial: 0}]]) {
+for (const [name, to] of [['outro habitat', {scope: SCOPE, sceneSerial: 2}], ['outra conta', {scope: 'outra', sceneSerial: 2}]]) {
   test(name + ': a fila recomeça do zero, igual a uma recém-criada', () => {
     const at = {...to, width: 1536, height: 560};
     const fresh = createMicroScheduler();
@@ -35,10 +35,10 @@ for (const [name, to] of [['outro habitat', {scope: SCOPE, sceneSerial: 2}], ['o
   });
 }
 
-test('reabrir o mesmo habitat com o mesmo número também recomeça', () => {
+test('reabrir o mesmo habitat, com número novo, também recomeça', () => {
   const s = scene();
   s.upsert(actor('a', 1, 1));
-  assert.equal(s.enter({scope: SCOPE, sceneSerial: 1, width: 65536, height: 65536}).status, 'ok');
+  assert.equal(s.enter({scope: SCOPE, sceneSerial: 2, width: 65536, height: 65536}).status, 'ok');
   assert.equal(s.stats().actors, 0);
 });
 

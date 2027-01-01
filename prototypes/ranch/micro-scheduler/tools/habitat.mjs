@@ -179,7 +179,7 @@ export function scheduled({H, ws}, {createMicroScheduler, options, view, budget,
         sched.upsert(snap(W));
       }
       if (W.wait > 0) {
-        sched.hold(g, W.wait);
+        sched.hold({...here, actorId: W.id}, W.wait);
         W.wait = 0;
       }
       if (out.served) out.served(g);

@@ -105,7 +105,7 @@ test('vista ausente ou estragada vale como tudo à vista', () => {
   }
 });
 
-test('quadro novo sem fechar o anterior recupera a vez aberta; quadro recusado não entrega ninguém', () => {
+test('quadro novo sem fechar o anterior recupera a vez aberta; quadro recusado deixa o atual seguir', () => {
   const s = scene();
   s.upsert(actor('a', 100, 100));
   s.beginFrame(frameInput({dt: 0.1}));
@@ -117,6 +117,8 @@ test('quadro novo sem fechar o anterior recupera a vez aberta; quadro recusado n
   s.upsert(actor('b', 100, 100));
   s.beginFrame(frameInput({dt: 0.1}));
   assert.equal(s.beginFrame(frameInput({sceneSerial: 2})).status, 'stale');
+  assert.ok(s.next());
+  assert.equal(s.endFrame().status, 'ok');
   assert.equal(s.next(), null);
   assert.equal(s.endFrame().status, 'idle');
 });
@@ -143,7 +145,7 @@ test('nenhuma vez sai vazia, mesmo mudando de modo enquanto espera', () => {
       const i = Math.floor(rnd() * 120);
       const v = (version.get(i) ?? 0) + 1;
       version.set(i, v);
-      s.upsert({...list[i], intentVersion: v, movementMode: v % 2 ? 'swim' : 'walk'});
+      s.upsert({...list[i], intentVersion: v, movementMode: v % 2 ? 'lava' : 'walk'});
     }
     for (const g of drain(s, frameInput({dt: f % 3 ? 1 / 60 : 1 / 240, budget: {ops: 0}})).grants) {
       assert.ok(g.ticks >= 1 && g.steps >= 1 && g.stepDt > 0);
@@ -181,7 +183,7 @@ test('alvo em cima do próprio ator não quebra a conta', () => {
   s.upsert(actor('b', 110, 100));
   drain(s, frameInput({dt: 0.1, view: null}), (g) => {
     if (g.actorId === 'a') {
-      assert.deepEqual(s.around(g).map((q) => [q.actorId, q.hit, q.distance]), [['b', null, 10]]);
+      assert.deepEqual(s.around(g).map((q) => [q.id, q.hit, q.distance]), [['b', null, 10]]);
       assert.equal(s.ahead(g).status, 'moving');
     }
     return {...g.position};
@@ -207,7 +209,7 @@ test('já colado: chegar mais perto bloqueia na hora, ir embora não', () => {
   s.upsert(actor('e', 306, 110, {radius: 10}));
   s.upsert(actor('f', 106, 110, {radius: 10}));
   drain(s, frameInput({dt: 0.1, view: null}), (g) => {
-    for (const q of s.around(g)) walking[q.actorId] ??= q.walking;
+    for (const q of s.around(g)) walking[q.id] ??= q.moving;
     return {...g.position, status: 'blocked'};
   });
   assert.equal(walking.c, false);
@@ -222,7 +224,7 @@ test('empate no contato: o mais perto, depois o nome', () => {
   for (const [id, x] of [['z', 110], ['y', 105], ['x', 105], ['w', 110]]) s.upsert(actor(id, x, 100, {radius: 10, movementMode: 'boat'}));
   drain(s, frameInput({dt: 0.1, view: null}), (g) => {
     assert.equal(s.ahead(g).blockedBy, 'x');
-    assert.deepEqual(s.around(g).map((q) => q.actorId), ['x', 'y', 'w', 'z']);
+    assert.deepEqual(s.around(g).map((q) => q.id), ['x', 'y', 'w', 'z']);
     return {...g.position};
   });
 });

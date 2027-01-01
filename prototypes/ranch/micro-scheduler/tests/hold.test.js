@@ -35,7 +35,7 @@ test('espera pedida durante a própria vez vale depois da entrega', () => {
 });
 
 test('destino, intenção, corpo ou modo novo acordam na hora; posição empurrada não', () => {
-  for (const more of [{target: {x: 9, y: 9}}, {intentVersion: 1}, {bodyVersion: 1}, {movementMode: 'swim'}]) {
+  for (const more of [{target: {x: 9, y: 9}}, {intentVersion: 1}, {bodyVersion: 1}, {movementMode: 'lava'}]) {
     const s = scene();
     s.upsert(actor('a', 100, 100));
     s.hold(ref('a'), 60);

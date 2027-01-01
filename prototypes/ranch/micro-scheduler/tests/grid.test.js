@@ -48,15 +48,15 @@ for (const n of [100, 500, 501, 900, 1500]) {
     for (let f = 0; f < frames; f++) {
       drain(s, frameInput(ALL), (g) => {
         const list = s.around(g);
-        assert.deepEqual(list.map((q) => q.actorId).sort(), byHand(truth, g, 24 * g.dt, 1.15, 2));
+        assert.deepEqual(list.map((q) => q.id).sort(), byHand(truth, g, 24 * g.dt, 1.15, 2));
         /* A pergunta curta e a lista completa precisam concordar. */
         const a = s.ahead(g);
-        assert.equal(a.blockedBy, list.length && list[0].hit !== null ? list[0].actorId : null);
+        assert.equal(a.blockedBy, list.length && list[0].hit !== null ? list[0].id : null);
         assert.equal(a.status, a.blockedBy === null ? 'moving' : 'blocked');
         if (a.blockedBy) assert.equal(a.hit, list[0].hit);
         for (const q of list) {
-          const t = truth.get(q.actorId);
-          assert.ok(q.x === t.x && q.y === t.y && q.radius === t.r);
+          const t = truth.get(q.id);
+          assert.ok(q.x === t.x && q.y === t.y && q.r === t.r);
         }
         checked++;
         const to = {x: g.position.x + (rnd() - 0.5) * 90, y: g.position.y + (rnd() - 0.5) * 90};
@@ -84,7 +84,7 @@ test('corpo grande é achado de longe, mesmo com o centro duas células adiante'
   const s = scene();
   s.upsert(actor('grande', 500, 300, {target: null, radius: 150}));
   s.upsert(actor('pequeno', 345, 300, {radius: 5, target: {x: 600, y: 300}}));
-  assert.equal(look(s).pequeno.list[0].actorId, 'grande');
+  assert.equal(look(s).pequeno.list[0].id, 'grande');
 });
 
 test('fora do habitat continua achável e volta inteiro', () => {
@@ -107,12 +107,12 @@ test('a distância do contato é a conta exata, e colado indo embora não bloque
   s.upsert(actor('atras', 85, 300, {radius: 10, target: null}));
   s.upsert(actor('lado', 110, 321, {radius: 10, target: null}));
   const {list, ahead} = look(s).a;
-  const hit = Object.fromEntries(list.map((q) => [q.actorId, q.hit]));
+  const hit = Object.fromEntries(list.map((q) => [q.id, q.hit]));
   assert.ok(Math.abs(hit.parede - 8) < 1e-9);
   assert.equal(hit.atras, null);
   assert.equal(hit.lado, null);
   assert.equal(list.length, 3);
-  assert.equal(list[0].actorId, 'parede');
+  assert.equal(list[0].id, 'parede');
   assert.equal(ahead.blockedBy, 'parede');
   assert.ok(Math.abs(ahead.hit - 8) < 1e-9);
   /* Um ponto escolhido pelo módulo de passo vale no lugar do alvo. */

@@ -82,6 +82,8 @@ test('relógio repetido ou voltando não vale tempo', () => {
   drain(s, frameInput({clock: 400, dt: 0.1}));
   assert.equal(s.stats().tick, 6);
   drain(s, frameInput({clock: 500, dt: 0.1}));
+  assert.equal(s.stats().tick, 6);
+  drain(s, frameInput({clock: 1100, dt: 0.1}));
   assert.equal(s.stats().tick, 12);
 });
 

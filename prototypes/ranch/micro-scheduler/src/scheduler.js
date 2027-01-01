@@ -15,9 +15,11 @@ const EPS = 1e-6;
 const MOVE = 0;
 const IDLE = 1;
 const EXTERNAL = 2;
+const TOKEN = ['intentVersion', 'bodyVersion', 'movementMode'];
 const DONE = new Set(['moving', 'blocked', 'arrived']);
 
 const isPoint = (p) => p !== null && typeof p === 'object' && Number.isFinite(p.x) && Number.isFinite(p.y);
+const isBetween = (v, min, max) => typeof v === 'number' && v > min && v <= max;
 const isVersion = (v) => Number.isInteger(v) && v >= 0;
 const isScope = (v) => (typeof v === 'string' && v.length > 0) || Number.isFinite(v);
 
@@ -29,6 +31,7 @@ export function createMicroScheduler(options) {
   const slowestVisible = Math.max(...o.visiblePeriods.map((s) => s.period));
 
   let place = null;            // {scope, sceneSerial, width, height}
+  let highest = -1;            // maior sceneSerial já aberto; não volta atrás nem ao fechar
   let grid = null;
   let actors = new Map();
   let externals = new Set();
@@ -40,9 +43,8 @@ export function createMicroScheduler(options) {
   let companionId = null;
   let view = null;             // faixa de células à vista, e a de perto; null = tudo à vista
   let visibleCount = 0;
-  let open = null;             // {rec, grant}
+  let open = null;             // {rec, grant, dt}
   let frame = null;
-  let syncMark = 0;
   let total = newTotal();
   const found = [];
   const leg = {ux: 0, uy: 0, len: 0};
@@ -53,11 +55,14 @@ export function createMicroScheduler(options) {
 
   /* ---------- lugar ---------- */
 
+  /* O número da abertura só cresce, qualquer que seja a conta. É o que deixa recusar uma abertura atrasada da conta
+     anterior, e garante que nenhuma mensagem velha volte a casar com o lugar de agora. */
   function enter(input) {
     const ok = input !== null && typeof input === 'object' && isScope(input.scope) && isVersion(input.sceneSerial) &&
       input.width > 0 && input.width <= MAX_SIDE && input.height > 0 && input.height <= MAX_SIDE;
     if (!ok) throw new SchedulerError('bad-scene');
-    if (place && place.scope === input.scope && input.sceneSerial < place.sceneSerial) return {status: 'stale'};
+    if (input.sceneSerial <= highest) return {status: 'stale'};
+    highest = input.sceneSerial;
     reset();
     place = {scope: input.scope, sceneSerial: input.sceneSerial, width: input.width, height: input.height};
     grid = new Grid(input.width, input.height, o.cell);
@@ -188,55 +193,65 @@ export function createMicroScheduler(options) {
   /* ---------- atores ---------- */
 
   function kindOf(mode, target) {
-    if (o.externalModes.has(mode)) return EXTERNAL;
-    return target === null || o.restModes.has(mode) ? IDLE : MOVE;
+    if (o.restModes.has(mode)) return IDLE;
+    if (!o.walkModes.has(mode)) return EXTERNAL;
+    return target === null ? IDLE : MOVE;
   }
 
-  function isActor(s) {
-    return s !== null && typeof s === 'object' && typeof s.actorId === 'string' && s.actorId.length > 0 &&
-      isPoint(s.position) && Number.isFinite(s.radius) && s.radius > 0 && s.radius <= MAX_RADIUS &&
-      (s.target === undefined || s.target === null || isPoint(s.target)) &&
-      (s.intentVersion === undefined || isVersion(s.intentVersion)) &&
-      (s.bodyVersion === undefined || isVersion(s.bodyVersion)) &&
-      (s.movementMode === undefined || typeof s.movementMode === 'string') &&
-      (s.speed === undefined || (Number.isFinite(s.speed) && s.speed > 0)) &&
-      (s.space === undefined || (Number.isFinite(s.space) && s.space >= 1 && s.space <= 8));
+  /* Lê tudo uma vez só e confere. Devolve uma cópia própria, ou 'stale' / 'invalid'. Depois daqui o objeto de quem
+     chamou não é mais lido. */
+  function read(s) {
+    try {
+      if (s === null || typeof s !== 'object') return 'invalid';
+      if (!isHere(s)) return 'stale';
+      const {actorId: id, position: p, target: t = null, radius, speed = o.speed, space = o.space,
+        intentVersion = 0, bodyVersion = 0, movementMode = 'walk'} = s;
+      const a = {id, x: p.x, y: p.y, target: t === null ? null : Object.freeze({x: t.x, y: t.y}), radius, speed, space, intentVersion, bodyVersion, movementMode};
+      const ok = typeof id === 'string' && id.length > 0 && isPoint(a) && (a.target === null || isPoint(a.target)) &&
+        isBetween(radius, 0, MAX_RADIUS) && isBetween(speed, 0, Infinity) && Number.isFinite(speed) &&
+        Number.isFinite(space) && space >= 1 && space <= 8 &&
+        isVersion(intentVersion) && isVersion(bodyVersion) && typeof movementMode === 'string';
+      if (!ok) return 'invalid';
+      const r = actors.get(id);
+      return r && (intentVersion < r.intentVersion || bodyVersion < r.bodyVersion) ? 'stale' : a;
+    } catch {
+      return 'invalid';
+    }
   }
 
-  /* Inclui ou atualiza um ator. Só lê o que recebe. Não existe quantidade máxima. */
+  /* Inclui ou atualiza um ator. Não existe quantidade máxima. */
   function upsert(s) {
-    if (!isHere(s)) return 'stale';
-    if (!isActor(s)) return 'invalid';
-    const mode = s.movementMode ?? 'walk';
-    const target = s.target ?? null;
-    const intent = s.intentVersion ?? 0;
-    const body = s.bodyVersion ?? 0;
-    const r = actors.get(s.actorId);
-    if (!r) return create(s, mode, target, intent, body);
-    if (intent < r.intentVersion || body < r.bodyVersion) return 'stale';
+    const a = read(s);
+    return typeof a === 'string' ? a : apply(a);
+  }
 
-    const moved = s.position.x !== r.x || s.position.y !== r.y;
-    const newBody = body !== r.bodyVersion || s.radius !== r.r;
-    const newIntent = intent !== r.intentVersion;
-    const newMode = mode !== r.movementMode;
+  function apply(a) {
+    const r = actors.get(a.id);
+    if (!r) return create(a);
+    const {target} = a;
+    const moved = a.x !== r.x || a.y !== r.y;
+    const newBody = a.bodyVersion !== r.bodyVersion || a.radius !== r.r;
+    const newIntent = a.intentVersion !== r.intentVersion;
+    const newMode = a.movementMode !== r.movementMode;
+    const newPace = a.speed !== r.speed || a.space !== r.space;
     const newTarget = (target === null) !== (r.target === null) ||
       (target !== null && (target.x !== r.target.x || target.y !== r.target.y));
-    r.speed = s.speed ?? o.speed;
-    r.space = s.space ?? o.space;
-    if (!moved && !newBody && !newIntent && !newMode && !newTarget) return 'same';
+    if (!moved && !newBody && !newIntent && !newMode && !newTarget && !newPace) return 'same';
 
-    r.intentVersion = intent;
-    r.bodyVersion = body;
-    r.movementMode = mode;
-    if (newTarget) r.target = target === null ? null : {x: target.x, y: target.y};
+    r.speed = a.speed;
+    r.space = a.space;
+    r.intentVersion = a.intentVersion;
+    r.bodyVersion = a.bodyVersion;
+    r.movementMode = a.movementMode;
+    if (newTarget) r.target = target;
     if (newBody) {
       grid.remove(r);
-      r.x = s.position.x;
-      r.y = s.position.y;
-      r.r = s.radius;
+      r.x = a.x;
+      r.y = a.y;
+      r.r = a.radius;
       grid.add(r);
     } else if (moved) {
-      grid.move(r, s.position.x, s.position.y);
+      grid.move(r, a.x, a.y);
     }
     if (newIntent || newTarget || newMode || newBody) {
       r.status = 'moving';
@@ -248,20 +263,17 @@ export function createMicroScheduler(options) {
       }
     }
     revoke(r);
-    setKind(r, kindOf(mode, r.target), newMode || newBody);
+    setKind(r, newPace && !newTarget && !newIntent && !newMode && !newBody && !moved ? r.kind : kindOf(r.movementMode, r.target), newMode || newBody);
     return 'updated';
   }
 
-  function create(s, mode, target, intent, body) {
-    const hash = hashText(o.seed, s.actorId);
+  function create(a) {
     const r = {
-      id: s.actorId, hash, x: s.position.x, y: s.position.y, r: s.radius,
-      speed: s.speed ?? o.speed, space: s.space ?? o.space,
-      intentVersion: intent, bodyVersion: body, movementMode: mode,
-      target: target === null ? null : {x: target.x, y: target.y},
-      kind: kindOf(mode, target), band: -1, status: 'moving',
+      id: a.id, hash: hashText(o.seed, a.id), x: a.x, y: a.y, r: a.radius, speed: a.speed, space: a.space,
+      intentVersion: a.intentVersion, bodyVersion: a.bodyVersion, movementMode: a.movementMode,
+      target: a.target, kind: kindOf(a.movementMode, a.target), band: -1, status: 'moving',
       lastTick: now, until: 0, due: 0, deadline: 0, wi: -1, hi: -1, turns: 0,
-      gx0: 0, gx1: 0, gy0: 0, gy1: 0, seen: 0, mark: 0
+      gx0: 0, gx1: 0, gy0: 0, gy1: 0, seen: 0
     };
     actors.set(r.id, r);
     grid.add(r);
@@ -294,9 +306,19 @@ export function createMicroScheduler(options) {
     reband(r);
   }
 
-  /* De quem a chamada fala: {scope, sceneSerial, actorId}; a própria concessão serve. Um aviso atrasado de outra conta
-     ou de outro habitat não pode achar um ator vivo que por acaso tem o mesmo nome. */
-  const find = (ref) => (isHere(ref) ? actors.get(ref.actorId) : undefined);
+  /* De quem a chamada fala. Dois jeitos:
+     - só {scope, sceneSerial, actorId}: ordem direta do anfitrião, que fala do ator como ele está agora;
+     - com intentVersion, bodyVersion, movementMode ou target, como uma concessão: mensagem de um plano. Tudo o que
+       vier precisa ser igual ao de agora, senão não acha ninguém. */
+  function find(ref) {
+    if (!isHere(ref)) return undefined;
+    const r = actors.get(ref.actorId);
+    if (!r) return undefined;
+    for (const k of TOKEN) if (ref[k] !== undefined && ref[k] !== r[k]) return undefined;
+    const t = ref.target;
+    if (t === undefined || t === r.target) return r;
+    return t !== null && r.target !== null && t.x === r.target.x && t.y === r.target.y ? r : undefined;
+  }
 
   function remove(ref) {
     const r = find(ref);
@@ -326,7 +348,8 @@ export function createMicroScheduler(options) {
   }
 
   /* Deixa o ator quieto por um tempo (segundos): espera na trombada, descanso no ponto, cochilo. Ele sai da fila e não
-     gasta nada até lá, e a espera não vira passo depois. Destino, intenção, corpo ou modo novo cancelam a espera. */
+     gasta nada até lá, e a espera não vira passo depois. Destino, intenção, corpo ou modo novo cancelam a espera.
+     Pedido durante a vez dele, não cancela a vez: a entrega continua valendo, e a espera conta desde o pedido. */
   function hold(ref, seconds) {
     const r = find(ref);
     if (!r) return 'stale';
@@ -338,23 +361,28 @@ export function createMicroScheduler(options) {
     return 'updated';
   }
 
-  /* Lista inteira do habitat de uma vez: inclui, atualiza e tira quem não veio. */
+  /* Lista inteira do habitat de uma vez: inclui, atualiza e tira quem não veio. Como ela também tira, vale tudo ou
+     nada: um item de outra conta, velho, repetido ou estragado recusa a lista inteira antes de qualquer mudança. */
   function sync(input) {
-    const count = {status: 'ok', added: 0, updated: 0, same: 0, stale: 0, invalid: 0, removed: 0};
-    if (!Array.isArray(input?.actors)) return {...count, status: 'invalid'};
+    const count = {status: 'ok', added: 0, updated: 0, same: 0, removed: 0};
+    if (input === null || typeof input !== 'object' || !Array.isArray(input.actors)) return {...count, status: 'invalid'};
     if (!isHere(input)) return {...count, status: 'stale'};
-    const mark = ++syncMark;
-    for (const s of input.actors) {
-      count[upsert(s)]++;
-      const r = s ? actors.get(s.actorId) : undefined;
-      if (r) r.mark = mark;
+    const ready = [];
+    const names = new Set();
+    for (let i = 0; i < input.actors.length; i++) {
+      const a = read(input.actors[i]);
+      if (typeof a === 'string') return {...count, status: a};
+      ready.push(a);
+      names.add(a.id);
     }
+    if (names.size !== ready.length) return {...count, status: 'invalid'};
     for (const r of actors.values()) {
-      if (r.mark !== mark) {
+      if (!names.has(r.id)) {
         drop(r);
         count.removed++;
       }
     }
+    for (const a of ready) count[apply(a)]++;
     return count;
   }
 
@@ -394,20 +422,22 @@ export function createMicroScheduler(options) {
     }
   }
 
+  /* Confere tudo antes de mexer em qualquer coisa: um quadro recusado deixa o quadro e a vez atuais como estavam. */
   function beginFrame(input) {
-    if (open) close('abandoned');
-    frame = null;
     if (!isHere(input)) {
       total.stale++;
       return {status: 'stale', ticks: 0, due: 0};
     }
     let dt = input.dt;
-    if (!Number.isFinite(dt) || dt < 0) return {status: 'invalid', ticks: 0, due: 0};
-    if (input.clock !== undefined) {
-      if (!Number.isFinite(input.clock)) return {status: 'invalid', ticks: 0, due: 0};
-      /* Quadro repetido ou relógio que voltou não vale tempo. */
-      if (lastClock !== null && input.clock <= lastClock) dt = 0;
-      lastClock = input.clock;
+    const clock = input.clock;
+    if (!Number.isFinite(dt) || dt < 0 || (clock !== undefined && !Number.isFinite(clock))) return {status: 'invalid', ticks: 0, due: 0};
+
+    if (open) close('abandoned');
+    frame = null;
+    if (clock !== undefined) {
+      /* Só vale tempo o relógio que passa do maior já visto. Quadro repetido, ou que voltou e avançou de novo, não vale. */
+      if (lastClock !== null && clock <= lastClock) dt = 0;
+      else lastClock = clock;
     }
     setCompanion(typeof input.companionId === 'string' ? input.companionId : null);
     setView(input.view);
@@ -487,13 +517,14 @@ export function createMicroScheduler(options) {
     const dt = ticks * o.tick;
     const steps = Math.ceil(ticks / o.maxStepTicks);
     frame.spent += 1 + steps;
-    const grant = {
+    /* Congelada até o fundo: o módulo de passo lê, mas não muda quem é, por quanto tempo nem de onde parte. */
+    const grant = Object.freeze({
       scope: place.scope, sceneSerial: place.sceneSerial, actorId: r.id,
       intentVersion: r.intentVersion, bodyVersion: r.bodyVersion, movementMode: r.movementMode,
-      position: {x: r.x, y: r.y}, target: r.target === null ? null : {x: r.target.x, y: r.target.y},
+      position: Object.freeze({x: r.x, y: r.y}), target: r.target,
       dt, ticks, steps, stepDt: dt / steps, band: BANDS[r.band], waited, roll: roll(r.hash, r.turns++)
-    };
-    open = {rec: r, grant};
+    });
+    open = {rec: r, grant, dt};
     return grant;
   }
 
@@ -502,7 +533,7 @@ export function createMicroScheduler(options) {
      Quem está parado esperando não precisa perguntar, e então não paga por isso. */
 
   /* O trecho: até `to` inteiro, ou rumo ao alvo só até onde dá para andar nesta vez. */
-  function aim(grant, to) {
+  function aim(to) {
     const r = open.rec;
     const p = to ?? r.target;
     leg.ux = leg.uy = leg.len = 0;
@@ -513,7 +544,7 @@ export function createMicroScheduler(options) {
     if (d === 0) return;
     leg.ux = dx / d;
     leg.uy = dy / d;
-    leg.len = to ? d : Math.min(d, r.speed * grant.dt);
+    leg.len = to ? d : Math.min(d, r.speed * open.dt);
   }
 
   function search(r) {
@@ -542,7 +573,7 @@ export function createMicroScheduler(options) {
   function ahead(grant, to) {
     if (!open || open.grant !== grant) return {status: 'stale', blockedBy: null, hit: null};
     const r = open.rec;
-    aim(grant, to);
+    aim(to);
     search(r);
     let first = null;
     let hit = Infinity;
@@ -561,15 +592,16 @@ export function createMicroScheduler(options) {
     return first === null ? {status: 'moving', blockedBy: null, hit: null} : {status: 'blocked', blockedBy: first.id, hit};
   }
 
-  /* A lista completa do trecho, do primeiro contato ao mais longe. */
+  /* A lista completa do trecho, do primeiro contato ao mais longe. id, x, y, r e moving são os nomes que a MICRO-B
+     espera em `blockers`. */
   function around(grant, to) {
     if (!open || open.grant !== grant) return [];
     const r = open.rec;
-    aim(grant, to);
+    aim(to);
     search(r);
     const list = found.map((q) => {
       const t = contact(r, q);
-      return {actorId: q.id, x: q.x, y: q.y, radius: q.r, walking: q.kind === MOVE && q.status === 'moving',
+      return {id: q.id, x: q.x, y: q.y, r: q.r, moving: q.kind === MOVE && q.status === 'moving',
         hit: t < 0 ? null : t, distance: Math.hypot(q.x - r.x, q.y - r.y)};
     });
     return list.sort(byContact);
@@ -577,7 +609,7 @@ export function createMicroScheduler(options) {
 
   function byContact(a, b) {
     if (a.hit !== b.hit) return a.hit === null ? 1 : b.hit === null ? -1 : a.hit - b.hit;
-    return a.distance - b.distance || (a.actorId < b.actorId ? -1 : 1);
+    return a.distance - b.distance || (a.id < b.id ? -1 : 1);
   }
 
   function close(how) {

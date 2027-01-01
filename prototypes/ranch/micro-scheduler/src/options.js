@@ -48,8 +48,9 @@ export const DEFAULTS = Object.freeze({
   slop: 2,
   /* Velocidade assumida para quem não informa a sua: a maior do rancho hoje, em px/s. */
   speed: 130,
-  /* Modos que o anfitrião move sozinho: ocupam lugar no índice, mas nunca entram na fila. */
-  externalModes: Object.freeze(['external', 'boat', 'jump', 'fade', 'scripted']),
+  /* Os únicos modos que andam pela fila, os mesmos da MICRO-B. Nado, voo, cama, pulo, lancha, sumiço, cena e qualquer
+     nome desconhecido ficam com o anfitrião: ocupam lugar no índice, mas nunca recebem vez. */
+  walkModes: Object.freeze(['walk', 'lava']),
   /* Modos parados: recebem tempo de longe em longe, para os contadores do anfitrião. */
   restModes: Object.freeze(['rest', 'sleep']),
   now: null,
@@ -94,7 +95,7 @@ export function readOptions(given = {}) {
   need(isNum(o.space, 1, 4), 'space');
   need(isNum(o.slop, 0, 64), 'slop');
   need(isNum(o.speed, 1, 4000), 'speed');
-  for (const k of ['externalModes', 'restModes']) {
+  for (const k of ['walkModes', 'restModes']) {
     need(Array.isArray(o[k]) && o[k].every((m) => typeof m === 'string'), k);
     o[k] = new Set(o[k]);
   }
