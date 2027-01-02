@@ -45,7 +45,7 @@ const stage=path.resolve(__dirname,'../..'),FOTO=process.env.FOTO,T={'em-pe':[39
   const setas=()=>p.locator('.fila-seta').evaluateAll(l=>l.map(e=>getComputedStyle(e).display!=='none')),para=()=>p.waitForTimeout(700);
   if(toque)assert.deepEqual(await setas(),[false,false],n+': sem setas no toque');
   else{assert.deepEqual(await setas(),[false,true],n+': só a seta da direita no começo');if(FOTO)await foto('diario-fila-1');const vistos=new Set();
-   for(let v=0;v<6;v++){for(const f of await p.locator('.diario-chip').all()){const q=await f.boundingBox(),d=await p.locator('#rancho-diario').boundingBox(),[a,b]=await setas();if(q.x<d.x+(a?48:4)||q.x+q.width>d.x+d.width-(b?48:4))continue;await p.mouse.click(q.x+q.width/2,q.y+q.height/2);if(await f.getAttribute('aria-pressed')==='true')vistos.add(await f.getAttribute('data-filter'));}
+   for(let v=0;v<6;v++){for(const f of await p.locator('.diario-chip').all()){const q=await f.boundingBox(),d=await p.locator('#rancho-diario').boundingBox(),[a,b]=await setas();if(q.x<d.x+(a?66:4)||q.x+q.width>d.x+d.width-(b?66:4))continue;await p.mouse.click(q.x+q.width/2,q.y+q.height/2);if(await f.getAttribute('aria-pressed')==='true')vistos.add(await f.getAttribute('data-filter'));}
     if(v===1&&FOTO){await p.locator('[data-filter=play]').evaluate(e=>e.click());await foto('diario-fila-2');}
     if(!(await setas())[1])break;await p.locator('.fila-seta.depois').click();await para();}
    assert.equal(vistos.size,13,n+': filtros clicados com o mouse: '+[...vistos]);assert.deepEqual(await setas(),[true,false],n+': só a seta da esquerda no fim');if(FOTO)await foto('diario-fila-3');

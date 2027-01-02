@@ -108,7 +108,7 @@ html.descanso .diario-btn{display:none!important}
  .diario-fila .diario-filters{scroll-padding-inline:68px}
  .diario-filters.tem-antes{-webkit-mask:linear-gradient(90deg,#0000 42px,#000 68px);mask:linear-gradient(90deg,#0000 42px,#000 68px)}
  .diario-filters.tem-depois{-webkit-mask:linear-gradient(270deg,#0000 42px,#000 68px);mask:linear-gradient(270deg,#0000 42px,#000 68px)}
- .diario-filters.tem-antes.tem-depois{-webkit-mask:linear-gradient(90deg,#0000 42px,#000 68px calc(100% - 62px),#0000 calc(100% - 30px));mask:linear-gradient(90deg,#0000 42px,#000 68px calc(100% - 62px),#0000 calc(100% - 30px))}
+ .diario-filters.tem-antes.tem-depois{-webkit-mask:linear-gradient(90deg,#0000 42px,#000 68px calc(100% - 68px),#0000 calc(100% - 42px));mask:linear-gradient(90deg,#0000 42px,#000 68px calc(100% - 68px),#0000 calc(100% - 42px))}
  .fila-seta:not([hidden]){position:absolute;top:6px;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--pr-papel);color:var(--pr-cor-funda);box-shadow:var(--pr-s2);cursor:pointer}
  .fila-seta.antes{left:-8px}.fila-seta.depois{right:-8px}.fila-seta:hover{background:var(--pr-menta)}
 }

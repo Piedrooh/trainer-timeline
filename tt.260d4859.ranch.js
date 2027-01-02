@@ -1766,9 +1766,13 @@ function RanchV3(profiles, options) {
     /* a fila desliza com o dedo; com o mouse, as setas nas pontas e a rodinha levam ao resto */
     var fila=$('.diario-filters'),fa=$('.fila-seta.antes'),fd=$('.fila-seta.depois');
     function pontas(){var m=fila.scrollWidth-fila.clientWidth,x=fila.scrollLeft;fa.hidden=x<4;fd.hidden=x>m-4;fila.classList.toggle('tem-antes',!fa.hidden);fila.classList.toggle('tem-depois',!fd.hidden);}
-    function desliza(d){var calmo=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;r=fila.getBoundingClientRect(),l=[].slice.call(fila.children),b;
-      if(d>0)b=l.find(function(e){return e.getBoundingClientRect().right>r.right-68;});else b=l.reverse().find(function(e){return e.getBoundingClientRect().left<r.left+68;});
-      if(!b)return;b=b.getBoundingClientRect();fila.scrollBy({left:d>0?b.left-r.left-68:b.right-r.right+68,behavior:calmo?'auto':'smooth'});}   /* o primeiro que estava cortado vira o primeiro inteiro */
+    function leva(x){fila.scrollBy({left:x,behavior:window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}
+    /* o primeiro que estava cortado vira o primeiro inteiro */
+    function desliza(d){var r=fila.getBoundingClientRect(),l=[].slice.call(fila.children),b;if(d<0)l.reverse();
+      b=l.map(function(e){return e.getBoundingClientRect();}).find(function(q){return d>0?q.right>r.right-68:q.left<r.left+68;});if(b)leva(d>0?b.left-r.left-68:b.right-r.right+68);}
+    /* clicou num que estava meio escondido pela seta: ele vem inteiro para a vista */
+    fila.addEventListener('click',function(e){var b=e.target.closest('.diario-chip');if(!b||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;var r=fila.getBoundingClientRect(),q=b.getBoundingClientRect();
+      if(!fd.hidden&&q.right>r.right-68)leva(q.right-r.right+68);else if(!fa.hidden&&q.left<r.left+68)leva(q.left-r.left-68);});
     fa.onclick=function(){desliza(-1);};fd.onclick=function(){desliza(1);};fila.addEventListener('scroll',pontas,{passive:true});
     fila.addEventListener('wheel',function(e){if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||fila.scrollWidth<=fila.clientWidth)return;e.preventDefault();fila.scrollLeft+=e.deltaMode===1?e.deltaY*32:e.deltaY;},{passive:false});
     if(window.ResizeObserver)new ResizeObserver(pontas).observe(fila);
