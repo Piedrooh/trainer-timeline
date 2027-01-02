@@ -274,3 +274,6 @@ Pedido Midas 02/01 13h02 BRT. [Briefing](NEXT-CONCEPTS.md#con-24--introdução-c
 
 ### INPUT-01-R2 — Controle físico: navegação do círculo de interação
 Midas testou o controle real em 02/01 e apontou dificuldade para selecionar ações de cada Pokémon no círculo de interação, além de ajustes de UI. Dot investiga o fluxo publicado e prepara correção localizada de foco/seleção e confirmação, sem redesenho concorrente de UI; testar Xbox/DualSense, teclado/toque e regressões do Dojo. Branch isolada e autorização de publicação separada.
+
+### CON-25 — Ride e Fly em expedições (pendente)
+Solicitado por Midas em 02/01/2027, 13h17 BRT. Montaria e voo com Pokémon compatíveis exclusivamente em expedições; definir controles, física, animações, áreas de acesso e transições seguras. [Briefing](NEXT-CONCEPTS.md#con-25--ride-e-fly-exclusivos-das-expedições). Dependências CON-07/18/23; responsável e branch a definir, sem modificar habitats, UI ou produção agora.
