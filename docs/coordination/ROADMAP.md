@@ -354,3 +354,7 @@ Midas aprovou criar ferramenta própria inspirada no [ProcTileMap2D](https://god
 
 ### FIELD-INT-01 — Interiores contínuos (02/01/2027, 12h18 BRT)
 A pedido de Midas, prova isolada do Arquivo baseada no efeito do vídeo fornecido: ao atravessar a porta, a cobertura do prédio ativo desaparece, revelando interior no mesmo mapa e coordenadas, preservando exterior, paredes, câmera e física sem loading/teleporte. Protótipo R16 aprovado quanto ao efeito; soleira/camadas precisam de correção localizada antes de integração à sede moderna. Expandir às demais construções somente após prova visual e teste real de navegação, preservando comportamento dos moradores e desempenho. Nenhuma publicação automática.
+
+
+### CON-24 — Introdução com Professor Willow e tutoriais (02/01/2027, 13h02 BRT)
+Pedido de Midas: introdução inicial ao PokéRanch conduzida pelo Professor Willow, com tutoriais que ensinem o jogo de forma contextual e gradual. A primeira chegada à sede moderna deve orientar Trainer Cards, rancho, Diário, habitats, convivência e controles (teclado/toque/controle físico); Dojo, expedições e funções avançadas apenas ao primeiro uso. Permitir pular/revisitar, evitar tutorial longo obrigatório, preservar saves, jogadores antigos e o fluxo atual Google→Trainer Cards→Posto. [Escopo e critérios](NEXT-CONCEPTS.md#con-24--introdução-com-professor-willow-e-tutoriais). Concept a definir e validar antes de implementação/publicação. Dependências CON-19/20/21 e integração da sede (CON-18). Não duplicar o trabalho de UI do Duet.
