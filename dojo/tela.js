@@ -133,7 +133,7 @@ function desenha(al){
   else if(o.dizzyUntil>b.time)rosto(o.key,['Dizzy','Stunned','Pain'],o.q.x,sobe(o),vt-(o.zonzo||0));
   if(p.dizzyUntil>b.time)rosto(p.key,['Dizzy'],p.q.x,sobe(p),1);
   if(entrada>0){rosto(p.key,['Determined'],p.q.x,sobe(p),1-entrada);rosto(o.key,lacos[o.key]?.[0]==='amigo'?['Happy','Determined']:['Determined'],o.q.x,sobe(o),1-entrada);}
-  if(b.result&&real-acabou>.7){const v=b.result.winner;rosto(b.p[v].key,['Joyous','Happy'],b.p[v].q.x,sobe(b.p[v]),real-acabou-.7);rosto(b.p[1-v].key,['Pain','Worried'],b.p[1-v].q.x,sobe(b.p[1-v]),real-acabou-.7);}}
+  if(b.result&&tela!=='fim'&&real-acabou>.7){const v=b.result.winner;rosto(b.p[v].key,['Joyous','Happy'],b.p[v].q.x,sobe(b.p[v]),real-acabou-.7);rosto(b.p[1-v].key,['Pain','Worried'],b.p[1-v].q.x,sobe(b.p[1-v]),real-acabou-.7);}}
 }
 function quadro(t){
  requestAnimationFrame(quadro);const bruto=ult?(t-ult)/1000:0;ult=t;if(document.hidden)return;const dt=Math.min(.05,bruto);real+=dt;
@@ -217,7 +217,7 @@ const outros=()=>D.species[eu].learnset.map(q=>q.id).filter(k=>D.moves[k]&&!meu(
 /* golpe na cor do tipo, com desenho e nome */
 function ficha(k,acao,nome){const n=no('button','gp pr-golpe'),M=D.moves[k];n.style.setProperty('--c',COR[M.type]);n.append(icone(k),no('span','',M.name));n.setAttribute('aria-label',nome||M.name);if(acao)n.addEventListener('click',acao);else n.disabled=true;return n;}
 /* nome comprido (Flamethrower, Hydrargyros) diminui até caber, sem quebrar no meio */
-function encaixa(n){const l=[...n.querySelectorAll('.gp span,.f .nm,.lu>.nm')];for(const s of l){s.style.fontSize='';s.classList.remove('parte');}const k=l.map(s=>[s,s.scrollWidth>s.clientWidth?(s.clientWidth-1)/s.scrollWidth:1]).filter(q=>q[1]<1).map(([s,q])=>[s,parseFloat(getComputedStyle(s).fontSize)*q]);for(const [s,t] of k){s.style.fontSize=Math.max(9,Math.floor(t*10)/10)+'px';if(t<9)s.classList.add('parte');}}
+function encaixa(n){const l=[...n.querySelectorAll('.gp span,.f .nm,.lu>.nm')];for(const s of l){s.style.fontSize='';s.classList.remove('parte');}/* na tela de 1x a largura das letras anda aos saltos, então confere de novo depois de encolher */for(let v=0;v<5;v++){const k=l.filter(s=>s.scrollWidth>s.clientWidth&&!s.classList.contains('parte')).map(s=>[s,parseFloat(getComputedStyle(s).fontSize)*(s.clientWidth-1)/s.scrollWidth]);if(!k.length)break;for(const [s,t] of k){s.style.fontSize=Math.max(9,Math.floor(t*10)/10)+'px';if(t<9)s.classList.add('parte');}}}
 function escolha(){
  tela='escolha';sub=false;b=null;solta();fx=[];const n=painel('Contra quem?','esc',false),{s,l}=sugestoes(),fs=no('div','fs');const cara=id=>lacos[id]&&lacos[id][0]==='rival'?['Determined']:lacos[id]&&lacos[id][0]==='amigo'?['Happy']:['Normal'];
  const q=no('div','eu'),quem=no('button','quem'),gs=no('div','gs'),muda=outros().length>0;const nm=no('span','nm'),rq=no('span','rq'),nat=POR.get(eu).nature;nm.append(no('b','',POR.get(eu).nome));if(nat)nm.append(no('small','','Nature '+nat));rq.append(retrato(eu,['Determined']),no('span','pr-i troca'));quem.append(rq,nm);quem.setAttribute('aria-label',`Seu Pokémon: ${POR.get(eu).nome}. Trocar`);
