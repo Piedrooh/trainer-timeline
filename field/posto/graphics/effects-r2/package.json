@@ -1,0 +1,8 @@
+{
+  "name": "ranger-field-effects",
+  "private": true,
+  "type": "module",
+  "description": "FIELD-F: efeitos de terreno e faixas de desenho (protótipo isolado, sem dependências)",
+  "main": "index.js",
+  "scripts": { "test": "node --test \"tests/*.test.js\"" }
+}

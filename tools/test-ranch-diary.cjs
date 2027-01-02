@@ -42,7 +42,9 @@ ctx.document.hidden=false;ctx.DESC=true;ctx.diarioEvento('play',[b],'campo');ass
  assert.equal(A.record('team',t,'centro',{from:'Time de X'}),false);assert(A.record('team',t.slice(0,8),'centro',{from:'Time de X'}));assert.equal(A.record('team',t.slice(0,5),'lago',{from:'Time de X'}),false);assert(A.record('team',t.slice(0,2),'centro',{from:'Time de Y'}));
  assert.equal(A.record('encounter',t.slice(0,3),'centro'),false);A.flush();const B=ctx.RanchDiaryStore(io);B.scope('t');assert.deepEqual(B.entries().map(e=>e.from+e.people.length).sort().join(),'Time de X8,Time de Y2');}
 assert(source.includes("V3.finishDojo(f.winner.m,f.loser.m,f.rounds);diarioEvento('dojo'"));
-assert(source.includes("if(entrada&&V3.arrive(m,destino,entrada))diarioEvento('visit'"));
+assert(source.includes("if(entrada&&postoArrive(m,destino,entrada,r.area))diarioEvento('visit'")); // record only after successful arrival, including Posto layout tagging
+assert(source.includes("return V3.arrive(m,area,entry,'field',hint);"));
+assert(source.includes("return V3.arrive(m,area,entry);"));
 assert(source.includes("diarioUI&&diarioUI.shown()"));
 { // PR-009: v1 de 2.000 eventos migra sem perder nada e encolhe pelo menos 60%
  const tipos=['walk','play','train','dojo','encounter','visit','evolution','tourney'],areas=['campo','lago','vale','floresta','jardim'],t0=new Date(2026,0,3,10).getTime(),ev=[],vis=new Set();
