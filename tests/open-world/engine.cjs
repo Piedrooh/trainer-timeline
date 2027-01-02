@@ -77,4 +77,18 @@ for(const count of [30,100,300,500]){
  for(let j=0;j<120;j++){t+=30000;let h=(6+j/6)%24;arr.forEach(m=>{let r=sim.state(m);sim.tick(m,{activity:sim.routine(m,h),hour:h});let n=sim.trip(m,h>=21,h);if(n){assert(graph[r.area].includes(n));assert(sim.arrive(m,n));moves++;}assert.equal(r.home,m.a);});}
  assert.equal(Object.keys(sim.snapshot().residents).length,count);console.log(count,'residents, 120 ticks,',moves,'legs,',Math.round(performance.now()-start),'ms');
 }
-console.log('OK: 13 habitats, reciprocal legs, multi-hop, no friendship routing, residence migration, 25 Natures, water restrictions, Dojo history and uncapped population.');
+// RIVAL-01: real engine, evidence/cooldown, older rivalries and provenance lifecycle.
+{const A={id:'prankster',nature:'Naughty',pe:'ar',a:'campo'},B={id:'reserved',nature:'Quiet',pe:'tr',a:'campo'},context={field:true,area:'campo'};let t=1e9;
+ const options={world:graph,now:()=>t,random:()=>.3};let sim=c.RanchV3(c.PERFIS,options),scores=[];
+ for(let i=0;i<6;i++){sim.encounter(A,B,'alegria','raiva',context);scores.push(sim.bond(A,B).value);t+=120000;}
+ assert.deepEqual(scores,[-6,-12,-15,-21,-27,-33]);let b=sim.bond(A,B);assert.equal(b.fieldConflicts,6);assert.equal(b.naturalRival,true);assert.equal(b.naturalAt,b.last);
+ sim=c.RanchV3(c.PERFIS,{...options,initial:sim.snapshot()});b=sim.bond(B,A);assert.equal(b.naturalRival,true);assert.equal(b.fieldConflicts,6);
+ sim.encounter(A,B,'alegria','musica',context);b=sim.bond(A,B);assert.equal(b.value,-27);assert.equal(b.naturalRival,false);assert.equal(b.naturalAt,b.last);assert.equal(b.fieldConflicts,4);
+ t+=50000;sim.training(A,B,2,false);assert(sim.bond(A,B).value<=-30);assert.equal(sim.bond(A,B).naturalRival,false);
+ sim=c.RanchV3(c.PERFIS,options);for(let i=0;i<20;i++){sim.encounter(A,B,'alegria','raiva',{field:false,area:'campo'});t+=120000;}
+ assert.equal(sim.bond(A,B).value,-15);assert.equal(sim.bond(A,B).fieldAt,undefined);assert.equal(sim.bond(A,B).naturalRival,undefined);
+ sim=c.RanchV3(c.PERFIS,options);sim.encounter(A,B,'alegria','raiva',context);t+=45000;sim.encounter(A,B,'alegria','raiva',context);assert.equal(sim.bond(A,B).fieldConflicts,1);t+=120000;sim.encounter(A,B,'alegria','raiva',context);assert.equal(sim.bond(A,B).fieldConflicts,2);
+ sim=c.RanchV3(c.PERFIS,options);for(let i=0;i<8;i++){sim.training(A,B,2,false);t+=4000;}assert.equal(sim.bond(A,B).value,-32);assert.equal(sim.bond(A,B).naturalRival,undefined);
+ let old=sim.snapshot();sim=c.RanchV3(c.PERFIS,{...options,initial:old});assert.equal(sim.bond(A,B).value,-32);assert.equal(sim.bond(A,B).naturalRival,undefined);
+}
+console.log('OK: 13 habitats, reciprocal legs, multi-hop, no friendship routing, residence migration, 25 Natures, water restrictions, Dojo history, natural rivalry provenance and uncapped population.');

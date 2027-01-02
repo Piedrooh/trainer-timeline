@@ -92,7 +92,18 @@ function RanchV3(profiles, options) {
       data.residents[id]=r;if(active(id))activeCount++;
     });
     Object.keys(raw.bonds||{}).forEach(function(k){var b=raw.bonds[k];if(!b||!validId(b.a)||!validId(b.b)||b.a===b.b)return;
-      var pair=key(b.a,b.b);data.bonds[pair]={a:b.a,b:b.b,value:raw.calm?clamp(b.value,-100,100,0):Math.max(-15,clamp(b.value,-100,100,0)),last:clamp(b.last,0,now(),0),meetings:Math.floor(clamp(b.meetings,0,1000000,0))};});
+      var pair=key(b.a,b.b),e=data.bonds[pair]={a:b.a,b:b.b,value:raw.calm?clamp(b.value,-100,100,0):Math.max(-15,clamp(b.value,-100,100,0)),last:clamp(b.last,0,now(),0),meetings:Math.floor(clamp(b.meetings,0,1000000,0))};
+      // Optional evidence only on pairs that had a meaningful field conflict. Older saves remain valid.
+      if(raw.calm&&Number.isFinite(b.fieldAt)&&b.fieldAt>=0){
+        e.fieldAt=clamp(b.fieldAt,0,now(),0);
+        e.fieldConflicts=Math.floor(clamp(b.fieldConflicts,0,6,0));
+      }
+      if(raw.calm&&typeof b.naturalRival==='boolean'&&Number.isFinite(b.naturalAt)&&b.naturalAt>=0){
+        e.naturalAt=clamp(b.naturalAt,0,e.last,0);
+        e.naturalRival=b.naturalRival&&e.value<=-30;
+        if(b.naturalRival&&!e.naturalRival)e.naturalAt=e.last;
+      }
+    });
     if(validId(raw.follow)&&data.residents[raw.follow])data.follow=raw.follow;
     if(Array.isArray(raw.dojo))data.dojo=raw.dojo.filter(function(e){return e&&validId(e.winner)&&validId(e.loser)&&e.winner!==e.loser&&Number.isFinite(e.time);}).slice(-100).map(function(e){return {winner:e.winner,loser:e.loser,time:e.time,rounds:Math.floor(clamp(e.rounds,2,8,4))};});
   }
@@ -141,15 +152,46 @@ function RanchV3(profiles, options) {
     var k=key(a.id,b.id),e=data.bonds[k]||(data.bonds[k]={a:a.id,b:b.id,value:0,last:0,meetings:0});
     if(e.meetings&&now()-e.last<(cooldown||0))return;
     e.value=clamp(e.value+delta,-100,100,0);e.last=now();e.meetings++;
+    // Keep a tombstone after reconciliation so a stale copy cannot resurrect the origin.
+    if(e.naturalRival&&e.value>-30){e.naturalRival=false;e.naturalAt=e.last;}
+    return e;
   }
-  function encounter(a,b,ta,tb){
+  function linked(a,b,k){return Array.isArray(a[k])&&a[k].indexOf(b.id)>=0;}
+  // These are preferences in the existing ranch profiles, not canon personality claims.
+  function fieldConflict(a,b,ta,tb,A,B,ctx){
+    if(!ctx||ctx.field!==true||ctx.area==='dojo'||!known(ctx.area)||A.area!==ctx.area||B.area!==ctx.area||
+      !active(a.id)||!active(b.id)||following(a)||following(b)||held[a.id]||held[b.id]||
+      !Object.prototype.hasOwnProperty.call(profiles,a.nature)||!Object.prototype.hasOwnProperty.call(profiles,b.nature)||
+      a.eq&&a.eq===b.eq||a.dr&&b.dr||linked(a,b,'am')||linked(b,a,'am')||linked(a,b,'ri')||linked(b,a,'ri'))return false;
+    // A playful prank which actually irritates a more reserved, incompatible partner.
+    var p=profile(a),q=profile(b),gap=Math.abs((p[3]-p[0])-(q[3]-q[0]));
+    var happy=function(t){return ['alegria','musica','emocao','amor'].indexOf(t)>=0;};
+    var reserved=function(m){return ['tr','cu','re'].indexOf(m.pe)>=0;};
+    if(gap>=45&&(a.pe==='ar'&&reserved(b)&&happy(ta)&&tb==='raiva'||b.pe==='ar'&&reserved(a)&&happy(tb)&&ta==='raiva'))return true;
+    // Exercise and sparring are not hostility. Competitive rivalry remains the Dojo's own system.
+    return false;
+  }
+  function encounter(a,b,ta,tb,ctx){
     var A=state(a),B=state(b);if(!A||!B||a.id===b.id)return;
     var positive=['amor','alegria','musica','emocao'],delta=ta==='batalha'&&tb==='batalha'?-1:
       ta==='raiva'||tb==='raiva'?-2:positive.indexOf(ta)>=0&&positive.indexOf(tb)>=0?6:1;
-    // Shyness and pranks only cool things down: rivalry comes from the approved list or from many Dojo bouts.
-    var old=bond(a,b);if(delta<0&&old&&old.value+delta<-15)delta=Math.min(0,-15-old.value);
-    relate(a,b,delta,45000);
-    [[A,ta],[B,tb]].forEach(function(v){var r=v[0],x=v[1];adjust(r,'social',delta>0?12:3);adjust(r,'curiosity',-5);
+    var old=bond(a,b),before=old?old.value:0,t=now(),count=old&&old.fieldConflicts||0,baseDelta=delta;
+    // The original 45 s relation cooldown still applies. Repeated meaningful friction
+    // contributes at most every 120 s; neutral reactions cannot manufacture evidence.
+    var qualified=fieldConflict(a,b,ta,tb,A,B,ctx)&&(!old||!Number.isFinite(old.fieldAt)||t-old.fieldAt>=120000);
+    var next=qualified?Math.min(6,count+1):count, floor=qualified&&next>=4?-36:-15;
+    if(qualified)delta=-6;
+    if(delta<0&&old&&old.value+delta<floor)delta=Math.min(0,floor-old.value);
+    var changed=relate(a,b,delta,45000);
+    if(changed&&qualified){
+      changed.fieldConflicts=next;changed.fieldAt=t;
+      // Only a threshold crossing due to field friction is a NEW natural rival.
+      // Existing Dojo/dynamic rivals (no marker) keep their established reactions.
+      if(before>-30&&changed.value<=-30){changed.naturalRival=true;changed.naturalAt=changed.last;}
+    }
+    else if(changed&&baseDelta===6&&count)changed.fieldConflicts=Math.max(0,count-2);
+    // Keep all existing energy/comfort/mood/curiosity effects; a stronger bond update is not a punishment.
+    [[A,ta],[B,tb]].forEach(function(v){var r=v[0],x=v[1];adjust(r,'social',baseDelta>0?12:3);adjust(r,'curiosity',-5);
       if(x==='raiva'||x==='suor'){adjust(r,'comfort',-7);r.mood='frustrated';}
       else if(positive.indexOf(x)>=0){adjust(r,'comfort',4);r.mood=x==='emocao'?'excited':'happy';}
       else if(x==='batalha'){adjust(r,'energy',-5);r.mood='excited';}
