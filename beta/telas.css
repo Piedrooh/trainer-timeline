@@ -226,6 +226,7 @@ input.pr-chave:checked:after{transform:translateX(24px)}
  .controls .pr-seg button{padding:4px 8px}
  .footerbar{gap:6px;padding-left:8px;padding-right:8px}.footerbar .pr-bt{padding:4px 11px;font-size:13px}
  .dialog-fields{grid-template-columns:minmax(0,1fr)}
+ dialog.pr{padding:16px}.species-picked{gap:8px;padding:8px}.species-picked .sprite-tile{width:42px;height:42px}.species-picked .pr-bt{padding:4px 11px}#picked-name{font-size:15px}
 }
 @media(min-width:560px){
  .grid{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}
