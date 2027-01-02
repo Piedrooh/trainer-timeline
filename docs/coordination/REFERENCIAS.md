@@ -195,3 +195,7 @@ Ver [avaliação de mapas existentes](CON-07-ILHA-BLOCKOUT.md). [Renbow Island](
 
 ### Game Mechanics Skill — 02/01/2027
 [Game Mechanics Skill](https://github.com/luisMDev/game-mechanics-skill), compilação de LuisMDev das ideias de design de Gogna; referência de leitura para revisar loops, combate, exploração e recompensas. Prioridade: escolha de rota com recompensa proporcional ao risco, pistas para segredos e novas possibilidades via talentos, sinergias de Pokémon com learnsets reais, avisos de ataque e recuperações claras, retomada rápida sem punição à coleção, atividades emergentes. Aplicar seletivamente às fases F1/F2/F3/F4 e CON-07/11/12/15/19/22; manter o rancho cozy e a separação do Dojo. O repositório declara direitos do autor original sobre conteúdo transcrito; referenciar a fonte sem copiar textos/imagens ou instalar/executar a skill automaticamente. [Curadoria de gameplay](ROADMAP.md#curadoria-de-mecânicas-de-gameplay--02012027-12h22-brt).
+
+
+### ProcTileMap2D — 02/01/2027
+[Procedural TileMapLayer Generator](https://godotengine.org/asset-library/asset/5709), addon de frosthecker (MIT) para Godot. Estudo de geração por ruído, terreno em camadas e conexão de bordas; adaptar a ideia a ferramenta offline original do PokéRanch com exportação Tiled, não introduzir dependência Godot no runtime. CON-23/PROC-01; sem instalar ou executar código de terceiros automaticamente, sem redistribuir assets privados de Ranger.
