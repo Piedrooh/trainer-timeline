@@ -368,7 +368,7 @@ document.addEventListener('click',function(e){
       // A new context cannot consume held controls from earlier scene/modal.
       if(blocked!==blockedPrev||changed)disarm();
       blockedPrev=blocked;
-      const result={x:0,y:0,nav:null,command:null,owner,profile:owner===null?null:slots.get(owner)?.profile??null,unsupported};
+      const result={x:0,y:0,nav:null,command:null,owner,profile:owner===null?null:slots.get(owner)?.profile??null,unsupported,armed:false};
       if(blocked)return result;
       // The frame which establishes neutral only arms; it cannot generate an event.
       for(const [index,s] of slots){
@@ -382,6 +382,7 @@ document.addEventListener('click',function(e){
       result.owner=owner;result.profile=owner===null?null:slots.get(owner)?.profile??null;
       if(owner===null)return result;
       const s=slots.get(owner),v=value.get(owner);if(!s?.armed||!v)return result;
+      result.armed=true;
       let command=null;
       if(v.held.back&&!s.held.back)command='back';
       else if(v.held.menu&&!s.held.menu)command='menu';
@@ -465,14 +466,14 @@ document.addEventListener('click',function(e){
     listen(window,'gamepaddisconnected',e=>adapter.disconnected(e.gamepad?.index));
     function frame(state,pads){
       const fieldBlocked=state.notReady||state.specialMode||state.unknownPanel||state.paused||(state.panel&&!state.panel.root?.isConnected);
-      let mode=fieldBlocked?'blocked':state.panel?.root?.isConnected?'menu':'field';
+      let mode=fieldBlocked?'blocked':state.panel?.root?.isConnected?'menu':state.fieldBusy?'blocked':'field';
       const scope=mode==='menu'?state.panel.root:null;
       const focused=document.hasFocus?.()!==false;
       const editable=document.activeElement?.closest?.('input,textarea,select,[contenteditable="true"]');
       const native=state.native||{};
       const nativeActive=!!(native.l||native.r||native.u||native.d||pointers.size||touches.size||state.nativeActive||time()<nativeUntil);
       if(lastScope!==scope||lastScene!==state.scene||lastMode!==mode||lastActor!==state.actor){modeToken={};lastScope=scope;lastScene=state.scene;lastMode=mode;lastActor=state.actor;}
-      const f=adapter.sample(pads===undefined?readPhysical(navigator):pads,{mode,identity:modeToken,hidden:!!document.hidden,focused,nativeActive,cameraBusy:state.cameraBusy,transition:state.transition,editing:!!editable});
+      const f=adapter.sample(pads===undefined?readPhysical(navigator):pads,{mode,identity:modeToken,hidden:!!document.hidden,focused,nativeActive,cameraBusy:mode==='field'&&state.cameraBusy,transition:state.transition,editing:!!editable});
       if(f.command||f.nav){
         runCommand(f,{mode,root:scope,activeElement:document.activeElement,interact:state.interact,openMenu:state.openMenu,closeMenu:state.panel?.close,allow:state.panel?.allow});
       }
@@ -5251,7 +5252,9 @@ function RanchV3(profiles, options) {
     }
     var dialogo=gpDialogo();
     GPFRAME=GP.frame({actor:EU,scene:sceneSerial,notReady:!EU||!C||!V3ready,native:TECLA,
-      specialMode:!!(DESC||EXPL||DOJO_MANUAL||JOGO||TOR||EU&&(EU.nav||EU.pulo||EU.querBarco)||CENA&&/^(evolucao|teleport)/.test(CENA.n||'')||garden&&(garden.help||garden.approach)),
+      specialMode:!!(DESC||EXPL||DOJO_MANUAL||JOGO||TOR||CENA&&/^(evolucao|teleport)/.test(CENA.n||'')),
+      // A câmera e a atividade do treinador bloqueiam o campo, não um painel HOME já aberto.
+      fieldBusy:!!(EU&&(EU.nav||EU.pulo||EU.querBarco)||garden&&(garden.help||garden.approach)),
       cameraBusy:!!box.camLivre,unknownPanel:!!(dialogo&&dialogo.desconhecido),panel:dialogo&&!dialogo.desconhecido?dialogo:null,
       // Abertura/fechamento de cena, ator e painel invalida as entradas mantidas.
       interact:gpInterage,openMenu:gpMenu

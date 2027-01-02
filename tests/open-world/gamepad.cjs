@@ -148,6 +148,9 @@ test('host bridge: menu callback, release latch, pointer/touch/blur and unknown 
  run();a.focus();run(stick(1,0));assert.equal(doc.activeElement,b);
  run();run(pad(0,'Xbox Wireless Controller',[0,0],[0]));assert.equal(b.clicked,1);
  run();run(pad(0,'Xbox Wireless Controller',[0,0],[1]));assert.equal(closed,1);
+ // A camera or pending trainer route cannot trap a player inside a known HOME dialog.
+ run(pad(),{cameraBusy:true,fieldBusy:true});assert.equal(run(pad(0,'Xbox Wireless Controller',[0,0],[1]),{cameraBusy:true,fieldBusy:true}).command,'back');assert.equal(closed,2);
+ run();assert.equal(run(pad(0,'Xbox Wireless Controller',[0,0],[1]),{specialMode:true}).command,null);assert.equal(closed,2);
  assert.equal(run(stick(1,0),{unknownPanel:true}).x,0);
  state.panel={root:{isConnected:false}};run();assert.equal(run(stick(1,0)).x,0,'stale modal fails closed');
  state.panel=null;run();assert.equal(run(stick(1,0),{specialMode:true}).x,0);h.dispose();
