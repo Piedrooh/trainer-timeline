@@ -15,7 +15,7 @@ const stage=path.resolve(__dirname,'../..'),FOTO=process.env.FOTO,T={'em-pe':[39
     for(const t of document.querySelectorAll('.mapa .tag,.mapa .saida,.mapa .aviso-jogo')){const o=+getComputedStyle(t).opacity,q=t.getBoundingClientRect();if(o<.02||!q.width)continue;for(const e of l){const r=e.getBoundingClientRect();if(Math.min(q.right,r.right)-Math.max(q.left,r.left)>1&&Math.min(q.bottom,r.bottom)-Math.max(q.top,r.top)>1){ruim.push('texto atrás: '+t.className+' '+t.textContent+' ('+o.toFixed(2)+') em '+e.textContent.trim());break;}}}
     return {n:l.length-1,ruim,acoes:l.slice(0,-1).map(e=>e.dataset.acao),anel:document.querySelectorAll('.roda-anel').length};});
   const visto={};let total=0;
-  for(const mapa of ['campo','lago','neve','vale','floresta']){await p.goto('https://test.local/rancho.html?hora=10&clima=limpo&rancho-teste#'+mapa);await p.waitForFunction(()=>window.ranchoV3Teste&&ranchoV3Teste.visible().length>1);await p.clock.runFor(1500);
+  let maps=0;for(const mapa of ['campo','lago','neve','vale','floresta','jardim','usina','montanha']){if(++maps>5&&total>8)break;/* quem está à vista varia: com poucos, olha mais mapas */await p.goto('https://test.local/rancho.html?hora=10&clima=limpo&rancho-teste#'+mapa);await p.waitForFunction(()=>window.ranchoV3Teste&&ranchoV3Teste.visible().length>1);await p.clock.runFor(1500);
    if(mapa!=='campo')await p.reload().then(()=>p.waitForFunction(()=>window.ranchoV3Teste&&ranchoV3Teste.visible().length>1)).then(()=>p.clock.runFor(1500));
    const ids=await p.evaluate(()=>[...document.querySelectorAll('.mapa .rk[data-morador]')].map(e=>e.dataset.morador));
    for(const id of ids){for(const perto of [0,1]){
