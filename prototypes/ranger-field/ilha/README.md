@@ -1,8 +1,24 @@
-# EXP-MAP-01: Ilha das Marés jogável (R4)
+# EXP-MAP-01: Ilha das Marés jogável (R5)
 
 Liga o layout R9 aprovado ao motor de campo: ilha, estação de pesquisa e toca. Só código, medidas e malha. **Nenhum pixel está aqui**: a arte, os GIFs e a prévia jogável ficam no pacote privado do mantenedor. Não toca em `main`, beta, contas, saves, Firebase nem nos 13 habitats do rancho.
 
 Base: `c10b00b994b36fab63f7968f98ffe72582a5dd24`. Layout aprovado: `8970ee4364345b49800a677061b7e39d9d0e94a2`.
+
+## O que mudou da R4 para a R5
+
+O mantenedor andou na R4 e mandou quatro pontos. Os quatro foram refeitos, mais dois vistos na mesma área.
+
+- **Frente da sede, na vila:** a árvore que nascia em cima do barranco saiu, e o barranco ganhou o canto de falésia da própria amostra. O mesmo foi feito no canto do silo, que é o espelho dele.
+- **Clareira do leste:** no lugar das árvores emendadas ficaram duas, inteiras, cada uma com a sua moita de pé e chão aberto entre elas.
+- **Atrás das copas:** o chão debaixo da copa de árvore solta agora é medido antes de a árvore entrar. Só o tronco e a moita barram. A copa inteira pesa no pé do tronco, e o chão visto por entre as copas nunca cobre ninguém.
+- **Praia:** metade da perna coberta e a ondinha do rancho (`img/reserva/fx/agua.png`) na água rasa, que começa onde a areia vira água. Dá para entrar 22 px no mar. Na areia, cada passo deixa uma pegada, que some em 5,4 segundos, pelo `stepEffect` da FIELD-F. A pegada é a única marca feita aqui, e não de amostra: um sombreado de 4 × 4 px.
+- **Estação da falésia:** a praça com o anel é um trecho só, da amostra da estação, com a cor levada para a da ilha por um ajuste contínuo. O lado da cerca virou um trecho corrido. Madeira, raízes e sombras de folha ficam com a cor da amostra.
+- **Tom do chão:** entre trechos vizinhos sobrava um degrau de cor. `tom.py`, no pacote privado, soma um desvio suave de cor ao chão de grama e terra da ilha toda (no máximo 34 de 255), sem mexer no desenho. Por isso a cor do chão não é mais, pixel a pixel, a da amostra.
+- **Celeiro e coluna do centro:** a sombra da direita do celeiro e das casas nasce em ponta e desce sem degrau, e a árvore do meio pisa no mato, e não na pedra. Saíram quadradinhos beges soltos no pé de troncos.
+
+`ground` passa a ser só a areia da praia, porque é o material que marca pegada. A terra batida no meio do capim segue `shortGrass`, e a toca segue `stone`. Nenhuma velocidade mudou com isso.
+
+Conferência: a ilha inteira vista ampliada 3 vezes, em 16 recortes, mais os pontos mexidos ampliados 4 a 6 vezes. O que apareceu foi consertado. Na comparação com a R4 ainda apareceram três: a base de madeira da estação azulada, capim cortando a perna atrás das copas e a chegada caindo na água ao lado do píer. Os três foram consertados e os testes rodaram de novo.
 
 ## O que mudou da R3 para a R4
 
@@ -57,7 +73,7 @@ O mantenedor aprovou a vista geral e recusou o acabamento de perto: recortes suj
 
 | Cena | Medida | Recortes de cobertura | Células abertas | Células com borda recortada |
 |---|---|---|---|---|
-| ilha | 1792 × 1728 | 2846 | 4329 | 1948 |
+| ilha | 1792 × 1728 | 2945 | 4610 | 1917 |
 | estacao | 544 × 288 | 6 | 195 | 104 |
 | toca | 384 × 704 | 3 | 190 | 163 |
 
@@ -89,7 +105,7 @@ Oeste (vila) e leste (fazenda) são as duas subidas. Fora dessas faixas ninguém
 | estacao-ilha | 258, 259 | 272, 240 |
 | toca-ilha | 177, 99 | 184, 127 (andar 2) |
 
-- Entrada e retorno da expedição: píer, 855, 1627; o embarque (`pier-embarque`) fica em 855, 1702.
+- Entrada e retorno da expedição: píer, 854, 1626; o embarque (`pier-embarque`) fica em 855, 1702.
 - Saída norte: `saida-norte-fechada`, 648, 94. Abre só com a habilidade sintética `passagem-norte` (`campo.setNorte(true)`). Depois dela não há nada: o capítulo não foi inventado.
 - Sede (`sede-porta`) responde, sem interior. Casas e celeiro respondem como fechados. O toco oco leva à toca e é opcional.
 - Âncoras de NPC, missão, pesquisa, achados e descoberta: `entities` de cada mapa (`ancora-npc-*`, `ancora-missao-*`, `ancora-achado-*`, `mesa-de-pesquisa`, `armario-de-achados`, `beira-do-poco`). Todas vazias, para STORY-B/C e o diário.
@@ -97,21 +113,22 @@ Oeste (vila) e leste (fazenda) são as duas subidas. Fora dessas faixas ninguém
 ## Recibo de testes
 
 - `tests/mundo.test.js` 5/5: validador da FIELD-E com 0 erros nas três cenas e círculo de raio 7; 13 áreas alcançáveis, cada uma com ponto seguro.
-- `tests/campo.test.js` 11/11: os dois percursos do píer ao píer; caminhadas sorteadas; bordas do relevo empurradas pelos quatro lados e diagonais; troncos; portas; saída norte; recuperação; alvos; grama alta; praia até a água.
-- `tests/planos.test.js` 5/5 com a arte privada (sem ela, fica pulado): soma dos planos, nada acompanha o personagem, oclusão em casas, silo, palmeiras, mesa, balcão e paredes, grama alta.
+- `tests/campo.test.js` 13/13: os dois percursos do píer ao píer; caminhadas sorteadas; bordas do relevo empurradas pelos quatro lados e diagonais; troncos; portas; saída norte; recuperação; alvos; grama alta; praia até a água; caminho aberto atrás das copas soltas e na frente da sede; chegada em cima do píer.
+- `tests/planos.test.js` 7/7 com a arte privada (sem ela, fica pulado): soma dos planos, nada acompanha o personagem, oclusão em casas, silo, palmeiras, mesa, balcão e paredes, grama alta, pegada só na areia, água rasa com a ondinha.
 - Chromium 158, na página montada: os dois percursos completos (1280 × 720 e 390 × 844), recarregar dentro da estação, posição guardada inválida, portas pelo teclado, saída norte pelo menu e encerrar no píer. Nenhum pedido de rede.
 - Desempenho no Chromium, 22 s de percurso em cada tela:
 
 | Tela | CPU | Custo do quadro, mediana / p95 | Quadros por segundo |
 |---|---|---|---|
-| 1280 × 720 | normal | 2,2 / 4,3 ms | 60 |
-| 390 × 844 @3x | 4× mais lenta | 8,1 / 18,6 ms | 54 |
-| 844 × 390 @3x | 4× mais lenta | 7,1 / 15,6 ms | 55 |
+| 1280 × 720 | normal | 2,5 / 5,1 ms | 60 |
+| 390 × 844 @3x | 4× mais lenta | 8,4 / 19,0 ms | 54 |
+| 844 × 390 @3x | 4× mais lenta | 7,4 / 16,1 ms | 55 |
 
 ## Limitações
 
 - Não testado em celular de verdade, nem em Safari ou Firefox.
-- As 10 moitas de grama alta (66 células; algumas andaram poucas células na R2 e na R4) são acréscimo ao layout R9, aprovado pelo mantenedor em 2 de janeiro de 2027.
+- As 10 moitas de grama alta (64 células; algumas andaram poucas células na R2, na R4 e na R5) são acréscimo ao layout R9, aprovado pelo mantenedor em 2 de janeiro de 2027.
+- A pegada na areia é um sombreado feito aqui, porque não foi achada uma pegada pronta nas amostras.
 - Samambaias e pedrinhas de até 12 px contam como chão e são atravessadas; as pedras maiores são sólidas.
 - Os andares são lógicos. O relevo já está pintado na arte, então o desenho usa altura 0; `rise` 1 e 2 nos mapas existe só porque o formato da FIELD-E exige valores crescentes.
 - Duas células diagonais, (17, 48) na ilha e (10, 34) na toca, foram abertas para a rota automática, que anda por células.

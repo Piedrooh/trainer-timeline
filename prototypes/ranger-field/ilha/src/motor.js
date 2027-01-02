@@ -6,9 +6,11 @@ import {mapaDeCena, mapaPlano} from './arte.js';
 export const PASSAGEM_NORTE = 'passagem-norte';
 export const RAIO = 7, VELOCIDADE = 96;
 
-const GRAMA = {schemaVersion: 1, width: 144, height: 48, covers: {}, steps: {},
+const GRAMA = {schemaVersion: 1, width: 144, height: 52, covers: {},
+  /* pegada na areia: a própria areia escurecida, que clareia em seis quadros e some */
+  steps: {pegada: {x: 0, y: 48, w: 4, h: 4, frames: 6, frameMs: 900, anchor: [2, 2]}},
   tufts: {almia: {frames: 3, frameMs: 8000 / 30, h: 16, rise: 21, cut: 13, pieces: [{x: 0, y: 0, w: 16}, {x: 0, y: 16, w: 32}, {x: 0, y: 32, w: 48}]}}};
-const ACEITA = {cover: true, steps: false, shade: true, water: true};
+const ACEITA = {cover: true, steps: true, shade: true, water: true};
 export const PERFIS = {
   piedro: {footWidth: 30, width: 22, leg: 9, body: 17, shoulder: 21, coverMax: 17, cycle: 38, footfalls: [0, .5], spread: 3, accepts: ACEITA},
   greninja: {footWidth: 24, width: 24, leg: 5, body: 11, shoulder: 15, coverMax: 11, cycle: 34, footfalls: [0, .5], spread: 3, accepts: ACEITA},

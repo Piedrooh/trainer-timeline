@@ -107,7 +107,7 @@ test('alvos: cada um responde de perto e calado de longe', () => {
 
 test('a grama alta vale só nas células pintadas e deixa o passo um pouco mais lento', () => {
   const m = mapa('ilha'), g = []; m.grids.material.forEach((l, y) => [...l].forEach((c, x) => c === 'g' && g.push([x, y])));
-  assert.equal(g.length, 66);
+  assert.equal(g.length, 64);
   const [x, y] = g.find(([a, b]) => m.grids.material[b][a + 1] === 'g' && m.grids.collision[b][a] === '.' && m.grids.collision[b][a + 1] === '.');
   const c = novo({inicio: {mapId: 'ilha', x: x * 16 + 4, y: y * 16 + 10}, companheiro: false}); assert.equal(c.vista().actor.material, 'tallGrass');
   const x0 = c.vista().actor.x; for (let t = 0; t < 10; t++) c.anda(1 / 60, 1, 0);
@@ -122,4 +122,19 @@ test('a praia vai até a água: dá para andar na areia toda e molhar o pé, sem
     const a = c.vista().actor; assert.equal(a.material, 'shallowWater', x + ': parou em ' + a.x + ',' + a.y + ', em ' + a.material);
   }
   assert.equal(m.access.deepWater, 'mergulho');
+});
+
+test('atrás de copa de árvore solta o caminho é aberto: só o tronco e a moita barram; a frente da sede é livre', () => {
+  for (const [x, y, ate] of [[1104, 262, 345], [1060, 262, 340], [1210, 285, 370], [1240, 285, 370], [815, 985, 1060]]) {
+    const c = novo({inicio: {mapId: 'ilha', x, y, direction: 0}}); assert.equal(c.recuperado, false, x + ',' + y);
+    for (let i = 0; i < 90; i++) c.anda(1 / 60, 0, 1); assert.ok(c.vista().actor.y >= ate, x + ': parou em ' + c.vista().actor.y);
+  }
+  const s = novo({inicio: {mapId: 'ilha', x: 290, y: 850, direction: 2}}); assert.equal(s.recuperado, false);
+  for (let i = 0; i < 120; i++) s.anda(1 / 60, 1, 0); assert.ok(s.vista().actor.x > 450, 'frente da sede: ' + s.vista().actor.x);
+});
+
+test('a chegada é em cima do píer, com o embarque ao alcance descendo reto', () => {
+  const c = novo(), v = c.vista().actor; assert.ok(v.x >= 842 && v.x <= 868 && v.y < 1640, v.x + ',' + v.y); assert.notEqual(v.material, 'shallowWater');
+  for (let i = 0; i < 60; i++) c.anda(1 / 60, 0, 1);
+  assert.equal(c.alvo()?.id, 'pier-embarque');
 });

@@ -67,3 +67,19 @@ test('a grama alta cobre a perna e deixa a cabeça', op, () => {
   assert.ok(g.length > 8);
   for (const [x, y] of g) { const {tela} = cena({inicio: {mapId: 'ilha', x: x * 16 + 12, y: y * 16 + 12}, companheiro: false}), q = tela.desenha(.016, {zoom: 1, corte: true}), a = q.list.find((i) => i.kind === 'actor'); assert.ok(a.blits.length > 1, x + ',' + y); }
 });
+
+test('a areia guarda a pegada por uns segundos, e capim, pedra e água não', op, () => {
+  const anda = (x, y, dx, dy, n) => { const {campo, tela} = cena({inicio: {mapId: 'ilha', x, y}}); let q; for (let t = 0; t < n; t++) { campo.anda(1 / 60, dx, dy); q = tela.desenha(1 / 60, {zoom: 1}); } return {campo, tela, pegadas: () => tela.desenha(1 / 60, {zoom: 1}).list.filter((i) => i.kind === 'step'), q}; };
+  const a = anda(120, 1600, 1, 0, 90), m = a.pegadas(); assert.ok(m.length >= 6, 'pegadas: ' + m.length);
+  const pe = a.campo.vista().actor; assert.ok(m.some((i) => pe.x - i.x > 60), 'a pegada fica onde o pé pisou');
+  for (let t = 0; t < 360; t++) a.tela.desenha(1 / 60, {zoom: 1}); assert.equal(a.pegadas().length, 0, 'some sozinha');
+  assert.equal(anda(568, 1230, 1, 0, 60).pegadas().length, 0, 'no capim'); assert.equal(anda(150, 1694, 1, 0, 40).pegadas().length, 0, 'na água');
+});
+
+test('água rasa: metade da perna some e a ondinha fica em volta, metade atrás e metade na frente', op, () => {
+  for (const [x, y] of [[236, 1697], [1500, 1700], [60, 1676]]) {
+    const {tela} = cena({inicio: {mapId: 'ilha', x, y}, companheiro: false}), a = tela.desenha(.016, {zoom: 1, corte: true}).list.find((i) => i.kind === 'actor');
+    assert.equal(a.cut, 5, x + ',' + y); assert.equal(a.blits.length, 3); assert.equal(a.blits[1], a.body);
+  }
+  const {tela} = cena({inicio: {mapId: 'ilha', x: 236, y: 1620}, companheiro: false}); assert.equal(tela.desenha(.016, {zoom: 1, corte: true}).list.find((i) => i.kind === 'actor').cut, 0);
+});
