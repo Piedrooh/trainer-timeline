@@ -1,6 +1,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
 const stage=path.resolve(__dirname,'../..');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM||chromium.executablePath(),args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});try{
+await require('./gamepad-browser.cjs')(b);
 const ctx=await b.newContext({viewport:{width:1024,height:720},serviceWorkers:'block'}),p=await ctx.newPage(),errors=[];
 p.on('pageerror',e=>errors.push(e.message));
 await ctx.route('**/*',r=>{let u=new URL(r.request().url()),n=u.pathname.slice(1);if(u.hostname==='firestore.googleapis.com')return r.fulfill({json:{documents:[]},headers:{'access-control-allow-origin':'*'}});if(u.hostname!=='test.local')return r.abort();for(const d of [stage]){let f=path.join(d,n);if(n&&fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f});}return r.abort()});

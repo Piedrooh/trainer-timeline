@@ -15,4 +15,4 @@ Teste: `tests/open-world/paineis-browser.cjs`, em sete tamanhos.
 
 Volta atrás: reverter a branch basta; não há dado novo no save.
 
-Ajuste de 2/1/2027, pedido pelo Bruno: com mouse, os filtros do Diário quebram linha e ficam todos à vista. Antes a fila só rolava com o dedo, e do "Brincadeiras" em diante não dava para clicar no computador. No celular continua uma fila que desliza.
+Ajuste de 2/1/2027, pedido pelo Bruno: com mouse, a fila de filtros do Diário ganha uma seta em cada ponta e anda com a rodinha. Antes ela só rolava com o dedo, e do "Brincadeiras" em diante não dava para clicar no computador. No celular não muda. Uma versão em três linhas foi recusada ("Ficou feio").
