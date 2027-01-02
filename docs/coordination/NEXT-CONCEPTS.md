@@ -227,3 +227,10 @@ Midas pediu reiniciar o concept de Expedições: rancho cozy como base, destinos
 
 ### CON-19 — Main Story / Side Quests
 [Briefing do concept](CON-19-MAIN-STORY-SIDE-QUESTS.md), pedido Midas 01/01 às 12h52 BRT. História principal em capítulos e missões centrais, estrutura de Ranger adaptada a narrativa original; quests independentes e opcionais; progressão desbloqueia destinos narrativos, nunca obriga o rancho cozy. Status: direção registrada, concept do enredo ainda a definir. CON-18/FIELD e multi-quest V2 são dependências; não bloquear o sprint em curso, nem publicar.
+
+
+### CON-21 / INPUT-01 — Suporte a controles físicos
+[Briefing de gamepad](CON-21-GAMEPAD-RANCHO.md), pedido Midas 02/01 00h28 BRT. Xbox, DualSense e equivalentes no rancho, mantendo teclado/touch. Estados de conexão e foco, oito direções, interação, menu e QA em computador/Android. Concept de mapeamento e protótipo isolado pendentes; integrar via CON-18 e CON-20 sem alterar arte aprovada. 
+
+### 02/01 — Revisão de vida autônoma e relações (F1/F6)
+Midas observou ausência de novas rivalidades e passeios em 01/01. Auditoria da main confirmou: simulação pausa em aba oculta/fechada; retorno offline apenas recupera atributos, sem simular viagens; visita autônoma no diário só entra na primeira visita por habitat e passeio com treinador exige caminhar juntos. Encontros espontâneos têm piso de laço -15, enquanto rivalidade dinâmica exige -30, alcançável principalmente via Dojo/treino. Revisar como concept independente (raridade, progressão orgânica, limite e deduplicação da simulação entre sessões, histórico/múltiplos dispositivos, sem grind ou punição pela ausência). Nenhuma alteração de regras aprovada implicitamente. Hotfix do retorno noturno permanece isolado no PR #5.

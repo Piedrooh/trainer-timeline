@@ -37,7 +37,7 @@
 | F5 | Arte, sprites, animações, efeitos, áudio, mapas, UI e acessibilidade | Melhorias publicadas; polimento contínuo |
 | F6 | Simulação limitada durante ausência do jogador | Opcional; concept/decisão pendente |
 | F7 | Beta: login, isolamento de contas, Trainer Cards, rancho pessoal, evolução e PWA | Base publicada; beta-teste e validação em dispositivos reais contínuos |
-| F8 | Novos sistemas: CON-04 a CON-20 | Concepts a definir, vide tabela abaixo |
+| F8 | Novos sistemas: CON-04 a CON-21 | Concepts a definir, vide tabela abaixo |
 | AND | Reformulação Android | Adiada; tarefa nova e independente |
 
 ## Fase 0 — Fundação, testes e desempenho
@@ -113,6 +113,7 @@
 - Design de mapas e colisões, conectividade, entradas/saídas, interação, camada de desenho e escala sem refazer os 13 habitats. Ações, clima, iluminação, efeitos e encontros com legibilidade e orçamento de desempenho.
 - Áudio ambiente e SFX (passos do treinador e de Pokémon, água, feedback de atividades/combate): testar volumes, variações, cache, direitos e opções. Não substituir áudio aprovado sem necessidade.
 - Controles, joystick redondo, responsividade, contraste, movimento reduzido, teclado/touch, câmera e performance mobile. Preservar layout aprovado e identidade dos Trainer Cards.
+- **CON-21 / INPUT-01:** [suporte a controles físicos Xbox, DualSense e equivalentes](CON-21-GAMEPAD-RANCHO.md); adaptador compartilhado de entrada sem substituir teclado/joystick touch e com QA por dispositivo.
 - Pipeline opcional Blender + Aseprite + Tiled: somente para gerar/editar recursos 2D quando necessário, nunca migrar runtime para Three.js/Godot ou carregar modelos 3D. Conferir um objeto/animação em escala real antes de ampliar.
 
 **Skills:** [Create Game Assets](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/skills/disciplines/create-game-assets/SKILL.md) · [Game Visuals](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/skills/disciplines/game-visuals/SKILL.md) · [Level Design](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/skills/disciplines/level-design/SKILL.md) · [Audio Design](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/skills/disciplines/audio-design/SKILL.md) · [Input Systems](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/skills/disciplines/input-systems/SKILL.md) · [Camera Systems](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/skills/disciplines/camera-systems/SKILL.md) · [Game UI/UX](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/skills/disciplines/game-ui-ux/SKILL.md). Opcionais: [Blender Skills](https://github.com/arjun988/blender-skills) ([guia](https://github.com/arjun988/blender-skills/blob/main/SKILLS_GUIDE.md); prop-artist, environment-artist, pixel-art-style, animation, rigging, rendering), [Build Rigged Game Assets](https://github.com/MengTo/Skills/blob/main/agent-skills/game-development/build-rigged-game-assets/SKILL.md), Tiled e Lospec.
@@ -153,6 +154,7 @@ Pedido do mantenedor: definir as quatorze ideias abaixo antes de implementar. S�
 | CON-17 | Mega Evolução e transformações temporárias | Concept a definir | Reutilizar botão Evoluir contextualmente em dungeons/combates elegíveis; regras de forma, duração, balanceamento e reversão; sem alterar coleção permanente. |
 | CON-18 | Motor de campo estilo Ranger | Sprint FIELD em andamento | Motor próprio de renderização, profundidade, movimento, colisão e altura; prova jogável antes da região completa. |
 | CON-19 | Main Story e Side Quests | Direção aprovada; concept a definir | Campanha original em capítulos e missões, personagens recorrentes, side quests independentes; rancho permanece livre. |
+| CON-21 | Suporte a gamepads no rancho | Requisito registrado; concept e protótipo pendentes | Xbox, DualSense e equivalentes; movimentação, interação, menus, convivência com teclado/toque; QA USB/Bluetooth e Android/desktop. |
 
 Os briefings, critérios de aprovação e dependências estão em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). A [QUEUE.md](QUEUE.md#pr%C3%B3ximos-concepts--status-e-coordena%C3%A7%C3%A3o-dot--claude-duet) acompanha o status de cada item, sem abrir tarefas automaticamente.
 
@@ -315,3 +317,7 @@ A pedido de Midas: [CON-19 — Main Story & Side Quests](CON-19-MAIN-STORY-SIDE-
 
 ### Sprint paralelo 06 — 01/01 15h15 BRT
 [Contrato das sete frentes adicionais](SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md): FIELD-F efeitos/planos, FIELD-G ponte geométrica B/D, FIELD-H perfis de atores, EXP-ART-01 concept regional privado; DECOR-01, CLASSIC-01, TRAIN-01 em paralelo. Midas pediu todas as frentes não conflitantes. [Sala compartilhada de coordenação #4](https://github.com/Piedrooh/trainer-timeline/issues/4): entregas, decisões e perguntas assíncronas, sempre respeitando branches/contratos, sem dados privados, merge ou deploy. Acompanhamento do Dot por polling (não acorda outros agentes automaticamente). Mantém FIELD-E-R2, MICRO-A/B, STORY-D e F07 sem duplicar.
+
+
+### 02/01 — Revisão de vida autônoma e relações (F1/F6)
+Midas observou ausência de novas rivalidades e passeios em 01/01. Auditoria da main confirmou: simulação pausa em aba oculta/fechada; retorno offline apenas recupera atributos, sem simular viagens; visita autônoma no diário só entra na primeira visita por habitat e passeio com treinador exige caminhar juntos. Encontros espontâneos têm piso de laço -15, enquanto rivalidade dinâmica exige -30, alcançável principalmente via Dojo/treino. Revisar como concept independente (raridade, progressão orgânica, limite e deduplicação da simulação entre sessões, histórico/múltiplos dispositivos, sem grind ou punição pela ausência). Nenhuma alteração de regras aprovada implicitamente. Hotfix do retorno noturno permanece isolado no PR #5.

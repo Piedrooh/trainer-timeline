@@ -234,3 +234,11 @@ Midas pediu reiniciar o concept de Expedições: rancho cozy como base, destinos
 
 ### Sprint paralelo 06 — 01/01 15h15 BRT
 [Contrato das sete frentes adicionais](SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md): FIELD-F efeitos/planos, FIELD-G ponte geométrica B/D, FIELD-H perfis de atores, EXP-ART-01 concept regional privado; DECOR-01, CLASSIC-01, TRAIN-01 em paralelo. Midas pediu todas as frentes não conflitantes. [Sala compartilhada de coordenação #4](https://github.com/Piedrooh/trainer-timeline/issues/4): entregas, decisões e perguntas assíncronas, sempre respeitando branches/contratos, sem dados privados, merge ou deploy. Acompanhamento do Dot por polling (não acorda outros agentes automaticamente). Mantém FIELD-E-R2, MICRO-A/B, STORY-D e F07 sem duplicar.
+
+
+### CON-21 / INPUT-01 — Suporte a controles físicos (pendente)
+[Briefing de gamepad](CON-21-GAMEPAD-RANCHO.md), requerido em 02/01 00h28 BRT. Requisito no roadmap, ainda não atribuído: mapear comandos e validar adaptador isolado Xbox/DualSense/equivalentes no rancho, preservando teclado, toque, motor e menus HOME. Não conflitar com EXP-MAP-01 nem com correção noturna em PR #5.
+
+
+### 02/01 — Revisão de vida autônoma e relações (F1/F6)
+Midas observou ausência de novas rivalidades e passeios em 01/01. Auditoria da main confirmou: simulação pausa em aba oculta/fechada; retorno offline apenas recupera atributos, sem simular viagens; visita autônoma no diário só entra na primeira visita por habitat e passeio com treinador exige caminhar juntos. Encontros espontâneos têm piso de laço -15, enquanto rivalidade dinâmica exige -30, alcançável principalmente via Dojo/treino. Revisar como concept independente (raridade, progressão orgânica, limite e deduplicação da simulação entre sessões, histórico/múltiplos dispositivos, sem grind ou punição pela ausência). Nenhuma alteração de regras aprovada implicitamente. Hotfix do retorno noturno permanece isolado no PR #5.
