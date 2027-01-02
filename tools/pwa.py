@@ -18,6 +18,8 @@ for d,_,fs in os.walk('.'):
     for f in fs:
         p=os.path.join(d,f)[2:]
         if p in('sw.js','README.md','site.css') or os.path.basename(p).startswith('.'):continue
+        if p.startswith('field/posto/') and f in ('package.json','README.md'):continue
+        if p.startswith('prototypes/ranger-field/') or p.startswith('field/posto/qa/'):continue # private review fixtures are never runtime required cache
         if re.fullmatch(r'tt\.[0-9a-f]{8}(?:\.(?:home|ranch|card))?\.(?:js|css)',p) and p not in page_assets:continue
         # do rancho-ui só entra a cópia que a página usa; rancho-ui.css e rancho-ui.js são a fonte dela
         if re.fullmatch(r'rancho-ui(?:\.[0-9a-f]{8})?\.(?:css|js)',p) and p not in page_assets:continue
@@ -48,7 +50,7 @@ ver=hsh.hexdigest()[:10]
 # marca de cada script e estilo sem hash no nome: o sw só usa a cópia guardada quando a página pede aquela mesma versão (?v=)
 marcas={}
 for p in essencial:
-    if p.endswith(('.js','.css')) and not re.search(r'\.[0-9a-f]{8}\.',p):
+    if p.endswith(('.js','.mjs','.css')) and not re.search(r'\.[0-9a-f]{8}\.',p):
         b=open(p,'rb').read();marcas[p]=[hashlib.md5(b).hexdigest()[:8],hashlib.sha256(b).hexdigest()[:8]]
 sw=open('tools/sw.template.js').read().replace('__VERSION__',ver).replace('__FILES__',json.dumps(['./']+essencial,indent=0)).replace('__MARCAS__',json.dumps(marcas,separators=(',',':')))
 open('sw.js','w').write(sw)

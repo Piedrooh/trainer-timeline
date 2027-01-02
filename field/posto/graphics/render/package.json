@@ -1,0 +1,8 @@
+{
+  "name": "ranger-field-render",
+  "private": true,
+  "type": "module",
+  "description": "FIELD-A: renderer de campo em camadas (protótipo isolado, sem dependências)",
+  "main": "index.js",
+  "scripts": { "test": "node --test \"tests/*.test.js\"" }
+}

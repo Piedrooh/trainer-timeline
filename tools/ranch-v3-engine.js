@@ -88,7 +88,7 @@ function RanchV3(profiles, options) {
       r.nextTrip=clamp(x.nextTrip,0,now()+1500000,r.nextTrip);
       ['xp','wins','losses','plays'].forEach(function(k){r[k]=Math.floor(clamp(x[k],0,1000000,0));});
       r.lastEvent=typeof x.lastEvent==='string'?x.lastEvent.slice(0,80):'';
-      if(x.position&&typeof x.position.area==='string'&&Number.isFinite(x.position.x)&&Number.isFinite(x.position.y))r.position={area:x.position.area,x:x.position.x,y:x.position.y,d:Math.floor(clamp(x.position.d,0,7,0))};
+      if(x.position&&typeof x.position.area==='string'&&Number.isFinite(x.position.x)&&Number.isFinite(x.position.y)){r.position={area:x.position.area,x:x.position.x,y:x.position.y,d:Math.floor(clamp(x.position.d,0,7,0))};if(x.position.area==='centro'){var layout=readPostoLayout(x.position.layout);if(layout)r.position.layout=layout;}}
       data.residents[id]=r;if(active(id))activeCount++;
     });
     Object.keys(raw.bonds||{}).forEach(function(k){var b=raw.bonds[k];if(!b||!validId(b.a)||!validId(b.b)||b.a===b.b)return;
@@ -315,11 +315,11 @@ function RanchV3(profiles, options) {
     if(shut&&path[0]===shut){r.legReady=t+12000;return null;}   // a team is gathered there: wait next door
     return path[0];
   }
-  function arrive(m,area,entry){
+  function arrive(m,area,entry,layoutMode,legacyHint){
     var r=state(m);if(!r||!pilot(m)||!known(r.area)||edges[r.area].indexOf(area)<0||
       (area!==m.a&&restricted.indexOf(area)>=0)||!allowed(m,r.area,area))return false;
     r.area=area;r.position=null;r.legReady=now()+15000+random()*15000;cnt=null;
-    if(entry&&Number.isFinite(entry[0])&&Number.isFinite(entry[1]))r.position={area:area,x:entry[0],y:entry[1],d:0};
+    if(entry&&Number.isFinite(entry[0])&&Number.isFinite(entry[1]))position(m,area,entry[0],entry[1],0,layoutMode,legacyHint);
     // Keep voyages occasional: first trip may be soon, but after returning home wait
     // roughly 10–20 minutes, depending modestly on Nature. A fuller home gets a longer visit.
     if(area===r.home){r.target=null;r.visitUntil=0;r.nextTrip=now()+600000+random()*300000+(90-profile(m)[3])*5000;}
@@ -340,7 +340,13 @@ function RanchV3(profiles, options) {
     return out;
   }
   function defer(m,ms){var r=state(m);if(r)r.legReady=now()+ms;}
-  function position(m,area,x,y,d){var r=state(m);if(r&&r.area===area&&Number.isFinite(x)&&Number.isFinite(y))r.position={area:area,x:x,y:y,d:Math.floor(clamp(d,0,7,0))};}
+  /* Optional coordinate metadata for the Posto layout only. Existing V3 schema and all other habitats unchanged. */
+  function postoCoord(p){return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<=4096&&Math.abs(p.y)<=4096?{x:p.x,y:p.y,d:Math.floor(clamp(p.d,0,7,0))}:null;}
+  function readPostoLayout(v){if(!v||v.id!=='posto-field-geometry-v1'||(v.active!=='field'&&v.active!=='legacy'))return null;var legacy=postoCoord(v.legacy),field=postoCoord(v.field);if(!legacy&&!field)return null;return {id:v.id,active:v.active,legacy:legacy,field:field,legacyOrigin:postoCoord(v.legacyOrigin)||legacy};}
+  function position(m,area,x,y,d,layoutMode,legacyHint){var r=state(m);if(!r||r.area!==area||!Number.isFinite(x)||!Number.isFinite(y))return;var p={area:area,x:x,y:y,d:Math.floor(clamp(d,0,7,0))};if(area==='centro'){var old=r.position&&r.position.area===area?r.position:null,l=readPostoLayout(old&&old.layout);if(layoutMode==='field'||l){if(!l)l={id:'posto-field-geometry-v1',active:'field',legacy:postoCoord(old),field:null,legacyOrigin:postoCoord(old)};if(layoutMode==='field'){var safe=postoCoord(legacyHint)||l.legacy;if(!safe)return;l.active='field';l.field=postoCoord(p);l.legacy=safe;
+          // Old clients understand only top-level x/y. Keep those always in the legacy coordinate space.
+          p.x=safe.x;p.y=safe.y;p.d=safe.d;
+        }else{l.active='legacy';l.legacy=postoCoord(p);if(!l.legacyOrigin)l.legacyOrigin=l.legacy;}p.layout=l;}}r.position=p;}
   load(options.initial);
   return {load:load,setRoster:setRoster,state:state,pilot:pilot,joins:joins,pop:pop,crowded:crowded,tick:tick,bond:bond,encounter:encounter,touch:touch,weight:weight,winProbability:winProbability,chooseWinner:chooseWinner,finishDojo:finishDojo,training:training,recentPair:recentPair,trip:trip,arrive:arrive,route:route,routine:routine,nightAway:nightAway,settleNight:settleNight,defer:defer,position:position,following:following,follow:follow,accompany:accompany,release:release,sendHome:sendHome,play:play,stroll:stroll,hold:hold,unhold:unhold,gather:gather,disperse:disperse,snapshot:snapshot};
 }

@@ -1,6 +1,6 @@
 // Versão nova publicada com o jogo aberto, com service worker de verdade: o rancho avisa e espera; início e cards recarregam.
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),http=require('node:http');
-const dir=path.resolve(__dirname,'../..'),mime={html:'text/html; charset=utf-8',js:'application/javascript',css:'text/css',json:'application/json',webmanifest:'application/manifest+json',woff2:'font/woff2',png:'image/png',webp:'image/webp',svg:'image/svg+xml',gif:'image/gif',mp3:'audio/mpeg'};
+const dir=path.resolve(__dirname,'../..'),mime={html:'text/html; charset=utf-8',js:'application/javascript',mjs:'application/javascript',css:'text/css',json:'application/json',webmanifest:'application/manifest+json',woff2:'font/woff2',png:'image/png',webp:'image/webp',svg:'image/svg+xml',gif:'image/gif',mp3:'audio/mpeg'};
 let versao=0;
 const server=http.createServer((q,r)=>{const n=decodeURIComponent(new URL(q.url,'http://l').pathname),f=path.resolve(dir,'.'+(n==='/'?'/index.html':n));if(!f.startsWith(dir+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){r.writeHead(404);r.end();return;}
  r.writeHead(200,{'content-type':mime[path.extname(f).slice(1)]||'application/octet-stream','cache-control':'no-cache'});if(n==='/sw.js')r.end(fs.readFileSync(f,'utf8').replace(/CACHE='tt-/,"CACHE='tt-teste"+versao+'-'));else fs.createReadStream(f).pipe(r);});
