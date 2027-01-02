@@ -1572,7 +1572,7 @@ function RanchV3(profiles, options) {
       dialog.querySelectorAll('[data-filter]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.filter===filter));});
       var all=diarioStore.entries(),list=all.filter(function(e){return filter==='favorite'?e.favorite:e.day===date&&(filter==='all'||e.type===filter);});
       if(offset>=list.length)offset=Math.max(0,Math.floor(Math.max(0,list.length-1)/30)*30);
-      content.appendChild(append(el('div','diario-section'),[filter==='favorite'?el('strong','pr-h3','Favoritas'):null,el('span','',list.length+' '+(list.length===1?'lembrança':'lembranças'))]));
+      if(list.length||filter==='favorite')content.appendChild(append(el('div','diario-section'),[filter==='favorite'?el('strong','pr-h3','Favoritas'):null,!list.length?null:el('span','',list.length+' '+(list.length===1?'lembrança':'lembranças'))]));
       if(!list.length){
         content.appendChild(el('div','diario-empty',!diarioStore.ready()?'Preparando o diário…':filter==='favorite'?'Favorite uma lembrança para encontrá-la aqui.':'Ainda não há lembranças neste dia.'));
         if(filter!=='favorite'&&all.length){content.appendChild(botao('Ver última lembrança',function(){date=all[0].day;filter='all';offset=0;render();}));}
@@ -1642,7 +1642,7 @@ function RanchV3(profiles, options) {
     function renderBackup(){
       rodape.replaceChildren();rodape.style.flexWrap='wrap';rodape.hidden=!V3ready||!V3scope;if(rodape.hidden)return;
       if(chegou&&chegou.scope!==V3scope)chegou=null;
-      var linha=el('span','diario-rival-note',''),v=chegou&&chegou.v;linha.style.cssText='flex:1 1 150px;padding:0';
+      var linha=el('span','diario-rival-note',''),v=chegou&&chegou.v;linha.style.cssText='flex:1 1 80px;padding:0';
       if(v){linha.style.flexBasis='100%';linha.textContent=chegou.copia?'Não há lugar para guardar o rancho atual aqui, então baixei uma cópia dele. Confira o arquivo antes de trocar.':
           'Backup'+(v.criado?' de '+fmtDate(diarioStore.day(v.criado))+', '+time(v.criado):'')+', com '+v.moradores+' Pokémon e '+v.lembrancas.toLocaleString('pt-BR')+(v.lembrancas===1?' lembrança':' lembranças')+(NUVEM.chave===V3scope?'. Ele entra no lugar do rancho da sua conta, em todos os aparelhos, e o atual fica guardado aqui.':'. Ele entra no lugar do rancho deste aparelho, e o atual fica guardado aqui.');
         append(rodape,[linha,botao('Trocar rancho',trocaBkp),botao('Cancelar',function(){chegou=null;render();})]);return;}

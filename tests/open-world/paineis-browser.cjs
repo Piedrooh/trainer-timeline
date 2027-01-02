@@ -8,9 +8,9 @@ const stage=path.resolve(__dirname,'../..'),FOTO=process.env.FOTO,T={'em-pe':[39
   await p.addInitScript(()=>{let s=91823;Math.random=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);localStorage.setItem('reserva-eu','piedro');localStorage.setItem('tt-offline-ok','1');window.TTFB={init(){},quem(cb){cb({uid:'A'});}};});
   await p.clock.install({time:new Date('2026-12-31T13:00:00Z')});
   // lembranças de mentira, com os moradores que já estão no site
-  const abre=async q=>{await p.goto('https://test.local/rancho.html?hora=10&clima=limpo&rancho-teste#'+q);await p.waitForFunction(()=>window.ranchoV3Teste&&ranchoV3Teste.scope()&&ranchoV3Teste.visible().length>1);if(beta)await p.evaluate(()=>document.documentElement.classList.add('beta-ranch'));await p.clock.runFor(1500);};
+  const abre=async q=>{await p.goto('about:blank');await p.goto('https://test.local/rancho.html?hora=10&clima=limpo&rancho-teste#'+q);await p.waitForFunction(()=>window.ranchoV3Teste&&ranchoV3Teste.scope()&&ranchoV3Teste.visible().length>1);if(beta)await p.evaluate(()=>document.documentElement.classList.add('beta-ranch'));await p.clock.runFor(1500);};
   await abre('campo');const S=await p.evaluate(()=>ranchoV3Teste.scope());
-  await p.evaluate(S=>{const t=+new Date('2026-12-31T12:40:00Z'),q=(id,name,species,card)=>({id,name:name+' · '+species,species,card,sprite:null}),A=q('ampharos','Farol','Ampharos','johto'),B=q('gyarados-s','Scarlet','Gyarados','hoenn'),C=q('primeape','Balboa','Primeape','paldea-violet'),G=q('charizard-k','Um nome bem comprido','Charizard','kanto'),e=(type,people,area,m,favorite)=>({type,people,area,time:t-m*6e4,day:'2026-12-31',favorite:!!favorite,from:type==='team'?'Time de Johto':'',to:''});
+  await ctx.addInitScript(S=>{if(sessionStorage.semeado)return;sessionStorage.semeado=1;const t=+new Date('2026-12-31T12:40:00Z'),q=(id,name,species,card)=>({id,name:name+' · '+species,species,card,sprite:null}),A=q('ampharos','Farol','Ampharos','johto'),B=q('gyarados-s','Scarlet','Gyarados','hoenn'),C=q('primeape','Balboa','Primeape','paldea-violet'),G=q('charizard-k','Um nome bem comprido','Charizard','kanto'),e=(type,people,area,m,favorite)=>({type,people,area,time:t-m*6e4,day:'2026-12-31',favorite:!!favorite,from:type==='team'?'Time de Johto':'',to:''});
    Object.keys(localStorage).filter(k=>/^pokeranch-diario/.test(k)).forEach(k=>localStorage.removeItem(k));
    localStorage.setItem('pokeranch-diario-v1:'+S,JSON.stringify({version:1,roster:{},events:[e('walk',[A],'campo',1,1),e('dojo',[C,B],'dojo',9),e('tourney',[B,C],'dojo',20),e('team',[A,B,C,G],'centro',31),e('encounter',[G,A],'montanha',44),e('play',[A],'campo',52),e('race',[G],'campo',70)]}));},S);
   await abre('campo');
@@ -45,7 +45,7 @@ const stage=path.resolve(__dirname,'../..'),FOTO=process.env.FOTO,T={'em-pe':[39
   const ids=await p.evaluate(()=>ranchoV3Teste.visible().map(e=>e.id||e));await p.evaluate(()=>ranchoV3Teste.ficha('ampharos'));await p.waitForSelector('.rancho-ficha[open]');await p.waitForTimeout(500);await mede('#rancho-ficha','ficha',M);assert.equal(await p.locator('.fi-cor i').count(),5);assert(await p.locator('.fi-mem li').count()>1,n+': lembranças na ficha '+ids);
   if(n==='em-pe'||n==='pc'){await p.locator('#rancho-ficha').evaluate(e=>{e.scrollTop=1e5;});await foto('ficha-fim');}await esc('#rancho-ficha');
   // Hoje no rancho, no Posto
-  await p.evaluate(()=>{location.hash='centro';});await p.waitForTimeout(300);await abre('centro');await p.reload();await p.waitForFunction(()=>window.ranchoV3Teste&&ranchoV3Teste.visible().length>1);if(beta)await p.evaluate(()=>document.documentElement.classList.add('beta-ranch'));await p.clock.runFor(1500);
+  await abre('centro');
   await p.locator('.quadro-bt').evaluate(e=>e.click());await mede('.quadro-hoje','quadro',M);await esc('.quadro-hoje');
   // áreas e Mapa da reserva
   await p.locator('.mapa-btn').evaluate(e=>e.click());await p.clock.runFor(200);if(await p.locator('#mj-folha[open]').count()){await mede('#mj-folha','areas');await p.locator('.mj-mapa').click();}
