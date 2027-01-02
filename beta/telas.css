@@ -193,7 +193,7 @@ input.pr-chave:checked:after{transform:translateX(24px)}
 #login-screen .login-mascot{display:none}
 #login-screen .login-box{position:absolute;left:clamp(30px,6.5vw,120px);top:50%;transform:translateY(-50%);width:min(42vw,470px);gap:0;z-index:2}
 #login-screen .login-logo{width:min(400px,37vw);height:auto;aspect-ratio:1;margin-bottom:-36px;filter:drop-shadow(0 5px 0 #0d261c80) drop-shadow(0 14px 15px #0e1b1270)}
-#login-screen .google{font:800 16px/1.25 Round,sans-serif;display:flex;align-items:center;justify-content:center;gap:13px;width:min(310px,95%);height:59px;position:relative;border:3px solid #3b4627;border-radius:12px;padding:0 15px;color:#273f2b;background:linear-gradient(#fffbe9 0 72%,#f4e8c3 73%);box-shadow:0 0 0 2px #f8dc8a,0 6px 0 #264126,0 9px 20px #071e1778}
+#login-screen .google{font:800 16px/1.25 Round,sans-serif;display:flex;align-items:center;justify-content:center;gap:13px;width:min(310px,95%);height:59px;min-height:53px;position:relative;border:3px solid #3b4627;border-radius:12px;padding:0 15px;color:#273f2b;background:linear-gradient(#fffbe9 0 72%,#f4e8c3 73%);box-shadow:0 0 0 2px #f8dc8a,0 6px 0 #264126,0 9px 20px #071e1778}
 #login-screen .google svg{width:24px;height:24px;flex:none}
 #login-screen .google:after{content:'›';position:absolute;right:13px;color:#557545;font-size:19px}
 #login-screen .google span{padding-right:14px}
