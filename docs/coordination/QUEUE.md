@@ -247,7 +247,7 @@ Midas observou ausência de novas rivalidades e passeios em 01/01. Auditoria da 
 ### Sprint paralelo 07 — 02/01/2027, 00h32 BRT
 Midas autorizou 3 frentes independentes, com visual como prioridade máxima. **Vida autônoma durante ausência (F6) foi explicitamente pausada; não desenvolver agora.** A Ilha EXP-MAP-01 segue Duet, hotfix noturno PR #5 em CI isolado.
 
-- **RANCH-VIS-01 / FIELD-05:** Dot prepara concepts privados do Posto e Floresta com linguagem visual Ranger, preservando estrutura/mapas e HUD HOME vigentes, sem publicar arte ou migrar o rancho. Aprovação visual do mantenedor precede a integração nos demais 11 habitats.
+- **RANCH-VIS-01 / FIELD-05:** Dot prepara concepts privados do Posto e Floresta com linguagem visual Ranger, preservando estrutura/mapas e HUD HOME vigentes, sem publicar arte ou migrar o rancho. Aprovação visual do mantenedor precede a integração nos demais 11 habitats. Entrega final dos dois habitats é uma prévia privada **jogável** com motor de campo, colisões reais, 8 direções, profundidade/oclusão, grama alta, navegação e teste sintético de 500 Pokémon (celular e desktop); concept PNG isolado não equivale à prova de física.
 - **REL-01 / F1/F3:** Dot prototipa rivalidades orgânicas raras em encontros recorrentes coerentes com Natures e vínculos; revisar piso -15 versus limiar -30, preservar vínculos/IDs explícitos, Diário e progresso. Dados sintéticos, sem punições, briga forçada ou novos passeios entre amigos.
 - **INPUT-01 / CON-21:** Dot prototipa adaptador isolado de gamepads Xbox/DualSense/equivalentes; oito direções, deadzone, interação, menus/foco, coexistência teclado/touch, desconexão e QA. Mapeamentos Dojo/Expedições depois.
 
