@@ -103,7 +103,7 @@ html.descanso .diario-btn{display:none!important}
 .diario-date strong{text-align:center}
 .diario-mem .diario-filters{margin:0 -18px;padding:2px 18px;overscroll-behavior-x:contain}
 /* com mouse não dá para arrastar a fila: os filtros quebram linha e ficam todos à vista */
-@media(hover:hover) and (pointer:fine){.diario-mem .diario-filters{flex-wrap:wrap;gap:6px;overflow:visible;margin:0;padding:0}.diario-mem .diario-chip{min-height:36px;padding:0 12px;border-radius:18px}}
+@media(hover:hover) and (pointer:fine){.diario-mem .diario-filters{flex-wrap:wrap;gap:6px 5px;overflow:visible;margin:0;padding:0}.diario-mem .diario-chip{min-height:32px;padding:0 9px;border-radius:16px;font-size:13px}}
 .diario-content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;margin-right:-8px;padding-right:8px;scrollbar-width:thin}
 .diario-section{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:22px}
 .diario-section span,.diario-meta{color:var(--pr-tinta-2);font-weight:500;font-size:13px;line-height:1.3}
