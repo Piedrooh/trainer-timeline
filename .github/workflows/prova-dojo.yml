@@ -5,11 +5,11 @@ jobs:
   prova:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
-    strategy: {fail-fast: false, matrix: {ref: [c10b00b994b36fab63f7968f98ffe72582a5dd24, 9ee23bd], n: [1,2,3,4,5]}}
+    strategy: {fail-fast: false, matrix: {ref: [c10b00b994b36fab63f7968f98ffe72582a5dd24, 9ee23bd], n: [1,2,3,4,5,6,7,8]}}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with: {ref: "${{ matrix.ref == '9ee23bd' && 'duet/pokeranch-ui-onda-d' || matrix.ref }}"}
       - run: |
           npm install --prefix "$RUNNER_TEMP/qa" --no-save --no-package-lock --ignore-scripts playwright@1.56.1 playwright-core@1.56.1 && node "$RUNNER_TEMP/qa/node_modules/playwright/cli.js" install --with-deps chromium
       - run: |
-          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"; for i in 1 2 3 4 5; do VER=1 SO='memória do treino' node tests/open-world/lembra-browser.cjs 2>&1 | grep -v '^ *at ' | sed 's/^/PROVA /'; done
+          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"; for i in 1 2; do VER=1 SO='memória' node tests/open-world/lembra-browser.cjs 2>&1 | grep -v '^ *at ' | sed 's/^/PROVA /'; done
