@@ -20,6 +20,10 @@ O mantenedor andou na R4 e mandou quatro pontos. Os quatro foram refeitos, mais 
 
 Conferência: a ilha inteira vista ampliada 3 vezes, em 16 recortes, mais os pontos mexidos ampliados 4 a 6 vezes. O que apareceu foi consertado. Na comparação com a R4 ainda apareceram três: a base de madeira da estação azulada, capim cortando a perna atrás das copas e a chegada caindo na água ao lado do píer. Os três foram consertados e os testes rodaram de novo.
 
+### R5.1: o treinador sumindo atrás das árvores
+
+Depois de aprovar a R5, o mantenedor viu o treinador invisível atrás de uma palmeira. Os recortes de cobertura levavam junto o chão que aparece entre as folhas. Agora, na ilha toda, areia, capim e sombra no chão não cobrem ninguém: só folha, tronco, prédio e objeto. Troncos de palmeira ficaram inteiros. O desenho do mapa e a malha não mudaram. Atrás de uma copa fechada ele continua sumindo.
+
 ## O que mudou da R3 para a R4
 
 **Correção do registro da R3.** O README e o comentário da R3 diziam que a ilha tinha sido conferida ampliada em dez passadas. Não foi: o mapa inteiro foi visto ampliado uma ou duas vezes, e o resto foi busca automática de defeitos, conferindo só os pontos que ela marcava.
@@ -73,7 +77,7 @@ O mantenedor aprovou a vista geral e recusou o acabamento de perto: recortes suj
 
 | Cena | Medida | Recortes de cobertura | Células abertas | Células com borda recortada |
 |---|---|---|---|---|
-| ilha | 1792 × 1728 | 2945 | 4610 | 1917 |
+| ilha | 1792 × 1728 | 2814 | 4610 | 1917 |
 | estacao | 544 × 288 | 6 | 195 | 104 |
 | toca | 384 × 704 | 3 | 190 | 163 |
 
@@ -114,15 +118,15 @@ Oeste (vila) e leste (fazenda) são as duas subidas. Fora dessas faixas ninguém
 
 - `tests/mundo.test.js` 5/5: validador da FIELD-E com 0 erros nas três cenas e círculo de raio 7; 13 áreas alcançáveis, cada uma com ponto seguro.
 - `tests/campo.test.js` 13/13: os dois percursos do píer ao píer; caminhadas sorteadas; bordas do relevo empurradas pelos quatro lados e diagonais; troncos; portas; saída norte; recuperação; alvos; grama alta; praia até a água; caminho aberto atrás das copas soltas e na frente da sede; chegada em cima do píer.
-- `tests/planos.test.js` 7/7 com a arte privada (sem ela, fica pulado): soma dos planos, nada acompanha o personagem, oclusão em casas, silo, palmeiras, mesa, balcão e paredes, grama alta, pegada só na areia, água rasa com a ondinha.
+- `tests/planos.test.js` 8/8 com a arte privada (sem ela, fica pulado): soma dos planos, nada acompanha o personagem, oclusão em casas, silo, palmeiras, mesa, balcão e paredes, grama alta, pegada só na areia, água rasa com a ondinha, e o quanto do treinador aparece debaixo das palmeiras.
 - Chromium 158, na página montada: os dois percursos completos (1280 × 720 e 390 × 844), recarregar dentro da estação, posição guardada inválida, portas pelo teclado, saída norte pelo menu e encerrar no píer. Nenhum pedido de rede.
 - Desempenho no Chromium, 22 s de percurso em cada tela:
 
 | Tela | CPU | Custo do quadro, mediana / p95 | Quadros por segundo |
 |---|---|---|---|
-| 1280 × 720 | normal | 2,5 / 5,1 ms | 60 |
-| 390 × 844 @3x | 4× mais lenta | 8,4 / 19,0 ms | 54 |
-| 844 × 390 @3x | 4× mais lenta | 7,4 / 16,1 ms | 55 |
+| 1280 × 720 | normal | 2,2 / 4,7 ms | 60 |
+| 390 × 844 @3x | 4× mais lenta | 9,1 / 19,8 ms | 53 |
+| 844 × 390 @3x | 4× mais lenta | 7,7 / 17,9 ms | 54 |
 
 ## Limitações
 

@@ -83,3 +83,13 @@ test('água rasa: metade da perna some e a ondinha fica em volta, metade atrás 
   }
   const {tela} = cena({inicio: {mapId: 'ilha', x: 236, y: 1620}, companheiro: false}); assert.equal(tela.desenha(.016, {zoom: 1, corte: true}).list.find((i) => i.kind === 'actor').cut, 0);
 });
+
+test('chão que aparece entre as folhas não cobre ninguém: debaixo da palmeira só folha e tronco tampam', op, () => {
+  const visto = (x, y) => {
+    const {canvas, tela} = cena({inicio: {mapId: 'ilha', x, y}, companheiro: false}); tela.desenha(.016, {zoom: 1, corte: true}); const a = Uint8Array.from(px(canvas));
+    tela.desenha(0, {zoom: 1, skip: (i) => i.kind === 'actor' || i.kind === 'shade'}); const b = px(canvas); let n = 0;
+    for (let k = 0; k < b.length; k += 4) n += a[k] !== b[k] || a[k + 1] !== b[k + 1] || a[k + 2] !== b[k + 2]; return n;
+  };
+  const livre = visto(400, 1600);
+  for (const [x, y, parte] of [[250, 1490, .75], [240, 1480, .75], [648, 1540, .9], [1150, 1545, .9], [1545, 1490, .7]]) { const v = visto(x, y) / livre; assert.ok(v >= parte, x + ',' + y + ': ' + v.toFixed(2)); }
+});
