@@ -8,7 +8,7 @@ Branch `duet/pokeranch-ui-onda-c`, saída da main. Publicar depende do ok do Bru
 - **Escolhido:** dourado com fio escuro também em quem está com você, nas Expedições e no Mapa.
 - **Beta no computador:** os painéis deixam de ter estilo próprio. A lista de áreas e os comandos ficam em cápsulas, nas mesmas medidas.
 - **Textos:** "Rivalidades" no lugar de "Rivalidades atuais"; sai "Memórias da sua jornada"; a data diz "Hoje" ou "Ontem"; o link do card mostra só o nome do jogo, com o ícone.
-- **Conserto junto:** no Diário, o Pokémon fica centrado pelo corpo. Antes a cabeça de alguns saía cortada.
+- **Conserto junto:** nas miniaturas dos painéis, `encaixaSprite` mede o desenho e o põe inteiro e no meio da caixa. Antes a cabeça de alguns saía cortada.
 - **Não muda:** regras, dados, ordem das ações, Roda, modo jogo, câmera, mapas, sprites e os Trainer Cards. O Menu do rancho do concept fica para quando as telas que ele abre existirem.
 
 Teste: `tests/open-world/paineis-browser.cjs`, em sete tamanhos.

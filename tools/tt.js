@@ -1569,6 +1569,17 @@ function RanchV3(profiles, options) {
   /* DIARY_CORE_END */
 
   /* DIARY_UI_START — opened only on demand; never draws on the map or changes NPC decisions. */
+  /* miniatura dos painéis: mede o desenho no primeiro quadro da folha e o põe inteiro e no meio da caixa. sp = [folha, largura e altura dela, largura e altura do quadro, linha, altura e largura do corpo] */
+  var CORPOS={};
+  function encaixaSprite(f,sp){var k=sp[0]+'|'+sp[5];
+    function poe(c){var s=Math.min(2,42/Math.max(1,c[3]-c[1]),41/Math.max(1,c[2]-c[0]));
+      f.style.width=sp[3]*s+'px';f.style.height=sp[4]*s+'px';f.style.backgroundImage='url('+JSON.stringify(sp[0])+')';f.style.backgroundSize=sp[1]*s+'px '+sp[2]*s+'px';f.style.backgroundPosition='0 '+-sp[5]*s+'px';
+      f.style.setProperty('--dx',(sp[3]-c[0]-c[2])/2*s+'px');f.style.setProperty('--dy',(sp[4]-c[1]-c[3])/2*s+'px');}
+    if(CORPOS[k])return poe(CORPOS[k]);
+    poe([(sp[3]-sp[7])/2,(sp[4]-sp[6])/2,(sp[3]+sp[7])/2,(sp[4]+sp[6])/2]);
+    var im=new Image();im.onload=function(){try{var w=sp[3],h=sp[4],cv=document.createElement('canvas'),g,d,x,y,c=[w,h,0,0];cv.width=w;cv.height=h;g=cv.getContext('2d');g.drawImage(im,0,sp[5],w,h,0,0,w,h);d=g.getImageData(0,0,w,h).data;
+      for(y=0;y<h;y++)for(x=0;x<w;x++)if(d[(y*w+x)*4+3]>100){c[0]=Math.min(c[0],x);c[1]=Math.min(c[1],y);c[2]=Math.max(c[2],x+1);c[3]=Math.max(c[3],y+1);}
+      if(c[2])poe(CORPOS[k]=c);}catch(e){}};im.src=sp[0];}
   /* onde os painéis ficam no computador: dentro do mapa, à direita. No celular o CSS usa a folha de baixo (ou a do lado, deitado) */
   function lugarPainel(d){var r=box.getBoundingClientRect(),H=innerHeight,topo=Math.max(12,Math.min(r.top+12,H-440)),fim=Math.max(r.bottom-12,topo+Math.min(640,H*.6));   /* mapa baixo, como no tablet em pé: a folha passa dele para baixo */
     d.style.setProperty('--painel-topo',Math.round(topo)+'px');d.style.setProperty('--painel-lado',Math.round(Math.max(12,innerWidth-r.right+12))+'px');d.style.setProperty('--painel-baixo',Math.round(Math.max(12,H-fim))+'px');}
@@ -1622,10 +1633,8 @@ function RanchV3(profiles, options) {
       }
       outer.setAttribute('aria-hidden','true');
       if(!sp){outer.textContent=(p&&p.name||'?').slice(0,1);return outer;}
-      var f=el('span','diario-frame'),s=Math.min(2,42/Math.max(1,sp[6]),43/Math.max(1,sp[7]));
-      f.style.width=Math.ceil(sp[3]*s)+'px';f.style.height=Math.ceil(sp[4]*s)+'px';
-      f.style.backgroundImage='url('+JSON.stringify(sp[0])+')';f.style.backgroundSize=(sp[1]*s)+'px '+(sp[2]*s)+'px';f.style.backgroundPosition='0 '+(-sp[5]*s)+'px';
-      if(m&&m.w&&m.w[4]&&m.w[1]===sp[4])f.style.setProperty('--dy',((m.w[4][0]||0)+sp[6]/2-sp[4]/2)*s+'px');   /* centra pelo corpo, e não pela folha: ninguém fica com a cabeça cortada */
+      var f=el('span','diario-frame');
+      encaixaSprite(f,sp);
       outer.appendChild(f);return outer;
     }
     function fmtDate(d){var p=d.split('-').map(Number),v=new Date(p[0],p[1]-1,p[2],12);return v.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:p[0]!==new Date().getFullYear()?'numeric':undefined});}
@@ -1942,8 +1951,7 @@ function RanchV3(profiles, options) {
     /* a pose parada, centrada pelo corpo; quem mora na água usa a folha de terra */
     function retrato(p){var o=el('span','diario-sprite'),m=mon(p[0]);if(m&&m.seco)m=Object.assign({},m,m.seco);var s=m&&(m.i||m.w);
       if(!s||!Array.isArray(m.at)){o.textContent=String(p[1]||'?').slice(0,1);return o;}
-      var f=el('span','diario-frame'),ch=Math.min(s[1],m.ch||s[1]),k=Math.min(2,44/Math.max(1,ch),46/Math.max(1,m.lw||s[0])),pe=s[4]&&s[4][0]||0;
-      f.style.width=s[0]*k+'px';f.style.height=s[1]*k+'px';f.style.backgroundImage='url('+JSON.stringify(m.at[0])+')';f.style.backgroundSize=m.at[1]*k+'px '+m.at[2]*k+'px';f.style.backgroundPosition='0 '+-(s[5]||0)*k+'px';f.style.marginTop=(pe+ch/2-s[1]/2)*k+'px';
+      var f=el('span','diario-frame');encaixaSprite(f,[m.at[0],m.at[1],m.at[2],s[0],s[1],s[5]||0,Math.min(s[1],m.ch||s[1]),m.lw||s[0]]);
       o.appendChild(f);return o;}
     function linha(n){var li=el('li'),a=el('div','diario-art');a.setAttribute('aria-hidden','true');
       if(n.k==='clima'){var c=el('span','quadro-clima'),q=QUADRO_CEL.indexOf(n.a+' '+n.q);if(q>=0){c.style.backgroundImage='url('+JSON.stringify(u+'img/reserva/fx/'+QUADRO_IMG)+')';c.style.backgroundPosition=-56*(q%5)+'px '+-56*Math.floor(q/5)+'px';}a.appendChild(c);}
@@ -2087,9 +2095,8 @@ function RanchV3(profiles, options) {
       companheiro:function(){var m=COMP&&COMP.segue?COMP.m:null;return m?ficha(m):null;},
       moradores:function(){return D.mons.filter(function(m){return !m.npc&&m.id;}).map(ficha);},
       onde:function(r){var s=null;try{s=V3.state(r.m);}catch(e){}return NOMES[s&&s.area||r.m.a]||'Rancho';},
-      retrato:function(r){var m=r.m,o=document.createElement('span'),f=document.createElement('span'),s=Math.min(2,42/(m.ch||24),43/(m.lw||20)),w=m.w;
-        o.className='diario-sprite';o.setAttribute('aria-hidden','true');f.className='diario-frame';f.style.width=w[0]*s+'px';f.style.height=w[1]*s+'px';f.style.backgroundImage='url('+JSON.stringify(m.at[0])+')';
-        f.style.backgroundSize=m.at[1]*s+'px '+m.at[2]*s+'px';f.style.backgroundPosition='0 '+-(w[5]||0)*s+'px';f.style.marginTop=((w[4][0]||0)+(m.ch||24)/2-w[1]/2)*s+'px';o.appendChild(f);return o;},
+      retrato:function(r){var m=r.m,o=document.createElement('span'),f=document.createElement('span'),w=m.w;
+        o.className='diario-sprite';o.setAttribute('aria-hidden','true');f.className='diario-frame';encaixaSprite(f,[m.at[0],m.at[1],m.at[2],w[0],w[1],w[5]||0,m.ch||24,m.lw||20]);o.appendChild(f);return o;},
       desenhaEu:function(g,x,y,raso){var i=pega(retratoTreinador()),c=raso?5:0;if(!i)return;
         g.drawImage(i,0,0,EUF[0],EUF[1]-c,Math.round(x-15),Math.round(y-38)+(c?4:0),30,(EUF[1]-c)*1.25);if(c)onda(g,x,y-6,24,raso);},
       /* a folha de andar que cada um já tem; embaixo da água ela ganha um tom azul. Vale para todo Pokémon com folha */
