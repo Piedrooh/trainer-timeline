@@ -256,3 +256,7 @@ Escopos e pastas separados; resultados de concept/protótipo passam por revisão
 
 ### Diretriz visual permanente — 02/01, 00h51 BRT
 Midas aprovou a **filosofia de design** observada nas referências nativas de Pokémon Ranger: caminhos orgânicos, formas e margens naturais, coesão de uma mesma linguagem gráfica, escala/paleta consistentes, profundidade, materiais e acessos funcionais. Corrigiu explicitamente: **não copiar os mapas nativos; criar mapas próprios do PokéRanch com o mesmo design thinking.** m004_001 e m009_003 são referências privadas e fixtures de física/efeitos, não plantas, arte final ou layouts a publicar. O Posto deve receber primeiro um concept original, espacialmente distinto, com quatro conexões e suas funções próprias. Depois a Floresta e demais habitats. Rejeitados os recortes/colagens da primeira proposta. A bancada técnica privada de chuva, pisadas por material, água, colisão e vegetação continua separada, sem publicação do rancho ou alterações em saves.
+
+
+### CON-22 — Moveset individual editável (pendente)
+Pedido Midas de 02/01, 10h10 BRT: editar até quatro golpes legais de cada Pokémon na ficha individual do Diário de Pokémon, integrar seleção ao Dojo e preservar ajustes por indivíduo/conta após evolução e reabertura. [Briefing e critérios](NEXT-CONCEPTS.md#con-22--moveset-individual-editável-no-diário-de-pokémon). Status: concept a definir; responsável/branch a combinar. Não interfere na revisão visual do Posto ou na atuação atual do Duet; nenhuma implementação, merge ou deploy autorizados por esta anotação.
