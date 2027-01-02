@@ -1,8 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const path=require('node:path'),base=path.resolve(__dirname,'../..'),G=require(base+'/tools/ranch-gamepad.js'),H=G;
-const production=fs.readFileSync(base+'/tools/tt.js','utf8');assert(production.includes(fs.readFileSync(base+'/tools/ranch-gamepad.js','utf8')),'module equals canonical embedded source');
-function patchMovement(source){const i=source.indexOf('  function andaEu(dt){'),j=source.indexOf('  var KEYS=',i),candidate=source.slice(i,j).trim();const v='var gpv=RanchGamepad.direction(TECLA,GPFRAME);vx=gpv.x;vy=gpv.y;',p='(EU.vx||EU.vy||TECLA.l||TECLA.r||TECLA.u||TECLA.d||gpv.x||gpv.y)&&!vaiPraLonge(p)';assert(candidate.includes(v)&&candidate.includes(p));const original=candidate.replace(v,'if(TECLA.l)vx-=1;if(TECLA.r)vx+=1;if(TECLA.u)vy-=1;if(TECLA.d)vy+=1;').replace(p,'(EU.vx||EU.vy||TECLA.l||TECLA.r||TECLA.u||TECLA.d)&&!vaiPraLonge(p)');return {original,candidate};}
+const production=fs.readFileSync(base+'/tools/tt.js','utf8');assert(production.includes(fs.readFileSync(base+'/tools/ranch-gamepad.js','utf8')),'module equals canonical embedded source');assert.equal(fs.readFileSync(base+'/dojo/gamepad.js','utf8'),fs.readFileSync(base+'/tools/ranch-gamepad.js','utf8'),'offline iframe sampler equals canonical source');
+function patchMovement(source){const i=source.indexOf('  function andaEu(dt){'),j=source.indexOf('  var KEYS=',i),candidate=source.slice(i,j).trim();const v='var gpv=RanchGamepad.direction(TECLA,TOR?GPZERO:GPFRAME);vx=gpv.x;vy=gpv.y;',p='(EU.vx||EU.vy||TECLA.l||TECLA.r||TECLA.u||TECLA.d||gpv.x||gpv.y)&&!vaiPraLonge(p)';assert(candidate.includes(v)&&candidate.includes(p));const original=candidate.replace(v,'if(TECLA.l)vx-=1;if(TECLA.r)vx+=1;if(TECLA.u)vy-=1;if(TECLA.d)vy+=1;').replace(p,'(EU.vx||EU.vy||TECLA.l||TECLA.r||TECLA.u||TECLA.d)&&!vaiPraLonge(p)');return {original,candidate};}
 const buttons=(...nums)=>Array.from({length:17},(_,i)=>({pressed:nums.includes(i),value:nums.includes(i)?1:0}));
 const pad=(index=0,id='Xbox Wireless Controller',axes=[0,0],down=[],mapping='standard')=>({index,id,axes,buttons:buttons(...down),mapping,connected:true});
 const c=(opts={})=>({mode:'field',identity:'post',focused:true,...opts});
@@ -198,4 +198,21 @@ test('frame cost independent of population; bounded 4 controller sample workload
  for(let i=0;i<12000;i++)a.sample(pads,c());
  const dt=performance.now()-start;assert.ok(Number.isFinite(dt));
  console.log('12000 polls / 4 synthetic controllers: '+dt.toFixed(1)+' ms; '+(dt/12000).toFixed(4)+' ms/poll. Node only, not browser FPS.');
+});
+
+test('Dojo combat maps four faces, bumpers and menu, movement survives same-frame dash, held inputs never cross layers',()=>{
+ const a=G.createInput(),combat={mode:'combat',identity:'duel',focused:true};
+ neutral(a,combat);let f=sample(a,pad(0,'Xbox Wireless Controller',[1,1],[4]),combat);assert.deepEqual(vec(f),[1,1]);assert.equal(f.command,'dash');
+ assert.equal(sample(a,pad(0,'Xbox Wireless Controller',[1,1],[4]),combat).command,null);
+ for(let i=0;i<4;i++){neutral(a,combat);assert.equal(sample(a,pad(0,'Xbox Wireless Controller',[0,0],[i]),combat).command,'move'+i);assert.equal(sample(a,pad(0,'Xbox Wireless Controller',[0,0],[i]),combat).command,null);}
+ neutral(a,combat);f=sample(a,pad(0,'Xbox Wireless Controller',[0,0],[5]),combat);assert.equal(f.command,'basic');assert(f.basic);assert(sample(a,pad(0,'Xbox Wireless Controller',[0,0],[5]),combat).basic);
+ neutral(a,combat);assert.equal(sample(a,pad(0,'Xbox Wireless Controller',[0,0],[9]),combat).command,'back');
+ const menu={mode:'menu',identity:'finish',focused:true};assert.equal(sample(a,pad(0,'Xbox Wireless Controller',[0,0],[9]),menu).command,null);
+ neutral(a,menu);assert.equal(sample(a,pad(0,'Xbox Wireless Controller',[0,0],[1]),menu).command,'back');
+ assert.equal(sample(a,pad(0,'Xbox Wireless Controller',[0,0],[1]),combat).command,null);
+});
+
+test('spectator mode exposes only edge commands and never a movement vector',()=>{
+ const a=G.createInput(),c={mode:'spectator',identity:'tournament',focused:true};neutral(a,c);
+ for(const [i,k] of [[0,'confirm'],[1,'back'],[2,'move2'],[9,'menu']]){const f=sample(a,pad(0,'Xbox Wireless Controller',[1,1],[i]),c);assert.equal(f.command,k);assert.deepEqual(vec(f),[0,0]);assert.equal(sample(a,pad(0,'Xbox Wireless Controller',[1,1],[i]),c).command,null);neutral(a,c);}
 });

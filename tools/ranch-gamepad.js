@@ -37,7 +37,7 @@
     const hasD=d.some(Boolean);
     // Opposing D-pad directions neutralize each other; never use analog if D-pad held.
     const dir=hasD?{x:Number(d[1])-Number(d[0]),y:Number(d[3])-Number(d[2])}:s.sector===null?ZERO:DIRS[s.sector];
-    const held={confirm:button(p,0),back:button(p,1),menu:button(p,9)};
+    const held={confirm:button(p,0),back:button(p,1),menu:button(p,9),move2:button(p,2),move3:button(p,3),dash:button(p,4),basic:button(p,5)};
     // Re-arm only after all mapped inputs are neutral; using exit threshold is deliberate.
     const neutral=r<exit&&!hasD&&!Object.values(held).some(Boolean);
     return {dir,held,neutral,activity:!neutral&&(!!dir.x||!!dir.y||Object.values(held).some(Boolean))};
@@ -61,7 +61,7 @@
         if(!s){s={id:String(p.id),profile:profile(p),armed:false,stick:false,sector:null,held:{},dir:ZERO};slots.set(index,s);}
         value.set(index,readPad(p,s,enter,exit,hysteresis));
       }
-      const mode=context.mode==='field'||context.mode==='menu'?context.mode:'blocked';
+      const mode=context.mode==='field'||context.mode==='menu'||context.mode==='combat'||context.mode==='spectator'?context.mode:'blocked';
       const blocked=mode==='blocked'||context.hidden===true||context.focused===false||context.nativeActive===true||
         context.cameraBusy===true||context.transition===true||context.editing===true;
       const identity=context.identity??mode;
@@ -85,6 +85,19 @@
       if(owner===null)return result;
       const s=slots.get(owner),v=value.get(owner);if(!s?.armed||!v)return result;
       result.armed=true;
+      if(mode==='combat'){
+        // Face buttons follow standard physical index; bumpers leave face buttons free for moves.
+        const order=[['menu','back'],['dash','dash'],['confirm','move0'],['back','move1'],['move2','move2'],['move3','move3'],['basic','basic']];
+        const edge=order.find(([key])=>v.held[key]&&!s.held[key]);
+        result.command=edge?edge[1]:null;result.basic=!!v.held.basic;
+        s.held=v.held;s.dir=v.dir;
+        if(result.command!=='back'){result.x=v.dir.x;result.y=v.dir.y;}
+        return result;
+      }
+      if(mode==='spectator'){
+        const key=['back','menu','confirm','move2'].find(k=>v.held[k]&&!s.held[k]);
+        result.command=key||null;s.held=v.held;s.dir=v.dir;return result;
+      }
       let command=null;
       if(v.held.back&&!s.held.back)command='back';
       else if(v.held.menu&&!s.held.menu)command='menu';
@@ -117,11 +130,19 @@
     return r.width>0&&r.height>0&&(!style||style.visibility==='visible'&&style.display!=='none');
   }
   function focusables(root,allow){return root?.isConnected?[...root.querySelectorAll(BUTTONS)].filter(e=>visibleButton(e)&&(!allow||allow(e))):[];}
-  function focusAt(root,el){if(root.tagName==='DIALOG'&&el.scrollIntoView)el.scrollIntoView({block:'nearest',inline:'nearest'});el.focus({preventScroll:true});}
+  function focusAt(root,el){if((root.tagName==='DIALOG'||root.classList?.contains('pn'))&&el.scrollIntoView)el.scrollIntoView({block:'nearest',inline:'nearest'});el.focus({preventScroll:true});}
+  function initialFocus(root,list){const prefer=root.classList?.contains('pn')&&root.querySelector('.fs .f,.gr .f,.gt .gp,.bs button');return list.includes(prefer)?prefer:list[0];}
   function select(root,nav,active,allow){
     const list=focusables(root,allow);if(!list.length)return false;
-    if(!list.includes(active)){focusAt(root,list[0]);return true;}
+    if(!list.includes(active)){focusAt(root,initialFocus(root,list));return true;}
     const origin=active.getBoundingClientRect(),ox=origin.x+origin.width/2,oy=origin.y+origin.height/2;
+    // The existing tournament bracket has two distant columns and a central start button.
+    // Down from the final eligible card reaches Start rather than jumping sideways.
+    if(root.classList?.contains('tor-chave')&&active.classList.contains('tc')&&nav.y>0){
+      const below=list.filter(e=>e.classList.contains('tc')).map(e=>({e,r:e.getBoundingClientRect()})).filter(q=>Math.abs(q.r.x-origin.x)<origin.width/2&&q.r.y>origin.y+1).sort((a,b)=>a.r.y-b.r.y);
+      const next=below[0]?.e||list.find(e=>e.classList.contains('tb'));
+      if(next){focusAt(root,next);return true;}
+    }
     const m=Math.hypot(nav.x,nav.y);if(!m)return false;
     let best=null,score=Infinity;
     for(const el of list){
@@ -137,12 +158,15 @@
   function confirm(root,active,allow){
     const list=focusables(root,allow);
     // When focus wasn't established, only establish it; never click the first arbitrary item.
-    if(!list.includes(active)){if(list[0])focusAt(root,list[0]);return false;}
+    if(!list.includes(active)){if(list[0])focusAt(root,initialFocus(root,list));return false;}
     active.click();return true;
   }
   function runCommand(frame,host){
     if(frame.command==='interact'&&host.mode==='field')return host.interact?.();
     if(frame.command==='menu'&&host.mode==='field')return host.openMenu?.();
+    if(frame.command==='back'&&host.mode==='field')return host.back?.();
+    if(host.mode==='spectator'){if(frame.command==='confirm')return host.interact?.();if(frame.command==='back'||frame.command==='menu')return host.back?.();if(frame.command==='move2')return host.skip?.();return false;}
+    if(host.mode==='combat')return host.combatAction?.(frame.command);
     if(host.mode!=='menu'||!host.root?.isConnected)return false;
     if(frame.command==='confirm')return confirm(host.root,host.activeElement,host.allow);
     if(frame.command==='back'||frame.command==='menu')return host.closeMenu?.();
@@ -168,7 +192,7 @@
     listen(window,'gamepaddisconnected',e=>adapter.disconnected(e.gamepad?.index));
     function frame(state,pads){
       const fieldBlocked=state.notReady||state.specialMode||state.unknownPanel||state.paused||(state.panel&&!state.panel.root?.isConnected);
-      let mode=fieldBlocked?'blocked':state.panel?.root?.isConnected?'menu':state.fieldBusy?'blocked':'field';
+      let mode=fieldBlocked?'blocked':state.panel?.root?.isConnected?'menu':state.fieldBusy?'blocked':state.combat?'combat':state.spectator?'spectator':'field';
       const scope=mode==='menu'?state.panel.root:null;
       const focused=document.hasFocus?.()!==false;
       const editable=document.activeElement?.closest?.('input,textarea,select,[contenteditable="true"]');
@@ -177,7 +201,7 @@
       if(lastScope!==scope||lastScene!==state.scene||lastMode!==mode||lastActor!==state.actor){modeToken={};lastScope=scope;lastScene=state.scene;lastMode=mode;lastActor=state.actor;}
       const f=adapter.sample(pads===undefined?readPhysical(navigator):pads,{mode,identity:modeToken,hidden:!!document.hidden,focused,nativeActive,cameraBusy:mode==='field'&&state.cameraBusy,transition:state.transition,editing:!!editable});
       if(f.command||f.nav){
-        runCommand(f,{mode,root:scope,activeElement:document.activeElement,interact:state.interact,openMenu:state.openMenu,closeMenu:state.panel?.close,allow:state.panel?.allow});
+        runCommand(f,{mode,root:scope,activeElement:document.activeElement,interact:state.interact,openMenu:state.openMenu,back:state.back,skip:state.skip,combatAction:state.combatAction,closeMenu:state.panel?.close,allow:state.panel?.allow});
       }
       return f;
     }

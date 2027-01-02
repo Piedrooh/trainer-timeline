@@ -2,7 +2,7 @@
 // Leve: guarda na instalação só o essencial (páginas, estilos, scripts, fontes e ícones).
 // As imagens entram no cache quando a página as usa pela primeira vez e ficam guardadas
 // entre versões (tt-img), em vez de baixar o site inteiro de novo a cada atualização.
-var CACHE='tt-fcddd475cc',IMG='tt-img-1',PMD='tt-pmd-1';
+var CACHE='tt-0666d12b29',IMG='tt-img-1',PMD='tt-pmd-1';
 var FILES=[
 "./",
 "app.js",
@@ -15,6 +15,7 @@ var FILES=[
 "dojo/data.json",
 "dojo/entrada.js",
 "dojo/fx.json",
+"dojo/gamepad.js",
 "dojo/tela.js",
 "dojo/treino-regras.js",
 "equipes.json",
@@ -85,13 +86,13 @@ var FILES=[
 "trainer-sprites.c9952e48.js",
 "tt.1b2152b3.card.js",
 "tt.54854e8e.css",
-"tt.63bc8c82.ranch.js",
 "tt.9fde5927.home.js",
+"tt.ddc682df.ranch.js",
 "ui/pr-icones.css",
 "ui/pr-ui.css",
 "velocidade.json"
 ];
-var MARCAS={"app.js":["f6192425","182c0a3a"],"beta-data.js":["45c2322d","e6d25491"],"beta-ranch-ui.css":["4ec1a1e9","8756d322"],"dojo/entrada.js":["294d69e3","d874514e"],"dojo/tela.js":["80282d0b","90fe7a64"],"dojo/treino-regras.js":["79bb4a0d","f01435f0"],"expedicoes/expedicoes.css":["d685bbfe","29dcb681"],"expedicoes/expedicoes.js":["54dcaf67","cbe96481"],"expedicoes/explorar.css":["a8034ca2","22fee7dd"],"expedicoes/explorar.js":["e1a3bf02","e218ba90"],"fb.js":["e88ccb4d","cbc5d54c"],"ficha/ficha.css":["dab40525","7445abaf"],"ficha/ficha.js":["461b5c01","766f4c65"],"fit.js":["e158dc1a","e9f50964"],"jornada.css":["7faac934","5df06b1a"],"mapa-reserva/mapa.css":["cf1b77fa","37dd5e26"],"mapa-reserva/mapa.js":["3d219a68","0e2be5cd"],"ui/pr-icones.css":["f5209bf1","6b10ab14"],"ui/pr-ui.css":["358671b3","251fa532"]};
+var MARCAS={"app.js":["f6192425","182c0a3a"],"beta-data.js":["45c2322d","e6d25491"],"beta-ranch-ui.css":["4ec1a1e9","8756d322"],"dojo/entrada.js":["294d69e3","d874514e"],"dojo/gamepad.js":["3ce581d1","d54f26ae"],"dojo/tela.js":["606978c0","2d397a42"],"dojo/treino-regras.js":["79bb4a0d","f01435f0"],"expedicoes/expedicoes.css":["d685bbfe","29dcb681"],"expedicoes/expedicoes.js":["54dcaf67","cbe96481"],"expedicoes/explorar.css":["a8034ca2","22fee7dd"],"expedicoes/explorar.js":["e1a3bf02","e218ba90"],"fb.js":["e88ccb4d","cbc5d54c"],"ficha/ficha.css":["dab40525","7445abaf"],"ficha/ficha.js":["461b5c01","766f4c65"],"fit.js":["e158dc1a","e9f50964"],"jornada.css":["7faac934","5df06b1a"],"mapa-reserva/mapa.css":["cf1b77fa","37dd5e26"],"mapa-reserva/mapa.js":["3d219a68","0e2be5cd"],"ui/pr-icones.css":["f5209bf1","6b10ab14"],"ui/pr-ui.css":["358671b3","251fa532"]};
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){
     // Prioritize app shell, then download the remaining offline pages in small batches.
