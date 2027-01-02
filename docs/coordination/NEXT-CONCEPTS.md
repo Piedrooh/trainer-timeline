@@ -234,3 +234,13 @@ Midas pediu reiniciar o concept de Expedições: rancho cozy como base, destinos
 
 ### 02/01 — Revisão de vida autônoma e relações (F1/F6)
 Midas observou ausência de novas rivalidades e passeios em 01/01. Auditoria da main confirmou: simulação pausa em aba oculta/fechada; retorno offline apenas recupera atributos, sem simular viagens; visita autônoma no diário só entra na primeira visita por habitat e passeio com treinador exige caminhar juntos. Encontros espontâneos têm piso de laço -15, enquanto rivalidade dinâmica exige -30, alcançável principalmente via Dojo/treino. Revisar como concept independente (raridade, progressão orgânica, limite e deduplicação da simulação entre sessões, histórico/múltiplos dispositivos, sem grind ou punição pela ausência). Nenhuma alteração de regras aprovada implicitamente. Hotfix do retorno noturno permanece isolado no PR #5.
+
+
+### CON-22 — Moveset individual editável no Diário de Pokémon
+
+- **Objetivo (pedido Midas, 02/01 10h10 BRT):** escolher e alterar os golpes equipados de cada Pokémon na própria ficha do Diário, em experiência semelhante à dos jogos Pokémon.
+- **Experiência proposta:** até quatro slots ordenados, com nome, tipo, categoria, potência, precisão/PP quando pertinentes e explicação de disponibilidade; trocar/remover/reordenar golpes, confirmar ou cancelar; interface HOME e suporte teclado/touch/controle. Pokémon com menos de quatro golpes válidos mantêm apenas os que podem usar.
+- **Dados:** ID persistente por indivíduo e conta, não por espécie; usar dados reais de learnset por espécie/forma e política explícita de geração/formato, sem conceder movimentos ilegais. Reusar compêndio existente; auditar quais golpes têm execução/animação suportadas no Dojo. Não oferecer golpe inexequível como opção de combate. Manter moveset padrão atual no caso de saves anteriores, sem perda de progresso; validar quando evolui/muda de forma e conservar escolhas elegíveis.
+- **Integração proposta:** Dojo de ação e torneio atual leem a mesma seleção; futuros modos clássicos/dungeons/raids podem usar o contrato conforme regras de cada formato. Não alterar automaticamente talentos utilitários de campo (CON-01), Nature, rotinas nem regras de balanceamento. Dependências CON-09, CON-16 e CON-20 conforme modalidade.
+- **Aceitação:** teste de dois Pokémon da mesma espécie com movesets distintos, Magikarp/Ditto e formas especiais, troca/reordenação, persistência após recarregar e evolução, isolamento entre contas, compatibilidade com controles, todos os 900+ Pokémon e regressão de Dojo. Usar dados sintéticos; sem mexer em produção antes de aprovação.
+- **Status:** registrado no roadmap, concept a definir, não atribuído nem autorizado a implementar/publicar ainda.
