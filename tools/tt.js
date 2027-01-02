@@ -1616,8 +1616,8 @@ function RanchV3(profiles, options) {
     function person(m){return diarioStore.identity(m);}
     function sprite(p,m){
       var outer=el('span','diario-sprite'),sp=p&&p.sprite;
-      if(!sp&&m&&Array.isArray(m.at)&&Array.isArray(m.w)&&typeof m.at[0]==='string'&&/^blob:/.test(m.at[0])){
-        // Current dynamically generated sheets are valid only in this session.
+      if(!sp&&m&&Array.isArray(m.at)&&Array.isArray(m.w)&&typeof m.at[0]==='string'){
+        // Sem folha guardada na lembrança (ou gerada só nesta sessão, blob:): vale a de quem mora no rancho hoje, que é da mesma espécie.
         sp=[m.at[0],m.at[1],m.at[2],m.w[0],m.w[1],m.w[5]||0,m.ch||m.w[1],m.lw||m.w[0]];
       }
       outer.setAttribute('aria-hidden','true');

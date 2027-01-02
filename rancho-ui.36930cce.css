@@ -241,7 +241,7 @@ html.modo-jogo .mj-topo .install{position:static;flex:none;min-height:44px;margi
 html.modo-jogo .mj-folha .areas{position:static;max-height:none}
 html.modo-jogo .mj-folha .titulo-areas{display:flex;height:auto;min-height:44px}
 html.modo-jogo .mj-folha .titulo-areas small{margin:0}
-.titulo-areas .mj-mapa{margin-left:auto}.mj-mapa .pr-i{width:18px;height:18px;margin-left:-4px}
+.titulo-areas .mj-mapa{margin-left:auto}.titulo-areas small,.mj-mapa{white-space:nowrap}@media(max-width:359px){.mj-folha .titulo-areas small{display:none}}.mj-mapa .pr-i{width:18px;height:18px;margin-left:-4px}
 html.modo-jogo .mj-folha .mais{display:none}
 html.modo-jogo .mj-folha .areas .irs{position:static;display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:none;margin:0;padding:8px 4px 12px;overflow:visible}
 html.modo-jogo .mj-folha .irs .ir{width:100%;height:48px;min-width:0}
