@@ -311,7 +311,7 @@
     state.listY=Math.round(window.scrollY);
     $('catalog-screen').hidden=true; $('editor-screen').hidden=false; $('app-main').classList.add('is-editor');
     text('editor-heading',saved?'Editar card':'Criar card');
-    text('selected-game-name','Pokémon '+game.title+' · '+game.region);
+    text('selected-game-name',game.title+' · '+game.region);
     text('theme-badge',game.title); image($('selected-cover'),safeAsset(game.art)||safeAsset(game.cover),'Arte de Pokémon '+game.title);
     $('trainer-name').value=clean(state.draft.trainerName);
     $('trainer-id').value=clean(state.draft.trainerId);
