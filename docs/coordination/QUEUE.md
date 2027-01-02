@@ -277,3 +277,6 @@ Midas testou o controle real em 02/01 e apontou dificuldade para selecionar aç�
 
 ### CON-25 — Ride e Fly em expedições (pendente)
 Solicitado por Midas em 02/01/2027, 13h17 BRT. Montaria e voo com Pokémon compatíveis exclusivamente em expedições; definir controles, física, animações, áreas de acesso e transições seguras. [Briefing](NEXT-CONCEPTS.md#con-25--ride-e-fly-exclusivos-das-expedições). Dependências CON-07/18/23; responsável e branch a definir, sem modificar habitats, UI ou produção agora.
+
+### CON-26 — Pesca e bicicleta (pendente)
+Pedido de Midas em 02/01, 13h19 BRT: pesca e avaliação do caso de uso da bicicleta. [Briefing](NEXT-CONCEPTS.md#con-26--pesca-e-bicicleta) registra atividade opcional e análise de mobilidade distinta de Ride/Fly. Responsável, escopo exato e branch a definir; sem implementação automática.
