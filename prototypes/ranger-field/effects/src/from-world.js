@@ -2,9 +2,10 @@
 import {need} from './check.js';
 import {BANDS} from './order.js';
 
-/** `terrain` do mundo. A velocidade fica de fora de propósito. Água funda cobre o corpo; qualquer outra linha d'água, a perna. */
-export function rulesFromWorld(world) {
-  return Object.fromEntries(Object.entries(world.terrain).map(([name, t]) => [name, {
+/** `terrain` do mundo. A velocidade fica de fora de propósito. Água funda cobre o corpo; qualquer outra linha d'água, a perna.
+    @param grass  {material: {tuft, height}}: nesses, a grama alta medida no Almia, no lugar da moita presa ao pé */
+export function rulesFromWorld(world, {grass = {}} = {}) {
+  return Object.fromEntries(Object.entries(world.terrain).map(([name, t]) => [name, Object.hasOwn(grass, name) ? {cover: 'grass', ...grass[name], ...(t.stepEffect ? {stepEffect: t.stepEffect} : {})} : {
     cover: t.cover, ...(t.coverEffect ? {coverEffect: t.coverEffect} : {}), ...(t.stepEffect ? {stepEffect: t.stepEffect} : {}),
     ...(t.cover === 'waterline' ? {submerge: name === 'deepWater' ? 'body' : 'legs'} : {}),
   }]));

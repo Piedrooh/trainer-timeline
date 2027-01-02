@@ -19,7 +19,7 @@ const show = (v) => (typeof v === 'number' || v === undefined ? String(v) : JSON
 const pos = (v) => int(v) && v > 0, nat = (v) => int(v) && v >= 0;
 const MAX = 32768;
 
-export const COVERS = Object.freeze(['none', 'strips', 'foot-effect', 'waterline']);
+export const COVERS = Object.freeze(['none', 'strips', 'foot-effect', 'grass', 'waterline']);
 
 /** Medidas das peças de efeito na imagem. Nenhum pixel é lido aqui. */
 export function checkCatalog(c) {
@@ -37,6 +37,12 @@ export function checkCatalog(c) {
       need(!k || s.h - s.base > e.sizes[k - 1].h - e.sizes[k - 1].base, 'bad-cover', where + ': do mais baixo para o mais alto');
     }
   }
+  need(c.tufts === undefined || obj(c.tufts), 'bad-catalog', 'tufts');
+  for (const [n, e] of Object.entries(c.tufts || {})) {
+    need(obj(e) && pos(e.frames) && num(e.frameMs) && e.frameMs > 0 && pos(e.h) && pos(e.cut) && pos(e.rise) && e.cut < e.rise && e.rise - e.cut < e.h, 'bad-tuft', n + ': frames, frameMs, h, rise e cut');
+    need(Array.isArray(e.pieces) && e.pieces.length > 0 && e.pieces.every((p) => obj(p) && pos(p.w)), 'bad-tuft', n + ': pieces');
+    for (const p of e.pieces) inside(p.x, p.y, e.frames * p.w, e.h, n + ' de ' + p.w + ' px');
+  }
   for (const [n, e] of Object.entries(c.steps)) {
     need(obj(e) && pos(e.w) && pos(e.h) && pos(e.frames) && num(e.frameMs) && e.frameMs > 0, 'bad-step', n);
     need(Array.isArray(e.anchor) && e.anchor.length === 2 && e.anchor.every(nat) && e.anchor[0] <= e.w && e.anchor[1] <= e.h, 'bad-step', n + ': anchor');
@@ -52,6 +58,8 @@ export function checkRules(rules, catalog) {
     need(obj(r) && COVERS.includes(r.cover), 'bad-rules', m + ': cover ' + show(r && r.cover));
     need((r.cover === 'foot-effect') === (r.coverEffect !== undefined), 'bad-rules', m + ': coverEffect anda junto com foot-effect');
     if (r.coverEffect !== undefined) need(has(catalog.covers, r.coverEffect), 'unknown-effect', m + ': ' + show(r.coverEffect));
+    need((r.cover === 'grass') === (r.tuft !== undefined) && (r.cover === 'grass') === (r.height !== undefined), 'bad-rules', m + ': tuft e height andam junto com grass');
+    if (r.cover === 'grass') { need(has(catalog.tufts, r.tuft), 'unknown-effect', m + ': ' + show(r.tuft)); need(pos(r.height) && r.height <= 255, 'bad-rules', m + ': height ' + show(r.height)); }
     need((r.cover === 'waterline') === (r.submerge !== undefined), 'bad-rules', m + ': submerge anda junto com waterline');
     if (r.submerge !== undefined) need(r.submerge === 'legs' || r.submerge === 'body', 'bad-rules', m + ': submerge ' + show(r.submerge));
     if (r.stepEffect !== undefined) need(has(catalog.steps, r.stepEffect), 'unknown-effect', m + ': ' + show(r.stepEffect));
@@ -66,6 +74,7 @@ export function checkProfiles(profiles) {
     need(obj(p) && pos(p.footWidth) && p.footWidth <= 512, 'bad-profile', n + ': footWidth ' + show(p && p.footWidth));
     need(pos(p.leg) && pos(p.body) && p.body >= p.leg, 'bad-profile', n + ': leg e body');
     need(pos(p.coverMax) && p.coverMax <= p.body, 'bad-profile', n + ': coverMax ' + show(p.coverMax) + ' não pode passar de body');
+    for (const k of ['shoulder', 'width']) need(p[k] === undefined || (pos(p[k]) && p[k] <= 512), 'bad-profile', n + ': ' + k + ' ' + show(p[k]));
     need(num(p.cycle) && p.cycle >= 2, 'bad-profile', n + ': cycle ' + show(p.cycle));
     need(Array.isArray(p.footfalls) && p.footfalls.length > 0 && p.footfalls.every((f, k) => num(f) && f >= 0 && f < 1 && (!k || f > p.footfalls[k - 1])), 'bad-profile', n + ': footfalls');
     need(num(p.spread) && p.spread >= 0 && p.spread <= 256, 'bad-profile', n + ': spread ' + show(p.spread));
@@ -103,7 +112,7 @@ export function checkExclusive(map, rules) {
     l.rows.forEach((row, cy) => [...row].forEach((ch, cx) => {
       if (ch === '.') return;
       const name = rows && rows[cy] && m.legend[rows[cy][cx]];
-      need(!(has(rules, name) && rules[name].cover === 'foot-effect'), 'double-cover', l.id + ' (célula ' + cx + ',' + cy + '): folha pintada onde ' + name + ' já liga o efeito no pé');
+      need(!(has(rules, name) && ['foot-effect', 'grass'].includes(rules[name].cover)), 'double-cover', l.id + ' (célula ' + cx + ',' + cy + '): folha pintada onde ' + name + ' já cobre o corpo');
     }));
   }
   return map;

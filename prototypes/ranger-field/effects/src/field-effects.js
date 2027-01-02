@@ -64,16 +64,21 @@ export function createFieldEffects({catalog, rules, profiles, shade = DEFAULT_SH
     /* moita presa ao pé: só enquanto as três condições valem neste quadro */
     const on = contact && r.cover === 'foot-effect' && p.accepts.cover;
     const travel = on ? (same && old.on === r.coverEffect ? old.travel + walked : 0) : 0;
+    const grass = contact && r.cover === 'grass' && p.accepts.cover;
     let cover = null;
     if (on) {
       const e = catalog.covers[r.coverEffect], x = Math.round(a.x), y = Math.round(a.y), frame = Math.floor(travel / e.pace) % e.frames;
       const q = coverBlits(e, p, frame), put = (b) => ({sx: b.sx, sy: b.sy, w: b.w, h: b.h, dx: b.dx + x, dy: b.dy + y, sheet: 'effects', tint});
       cover = {kind: 'foot-effect', effect: r.coverEffect, frame, back: q.back.map(put), front: q.front.map(put), bounds: {x: q.bounds.x + x, y: q.bounds.y + y, w: q.bounds.w, h: q.bounds.h}};
+    } else if (grass) {
+      /* quadro do tufo pelo relógio, contado de quando entrou: foi assim que os quadros bateram com a referência */
+      const e = catalog.tufts[r.tuft], since = same && old.grass === r.tuft ? old.since : time;
+      cover = {kind: 'grass', tuft: e, frame: Math.floor((time - since) / e.frameMs) % e.frames, reach: Math.min(r.height, p.shoulder || p.body), width: p.width || p.footWidth, since};
     } else if (target) cover = {kind: 'waterline', cut};
     else if (r.cover === 'strips' && contact && p.accepts.cover) cover = {kind: 'strips'};
 
     const cycle = a.phase !== undefined ? wrap(a.phase) : wrap(from + advance);
-    states.set(a.id, {x: a.x, y: a.y, profile: a.profile, contact, cycle, phased: a.phase !== undefined, fill, on: on ? r.coverEffect : null, travel});
+    states.set(a.id, {x: a.x, y: a.y, profile: a.profile, contact, cycle, phased: a.phase !== undefined, fill, on: on ? r.coverEffect : null, travel, grass: grass ? r.tuft : null, since: grass ? cover.since : 0});
     return Object.freeze({id: a.id, level: a.level, contact, cover, tint, phase: cycle, walked, dry: !p.accepts.water, pose: Object.freeze({x: Math.round(a.x), y: Math.round(a.y), level: a.level, jump: a.jump})});
   }
 

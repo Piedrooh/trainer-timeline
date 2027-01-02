@@ -5,11 +5,11 @@
 import fs from 'node:fs';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
-import {rules, openField} from './campo.js';
-import {catalog} from './atlas-sintetico.js';
+import {grassRules, rules, openField} from './campo.js';
 import {profiles, seeded} from './apoio.js';
 
-const {chromium} = createRequire(import.meta.url)(process.env.PLAYWRIGHT), F = await openField(), {who, map, atlas} = F;
+const GRASS = process.argv.includes('--grama');   /* com --grama, a grama alta do Almia (R2); sem ele, a moita presa ao pé (R1) */
+const {chromium} = createRequire(import.meta.url)(process.env.PLAYWRIGHT), F = await openField({grass: GRASS}), {who, map, atlas, catalog} = F;
 const scenes = [];
 /* cada cena é uma sequência curta; compara o último quadro */
 const walk = (name, view, n, make) => scenes.push({name, view, frames: Array.from({length: n}, (_, k) => { const actors = make(k); return {time: k * 16, state: F.state(actors, view.camera), input: F.input(actors, k * 16), actors}; })});
@@ -32,7 +32,7 @@ await page.evaluate(async ({catalog, rules, profiles, map, atlas, fx, w, h}) => 
   const A = await import('/a/index.js'), E = await import('/f/index.js'), image = new Image(); image.src = '/a/assets/atlas.png'; await image.decode();
   const canvasOf = (w, h) => Object.assign(document.createElement('canvas'), {width: w, height: h}), effectsImage = canvasOf(w, h); effectsImage.getContext('2d').putImageData(new ImageData(Uint8ClampedArray.from(atob(fx), (c) => c.charCodeAt(0)), w, h), 0, 0);
   window.open2 = (view) => { const canvas = canvasOf(view.w, view.h), r = A.createFieldRenderer({canvas, map, atlas, image}), e = E.createFieldEffects({catalog, rules, profiles}), bridge = E.createRenderBridge({effects: e, map, image, effectsImage, createCanvas: canvasOf}); return {canvas, step: (f, plain) => r.render(f.state, {time: f.time, extra: plain ? null : bridge.frame(e.update(f.input))})}; };
-}, {catalog, rules, profiles, map, atlas, fx: Buffer.from(F.fxImage.data.buffer).toString('base64'), w: catalog.width, h: catalog.height});
+}, {catalog, rules: GRASS ? grassRules : rules, profiles, map, atlas, fx: Buffer.from(F.fxImage.data.buffer).toString('base64'), w: catalog.width, h: catalog.height});
 
 let bad = 0, pixels = 0, near = 0;
 for (const s of scenes) {
@@ -42,11 +42,11 @@ for (const s of scenes) {
   pixels += soft.length / 4; if (diff) { bad++; console.log('DIFERENTE', s.name, diff); }
 }
 console.log(`${scenes.length} cenas, ${pixels} pixels, ${near} a 1 tom de distância, ${bad} cenas com diferença maior, Chromium ${b.version()}`);
-for (const total of [100, 500]) {
-  const r = seeded(total), crowd = Array.from({length: total}, () => [40 + r() * 400, 30 + r() * 270, r() * 2 - 1, r() * 2 - 1]);
+for (const [total, packed] of [[100, false], [500, false], [500, true]]) {
+  const r = seeded(total), crowd = Array.from({length: total}, () => (packed ? [50 + r() * 80, 190 + r() * 60, 0, 0] : [40 + r() * 400, 30 + r() * 270, r() * 2 - 1, r() * 2 - 1]));
   const frames = Array.from({length: 90}, (_, k) => { const a = crowd.map(([x, y, u, v], n) => who('p' + n, Math.min(460, Math.max(20, x + u * k)), Math.min(310, Math.max(24, y + v * k)), {profile: ['pessoa', 'pequeno', 'grande'][n % 3], direction: n % 8, shaded: n % 5 === 0})); return {time: k * 16, state: F.state(a, {x: 0, y: 0, zoom: 2}), input: F.input(a, k * 16)}; });
   const ms = await page.evaluate((frames) => [true, false].map((plain) => { const t = open2({w: 960, h: 640}), out = []; for (const f of frames) { const t0 = performance.now(); t.step(f, plain); t.canvas.getContext('2d').getImageData(0, 0, 1, 1); out.push(performance.now() - t0); } return out.slice(20).sort((a, b) => a - b); }), frames);
   const say = (q) => `${q[35].toFixed(1)} / ${q[66].toFixed(1)}`;
-  console.log(`${total} atores, 960 x 640 em 2x, quadro inteiro (ms, mediana / p95): FIELD-A sozinha ${say(ms[0])}, com efeitos ${say(ms[1])} (sem janela e sem placa de vídeo)`);
+  console.log(`${total} atores${packed ? ' todos na grama' : ''}, 960 x 640 em 2x, quadro inteiro (ms, mediana / p95): FIELD-A sozinha ${say(ms[0])}, com efeitos ${say(ms[1])} (sem janela e sem placa de vídeo)`);
 }
 if (errors.length) console.log('erros na página:', errors); await b.close(); process.exit(bad || errors.length ? 1 : 0);
