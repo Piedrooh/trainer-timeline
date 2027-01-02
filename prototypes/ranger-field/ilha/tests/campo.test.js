@@ -107,7 +107,7 @@ test('alvos: cada um responde de perto e calado de longe', () => {
 
 test('a grama alta vale só nas células pintadas e deixa o passo um pouco mais lento', () => {
   const m = mapa('ilha'), g = []; m.grids.material.forEach((l, y) => [...l].forEach((c, x) => c === 'g' && g.push([x, y])));
-  assert.equal(g.length, 64);
+  assert.equal(g.length, 66);
   const [x, y] = g.find(([a, b]) => m.grids.material[b][a + 1] === 'g' && m.grids.collision[b][a] === '.' && m.grids.collision[b][a + 1] === '.');
   const c = novo({inicio: {mapId: 'ilha', x: x * 16 + 4, y: y * 16 + 10}, companheiro: false}); assert.equal(c.vista().actor.material, 'tallGrass');
   const x0 = c.vista().actor.x; for (let t = 0; t < 10; t++) c.anda(1 / 60, 1, 0);

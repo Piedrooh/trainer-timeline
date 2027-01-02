@@ -1,25 +1,34 @@
-# EXP-MAP-01: Ilha das Marés jogável (R3)
+# EXP-MAP-01: Ilha das Marés jogável (R4)
 
 Liga o layout R9 aprovado ao motor de campo: ilha, estação de pesquisa e toca. Só código, medidas e malha. **Nenhum pixel está aqui**: a arte, os GIFs e a prévia jogável ficam no pacote privado do mantenedor. Não toca em `main`, beta, contas, saves, Firebase nem nos 13 habitats do rancho.
 
 Base: `c10b00b994b36fab63f7968f98ffe72582a5dd24`. Layout aprovado: `8970ee4364345b49800a677061b7e39d9d0e94a2`.
 
+## O que mudou da R3 para a R4
+
+**Correção do registro da R3.** O README e o comentário da R3 diziam que a ilha tinha sido conferida ampliada em dez passadas. Não foi: o mapa inteiro foi visto ampliado uma ou duas vezes, e o resto foi busca automática de defeitos, conferindo só os pontos que ela marcava.
+
+**Matas refeitas.** As copas soltas coladas na R3 saíram da ilha toda. As árvores agora são as da amostra, inteiras, com copas, galhos e tronco, sobre chão de mata da mesma origem e ordenadas pelo pé. Mudaram a coluna central, a mata do noroeste do celeiro, o canto do silo e o da sede, a borda do nordeste e a faixa de palmeiras do sul.
+
+**Revisão de verdade.** Dez passadas completas, cada uma com 100% do mapa visto em recortes ampliados 4 vezes (16 a 25 por passada), mais uma na versão montada. Três foram do autor (1, 5 e 10) e sete de revisores separados, também agentes, como a da versão montada. O que apareceu foi consertado entre uma passada e outra. O registro e os recortes ficam no pacote privado. O que as passadas acharam:
+
+- **1 a 4:** palmeiras sem copa ou sem tronco no sul, árvore tapando a porta da sede, retângulos no chão, bico na linha d'água.
+- **5 a 7:** tocos, plantas cortadas em linha reta, tronco fatiado, areia reta na frente do celeiro.
+- **8 e 9:** plantas em cima de pedra, canto reto do barranco, emendas entre a praia, o píer e o celeiro.
+- **10:** quatro pontos pequenos.
+- **Conferência final:** dois pontos visíveis, uma copa cortada pelo silo e uma planta cortada. Os dois foram consertados e conferidos um a um.
+
+Ficaram alguns detalhes que só aparecem ampliados: retas curtas na areia perto do anel, degraus leves na areia molhada e um tronco sem raiz dentro da mata. Repetição e espelho entre áreas distantes fazem parte do desenho aprovado e não mudaram.
+
+**Malha, cobertura e troncos** medidos de novo. Os testes acharam, e foram corrigidos, um bloqueio entre o celeiro e o silo e outro na saída norte aberta. Os recortes de cobertura largos e quase vazios, que derrubavam o jogo para 39 quadros por segundo, foram divididos em peças de até 150 px.
+
+**Depois das passadas**, a mata ao lado do celeiro foi refeita mais uma vez, porque as duas árvores ainda estavam com tronco cortado. Esse trecho foi conferido sozinho, ampliado 6 vezes.
+
+Layout, áreas, prédios, interiores, passagens e motor não mudaram.
+
 ## O que mudou da R2 para a R3
 
-O mantenedor pediu a revisão do mapa inteiro. A ilha foi conferida ampliada 4 vezes ou mais, em dez passadas, uma por tipo de defeito. O que cada uma achou foi refeito:
-
-1. **Emendas do chão:** degraus retos entre trechos, no campo e ao lado do celeiro.
-2. **Recortes:** copas e plantas cortadas em linha reta, trocadas por árvores e plantas inteiras.
-3. **Palmeiras:** copas sem tronco e troncos sem copa na faixa do sul, e um trecho espelhado atrás do píer. Agora são palmeiras inteiras, com a copa do plano da frente da amostra.
-4. **Sombras:** a do silo acompanha o contorno dele e não escurece a planta ao lado.
-5. **Pixels soltos:** halo claro em volta da cerca, nas folhas e em três marcas no chão.
-6. **Falésia e barrancos:** borda de capim refeita com a rocha inteira por baixo.
-7. **Prédios e objetos:** uma lasca de folha no recorte do toco oco.
-8. **Praia e mar:** uma sombra cortada na areia, ao lado do píer.
-9. **Paredes invisíveis:** chão aberto que estava bloqueado entre as palmeiras do sudeste, atrás da estação e ao lado do toco oco.
-10. **Percurso:** os dois roteiros completos no navegador, depois da última mudança.
-
-Ficou como está: manchas quadradas pequenas, de uma cor só, que já vêm assim nos mapas de referência. Layout, áreas, prédios, interiores, passagens e motor não mudaram.
+Emendas do chão, sombra do silo, halo da cerca, borda de capim da falésia, lasca de folha no toco oco e paredes invisíveis no sudeste, atrás da estação e ao lado do toco. As copas coladas nesta entrega foram refeitas na R4.
 
 ## O que mudou da R1 para a R2
 
@@ -48,7 +57,7 @@ O mantenedor aprovou a vista geral e recusou o acabamento de perto: recortes suj
 
 | Cena | Medida | Recortes de cobertura | Células abertas | Células com borda recortada |
 |---|---|---|---|---|
-| ilha | 1792 × 1728 | 2222 | 4389 | 1959 |
+| ilha | 1792 × 1728 | 2846 | 4329 | 1948 |
 | estacao | 544 × 288 | 6 | 195 | 104 |
 | toca | 384 × 704 | 3 | 190 | 163 |
 
@@ -95,14 +104,14 @@ Oeste (vila) e leste (fazenda) são as duas subidas. Fora dessas faixas ninguém
 
 | Tela | CPU | Custo do quadro, mediana / p95 | Quadros por segundo |
 |---|---|---|---|
-| 1280 × 720 | normal | 1,2 / 1,8 ms | 59 |
-| 390 × 844 @3x | 4× mais lenta | 4,5 / 10,3 ms | 58 |
-| 844 × 390 @3x | 4× mais lenta | 5,0 / 10,1 ms | 58 |
+| 1280 × 720 | normal | 2,2 / 4,3 ms | 60 |
+| 390 × 844 @3x | 4× mais lenta | 8,1 / 18,6 ms | 54 |
+| 844 × 390 @3x | 4× mais lenta | 7,1 / 15,6 ms | 55 |
 
 ## Limitações
 
 - Não testado em celular de verdade, nem em Safari ou Firefox.
-- As 10 moitas de grama alta (64 células; algumas andaram poucas células na R2) são acréscimo ao layout R9, aprovado pelo mantenedor em 2 de janeiro de 2027.
+- As 10 moitas de grama alta (66 células; algumas andaram poucas células na R2 e na R4) são acréscimo ao layout R9, aprovado pelo mantenedor em 2 de janeiro de 2027.
 - Samambaias e pedrinhas de até 12 px contam como chão e são atravessadas; as pedras maiores são sólidas.
 - Os andares são lógicos. O relevo já está pintado na arte, então o desenho usa altura 0; `rise` 1 e 2 nos mapas existe só porque o formato da FIELD-E exige valores crescentes.
 - Duas células diagonais, (17, 48) na ilha e (10, 34) na toca, foram abertas para a rota automática, que anda por células.
