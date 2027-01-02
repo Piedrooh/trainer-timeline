@@ -71,6 +71,12 @@ jobs:
         run: |
           export NODE_PATH="$RUNNER_TEMP/pokeranch-qa/node_modules"
           node tests/open-world/browser.cjs
+      - name: Verify natural and pre-existing rivalries in Chromium
+        if: ${{ !cancelled() }}
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pokeranch-qa/node_modules"
+          node tests/open-world/rivalries-browser.cjs
+          MOBILE=1 node tests/open-world/rivalries-browser.cjs
       - name: Reduced motion, update notice, backup, touch areas and sound
         if: ${{ !cancelled() }}
         run: |

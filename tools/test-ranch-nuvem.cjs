@@ -48,4 +48,16 @@ assert.equal(JSON.stringify([celular,pc]),guarda,'as entradas não mudam');
  assert.notEqual(N.marca(celular,'solana'),m);}
 { // nada daqui falta na conta: vale a conta, e fica daqui só o momento
  const j=J(N.acata(celular,pc)),a=j['pokeranch-v3'].residents.a;assert.equal(a.plays,celular['pokeranch-v3'].residents.a.plays);assert.equal(a.mood,pc['pokeranch-v3'].residents.a.mood);assert.equal(j['pokeranch-v3'].follow,pc['pokeranch-v3'].follow||'');assert.deepEqual(j['pokeranch-diario-v2'],J(celular)['pokeranch-diario-v2']);}
-console.log('OK: dois aparelhos se juntam sem perder amizade, lutas, lembranças, favoritas, descobertas nem visitas, nos dois sentidos.');
+{ // A origem natural do laço não soma evidência entre aparelhos nem volta após reconciliação.
+ const k='a|b',v=celular['pokeranch-v3'],entry=(value,last,extra={})=>({a:'a',b:'b',value,last,meetings:7,...extra}),wr=b=>({'pokeranch-v3':{...v,bonds:{[k]:b}}}),merge=(a,b)=>J(N.junta(wr(a),wr(b)))['pokeranch-v3'].bonds[k];
+ const natural=entry(-33,t0+10,{fieldAt:t0+10,fieldConflicts:6,naturalRival:true,naturalAt:t0+10});
+ const legacy=entry(-34,t0+20),reconciled=entry(-27,t0+30,{fieldAt:t0+10,fieldConflicts:4,naturalRival:false,naturalAt:t0+30});
+ assert.deepEqual(merge(natural,natural),natural);
+ for(const [a,b] of [[natural,legacy],[legacy,natural]]){const x=merge(a,b);assert.equal(x.value,-34);assert.equal(x.naturalRival,true);assert.equal(x.naturalAt,t0+10);assert.equal(x.fieldAt,undefined);}
+ for(const [a,b] of [[natural,reconciled],[reconciled,natural]]){const x=merge(a,b);assert.equal(x.value,-27);assert.equal(x.naturalRival,false);assert.equal(x.fieldConflicts,4);assert.equal(x.naturalAt,t0+30);}
+ const oldClientPositive=entry(-26,t0+40);for(const [a,b] of [[natural,oldClientPositive],[oldClientPositive,natural]]){const x=merge(a,b);assert.equal(x.naturalRival,false);assert.equal(x.naturalAt,t0+40);}
+ const retrained=entry(-34,t0+50,{naturalRival:false,naturalAt:t0+30});for(const [a,b] of [[natural,retrained],[retrained,natural]]){const x=merge(a,b);assert.equal(x.value,-34);assert.equal(x.naturalRival,false);}
+ const oldRival=entry(-34,t0+10);assert.deepEqual(merge(oldRival,oldRival),oldRival);
+ assert.notEqual(N.marca(wr(natural),''),N.marca(wr({...natural,naturalRival:false}),''));
+}
+console.log('OK: dois aparelhos se juntam sem perder amizade, lutas, lembranças, favoritas, descobertas, visitas nem origem da rivalidade, nos dois sentidos.');
