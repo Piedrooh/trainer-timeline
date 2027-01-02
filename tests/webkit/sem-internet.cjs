@@ -21,7 +21,7 @@ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAACACAYAAAAClekiAAAAX0lEQVR4n
 const xml='<AnimData><Anims>'+['Walk','Idle'].map(n=>`<Anim><Name>${n}</Name><FrameWidth>16</FrameWidth><FrameHeight>16</FrameHeight><Durations><Duration>8</Duration></Durations></Anim>`).join('')+'</Anims></AnimData>';
 const val=x=>Array.isArray(x)?{arrayValue:{values:x.map(val)}}:typeof x==='number'?{integerValue:String(x)}:{stringValue:String(x)};
 const doc=(id,o)=>({name:'synthetic/'+id,fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,val(v)]))});
-(async()=>{const server=pwa?await serve():null;let browser;try{const origin=server?'http://127.0.0.1:'+server.address().port:'https://test.local';browser=await NAV.launch();
+(async()=>{const server=pwa?await serve():null;let browser,PC;try{const origin=server?'http://127.0.0.1:'+server.address().port:'https://test.local';browser=process.env.PERFIL?{close:()=>PC&&PC.close(),newContext:async o=>PC=await NAV.launchPersistentContext(process.env.PERFIL,o)}:await NAV.launch();
  const ctx=await browser.newContext({viewport:desktop?{width:1440,height:900}:{width:390,height:844},isMobile:!desktop,hasTouch:!desktop,serviceWorkers:pwa?'allow':'block'}),p=await ctx.newPage(),errors=[];
  let phase='initial';p.on('console',m=>{if(/^DIAG/.test(m.text()))console.log('OFF '+phase+' '+m.text());});p.on('pageerror',e=>errors.push(e.message));
  await ctx.route(u=>u.protocol!=='blob:',r=>{const u=new URL(r.request().url()),cors={'access-control-allow-origin':'*'};

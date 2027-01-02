@@ -24,4 +24,5 @@ jobs:
       - name: Testes
         run: |
           export NODE_PATH="$RUNNER_TEMP/qa/node_modules" MOTOR=${{ matrix.motor }}
-          for e in 0 4000; do echo "ESPERA $e"; ESPERA=$e node tests/webkit/sem-internet.cjs 2>&1 | cut -c1-1500 | head -40; done
+          echo "ABA anônima"; node tests/webkit/sem-internet.cjs 2>&1 | cut -c1-1500 | head -40
+          for i in 1 2; do echo "ABA normal $i"; PERFIL="$RUNNER_TEMP/perfil$i" node tests/webkit/sem-internet.cjs 2>&1 | cut -c1-1500 | head -40; done
