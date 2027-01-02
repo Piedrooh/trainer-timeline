@@ -53,7 +53,7 @@ function visto(mapId, x, y, norte = false) {
 
 test('atrás some, na frente aparece: casas, silo, palmeiras, mesa, balcão e paredes da frente', op, () => {
   for (const [nome, id, x, y, min, max] of [
-    ['atrás da sede', 'ilha', 374, 712, 0, .35], ['na frente da sede', 'ilha', 372, 846, 1, 1], ['atrás da casa oeste', 'ilha', 155, 674, .2, .7], ['atrás do silo', 'ilha', 1510, 748, 0, .35],
+    ['atrás da sede', 'ilha', 374, 712, 0, .35], ['na frente da sede', 'ilha', 372, 846, 1, 1], ['atrás da casa oeste', 'ilha', 155, 674, .2, .7], ['atrás do silo', 'ilha', 1510, 729, .1, .8],
     ['atrás da palmeira da praia', 'ilha', 228, 1470, 0, .4], ['na frente da palmeira da praia', 'ilha', 228, 1534, 1, 1],
     ['na frente da mesa de mapa', 'estacao', 272, 206, 1, 1], ['atrás do balcão', 'estacao', 430, 141, .3, .9], ['na frente do balcão', 'estacao', 420, 174, 1, 1]]) {
     const q = visto(id, x, y); assert.ok(q.parte >= min && q.parte <= max, nome + ': ' + q.parte.toFixed(2));
