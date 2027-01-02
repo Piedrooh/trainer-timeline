@@ -331,3 +331,7 @@ Midas autorizou 3 frentes independentes, com visual como prioridade máxima. **V
 - **INPUT-01 / CON-21:** Dot prototipa adaptador isolado de gamepads Xbox/DualSense/equivalentes; oito direções, deadzone, interação, menus/foco, coexistência teclado/touch, desconexão e QA. Mapeamentos Dojo/Expedições depois.
 
 Escopos e pastas separados; resultados de concept/protótipo passam por revisão independente e aprovação antes de integração. Nenhuma mudança em main/beta/Firebase, dados privados ou arte aprovada por este sprint. Duet continua exclusivamente a frente EXP-MAP-01 previamente encaminhada; não duplicar as três tarefas.
+
+
+### Diretriz visual permanente — 02/01, 00h51 BRT
+Midas aprovou a **filosofia de design** observada nas referências nativas de Pokémon Ranger: caminhos orgânicos, formas e margens naturais, coesão de uma mesma linguagem gráfica, escala/paleta consistentes, profundidade, materiais e acessos funcionais. Corrigiu explicitamente: **não copiar os mapas nativos; criar mapas próprios do PokéRanch com o mesmo design thinking.** m004_001 e m009_003 são referências privadas e fixtures de física/efeitos, não plantas, arte final ou layouts a publicar. O Posto deve receber primeiro um concept original, espacialmente distinto, com quatro conexões e suas funções próprias. Depois a Floresta e demais habitats. Rejeitados os recortes/colagens da primeira proposta. A bancada técnica privada de chuva, pisadas por material, água, colisão e vegetação continua separada, sem publicação do rancho ou alterações em saves.
