@@ -981,7 +981,7 @@ html.descanso .reserva .mapa{transition:opacity .9s ease;transform-origin:0 0}
 
 .tt-campos textarea{font-family:Nunito,system-ui,sans-serif;font-size:14px;resize:vertical}
 /* no toque, 16 px: abaixo disso o iPhone dá zoom na tela ao digitar. Nunito, como já era no campo maior, porque a letra de pixel nesse tamanho corta os textos */
-@media (pointer:coarse){.tt-campos input:not([type=checkbox]),.tt-campos select,.tt-campos textarea{font:16px/1.25 Nunito,system-ui,sans-serif}}
+@media (pointer:coarse){.tt-campos input:not([type=checkbox]),.tt-campos select,.tt-campos textarea{font:16px/1.25 Nunito,system-ui,sans-serif}.tt-sug{top:66px}}
 
 .tt-quem{cursor:default;border-color:rgba(255,255,255,.45)}
 .tt-central{display:flex;flex-direction:column;align-items:center;gap:6px}
