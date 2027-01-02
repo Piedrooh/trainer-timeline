@@ -1,6 +1,6 @@
 # EXP-MAP-01: Ilha das Marés jogável (R5)
 
-Liga o layout R9 aprovado ao motor de campo: ilha, estação de pesquisa e toca. Só código, medidas e malha. **Nenhum pixel está aqui**: a arte, os GIFs e a prévia jogável ficam no pacote privado do mantenedor. Não toca em `main`, beta, contas, saves, Firebase nem nos 13 habitats do rancho.
+Liga o layout R9 aprovado ao motor de campo: ilha, estação de pesquisa e toca. Código, medidas e malha. Desde 2 de janeiro de 2027, com o ok do mantenedor, a arte e a prévia jogável da R5.2 estão em `pacote-r5.2/`; os GIFs e os arquivos de montagem seguem no pacote privado dele. Não toca em `main`, beta, contas, saves, Firebase nem nos 13 habitats do rancho.
 
 Base: `c10b00b994b36fab63f7968f98ffe72582a5dd24`. Layout aprovado: `8970ee4364345b49800a677061b7e39d9d0e94a2`.
 
