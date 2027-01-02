@@ -280,3 +280,6 @@ Solicitado por Midas em 02/01/2027, 13h17 BRT. Montaria e voo com Pokémon compa
 
 ### CON-26 — Pesca e bicicleta (pendente)
 Pedido de Midas em 02/01, 13h19 BRT: pesca e avaliação do caso de uso da bicicleta. [Briefing](NEXT-CONCEPTS.md#con-26--pesca-e-bicicleta) registra atividade opcional e análise de mobilidade distinta de Ride/Fly. Responsável, escopo exato e branch a definir; sem implementação automática.
+
+### FIELD-F — Gate permanente de grama alta (02/01/2027, 14h45 BRT)
+Requisito de Midas: **não regressar o efeito de grama Ranger já aprovado**. Todas as frentes de mapa devem reutilizar FIELD-F/native-bush: tufo animado de primeiro plano junto aos pés enquanto dentro do patch, oclusão corporal coerente (sem engolir torso), cenário fixo, som/reação de pisada preservados. Antes de entregar, provar frame frontal/perfil/costas, oito direções, entrada/saída e todos os patches novos e antigos, parada e diferentes controles, com comparação visual e teste de regressão. R27 perdeu a reação frontal; R28 corrige em protótipo privado. Esta regra vale para futuras versões e integrações; não autoriza deploy.
