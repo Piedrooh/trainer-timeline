@@ -292,3 +292,11 @@ html.modo-jogo .explora .ex-fala{bottom:calc(162px + env(safe-area-inset-bottom)
  html.modo-jogo .medidor{left:calc(162px + env(safe-area-inset-left));bottom:8px;max-width:calc(100vw - 408px)}
  html.modo-jogo .explora .ex-fala{bottom:calc(30px + env(safe-area-inset-bottom));max-width:min(430px,calc(100vw - 344px))}
 }
+
+/* Input físico: seleção explícita, inclusive depois de toque (focus-visible depende da modalidade do navegador). */
+.reserva .pr-roda.gp-roda .pr-faz:focus>i,.reserva .pr-roda.gp-roda .pr-nome:focus{outline:3px solid var(--pr-foco);outline-offset:3px}
+.reserva .pr-roda.gp-roda .pr-faz:focus>b{background:var(--pr-cor-funda);color:#fff;box-shadow:0 0 0 2px var(--pr-sol)}
+
+
+/* Known HOME panels get the same modality-independent focus feedback after physical navigation. */
+.gp-panel:not(.gp-roda) :is(button,[role=button]):focus{outline:3px solid var(--pr-foco,#247adf);outline-offset:2px}
