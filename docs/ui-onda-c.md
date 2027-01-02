@@ -14,3 +14,5 @@ Branch `duet/pokeranch-ui-onda-c`, saída da main. Publicar depende do ok do Bru
 Teste: `tests/open-world/paineis-browser.cjs`, em sete tamanhos.
 
 Volta atrás: reverter a branch basta; não há dado novo no save.
+
+Ajuste de 2/1/2027, pedido pelo Bruno: com mouse, os filtros do Diário quebram linha e ficam todos à vista. Antes a fila só rolava com o dedo, e do "Brincadeiras" em diante não dava para clicar no computador. No celular continua uma fila que desliza.
