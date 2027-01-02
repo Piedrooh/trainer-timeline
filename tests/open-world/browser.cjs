@@ -2,6 +2,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
 const stage=path.resolve(__dirname,'../..');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM||chromium.executablePath(),args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});try{
 await require('./gamepad-browser.cjs')(b);
+await require('./radial-gamepad-browser.cjs')(b);
 await require('./dojo-gamepad-browser.cjs')(b);
 const ctx=await b.newContext({viewport:{width:1024,height:720},serviceWorkers:'block'}),p=await ctx.newPage(),errors=[];
 p.on('pageerror',e=>errors.push(e.message));

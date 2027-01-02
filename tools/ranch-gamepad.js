@@ -130,10 +130,21 @@
     return r.width>0&&r.height>0&&(!style||style.visibility==='visible'&&style.display!=='none');
   }
   function focusables(root,allow){return root?.isConnected?[...root.querySelectorAll(BUTTONS)].filter(e=>visibleButton(e)&&(!allow||allow(e))):[];}
-  function focusAt(root,el){if((root.tagName==='DIALOG'||root.classList?.contains('pn'))&&el.scrollIntoView)el.scrollIntoView({block:'nearest',inline:'nearest'});el.focus({preventScroll:true});}
+  function focusAt(root,el){if((root.tagName==='DIALOG'||root.classList?.contains('pn')||el.closest?.('.ops.lista'))&&el.scrollIntoView)el.scrollIntoView({block:'nearest',inline:'nearest'});el.focus({preventScroll:true});}
   function initialFocus(root,list){const prefer=root.classList?.contains('pn')&&root.querySelector('.fs .f,.gr .f,.gt .gp,.bs button');return list.includes(prefer)?prefer:list[0];}
+  function radialItems(root,list){
+    // Layout may rotate/reflow with camera and portrait; use the action order, then Ficha.
+    const actions=list.filter(e=>e.classList?.contains('pr-faz'));
+    return actions.concat(list.filter(e=>!actions.includes(e)));
+  }
+  function radialSelect(root,nav,active,list){
+    const ordered=radialItems(root,list);if(!ordered.length||(!nav.x&&!nav.y))return false;
+    const i=ordered.indexOf(active),step=(nav.x||nav.y)>0?1:-1;
+    focusAt(root,ordered[i<0?0:(i+step+ordered.length)%ordered.length]);return true;
+  }
   function select(root,nav,active,allow){
     const list=focusables(root,allow);if(!list.length)return false;
+    if(root.classList?.contains('pr-roda'))return radialSelect(root,nav,active,list);
     if(!list.includes(active)){focusAt(root,initialFocus(root,list));return true;}
     const origin=active.getBoundingClientRect(),ox=origin.x+origin.width/2,oy=origin.y+origin.height/2;
     // The existing tournament bracket has two distant columns and a central start button.
@@ -158,7 +169,7 @@
   function confirm(root,active,allow){
     const list=focusables(root,allow);
     // When focus wasn't established, only establish it; never click the first arbitrary item.
-    if(!list.includes(active)){if(list[0])focusAt(root,initialFocus(root,list));return false;}
+    if(!list.includes(active)){if(list[0])focusAt(root,root.classList?.contains('pr-roda')?radialItems(root,list)[0]:initialFocus(root,list));return false;}
     active.click();return true;
   }
   function runCommand(frame,host){
@@ -168,6 +179,7 @@
     if(host.mode==='spectator'){if(frame.command==='confirm')return host.interact?.();if(frame.command==='back'||frame.command==='menu')return host.back?.();if(frame.command==='move2')return host.skip?.();return false;}
     if(host.mode==='combat')return host.combatAction?.(frame.command);
     if(host.mode!=='menu'||!host.root?.isConnected)return false;
+    if(host.root.classList?.contains('pr-roda'))host.root.classList.add('gp-roda');else host.root.classList?.add('gp-panel');
     if(frame.command==='confirm')return confirm(host.root,host.activeElement,host.allow);
     if(frame.command==='back'||frame.command==='menu')return host.closeMenu?.();
     if(frame.nav)return select(host.root,frame.nav,host.activeElement,host.allow);
