@@ -494,7 +494,18 @@ function RanchV3(profiles, options) {
       data.residents[id]=r;if(active(id))activeCount++;
     });
     Object.keys(raw.bonds||{}).forEach(function(k){var b=raw.bonds[k];if(!b||!validId(b.a)||!validId(b.b)||b.a===b.b)return;
-      var pair=key(b.a,b.b);data.bonds[pair]={a:b.a,b:b.b,value:raw.calm?clamp(b.value,-100,100,0):Math.max(-15,clamp(b.value,-100,100,0)),last:clamp(b.last,0,now(),0),meetings:Math.floor(clamp(b.meetings,0,1000000,0))};});
+      var pair=key(b.a,b.b),e=data.bonds[pair]={a:b.a,b:b.b,value:raw.calm?clamp(b.value,-100,100,0):Math.max(-15,clamp(b.value,-100,100,0)),last:clamp(b.last,0,now(),0),meetings:Math.floor(clamp(b.meetings,0,1000000,0))};
+      // Optional evidence only on pairs that had a meaningful field conflict. Older saves remain valid.
+      if(raw.calm&&Number.isFinite(b.fieldAt)&&b.fieldAt>=0){
+        e.fieldAt=clamp(b.fieldAt,0,now(),0);
+        e.fieldConflicts=Math.floor(clamp(b.fieldConflicts,0,6,0));
+      }
+      if(raw.calm&&typeof b.naturalRival==='boolean'&&Number.isFinite(b.naturalAt)&&b.naturalAt>=0){
+        e.naturalAt=clamp(b.naturalAt,0,e.last,0);
+        e.naturalRival=b.naturalRival&&e.value<=-30;
+        if(b.naturalRival&&!e.naturalRival)e.naturalAt=e.last;
+      }
+    });
     if(validId(raw.follow)&&data.residents[raw.follow])data.follow=raw.follow;
     if(Array.isArray(raw.dojo))data.dojo=raw.dojo.filter(function(e){return e&&validId(e.winner)&&validId(e.loser)&&e.winner!==e.loser&&Number.isFinite(e.time);}).slice(-100).map(function(e){return {winner:e.winner,loser:e.loser,time:e.time,rounds:Math.floor(clamp(e.rounds,2,8,4))};});
   }
@@ -543,15 +554,46 @@ function RanchV3(profiles, options) {
     var k=key(a.id,b.id),e=data.bonds[k]||(data.bonds[k]={a:a.id,b:b.id,value:0,last:0,meetings:0});
     if(e.meetings&&now()-e.last<(cooldown||0))return;
     e.value=clamp(e.value+delta,-100,100,0);e.last=now();e.meetings++;
+    // Keep a tombstone after reconciliation so a stale copy cannot resurrect the origin.
+    if(e.naturalRival&&e.value>-30){e.naturalRival=false;e.naturalAt=e.last;}
+    return e;
   }
-  function encounter(a,b,ta,tb){
+  function linked(a,b,k){return Array.isArray(a[k])&&a[k].indexOf(b.id)>=0;}
+  // These are preferences in the existing ranch profiles, not canon personality claims.
+  function fieldConflict(a,b,ta,tb,A,B,ctx){
+    if(!ctx||ctx.field!==true||ctx.area==='dojo'||!known(ctx.area)||A.area!==ctx.area||B.area!==ctx.area||
+      !active(a.id)||!active(b.id)||following(a)||following(b)||held[a.id]||held[b.id]||
+      !Object.prototype.hasOwnProperty.call(profiles,a.nature)||!Object.prototype.hasOwnProperty.call(profiles,b.nature)||
+      a.eq&&a.eq===b.eq||a.dr&&b.dr||linked(a,b,'am')||linked(b,a,'am')||linked(a,b,'ri')||linked(b,a,'ri'))return false;
+    // A playful prank which actually irritates a more reserved, incompatible partner.
+    var p=profile(a),q=profile(b),gap=Math.abs((p[3]-p[0])-(q[3]-q[0]));
+    var happy=function(t){return ['alegria','musica','emocao','amor'].indexOf(t)>=0;};
+    var reserved=function(m){return ['tr','cu','re'].indexOf(m.pe)>=0;};
+    if(gap>=45&&(a.pe==='ar'&&reserved(b)&&happy(ta)&&tb==='raiva'||b.pe==='ar'&&reserved(a)&&happy(tb)&&ta==='raiva'))return true;
+    // Exercise and sparring are not hostility. Competitive rivalry remains the Dojo's own system.
+    return false;
+  }
+  function encounter(a,b,ta,tb,ctx){
     var A=state(a),B=state(b);if(!A||!B||a.id===b.id)return;
     var positive=['amor','alegria','musica','emocao'],delta=ta==='batalha'&&tb==='batalha'?-1:
       ta==='raiva'||tb==='raiva'?-2:positive.indexOf(ta)>=0&&positive.indexOf(tb)>=0?6:1;
-    // Shyness and pranks only cool things down: rivalry comes from the approved list or from many Dojo bouts.
-    var old=bond(a,b);if(delta<0&&old&&old.value+delta<-15)delta=Math.min(0,-15-old.value);
-    relate(a,b,delta,45000);
-    [[A,ta],[B,tb]].forEach(function(v){var r=v[0],x=v[1];adjust(r,'social',delta>0?12:3);adjust(r,'curiosity',-5);
+    var old=bond(a,b),before=old?old.value:0,t=now(),count=old&&old.fieldConflicts||0,baseDelta=delta;
+    // The original 45 s relation cooldown still applies. Repeated meaningful friction
+    // contributes at most every 120 s; neutral reactions cannot manufacture evidence.
+    var qualified=fieldConflict(a,b,ta,tb,A,B,ctx)&&(!old||!Number.isFinite(old.fieldAt)||t-old.fieldAt>=120000);
+    var next=qualified?Math.min(6,count+1):count, floor=qualified&&next>=4?-36:-15;
+    if(qualified)delta=-6;
+    if(delta<0&&old&&old.value+delta<floor)delta=Math.min(0,floor-old.value);
+    var changed=relate(a,b,delta,45000);
+    if(changed&&qualified){
+      changed.fieldConflicts=next;changed.fieldAt=t;
+      // Only a threshold crossing due to field friction is a NEW natural rival.
+      // Existing Dojo/dynamic rivals (no marker) keep their established reactions.
+      if(before>-30&&changed.value<=-30){changed.naturalRival=true;changed.naturalAt=changed.last;}
+    }
+    else if(changed&&baseDelta===6&&count)changed.fieldConflicts=Math.max(0,count-2);
+    // Keep all existing energy/comfort/mood/curiosity effects; a stronger bond update is not a punishment.
+    [[A,ta],[B,tb]].forEach(function(v){var r=v[0],x=v[1];adjust(r,'social',baseDelta>0?12:3);adjust(r,'curiosity',-5);
       if(x==='raiva'||x==='suor'){adjust(r,'comfort',-7);r.mood='frustrated';}
       else if(positive.indexOf(x)>=0){adjust(r,'comfort',4);r.mood=x==='emocao'?'excited':'happy';}
       else if(x==='batalha'){adjust(r,'energy',-5);r.mood='excited';}
@@ -1216,8 +1258,16 @@ function RanchV3(profiles, options) {
       qa.push({s:at.m.ba,n:1,b:0,g:{soco:1,B:de}});qa.push({s:at.m.i,t:L-da});
       qd.push({s:de.m.i,t:da*.45});qd.push({s:de.m.hu,n:1,fx:1});qd.push({s:de.m.i,t:Math.max(0,L-da*.45-dh)});}
     return [la,lb];}
+  // Explicit, dragon and pre-existing/Dojo rivalries keep their old reaction probability.
+  // Only NEW rivals whose bond crossed the threshold from actual field friction are exempt.
+  function battleFieldRival(A,B){
+    if(!rival(A,B))return false;
+    if(A.m.dr&&B.m.dr||A.m.ri&&B.m.id&&A.m.ri.indexOf(B.m.id)>=0||B.m.ri&&A.m.id&&B.m.ri.indexOf(A.m.id)>=0)return true;
+    var b=V3&&V3.bond(A.m,B.m);return !(b&&b.value<=-30&&b.naturalRival===true&&Number.isFinite(b.naturalAt));
+  }
   function tipoEncontro(A,B){var r=Math.random(),pa=A.m.pe,pb=B.m.pe;
-    if(rival(A,B))return r<.7?['batalha','batalha']:['raiva','raiva'];
+    // Natural rivalry is a relationship, not a new command to fight.
+    if(battleFieldRival(A,B))return r<.7?['batalha','batalha']:['raiva','raiva'];
     if(A.m.eq&&A.m.eq===B.m.eq)return r<.6?['alegria','alegria']:r<.8?['musica','alegria']:['alegria','musica'];   /* reencontro da mesma jornada; entre Pokémon só amizade ou rivalidade, o coração é só para o treinador (Bruno, 30/12) */
     if(amigo(A,B))return r<.5?['alegria','alegria']:['musica','alegria'];
     if(pa==='ar')return [sorteia(['alegria','musica']),sorteia(['duvida','raiva','suor'])];   /* o arteiro apronta, o outro estranha */
@@ -1226,12 +1276,12 @@ function RanchV3(profiles, options) {
     if(pa==='re'||pb==='re')return [pa==='re'?'suor':'duvida',pb==='re'?'suor':'duvida'];
     if(pa==='fi'&&pb==='fi'&&r<.4)return ['batalha','batalha'];
     var t=sorteia(Object.keys(PARES));return [t,sorteia(PARES[t])];}
-  function encontro(A,B){var tt=tipoEncontro(A,B),t=tt[0],tb=tt[1];if((t==='batalha'||tb==='batalha')&&!(A.m.ba&&A.m.hu&&B.m.ba&&B.m.hu))t=tb=rival(A,B)?'raiva':'alegria';
+  function encontro(A,B){var tt=tipoEncontro(A,B),t=tt[0],tb=tt[1];if((t==='batalha'||tb==='batalha')&&!(A.m.ba&&A.m.hu&&B.m.ba&&B.m.hu))t=tb=battleFieldRival(A,B)?'raiva':'alegria';
     if(t==='batalha'&&tb!=='batalha')t=tb;if(tb==='batalha'&&t!=='batalha')tb=t;
     var cd=25+Math.random()*25;
-    V3.encounter(A.m,B.m,t,tb);
+    V3.encounter(A.m,B.m,t,tb,{field:V3ready&&!DESC&&!document.hidden&&!(CEU&&CEU.dormir),area:ATUAL});
     if(A.m.eq&&A.m.eq===B.m.eq&&(t==='alegria'||t==='musica')&&(tb==='alegria'||tb==='musica'))diarioEvento('encounter',[A.m,B.m],ATUAL);
-    if(t==='batalha'){aoLado(A,B,function(){encaraLuta(A,B);var g=golpes(A,B,COMP&&rival(A,B)&&ataqueDe(COMP)==='sing'?8:2);fila(A,[{s:A.m.i,t:1.4,b:'batalha'}].concat(g[0]),cd);fila(B,[{s:B.m.i,t:1.4,b:'batalha'}].concat(g[1]),cd);A.luta=B.luta=1;});return;}
+    if(t==='batalha'){aoLado(A,B,function(){encaraLuta(A,B);var g=golpes(A,B,COMP&&battleFieldRival(A,B)&&ataqueDe(COMP)==='sing'?8:2);fila(A,[{s:A.m.i,t:1.4,b:'batalha'}].concat(g[0]),cd);fila(B,[{s:B.m.i,t:1.4,b:'batalha'}].concat(g[1]),cd);A.luta=B.luta=1;});return;}
     encara(A,B);
     fila(A,reacao(A,t,0),cd);fila(B,reacao(B,tb,.25),cd);}
   /* lugar livre mais perto de um ponto (cama dentro da copa, saída colada na borda) */
@@ -1714,7 +1764,7 @@ function RanchV3(profiles, options) {
     // Only constant markup is HTML. User/roster data below always uses textContent.
     dialog.innerHTML='<div class="diario-head pr-cab"><span class="pr-emblema" aria-hidden="true"><span class="pr-i diario"></span></span><h2 class="pr-h2 txt" id="diario-titulo">Diário do Rancho</h2><button type="button" class="diario-x pr-ic p" aria-label="Fechar diário"><i><span class="pr-i fecha"></span></i></button></div>'+
       '<div class="diario-tabs pr-seg" role="group" aria-label="Seções"><button type="button" data-tab="mem" aria-pressed="true">Memórias</button><button type="button" data-tab="rival" aria-pressed="false">Rivalidades</button></div>'+
-      '<div class="diario-mem"><div class="diario-date"><button type="button" class="pr-ic p" data-dia="-1" aria-label="Dia anterior"><i><span class="pr-i volta"></span></i></button><strong class="pr-h3"></strong><button type="button" class="pr-ic p" data-dia="1" aria-label="Próximo dia"><i><span class="pr-i vai"></span></i></button></div><div class="diario-fila"><div class="diario-filters pr-filtros" role="group" aria-label="Filtrar memórias"></div><button type="button" class="fila-seta antes" tabindex="-1" aria-hidden="true" hidden><span class="pr-i volta"></span></button><button type="button" class="fila-seta depois" tabindex="-1" aria-hidden="true" hidden><span class="pr-i vai"></span></button></div></div>'+
+      '<div class="diario-mem"><div class="diario-date"><button type="button" class="pr-ic p" data-dia="-1" aria-label="Dia anterior"><i><span class="pr-i volta"></span></i></button><strong class="pr-h3"></strong><button type="button" class="pr-ic p" data-dia="1" aria-label="Próximo dia"><i><span class="pr-i vai"></span></i></button></div><div class="diario-filters pr-filtros" role="group" aria-label="Filtrar memórias"></div></div>'+
       '<div class="diario-riv" hidden><label class="pr-busca"><span class="pr-i busca" aria-hidden="true"></span><input id="diario-busca" type="search" autocomplete="off" placeholder="Buscar Pokémon" aria-label="Buscar Pokémon por apelido ou espécie"></label></div><div class="diario-content" aria-live="polite"></div><div class="diario-pagination"></div><div class="diario-pagination diario-espaco" role="group" aria-label="Espaço do diário"></div><div class="diario-pagination diario-backup" role="group" aria-label="Backup do rancho"></div><p class="diario-error" role="status" hidden></p>';
     var $=function(s){return dialog.querySelector(s);},content=$('.diario-content'),pages=$('.diario-pagination'),espaco=$('.diario-espaco'),rodape=$('.diario-backup'),guarda=null,recado='',search=$('#diario-busca'),mem=$('.diario-mem'),riv=$('.diario-riv'),err=$('.diario-error');
     var names={'hisui':'Legends: Arceus','sinnoh':'Brilliant Diamond','johto':'HeartGold','kanto':"FireRed + Let's Go",'hoenn':'Omega Ruby','unova-white':'White','unova-white-2':'White 2','kalos':'X / Y','alola':'Ultra Sun','galar':'Sword / Shield','paldea-violet':'Violet + DLCs','paldea-scarlet':'Scarlet','go':'Pokémon GO','go-30':'Aos 30','lumiose':'Legends: Z-A','champions':'Pokémon Champions','piedro':'Pokémon Champions'};
@@ -1763,19 +1813,6 @@ function RanchV3(profiles, options) {
     }
     var filters=[['all','Todas'],['walk','Passeios'],['visit','Visitas'],['dojo','Batalhas'],['play','Brincadeiras'],['train','Treinos'],['race','Corridas'],['tourney','Torneios'],['garden','Jardinagem'],['encounter','Reencontros'],['team','Encontros'],['evolution','Evoluções'],['favorite','Favoritas']];
     filters.forEach(function(f){var b=el('button','diario-chip pr-filtro',f[1]);b.type='button';b.dataset.filter=f[0];b.setAttribute('aria-pressed',String(f[0]==='all'));b.onclick=function(){filter=f[0];offset=0;render();};$('.diario-filters').appendChild(b);});
-    /* a fila desliza com o dedo; com o mouse, as setas nas pontas e a rodinha levam ao resto */
-    var fila=$('.diario-filters'),fa=$('.fila-seta.antes'),fd=$('.fila-seta.depois');
-    function pontas(){var m=fila.scrollWidth-fila.clientWidth,x=fila.scrollLeft;fa.hidden=x<4;fd.hidden=x>m-4;fila.classList.toggle('tem-antes',!fa.hidden);fila.classList.toggle('tem-depois',!fd.hidden);}
-    function leva(x){fila.scrollBy({left:x,behavior:window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}
-    /* o primeiro que estava cortado vira o primeiro inteiro */
-    function desliza(d){var r=fila.getBoundingClientRect(),l=[].slice.call(fila.children),b;if(d<0)l.reverse();
-      b=l.map(function(e){return e.getBoundingClientRect();}).find(function(q){return d>0?q.right>r.right-68:q.left<r.left+68;});if(b)leva(d>0?b.left-r.left-68:b.right-r.right+68);}
-    /* clicou num que estava meio escondido pela seta: ele vem inteiro para a vista */
-    fila.addEventListener('click',function(e){var b=e.target.closest('.diario-chip');if(!b||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;var r=fila.getBoundingClientRect(),q=b.getBoundingClientRect();
-      if(!fd.hidden&&q.right>r.right-68)leva(q.right-r.right+68);else if(!fa.hidden&&q.left<r.left+68)leva(q.left-r.left-68);});
-    fa.onclick=function(){desliza(-1);};fd.onclick=function(){desliza(1);};fila.addEventListener('scroll',pontas,{passive:true});
-    fila.addEventListener('wheel',function(e){if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||fila.scrollWidth<=fila.clientWidth)return;e.preventDefault();fila.scrollLeft+=e.deltaMode===1?e.deltaY*32:e.deltaY;},{passive:false});
-    if(window.ResizeObserver)new ResizeObserver(pontas).observe(fila);
     function paging(prev,next,go){
       pages.replaceChildren();
       if(prev){var b=botao('Anterior',function(){go(-1);});b.insertBefore(icone('volta'),b.firstChild);pages.appendChild(b);}
@@ -2339,12 +2376,30 @@ function RanchV3(profiles, options) {
     function n(x){return typeof x==='number'&&Number.isFinite(x)?x:0;}
     function novo(p,q){return n(p&&p.last)>n(q&&q.last)?p:q;}
     function maiores(p,q,l,vivo){var o=Object.assign({},vivo?q:novo(p,q));l.forEach(function(k){if(typeof p[k]==='number'||typeof q[k]==='number')o[k]=Math.max(n(p[k]),n(q[k]));});return o;}
+    // A legacy client may omit origin. Preserve the last observable provenance, not a sum
+    // of evidence. A later non-rival observation invalidates stale natural provenance.
+    function origem(b){
+      if(typeof b.naturalRival==='boolean'&&Number.isFinite(b.naturalAt)&&b.naturalAt>=0){
+        var yes=b.naturalRival&&n(b.value)<=-30,at=Math.min(b.naturalAt,n(b.last));
+        return {yes:yes,at:b.naturalRival&&!yes?n(b.last):at,explicit:true};
+      }
+      return n(b.value)>-30?{yes:false,at:n(b.last),explicit:false}:null;
+    }
+    function laço(a,b){
+      var o=maiores(a,b,['meetings']),x=origem(a),y=origem(b);
+      if(!(x&&x.explicit||y&&y.explicit))return o;
+      // A tie cannot manufacture a new natural rival; reconciliation wins.
+      var m=!x?y:!y?x:x.at>y.at?x:y.at>x.at?y:x.yes&&!y.yes?y:x;
+      if(m){o.naturalRival=m.yes&&n(o.value)<=-30;
+        o.naturalAt=n(o.value)>-30?Math.max(m.at,n(o.last)):m.at;}
+      return o;
+    }
     /* vivo: o rancho está aberto aqui, então onde cada um está e quem segue o treinador é o que se vê na tela */
     function v3(p,q,vivo){
       p=suave(p);q=suave(q);
       var ids={},dojo=(Array.isArray(p.dojo)?p.dojo:[]).concat(Array.isArray(q.dojo)?q.dojo:[]).filter(function(e){if(!obj(e))return false;var k=[e.time,e.winner,e.loser].join('|');if(ids[k])return false;ids[k]=1;return true;}).sort(function(a,b){return n(a.time)-n(b.time);}).slice(-100);
       var o=Object.assign({},p,q,{residents:une(p.residents,q.residents,function(a,b){return obj(a)&&obj(b)?maiores(a,b,['affinity','xp','wins','losses','plays','lastPlay','lastTouch'],vivo):b;}),
-        bonds:une(p.bonds,q.bonds,function(a,b){return obj(a)&&obj(b)?maiores(a,b,['meetings']):b;}),dojo:dojo,follow:q.follow||!vivo&&p.follow||''});
+        bonds:une(p.bonds,q.bonds,function(a,b){return obj(a)&&obj(b)?laço(a,b):b;}),dojo:dojo,follow:q.follow||!vivo&&p.follow||''});
       o.calm=1;return o;}
     /* save de antes da calmaria (30/12): o motor suaviza as rivalidades dele ao abrir. Aqui só as dele, sem tocar nas do outro lado */
     function suave(s){if(s.calm)return s;return Object.assign({},s,{calm:1,bonds:Object.keys(s.bonds||{}).reduce(function(o,k){var b=s.bonds[k];if(limpo(k)&&obj(b))o[k]=Object.assign({},b,{value:Math.max(-15,n(b.value))});return o;},{})});}
@@ -2389,7 +2444,7 @@ function RanchV3(profiles, options) {
     function marca(partes,eu){
       var s=partes['pokeranch-v3']||{},r=s.residents||{},b=s.bonds||{},d=partes['pokeranch-diario-v2']||partes['pokeranch-diario-v1']||{},ev=Array.isArray(d.events)?d.events:[],e=Object.assign({},partes['pokeranch-eventos-v1']);delete e.ult;
       var t=JSON.stringify([eu||'',s.follow||'',Object.keys(r).sort().map(function(k){var x=r[k]||{};return [k,x.home,Math.round(n(x.affinity)),n(x.xp),n(x.wins),n(x.losses),n(x.plays)];}),
-        Object.keys(b).sort().map(function(k){return [k,n(b[k]&&b[k].meetings),Math.round(n(b[k]&&b[k].value)/5)];}),(s.dojo||[]).length,((s.dojo||[]).slice(-1)[0]||{}).time||0,
+        Object.keys(b).sort().map(function(k){var x=b[k]||{},v=[k,n(x.meetings),Math.round(n(x.value)/5)];if(Number.isFinite(x.fieldAt))v.push(n(x.fieldAt),n(x.fieldConflicts));if(typeof x.naturalRival==='boolean'&&Number.isFinite(x.naturalAt))v.push('natural',x.naturalRival,n(x.naturalAt));return v;}),(s.dojo||[]).length,((s.dojo||[]).slice(-1)[0]||{}).time||0,
         ev.length,ev.filter(function(x){return Array.isArray(x)?x[4]:x&&x.favorite;}).map(function(x){return Array.isArray(x)?[x[0],x[3],(x[1]||[]).map(function(i){return ((d.ids||[])[i]||[])[0];})]:[x.type,x.time];}),(d.vistas||[]).length,e,partes['pokeranch-torneio-v1']||0,partes['pokeranch-encontros']||0,partes['pokeranch-expedicoes-v1']||0,partes['pokeranch-visitas-v1']||0]);
       var h=5381,g=52711;for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);h=(h*33^c)>>>0;g=(g*31+c)>>>0;}return t.length+'-'+h.toString(36)+g.toString(36);}
     return {junta:junta,acata:acata,marca:marca};
@@ -5265,7 +5320,7 @@ function RanchV3(profiles, options) {
   addEventListener('pagehide',function(){fechaDojoManual();posicoesV3();salvaV3();diarioStore.flush();});
   document.addEventListener('visibilitychange',function(){if(document.hidden){posicoesV3();salvaV3();diarioStore.flush();}else if(V3ready){D.mons.forEach(function(m){V3.tick(m,{offline:true,activity:'rest'});});}});
   // Read-only QA, only explicit local preview flag and test host.
-  if(QS.has('rancho-teste')&&/^(localhost|127\.0\.0\.1|test\.local)$/.test(location.hostname))window.ranchoV3Teste={gamepad:function(){return Object.assign({},GPFRAME);},avisa:function(t){avisoJogo(t,1);},ocupa:function(i,v){ws.forEach(function(W){if(W.m.id===i)W.treinando=v;});},ficha:function(i){var m=D.mons.filter(function(x){return x.id===i;})[0];return !!(m&&FICHA&&FICHA.abre(m));},morador:function(i){var l=D.mons.filter(function(x){return x.id===i;}),m=l[0],W=ws.filter(function(o){return o.m.id===i;});return m&&{n:l.length,ws:W.length,nm:m.nm||m.r,dex:m.dex||0,a:m.a,nature:m.nature,sh:!!m.sh,am:m.am||[],dr:!!m.dr,ret:m.ret||'',mesmo:!W[0]||W[0].m===m,x:W[0]&&W[0].x,y:W[0]&&W[0].y,alt:W[0]&&W[0].alt,cama:!!(W[0]&&W[0].emCasa),nada:!!(W[0]&&W[0].nada),segue:!!(W[0]&&W[0].segue),visivel:!!(W[0]&&W[0].el.style.visibility!=='hidden'),pos:W[0]&&W[0].el.style.transform,corte:W[0]&&W[0].el.style.clipPath};},cena:function(){return CENA&&{n:CENA.n,t:CENA.t,trocou:!!CENA.trocou};},restos:function(){return camada.querySelectorAll('.evo-vulto').length;},lembrancas:function(){return diarioStore.entries().filter(function(e){return e.type==='evolution';}).map(function(e){return [e.people[0].id,e.from,e.to];});},nuvem:function(){return {estado:NUVEM.estado,chave:NUVEM.chave,parada:NUVEM.parada>Date.now(),texto:nuvemTexto()};},sincroniza:function(le){return nuvemSincroniza(le===false?'sobe':typeof le==='string'?le:'abre');},treina:function(a,b){var q=[a,b].map(function(i){return D.mons.filter(function(x){return x.id===i;})[0];});V3.training(q[0],q[1],3,false);diarioEvento('dojo',q,'dojo',{from:'treino'});return V3.bond(q[0],q[1]).value;},brinca:function(i){var m=D.mons.filter(function(x){return x.id===i;})[0];V3.play(m);return V3.state(m).affinity;},fichaDe:function(i){var m=D.mons.filter(function(x){return x.id===i;})[0];if(!m||!FICHA)return null;FICHA.abre(m);var a=document.querySelector('.fi-card'),h=a&&a.href;FICHA.fecha();return h;},motor:function(){return motorAudio.stats();},relacao:function(a,b){var f=function(i){return {m:D.mons.filter(function(m){return m.id===i;})[0]};},A=f(a),B=f(b);return A.m&&B.m?[A.m.nm||A.m.r,B.m.nm||B.m.r,rival(A,B)?'rival':amigo(A,B)?'amigo':'nada']:null;},snapshot:function(){return V3.snapshot();},scope:function(){return V3scope;},persistence:function(){return {fresh:V3rosterFresh,writable:V3saveWritable};},steps:function(){return stepAudio.stats();},water:function(){return waterAudio.stats();},vai:function(x,y){EU.x=x;EU.y=y;desenhaEu();},poe:function(i,x,y,st,tt,cd){var W=ws.filter(function(O){return !O.eu&&(i?O.m.id===i:!O.m.id);})[0];if(!W||W.est||W.emCasa||W.fora)return false;largaTudo(W);W.x=x;W.y=y;W.alt=0;W.st=st||'para';W.tt=tt==null?60:tt;W.cd=cd||0;folha(W);gradeProxima=null;return true;},nivel:function(){return LEVE;},cenario:function(){return CEN&&{ver:CEN.ver,objs:CEN.objs.length};},pode:function(x,y,r,h){return pode({r:r||6,h:h||30},x,y);},camas:function(){return ws.map(function(W){return {n:W.m.r,casa:W.casa,em:!!W.emCasa};});},alvos:function(){return ALVOS_Q.map(function(A){return [A.tipos[0],A.x,A.y,!!A.quebrado];});},graph:function(){return JSON.parse(JSON.stringify(worldGraph));},visible:function(){return ws.map(function(W){return {id:W.m.id,hidden:!!(W.fora||W.el.style.visibility==='hidden'),x:W.x,y:W.y,state:W.st,trip:W.viagem,follow:!!W.segue,play:!!W.brinca,call:!!W.vem,garden:!!W.jardinando};});},trainer:function(){return EU&&{x:EU.x,y:EU.y,nav:!!EU.nav};},barco:function(){return BARCO&&{x:BARCO.x,y:BARCO.y,ang:BARCO.ang,v:BARCO.v,pil:BARCO.pt,comp:COMP&&{ilhado:!!COMP.ilhado,bordo:!!COMP.bordo,x:Math.round(COMP.x),y:Math.round(COMP.y)}};},navega:navega,molha:molha,segue:function(id){var W=ws.filter(function(O){return O.m.id===id;})[0];if(W)segue(W);return !!(W&&W.segue);},aprende:function(e){return expedDados().then(function(R){return ws.filter(function(W){return !W.eu&&R.elegibilidade(e,expedQuem(W.m)).pode;}).map(function(W){return W.m.id;});});},entrada:function(){return ENTR&&{id:ENTR.e.id,pil:ENTR.pt,d:distEntrada(),comp:COMP&&{id:COMP.m.id,x:COMP.x,y:COMP.y,d:distEu(COMP),st:COMP.st}};},game:function(){return JOGO&&{w:JOGO.w,n:JOGO.n,bx:JOGO.bx,by:JOGO.by};}};
+  if(QS.has('rancho-teste')&&/^(localhost|127\.0\.0\.1|test\.local)$/.test(location.hostname))window.ranchoV3Teste={gamepad:function(){return Object.assign({},GPFRAME);},tipoEncontro:function(a,b){var A=ws.find(function(W){return W.m.id===a;}),B=ws.find(function(W){return W.m.id===b;});return A&&B&&A!==B?tipoEncontro(A,B):null;},encontro:function(a,b){var A=ws.find(function(W){return W.m.id===a&&!W.fora;}),B=ws.find(function(W){return W.m.id===b&&!W.fora;});if(!V3ready||!A||!B||A===B)return false;encontro(A,B);return true;},avisa:function(t){avisoJogo(t,1);},ocupa:function(i,v){ws.forEach(function(W){if(W.m.id===i)W.treinando=v;});},ficha:function(i){var m=D.mons.filter(function(x){return x.id===i;})[0];return !!(m&&FICHA&&FICHA.abre(m));},morador:function(i){var l=D.mons.filter(function(x){return x.id===i;}),m=l[0],W=ws.filter(function(o){return o.m.id===i;});return m&&{n:l.length,ws:W.length,nm:m.nm||m.r,dex:m.dex||0,a:m.a,nature:m.nature,sh:!!m.sh,am:m.am||[],dr:!!m.dr,ret:m.ret||'',mesmo:!W[0]||W[0].m===m,x:W[0]&&W[0].x,y:W[0]&&W[0].y,alt:W[0]&&W[0].alt,cama:!!(W[0]&&W[0].emCasa),nada:!!(W[0]&&W[0].nada),segue:!!(W[0]&&W[0].segue),visivel:!!(W[0]&&W[0].el.style.visibility!=='hidden'),pos:W[0]&&W[0].el.style.transform,corte:W[0]&&W[0].el.style.clipPath};},cena:function(){return CENA&&{n:CENA.n,t:CENA.t,trocou:!!CENA.trocou};},restos:function(){return camada.querySelectorAll('.evo-vulto').length;},lembrancas:function(){return diarioStore.entries().filter(function(e){return e.type==='evolution';}).map(function(e){return [e.people[0].id,e.from,e.to];});},nuvem:function(){return {estado:NUVEM.estado,chave:NUVEM.chave,parada:NUVEM.parada>Date.now(),texto:nuvemTexto()};},sincroniza:function(le){return nuvemSincroniza(le===false?'sobe':typeof le==='string'?le:'abre');},treina:function(a,b){var q=[a,b].map(function(i){return D.mons.filter(function(x){return x.id===i;})[0];});V3.training(q[0],q[1],3,false);diarioEvento('dojo',q,'dojo',{from:'treino'});return V3.bond(q[0],q[1]).value;},brinca:function(i){var m=D.mons.filter(function(x){return x.id===i;})[0];V3.play(m);return V3.state(m).affinity;},fichaDe:function(i){var m=D.mons.filter(function(x){return x.id===i;})[0];if(!m||!FICHA)return null;FICHA.abre(m);var a=document.querySelector('.fi-card'),h=a&&a.href;FICHA.fecha();return h;},motor:function(){return motorAudio.stats();},relacao:function(a,b){var f=function(i){return {m:D.mons.filter(function(m){return m.id===i;})[0]};},A=f(a),B=f(b);return A.m&&B.m?[A.m.nm||A.m.r,B.m.nm||B.m.r,rival(A,B)?'rival':amigo(A,B)?'amigo':'nada']:null;},snapshot:function(){return V3.snapshot();},scope:function(){return V3scope;},persistence:function(){return {fresh:V3rosterFresh,writable:V3saveWritable};},steps:function(){return stepAudio.stats();},water:function(){return waterAudio.stats();},vai:function(x,y){EU.x=x;EU.y=y;desenhaEu();},poe:function(i,x,y,st,tt,cd){var W=ws.filter(function(O){return !O.eu&&(i?O.m.id===i:!O.m.id);})[0];if(!W||W.est||W.emCasa||W.fora)return false;largaTudo(W);W.x=x;W.y=y;W.alt=0;W.st=st||'para';W.tt=tt==null?60:tt;W.cd=cd||0;folha(W);gradeProxima=null;return true;},nivel:function(){return LEVE;},cenario:function(){return CEN&&{ver:CEN.ver,objs:CEN.objs.length};},pode:function(x,y,r,h){return pode({r:r||6,h:h||30},x,y);},camas:function(){return ws.map(function(W){return {n:W.m.r,casa:W.casa,em:!!W.emCasa};});},alvos:function(){return ALVOS_Q.map(function(A){return [A.tipos[0],A.x,A.y,!!A.quebrado];});},graph:function(){return JSON.parse(JSON.stringify(worldGraph));},visible:function(){return ws.map(function(W){return {id:W.m.id,hidden:!!(W.fora||W.el.style.visibility==='hidden'),x:W.x,y:W.y,state:W.st,trip:W.viagem,follow:!!W.segue,play:!!W.brinca,call:!!W.vem,garden:!!W.jardinando};});},trainer:function(){return EU&&{x:EU.x,y:EU.y,nav:!!EU.nav};},barco:function(){return BARCO&&{x:BARCO.x,y:BARCO.y,ang:BARCO.ang,v:BARCO.v,pil:BARCO.pt,comp:COMP&&{ilhado:!!COMP.ilhado,bordo:!!COMP.bordo,x:Math.round(COMP.x),y:Math.round(COMP.y)}};},navega:navega,molha:molha,segue:function(id){var W=ws.filter(function(O){return O.m.id===id;})[0];if(W)segue(W);return !!(W&&W.segue);},aprende:function(e){return expedDados().then(function(R){return ws.filter(function(W){return !W.eu&&R.elegibilidade(e,expedQuem(W.m)).pode;}).map(function(W){return W.m.id;});});},entrada:function(){return ENTR&&{id:ENTR.e.id,pil:ENTR.pt,d:distEntrada(),comp:COMP&&{id:COMP.m.id,x:COMP.x,y:COMP.y,d:distEu(COMP),st:COMP.st}};},game:function(){return JOGO&&{w:JOGO.w,n:JOGO.n,bx:JOGO.bx,by:JOGO.by};}};
   /* Pokémon do time editável (Firebase): os novos ganham folhas montadas aqui mesmo com as sprites do PMD SpriteCollab,
      e as edições trocam apelido e Nature dos que já moram no rancho */
   (function(){if(typeof ttLe!=='function')return;
