@@ -1,6 +1,6 @@
 # Treino de ação do Dojo
 
-Pedido do Bruno em 31/12 ("Treino de ação manual, que está BEM, mas BEM cru mesmo"), conceito aprovado em imagem ("Montar o treino") e publicação liberada ("Pode subir já, não precisa da página de teste"). Abre pelo mural do Dojo, em **Treino de ação (manual)**, e ocupa a tela inteira.
+Pedido do Bruno em 31/12 ("Treino de ação manual, que está BEM, mas BEM cru mesmo"), conceito aprovado em imagem ("Montar o treino") e publicação liberada ("Pode subir já, não precisa da página de teste"). Abre pelo mural do Dojo, em **Treino de ação**, e ocupa a tela inteira.
 
 ## Como se joga
 - **Contra quem?** Um rival, um amigo e mais um, com o retrato de cada um, e "Outro" com todos os moradores. Quem luta é o companheiro que está seguindo; sem companheiro, o morador com mais amizade. Tocar nele troca o Pokémon, e tocar num golpe troca o golpe (só nesta visita).
