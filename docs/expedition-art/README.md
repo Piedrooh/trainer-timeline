@@ -2,7 +2,7 @@
 
 Conceito da primeira região de expedição, montado com os mapas reais das amostras privadas. As imagens foram entregues só ao mantenedor. Aqui ficam a descrição, os IDs das amostras e um layout sintético, sem nenhum pixel do acervo.
 
-- **Estado:** nona versão (R8). O visual da ilha foi aprovado pelo mantenedor em 01/01/2027, na R7. Os ajustes da R8 e as plantas dos interiores esperam a aprovação dele. Não é mapa final nem colisão final.
+- **Estado:** décima versão (R9). O visual da ilha foi aprovado pelo mantenedor em 01/01/2027, na R7. A arte dos dois interiores está pronta e espera a aprovação dele, assim como os ajustes da R8. Não é mapa final nem colisão final.
 - **Base:** `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
 - **Contrato:** `docs/coordination/SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md`, na branch `coordination/pokeranch`
 
@@ -22,7 +22,7 @@ O que a R8 faz com isso:
 - **Portas (`portas`):** sede, estação e toca abertas. As duas casas e o celeiro ficam fechados até ganharem função; essa divisão é uma proposta. Na arte, os vãos deles ainda parecem abertos.
 - **Toco oco:** já era peça nativa de `m002_01`. A madeira amarela passou para os tons dos troncos da mesma mata, e mais plantas o escondem.
 - **Saída norte (`saidas`):** começa fechada pela mata. Com a missão feita, volta a trilha original.
-- **Interiores (`interiores`):** só as plantas, sem arte. Veja abaixo.
+- **Interiores (`interiores`):** arte montada na R9, só em particular. As malhas daqui foram medidas nela. Veja abaixo.
 
 O resto da ilha é o da R7.
 
@@ -55,12 +55,14 @@ Nenhum item desta tabela escolhe enredo, recompensa ou NPC. A região é contín
 
 ![Plantas sintéticas dos interiores](interiores.svg)
 
-- **Estação, pesquisa (30 × 18 células):** salão com a mesa do mapa e o arquivo de achados, laboratório à esquerda e anexo da caldeira à direita, como no lado de fora.
-- **Toca, exploração (32 × 26 células):** o fundo do toco dá num salão de raízes com duas galerias. Uma fenda na galeria leste leva à câmara da descoberta opcional. O atalho de volta abre só por dentro.
+- **Estação, pesquisa (34 × 18 células):** uma sala só. Bancada com radar à esquerda, estante e armário de achados no fundo, mesa de mapa no meio, balcão com computador, fogão e caldeira à direita. As paredes e os postes são os mesmos do exterior.
+- **Toca, exploração (24 × 44 células):** entra-se pelo fundo do toco, onde cai a luz. Degraus descem ao salão de pedra, e outros degraus levam à sala funda, com o poço, reservado para a descoberta opcional.
 
-São propostas de planta. O que é a descoberta, quem trabalha na estação e qualquer recompensa não foram escolhidos. Até a porta da estação, o personagem sobe o degrau da frente e cruza a varanda: esse trecho já está aberto na malha.
+Legenda: `.` chão, `m` móvel ou pedra, `=` degraus, `P` porta. Da entrada se chega a todo ponto.
 
-**A arte dos interiores não foi feita:** as seis amostras são de áreas externas, e as regras do projeto pedem peças prontas. Referências indicadas na sala #4 e ainda não recebidas: Guardian `m009_03` (estação), `m027_04` (toca) e `m019_09` (equipamentos, só complemento).
+**Mudou em relação às plantas da R8:** a estação deixa de ter três cômodos e a toca perde as galerias, a fenda estreita e o atalho. A planta seguiu o que as peças nativas permitem montar sem emenda.
+
+**De onde vem a arte:** Guardian `m009_03` (estação), `m027_04` (toca) e `m019_09` (bancada, cadeira e painel da mesa). São composições novas, não cópias dos mapas: a sala é 96 px mais larga, sem a escada, a porta lateral e o desenho do tapete; a toca junta duas salas. Onde a peça tapava o fundo, o trecho foi refeito com pixels nativos da mesma superfície. As amostras vieram achatadas, sem plano de cobertura: balcão, mesa e paredes da frente ainda precisam ser separados para o personagem passar por trás.
 
 ## Camadas e colisão pretendidas
 
@@ -102,7 +104,7 @@ Almia `m001_001` e `m003_001` foram estudadas e não entraram.
 - **Casas, píer e barco no traço de Guardian:** as casas são de Almia e têm um traço mais simples.
 - **Boca de caverna no mesmo estilo:** por isso a toca é o toco oco.
 - **Ruínas, farol, feira, placas, rio, cachoeira e ponte.**
-- **Interiores de Guardian:** um laboratório ou base e uma caverna ou toca. Bloqueiam a arte dos dois interiores.
+- **Interiores com planos separados:** as três amostras de interior vieram em uma imagem só cada.
 - **Grama alta e animação da água.**
 
 ## Testes
@@ -116,6 +118,6 @@ Na resolução do pixel, o mesmo percurso passou com um corpo circular de raio 7
 ## Em aberto
 
 1. Se as casas e o celeiro ganham função, e se a sede também ganha interior.
-2. As amostras de interior, para fazer a arte da estação e da toca.
+2. Se a arte dos dois interiores está aprovada.
 3. O que é a descoberta opcional da toca.
 4. Qual missão da história abre a saída norte.
