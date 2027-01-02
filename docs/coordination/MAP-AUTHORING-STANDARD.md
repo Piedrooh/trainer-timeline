@@ -1,0 +1,67 @@
+# MAP-01 — Modelo reutilizável de criação de mapas PokéRanch
+
+**Decisão do mantenedor em 02/01/2027, 15h04 BRT.** O objetivo do Posto não é produzir um único PNG: é transformar as decisões visuais e técnicas já aprendidas em uma fábrica de mapas reutilizável, capaz de acelerar os 13 habitats e destinos de expedição. O mapa é um conjunto dados + arte, não outra engine. O Posto é o primeiro perfil urbano; mapas de fora serão mais naturais, sem copiar as plantas dos jogos de referência.
+
+## 1. Uma única cadeia de autoria
+
+| Etapa | Entrada / saída | Critério de conclusão |
+|---|---|---|
+| Briefing espacial | tipo de habitat, escala nativa, dimensões, entradas, serviços, atividades, identidade, zonas intocáveis | propósito e conexão de cada elemento; aprovar distribuição antes de desenhar detalhes |
+| Blockout funcional | polígonos/grade editável e rotas, largura de corredores, posições de portas e serviços | caminhos conectados e acessíveis, área útil suficiente para vegetação real, evitar mover edifícios depois |
+| Gramática de assets | catálogo de piso, bordas/cantos/remates, módulos completos, árvores, fachadas, móveis, sombra, camada e origem | cada módulo tem dimensões nativas, origem/âncora e classe; não confundir efeito animado com terreno |
+| Geometria e composição | camadas de base, transições, vegetação, objetos, profundidade e variantes por perfil | contornos orgânicos, densidade plausível, pé dos objetos no solo, transições pedra/terra sem cortes; sem mixels |
+| Dados físicos | material por célula e máscaras exatas, sólido/hull por objeto, altura, portal, ponto seguro, emitters/rooms | todos os elementos visíveis têm comportamento coerente; sem parede invisível nem passagem pelo prédio |
+| Exportação | mapa editável Tiled + manifesto/source id e hash, planos PNG nativos, mapa JSON, perfis de atores e emitters | build determinístico, arquivos de dados independentes; mesmo engine FIELD-CORE-GATE |
+| Prévia + revisão | tela inteira 1×, zoom 2× sem interpolação, vistas de pé/oclusão/som, comparativos da área alterada, requisitos já aprovados | inspeção de arte antes de integrar; teste de física/efeitos no mesmo motor, não bancada incompleta |
+| Checkpoint / revisão final | fonte privada versionada, assets específicos autorizados, testes, hashes, inventário de diferenças | checkpoint antes de testes demorados; recuperação reproduzível após perda de executor. Só publicar com autorização e QA completo |
+
+A ferramenta de autoria deve reutilizar o gerador procedural CON-23 e as rotinas de composição existentes, não reimplementar o motor. Plantas manuais e sementes procedurais devem produzir o mesmo formato de dados. O próximo mapa começa por um perfil e pela gramática já construída, não por uma imagem colada.
+
+## 2. Regras de design aprendidas
+
+- **Fixar planta e escala primeiro.** No Posto moderno, 1024×768 e composição urbana aprovada são invariantes; mexer somente nas zonas explicitamente pedidas. Uma alteração de vegetação não justifica expandir o mapa ou mover prédios.
+- **Planejar espaço útil antes de adicionar vegetação.** Se um corredor estreito impede um módulo nativo inteiro, ajustar a geometria autorizada (como acercar sebes ao prédio) para liberar área contínua e preservar circulação; não enfiar dezenas de microtufts recortados.
+- **Separar terreno de efeito.** O atlas A03 é o tufo animado de reação do Ranger, não piso estático. Usá-lo para preencher uma faixa gerou aspecto artificial nas R28/R29. As bordas são compostas a partir de módulos de **terreno real** completos, com interior, bordas/cantos/remates, franja e transição baixa/média/alta. Núcleo e franja devem se entrelaçar em uma única composição, não mosaico de fragmentos. Sem redimensionar pixels, interpolar ou repetir faixas retas.
+- **Perfil urbano:** prédios e caminhos com propósito, praça de convivência ligada à rua, bancos com orientação e espaço para sentar; vegetação natural em volumes, perímetro de transição para habitats; fachadas e bases ancoradas à grama. Sem elementos aleatórios só para ocupar espaço.
+- **Perfil selvagem:** rotas sinuosas, clareiras, costas e margens com continuidade; gramados orgânicos e árvores com raiz/contato e distanciamento real. Use o gerador por seeds para topologia e combinação de módulos, não transformá-lo numa grade de retângulos. Cada região tem motivo para explorar.
+- **Sombras:** sombra de contato segue silhueta/footprint, luz comum do mapa; não pintar retângulo solto nem sobrepor soleira. Objeto recortado completo, profundidade dada pelos pés. Gramado e árvore nunca competem pela área física.
+- **Transições:** materiais visualmente coerentes, conexão gradual da rua à terra e de terra à vegetação, bordas/tijolos inteiros. O material físico/sonoro deve corresponder ao pixel visto, inclusive margens/água.
+- **Não inventar fidelidade:** estudar referência autorizada privada; layout final próprio. Usar a técnica original e declarar adaptações. Não redistribuir ROMs, música protegida ou pacotes privados. Recursos de runtime devem ser os autorizados necessários, não o acervo inteiro.
+
+## 3. Contrato de dados (camada de autoria, não novos nomes obrigatórios de runtime)
+
+O exportador normaliza para o adaptador comum atual. Cada mapa deve possuir:
+
+- identidade/revisão, perfil (urbano/wild), seed se procedural, dimensões em pixels e tile size nativo;
+- regiões editáveis e zonas congeladas; origem, dimensão, âncora e função de cada módulo; camadas base/oclusão/props;
+- material de cada célula + máscara exata quando necessária (low grass, tall grass, terra, pedra, madeira, areia, água rasa/profunda, abrigo, etc.); profundidade e colisão, objetos com hull e ponto Y;
+- entradas/saídas e safe points, spawn, emitter de fonte e dados building/door/floor/roof/interior onde aplicável;
+- IDs/versões da engine compartilhada e perfis de atores (ex. Piedro reach13/cut8), sem lógica ad hoc por habitat;
+- manifesto de fontes autorizadas, hashes de entradas e saídas, seed/comandos reproduzíveis, QA visual, resultados e limitações.
+
+As tabelas/nomes concretos são os já adotados no adaptador FIELD-F/D e na ponte de mapas. O manifesto pode descrever o formato existente em vez de duplicar dados.
+
+## 4. Inspeção em dez passes (gate; não bastam 10 cliques)
+
+1. Planta/utilidade: proposta e requisitos atuais, circulação, serviços, dimensões congeladas.
+2. Grid/escala: pixels nativos, alpha, sem mixels, fonte correta.
+3. Terreno: testar bordas/cantos/remates e todos os encontros; nenhuma costura óbvia ou fragmento de efeito usado como piso.
+4. Vegetação: contornos inteiros, continuidade entre alturas, densidade, afastamento das raízes/fachadas.
+5. Objetos e sombras: ancoragem, contato, orientação funcional, nenhuma sobreposição incoerente.
+6. Materiais: correspondência arte/máscara e sons, transição suave; água rasa/profunda correta.
+7. Colisão: navegação 8 direções, portas/portais, áreas seguras e corpos; nada intransitável sem motivo.
+8. Efeitos: executar **FIELD-CORE-GATE completo**, sem perder chuva, água, tufo animado frontal (parado, movimento e saída), folhas, passos, pegadas, profundidade e fonte/interiores onde existem. Desativar somente tufo em controle negativo: o teste de imagem deve falhar enquanto material/velocidade continua OK.
+9. Revisão jogável: desktop/mobile, toque/teclado/controle, oclusão e telas, 500 atores sintéticos quando aplicável; não chamar emulado de aparelho físico.
+10. Delta/release: comparar com última revisão aprovada e proteger áreas não pedidas; source+manifesto, log, capturas/GIF, checkpoint privado e hash; PWA não inclui material de revisão e roda offline se aplicável; integração/produção somente após autorização.
+
+**Quality gates de entrega:** toda falha bloqueia até corrigir ou registrar limitação e proposta explícita; não repetir a mesma falha numa revisão posterior. Usar referência 1× e zoom 2×, não aprovação de screenshot bonito isolado. Conservar exemplos positivos/negativos de cada tipo de terreno e automatizar os verificáveis. Revisão independente deve ser crítica, não apenas contar etapas.
+
+## 5. Plano incremental
+
+- R30: ajustar sebes/gramados do Posto SEM alterar tamanho/serviços; comprovar novo fluxo de autoria, exportar mapa-modelo quando aprovado.
+- Consolidar regras de bordas/caps e catálogo de módulos por material: terreno nativo completo + perfil urbano/wild, parâmetros editáveis e metadados. Usar Tiled/gerador para visualização e exportação; engine é a mesma.
+- FIELD-CORE-GATE: prova privada já existente do único adaptador nos dados Posto, Lago e seed73 com 501 atores, chuva e FPS emulado. Fonte/interiores contínuos e Ilha de produção têm validações específicas antes de integração; não declarar release completo por esta prova.
+- Próximo mapa: gerar uma região natural em fluxo replicável, reutilizar modelo de autoria e mesma engine, registrar tempo/diferenças/falhas. Antes de multiplicar aos demais, comparar resultado e aprender com o teste, corrigindo a gramática uma vez para todos.
+- Duet continua com Ilha/UI; Dot assume modelo de autoria, motor comum e revisão. Não editar as mesmas áreas sem combinar; nenhuma publicação automática por esta diretriz.
+
+Status: padrão de autoria definido e aprovado como direção; a primeira prova executável/documentada de R30 e integração de todos os mecanismos está em andamento. Não confundir processo formalizado com pipeline integral pronto.
