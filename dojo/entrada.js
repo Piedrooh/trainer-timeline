@@ -3,7 +3,7 @@
 'use strict';
 const aviso=document.getElementById('aviso'),manda=o=>parent.postMessage(o,location.origin);
 /* se não der para treinar, diz por quê e deixa a saída à mão */
-function diz(t){aviso.textContent=t;aviso.hidden=false;if(window.parent===window||document.getElementById('sai'))return;const s=document.createElement('button');s.type='button';s.id='sai';s.textContent='×';s.setAttribute('aria-label','Voltar ao rancho');s.addEventListener('click',()=>manda({type:'pokeranch-dojo-close-v1'}));document.getElementById('hud').append(s);}
+function diz(t){aviso.textContent=t;aviso.hidden=false;if(window.parent===window||document.getElementById('sai'))return;const s=document.createElement('button');s.type='button';s.id='sai';s.className='pr-ic';s.innerHTML='<i><span class="pr-i fecha"></span></i>';s.setAttribute('aria-label','Voltar ao rancho');s.addEventListener('click',()=>manda({type:'pokeranch-dojo-close-v1'}));document.getElementById('hud').append(s);}
 if(window.parent===window){diz('O treino abre pelo mural do Dojo, no rancho.');return;}
 function imagem(src){try{const u=new URL(src,location.href);return u.protocol==='blob:'&&u.origin===location.origin||u.origin===location.origin&&u.pathname.includes('/img/')?u.href:null;}catch(e){return null;}}
 /* retrato de quem entrou pelo [+]: só do acervo de onde o rancho já os lê */

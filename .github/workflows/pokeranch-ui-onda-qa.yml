@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [roda-em-pe, roda-android, roda-deitado, roda-pequeno, roda-tablet, roda-pc, em-pe, deitado, pequeno, resto, joy-em-pe, joy-deitado, zoom-em-pe, zoom-deitado, node, rancho, beta, nav-touch, nav-persistence, nav-navegacao, nav-calmo, nav-lembra, nav-geral, nav-evoluir, b-em-pe, b-pequeno, b-deitado, b-tablet, b-pc, c-em-pe, c-pequeno, c-deitado, c-deitado-curto, c-tablet, c-pc, c-pc-beta]
+        parte: [roda-em-pe, roda-android, roda-deitado, roda-pequeno, roda-tablet, roda-pc, em-pe, deitado, pequeno, resto, joy-em-pe, joy-deitado, zoom-em-pe, zoom-deitado, node, rancho, beta, nav-touch, nav-persistence, nav-navegacao, nav-calmo, nav-lembra, nav-geral, nav-evoluir, b-em-pe, b-pequeno, b-deitado, b-tablet, b-pc, c-em-pe, c-pequeno, c-deitado, c-deitado-curto, c-tablet, c-pc, c-pc-beta, d-em-pe, d-pequeno, d-deitado, d-deitado-curto, d-tablet, d-pc, d-pc-beta, t-pc, t-celular, t-deitado, t-pequeno, t-tablet, t-curto]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -45,6 +45,8 @@ jobs:
               case '${{ matrix.parte }}' in nav-touch) f=touch-browser;; nav-persistence) f=persistence-browser;; nav-navegacao) f=browser;; nav-calmo) f=reduced-motion;; nav-lembra) f=lembra-browser;; nav-geral) f=geral-browser;; nav-evoluir) f=evoluir-browser;; esac
               roda node "tests/open-world/$f.cjs";;
             c-*) SO="$(echo '${{ matrix.parte }}' | cut -c3-)" roda node tests/open-world/paineis-browser.cjs;;
+            d-*) SO="$(echo '${{ matrix.parte }}' | cut -c3-)" roda node tests/open-world/jogos-browser.cjs;;
+            t-*) roda node tools/test-dojo-browser.cjs "$(echo '${{ matrix.parte }}' | cut -c3-)";;
             b-*) git fetch -q --depth 1 origin main && git worktree add -q --detach "$RUNNER_TEMP/base" FETCH_HEAD; SO="$(echo '${{ matrix.parte }}' | cut -c3-)" BASE="$RUNNER_TEMP/base" roda node tests/beta/telas-browser.cjs;;
             rancho)
               python3 -m http.server 8140 >/dev/null 2>&1 & sleep 1

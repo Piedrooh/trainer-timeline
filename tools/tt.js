@@ -2023,7 +2023,7 @@ function RanchV3(profiles, options) {
     var borda=document.createElement('i');Object.assign(borda.style,{position:'absolute',visibility:'hidden',pointerEvents:'none',padding:'env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'});
     /* se a página de dentro não abrir, ainda dá para voltar */
     var close=document.createElement('button');close.type='button';close.className='dojo-manual-close';close.textContent='Voltar ao rancho';close.hidden=true;
-    Object.assign(close.style,{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',border:'0',borderRadius:'24px',background:'#fff',color:'#214e4b',padding:'12px 20px',font:'700 15px system-ui',cursor:'pointer'});
+    Object.assign(close.style,{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',border:'0',borderRadius:'24px',background:'var(--pr-papel)',color:'var(--pr-cor)',padding:'13px 22px',font:'800 16px/1.15 var(--pr-letra)',cursor:'pointer'});
     el.append(frame,borda,close);document.body.appendChild(el);
     function manda(o){try{frame.contentWindow.postMessage(o,location.origin);}catch(e){}}
     function margens(){var c=getComputedStyle(borda);return [c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].map(function(v){return parseFloat(v)||0;});}
@@ -4069,10 +4069,10 @@ function RanchV3(profiles, options) {
     var b=document.createElement('button');b.type='button';b.className='mural-bt';b.setAttribute('aria-label','Mural do Dojo');b.title='Mural do Dojo';b.style.left=(K.mural[0]-24)+'px';b.style.top=(K.mural[1]-44)+'px';b.style.zIndex=K.mural[1]+1;camada.appendChild(b);
     b.addEventListener('click',function(e){if(TOR||JOGO&&JOGO.w!=='treino')return;e.stopPropagation();if(MURAL)fechaMural();else abreMural(e.detail===0);});bandeiraT(!!lembraT().at);}
   function fechaMural(){if(MURAL){MURAL.el.remove();MURAL=null;}}
-  function abreMural(teclado){if(TOR)return;if(!V3ready){avisoJogo('Os Pokémon ainda estão chegando',1,'punho');return;}fechaMenu();var v=lembraT(),el=pilula('menu-nome');bandeiraT(!!v.at);
-    el.innerHTML='<span class="nm"></span><div class="ops"><button type="button">'+icoItem('punho')+'<b></b></button></div>';
+  function abreMural(teclado){if(TOR)return;if(!V3ready){avisoJogo('Os Pokémon ainda estão chegando',1,'punho');return;}fechaMenu();var v=lembraT(),el=pilula('menu-nome mural');bandeiraT(!!v.at);
+    el.innerHTML='<span class="nm"></span><div class="ops"><button type="button" class="um">'+icoItem('punho')+'<b></b></button></div>';
     el.firstChild.textContent=v.at?nomeFase(v.at.win.length):v.camp?'Campeão: '+(monT(v.camp.id)?nomeT(v.camp.id):v.camp.nome):'Mural do Dojo';el.querySelector('b').textContent=v.at?'Continuar':v.camp?'Novo torneio':'Começar torneio';
-    el.querySelector('button').addEventListener('click',function(){fechaMural();comecaT();});var manual=document.createElement('button');manual.type='button';manual.className='dojo-manual at-op';manual.textContent='Treino de ação (manual)';manual.addEventListener('click',abreDojoManual);el.querySelector('.ops').appendChild(manual);MURAL={el:el,t:9};poeMural();if(teclado)el.querySelector('button').focus({preventScroll:true});}
+    el.querySelector('button').addEventListener('click',function(){fechaMural();comecaT();});var manual=document.createElement('button');manual.type='button';manual.className='dojo-manual';manual.textContent='Treino de ação';manual.addEventListener('click',abreDojoManual);el.querySelector('.ops').appendChild(manual);MURAL={el:el,t:9};poeMural();if(teclado)el.querySelector('button').focus({preventScroll:true});}
   function poeMural(){var K=C.torneio.mural,m=MURAL.el.offsetWidth/2/S+3,x=Math.max(vx0+m,Math.min(vx0+vw-m,K[0])),y=K[1]-46,b=y-MURAL.el.offsetHeight/S<vy0+2;
     MURAL.el.style.transformOrigin=b?'50% 0':'50% 100%';MURAL.el.style.transform='translate3d('+x.toFixed(1)+'px,'+(b?K[1]+6:y).toFixed(1)+'px,0) translate(-50%,'+(b?'0':'-100%')+') scale('+(1/S).toFixed(4)+')';}
   /* ---- começar, parar e ir embora ---- */
@@ -4141,7 +4141,7 @@ function RanchV3(profiles, options) {
     P.querySelector('.th').textContent=n===7?nomeT(E.win[6])+' é o campeão!':!E.seu?'Toque em quem você quer torcer':vivoT(E,E.seu)?'Você torce por '+nomeT(E.seu):nomeT(E.seu)+' saiu. Escolha outro';
     if(foco){var b=[].slice.call(q.querySelectorAll('button'))[E.ids.indexOf(foco)];if(b)b.focus({preventScroll:true});}}
   function abreChave(){var n=TOR.E.win.length,P=document.createElement('dialog');P.className='tor-chave';P.setAttribute('aria-label','Chave do torneio do Dojo');
-    P.innerHTML='<div class="tq"></div><h2>Torneio do Dojo</h2><p class="th" role="status"></p><button type="button" class="tb"></button><button type="button" class="tx" aria-label="Fechar a chave">×</button>';TOR.painel=P;
+    P.innerHTML='<div class="tq"></div><h2>Torneio do Dojo</h2><p class="th" role="status"></p><button type="button" class="tb"></button><button type="button" class="tx" aria-label="Fechar a chave"><span class="pr-i fecha"></span></button>';TOR.painel=P;
     P.querySelector('.tb').textContent=n===0?'Começar as quartas':n===4?'Começar a semifinal':n===6?'Começar a final':n===7?'Fechar':'Continuar';
     P.querySelector('.tb').onclick=function(){if(n===7)paraT();else fechaChave();};P.querySelector('.tx').onclick=function(){paraT();if(n<7)avisoJogo('O torneio espera você no mural',1,'punho');};
     P.addEventListener('cancel',function(e){e.preventDefault();P.querySelector('.tx').click();});document.body.appendChild(P);pintaChave();if(P.showModal)P.showModal();else P.setAttribute('open','');P.querySelector('.tb').focus({preventScroll:true});}
