@@ -1,5 +1,7 @@
 # Ilha das Marés no rancho (EXP-MAP-01)
 
+No ar desde 2 de janeiro de 2027, com o "Pôr no ar" do Bruno, no rancho e no beta (mesma página).
+
 A lancha do Lago leva à ilha: perto dela, a plaquinha mostra **Subir** e **Ilha das Marés**. Vai o treinador escolhido e o Pokémon que o segue, ou ele sozinho. Aprovações do Bruno em 2 de janeiro de 2027: acabamento ("Aprovado") e arte pública ("Pode ficar pública").
 
 - **Dentro:** as 13 áreas, a estação de pesquisa e a toca. Setas, WASD, joystick do celular, toque ou controle. A tela é a das outras Expedições.
