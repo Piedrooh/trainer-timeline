@@ -199,3 +199,18 @@ Ver [avaliação de mapas existentes](CON-07-ILHA-BLOCKOUT.md). [Renbow Island](
 
 ### ProcTileMap2D — 02/01/2027
 [Procedural TileMapLayer Generator](https://godotengine.org/asset-library/asset/5709), addon de frosthecker (MIT) para Godot. Estudo de geração por ruído, terreno em camadas e conexão de bordas; adaptar a ideia a ferramenta offline original do PokéRanch com exportação Tiled, não introduzir dependência Godot no runtime. CON-23/PROC-01; sem instalar ou executar código de terceiros automaticamente, sem redistribuir assets privados de Ranger.
+
+## Toolkit indie — ferramentas complementares (02/01/2027, 16h42 BRT)
+Sete referências do mantenedor, links canônicos verificados em 02/01. PokéRanch segue web 2D (JS/Canvas, motor de campo próprio, Firebase, autoria Tiled/Aseprite e gerador procedural); **nenhuma dessas ferramentas é dependência do runtime atual**. Godot MCP já constava no inventário; manter referência única de uso, não instalar automaticamente nem mudar arquitetura.
+
+| Referência | Uso potencial no projeto | Prioridade |
+|---|---|---|
+| [Godot MCP](https://github.com/Coding-Solo/godot-mcp) | Controlar editor Godot e testes de projetos Godot, se houver um dia uma frente específica no editor; não integra diretamente o canvas web atual. | Referência já existente, opcional |
+| [Blockbench](https://github.com/JannisX11/blockbench) | Modelos low-poly/props 3D e animações; ferramenta opcional de produção offline/render para sprite quando útil, sem 3D runtime e sem redesenhar pixel art aprovada. | Baixa |
+| [Recast Navigation](https://github.com/recastnavigation/recastnavigation) | Estudar malhas de navegação e separação de obstáculos/custo de movimento; toolkit 3D, não substituir pathfinding 2D e FIELD-D/G do PokéRanch. | Estudo, sem integração |
+| [ink](https://github.com/inkle/ink) | Linguagem de narrativa ramificada para diálogo, quests e Main Story; avaliar com [inkjs](https://github.com/y-lohse/inkjs), port JS, em protótipo CON-19/CON-07A separado. Preservar contrato save, flags e quests já existente. | Alta na fase narrativa |
+| [Nakama](https://github.com/heroiclabs/nakama) | Backend alternativo para multiplayer, matchmaking, ranking/social quando os modos online exigirem servidor dedicado (CON-10/13/14/16). Não substituir Firebase por antecipação; avaliar operação, custos, confiança e persistência. | Futuro multiplayer |
+| [Colyseus](https://github.com/colyseus/colyseus) | Framework Node.js/TypeScript para salas autoritativas, sincronização e jogos em tempo real. Candidato natural para batalhas/raids online web; comparar com Nakama para evitar duplicar backends. | Futuro multiplayer, primeiro a comparar |
+| [LMMS](https://github.com/LMMS/lmms) | Produção offline de músicas originais, chiptune e esboços sonoros. Não substituir trilhas e SFX já aprovados nem importar/reconstruir música protegida. | Opcional áudio |
+
+Escolha recomendada: **ink + inkjs** quando houver entrega de diálogos/quests; **Colyseus ou Nakama**, não ambos por padrão, quando o multiplayer exigir servidor; os outros são complementares e não requisitos do mapa Posto ou da engine. Nenhuma instalação, integração, migração, custo ou publicação autorizada por esta anotação. Não desviar do acabamento e da publicação segura do Posto R35.
