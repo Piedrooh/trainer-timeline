@@ -1,3 +1,4 @@
+require('./gamepad.cjs');
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict'),path=require('path'),{performance}=require('perf_hooks');
 const base=path.resolve(__dirname,'../..'),source=fs.readFileSync(base+'/tools/tt.js','utf8'),engine=fs.readFileSync(base+'/tools/ranch-v3-engine.js','utf8');
 const html=fs.readFileSync(base+'/rancho.html','utf8'),D=JSON.parse(html.match(/id="reserva-dados">(.*?)<\/script>/s)[1]);
