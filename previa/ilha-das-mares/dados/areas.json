@@ -1,0 +1,96 @@
+{
+ "nota": "As 13 áreas da malha R9 aprovada, com o ponto de referência de cada uma.",
+ "areas": [
+  {
+   "id": "pier",
+   "nome": "Píer",
+   "x": 856,
+   "y": 1672,
+   "nivel": 0
+  },
+  {
+   "id": "praia-oeste",
+   "nome": "Praia oeste",
+   "x": 264,
+   "y": 1560,
+   "nivel": 0
+  },
+  {
+   "id": "praia-leste",
+   "nome": "Praia leste",
+   "x": 1480,
+   "y": 1560,
+   "nivel": 0
+  },
+  {
+   "id": "campo",
+   "nome": "Campo do oeste",
+   "x": 568,
+   "y": 1224,
+   "nivel": 0
+  },
+  {
+   "id": "vila",
+   "nome": "Vila",
+   "x": 520,
+   "y": 856,
+   "nivel": 1
+  },
+  {
+   "id": "planalto-oeste",
+   "nome": "Planalto oeste",
+   "x": 648,
+   "y": 168,
+   "nivel": 2
+  },
+  {
+   "id": "trilha-norte",
+   "nome": "Trilha do norte",
+   "x": 856,
+   "y": 264,
+   "nivel": 2
+  },
+  {
+   "id": "estacao",
+   "nome": "Estação da falésia",
+   "x": 1480,
+   "y": 296,
+   "nivel": 2
+  },
+  {
+   "id": "clareira",
+   "nome": "Clareira do leste",
+   "x": 1048,
+   "y": 488,
+   "nivel": 2
+  },
+  {
+   "id": "fazenda",
+   "nome": "Fazenda",
+   "x": 1304,
+   "y": 920,
+   "nivel": 1
+  },
+  {
+   "id": "toca",
+   "nome": "Toco oco",
+   "x": 1352,
+   "y": 1208,
+   "nivel": 0
+  },
+  {
+   "id": "recanto",
+   "nome": "Recanto da vila",
+   "x": 648,
+   "y": 472,
+   "nivel": 1
+  },
+  {
+   "id": "recanto-rocha",
+   "nome": "Recanto da rocha",
+   "x": 1608,
+   "y": 1016,
+   "nivel": 0
+  }
+ ]
+}

@@ -5266,8 +5266,28 @@ function RanchV3(profiles, options) {
   /* plaquinha Subir ou Descer, só perto dela */
   function passoBarco(){var B=BARCO;if(!B||DESC)return;var t=!EU||EU.pulo||JOGO||MENU?'':EU.nav?B.v<20&&margem()?'Descer':'':distBarco()<58?'Subir':'';
     if(t!==B.pt){B.pt=t;if(B.pil){B.pil.remove();B.pil=null;}
-      if(t){B.pil=pilula('menu-barco');var b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',t==='Subir'?'Subir na lancha':'Descer da lancha');b.addEventListener('click',function(){if(EU&&EU.nav)desce();else embarca();});B.pil.appendChild(b);B.pil.style.transformOrigin='50% 100%';B.pk='';}}
+      if(t){B.pil=pilula('menu-barco');var b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',t==='Subir'?'Subir na lancha':'Descer da lancha');b.addEventListener('click',function(){if(EU&&EU.nav)desce();else embarca();});B.pil.appendChild(b);if(t==='Subir')poeIlha(B.pil);B.pil.style.transformOrigin='50% 100%';B.pk='';}}
     if(B.pil){var y=B.y-(EU.nav?COMP&&COMP.bordo?Math.cos(B.ang*Math.PI/180)>.3?56:42:34:30),k=Math.round(B.x)+','+Math.round(y)+','+S;if(k!==B.pk){B.pk=k;B.pil.style.transform='translate3d('+Math.round(B.x)+'px,'+Math.round(y)+'px,0) translate(-50%,-100%) scale('+(1/S).toFixed(4)+')';}}}
+  /* ILHA_V1_START ---------- a lancha também leva à Ilha das Marés (EXP-MAP-01) ----------
+     O mapa, o motor de campo e a tela ficam em expedicoes/ilha.js (gerado de previa/ilha-das-mares), que só é baixado quando alguém escolhe ir.
+     Vai o treinador escolhido e o Pokémon que o segue, ou ele sozinho. Não lê nem grava save: na volta, tudo está onde ficou. */
+  var ILHA_P=null;
+  function poeIlha(pil){if(!document.querySelector('meta[name="ilha-das-mares"]'))return;var b=document.createElement('button');b.type='button';b.textContent='Ilha das Marés';b.setAttribute('aria-label','Ir de lancha à Ilha das Marés');b.addEventListener('click',vaiIlha);pil.style.display='grid';pil.appendChild(b);}
+  function trazIlha(){if(window.IlhaDasMares)return Promise.resolve(window.IlhaDasMares);
+    return ILHA_P||(ILHA_P=new Promise(function(ok,no){var s=document.createElement('script');s.src=u+document.querySelector('meta[name="ilha-das-mares"]').content;s.onload=function(){window.IlhaDasMares?ok(window.IlhaDasMares):no(new Error('ilha'));};s.onerror=function(){s.remove();no(new Error('ilha'));};document.head.appendChild(s);}).catch(function(e){ILHA_P=null;throw e;}));}
+  function podeIlha(){return !EXPL&&!DESC&&V3ready&&EU&&!EU.pulo&&!EU.nav&&!JOGO&&!MENU&&!TOR&&!painelAberto()&&distBarco()<58;}
+  function vaiIlha(){if(!podeIlha())return;
+    var ser=sceneSerial,esc=V3scope,W=COMP&&COMP.segue&&V3.following(COMP.m)&&!COMP.emCasa&&!COMP.dormindo?COMP:null,m=W&&(W.m.sub&&W.m.seco?Object.assign({},W.m,W.m.seco):W.m),sessao=EXPL={e:null,som:[['vento-arvores',.14],['vento',.07]],dentro:0,api:null};
+    function valido(){return EXPL===sessao&&V3scope===esc&&sceneSerial===ser;}
+    EU.rota=[];EU.rastro=[];TECLA={};fechaMenu();EU.d=dirDe(BARCO.x-EU.x,BARCO.y-EU.y);desenhaEu();
+    trazIlha().then(function(I){if(!valido())return;var c=TrainerSprites.config(GEN);
+      sessao.api=I.abre({base:u,treinador:{src:u+c.paths.land,idle:c.idleStatic?[1000]:c.idleDurations,corre:c.runCounts},companheiro:m?{nome:apelido(W),src:m.at[0],w:m.w,alto:m.ch||24,largo:m.lw||20}:null,valido:valido,
+        aoEntrar:function(){if(!valido())return false;sessao.dentro=1;stepAudio.reset();waterAudio.reset();ambiente();return true;},
+        aoSair:function(){if(EXPL!==sessao)return;sessao.dentro=0;TECLA={};if(EU){EU.saiu=performance.now();EU.spriteClock=null;}},
+        falhou:function(){if(EXPL===sessao)avisoJogo('Não deu para chegar à ilha agora. Tente de novo com internet',1);},
+        aoFechar:function(){if(EXPL===sessao)EXPL=null;ambiente();}});
+    }).catch(function(){if(EXPL!==sessao)return;EXPL=null;avisoJogo('Não deu para chegar à ilha agora. Tente de novo com internet',1);});}
+  /* ILHA_V1_END */
   /* EXPEDICOES_V1_START ---------- entradas das Expedições no próprio rancho (Bruno, 31/12: "Ligar no PokeRanch") ----------
      O lugar aparece no mapa (bolhas, monte de terra, moita) e a plaquinha só surge quando o treinador chega perto. Entra quem está seguindo e aprende o golpe.
      Os mapas de dentro, o motor e a tela ficam em expedicoes/explorar.js (gerado de previa/expedicoes-mapas); enquanto a expedição está aberta o rancho espera. */
