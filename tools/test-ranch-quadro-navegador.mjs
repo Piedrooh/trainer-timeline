@@ -11,7 +11,7 @@ async function abre(w,h,dados,{url='centro',reduz}={}){
  await p.addInitScript(d=>{window.TTFB={init(){},quem(cb){cb(null);}};if(!sessionStorage.x){sessionStorage.x=1;Object.entries(d).forEach(([k,v])=>localStorage.setItem(k,JSON.stringify(v)));}},dados);
  await p.goto('http://localhost:8140/rancho.html?rancho-teste#'+url);await p.waitForFunction(k=>window.ranchoV3Teste&&ranchoV3Teste.scope()===k,S);await p.waitForTimeout(700);return p;}
 const pes=(id,name)=>({id,name,species:name.split(' · ')[1]||name,card:'',sprite:null});
-const ontem=new Date(Date.now()-DIA);ontem.setHours(12);const T=+ontem,diario=ev=>({['pokeranch-diario-v1:'+S]:{version:1,roster:{},events:ev.map(e=>({area:'dojo',time:T,day:dia(T),favorite:false,from:'',to:'',...e}))}});
+const T=Date.parse(dia(Date.now()-DIA)+'T15:00:00Z'),/* meio-dia de ontem no horário do rancho; pelo relógio da máquina, entre 21h e meia-noite de Brasília dava hoje */diario=ev=>({['pokeranch-diario-v1:'+S]:{version:1,roster:{},events:ev.map(e=>({area:'dojo',time:T,day:dia(T),favorite:false,from:'',to:'',...e}))}});
 const cheio=diario([{type:'tourney',people:[pes('gyarados-s','Scarlet · Gyarados'),pes('primeape','Balboa · Primeape')],to:'1'},{type:'dojo',people:[pes('farfetchd-galar',"Lancelot · Farfetch'd de Galar"),pes('lucario-s','Aurum · Lucario')]}]);
 const visita={...diario([{type:'visit',people:[pes('ambipom','Tenohira · Ambipom')],area:'jardim'}]),['pokeranch-visitas-v1:'+S]:{version:1,v:{cetitan:Date.now()-5*DIA,adamantino:1},dia:'2000-01-01',notas:[]}};
 const textos=p=>p.locator('.quadro-notas li>span').allTextContents(),guarda=p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),'pokeranch-visitas-v1:'+S);
