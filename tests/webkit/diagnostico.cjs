@@ -7,7 +7,7 @@ const doc=(id,o)=>({name:'synthetic/'+id,fields:Object.fromEntries(Object.entrie
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAACACAYAAAAClekiAAAAX0lEQVR4nO3UIRJAUBhGUSxOEixVkGyOTFAEN5wb38x/5qVvGDQ+H+Z9Pd8OjmW73UxffwAAqJI9ADQAFbIHgAagQvYA0ABUyB4AGoAK2QNAA1AhewBoACpkDwAN4P8uQ8IgmXtwG7cAAAAASUVORK5CYII=','base64');
 (async()=>{const b=await navegador.launch();console.log(motor+' '+b.version());
  const abre=async(w,h,toque,cards,falsas)=>{const erros=[],ctx=await b.newContext({viewport:{width:w,height:h},hasTouch:toque,isMobile:toque,deviceScaleFactor:toque?2:1,serviceWorkers:'block'}),p=await ctx.newPage();p.on('pageerror',e=>erros.push(e.message));p.on('console',m=>{if(/^DIAG/.test(m.text()))console.log('  '+m.text());});
-  await ctx.route('**/*',r=>{const u=new URL(r.request().url()),f=path.join(stage,u.pathname),cors={'access-control-allow-origin':'*'};
+  /* no WebKit o teste também intercepta as imagens blob:, e barrar uma delas daria um erro que o jogo não tem */await ctx.route(u=>u.protocol!=='blob:',r=>{const u=new URL(r.request().url()),f=path.join(stage,u.pathname),cors={'access-control-allow-origin':'*'};
    if(u.hostname==='firestore.googleapis.com')return r.fulfill({json:{documents:u.pathname.endsWith('/time')?cards:[]},headers:cors});
    if(u.hostname==='raw.githubusercontent.com'){if(falsas&&u.pathname.endsWith('.png'))return r.fulfill({headers:cors,contentType:'image/png',body:png});return r.continue();}
    if(u.hostname!=='test.local'||!fs.existsSync(f)||!fs.statSync(f).isFile())return r.abort();
