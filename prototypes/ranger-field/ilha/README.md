@@ -24,6 +24,10 @@ Conferência: a ilha inteira vista ampliada 3 vezes, em 16 recortes, mais os pon
 
 Depois de aprovar a R5, o mantenedor viu o treinador invisível atrás de uma palmeira. Os recortes de cobertura levavam junto o chão que aparece entre as folhas. Agora, na ilha toda, areia, capim e sombra no chão não cobrem ninguém: só folha, tronco, prédio e objeto. Troncos de palmeira ficaram inteiros. O desenho do mapa e a malha não mudaram. Atrás de uma copa fechada ele continua sumindo.
 
+### R5.2: pé dos barrancos
+
+Depois da aprovação, o autor achou um corte reto na rocha, no pé do barranco da sede e no do silo, e o mantenedor mandou consertar. A rocha agora termina no pé nativo da amostra: planta, pedrinha, capim e sombra. Fora desses dois pontos o mapa é o mesmo (o nivelamento de tom mexe em alguns pixels, no máximo 1 de 255).
+
 ## O que mudou da R3 para a R4
 
 **Correção do registro da R3.** O README e o comentário da R3 diziam que a ilha tinha sido conferida ampliada em dez passadas. Não foi: o mapa inteiro foi visto ampliado uma ou duas vezes, e o resto foi busca automática de defeitos, conferindo só os pontos que ela marcava.
@@ -124,9 +128,9 @@ Oeste (vila) e leste (fazenda) são as duas subidas. Fora dessas faixas ninguém
 
 | Tela | CPU | Custo do quadro, mediana / p95 | Quadros por segundo |
 |---|---|---|---|
-| 1280 × 720 | normal | 2,2 / 4,7 ms | 60 |
-| 390 × 844 @3x | 4× mais lenta | 9,1 / 19,8 ms | 53 |
-| 844 × 390 @3x | 4× mais lenta | 7,7 / 17,9 ms | 54 |
+| 1280 × 720 | normal | 2,1 / 4,3 ms | 60 |
+| 390 × 844 @3x | 4× mais lenta | 8,0 / 18,0 ms | 55 |
+| 844 × 390 @3x | 4× mais lenta | 7,5 / 18,5 ms | 54 |
 
 ## Limitações
 
