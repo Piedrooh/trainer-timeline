@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Roda no WebKit os testes que já existem para o Chromium: copia o teste ao lado, troca só o motor e apaga a cópia no fim.
+# Uso: bash tests/webkit/de-chromium.sh tests/open-world/touch-browser.cjs ...
+falhas=0
+for f in "$@"; do
+  c="$(dirname "$f")/.safari-$(basename "$f")"
+  sed -E "s/\bchromium\b/webkit/g; s/,?args:\[[^]]*\]//g" "$f" > "$c"
+  echo "== $f"; timeout 240 node "$c" 2>&1 | cut -c1-700; [ "${PIPESTATUS[0]}" = 0 ] && echo "PASSOU $f" || { echo "NAOPASSOU $f"; falhas=1; }
+  rm -f "$c"
+done
+exit $falhas

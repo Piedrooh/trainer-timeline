@@ -6,12 +6,13 @@ on:
 permissions:
   contents: read
 jobs:
-  webkit:
+  telas:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
+        motor: [webkit, chromium]
         tela: [em-pe, deitado, computador]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -20,8 +21,40 @@ jobs:
       - name: Install pinned test-only dependencies
         run: |
           npm install --prefix "$RUNNER_TEMP/qa" --no-save --no-package-lock --ignore-scripts playwright@1.66.1
-          node "$RUNNER_TEMP/qa/node_modules/playwright/cli.js" install --with-deps webkit
-      - name: Testes no WebKit
+          node "$RUNNER_TEMP/qa/node_modules/playwright/cli.js" install --with-deps ${{ matrix.motor }}
+      - name: Testes
         env:
           TELA: ${{ matrix.tela }}
-        run: NODE_PATH="$RUNNER_TEMP/qa/node_modules" node tests/webkit/rancho-safari.cjs
+          MOTOR: ${{ matrix.motor }}
+        run: mkdir -p "$RUNNER_TEMP/telas"; FOTO="$RUNNER_TEMP/telas" NODE_PATH="$RUNNER_TEMP/qa/node_modules" node tests/webkit/rancho-safari.cjs
+      - name: Telas no registro
+        if: always()
+        run: shopt -s nullglob; for f in "$RUNNER_TEMP"/telas/*{campo,lago,dojo,Diario,Expedicoes,beta}.jpg; do echo "TELA>> $(basename "$f")"; base64 -w 3000 "$f"; echo "TELA<<"; done
+  existentes:
+    # os testes que já existem, no motor do Safari e, para comparar, no do Chrome
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [webkit, chromium]
+        grupo:
+          - touch-browser persistence-browser browser
+          - sound-browser rivalries-browser expeditions-save-browser
+          - evoluir-browser
+          - lembra-browser boca-browser
+          - paineis-browser roda-browser
+          - jogos-browser update-browser backup-browser
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install pinned test-only dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --no-save --no-package-lock --ignore-scripts playwright@1.66.1
+          node "$RUNNER_TEMP/qa/node_modules/playwright/cli.js" install --with-deps ${{ matrix.motor }}
+      - name: Testes
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
+          l=(); for t in ${{ matrix.grupo }}; do l+=("tests/open-world/$t.cjs"); done
+          if [ '${{ matrix.motor }}' = webkit ]; then bash tests/webkit/de-chromium.sh "${l[@]}"; else f=0; for t in "${l[@]}"; do echo "== $t"; timeout 240 node "$t" 2>&1 | cut -c1-700; [ "${PIPESTATUS[0]}" = 0 ] && echo "PASSOU $t" || { echo "NAOPASSOU $t"; f=1; }; done; exit $f; fi
