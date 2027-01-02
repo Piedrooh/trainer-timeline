@@ -1,8 +1,25 @@
-# EXP-MAP-01: Ilha das Marés jogável (R2)
+# EXP-MAP-01: Ilha das Marés jogável (R3)
 
 Liga o layout R9 aprovado ao motor de campo: ilha, estação de pesquisa e toca. Só código, medidas e malha. **Nenhum pixel está aqui**: a arte, os GIFs e a prévia jogável ficam no pacote privado do mantenedor. Não toca em `main`, beta, contas, saves, Firebase nem nos 13 habitats do rancho.
 
 Base: `c10b00b994b36fab63f7968f98ffe72582a5dd24`. Layout aprovado: `8970ee4364345b49800a677061b7e39d9d0e94a2`.
+
+## O que mudou da R2 para a R3
+
+O mantenedor pediu a revisão do mapa inteiro. A ilha foi conferida ampliada 4 vezes ou mais, em dez passadas, uma por tipo de defeito. O que cada uma achou foi refeito:
+
+1. **Emendas do chão:** degraus retos entre trechos, no campo e ao lado do celeiro.
+2. **Recortes:** copas e plantas cortadas em linha reta, trocadas por árvores e plantas inteiras.
+3. **Palmeiras:** copas sem tronco e troncos sem copa na faixa do sul, e um trecho espelhado atrás do píer. Agora são palmeiras inteiras, com a copa do plano da frente da amostra.
+4. **Sombras:** a do silo acompanha o contorno dele e não escurece a planta ao lado.
+5. **Pixels soltos:** halo claro em volta da cerca, nas folhas e em três marcas no chão.
+6. **Falésia e barrancos:** borda de capim refeita com a rocha inteira por baixo.
+7. **Prédios e objetos:** uma lasca de folha no recorte do toco oco.
+8. **Praia e mar:** uma sombra cortada na areia, ao lado do píer.
+9. **Paredes invisíveis:** chão aberto que estava bloqueado entre as palmeiras do sudeste, atrás da estação e ao lado do toco oco.
+10. **Percurso:** os dois roteiros completos no navegador, depois da última mudança.
+
+Ficou como está: manchas quadradas pequenas, de uma cor só, que já vêm assim nos mapas de referência. Layout, áreas, prédios, interiores, passagens e motor não mudaram.
 
 ## O que mudou da R1 para a R2
 
@@ -31,7 +48,7 @@ O mantenedor aprovou a vista geral e recusou o acabamento de perto: recortes suj
 
 | Cena | Medida | Recortes de cobertura | Células abertas | Células com borda recortada |
 |---|---|---|---|---|
-| ilha | 1792 × 1728 | 2138 | 4358 | 1951 |
+| ilha | 1792 × 1728 | 2222 | 4389 | 1959 |
 | estacao | 544 × 288 | 6 | 195 | 104 |
 | toca | 384 × 704 | 3 | 190 | 163 |
 
@@ -78,9 +95,9 @@ Oeste (vila) e leste (fazenda) são as duas subidas. Fora dessas faixas ninguém
 
 | Tela | CPU | Custo do quadro, mediana / p95 | Quadros por segundo |
 |---|---|---|---|
-| 1280 × 720 | normal | 1,0 / 1,5 ms | 59 |
-| 390 × 844 @3x | 4× mais lenta | 3,7 / 9,5 ms | 58 |
-| 844 × 390 @3x | 4× mais lenta | 3,8 / 9,5 ms | 57 |
+| 1280 × 720 | normal | 1,2 / 1,8 ms | 59 |
+| 390 × 844 @3x | 4× mais lenta | 4,5 / 10,3 ms | 58 |
+| 844 × 390 @3x | 4× mais lenta | 5,0 / 10,1 ms | 58 |
 
 ## Limitações
 
