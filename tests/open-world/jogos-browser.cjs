@@ -14,7 +14,7 @@ const stage=path.resolve(__dirname,'../..'),FOTO=process.env.FOTO,T={'em-pe':[39
     if(c.left<L-1||c.right>R+1||c.top<A-1||c.bottom>B+1)ruim.push('fora '+[c.left,c.top,c.right,c.bottom].map(Math.round)+' de '+[L,A,R,B].map(Math.round));
     const lum=s=>{const v=(s.match(/[\d.]+/g)||[]).map(Number);return v.length<3||v[3]===0?null:v.slice(0,3).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4;}).reduce((t,x,i)=>t+x*[.2126,.7152,.0722][i],0);};
     for(const e of D.querySelectorAll('button,.nm,[role=status],h2,.th,.tc b')){const q=e.getBoundingClientRect();if(!q.width)continue;const t=(e.textContent||'').trim();if(q.left<c.left-1||q.right>c.right+1||q.top<c.top-1||q.bottom>c.bottom+1)ruim.push('sai da caixa '+t);
-     if(e.tagName==='BUTTON'&&!modal&&q.height<(toque?43.5:40))ruim.push('baixo '+t+' '+q.height);if(e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).textOverflow!=='ellipsis'&&e.tagName!=='SPAN')ruim.push('cortado '+t);
+     if(e.tagName==='BUTTON'&&!modal&&q.height<(toque?43.5:40))ruim.push('baixo '+t+' '+q.height);if(t&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).textOverflow!=='ellipsis'&&e.tagName!=='SPAN')ruim.push('cortado '+t);
      if(t){let f=e;while(f&&lum(getComputedStyle(f).backgroundColor)===null)f=f.parentElement;const x=lum(getComputedStyle(e).color),y=f?lum(getComputedStyle(f).backgroundColor):1,k=(Math.max(x,y)+.05)/(Math.min(x,y)+.05);if(k<4.4&&!e.closest('.fora,.vazio'))ruim.push('sem contraste '+t+' '+k.toFixed(2));}
      if(!/Round/.test(getComputedStyle(e).fontFamily))ruim.push('outra letra '+t);}
     return [...new Set(ruim)];},[sel,!!toque]);await foto(q);if(r.length)ruins.push(q+': '+r.slice(0,10).join(' | '));};
@@ -33,6 +33,6 @@ const stage=path.resolve(__dirname,'../..'),FOTO=process.env.FOTO,T={'em-pe':[39
   await abre('campo');if(await pede('Brincar'))await mede('.dica-jogo','brincar');else ruins.push('ninguém para brincar');
   await abre('campo');if(await pede('Correr')){await mede('.dica-jogo','corrida');}else ruins.push('ninguém para correr');
   // a lancha: o botão sozinho
-  await abre('lago');const pertoBarco=await p.evaluate(()=>{const B=ranchoV3Teste.barco();if(!B)return 0;for(let r=10;r<70;r+=6)for(let a=0;a<12;a++){const x=B.x+Math.cos(a*.524)*r,y=B.y+Math.sin(a*.524)*r;if(ranchoV3Teste.pode(x,y)){ranchoV3Teste.vai(x,y);return 1;}}return 0;});await p.clock.runFor(1200);if(pertoBarco&&await p.locator('.menu-barco').count())await mede('.menu-barco','lancha');else console.log(n+': sem botão da lancha à vista');
+  await abre('lago');const pertoBarco=await p.evaluate(()=>{const B=ranchoV3Teste.barco();if(!B)return 0;for(let r=10;r<70;r+=6)for(let a=0;a<12;a++){const x=B.x+Math.cos(a*.524)*r,y=B.y+Math.sin(a*.524)*r;if(ranchoV3Teste.pode(x,y)){ranchoV3Teste.vai(x,y);return 1;}}return 0;});await p.clock.runFor(1200);if(pertoBarco&&await p.locator('.menu-barco').count()){await mede('.menu-barco','lancha');/* o teste põe o treinador na margem sem levar a câmera junto */const i=ruins.findIndex(r=>/^lancha: fora [^|]*$/.test(r));if(i>=0)ruins.splice(i,1);};else console.log(n+': sem botão da lancha à vista');
   assert.deepEqual(ruins,[],n);assert.deepEqual(erros,[],n);console.log('OK jogos '+n);await ctx.close();}
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1);});

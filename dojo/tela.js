@@ -217,12 +217,12 @@ const outros=()=>D.species[eu].learnset.map(q=>q.id).filter(k=>D.moves[k]&&!meu(
 /* golpe na cor do tipo, com desenho e nome */
 function ficha(k,acao,nome){const n=no('button','gp pr-golpe'),M=D.moves[k];n.style.setProperty('--c',COR[M.type]);n.append(icone(k),no('span','',M.name));n.setAttribute('aria-label',nome||M.name);if(acao)n.addEventListener('click',acao);else n.disabled=true;return n;}
 /* nome comprido (Flamethrower, Hydrargyros) diminui até caber, sem quebrar no meio */
-function encaixa(n){const l=[...n.querySelectorAll('.gp span,.f .nm,.lu>.nm')];for(const s of l){s.style.fontSize='';s.classList.remove('parte');}const k=l.map(s=>[s,s.clientWidth/s.scrollWidth]).filter(q=>q[1]<1).map(([s,q])=>[s,parseFloat(getComputedStyle(s).fontSize)*q]);for(const [s,t] of k){s.style.fontSize=Math.max(9,Math.floor(t*10)/10)+'px';if(t<9)s.classList.add('parte');}}
+function encaixa(n){const l=[...n.querySelectorAll('.gp span,.f .nm,.lu>.nm')];for(const s of l){s.style.fontSize='';s.classList.remove('parte');}const k=l.map(s=>[s,s.scrollWidth>s.clientWidth?(s.clientWidth-1)/s.scrollWidth:1]).filter(q=>q[1]<1).map(([s,q])=>[s,parseFloat(getComputedStyle(s).fontSize)*q]);for(const [s,t] of k){s.style.fontSize=Math.max(9,Math.floor(t*10)/10)+'px';if(t<9)s.classList.add('parte');}}
 function escolha(){
  tela='escolha';sub=false;b=null;solta();fx=[];const n=painel('Contra quem?','esc',false),{s,l}=sugestoes(),fs=no('div','fs');const cara=id=>lacos[id]&&lacos[id][0]==='rival'?['Determined']:lacos[id]&&lacos[id][0]==='amigo'?['Happy']:['Normal'];
  const q=no('div','eu'),quem=no('button','quem'),gs=no('div','gs'),muda=outros().length>0;const nm=no('span','nm'),rq=no('span','rq'),nat=POR.get(eu).nature;nm.append(no('b','',POR.get(eu).nome));if(nat)nm.append(no('small','','Nature '+nat));rq.append(retrato(eu,['Determined']),no('span','pr-i troca'));quem.append(rq,nm);quem.setAttribute('aria-label',`Seu Pokémon: ${POR.get(eu).nome}. Trocar`);
  if(l.length)quem.addEventListener('click',()=>grade('Quem vai treinar?',X.moradores.map(m=>m.id),id=>{eu=id;pedeLacos();escolha();},()=>['Normal'],false));else quem.classList.add('so');
- meu().forEach((k,i)=>gs.append(ficha(k,muda&&(()=>troca(i)),muda?`Trocar ${NOME(k)}`:NOME(k))));q.append(quem,no('span','topo-eu'),gs);
+ meu().forEach((k,i)=>gs.append(ficha(k,muda&&(()=>troca(i)),muda?`Trocar ${NOME(k)}`:NOME(k))));q.append(quem,gs);
  if(!l.length)fs.append(cartao(eu,['Determined'],()=>comeca(eu,true),false));s.forEach(id=>fs.append(cartao(id,cara(id),comeca)));
  if(l.length>3){const m=no('button','f'),r=no('span','rq');r.append(no('span','ro mais','+'+(l.length-3)));m.append(r,no('span','nm','Outro'));m.addEventListener('click',()=>grade('Contra quem?',l,comeca,cara));fs.append(m);}
  n.append(q,no('h3','','Contra quem?'),fs);botaoSai(n);encaixa(n);foca(fs.firstChild);
