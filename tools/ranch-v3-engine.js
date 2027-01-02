@@ -43,7 +43,7 @@ function RanchV3(profiles, options) {
   function routine(m,h){
     var r=state(m);if(!r)return 'idle';
     var p=phaseOf(m,h),n=profile(m);
-    if(p==='night')return 'sleep';
+    if(p==='night')return nightAway(m)?'return':'sleep';
     if(r.area!==r.home&&(p==='evening'||r.energy<35||r.comfort<25))return p==='evening'||!crowded(m)?'return':'rest';
     // Once tired, recover beyond the travel threshold instead of oscillating at 38.
     if(r.energy<(r.routine==='rest'?60:38)||r.comfort<30)return 'rest';
@@ -178,6 +178,12 @@ function RanchV3(profiles, options) {
     if(!pilot(m)||!route(m,r.area,r.home))return false;
     r.target=r.home;r.legReady=now()+5000;return true;
   }
+  // Night catch-up: visitors return offscreen, never changing their assigned habitat or history.
+  // A trainer's explicit companion or gathered team is exempt.
+  function nightAway(m){var r=state(m);return !!(r&&joins(m)&&!following(m)&&!held[m.id]&&r.area!==r.home);}
+  function settleNight(m){if(!nightAway(m))return false;var r=state(m);
+    r.area=r.home;r.position=null;r.target=null;r.visitUntil=0;r.legReady=0;
+    r.nextTrip=Math.max(r.nextTrip,now()+600000+random()*300000);cnt=null;return true;}
   function sendHome(m){var r=state(m);if(!r)return;if(following(m))data.follow='';r.area=r.home;r.target=null;r.position=null;r.nextTrip=now()+130000+random()*200000;cnt=null;}
   // Playing: a varied routine is worth more than repeating it, so each throw in a row gives a little less.
   function play(m){
@@ -294,5 +300,5 @@ function RanchV3(profiles, options) {
   function defer(m,ms){var r=state(m);if(r)r.legReady=now()+ms;}
   function position(m,area,x,y,d){var r=state(m);if(r&&r.area===area&&Number.isFinite(x)&&Number.isFinite(y))r.position={area:area,x:x,y:y,d:Math.floor(clamp(d,0,7,0))};}
   load(options.initial);
-  return {load:load,setRoster:setRoster,state:state,pilot:pilot,joins:joins,pop:pop,crowded:crowded,tick:tick,bond:bond,encounter:encounter,touch:touch,weight:weight,winProbability:winProbability,chooseWinner:chooseWinner,finishDojo:finishDojo,training:training,recentPair:recentPair,trip:trip,arrive:arrive,route:route,routine:routine,defer:defer,position:position,following:following,follow:follow,accompany:accompany,release:release,sendHome:sendHome,play:play,stroll:stroll,hold:hold,unhold:unhold,gather:gather,disperse:disperse,snapshot:snapshot};
+  return {load:load,setRoster:setRoster,state:state,pilot:pilot,joins:joins,pop:pop,crowded:crowded,tick:tick,bond:bond,encounter:encounter,touch:touch,weight:weight,winProbability:winProbability,chooseWinner:chooseWinner,finishDojo:finishDojo,training:training,recentPair:recentPair,trip:trip,arrive:arrive,route:route,routine:routine,nightAway:nightAway,settleNight:settleNight,defer:defer,position:position,following:following,follow:follow,accompany:accompany,release:release,sendHome:sendHome,play:play,stroll:stroll,hold:hold,unhold:unhold,gather:gather,disperse:disperse,snapshot:snapshot};
 }

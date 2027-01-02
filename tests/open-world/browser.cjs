@@ -27,5 +27,16 @@ await p.evaluate(()=>changeAccount('A'));assert.equal((await snap(id)).area,'cam
 await go('dojo');await p.evaluate(()=>{window.fx=0;new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(e=>{if(e.className==='faisca')fx++}))).observe(document.body,{childList:true,subtree:true})});
 for(let i=0;i<18;i++){await p.clock.runFor(2500);if((await read()).s.dojo.length)break;}
 assert((await read()).s.dojo.length>0,'dojo completes fight');assert((await read()).v.filter(w=>w.id&&!w.hidden).every(w=>Number.isFinite(w.x)&&Number.isFinite(w.y)));
-assert.deepEqual(errors,[]);console.log('OK: 13 maps, visible trip, multi-hop, uniques, reload, account scopes, Dojo; no runtime errors');
+// A real midnight entry with a legitimately saved daytime visitor in the Posto.
+const beforeNight=await read();
+const visitors=Object.entries(beforeNight.s.residents).filter(([id,r])=>r.home!=='centro').slice(0,5).map(([id])=>id);
+assert.equal(visitors.length,5);
+await p.evaluate(({s,visitors})=>{s.follow='';for(const id of visitors){const r=s.residents[id];r.area='centro';r.target='campo';r.position={area:'centro',x:300,y:200,d:2};r.affinity=41;r.xp=13;r.nextTrip=Date.now()+120000;r.legReady=Date.now()+20000;}localStorage.setItem('pokeranch-v3:NIGHT',JSON.stringify(s));},{s:beforeNight.s,visitors});
+await p.goto(url.replace('hora=9','hora=0.5')+'#centro');await p.waitForFunction(()=>ranchoV3Teste.scope()==='pokeranch-v3:A');
+await p.evaluate(()=>changeAccount('NIGHT'));await p.waitForFunction(()=>ranchoV3Teste.scope()==='pokeranch-v3:NIGHT');
+let afterNight=await read();
+for(const id of visitors){const r=afterNight.s.residents[id];assert.equal(r.area,r.home);assert.equal(r.home,beforeNight.s.residents[id].home);assert.equal(r.affinity,41);assert.equal(r.xp,13);assert(!afterNight.v.some(w=>w.id===id&&!w.hidden),'no overnight visitor visible in Posto');}
+await p.reload();await p.waitForFunction(()=>ranchoV3Teste.scope()==='pokeranch-v3:A');await p.evaluate(()=>changeAccount('NIGHT'));await p.waitForFunction(()=>ranchoV3Teste.scope()==='pokeranch-v3:NIGHT');
+afterNight=await read();for(const id of visitors)assert.equal(afterNight.s.residents[id].area,afterNight.s.residents[id].home);
+assert.deepEqual(errors,[]);console.log('OK: 13 maps, visible trip, multi-hop, uniques, reload, account scopes, Dojo, midnight visitor return; no runtime errors');
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

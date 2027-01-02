@@ -345,7 +345,7 @@ function RanchV3(profiles, options) {
   function routine(m,h){
     var r=state(m);if(!r)return 'idle';
     var p=phaseOf(m,h),n=profile(m);
-    if(p==='night')return 'sleep';
+    if(p==='night')return nightAway(m)?'return':'sleep';
     if(r.area!==r.home&&(p==='evening'||r.energy<35||r.comfort<25))return p==='evening'||!crowded(m)?'return':'rest';
     // Once tired, recover beyond the travel threshold instead of oscillating at 38.
     if(r.energy<(r.routine==='rest'?60:38)||r.comfort<30)return 'rest';
@@ -480,6 +480,12 @@ function RanchV3(profiles, options) {
     if(!pilot(m)||!route(m,r.area,r.home))return false;
     r.target=r.home;r.legReady=now()+5000;return true;
   }
+  // Night catch-up: visitors return offscreen, never changing their assigned habitat or history.
+  // A trainer's explicit companion or gathered team is exempt.
+  function nightAway(m){var r=state(m);return !!(r&&joins(m)&&!following(m)&&!held[m.id]&&r.area!==r.home);}
+  function settleNight(m){if(!nightAway(m))return false;var r=state(m);
+    r.area=r.home;r.position=null;r.target=null;r.visitUntil=0;r.legReady=0;
+    r.nextTrip=Math.max(r.nextTrip,now()+600000+random()*300000);cnt=null;return true;}
   function sendHome(m){var r=state(m);if(!r)return;if(following(m))data.follow='';r.area=r.home;r.target=null;r.position=null;r.nextTrip=now()+130000+random()*200000;cnt=null;}
   // Playing: a varied routine is worth more than repeating it, so each throw in a row gives a little less.
   function play(m){
@@ -596,7 +602,7 @@ function RanchV3(profiles, options) {
   function defer(m,ms){var r=state(m);if(r)r.legReady=now()+ms;}
   function position(m,area,x,y,d){var r=state(m);if(r&&r.area===area&&Number.isFinite(x)&&Number.isFinite(y))r.position={area:area,x:x,y:y,d:Math.floor(clamp(d,0,7,0))};}
   load(options.initial);
-  return {load:load,setRoster:setRoster,state:state,pilot:pilot,joins:joins,pop:pop,crowded:crowded,tick:tick,bond:bond,encounter:encounter,touch:touch,weight:weight,winProbability:winProbability,chooseWinner:chooseWinner,finishDojo:finishDojo,training:training,recentPair:recentPair,trip:trip,arrive:arrive,route:route,routine:routine,defer:defer,position:position,following:following,follow:follow,accompany:accompany,release:release,sendHome:sendHome,play:play,stroll:stroll,hold:hold,unhold:unhold,gather:gather,disperse:disperse,snapshot:snapshot};
+  return {load:load,setRoster:setRoster,state:state,pilot:pilot,joins:joins,pop:pop,crowded:crowded,tick:tick,bond:bond,encounter:encounter,touch:touch,weight:weight,winProbability:winProbability,chooseWinner:chooseWinner,finishDojo:finishDojo,training:training,recentPair:recentPair,trip:trip,arrive:arrive,route:route,routine:routine,nightAway:nightAway,settleNight:settleNight,defer:defer,position:position,following:following,follow:follow,accompany:accompany,release:release,sendHome:sendHome,play:play,stroll:stroll,hold:hold,unhold:unhold,gather:gather,disperse:disperse,snapshot:snapshot};
 }
 
   var D=JSON.parse(el.textContent),box=document.querySelector('.reserva .mapa-box'),mapa=box.querySelector('.mapa'),chaoImg=mapa.querySelector('img.chao'),T=D.t,u=D.u;
@@ -2458,17 +2464,25 @@ function RanchV3(profiles, options) {
     ws.forEach(function(W){if(W.m.id){presentes.set(W.m.id,W);if(!W.fora&&!W.emCasa&&!W.indo&&!W.est)visiveis.set(W.m.id,W);}});
     D.mons.forEach(function(m){
       var W=visiveis.get(m.id),r=V3.state(m);if(!r)return;
+      // Offscreen visitors finish the night return; live visitors use the actual portal.
+      var voltaNoite=no&&!DESC&&V3.nightAway(m);
+      var projNoite=presentes.get(m.id);
+      var invisivel=!W&&(!projNoite||!projNoite.torneio&&!projNoite.viagem);
+      var semRota=voltaNoite&&W&&!W.viagem&&!W.torneio&&!W.cena&&!W.luta&&!W.vem&&!W.brinca&&!W.mergulha&&!W.pulo&&
+        (W.portalFailures>=6||!V3.route(m,r.area,r.home));
+      if(voltaNoite&&(invisivel||semRota)){V3.settleNight(m);voltaNoite=false;}
       var rotina=V3.routine(m,h),activity=V3.following(m)||W&&(W.vem||W.brinca||W.torneio||W.cena)?'social':W?(W.dormindo||W.st==='dorme'?'sleep':W.luta?'fight':W.st==='anda'||W.st==='voo'?'walk':rotina==='rest'?'rest':'idle'):no?'sleep':rotina==='return'?'walk':rotina;
       V3.tick(m,{activity:activity,hour:h,weather:W?CEU.tipo:climaDe(r.area)});
       if(W){W.el.dataset.humor=r.mood;W.el.title=(m.nm||m.r)+' — '+V3moods[r.mood];}
       if(!V3.pilot(m)||DESC)return;
       if(ws.some(function(o){return o.torneio&&o.m.id===m.id;}))return;   /* está no torneio do Dojo: ninguém viaja no meio */
-      // Never move a resident before its visible departure. A sleeping visitor resumes next morning.
+      // Visible visitors continue their homeward route, including after sunset.
+      // A blocked return (no route or six failed portal searches) is recovered above.
       var destino=V3.trip(m,no,h,W?CEU.tipo:climaDe(r.area));
       if(!destino||TOR&&destino==='dojo')return;
       if(r.area===ATUAL){
         var naFila=W&&ATUAL==='dojo'&&!W.lutouDojo&&W.m.ba&&W.m.hu&&performance.now()-(W.nasceu||(W.nasceu=performance.now()))<150000;   /* no Dojo, só sai depois de lutar (até 2,5 min) */
-        if(W&&!W.viagem&&!W.dormindo&&!no&&!naFila)iniciaViagemV3(W,destino);
+        if(W&&!W.viagem&&!W.dormindo&&(!no||voltaNoite)&&!naFila)iniciaViagemV3(W,destino);
       }else if(destino===ATUAL){
         var proj=presentes.get(m.id);
         // A hidden daytime bed projection must not block the real visitor.
@@ -2495,7 +2509,7 @@ function RanchV3(profiles, options) {
     // Reconcile blocked initial spawns or a returning resident; no hard population cap.
     if(criaMoradorAtual){
       var ids=new Set(ws.map(function(W){return W.m.id;}));
-      D.mons.forEach(function(m){var r=V3.state(m);if(r&&!ids.has(m.id)&&!(ENCF&&ENCF[m.id])&&(r.area===ATUAL&&!no||r.area===r.home&&ttCamaHabitat(m,camasAtuais[m.r])===ATUAL&&m.a!==ATUAL)){if(criaMoradorAtual(m))ids.add(m.id);}});
+      D.mons.forEach(function(m){var r=V3.state(m);if(r&&!ids.has(m.id)&&!(ENCF&&ENCF[m.id])&&(r.area===ATUAL&&(!no||r.area===r.home)||r.area===r.home&&ttCamaHabitat(m,camasAtuais[m.r])===ATUAL&&m.a!==ATUAL)){if(criaMoradorAtual(m))ids.add(m.id);}});
     }
     posicoesV3();if(Date.now()-V3lastSave>=15000)salvaV3();if(diarioUI)diarioUI.refreshRivals();
   }
@@ -2611,7 +2625,7 @@ function RanchV3(profiles, options) {
     if(W.nada&&!W.m.n&&!W.banho)W.banho={t:5};   /* ficou na água depois de brincar ou atender o treinador: sai sozinho */
     if(W.banho&&passoBanho(W,dt))return;
     /* à noite cada um vai para a sua baia (ou toca/buraco) e dorme; de manhã sai */
-    if(!W.viagem&&!W.casa&&!W.luta&&!W.m.npc){var nt0=CEU&&CEU.dormir;   /* sem cama: à noite deita onde está e dorme até de manhã */
+    if(!W.viagem&&!W.casa&&!W.luta&&!W.m.npc){var nt0=CEU&&CEU.dormir&&(!V3ready||DESC||!V3.nightAway(W.m));   /* sem cama: dorme no habitat de origem, não no trajeto de volta */
       if(nt0&&!W.dormindo&&W.st!=='vai'&&!(W.voa&&W.alt>0)&&naArena(W.x,W.y)){saiDaArena(W);return;}
       if(nt0&&!W.dormindo&&W.st!=='vai'&&!(W.voa&&W.alt>0)){W.dormindo=1;W.st=W.m.z?'dorme':'para';W.tt=1e9;folha(W);}
       else if(!nt0&&W.dormindo){W.dormindo=0;W.st='para';W.tt=1+Math.random()*3;folha(W);}
@@ -2953,6 +2967,8 @@ function RanchV3(profiles, options) {
     C.lava.forEach(function(l){var d=document.createElement('div');d.className='brilho';d.style.cssText='left:'+l[0]+'px;top:'+l[1]+'px;width:'+l[2]+'px;height:'+l[3]+'px';camada.appendChild(d);});
     if(JUNTA_LUZ){var brs=[].slice.call(camada.querySelectorAll(':scope > .brilho'));if(brs.length)juntaLuzes(brs,'brilho');}
     ceu(nome);
+    // An evening visit saved before closing must not become a sleeping visitor on re-entry.
+    if(V3ready&&!DESC&&CEU.dormir)D.mons.forEach(function(m){V3.settleNight(m);});
     terra=[];agua=[];for(var y=0;y<C.andar.length;y++)for(var x=0;x<C.andar[y].length;x++){var c=C.andar[y][x];if(c==='.')terra.push([x,y]);else if(c==='~')agua.push([x,y]);if(ML&&naLava(x*T+T/2,y*T+T-3))LAVA.push([x,y]);}ondas(nome);
     var CAMA=camasAtuais={};Object.keys(D.cenas).forEach(function(k){(D.cenas[k].baias||[]).forEach(function(b){CAMA[b[0]]=k;});});
     var lista=D.mons.filter(function(m){var r=V3.state(m),area=r&&V3.joins(m)?r.area:m.a;
