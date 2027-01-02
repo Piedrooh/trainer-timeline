@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ilha das Marés · prévia privada</title>
+<meta name="claude:search" content="Prévia jogável da Ilha das Marés: um campo em pixel art visto de cima, com praia, vila, planalto, fazenda, estação de pesquisa e toca. Anda com o teclado, o joystick na tela ou um controle; o menu leva a cada área, faz o passeio sozinho e mostra a malha de colisão.">
+<style>/*KIT*/</style>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#163f2c;overscroll-behavior:none}
+#tudo{position:fixed;inset:0}
+#campo{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;outline:0;touch-action:none}
+#capa{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:#0a262266}
+#capa .cx{display:grid;justify-items:center;gap:14px;width:min(380px,100%);padding:26px 24px 22px;border-radius:var(--pr-r4);background:var(--pr-papel);box-shadow:var(--pr-s3);text-align:center}
+#hud{position:absolute;inset:0;pointer-events:none}
+#hud>*{pointer-events:auto}
+#lugar{position:absolute;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;background:var(--pr-papel);box-shadow:var(--pr-s2);font-size:var(--pr-t3);font-weight:800;pointer-events:none}
+#menu-bt{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}
+#lupa{position:absolute;top:calc(66px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}
+#agir{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));min-height:56px}
+#joy{--b:116px;position:absolute;left:calc(16px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:136px;height:136px;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:none}
+#joy:before{content:"";position:absolute;inset:10px;border-radius:50%;background:url(/*BASE*/) center/100% no-repeat;box-shadow:0 6px 14px #0b2a2433}
+#joy i{position:absolute;inset:0;width:54px;height:56px;margin:auto;background:url(/*BOTAO*/) center/100% 100% no-repeat;opacity:.9;pointer-events:none}
+@media (pointer:coarse){#joy{display:block}}
+#aviso,#fps{position:absolute;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:22px;background:#0c3b36e0;color:#fff;font-weight:700;pointer-events:none;white-space:nowrap}
+#aviso{bottom:calc(168px + env(safe-area-inset-bottom))}
+#fps{top:calc(64px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));transform:none;font-size:13px;font-variant-numeric:tabular-nums}
+.folha{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));bottom:12px;width:min(400px,calc(100% - 24px));display:flex;flex-direction:column;border-radius:var(--pr-r4);background:var(--pr-papel);box-shadow:var(--pr-s3);overflow:hidden}
+.folha>header{flex:none;display:flex;align-items:center;justify-content:space-between;min-height:60px;padding:6px 8px 6px 20px;border-bottom:1px solid var(--pr-linha)}
+.folha>div{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;align-content:start;gap:18px;padding:16px 20px calc(20px + env(safe-area-inset-bottom))}
+.folha section{display:grid;gap:10px}
+.folha .lista{display:flex;flex-wrap:wrap;gap:8px}
+.x{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:var(--pr-tinta-2)}
+#fala{left:50%;right:auto;top:auto;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100% - 24px))}
+#fala>div{gap:12px;padding:18px 20px}
+#fala p{font-size:var(--pr-t3);font-weight:500}
+#fala .pr-bts{justify-content:flex-end}
+#fala .pr-bts>*{flex:0 1 auto}
+@media (orientation:portrait) and (max-width:600px){#menu{top:auto;left:0;right:0;bottom:0;width:100%;max-height:78dvh;border-radius:22px 22px 0 0}}
+@media (max-height:480px){#aviso{bottom:20px}}
+</style>
+</head>
+<body>
+<div id="tudo" class="pr">
+<canvas id="campo" tabindex="-1" aria-label="Ilha das Marés"></canvas>
+<div id="hud" hidden>
+  <div id="lugar" role="status">Píer</div>
+  <button id="menu-bt" class="pr-ic" data-abre="menu" aria-label="Menu"><i><span class="pr-i mapa"></span></i></button>
+  <button id="lupa" class="pr-ic" aria-label="Aproximar ou afastar"><i><span class="pr-i perto"></span></i></button>
+  <div id="fps" hidden></div>
+  <div id="joy" aria-hidden="true"><i></i></div>
+  <button id="agir" class="pr-bt um" hidden><span></span></button>
+</div>
+<div id="aviso" role="status" hidden></div>
+<div id="capa"><div class="cx"><h1 class="pr-h1">Ilha das Marés</h1><p class="pr-sub">Prévia privada da expedição</p><button id="explorar" class="pr-bt um cheio">Explorar</button></div></div>
+<div id="fala" class="folha" role="dialog" aria-modal="true" aria-labelledby="fala-t" hidden><div><h2 id="fala-t" class="pr-h3"></h2><p></p><div class="pr-bts"><button id="voltar-rancho" class="pr-bt curto" hidden>Encerrar expedição</button><button class="pr-bt um curto" data-fecha data-foco>Continuar</button></div></div></div>
+<div id="menu" class="folha" role="dialog" aria-modal="true" aria-labelledby="menu-t" hidden>
+  <header><h2 id="menu-t" class="pr-h2">Ilha das Marés</h2><button class="x" data-fecha data-foco aria-label="Fechar"><span class="pr-i fecha"></span></button></header>
+  <div>
+    <section><h3 class="pr-h3">Ir para</h3><div id="areas" class="lista"></div></section>
+    <section><h3 class="pr-h3">Ver o percurso sozinho</h3><div class="lista"><button class="pr-filtro" data-passeio="principal">Sobe pelo oeste</button><button class="pr-filtro" data-passeio="alternativo">Sobe pelo leste</button></div></section>
+    <section><h3 class="pr-h3">Conferência</h3><div class="lista"><button class="pr-filtro" id="op-malha">Malha de colisão</button><button class="pr-filtro" id="op-ancoras">Âncoras</button><button class="pr-filtro" id="op-norte">Abrir saída norte</button><button class="pr-filtro" id="op-fps">Desempenho</button></div></section>
+    <section><button class="pr-bt suave" id="destravar">Voltar a um ponto seguro</button></section>
+  </div>
+</div>
+</div>
+<script type="module">/*JOGO*/</script>
+</body>
+</html>
