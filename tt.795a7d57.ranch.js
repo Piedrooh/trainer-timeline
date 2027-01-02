@@ -1480,8 +1480,8 @@ function RanchV3(profiles, options) {
 
   /* DIARY_UI_START — opened only on demand; never draws on the map or changes NPC decisions. */
   /* onde os painéis ficam no computador: dentro do mapa, à direita. No celular o CSS usa a folha de baixo (ou a do lado, deitado) */
-  function lugarPainel(d){var r=box.getBoundingClientRect(),H=innerHeight;
-    d.style.setProperty('--painel-topo',Math.round(Math.max(12,Math.min(r.top+12,H-440)))+'px');d.style.setProperty('--painel-lado',Math.round(Math.max(12,innerWidth-r.right+12))+'px');d.style.setProperty('--painel-baixo',Math.round(Math.max(12,H-r.bottom+12))+'px');}
+  function lugarPainel(d){var r=box.getBoundingClientRect(),H=innerHeight,topo=Math.max(12,Math.min(r.top+12,H-440)),fim=Math.max(r.bottom-12,topo+Math.min(640,H*.6));   /* mapa baixo, como no tablet em pé: a folha passa dele para baixo */
+    d.style.setProperty('--painel-topo',Math.round(topo)+'px');d.style.setProperty('--painel-lado',Math.round(Math.max(12,innerWidth-r.right+12))+'px');d.style.setProperty('--painel-baixo',Math.round(Math.max(12,H-fim))+'px');}
   var diarioStore=RanchDiaryStore({storage:{getItem:function(k){return localStorage.getItem(k);},setItem:function(k,v){localStorage.setItem(k,v);},removeItem:function(k){localStorage.removeItem(k);}},changed:function(){if(diarioUI)diarioUI.schedule();}});
   var diarioUI=null,diarioPasso=null;
   function diarioAtivo(){return !DESC&&V3ready&&diarioStore.ready()&&!document.hidden;}
