@@ -267,3 +267,10 @@ Midas autorizou a criação da ferramenta em 02/01 às 12h31 BRT. Dot/Codex trab
 
 ### FIELD-INT-01 — Entrada contínua em prédios (prova)
 Protótipo isolado R16 do Arquivo, efeito aprovado por Midas em 02/01; ajustar soleira/oclusão visual antes de integrar ao Posto moderno. Exterior mantém coordenadas e câmera, sem loading ou troca de cena. Um prédio validado com dados sintéticos, pendente extensão e teste de produção; sem deploy autorizado.
+
+
+### CON-24 — Introdução com professor e tutoriais (pendente)
+Pedido Midas 02/01 13h02 BRT. [Briefing](NEXT-CONCEPTS.md#con-24--introdução-com-professor-willow-e-tutoriais): entrada guiada pela sede com Professor Willow, tutoriais contextuais e opcionais em teclado/toque/gamepad; conservar saves e fluxo de login/Trainer Cards. Concept a definir, responsável a combinar após validação da sede; sem merge/deploy.
+
+### INPUT-01-R2 — Controle físico: navegação do círculo de interação
+Midas testou o controle real em 02/01 e apontou dificuldade para selecionar ações de cada Pokémon no círculo de interação, além de ajustes de UI. Dot investiga o fluxo publicado e prepara correção localizada de foco/seleção e confirmação, sem redesenho concorrente de UI; testar Xbox/DualSense, teclado/toque e regressões do Dojo. Branch isolada e autorização de publicação separada.
