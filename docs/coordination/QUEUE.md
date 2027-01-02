@@ -260,3 +260,10 @@ Midas aprovou a **filosofia de design** observada nas referências nativas de Po
 
 ### CON-22 — Moveset individual editável (pendente)
 Pedido Midas de 02/01, 10h10 BRT: editar até quatro golpes legais de cada Pokémon na ficha individual do Diário de Pokémon, integrar seleção ao Dojo e preservar ajustes por indivíduo/conta após evolução e reabertura. [Briefing e critérios](NEXT-CONCEPTS.md#con-22--moveset-individual-editável-no-diário-de-pokémon). Status: concept a definir; responsável/branch a combinar. Não interfere na revisão visual do Posto ou na atuação atual do Duet; nenhuma implementação, merge ou deploy autorizados por esta anotação.
+
+
+### CON-23 / PROC-01 — Gerador procedural (piloto isolado)
+Midas autorizou a criação da ferramenta em 02/01 às 12h31 BRT. Dot/Codex trabalha em prova privada de terreno costeiro por sementes, com camadas e exportação Tiled; objetivo posterior de expedições que variam entre viagens. [Escopo e critérios](NEXT-CONCEPTS.md#con-23--gerador-procedural-de-habitats-e-expedições). Não altera main, mapas/engine publicados ou escopo atual do Duet. Fonte e arte de estudo privadas.
+
+### FIELD-INT-01 — Entrada contínua em prédios (prova)
+Protótipo isolado R16 do Arquivo, efeito aprovado por Midas em 02/01; ajustar soleira/oclusão visual antes de integrar ao Posto moderno. Exterior mantém coordenadas e câmera, sem loading ou troca de cena. Um prédio validado com dados sintéticos, pendente extensão e teste de produção; sem deploy autorizado.
