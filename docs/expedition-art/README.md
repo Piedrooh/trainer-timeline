@@ -2,7 +2,7 @@
 
 Conceito da primeira região de expedição, montado com os mapas reais das amostras privadas. As imagens foram entregues só ao mantenedor. Aqui ficam a descrição, os IDs das amostras e um layout sintético, sem nenhum pixel do acervo.
 
-- **Estado:** oitava versão (R7), com o visual aprovado pelo mantenedor em 01/01/2027. Não é mapa final nem colisão final.
+- **Estado:** nona versão (R8). O visual da ilha foi aprovado pelo mantenedor em 01/01/2027, na R7. Os ajustes da R8 e as plantas dos interiores esperam a aprovação dele. Não é mapa final nem colisão final.
 - **Base:** `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
 - **Contrato:** `docs/coordination/SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md`, na branch `coordination/pokeranch`
 
@@ -10,15 +10,21 @@ Conceito da primeira região de expedição, montado com os mapas reais das amos
 
 ## O que mudou nesta versão
 
-O mantenedor marcou três junções quebradas no norte e pediu a revisão do mapa inteiro (R7).
+O mantenedor respondeu às quatro escolhas que estavam em aberto (01/01/2027, 23h02):
 
-- **Causa:** o chão da estação vem de `m009_00`, que tem outro verde e outra areia. As emendas com `m002_01` ficavam à mostra.
-- **Chão do norte:** a grama e a areia da estação passaram para os tons de `m002_01`. As duas descidas para a clareira agora são trilhas nativas contínuas.
-- **Pátio à direita da estação:** ganhou um trecho de trilha vertical de `m002_01`, com começo e fim naturais.
-- **Resto da ilha:** palmeiras partidas, copas cortadas, troncos soltos e terra em corte reto foram cobertos ou trocados por plantas e chão inteiros das amostras.
-- **Revisão:** quatro passadas pelo mapa inteiro ampliado, com correção entre elas. A última não mostrou junção partida.
+1. Abrem as portas das construções que tenham função na ilha, incluindo a estação.
+2. A estação ganha um interior de pesquisa, e a toca, um de exploração.
+3. O toco oco fica, como esconderijo de uma descoberta opcional, com a arte ajustada ao estilo Ranger.
+4. A saída norte leva a uma região futura, desbloqueada por uma missão da história.
 
-O desenho da ilha e as 13 áreas são os mesmos da R6. O método também: trechos grandes e inteiros dos mapas de Guardian Signs, com emendas na grama e na mata.
+O que a R8 faz com isso:
+
+- **Portas (`portas`):** sede, estação e toca abertas. As duas casas e o celeiro ficam fechados até ganharem função; essa divisão é uma proposta. Na arte, os vãos deles ainda parecem abertos.
+- **Toco oco:** já era peça nativa de `m002_01`. A madeira amarela passou para os tons dos troncos da mesma mata, e mais plantas o escondem.
+- **Saída norte (`saidas`):** começa fechada pela mata. Com a missão feita, volta a trilha original.
+- **Interiores (`interiores`):** só as plantas, sem arte. Veja abaixo.
+
+O resto da ilha é o da R7.
 
 ## A região
 
@@ -43,7 +49,18 @@ Trocas de nível, todas em `passagens`: `descida-da-vila` e `descida-da-fazenda`
 
 Nenhum item desta tabela escolhe enredo, recompensa ou NPC. A região é contínua para quem joga; setores ou pedaços são só internos.
 
-**Fora desde a R3:** a ilhota, a torre e o cais de pedra. A saída do planalto termina na borda do mapa e fica fechada por enquanto.
+**Fora desde a R3:** a ilhota, a torre e o cais de pedra. A saída do planalto termina na borda do mapa e abre com a missão da história.
+
+## Interiores
+
+![Plantas sintéticas dos interiores](interiores.svg)
+
+- **Estação, pesquisa (30 × 18 células):** salão com a mesa do mapa e o arquivo de achados, laboratório à esquerda e anexo da caldeira à direita, como no lado de fora.
+- **Toca, exploração (32 × 26 células):** o fundo do toco dá num salão de raízes com duas galerias. Uma fenda na galeria leste leva à câmara da descoberta opcional. O atalho de volta abre só por dentro.
+
+São propostas de planta. O que é a descoberta, quem trabalha na estação e qualquer recompensa não foram escolhidos. A porta da estação fica depois da varanda, que hoje bloqueia a passagem: a colisão final precisa abrir esse trecho.
+
+**A arte dos interiores não foi feita:** as seis amostras são de áreas externas, e as regras do projeto pedem peças prontas.
 
 ## Camadas e colisão pretendidas
 
@@ -85,19 +102,20 @@ Almia `m001_001` e `m003_001` foram estudadas e não entraram.
 - **Casas, píer e barco no traço de Guardian:** as casas são de Almia e têm um traço mais simples.
 - **Boca de caverna no mesmo estilo:** por isso a toca é o toco oco.
 - **Ruínas, farol, feira, placas, rio, cachoeira e ponte.**
-- **Grama alta, interiores e animação da água.**
+- **Interiores de Guardian:** um laboratório ou base e uma caverna ou toca. Bloqueiam a arte dos dois interiores.
+- **Grama alta e animação da água.**
 
 ## Testes
 
-`node --test docs/expedition-art/conferir.test.mjs`, com 10 de 10 no Node local. Confere que toda área é alcançável a pé, ida e volta; que cada âncora está no centro de uma célula firme; que nenhuma célula fica solta; que fechar uma passagem não prende ninguém; que a rocha não vaza entre níveis; e que a pasta não leva imagem do acervo.
+`node --test docs/expedition-art/conferir.test.mjs`, com 13 de 13 no Node local. Confere que toda área é alcançável a pé, ida e volta; que cada âncora está no centro de uma célula firme; que nenhuma célula fica solta; que fechar uma passagem não prende ninguém; que a rocha não vaza entre níveis; que as portas e a saída norte são alcançáveis; que nos interiores se chega a todo ponto; e que a pasta não leva imagem do acervo.
 
 Na resolução do pixel, o mesmo percurso passou com um corpo circular de raio 7.
 
 **Não testado:** navegador, celular real, desempenho, FIELD-A a FIELD-H e Tiled.
 
-## Em aberto depois da aprovação visual
+## Em aberto
 
-1. Quais portas abrem de verdade.
-2. Se a toca e a estação ganham interior.
-3. Se o toco oco fica: ele tem um estilo de tronco diferente dos dois usados no rancho.
-4. Para onde leva a saída norte do planalto.
+1. Se as casas e o celeiro ganham função, e se a sede também ganha interior.
+2. As amostras de interior, para fazer a arte da estação e da toca.
+3. O que é a descoberta opcional da toca.
+4. Qual missão da história abre a saída norte.
