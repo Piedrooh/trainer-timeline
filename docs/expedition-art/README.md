@@ -58,9 +58,9 @@ Nenhum item desta tabela escolhe enredo, recompensa ou NPC. A região é contín
 - **Estação, pesquisa (30 × 18 células):** salão com a mesa do mapa e o arquivo de achados, laboratório à esquerda e anexo da caldeira à direita, como no lado de fora.
 - **Toca, exploração (32 × 26 células):** o fundo do toco dá num salão de raízes com duas galerias. Uma fenda na galeria leste leva à câmara da descoberta opcional. O atalho de volta abre só por dentro.
 
-São propostas de planta. O que é a descoberta, quem trabalha na estação e qualquer recompensa não foram escolhidos. A porta da estação fica depois da varanda, que hoje bloqueia a passagem: a colisão final precisa abrir esse trecho.
+São propostas de planta. O que é a descoberta, quem trabalha na estação e qualquer recompensa não foram escolhidos. Até a porta da estação, o personagem sobe o degrau da frente e cruza a varanda: esse trecho já está aberto na malha.
 
-**A arte dos interiores não foi feita:** as seis amostras são de áreas externas, e as regras do projeto pedem peças prontas.
+**A arte dos interiores não foi feita:** as seis amostras são de áreas externas, e as regras do projeto pedem peças prontas. Referências indicadas na sala #4 e ainda não recebidas: Guardian `m009_03` (estação), `m027_04` (toca) e `m019_09` (equipamentos, só complemento).
 
 ## Camadas e colisão pretendidas
 
