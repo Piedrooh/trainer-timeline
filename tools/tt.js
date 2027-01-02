@@ -295,6 +295,195 @@ document.addEventListener('click',function(e){
   (function passo(t){var dt=Math.min(.1,(t-t0)/1000);t0=t;if(!document.hidden)zs.forEach(function(z){z._passo&&z._passo(dt);});requestAnimationFrame(passo);})(t0);
 })();
 
+/* RANCH_GAMEPAD_MODULE_START */
+/* INPUT-01 — physical controllers. Independent, read-only Gamepad API sampler.
+ * No keyboard event injection, no save state, no own render loop. */
+(function(root,factory){
+  const api=factory();
+  if(typeof module==='object' && module.exports) module.exports=api;
+  else root.RanchGamepad=api;
+})(typeof globalThis==='object'?globalThis:this,function(){
+  'use strict';
+  const ZERO=Object.freeze({x:0,y:0});
+  const DIRS=Object.freeze([[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]].map(([x,y])=>Object.freeze({x,y})));
+  const AXIS_STEP=Math.PI/4;
+  const rawAxis=x=>typeof x==='number'&&Number.isFinite(x)?Math.max(-1,Math.min(1,x)):0;
+  const button=(p,i)=>{const b=p.buttons?.[i];return !!(b && (b.pressed===true || Number.isFinite(b.value)&&b.value>=.5));};
+  function connectedPads(pads){
+    const slots=new Map();
+    for(let i=0;i<Math.min(Number.isFinite(pads?.length)?pads.length:0,16);i++){
+      const p=pads[i]; if(!p||p.connected===false||!Number.isInteger(p.index)||p.index<0||p.index>255)continue;
+      if(!slots.has(p.index))slots.set(p.index,p);
+    }
+    return slots;
+  }
+  function standard(p){return p.mapping==='standard' && p.axes?.length>=2 && p.buttons?.length>=16;}
+  function profile(p){return /dualsense|dualshock|playstation|sony|054c/i.test(String(p.id))?'playstation': /xbox|xinput|045e/i.test(String(p.id))?'xbox':'standard';}
+  function readPad(p,s,enter,exit,hyst){
+    const x=rawAxis(p.axes[0]),y=rawAxis(p.axes[1]),r=Math.hypot(x,y),a=Math.atan2(y,x);
+    s.stick=r>=(s.stick?exit:enter);
+    if(!s.stick)s.sector=null;
+    else{
+      const next=((Math.round(a/AXIS_STEP)%8)+8)%8;
+      if(s.sector===null)s.sector=next;
+      else{
+        const delta=Math.atan2(Math.sin(a-s.sector*AXIS_STEP),Math.cos(a-s.sector*AXIS_STEP));
+        if(Math.abs(delta)>AXIS_STEP/2+hyst)s.sector=next;
+      }
+    }
+    const d=[button(p,14),button(p,15),button(p,12),button(p,13)];
+    const hasD=d.some(Boolean);
+    // Opposing D-pad directions neutralize each other; never use analog if D-pad held.
+    const dir=hasD?{x:Number(d[1])-Number(d[0]),y:Number(d[3])-Number(d[2])}:s.sector===null?ZERO:DIRS[s.sector];
+    const held={confirm:button(p,0),back:button(p,1),menu:button(p,9)};
+    // Re-arm only after all mapped inputs are neutral; using exit threshold is deliberate.
+    const neutral=r<exit&&!hasD&&!Object.values(held).some(Boolean);
+    return {dir,held,neutral,activity:!neutral&&(!!dir.x||!!dir.y||Object.values(held).some(Boolean))};
+  }
+  function createInput(options={}){
+    const enter=options.deadzone??.24, exit=options.releaseDeadzone??enter*.75, hysteresis=(options.angleHysteresisDegrees??7)*Math.PI/180;
+    if(!Number.isFinite(enter)||enter<=0||enter>=1||!Number.isFinite(exit)||exit<=0||exit>enter||
+       !Number.isFinite(hysteresis)||hysteresis<0||hysteresis>=AXIS_STEP/2)throw new RangeError('Invalid gamepad thresholds');
+    let slots=new Map(),owner=null,ctxPrev=null,blockedPrev=true,unsupported=0;
+    function disarm(){slots.forEach(s=>{s.armed=false;s.stick=false;s.sector=null;s.held={};s.dir=ZERO;});}
+    function reset(){disarm();blockedPrev=true;}
+    function release(){owner=null;reset();}
+    function disconnected(index){if(owner===index){owner=null;disarm();}slots.delete(index);}
+    function sample(pads,context={}){
+      const current=connectedPads(pads);unsupported=0;
+      for(const [index,s] of slots){const p=current.get(index);if(!p||String(p.id)!==s.id||!standard(p))disconnected(index);}
+      const value=new Map();
+      for(const [index,p] of current){
+        if(!standard(p)){unsupported++;continue;}
+        let s=slots.get(index);
+        if(!s){s={id:String(p.id),profile:profile(p),armed:false,stick:false,sector:null,held:{},dir:ZERO};slots.set(index,s);}
+        value.set(index,readPad(p,s,enter,exit,hysteresis));
+      }
+      const mode=context.mode==='field'||context.mode==='menu'?context.mode:'blocked';
+      const blocked=mode==='blocked'||context.hidden===true||context.focused===false||context.nativeActive===true||
+        context.cameraBusy===true||context.transition===true||context.editing===true;
+      const identity=context.identity??mode;
+      const changed=!ctxPrev||ctxPrev.mode!==mode||ctxPrev.identity!==identity;
+      ctxPrev={mode,identity};
+      // A new context cannot consume held controls from earlier scene/modal.
+      if(blocked!==blockedPrev||changed)disarm();
+      blockedPrev=blocked;
+      const result={x:0,y:0,nav:null,command:null,owner,profile:owner===null?null:slots.get(owner)?.profile??null,unsupported};
+      if(blocked)return result;
+      // The frame which establishes neutral only arms; it cannot generate an event.
+      for(const [index,s] of slots){
+        const v=value.get(index);
+        if(!s.armed&&v?.neutral){s.armed=true;s.held=v.held;s.dir=ZERO;}
+      }
+      if(owner===null){
+        const candidates=[...slots.keys()].filter(i=>slots.get(i).armed&&value.get(i).activity).sort((a,b)=>a-b);
+        if(candidates.length)owner=candidates[0];
+      }
+      result.owner=owner;result.profile=owner===null?null:slots.get(owner)?.profile??null;
+      if(owner===null)return result;
+      const s=slots.get(owner),v=value.get(owner);if(!s?.armed||!v)return result;
+      let command=null;
+      if(v.held.back&&!s.held.back)command='back';
+      else if(v.held.menu&&!s.held.menu)command='menu';
+      else if(v.held.confirm&&!s.held.confirm)command='confirm';
+      const oldDir=s.dir;
+      s.held=v.held;s.dir=v.dir;
+      if(command){
+        result.command=command==='confirm'&&mode==='field'?'interact':command;
+        // No movement/nav or second action in the same command frame.
+        return result;
+      }
+      if(mode==='field'){result.x=v.dir.x;result.y=v.dir.y;}
+      else if((v.dir.x||v.dir.y)&&(oldDir.x!==v.dir.x||oldDir.y!==v.dir.y)){
+        result.nav={x:v.dir.x,y:v.dir.y};
+      }
+      return result;
+    }
+    return {sample,reset,release,disconnected};
+  }
+  function readPhysical(navigator){try{return typeof navigator?.getGamepads==='function'?navigator.getGamepads():[];}catch(_){return [];}}
+  function direction(native,pad){
+    const n={x:Number(!!native?.r)-Number(!!native?.l),y:Number(!!native?.d)-Number(!!native?.u)};
+    // An opposite-key pair still means native input is engaged; don't let pad take over.
+    return native&&(native.l||native.r||native.u||native.d)?n:{x:pad?.x||0,y:pad?.y||0};
+  }
+  const BUTTONS='button:not([disabled]),[role="button"][tabindex]';
+  function visibleButton(el){
+    if(!el?.isConnected||el.disabled||el.getAttribute('aria-disabled')==='true'||el.closest('[hidden],[inert],[aria-hidden="true"]'))return false;
+    const r=el.getBoundingClientRect();const style=el.ownerDocument?.defaultView?.getComputedStyle(el);
+    return r.width>0&&r.height>0&&(!style||style.visibility==='visible'&&style.display!=='none');
+  }
+  function focusables(root,allow){return root?.isConnected?[...root.querySelectorAll(BUTTONS)].filter(e=>visibleButton(e)&&(!allow||allow(e))):[];}
+  function focusAt(root,el){if(root.tagName==='DIALOG'&&el.scrollIntoView)el.scrollIntoView({block:'nearest',inline:'nearest'});el.focus({preventScroll:true});}
+  function select(root,nav,active,allow){
+    const list=focusables(root,allow);if(!list.length)return false;
+    if(!list.includes(active)){focusAt(root,list[0]);return true;}
+    const origin=active.getBoundingClientRect(),ox=origin.x+origin.width/2,oy=origin.y+origin.height/2;
+    const m=Math.hypot(nav.x,nav.y);if(!m)return false;
+    let best=null,score=Infinity;
+    for(const el of list){
+      if(el===active)continue;
+      const r=el.getBoundingClientRect(),dx=r.x+r.width/2-ox,dy=r.y+r.height/2-oy;
+      const projection=(dx*nav.x+dy*nav.y)/m;if(projection<=1)continue;
+      const perpendicular=Math.abs(-dx*nav.y+dy*nav.x)/m;
+      const cost=Math.hypot(dx,dy)*(1+2*perpendicular/Math.max(1,projection));
+      if(cost<score){score=cost;best=el;}
+    }
+    if(!best)return false;focusAt(root,best);return true;
+  }
+  function confirm(root,active,allow){
+    const list=focusables(root,allow);
+    // When focus wasn't established, only establish it; never click the first arbitrary item.
+    if(!list.includes(active)){if(list[0])focusAt(root,list[0]);return false;}
+    active.click();return true;
+  }
+  function runCommand(frame,host){
+    if(frame.command==='interact'&&host.mode==='field')return host.interact?.();
+    if(frame.command==='menu'&&host.mode==='field')return host.openMenu?.();
+    if(host.mode!=='menu'||!host.root?.isConnected)return false;
+    if(frame.command==='confirm')return confirm(host.root,host.activeElement,host.allow);
+    if(frame.command==='back'||frame.command==='menu')return host.closeMenu?.();
+    if(frame.nav)return select(host.root,frame.nav,host.activeElement,host.allow);
+    return false;
+  }
+  function createHost({window,document,navigator,adapter=createInput(),time=()=>performance.now()}){
+    const pointers=new Set(),touches=new Set();
+    let nativeUntil=0, modeToken=null, lastScope=null, lastScene=null,lastMode=null, lastActor=null;
+    const nativePulse=()=>{nativeUntil=time()+140;};
+    const clear=()=>{pointers.clear();touches.clear();nativeUntil=0;adapter.reset();};
+    const listeners=[];
+    function listen(target,event,fn,options){target?.addEventListener(event,fn,options);listeners.push([target,event,fn,options]);}
+    listen(window,'keydown',e=>{if(e.isTrusted)nativePulse();},{capture:true});
+    listen(window,'pointerdown',e=>{if(e.isTrusted){pointers.add(e.pointerId);nativePulse();}},{capture:true});
+    for(const ev of ['pointerup','pointercancel','lostpointercapture'])listen(window,ev,e=>{pointers.delete(e.pointerId);if(e.isTrusted)nativePulse();},{capture:true});
+    // Native touch listeners cover browsers whose touch joystick does not emit pointer events.
+    listen(window,'touchstart',e=>{if(e.isTrusted){for(const t of e.changedTouches||[])touches.add(t.identifier);nativePulse();}},{capture:true,passive:true});
+    for(const ev of ['touchend','touchcancel'])listen(window,ev,e=>{for(const t of e.changedTouches||[])touches.delete(t.identifier);if(e.isTrusted)nativePulse();},{capture:true,passive:true});
+    listen(window,'blur',clear);
+    listen(window,'pagehide',clear);
+    listen(document,'visibilitychange',()=>{if(document.hidden)clear();});
+    listen(window,'gamepaddisconnected',e=>adapter.disconnected(e.gamepad?.index));
+    function frame(state,pads){
+      const fieldBlocked=state.notReady||state.specialMode||state.unknownPanel||state.paused||(state.panel&&!state.panel.root?.isConnected);
+      let mode=fieldBlocked?'blocked':state.panel?.root?.isConnected?'menu':'field';
+      const scope=mode==='menu'?state.panel.root:null;
+      const focused=document.hasFocus?.()!==false;
+      const editable=document.activeElement?.closest?.('input,textarea,select,[contenteditable="true"]');
+      const native=state.native||{};
+      const nativeActive=!!(native.l||native.r||native.u||native.d||pointers.size||touches.size||state.nativeActive||time()<nativeUntil);
+      if(lastScope!==scope||lastScene!==state.scene||lastMode!==mode||lastActor!==state.actor){modeToken={};lastScope=scope;lastScene=state.scene;lastMode=mode;lastActor=state.actor;}
+      const f=adapter.sample(pads===undefined?readPhysical(navigator):pads,{mode,identity:modeToken,hidden:!!document.hidden,focused,nativeActive,cameraBusy:state.cameraBusy,transition:state.transition,editing:!!editable});
+      if(f.command||f.nav){
+        runCommand(f,{mode,root:scope,activeElement:document.activeElement,interact:state.interact,openMenu:state.openMenu,closeMenu:state.panel?.close,allow:state.panel?.allow});
+      }
+      return f;
+    }
+    return {frame,reset:clear,suspend(){adapter.reset();},dispose(){clear();for(const [t,e,f,o] of listeners)t?.removeEventListener(e,f,o);}};
+  }
+  return {createInput,readPhysical,direction,focusables,select,confirm,runCommand,createHost};
+});
+/* RANCH_GAMEPAD_MODULE_END */
+
 /* Reserva do Professor Willow: um mapa por área. Cada botão abre o mapa do habitat;
    os Pokémon desviam de árvores, cercas e pedras, somem atrás do que está na frente,
    só os peixes nadam e os voadores alternam entre voar e pousar */
@@ -5012,6 +5201,68 @@ function RanchV3(profiles, options) {
     if(e.entrada.marca.tipo==='bolhas'){golpeExped('mergulho',56,8,e.entrada.marca.x,e.entrada.marca.y+12,.62);pingo(EU.x,EU.y);}
     centraEu();EU.d=0;desenhaEu();}
   /* EXPEDICOES_V1_END */
+  /* INPUT-01_START — fonte separada para QA: ferramentas de entrada física no bundle do rancho. */
+  var GP=typeof RanchGamepad!=='undefined'&&typeof navigator.getGamepads==='function'&&!DESC?RanchGamepad.createHost({window:window,document:document,navigator:navigator}):null;
+  var GPZERO={x:0,y:0},GPFRAME=GPZERO,GPpausado=false,GPaviso=null;
+  function gpDialogo(){
+    var ds=document.querySelectorAll('dialog[open]');
+    if(ds.length){
+      if(ds.length!==1)return {desconhecido:true};
+      var d=ds[0],fechar=null,filtro=null;
+      if(d.id==='mj-folha'){
+        fechar=function(){var b=d.querySelector('.mj-fecha');if(b)b.click();var n=document.querySelector('.mapa-btn');if(n&&n.isConnected)n.focus({preventScroll:true});};
+        filtro=function(e){return !e.matches('.install,.voltar');};
+      }else if(d.id==='rancho-mapa'&&mapaUI&&mapaUI.aberto())fechar=function(){mapaUI.fecha();};
+      else if(d.id==='rancho-diario'&&diarioUI&&diarioUI.shown()){
+        fechar=function(){diarioUI.close();};
+        // Backup/restauração e arquivamento continuam com o fluxo de toque/teclado.
+        filtro=function(e){return !e.closest('.diario-backup,.diario-espaco');};
+      }else if(d.classList.contains('quadro-hoje')&&quadroUI&&quadroUI.aberto())fechar=function(){quadroUI.fecha();};
+      else if(d.id==='rancho-ficha'&&FICHA&&FICHA.aberta()){
+        fechar=function(){FICHA.fecha();};
+        // Ações de evolução ficam de fora nesta primeira etapa de controle.
+        filtro=function(e){return !e.matches('.fi-evoluir')&&!e.closest('.fi-evo-bts');};
+      }else if(d.id==='rancho-exped'&&expedUI&&expedUI.aberto())fechar=function(){expedUI.fecha();};
+      return fechar?{root:d,close:fechar,allow:filtro}:{desconhecido:true};
+    }
+    if(painelAberto()||MURAL)return {desconhecido:true};
+    if(MENU&&MENU.el&&MENU.el.isConnected)return {root:MENU.el,close:function(){
+      var W=MENU&&MENU.W;if(W)W.el.classList.remove('on');fechaMenu();
+      if(W&&W.el.isConnected)W.el.focus({preventScroll:true});
+    }};
+    return null;
+  }
+  function gpInterage(){
+    if(!EU||JOGO||TOR||MENU||painelAberto())return;
+    var m=null,md=280;ws.forEach(function(W){if(W===EU||!opcoes(W).length)return;var d=distEu(W);if(d<md){md=d;m=W;}});
+    if(m){EU.rota=[];abreMenu(m,true);}
+  }
+  function gpMenu(){
+    var b=document.querySelector('.comandos .mapa-btn');
+    if(b&&b.isConnected&&!b.disabled&&EU){EU.rota=[];b.click();}
+  }
+  function gpPausa(){GPFRAME=GPZERO;if(GP&&!GPpausado){GP.suspend();GPpausado=true;}}
+  function passoGamepad(){
+    if(!GP){GPFRAME=GPZERO;return;}GPpausado=false;
+    var pads=RanchGamepad.readPhysical(navigator),tem=Array.prototype.some.call(pads,function(p){return p&&p.connected!==false&&p.mapping==='standard';});
+    if(!tem){
+      // Não percorre DOM ou elenco em cada frame num aparelho sem controle.
+      GPFRAME=GP.frame({scene:sceneSerial,actor:EU,notReady:true},pads);GPaviso=null;return;
+    }
+    var dialogo=gpDialogo();
+    GPFRAME=GP.frame({actor:EU,scene:sceneSerial,notReady:!EU||!C||!V3ready,native:TECLA,
+      specialMode:!!(DESC||EXPL||DOJO_MANUAL||JOGO||TOR||EU&&(EU.nav||EU.pulo||EU.querBarco)||CENA&&/^(evolucao|teleport)/.test(CENA.n||'')||garden&&(garden.help||garden.approach)),
+      cameraBusy:!!box.camLivre,unknownPanel:!!(dialogo&&dialogo.desconhecido),panel:dialogo&&!dialogo.desconhecido?dialogo:null,
+      // Abertura/fechamento de cena, ator e painel invalida as entradas mantidas.
+      interact:gpInterage,openMenu:gpMenu
+    },pads);
+    if(GPFRAME.owner===null){GPaviso=null;return;}
+    var id=GPFRAME.owner+':'+GPFRAME.profile;
+    if(id!==GPaviso){GPaviso=id;var hint=GPFRAME.profile==='playstation'?'Controle: ✕ interage · ○ volta · Options abre áreas':GPFRAME.profile==='xbox'?'Controle: A interage · B volta · Menu abre áreas':'Controle: confirmar · voltar · menu abre áreas';
+      if(!document.querySelector('dialog[open]')&&!MENU&&!JOGO&&!TOR)avisoJogo(hint,1);}
+  }
+  /* INPUT-01_END */
+
   function andaEu(dt){if(!EU)return;var vx=0,vy=0;
     if(EXPL)return;   /* está numa expedição */
     if(correndo()){correEu(dt);return;}
@@ -5035,7 +5286,7 @@ function RanchV3(profiles, options) {
         EU.pausa=ok?0:2;}
       /* corta caminho: pula pontos da rota quando dá para ir reto até o seguinte */
       while(EU.rota.length>1&&retoFolga(EU,EU.x,EU.y,EU.rota[1][0],EU.rota[1][1],2))EU.rota.shift();}
-    if(TECLA.l)vx-=1;if(TECLA.r)vx+=1;if(TECLA.u)vy-=1;if(TECLA.d)vy+=1;
+    var gpv=RanchGamepad.direction(TECLA,GPFRAME);vx=gpv.x;vy=gpv.y;
     if(vx||vy){EU.rota=[];}else if(EU.rota.length){var p=EU.rota[0],ex=p[0]-EU.x,ey=p[1]-EU.y,ed=Math.hypot(ex,ey);if(ed<.01){EU.rota.shift();}else{vx=ex/ed;vy=ey/ed;}}
     var mv=vx||vy;
     if(mv){var n=Math.hypot(vx,vy),velEu=(!DESC&&!TOR&&!JOGO?87:58)*(VENTOA||1),sp=EU.rota.length?Math.min(ed,velEu*dt):velEu*dt,nx=EU.x+vx/n*sp,ny=EU.y+vy/n*sp;EU.d=dirDe(vx,vy);
@@ -5067,7 +5318,7 @@ function RanchV3(profiles, options) {
     var sd=C.saidas||{},perto_=false;
     for(var l in sd){var p=sd[l],dd=Math.hypot(EU.x-p[1],EU.y-p[2]);if(dd<34)perto_=true;
       var na=(l==='L'&&EU.x<18||l==='R'&&EU.x>D.w-18)&&Math.abs(EU.y-p[2])<30||(l==='T'&&EU.y<44||l==='B'&&EU.y>D.h-12)&&Math.abs(EU.x-p[1])<38;
-      if(na&&!DESC&&!(JOGO&&JOGO.alvo)&&!(EU.saiu&&performance.now()-EU.saiu<700)&&mv&&(l==='L'?EU.vx<=0:l==='R'?EU.vx>=0:l==='T'?EU.vy<=0:EU.vy>=0)&&(EU.vx||EU.vy||TECLA.l||TECLA.r||TECLA.u||TECLA.d)&&!vaiPraLonge(p)){var volta=C===D.cenas[p[0]]?null:Object.keys(D.cenas).filter(function(k){return D.cenas[k]===C;})[0];TECLA={};abre(p[0],volta);return;}}
+      if(na&&!DESC&&!(JOGO&&JOGO.alvo)&&!(EU.saiu&&performance.now()-EU.saiu<700)&&mv&&(l==='L'?EU.vx<=0:l==='R'?EU.vx>=0:l==='T'?EU.vy<=0:EU.vy>=0)&&(EU.vx||EU.vy||TECLA.l||TECLA.r||TECLA.u||TECLA.d||gpv.x||gpv.y)&&!vaiPraLonge(p)){var volta=C===D.cenas[p[0]]?null:Object.keys(D.cenas).filter(function(k){return D.cenas[k]===C;})[0];TECLA={};abre(p[0],volta);return;}}
     if(!perto_)EU.saiu=0;}
   var KEYS={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d'};
   addEventListener('keydown',function(e){var k=KEYS[e.code];if(!k||!EU||painelAberto())return;var t=e.target;if(t&&(t.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(t.tagName)))return;TECLA[k]=1;e.preventDefault();});
@@ -5088,7 +5339,7 @@ function RanchV3(profiles, options) {
   addEventListener('pagehide',function(){fechaDojoManual();posicoesV3();salvaV3();diarioStore.flush();});
   document.addEventListener('visibilitychange',function(){if(document.hidden){posicoesV3();salvaV3();diarioStore.flush();}else if(V3ready){D.mons.forEach(function(m){V3.tick(m,{offline:true,activity:'rest'});});}});
   // Read-only QA, only explicit local preview flag and test host.
-  if(QS.has('rancho-teste')&&/^(localhost|127\.0\.0\.1|test\.local)$/.test(location.hostname))window.ranchoV3Teste={avisa:function(t){avisoJogo(t,1);},ocupa:function(i,v){ws.forEach(function(W){if(W.m.id===i)W.treinando=v;});},ficha:function(i){var m=D.mons.filter(function(x){return x.id===i;})[0];return !!(m&&FICHA&&FICHA.abre(m));},morador:function(i){var l=D.mons.filter(function(x){return x.id===i;}),m=l[0],W=ws.filter(function(o){return o.m.id===i;});return m&&{n:l.length,ws:W.length,nm:m.nm||m.r,dex:m.dex||0,a:m.a,nature:m.nature,sh:!!m.sh,am:m.am||[],dr:!!m.dr,ret:m.ret||'',mesmo:!W[0]||W[0].m===m,x:W[0]&&W[0].x,y:W[0]&&W[0].y,alt:W[0]&&W[0].alt,cama:!!(W[0]&&W[0].emCasa),nada:!!(W[0]&&W[0].nada),segue:!!(W[0]&&W[0].segue),visivel:!!(W[0]&&W[0].el.style.visibility!=='hidden'),pos:W[0]&&W[0].el.style.transform,corte:W[0]&&W[0].el.style.clipPath};},cena:function(){return CENA&&{n:CENA.n,t:CENA.t,trocou:!!CENA.trocou};},restos:function(){return camada.querySelectorAll('.evo-vulto').length;},lembrancas:function(){return diarioStore.entries().filter(function(e){return e.type==='evolution';}).map(function(e){return [e.people[0].id,e.from,e.to];});},nuvem:function(){return {estado:NUVEM.estado,chave:NUVEM.chave,parada:NUVEM.parada>Date.now(),texto:nuvemTexto()};},sincroniza:function(le){return nuvemSincroniza(le===false?'sobe':typeof le==='string'?le:'abre');},treina:function(a,b){var q=[a,b].map(function(i){return D.mons.filter(function(x){return x.id===i;})[0];});V3.training(q[0],q[1],3,false);diarioEvento('dojo',q,'dojo',{from:'treino'});return V3.bond(q[0],q[1]).value;},brinca:function(i){var m=D.mons.filter(function(x){return x.id===i;})[0];V3.play(m);return V3.state(m).affinity;},fichaDe:function(i){var m=D.mons.filter(function(x){return x.id===i;})[0];if(!m||!FICHA)return null;FICHA.abre(m);var a=document.querySelector('.fi-card'),h=a&&a.href;FICHA.fecha();return h;},motor:function(){return motorAudio.stats();},relacao:function(a,b){var f=function(i){return {m:D.mons.filter(function(m){return m.id===i;})[0]};},A=f(a),B=f(b);return A.m&&B.m?[A.m.nm||A.m.r,B.m.nm||B.m.r,rival(A,B)?'rival':amigo(A,B)?'amigo':'nada']:null;},snapshot:function(){return V3.snapshot();},scope:function(){return V3scope;},persistence:function(){return {fresh:V3rosterFresh,writable:V3saveWritable};},steps:function(){return stepAudio.stats();},water:function(){return waterAudio.stats();},vai:function(x,y){EU.x=x;EU.y=y;desenhaEu();},poe:function(i,x,y,st,tt,cd){var W=ws.filter(function(O){return !O.eu&&(i?O.m.id===i:!O.m.id);})[0];if(!W||W.est||W.emCasa||W.fora)return false;largaTudo(W);W.x=x;W.y=y;W.alt=0;W.st=st||'para';W.tt=tt==null?60:tt;W.cd=cd||0;folha(W);gradeProxima=null;return true;},nivel:function(){return LEVE;},cenario:function(){return CEN&&{ver:CEN.ver,objs:CEN.objs.length};},pode:function(x,y,r,h){return pode({r:r||6,h:h||30},x,y);},camas:function(){return ws.map(function(W){return {n:W.m.r,casa:W.casa,em:!!W.emCasa};});},alvos:function(){return ALVOS_Q.map(function(A){return [A.tipos[0],A.x,A.y,!!A.quebrado];});},graph:function(){return JSON.parse(JSON.stringify(worldGraph));},visible:function(){return ws.map(function(W){return {id:W.m.id,hidden:!!(W.fora||W.el.style.visibility==='hidden'),x:W.x,y:W.y,state:W.st,trip:W.viagem,follow:!!W.segue,play:!!W.brinca,call:!!W.vem,garden:!!W.jardinando};});},trainer:function(){return EU&&{x:EU.x,y:EU.y,nav:!!EU.nav};},barco:function(){return BARCO&&{x:BARCO.x,y:BARCO.y,ang:BARCO.ang,v:BARCO.v,pil:BARCO.pt,comp:COMP&&{ilhado:!!COMP.ilhado,bordo:!!COMP.bordo,x:Math.round(COMP.x),y:Math.round(COMP.y)}};},navega:navega,molha:molha,segue:function(id){var W=ws.filter(function(O){return O.m.id===id;})[0];if(W)segue(W);return !!(W&&W.segue);},aprende:function(e){return expedDados().then(function(R){return ws.filter(function(W){return !W.eu&&R.elegibilidade(e,expedQuem(W.m)).pode;}).map(function(W){return W.m.id;});});},entrada:function(){return ENTR&&{id:ENTR.e.id,pil:ENTR.pt,d:distEntrada(),comp:COMP&&{id:COMP.m.id,x:COMP.x,y:COMP.y,d:distEu(COMP),st:COMP.st}};},game:function(){return JOGO&&{w:JOGO.w,n:JOGO.n,bx:JOGO.bx,by:JOGO.by};}};
+  if(QS.has('rancho-teste')&&/^(localhost|127\.0\.0\.1|test\.local)$/.test(location.hostname))window.ranchoV3Teste={gamepad:function(){return Object.assign({},GPFRAME);},avisa:function(t){avisoJogo(t,1);},ocupa:function(i,v){ws.forEach(function(W){if(W.m.id===i)W.treinando=v;});},ficha:function(i){var m=D.mons.filter(function(x){return x.id===i;})[0];return !!(m&&FICHA&&FICHA.abre(m));},morador:function(i){var l=D.mons.filter(function(x){return x.id===i;}),m=l[0],W=ws.filter(function(o){return o.m.id===i;});return m&&{n:l.length,ws:W.length,nm:m.nm||m.r,dex:m.dex||0,a:m.a,nature:m.nature,sh:!!m.sh,am:m.am||[],dr:!!m.dr,ret:m.ret||'',mesmo:!W[0]||W[0].m===m,x:W[0]&&W[0].x,y:W[0]&&W[0].y,alt:W[0]&&W[0].alt,cama:!!(W[0]&&W[0].emCasa),nada:!!(W[0]&&W[0].nada),segue:!!(W[0]&&W[0].segue),visivel:!!(W[0]&&W[0].el.style.visibility!=='hidden'),pos:W[0]&&W[0].el.style.transform,corte:W[0]&&W[0].el.style.clipPath};},cena:function(){return CENA&&{n:CENA.n,t:CENA.t,trocou:!!CENA.trocou};},restos:function(){return camada.querySelectorAll('.evo-vulto').length;},lembrancas:function(){return diarioStore.entries().filter(function(e){return e.type==='evolution';}).map(function(e){return [e.people[0].id,e.from,e.to];});},nuvem:function(){return {estado:NUVEM.estado,chave:NUVEM.chave,parada:NUVEM.parada>Date.now(),texto:nuvemTexto()};},sincroniza:function(le){return nuvemSincroniza(le===false?'sobe':typeof le==='string'?le:'abre');},treina:function(a,b){var q=[a,b].map(function(i){return D.mons.filter(function(x){return x.id===i;})[0];});V3.training(q[0],q[1],3,false);diarioEvento('dojo',q,'dojo',{from:'treino'});return V3.bond(q[0],q[1]).value;},brinca:function(i){var m=D.mons.filter(function(x){return x.id===i;})[0];V3.play(m);return V3.state(m).affinity;},fichaDe:function(i){var m=D.mons.filter(function(x){return x.id===i;})[0];if(!m||!FICHA)return null;FICHA.abre(m);var a=document.querySelector('.fi-card'),h=a&&a.href;FICHA.fecha();return h;},motor:function(){return motorAudio.stats();},relacao:function(a,b){var f=function(i){return {m:D.mons.filter(function(m){return m.id===i;})[0]};},A=f(a),B=f(b);return A.m&&B.m?[A.m.nm||A.m.r,B.m.nm||B.m.r,rival(A,B)?'rival':amigo(A,B)?'amigo':'nada']:null;},snapshot:function(){return V3.snapshot();},scope:function(){return V3scope;},persistence:function(){return {fresh:V3rosterFresh,writable:V3saveWritable};},steps:function(){return stepAudio.stats();},water:function(){return waterAudio.stats();},vai:function(x,y){EU.x=x;EU.y=y;desenhaEu();},poe:function(i,x,y,st,tt,cd){var W=ws.filter(function(O){return !O.eu&&(i?O.m.id===i:!O.m.id);})[0];if(!W||W.est||W.emCasa||W.fora)return false;largaTudo(W);W.x=x;W.y=y;W.alt=0;W.st=st||'para';W.tt=tt==null?60:tt;W.cd=cd||0;folha(W);gradeProxima=null;return true;},nivel:function(){return LEVE;},cenario:function(){return CEN&&{ver:CEN.ver,objs:CEN.objs.length};},pode:function(x,y,r,h){return pode({r:r||6,h:h||30},x,y);},camas:function(){return ws.map(function(W){return {n:W.m.r,casa:W.casa,em:!!W.emCasa};});},alvos:function(){return ALVOS_Q.map(function(A){return [A.tipos[0],A.x,A.y,!!A.quebrado];});},graph:function(){return JSON.parse(JSON.stringify(worldGraph));},visible:function(){return ws.map(function(W){return {id:W.m.id,hidden:!!(W.fora||W.el.style.visibility==='hidden'),x:W.x,y:W.y,state:W.st,trip:W.viagem,follow:!!W.segue,play:!!W.brinca,call:!!W.vem,garden:!!W.jardinando};});},trainer:function(){return EU&&{x:EU.x,y:EU.y,nav:!!EU.nav};},barco:function(){return BARCO&&{x:BARCO.x,y:BARCO.y,ang:BARCO.ang,v:BARCO.v,pil:BARCO.pt,comp:COMP&&{ilhado:!!COMP.ilhado,bordo:!!COMP.bordo,x:Math.round(COMP.x),y:Math.round(COMP.y)}};},navega:navega,molha:molha,segue:function(id){var W=ws.filter(function(O){return O.m.id===id;})[0];if(W)segue(W);return !!(W&&W.segue);},aprende:function(e){return expedDados().then(function(R){return ws.filter(function(W){return !W.eu&&R.elegibilidade(e,expedQuem(W.m)).pode;}).map(function(W){return W.m.id;});});},entrada:function(){return ENTR&&{id:ENTR.e.id,pil:ENTR.pt,d:distEntrada(),comp:COMP&&{id:COMP.m.id,x:COMP.x,y:COMP.y,d:distEu(COMP),st:COMP.st}};},game:function(){return JOGO&&{w:JOGO.w,n:JOGO.n,bx:JOGO.bx,by:JOGO.by};}};
   /* Pokémon do time editável (Firebase): os novos ganham folhas montadas aqui mesmo com as sprites do PMD SpriteCollab,
      e as edições trocam apelido e Nature dos que já moram no rancho */
   (function(){if(typeof ttLe!=='function')return;
@@ -5368,7 +5619,7 @@ function RanchV3(profiles, options) {
   function mede(dt){if(FIXO!==null||LEVE>1)return;MT0+=dt;if(MT0<3)return;MD+=dt;MC++;if(MD<4)return;var fps=MC/MD;MD=0;MC=0;if(fps<26){nivel(LEVE+1);MT0=0;}}
   var t0=performance.now(),npcAcc=0,weatherAcc=0,simCost=0,simSerial=sceneSerial,gardenAcc=0;
   (function loop(t){requestAnimationFrame(loop);
-    if(document.hidden||DOJO_MANUAL||EXPL&&EXPL.dentro){if(EU)EU.spriteClock=null;t0=t;npcAcc=weatherAcc=gardenAcc=0;return;}   /* dentro de uma expedição o rancho espera */
+    if(document.hidden||DOJO_MANUAL||EXPL&&EXPL.dentro){gpPausa();if(EU)EU.spriteClock=null;t0=t;npcAcc=weatherAcc=gardenAcc=0;return;}   /* dentro de uma expedição o rancho espera */
     /* no descanso/papel de parede e nos celulares que já pediram leveza, 30 quadros por segundo bastam: metade do trabalho para a tela (Bruno, 31/12: otimizar) */
     if(t-t0<(DESC||LEVE?30:14))return;var dt=Math.min(.1,(t-t0)/1000);t0=t;
     if(simSerial!==sceneSerial){simSerial=sceneSerial;npcAcc=weatherAcc=0;simCost=0;}
@@ -5379,7 +5630,7 @@ function RanchV3(profiles, options) {
     var _m=MEDIR?performance.now():0;function _c(k){if(!MEDIR)return;var n=performance.now();MEDIR.c[k]=(MEDIR.c[k]||0)+n-_m;_m=n;}
     stepAudio.begin();
     var euPasso=EU,euX=euPasso&&euPasso.x,euY=euPasso&&euPasso.y,euChao=SOM&&stepAudio.eligible(euPasso);
-    try{var euX0=EU?EU.x:0,euY0=EU?EU.y:0,comp0=COMP;andaEu(dt);passeiaJunto(comp0,euX0,euY0,dt);if(SOM&&EU&&EU===euPasso)stepAudio.observe(EU,euX,euY,euChao,dt,t);}catch(er){console.error(er);}
+    try{var euX0=EU?EU.x:0,euY0=EU?EU.y:0,comp0=COMP;try{passoGamepad();}catch(er){GPFRAME=GPZERO;if(GP)try{GP.dispose();}catch(_){}GP=null;console.warn('Controle indisponível; teclado e toque continuam.',er);}andaEu(dt);passeiaJunto(comp0,euX0,euY0,dt);if(SOM&&EU&&EU===euPasso)stepAudio.observe(EU,euX,euY,euChao,dt,t);}catch(er){console.error(er);}
     if(simSerial!==sceneSerial){npcAcc=weatherAcc=0;simSerial=sceneSerial;diarioPasso=null;return;}
     if(COMP)try{diarioCaminha(euPasso,euX,euY,dt);}catch(e){}else if(diarioPasso)diarioPasso=null;
     _c('eu');if(DESC&&(D.w*S>VW()+1||D.h*S>VH()+1))panDescanso(dt);
