@@ -136,7 +136,7 @@ function desenha(al){
   if(b.result&&tela!=='fim'&&real-acabou>.7){const v=b.result.winner;rosto(b.p[v].key,['Joyous','Happy'],b.p[v].q.x,sobe(b.p[v]),real-acabou-.7);rosto(b.p[1-v].key,['Pain','Worried'],b.p[1-v].q.x,sobe(b.p[1-v]),real-acabou-.7);}}
 }
 function quadro(t){
- requestAnimationFrame(quadro);const bruto=ult?(t-ult)/1000:0;ult=t;if(document.hidden)return;const dt=Math.min(.05,bruto);real+=dt;
+ requestAnimationFrame(quadro);const bruto=ult?(t-ult)/1000:0;ult=t;if(document.hidden){if(DOJOGP)DOJOGP.suspend();return;}passoControle();const dt=Math.min(.05,bruto);real+=dt;
  /* aparelho devagar: menos pontos na tela, a mesma luta */
  if(!PIOR&&DPR>1&&bruto<.2){QT.push(bruto);if(QT.length===90){QT.sort((x,y)=>x-y);if(QT[45]>.0225){PIOR=1;mede(true);}QT=[];}}
  trauma=Math.max(0,trauma-dt*2);zoom=Math.max(0,zoom-dt*2.4);let al=1;
@@ -148,11 +148,30 @@ function quadro(t){
 }
 
 /* ---- comandos ---- */
-const teclas=new Set();let joy=null,fila=null,segura=false;
-function vetor(){let x=0,y=0;const k=(...l)=>l.some(q=>teclas.has(q));if(k('w','arrowup'))y--;if(k('s','arrowdown'))y++;if(k('a','arrowleft'))x--;if(k('d','arrowright'))x++;if(x||y){const l=Math.hypot(x,y);return {dx:x/l,dy:y/l};}return joy?{dx:joy.dx,dy:joy.dy}:{dx:0,dy:0};}
-function comando(){const v=vetor(),f=fila;fila=null;if(f)return {...v,...f};if(segura&&b.canSoco(b.p[0]))return {...v,soco:true};return v;}
-function pede(q){if(tela!=='luta'||!b||b.result||entrada>0)return;fila=q==='soco'?{soco:true}:q==='dash'?{dash:true}:{attack:q};const n=hud.querySelector(`[data-a="${q}"]`);if(n){n.classList.add('aperta');setTimeout(()=>n.classList.remove('aperta'),110);}}
-function solta(){teclas.clear();joy=null;segura=false;fila=null;const k=$('joy');if(k)k.firstChild.style.transform='';}
+const teclas=new Set();let joy=null,fila=null,filaControle=null,segura=false;
+let DOJOGP=typeof RanchGamepad!=='undefined'&&typeof navigator.getGamepads==='function'?RanchGamepad.createHost({window,document,navigator}):null;
+let controle={},perfilControle=null;
+function rotulosControle(){
+ const ps=perfilControle==='playstation',nomes=ps?['✕','○','□','△']:['A','B','X','Y'];
+ const sai=$('sai');if(sai&&tela==='luta'){const txt=perfilControle?'Parar a luta ('+(ps?'Options':'Menu')+')':'Parar a luta';sai.title=txt;sai.setAttribute('aria-label',txt);}
+ for(const a of BT){let n=a.n.querySelector('.kb');const txt=perfilControle?(a.a==='soco'?(ps?'R1':'RB'):a.a==='dash'?(ps?'L1':'LB'):nomes[a.a]):TECLADO()?(a.a==='soco'?'J':a.a==='dash'?'Espaço':a.a+1):null;
+ if(txt!=null){if(!n){n=no('b','kb');a.n.append(n);}n.textContent=txt;}else if(n)n.remove();}
+}
+function passoControle(){
+ if(!DOJOGP)return;
+ try{
+  const root=hud.querySelector('.pn'),combat=tela==='luta'&&b&&!b.result&&entrada<=0;
+  controle=DOJOGP.frame({actor:b||hud,scene:tela,panel:root?{root,close:volta}:null,combat,notReady:!root&&!combat||!!root&&performance.now()<trava,nativeActive:!!(teclas.size||joy||segura),
+   combatAction:q=>{if(q==='back')volta();else if(q==='dash')pede('dash',true);else if(q==='basic')pede('soco',true);else if(/^move[0-3]$/.test(q)&&b.p[0].moves[+q.slice(-1)])pede(+q.slice(-1),true);}});
+  if(!controle.armed||controle.owner==null)filaControle=null;
+  const perfil=controle.owner==null?null:controle.profile;if(perfil!==perfilControle){perfilControle=perfil;rotulosControle();if(perfil&&root&&!root.contains(document.activeElement)){const el=root.querySelector('.fs .f,.gr .f,.gt .gp,.bs button');if(el)el.focus({preventScroll:true});}}
+ }catch(e){controle={};filaControle=null;DOJOGP.dispose();DOJOGP=null;console.warn('Controle do Dojo indisponível',e);}
+}
+
+function vetor(){let x=0,y=0;const k=(...l)=>l.some(q=>teclas.has(q));if(k('w','arrowup'))y--;if(k('s','arrowdown'))y++;if(k('a','arrowleft'))x--;if(k('d','arrowright'))x++;if(x||y){const l=Math.hypot(x,y);return {dx:x/l,dy:y/l};}if(joy)return {dx:joy.dx,dy:joy.dy};const m=Math.hypot(controle.x||0,controle.y||0);return m?{dx:controle.x/m,dy:controle.y/m}:{dx:0,dy:0};}
+function comando(){const v=vetor(),f=fila||filaControle;fila=filaControle=null;if(f)return {...v,...f};if((segura||controle.basic)&&b.canSoco(b.p[0]))return {...v,soco:true};return v;}
+function pede(q,fisico=false){if(tela!=='luta'||!b||b.result||entrada>0)return;const cmd=q==='soco'?{soco:true}:q==='dash'?{dash:true}:{attack:q};if(fisico)filaControle=cmd;else{fila=cmd;filaControle=null;}const n=hud.querySelector(`[data-a="${q}"]`);if(n){n.classList.add('aperta');setTimeout(()=>n.classList.remove('aperta'),110);}}
+function solta(){controle={};if(DOJOGP)DOJOGP.suspend();teclas.clear();joy=null;segura=false;fila=filaControle=null;const k=$('joy');if(k)k.firstChild.style.transform='';}
 addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(k==='escape'){e.preventDefault();volta();return;}if(tela!=='luta')return;
@@ -189,7 +208,7 @@ function botoes(){
  const so=bt('soco',0,0,42,folhinha('baloes',16,16,5,4,3,208,128),'J','Golpe');const elo=no('span','elo');elo.append(no('i'),no('i'),no('i'));so.append(elo);BT[0].elo=elo;BT[0].e=-1;bt('dash',-88,18,32,folhinha('corrida',16,20,0,0,2,32,20),'Espaço','Esquivar');
  const pos=DEIT||pc?[[-178,-6],[-164,-68],[-116,-108],[-52,-122]]:[[-144,-84],[-100,-116],[-48,-128],[8,-116]];
  b.p[0].moves.forEach((m,i)=>{const M=D.moves[m.key],n=bt(i,pos[i][0],pos[i][1],25,icone(m.key),i+1,NOME(m.key),COR[M.type]);n.title=NOME(m.key);n.append(no('span','no',NOME(m.key)));
-  const e=M.category==='status'?1:E.effectiveness(M.type,b.p[1].types,D);if(e!==1)n.append(no('b','ef'+(e<1?' mal':''),e>1?'▲':'▼'));});visto=chaveBt();
+  const e=M.category==='status'?1:E.effectiveness(M.type,b.p[1].types,D);if(e!==1)n.append(no('b','ef'+(e<1?' mal':''),e>1?'▲':'▼'));});visto=chaveBt();rotulosControle();
 }
 const EXPR=(p,o)=>b.result?(b.result.winner===p.side?['Joyous','Happy']:['Worried','Normal']):p.dizzyUntil>b.time?['Dizzy','Stunned','Pain']:p.pose&&vt-p.pose.t<.5?['Pain','Worried']:p.cast||p.boostedAt>b.time-1||o.pose&&o.pose.forte&&vt-o.pose.t<.8?['Shouting','Angry','Determined']:p.hp<p.maxHp*.25?['Worried','Determined']:['Determined'];
 function pintaHud(){

@@ -8,6 +8,9 @@ root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(root)
 from page_bundles import bundles
 page_assets=bundles(root)
+# Same canonical input sampler for the separate Dojo iframe (also cached offline).
+from shutil import copyfile
+copyfile("tools/ranch-gamepad.js","dojo/gamepad.js")
 GF=re.compile(r'<link rel="preconnect" href="https://fonts\.googleapis\.com">\s*<link rel="preconnect" href="https://fonts\.gstatic\.com" crossorigin>\s*<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2\?family=Press\+Start\+2P&display=swap">\s*')
 files=[]
 for d,_,fs in os.walk('.'):
