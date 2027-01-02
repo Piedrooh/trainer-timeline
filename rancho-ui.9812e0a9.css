@@ -162,6 +162,7 @@ html.descanso .diario-btn{display:none!important}
  .rancho-diario[open]{display:block;overflow:auto;overscroll-behavior:contain}
  #rancho-diario{height:auto}
  .rancho-diario>*+*{margin-top:10px}
+ .diario-mem .diario-filters{margin-inline:-16px;padding-inline:16px}
  .rancho-diario>.pr-cab{position:sticky;top:-10px;z-index:2;margin:-10px -16px 0;padding:8px 16px;background:var(--pr-papel)}
  .rancho-diario .diario-content,.rancho-diario .exped-corpo,.rancho-diario .quadro-notas{overflow:visible;margin-right:0;padding-right:0}
 }

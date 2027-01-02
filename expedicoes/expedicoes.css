@@ -7,7 +7,7 @@
 @media(max-width:389px){.reserva .comandos{gap:6px}.reserva .comandos h1 svg{display:none}}
 @media(max-width:350px){.reserva .comandos button{width:36px;padding:6px 7px}}
 html.descanso .exped-btn{display:none!important}
-.rancho-diario.rancho-exped{bottom:auto}
+@media(min-width:701px){.rancho-diario.rancho-exped{bottom:auto}}
 .exped-corpo{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;outline:0;padding:3px}
 .exped-corpo canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
 .exped-item-lista{background:#fff;border:2px solid var(--pr-linha);border-radius:18px;overflow:hidden}
