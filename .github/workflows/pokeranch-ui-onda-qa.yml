@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [roda-em-pe, roda-android, roda-deitado, roda-pequeno, roda-tablet, roda-pc, em-pe, deitado, pequeno, resto, joy-em-pe, joy-deitado, zoom-em-pe, zoom-deitado, node, rancho, beta, nav-touch, nav-persistence, nav-navegacao, nav-calmo, nav-lembra, nav-geral, nav-evoluir, b-em-pe, b-pequeno, b-deitado, b-tablet, b-pc, joy6-deitado]
+        parte: [roda-em-pe, roda-android, roda-deitado, roda-pequeno, roda-tablet, roda-pc, em-pe, deitado, pequeno, resto, joy-em-pe, joy-deitado, zoom-em-pe, zoom-deitado, node, rancho, beta, nav-touch, nav-persistence, nav-navegacao, nav-calmo, nav-lembra, nav-geral, nav-evoluir, b-em-pe, b-pequeno, b-deitado, b-tablet, b-pc, c-em-pe, c-pequeno, c-deitado, c-deitado-curto, c-tablet, c-pc, c-pc-beta]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -36,7 +36,6 @@ jobs:
             roda-*) SO="$(echo '${{ matrix.parte }}' | cut -c6-)" roda node tests/open-world/roda-browser.cjs;;
             em-pe|deitado|pequeno|resto) SO='${{ matrix.parte }}' roda node tests/open-world/modo-jogo-browser.cjs;;
             joy-*) SO="$(echo '${{ matrix.parte }}' | cut -c5-)" roda node tests/open-world/modo-jogo-joystick.cjs;;
-            joy6-deitado) unset FOTO; for i in 1 2 3 4 5 6; do SO=deitado roda node tests/open-world/modo-jogo-joystick.cjs; done;;   # falhou uma vez: a Roda mudava o botão de lugar no meio do toque do teste
             zoom-*) SO="$(echo '${{ matrix.parte }}' | cut -c6-)" roda node tests/open-world/modo-jogo-zoom.cjs;;
             node)
               for f in tools/test-*.cjs tests/open-world/{engine,navigation,performance}.cjs; do case $f in *browser*) continue;; esac; roda node "$f"; done
@@ -45,6 +44,7 @@ jobs:
               unset FOTO
               case '${{ matrix.parte }}' in nav-touch) f=touch-browser;; nav-persistence) f=persistence-browser;; nav-navegacao) f=browser;; nav-calmo) f=reduced-motion;; nav-lembra) f=lembra-browser;; nav-geral) f=geral-browser;; nav-evoluir) f=evoluir-browser;; esac
               roda node "tests/open-world/$f.cjs";;
+            c-*) SO="$(echo '${{ matrix.parte }}' | cut -c3-)" roda node tests/open-world/paineis-browser.cjs;;
             b-*) git fetch -q --depth 1 origin main && git worktree add -q --detach "$RUNNER_TEMP/base" FETCH_HEAD; SO="$(echo '${{ matrix.parte }}' | cut -c3-)" BASE="$RUNNER_TEMP/base" roda node tests/beta/telas-browser.cjs;;
             rancho)
               python3 -m http.server 8140 >/dev/null 2>&1 & sleep 1

@@ -102,11 +102,14 @@ def bundles(root):
             # o kit dos menus (ui/pr-ui.css) entra antes de tudo; pr-base no <html> só dá as cores e medidas, não muda nenhum elemento
             if 'ui/pr-ui.css' not in source:
                 source=source.replace('<link rel="stylesheet" href="'+cssname+'">','<link rel="stylesheet" href="ui/pr-ui.css">\n<link rel="stylesheet" href="'+cssname+'">',1).replace('<html lang="pt-BR">','<html lang="pt-BR" class="pr-base">',1)
+            # os ícones do kit, logo depois dele
+            if 'ui/pr-icones.css' not in source:
+                source=re.sub(r'(<link rel="stylesheet" href="ui/pr-ui\.css(?:\?v=[0-9a-f]+)?">\n)',r'\1<link rel="stylesheet" href="ui/pr-icones.css">\n',source,count=1)
             source=ranch_thumbs(root,source)
             # The script selects the current hash; avoid fetching Posto first on direct habitat links.
             source=re.sub(r'(<img class="chao") src="img/reserva/[^"]+"',r'\1 fetchpriority="high" decoding="async"',source)
         # Expedições (aba e mapas), Mapa da reserva, ficha do morador, login e app: arquivos próprios, com a versão no endereço
-        source=re.sub(r'((?:expedicoes/(?:expedicoes|explorar)|mapa-reserva/mapa|ficha/ficha)\.(?:js|css)|(?<=["/])(?:app|beta-data)\.js|(?<=")(?:beta-ranch-ui|ui/pr-ui)\.css)(?:\?v=[0-9a-f]+)?"',lambda m:m[1]+'?v='+hashlib.md5((root/m[1]).read_bytes()).hexdigest()[:8]+'"',source)
+        source=re.sub(r'((?:expedicoes/(?:expedicoes|explorar)|mapa-reserva/mapa|ficha/ficha)\.(?:js|css)|(?<=["/])(?:app|beta-data)\.js|(?<=")(?:beta-ranch-ui|ui/pr-ui|ui/pr-icones)\.css)(?:\?v=[0-9a-f]+)?"',lambda m:m[1]+'?v='+hashlib.md5((root/m[1]).read_bytes()).hexdigest()[:8]+'"',source)
         # Mapa de fundo do capítulo: um endereço dentro de uma variável vale a partir da folha de estilo, que fica na raiz, e não da página em regiao/.
         m=re.search(r"--map:url\('(\.\./img/[0-9a-f]+\.png)'\)",source)
         if m:source=source.replace(m[0],'').replace('</head>',"<style>.pg .bg::before{background-image:url('"+m[1]+"')}</style>\n</head>",1)

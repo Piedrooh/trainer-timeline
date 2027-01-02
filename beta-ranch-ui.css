@@ -41,59 +41,45 @@ html.beta-ranch:not(.modo-jogo) .reserva .perfil:before{content:'';flex:none;wid
 html.beta-ranch:not(.modo-jogo) .reserva .painel{
  gap:14px;width:calc(100% - 36px);max-width:clamp(900px,calc(169.23vh - 94px),1680px);margin:12px auto 0;grid-template-columns:158px minmax(0,1fr)
 }
-html.beta-ranch:not(.modo-jogo) .reserva .areas{
- background:#fbfffbdd;border:1px solid #ffffffde;border-radius:16px;box-shadow:0 2px 10px #286e5517;max-height:none
-}
+html.beta-ranch:not(.modo-jogo) .reserva .areas{max-height:none}
 html.beta-ranch:not(.modo-jogo) .reserva .titulo-areas{color:var(--home-ink);padding:0 10px;height:37px;font-size:14px;gap:6px}
 html.beta-ranch:not(.modo-jogo) .reserva .titulo-areas svg{width:16px;height:16px;color:var(--home-green)}
 html.beta-ranch:not(.modo-jogo) .reserva .titulo-areas small{font-size:11px;color:#6f8c7d}
-html.beta-ranch:not(.modo-jogo) .reserva .areas .irs{inset:40px 5px 28px;margin:0;padding:1px 3px;max-height:none;gap:4px}
+html.beta-ranch:not(.modo-jogo) .reserva .areas .irs{inset:40px 0 28px;margin:0;padding:4px 5px 6px;max-height:none;gap:6px}
 html.beta-ranch:not(.modo-jogo) .reserva .irs .ir{
- min-height:37px;height:37px;padding:3px 6px;gap:8px;border:1px solid #dceee0;border-radius:10px;box-shadow:none;background:#fcfffc;font-size:12px;color:var(--home-ink)
+ min-height:37px;height:37px;padding:3px 8px 3px 4px;gap:8px;border-radius:var(--pr-redondo);box-shadow:0 2px 0 #45887933;background:var(--pr-papel);font-size:13px;color:var(--home-ink)
 }
-html.beta-ranch:not(.modo-jogo) .reserva .ir img{width:33px;height:28px;border:1px solid #d2e7d6;border-radius:7px}
+html.beta-ranch:not(.modo-jogo) .reserva .ir img{width:35px;height:29px;border:2px solid #fff;border-radius:16px;box-shadow:0 0 0 1px var(--pr-linha)}
 html.beta-ranch:not(.modo-jogo) .reserva .ir:after{color:#72a28d;font-size:17px}
-html.beta-ranch:not(.modo-jogo) .reserva .irs .ir[aria-pressed=true]{outline:none;background:#e3f5e9;border:1.5px solid #6fa99a;box-shadow:inset 4px 0 var(--home-gold);color:#1a6557}
-html.beta-ranch:not(.modo-jogo) .reserva .ir[aria-pressed=true]:after{width:17px;height:17px;color:white;background:var(--pr-cor);border-radius:6px;font-size:17px;line-height:17px}
+html.beta-ranch:not(.modo-jogo) .reserva .irs .ir[aria-pressed=true]{outline:3px solid var(--pr-sol);outline-offset:-1px;box-shadow:inset 0 0 0 2px var(--pr-sol-linha),0 3px 0 var(--pr-sol-funda)}
+html.beta-ranch:not(.modo-jogo) .reserva .ir[aria-pressed=true]:after{width:18px;height:18px;color:#fff;background:var(--pr-cor);border-radius:50%;font-size:17px;line-height:16px}
 html.beta-ranch:not(.modo-jogo) .reserva .ir[aria-pressed=true]:before{display:none}
 html.beta-ranch:not(.modo-jogo) .reserva .mais{bottom:3px;color:#527b6b;min-height:24px;font-size:11px}
 html.beta-ranch:not(.modo-jogo) .reserva .mais:after{font-size:17px;margin-left:4px}
 html.beta-ranch:not(.modo-jogo) .reserva .comandos{min-height:38px;height:38px;gap:7px;margin-bottom:8px}
 html.beta-ranch:not(.modo-jogo) .reserva .comandos h1{font-size:16px;gap:6px}
 html.beta-ranch:not(.modo-jogo) .reserva .comandos button{
- border:1px solid #ffffffcd;min-height:34px;border-radius:11px;padding:5px 10px;box-shadow:0 2px 0 #386b6324;background:#fffffff0;color:var(--home-ink);font-size:12px
+ min-height:36px;border-radius:var(--pr-redondo);padding:5px 14px 5px 11px;box-shadow:0 2px 0 #386b632e;background:var(--pr-papel);color:var(--home-ink);font-size:13px
 }
 html.beta-ranch:not(.modo-jogo) .reserva .comandos button:before{width:17px;height:17px;margin-right:5px}
-html.beta-ranch:not(.modo-jogo) .reserva .comandos .mapa-btn{margin-left:0;gap:6px;padding:5px 12px 5px 8px;color:#275f54;border-color:#ffffffed;background:#f2fff3;font-size:15px}
+html.beta-ranch:not(.modo-jogo) .reserva .comandos .mapa-btn{margin-left:0;gap:6px;padding:5px 14px 5px 10px;font-size:15px}
 html.beta-ranch:not(.modo-jogo) .reserva .comandos .mapa-btn svg{color:var(--home-green);height:17px;width:17px}
 html.beta-ranch:not(.modo-jogo) .reserva .comandos .exped-btn{margin-left:2px}
-html.beta-ranch:not(.modo-jogo) .reserva .comandos :is(button[aria-expanded=true],button.zm[aria-pressed=true],button.som[aria-pressed=true]){background:#dcf8e7;border-color:#65ae91;outline:0;box-shadow:inset 0 -2px #73b19135}
-html.beta-ranch:not(.modo-jogo) .reserva .mapa-box:not(.cheia){border:2px solid #fff;border-radius:15px;box-shadow:0 0 0 2px #2caa8f70,0 5px 11px #186b5744}
+html.beta-ranch:not(.modo-jogo) .reserva .comandos :is(button[aria-expanded=true],button.zm[aria-pressed=true],button.som[aria-pressed=true]){outline:3px solid var(--pr-sol);outline-offset:-1px;background:#fffdf3;box-shadow:inset 0 0 0 2px var(--pr-sol-linha)}
+html.beta-ranch:not(.modo-jogo) .reserva .mapa-box:not(.cheia){border:2px solid #fff;border-radius:18px;box-shadow:0 0 0 1px #fff,0 0 0 3px #29998999,0 6px 0 2px #20756955}
 html.beta-ranch:not(.modo-jogo) .reserva .eus{
- width:calc(100% - 36px);max-width:clamp(900px,calc(169.23vh - 94px),1680px);margin:14px auto 0;min-height:43px;padding:4px 9px;border:1px solid #ffffffd9;border-radius:13px;background:#fffffff0;color:var(--home-ink);font-size:12px;gap:6px
+ width:calc(100% - 36px);max-width:clamp(900px,calc(169.23vh - 94px),1680px);margin:14px auto 0;min-height:43px;padding:4px 9px;border-radius:var(--pr-r4);background:var(--pr-papel);box-shadow:0 2px 0 #45887933;color:var(--home-ink);font-size:12px;gap:6px
 }
 html.beta-ranch:not(.modo-jogo) .reserva .eus>span:first-child{font-size:11px;color:var(--home-muted)}
-html.beta-ranch:not(.modo-jogo) .reserva .eus button{background:#f3fbf5;border:1px solid var(--home-line);color:var(--home-ink);border-radius:10px;padding:2px 9px 2px 5px;gap:4px;min-height:34px;font-size:12px}
-html.beta-ranch:not(.modo-jogo) .reserva .eus button[aria-pressed=true]{color:#245f48;background:#ddf5e8;border-color:#7bbca4;box-shadow:inset 0 -2px #7eb59129}
+html.beta-ranch:not(.modo-jogo) .reserva .eus button{background:var(--pr-menta);color:var(--home-ink);border-radius:var(--pr-redondo);padding:2px 12px 2px 6px;gap:4px;min-height:34px;font-size:12px}
+html.beta-ranch:not(.modo-jogo) .reserva .eus button[aria-pressed=true]{color:#fff;background:var(--pr-cor)}
 html.beta-ranch:not(.modo-jogo) .reserva .eu-bt:before{width:22px;height:28px;background-size:contain;background-position:center}
 html.beta-ranch:not(.modo-jogo) .reserva .eus small{color:var(--home-muted);font-size:11px;margin:0 4px;border-inline:1px solid #d8eadb}
 html.beta-ranch:not(.modo-jogo) .reserva .dica{gap:3px;font-size:11px;color:var(--home-muted)}
 html.beta-ranch:not(.modo-jogo) .reserva .dica:before{scale:.72;width:42px;margin-top:0}
 html.beta-ranch:not(.modo-jogo) .reserva .creditos{margin:5px auto 0;padding-bottom:5px}
 html.beta-ranch:not(.modo-jogo) .reserva .creditos summary{color:#497e6b;font-size:11px;min-height:22px}
-/* Dialog surfaces: actual panels and controls retained. */
-html.beta-ranch:not(.modo-jogo) :is(.rancho-diario,.rancho-ficha,.rancho-exped){--diario-ink:var(--home-ink);--diario-accent:var(--home-green);--diario-paper:var(--pr-papel);background:var(--diario-paper);border:1px solid #bbd9c1;box-shadow:0 7px 28px #255c3a29;border-radius:17px}
-html.beta-ranch:not(.modo-jogo) .rancho-diario .diario-emblema{border-radius:11px;background-color:#e7f4e9;color:var(--home-green)}
-html.beta-ranch:not(.modo-jogo) .rancho-diario .diario-x{background:var(--pr-menta);color:var(--home-green)}
-html.beta-ranch:not(.modo-jogo) .rancho-diario .diario-tabs{background:var(--pr-menta)}
-html.beta-ranch:not(.modo-jogo) .rancho-diario :is(.diario-content,.diario-entry){border-color:#e3efe4}
-html.beta-ranch:not(.modo-jogo) :is(.rancho-diario .diario-sprite,.rancho-ficha .fi-ret){border-radius:10px;background-color:#f0f8ef;border-color:#d2e8d6}
-html.beta-ranch:not(.modo-jogo) .rancho-exped .exped-item-lista{border-radius:13px;border:1px solid var(--home-line);box-shadow:0 1px 4px #335f3d11}
-html.beta-ranch:not(.modo-jogo) .rancho-exped .exped-item-lista.ok{border-color:#81bf99}
-html.beta-ranch:not(.modo-jogo) .rancho-exped .exped-selo{border-radius:9px}
-html.beta-ranch:not(.modo-jogo) .mapa-reserva{border-radius:16px;border:2px solid white;box-shadow:0 7px 26px #244d3b2b}
-html.beta-ranch:not(.modo-jogo) :is(.mapa-cab,.mapa-ficha){background:var(--pr-papel);color:var(--home-ink)}
-html.beta-ranch:not(.modo-jogo) .mapa-reserva :is(.mapa-x,.mapa-zoom){background:var(--pr-menta);color:var(--home-green)}
+/* Os painéis são os mesmos do rancho (rancho-ui.css, ficha, expedicoes e mapa-reserva): nada de próprio aqui. */
 html.beta-ranch:not(.modo-jogo) .reserva button:focus-visible,html.beta-ranch:not(.modo-jogo) .reserva .voltar:focus-visible{outline:3px solid var(--pr-foco);outline-offset:2px}
 @media(min-width:950px) and (max-height:820px){
  html.beta-ranch:not(.modo-jogo) .reserva .irs .ir{height:33px;min-height:33px}
@@ -127,7 +113,6 @@ html.beta-ranch:not(.modo-jogo) .reserva button:focus-visible,html.beta-ranch:no
  html.beta-ranch:not(.modo-jogo) .reserva .comandos .mapa-btn{font-size:13px;width:auto;padding:5px 8px}
  html.beta-ranch:not(.modo-jogo) .reserva .eus button{min-height:38px}
  html.beta-ranch:not(.modo-jogo) .reserva .dica{font-size:11px;line-height:1.35}
- html.beta-ranch:not(.modo-jogo) :is(.rancho-diario,.rancho-ficha,.rancho-exped){border-radius:17px 17px 0 0}
 }
 @media(max-width:380px){
  html.beta-ranch:not(.modo-jogo) .reserva .comandos{gap:3px}

@@ -1,64 +1,59 @@
-/* Ficha do morador. O painel herda o molde do Diário (.rancho-diario em rancho-ui.css); aqui só o que é próprio. */
-.rancho-ficha{width:min(400px,40vw);height:fit-content;padding:18px 20px 16px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
-.rancho-ficha[open]{gap:0}
-.fi-top{display:grid;grid-template-columns:84px minmax(0,1fr) 44px;gap:14px;align-items:center}
-.fi-ret{display:block;width:84px;height:84px;box-sizing:border-box;border:2px solid var(--pr-borda);border-radius:14px;overflow:hidden;background:#eaf3e1}
+/* Ficha do morador. A folha é a dos painéis (.rancho-diario em rancho-ui.css) e as peças são do kit; aqui só o que é próprio. */
+.rancho-ficha{width:min(400px,44vw);height:fit-content;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.rancho-ficha[open]{display:block}
+.fi-top{display:flex;align-items:flex-start;gap:14px;margin-bottom:12px}
+.fi-top>div{flex:1;min-width:0}
+.fi-top h2{overflow-wrap:anywhere}
+.fi-top p{margin:2px 0 7px}
+.fi-ret{flex:none;display:block;width:88px;height:88px;border:2px solid var(--pr-cor-borda);border-radius:22%;overflow:hidden;background:var(--pr-menta)}
 .fi-ret img,.fi-ret i{display:block;width:100%;height:100%}
 .fi-ret i{background-size:400% 400%;background-repeat:no-repeat}
 .fi-ret.cru{display:grid;place-items:center}
-.fi-ret.cru .diario-sprite{border:0;background:none}
-.fi-top h2{margin:0;font:800 23px/1.1 Round,Nunito,sans-serif;color:var(--diario-ink);overflow-wrap:anywhere}
-.fi-top p{margin:3px 0 7px;font-size:13px;font-weight:500;color:var(--pr-tinta-2)}
-.fi-hum{display:inline-block;background:var(--pr-cor-clara);color:var(--pr-cor-funda);border-radius:20px;padding:3px 12px 4px;font-size:13px}
-.rancho-ficha .diario-x{align-self:start}
-.fi-bl{border-top:1px solid var(--pr-linha);margin-top:13px;padding-top:11px}
-.fi-lin{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:26px}
-.fi-t{font:800 14px/1.2 Round,Nunito,sans-serif;color:var(--diario-ink);margin:0}
+.fi-ret.cru .diario-sprite{background:none}
+.fi-q .fi-ret.cru .diario-frame{scale:.75}
+.fi-lug{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.fi-lug>div{display:flex;align-items:center;gap:9px;min-width:0;padding:5px 9px 5px 6px;border-radius:var(--pr-r2);background:var(--pr-menta)}
+.fi-lug img{flex:none;width:46px;height:38px;object-fit:cover;border-radius:var(--pr-r1)}
+.fi-lug small{display:block;font-size:13px;font-weight:500;color:var(--pr-tinta-2);line-height:1.2}
+.fi-lug b{display:block;font-size:var(--pr-t3);font-weight:800;line-height:1.2;white-space:nowrap}
+.fi-lug .um{grid-column:1/-1}
+.rancho-ficha .pr-par{min-height:46px;padding:8px 0}
 .fi-cor{display:flex;gap:3px}
 .fi-cor i{width:24px;height:24px;background:url(../img/reserva/fx/itens.png?v=1) -24px 0/96px 24px no-repeat;image-rendering:pixelated}
 .fi-cor i.v{filter:grayscale(1) brightness(1.15);opacity:.28}
-.fi-lug{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
-.fi-lug>div{display:flex;align-items:center;gap:9px;background:var(--pr-menta);border-radius:12px;padding:6px 9px 6px 6px;min-width:0}
-.fi-lug img{width:44px;height:36px;object-fit:cover;border-radius:8px;flex:none}
-.fi-lug small{display:block;font-size:11px;font-weight:500;color:var(--pr-tinta-2);line-height:1.2}
-.fi-lug b{display:block;font-size:14px;line-height:1.2;white-space:nowrap}
-.fi-lug .um{grid-column:1/-1}
-.fi-gente{display:grid;gap:10px}
-.fi-gr{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:6px}
-.fi-gr ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.fi-gr ul{display:flex;justify-content:flex-end;gap:8px;min-width:0}
 .fi-q{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
-.fi-q .fi-ret{width:42px;height:42px;border-width:1px;border-color:#cfe3d3;border-radius:9px}
-.fi-q>span:last-child{font-size:12px;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fi-dj{font-size:13px;font-weight:700}
-.fi-mem{list-style:none;margin:6px 0 0;padding:0}
-.fi-mem li{display:grid;grid-template-columns:50px minmax(0,1fr);gap:8px;font-size:13px;line-height:1.35;font-weight:500;color:var(--pr-tinta);padding:4px 0}
-.fi-mem time{color:var(--pr-tinta-2);font-size:12px;line-height:1.46}
-.fi-nota{margin:6px 0 0;font-size:13px;font-weight:500;color:var(--pr-tinta-2)}
-.fi-card{margin-top:13px;display:flex;justify-content:center;align-items:center;min-height:44px;border-radius:22px;background:var(--pr-menta);color:var(--diario-accent);font-size:14px;text-decoration:none}
-@media(max-width:700px){.rancho-ficha{width:100%;height:auto;max-height:94dvh;padding:16px 18px 18px}}
+.fi-gr .fi-q{width:66px}
+.fi-q .fi-ret{width:46px;height:46px}
+.fi-q>span:last-child{max-width:100%;font-size:13px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fi-bl{border-top:1px solid var(--pr-linha);padding:11px 0 4px}
+.fi-mem{margin-top:4px}
+.fi-mem li{display:grid;grid-template-columns:54px minmax(0,1fr);gap:8px;padding:4px 0;font-weight:500;line-height:1.4}
+.fi-mem time{color:var(--pr-tinta-2);font-size:13px;line-height:1.5}
+.fi-nota{margin-top:6px;font-weight:500;color:var(--pr-tinta-2)}
+.fi-card{margin-top:10px}
 /* o nome, na Roda e na plaquinha, abre a ficha */
 .reserva .acoes .nm[role=button]{cursor:pointer;touch-action:manipulation}
 .reserva .acoes .nm[role=button]:focus-visible{outline:3px solid var(--pr-foco);outline-offset:-2px}
 .reserva .acoes .ops[hidden]{display:none}
 /* Evoluir (31/12) */
-.rancho-ficha .fi-evoluir,.rancho-ficha .fi-evo-bts button{font:800 15px/1 Round,Nunito,sans-serif;min-height:44px;border:0;border-radius:22px;cursor:pointer}
-.rancho-ficha .fi-evoluir{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;background:var(--diario-accent);color:#fff}
+.fi-evoluir{margin:0 0 13px}
 .fi-evoluir::before{content:"";width:15px;height:11px;background:url(../img/reserva/fx/at-estrela-cd8126db.webp) no-repeat;image-rendering:pixelated}
 .fi-evo-top{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:12px;align-items:center}
-.fi-evo-top h2{margin:0;font:800 21px/1.15 Round,Nunito,sans-serif;color:var(--diario-ink)}
 .fi-evo{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);align-items:center;gap:6px;margin:18px 0 16px}
-.fi-evo .fi-q .fi-ret{width:84px;height:84px;border:2px solid var(--pr-borda);border-radius:14px}
-.fi-evo .fi-q>span:last-child{font-size:13px;font-weight:700;margin-top:3px;white-space:normal;text-align:center}
-.fi-seta{width:0;height:0;border:9px solid transparent;border-left:13px solid var(--diario-accent);border-right:0;justify-self:center}
+.fi-evo .fi-q .fi-ret{width:88px;height:88px}
+.fi-evo .fi-q>span:last-child{font-size:var(--pr-t2);font-weight:800;margin-top:3px;white-space:normal;text-align:center}
+.fi-seta{width:0;height:0;border:9px solid transparent;border-left:13px solid var(--pr-cor);border-right:0;justify-self:center}
 .fi-para{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
 .fi-evo.muitos{grid-template-columns:1fr}
 .fi-evo.muitos .fi-seta{transform:rotate(90deg)}
 .fi-evo.muitos .fi-para{grid-template-columns:repeat(auto-fit,minmax(74px,1fr))}
 .fi-evo.muitos .fi-para .fi-ret{width:62px;height:62px}
-.rancho-ficha .fi-para button{border:2px solid transparent;border-radius:16px;background:none;padding:7px 4px;cursor:pointer;color:inherit;font:inherit}
-.rancho-ficha .fi-para button[aria-pressed=true]{background:var(--pr-cor-clara);border-color:var(--diario-accent)}
-.fi-evo-bts{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:-16px;margin-bottom:-16px;padding:8px 0 16px;background:inherit}
-.rancho-ficha .fi-evo-bts button{background:var(--pr-menta);color:var(--diario-accent)}
-.rancho-ficha .fi-evo-bts .sim{background:var(--diario-accent);color:#fff}
-.fi-evo-bts button:disabled{opacity:.5;cursor:default}
+.fi-para button{border-radius:var(--pr-r3);padding:8px 4px}
+.fi-para button[aria-pressed=true]{outline:4px solid var(--pr-sol);outline-offset:-1px;box-shadow:inset 0 0 0 2px var(--pr-sol-linha);background:var(--pr-papel)}
+.rancho-ficha .fi-para button:focus-visible{outline:3px solid var(--pr-foco);outline-offset:2px}
+.fi-evo-bts{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:-16px;margin-bottom:-16px;padding:8px 0 16px;background:var(--pr-papel)}
+.fi-evo-bts .pr-bt{padding-inline:10px}
 .fi-evo-bts .fi-nota{grid-column:1/-1;margin:0;text-align:center;color:#8a3b1f}
+@media(max-width:700px){.rancho-ficha{width:100%}}
+@media(max-height:480px){.rancho-ficha>.fi-top{margin-bottom:2px}.rancho-ficha>.fi-top~*{margin-top:0}.rancho-ficha>.fi-top~.fi-lug,.rancho-ficha>.fi-top~.fi-card{margin-top:10px}.fi-top>.diario-x{position:sticky;top:0}}

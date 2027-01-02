@@ -1569,6 +1569,9 @@ function RanchV3(profiles, options) {
   /* DIARY_CORE_END */
 
   /* DIARY_UI_START — opened only on demand; never draws on the map or changes NPC decisions. */
+  /* onde os painéis ficam no computador: dentro do mapa, à direita. No celular o CSS usa a folha de baixo (ou a do lado, deitado) */
+  function lugarPainel(d){var r=box.getBoundingClientRect(),H=innerHeight;
+    d.style.setProperty('--painel-topo',Math.round(Math.max(12,Math.min(r.top+12,H-440)))+'px');d.style.setProperty('--painel-lado',Math.round(Math.max(12,innerWidth-r.right+12))+'px');d.style.setProperty('--painel-baixo',Math.round(Math.max(12,H-r.bottom+12))+'px');}
   var diarioStore=RanchDiaryStore({storage:{getItem:function(k){return localStorage.getItem(k);},setItem:function(k,v){localStorage.setItem(k,v);},removeItem:function(k){localStorage.removeItem(k);}},changed:function(){if(diarioUI)diarioUI.schedule();}});
   var diarioUI=null,diarioPasso=null;
   function diarioAtivo(){return !DESC&&V3ready&&diarioStore.ready()&&!document.hidden;}
@@ -1590,12 +1593,12 @@ function RanchV3(profiles, options) {
     if(!opener){var commands=document.querySelector('.reserva .comandos');if(!commands)return null;
       opener=document.createElement('button');opener.type='button';opener.className='diario-btn';opener.textContent='Diário';opener.setAttribute('aria-label','Diário do Rancho');opener.setAttribute('aria-haspopup','dialog');opener.setAttribute('aria-controls','rancho-diario');opener.setAttribute('aria-expanded','false');commands.insertBefore(opener,commands.querySelector('.som'));}
     var dialog=document.createElement('dialog'),tab='mem',filter='all',date=diarioStore.day(Date.now()),offset=0,rivalOffset=0,rivalQuery='',timer=null,shown=false;
-    dialog.id='rancho-diario';dialog.className='rancho-diario';dialog.setAttribute('aria-labelledby','diario-titulo');
+    dialog.id='rancho-diario';dialog.className='pr rancho-diario';dialog.setAttribute('aria-labelledby','diario-titulo');
     // Only constant markup is HTML. User/roster data below always uses textContent.
-    dialog.innerHTML='<div class="diario-head"><div class="diario-emblema" aria-hidden="true">▤</div><div class="diario-titles"><h2 id="diario-titulo">Diário do Rancho</h2><p>Memórias da sua jornada</p></div><button type="button" class="diario-x" aria-label="Fechar diário">×</button></div>'+
-      '<div class="diario-tabs" role="group" aria-label="Seções"><button type="button" data-tab="mem" aria-pressed="true">Memórias</button><button type="button" data-tab="rival" aria-pressed="false">Rivalidades atuais</button></div>'+
-      '<div class="diario-mem"><div class="diario-date"><button type="button" data-dia="-1" aria-label="Dia anterior">‹</button><span></span><button type="button" data-dia="1" aria-label="Próximo dia">›</button></div><div class="diario-filters" role="group" aria-label="Filtrar memórias"></div></div>'+
-      '<div class="diario-riv" hidden><label for="diario-busca">Buscar Pokémon</label><input id="diario-busca" type="search" autocomplete="off" placeholder="Apelido ou espécie"></div><div class="diario-content" aria-live="polite"></div><div class="diario-pagination"></div><div class="diario-pagination diario-espaco" role="group" aria-label="Espaço do diário"></div><div class="diario-pagination diario-backup" role="group" aria-label="Backup do rancho"></div><p class="diario-error" role="status" hidden></p>';
+    dialog.innerHTML='<div class="diario-head pr-cab"><span class="pr-emblema" aria-hidden="true"><span class="pr-i diario"></span></span><h2 class="pr-h2 txt" id="diario-titulo">Diário do Rancho</h2><button type="button" class="diario-x pr-ic p" aria-label="Fechar diário"><i><span class="pr-i fecha"></span></i></button></div>'+
+      '<div class="diario-tabs pr-seg" role="group" aria-label="Seções"><button type="button" data-tab="mem" aria-pressed="true">Memórias</button><button type="button" data-tab="rival" aria-pressed="false">Rivalidades</button></div>'+
+      '<div class="diario-mem"><div class="diario-date"><button type="button" class="pr-ic p" data-dia="-1" aria-label="Dia anterior"><i><span class="pr-i volta"></span></i></button><strong class="pr-h3"></strong><button type="button" class="pr-ic p" data-dia="1" aria-label="Próximo dia"><i><span class="pr-i vai"></span></i></button></div><div class="diario-filters pr-filtros" role="group" aria-label="Filtrar memórias"></div></div>'+
+      '<div class="diario-riv" hidden><label class="pr-busca"><span class="pr-i busca" aria-hidden="true"></span><input id="diario-busca" type="search" autocomplete="off" placeholder="Buscar Pokémon" aria-label="Buscar Pokémon por apelido ou espécie"></label></div><div class="diario-content" aria-live="polite"></div><div class="diario-pagination"></div><div class="diario-pagination diario-espaco" role="group" aria-label="Espaço do diário"></div><div class="diario-pagination diario-backup" role="group" aria-label="Backup do rancho"></div><p class="diario-error" role="status" hidden></p>';
     var $=function(s){return dialog.querySelector(s);},content=$('.diario-content'),pages=$('.diario-pagination'),espaco=$('.diario-espaco'),rodape=$('.diario-backup'),guarda=null,recado='',search=$('#diario-busca'),mem=$('.diario-mem'),riv=$('.diario-riv'),err=$('.diario-error');
     var names={'hisui':'Legends: Arceus','sinnoh':'Brilliant Diamond','johto':'HeartGold','kanto':"FireRed + Let's Go",'hoenn':'Omega Ruby','unova-white':'White','unova-white-2':'White 2','kalos':'X / Y','alola':'Ultra Sun','galar':'Sword / Shield','paldea-violet':'Violet + DLCs','paldea-scarlet':'Scarlet','go':'Pokémon GO','go-30':'Aos 30','lumiose':'Legends: Z-A','champions':'Pokémon Champions','piedro':'Pokémon Champions'};
     // Read the labels from the currently published card pages; for uncommon slugs,
@@ -1603,9 +1606,11 @@ function RanchV3(profiles, options) {
     var knownCards=new Set(Object.keys(names));
     function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
     function append(parent,children){children.forEach(function(e){if(e)parent.appendChild(e);});return parent;}
+    function icone(n){var i=el('span','pr-i '+n);i.setAttribute('aria-hidden','true');return i;}
+    function linkDoCard(nome){return append(el('a','diario-card'),[icone('cards'),el('span','',nome)]);}
     function cardLink(p){
-      if(BETA_MODE||p&&Object.prototype.hasOwnProperty.call(BetaNames,p.card)){if(!p||!Object.prototype.hasOwnProperty.call(BetaNames,p.card))return null;var b=el('a','diario-card',BetaNames[p.card]+' · Ver card ›');b.href=u+'beta/?card='+encodeURIComponent(p.card);return b;}
-      if(!p||!knownCards.has(p.card))return null;var a=el('a','diario-card',names[p.card]+' · Ver card ›');a.href='regiao/'+p.card+'.html';return a;
+      if(BETA_MODE||p&&Object.prototype.hasOwnProperty.call(BetaNames,p.card)){if(!p||!Object.prototype.hasOwnProperty.call(BetaNames,p.card))return null;var b=linkDoCard(BetaNames[p.card]);b.href=u+'beta/?card='+encodeURIComponent(p.card);return b;}
+      if(!p||!knownCards.has(p.card))return null;var a=linkDoCard(names[p.card]);a.href='regiao/'+p.card+'.html';return a;
     }
     function localName(p){return (p.name||'Pokémon').split(' · ')[0];}
     function person(m){return diarioStore.identity(m);}
@@ -1620,6 +1625,7 @@ function RanchV3(profiles, options) {
       var f=el('span','diario-frame'),s=Math.min(2,42/Math.max(1,sp[6]),43/Math.max(1,sp[7]));
       f.style.width=Math.ceil(sp[3]*s)+'px';f.style.height=Math.ceil(sp[4]*s)+'px';
       f.style.backgroundImage='url('+JSON.stringify(sp[0])+')';f.style.backgroundSize=(sp[1]*s)+'px '+(sp[2]*s)+'px';f.style.backgroundPosition='0 '+(-sp[5]*s)+'px';
+      if(m&&m.w&&m.w[4]&&m.w[1]===sp[4])f.style.setProperty('--dy',((m.w[4][0]||0)+sp[6]/2-sp[4]/2)*s+'px');   /* centra pelo corpo, e não pela folha: ninguém fica com a cabeça cortada */
       outer.appendChild(f);return outer;
     }
     function fmtDate(d){var p=d.split('-').map(Number),v=new Date(p[0],p[1]-1,p[2],12);return v.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:p[0]!==new Date().getFullYear()?'numeric':undefined});}
@@ -1641,25 +1647,25 @@ function RanchV3(profiles, options) {
       return ['Uma evolução!',a+': '+e.from+' evoluiu para '+e.to+'.'];
     }
     var filters=[['all','Todas'],['walk','Passeios'],['visit','Visitas'],['dojo','Batalhas'],['play','Brincadeiras'],['train','Treinos'],['race','Corridas'],['tourney','Torneios'],['garden','Jardinagem'],['encounter','Reencontros'],['team','Encontros'],['evolution','Evoluções'],['favorite','Favoritas']];
-    filters.forEach(function(f){var b=el('button','diario-chip',f[1]);b.type='button';b.dataset.filter=f[0];b.setAttribute('aria-pressed',String(f[0]==='all'));b.onclick=function(){filter=f[0];offset=0;render();};$('.diario-filters').appendChild(b);});
+    filters.forEach(function(f){var b=el('button','diario-chip pr-filtro',f[1]);b.type='button';b.dataset.filter=f[0];b.setAttribute('aria-pressed',String(f[0]==='all'));b.onclick=function(){filter=f[0];offset=0;render();};$('.diario-filters').appendChild(b);});
     function paging(prev,next,go){
       pages.replaceChildren();
-      if(prev){var b=el('button','diario-page','‹ Anterior');b.type='button';b.onclick=function(){go(-1);};pages.appendChild(b);}
-      if(next){var a=el('button','diario-page','Próxima ›');a.type='button';a.onclick=function(){go(1);};pages.appendChild(a);}
+      if(prev){var b=botao('Anterior',function(){go(-1);});b.insertBefore(icone('volta'),b.firstChild);pages.appendChild(b);}
+      if(next){var a=botao('Próxima',function(){go(1);});a.appendChild(icone('vai'));pages.appendChild(a);}
     }
     function renderMem(){
       var today=diarioStore.day(Date.now());
       if(date>today)date=today;
       $('.diario-date').hidden=filter==='favorite';
-      $('.diario-date span').textContent=fmtDate(date);
+      $('.diario-date strong').textContent=(date===today?'Hoje, ':date===shift(today,-1)?'Ontem, ':'')+fmtDate(date);
       $('[data-dia="1"]').disabled=date>=today;
       dialog.querySelectorAll('[data-filter]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.filter===filter));});
       var all=diarioStore.entries(),list=all.filter(function(e){return filter==='favorite'?e.favorite:e.day===date&&(filter==='all'||e.type===filter);});
       if(offset>=list.length)offset=Math.max(0,Math.floor(Math.max(0,list.length-1)/30)*30);
-      content.appendChild(append(el('div','diario-section'),[el('strong','',filter==='favorite'?'Favoritas':date===today?'Hoje':fmtDate(date)),el('span','',list.length+' '+(list.length===1?'lembrança':'lembranças'))]));
+      content.appendChild(append(el('div','diario-section'),[filter==='favorite'?el('strong','pr-h3','Favoritas'):null,el('span','',list.length+' '+(list.length===1?'lembrança':'lembranças'))]));
       if(!list.length){
         content.appendChild(el('div','diario-empty',!diarioStore.ready()?'Preparando o diário…':filter==='favorite'?'Favorite uma lembrança para encontrá-la aqui.':'Ainda não há lembranças neste dia.'));
-        if(filter!=='favorite'&&all.length){var jump=el('button','diario-page','Ver última lembrança');jump.type='button';jump.onclick=function(){date=all[0].day;filter='all';offset=0;render();};content.appendChild(jump);}
+        if(filter!=='favorite'&&all.length){content.appendChild(botao('Ver última lembrança',function(){date=all[0].day;filter='all';offset=0;render();}));}
         return;
       }
       var roster=new Map(D.mons.filter(function(m){return m.id&&!m.npc;}).map(function(m){return [m.id,m];}));
@@ -1669,9 +1675,9 @@ function RanchV3(profiles, options) {
         if(e.type==='tourney'){art.appendChild(el('span','diario-medalha'));}else if(e.people.length===2){var p2=e.people[1],m2=roster.get(p2.id);art.classList.add('diario-dupla');art.appendChild(sprite(p2,m2&&((person(m2)||{}).species===p2.species)?m2:null));}
         if(e.people.length>2){art.classList.add('diario-time');e.people.slice(1).forEach(function(q){var mq=roster.get(q.id);art.appendChild(sprite(q,mq&&((person(mq)||{}).species===q.species)?mq:null));});}
         body.appendChild(el('div','diario-meta',(filter==='favorite'?fmtDate(e.day)+' · ':'')+time(e.time)+' · '+area(e.area)));
-        body.appendChild(el('h3','',t[0]));body.appendChild(el('p','',t[1]));
+        body.appendChild(el('h3','pr-h3',t[0]));body.appendChild(el('p','',t[1]));
         var links=el('div','diario-links'),cs=new Set();e.people.forEach(function(p){if(!cs.has(p.card)){var l=cardLink(p);if(l){cs.add(p.card);links.appendChild(l);}}});if(links.childNodes.length)body.appendChild(links);
-        var f=el('button','diario-star',e.favorite?'★':'☆');f.type='button';f.setAttribute('aria-pressed',String(e.favorite));f.setAttribute('aria-label',e.favorite?'Remover dos favoritos':'Favoritar lembrança');f.onclick=function(){var yes=diarioStore.favorite(e.id);f.textContent=yes?'★':'☆';f.setAttribute('aria-pressed',String(yes));f.setAttribute('aria-label',yes?'Remover dos favoritos':'Favoritar lembrança');};
+        var f=append(el('button','diario-star'),[icone('estrela')]);f.type='button';f.setAttribute('aria-pressed',String(e.favorite));f.setAttribute('aria-label',e.favorite?'Remover dos favoritos':'Favoritar lembrança');f.onclick=function(){var yes=diarioStore.favorite(e.id);f.setAttribute('aria-pressed',String(yes));f.setAttribute('aria-label',yes?'Remover dos favoritos':'Favoritar lembrança');};
         append(row,[art,body,f]);content.appendChild(row);
       });
       paging(offset>0,offset+30<list.length,function(n){offset=Math.max(0,offset+n*30);render();content.scrollTop=0;});
@@ -1694,7 +1700,7 @@ function RanchV3(profiles, options) {
     }
     /* baixa um arquivo no aparelho */
     function baixa(nome,dados){var a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(dados)],{type:'application/json'}));a.href=url;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},60000);}
-    function botao(t,f){var b=el('button','diario-page',t);b.type='button';b.onclick=f;return b;}
+    function botao(t,f){var b=el('button','diario-page pr-bt suave curto',t);b.type='button';b.onclick=f;return b;}
     /* acima de 1 MB: mostra o tamanho e oferece arquivar as antigas. Primeiro baixa; só tira do aparelho depois de um segundo toque, e as favoritas ficam */
     var MEGA=1048576;
     function renderEspaco(){
@@ -1724,7 +1730,7 @@ function RanchV3(profiles, options) {
       if(f.size>2e7){notaBkp=MOTIVO.invalido;render();return;}
       f.text().then(function(t){if(conta!==V3scope)return;var v=bkp.confere(t);if(v.ok)chegou={v:v,scope:conta};else notaBkp=MOTIVO[v.motivo];render();},function(){notaBkp='Não deu para ler o arquivo. Nada mudou.';render();});});
     function renderBackup(){
-      rodape.replaceChildren();rodape.style.cssText='flex-wrap:wrap;align-items:center;border-top:1px solid #d7e7da;padding-top:10px';rodape.hidden=!V3ready||!V3scope;if(rodape.hidden)return;
+      rodape.replaceChildren();rodape.style.flexWrap='wrap';rodape.hidden=!V3ready||!V3scope;if(rodape.hidden)return;
       if(chegou&&chegou.scope!==V3scope)chegou=null;
       var linha=el('span','diario-rival-note',''),v=chegou&&chegou.v;linha.style.cssText='flex:1 1 150px;padding:0';
       if(v){linha.style.flexBasis='100%';linha.textContent=chegou.copia?'Não há lugar para guardar o rancho atual aqui, então baixei uma cópia dele. Confira o arquivo antes de trocar.':
@@ -1743,7 +1749,7 @@ function RanchV3(profiles, options) {
     function schedule(){if(!shown||timer!==null)return;timer=setTimeout(function(){timer=null;render();},220);}
     function place(){
       if(!shown)return;
-      var map=box.getBoundingClientRect();dialog.style.setProperty('--diario-top',Math.max(12,Math.min(map.top,innerHeight-380))+'px');
+      lugarPainel(dialog);
     }
     function close(){
       if(!shown)return;
@@ -1927,8 +1933,8 @@ function RanchV3(profiles, options) {
         moradores:D.mons.filter(function(m){return m.id&&!m.npc;}).map(function(m){var r=s.residents[m.id];return {id:m.id,nome:m.nm||m.r,casa:m.a,area:r&&r.area||m.a,junto:s.follow===m.id};})});});}
   function criaQuadroUI(){
     var dialog=document.createElement('dialog'),aberto=false,volta=null,cena=D.cenas.centro,pc=cena.sp&&cena.sp.bulletinboard_1;
-    dialog.className='rancho-diario quadro-hoje';dialog.setAttribute('aria-labelledby','quadro-titulo');
-    dialog.innerHTML='<div class="diario-head"><div class="diario-emblema" aria-hidden="true"><i></i></div><div class="diario-titles"><h2 id="quadro-titulo">Hoje no rancho</h2><p></p></div><button type="button" class="diario-x" aria-label="Fechar quadro">×</button></div><ul class="quadro-notas"></ul>';
+    dialog.className='pr rancho-diario quadro-hoje';dialog.setAttribute('aria-labelledby','quadro-titulo');
+    dialog.innerHTML='<div class="diario-head pr-cab"><span class="pr-emblema diario-emblema" aria-hidden="true"><i></i></span><div class="txt"><h2 class="pr-h2" id="quadro-titulo">Hoje no rancho</h2><p class="pr-sub"></p></div><button type="button" class="diario-x pr-ic p" aria-label="Fechar quadro"><i><span class="pr-i fecha"></span></i></button></div><ul class="quadro-notas"></ul>';
     var lista=dialog.querySelector('ul'),sinal=dialog.querySelector('.diario-emblema i');
     if(pc){sinal.style.backgroundImage='url('+JSON.stringify(u+'img/reserva/cena/'+cena.fl[pc[0]][0])+')';sinal.style.backgroundPosition=-pc[1]+'px '+-pc[2]+'px';}
     function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
@@ -1943,7 +1949,7 @@ function RanchV3(profiles, options) {
       if(n.k==='clima'){var c=el('span','quadro-clima'),q=QUADRO_CEL.indexOf(n.a+' '+n.q);if(q>=0){c.style.backgroundImage='url('+JSON.stringify(u+'img/reserva/fx/'+QUADRO_IMG)+')';c.style.backgroundPosition=-56*(q%5)+'px '+-56*Math.floor(q/5)+'px';}a.appendChild(c);}
       else{if(n.p.length===2)a.classList.add('diario-dupla');else if(n.p.length>2)a.classList.add('diario-time');n.p.slice(0,8).forEach(function(p){a.appendChild(retrato(p));});if(n.k==='tourney'||n.k==='ultimo')a.appendChild(el('span','diario-medalha'));}
       li.appendChild(a);li.appendChild(el('span','',QUADRO.frase(n,function(id){var m=mon(id);return m&&(m.nm||m.r);})));return li;}
-    function lugarDele(){var r=box.getBoundingClientRect();dialog.style.setProperty('--diario-top',Math.max(12,Math.min(r.top,innerHeight-380))+'px');}
+    function lugarDele(){lugarPainel(dialog);}
     function fecha(){if(!aberto)return;aberto=false;if(dialog.open&&dialog.close)dialog.close();else dialog.removeAttribute('open');dialog.remove();if(volta&&volta.isConnected)volta.focus({preventScroll:true});}
     function abreQ(bt){if(aberto)return;var l;try{l=quadroNotas();}catch(e){console.warn('Quadro indisponível',e);return;}
       volta=bt;aberto=true;TECLA={};if(EU)EU.rota=[];fechaMenu();
@@ -2046,7 +2052,7 @@ function RanchV3(profiles, options) {
   var FICHA=null;
   function criaFichaRancho(){
     if(DESC||typeof criaFicha==='undefined'||!diarioUI)return null;
-    return criaFicha({base:u,nomes:NOMES,mapa:box,pronto:function(){return V3ready;},retratoCru:diarioUI.retratoCru,card:diarioUI.card,
+    return criaFicha({base:u,nomes:NOMES,mapa:box,lugar:lugarPainel,pronto:function(){return V3ready;},retratoCru:diarioUI.retratoCru,card:diarioUI.card,
       link:function(c){return BETA_MODE||Object.prototype.hasOwnProperty.call(BetaNames,c)?u+'beta/?card='+encodeURIComponent(c):u+'regiao/'+c+'.html';},   /* no rancho de cada conta, e nos cards criados no beta por quem tem a conta vinculada, o card fica na página Beta, como no Diário */
       evolucoes:evoOpcoes,evolui:evolui,avisa:function(t){avisoJogo(t,1);},
       dados:function(){return {foto:V3.snapshot(),mons:D.mons,entradas:diarioStore.entries(),hoje:diarioStore.day(Date.now()),frase:diarioUI.frase};},
@@ -2073,7 +2079,7 @@ function RanchV3(profiles, options) {
     function pega(src){var i=FO[src];if(!i){i=FO[src]=new Image();i.src=src;}return i.complete&&i.naturalWidth?i:null;}
     /* a mesma água rasa do rancho: metade da perna coberta e a ondinha do PMD */
     function onda(g,x,y,larg,t){var i=pega(u+'img/reserva/fx/agua.png?v=1');if(!i)return;for(var a=0,L=Math.max(24,Math.round(larg));a<=L-24;a+=Math.max(1,L-24))g.drawImage(i,Math.floor(t/.4)%3*24,0,24,10,Math.round(x-L/2+a),Math.round(y),24,10);}
-    return criaExpedicoes({base:u,comandos:com,antes:com.querySelector('button'),mapa:box,balao:{img:'img/reserva/fx/baloes.png',linha:BAL.duvida[0],quadros:BAL.duvida[1]},
+    return criaExpedicoes({base:u,comandos:com,antes:com.querySelector('button'),mapa:box,lugar:lugarPainel,balao:{img:'img/reserva/fx/baloes.png',linha:BAL.duvida[0],quadros:BAL.duvida[1]},
       carrega:expedDados,scope:function(){return V3scope;},
       falhou:function(){avisoJogo('Não deu para abrir as Expedições agora.',1);},
       guardado:expedGuardado,

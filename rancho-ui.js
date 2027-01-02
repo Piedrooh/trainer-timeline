@@ -41,7 +41,7 @@
   if (!document.documentElement.classList.contains('modo-jogo')) return;
   const $ = s => document.querySelector('.reserva ' + s), cria = (t, c) => Object.assign(document.createElement(t), {className: c});
   const box = $('.mapa-box'), comandos = $('.comandos'), h1 = $('.comandos h1');
-  const hud = cria('div', 'mj-hud'), folha = cria('dialog', 'mj-folha'), topo = cria('div', 'mj-topo'), fecha = cria('button', 'mj-fecha');
+  const hud = cria('div', 'mj-hud'), folha = cria('dialog', 'pr mj-folha'), topo = cria('div', 'mj-topo'), fecha = cria('button', 'mj-fecha pr-ic p');
   /* o nome da área já é o botão do Mapa da reserva: no celular ele abre a folha, e o mapa passa a abrir de dentro dela */
   let nome = h1.querySelector('.mapa-btn');
   const abreMapa = nome && nome.onclick;
@@ -51,9 +51,9 @@
   nome.title = 'Áreas e treinador';
   nome.setAttribute('aria-haspopup', 'dialog'); nome.setAttribute('aria-controls', 'mj-folha'); nome.setAttribute('aria-expanded', 'false');
   folha.id = 'mj-folha'; folha.setAttribute('aria-label', 'Áreas e treinador');
-  fecha.type = 'button'; fecha.textContent = '×'; fecha.setAttribute('aria-label', 'Fechar');
+  fecha.type = 'button'; fecha.innerHTML = '<i><span class="pr-i fecha"></span></i>'; fecha.setAttribute('aria-label', 'Fechar');
   if (abreMapa) {
-    const mapa = cria('button', 'mj-mapa'); mapa.type = 'button'; mapa.textContent = 'Mapa da reserva';
+    const mapa = cria('button', 'mj-mapa pr-bt um curto'); mapa.type = 'button'; mapa.append(cria('span', 'pr-i mapa'), 'Mapa da reserva');
     mapa.onclick = () => { folha.close(); abreMapa.call(nome); };
     $('.titulo-areas').append(mapa);
   }

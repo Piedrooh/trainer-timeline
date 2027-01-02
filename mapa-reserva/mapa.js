@@ -20,10 +20,10 @@
     var d = null, janela, mundo, luz, ficha, zoom, pinos = {}, sel = null, perto = false, mostrando = false, relogio = 0, S = null;
 
     function monta() {
-      d = el('dialog', 'mapa-reserva'); d.id = 'rancho-mapa'; d.setAttribute('aria-labelledby', 'mapa-titulo');
-      var cab = el('div', 'mapa-cab'), t = el('h2', '', 'Mapa da reserva'), x = el('button', 'mapa-x', '×'); t.id = 'mapa-titulo'; x.type = 'button'; x.setAttribute('aria-label', 'Fechar o mapa'); x.onclick = fecha;
-      zoom = el('button', 'mapa-zoom'); zoom.type = 'button'; zoom.onclick = function () { perto = !perto; mede(); centra(sel); };
-      cab.appendChild(t); cab.appendChild(zoom); cab.appendChild(x);
+      d = el('dialog', 'pr mapa-reserva'); d.id = 'rancho-mapa'; d.setAttribute('aria-labelledby', 'mapa-titulo');
+      var cab = el('div', 'mapa-cab pr-cab'), emb = el('span', 'pr-emblema'), t = el('h2', 'pr-h3 txt', 'Mapa da reserva'), x = el('button', 'mapa-x pr-ic p'), xi = el('i'); emb.setAttribute('aria-hidden', 'true'); emb.appendChild(el('span', 'pr-i mapa')); xi.appendChild(el('span', 'pr-i fecha')); x.appendChild(xi); t.id = 'mapa-titulo'; x.type = 'button'; x.setAttribute('aria-label', 'Fechar o mapa'); x.onclick = fecha;
+      zoom = el('button', 'mapa-zoom pr-bt suave curto'); zoom.type = 'button'; zoom.onclick = function () { perto = !perto; mede(); centra(sel); };
+      cab.appendChild(emb); cab.appendChild(t); cab.appendChild(zoom); cab.appendChild(x);
       janela = el('div', 'mapa-janela'); mundo = el('div', 'mapa-mundo'); mundo.setAttribute('role', 'group'); mundo.setAttribute('aria-label', 'Habitats');
       var im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = op.base + MUNDO; mundo.appendChild(im); luz = el('div', 'mapa-luz'); mundo.appendChild(luz);
       Object.keys(op.nomes).forEach(function (a) { var r = LUGAR[a]; if (!r) return; var b = el('button', 'mapa-hab'); b.type = 'button'; b.dataset.a = a;
@@ -47,7 +47,7 @@
     }
     function mostra() {
       var l = S.gente[sel] || [], t = S.clima[sel], chave = [sel, t, l.map(function (r) { return r.id; })].join(); if (ficha.chave === chave) return; ficha.chave = chave; ficha.textContent = '';
-      var c = el('div', 'mapa-quem'); c.appendChild(el('h3', '', op.nomes[sel])); var p = el('p'); if (t) { p.appendChild(icone(t)); p.appendChild(el('span', '', TEMPO[t])); } p.appendChild(el('span', '', l.length ? conta(l.length) : 'Ninguém por aqui agora')); c.appendChild(p); ficha.appendChild(c);
+      var c = el('div', 'mapa-quem'); c.appendChild(el('h3', 'pr-h2', op.nomes[sel])); var p = el('p'); if (t) { p.appendChild(icone(t)); p.appendChild(el('span', '', TEMPO[t])); } p.appendChild(el('span', '', l.length ? conta(l.length) : 'Ninguém por aqui agora')); c.appendChild(p); ficha.appendChild(c);
       if (l.length) { var u = el('ul'); l.forEach(function (r) { var i = el('li', S.com && r.id === S.com.id ? 'com' : ''), q = el('span', 'mapa-palco'); q.appendChild(op.retrato(r, 0)); i.appendChild(q); i.appendChild(el('small', '', r.nome)); u.appendChild(i); }); ficha.appendChild(u); }
     }
     function escolhe(a) { sel = a; pinta(); if (perto) centra(a, 1); }

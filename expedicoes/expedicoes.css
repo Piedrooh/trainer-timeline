@@ -1,6 +1,5 @@
-/* Aba Expedições. O painel herda o molde do Diário (.rancho-diario em rancho-ui.css); aqui só o que é próprio. */
-.reserva .comandos .exped-btn{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23169888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15.5 8.5l-2 5-5 2 2-5z'/%3E%3C/svg%3E");white-space:nowrap}
-.reserva .comandos .exped-btn[aria-expanded=true]{outline:2px solid var(--pr-sol);background:#fffdf3}
+/* Aba Expedições. A folha é a dos painéis (.rancho-diario em rancho-ui.css) e as peças são do kit; aqui só o que é próprio. */
+.reserva .comandos .exped-btn{--ico:var(--pr-i-expedicao);white-space:nowrap}
 /* fica ao lado do nome do lugar: assim o Diário e os outros botões não saem de onde estão, nem vão para baixo da placa do logo */
 @media(min-width:950px){.reserva .comandos h1{margin-right:0}.reserva .comandos .exped-btn{margin:0 auto 0 6px}}
 @media(min-width:950px) and (max-width:1219px){.reserva .comandos .exped-btn{font-size:0;padding:6px 10px}.reserva .comandos .exped-btn:before{margin:0;width:20px;height:20px}}
@@ -8,42 +7,35 @@
 @media(max-width:389px){.reserva .comandos{gap:6px}.reserva .comandos h1 svg{display:none}}
 @media(max-width:350px){.reserva .comandos button{width:36px;padding:6px 7px}}
 html.descanso .exped-btn{display:none!important}
-.rancho-diario.rancho-exped{bottom:auto;width:min(440px,44vw)}
-.exped-emblema{background:var(--pr-cor-clara) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23137f76' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15.5 8.5l-2 5-5 2 2-5z'/%3E%3C/svg%3E") center/27px no-repeat}
+.rancho-diario.rancho-exped{bottom:auto}
 .exped-corpo{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;outline:0;padding:3px}
 .exped-corpo canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
-.exped-item-lista{background:#fff;border:2px solid var(--pr-linha);border-radius:18px;overflow:hidden;box-shadow:0 3px 0 #45887926}
+.exped-item-lista{background:#fff;border:2px solid var(--pr-linha);border-radius:18px;overflow:hidden}
 .exped-item-lista+.exped-item-lista{margin-top:12px}
 .exped-item-lista.ok{border-color:#74c9a4}
-.exped-item-lista:hover{border-color:var(--pr-borda)}
-.rancho-exped .exped-card{display:block;width:100%;padding:0;text-align:left;background:none}
+@media(hover:hover){.exped-item-lista:hover{border-color:var(--pr-cor-borda)}}
+.rancho-exped .exped-card{display:block;width:100%;text-align:left}
 .rancho-exped .exped-card:focus-visible{outline-offset:-4px;border-radius:16px}
-.exped-nome strong:after{content:'›';display:inline-block;margin-left:9px;transform:rotate(90deg);transition:transform .18s}
-.exped-card[aria-expanded=true] .exped-nome strong:after{transform:rotate(-90deg)}
-.exped-mais{padding:10px 12px 8px}
+.exped-nome strong:after{content:'';display:inline-block;width:20px;height:20px;margin-left:7px;vertical-align:-3px;background:currentColor;-webkit-mask:var(--pr-i-baixo) center/contain no-repeat;mask:var(--pr-i-baixo) center/contain no-repeat;transition:transform .18s}
+.exped-card[aria-expanded=true] .exped-nome strong:after{transform:rotate(180deg)}
+.exped-mais{padding:12px}
 .exped-ninguem{margin:4px 2px 6px;font-weight:500;color:var(--pr-tinta-2)}
 .exped-cena{position:relative;background:#0b1c3a}
-.exped-selo{position:absolute;left:10px;top:10px;border-radius:20px;padding:5px 12px 5px 9px;font-size:13px;line-height:1.2;background:var(--pr-papel);color:var(--pr-tinta);box-shadow:0 2px 5px #0b2f4b55}
-.exped-selo:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#20a878}
+.exped-selo{position:absolute;left:10px;top:10px;background:var(--pr-papel);color:var(--pr-tinta);box-shadow:0 2px 5px #0b2f4b55}
 .exped-selo.nao:before{background:#e08a1e}
-.exped-selo.vazio:before{background:#9db3aa}
+.exped-selo.vazio:before{background:var(--pr-apagado)}
 .exped-nome{position:absolute;inset:auto 0 0;padding:26px 14px 10px;color:#fff;text-shadow:0 1px 3px #061226;background:linear-gradient(transparent,#061226c9)}
-.exped-nome strong{display:block;font:800 21px/1.2 Round,Nunito,system-ui,sans-serif}
-.exped-nome span{font-weight:500;font-size:13px;color:#cfe4ff}
+.exped-nome strong{display:block;font-size:var(--pr-t4);font-weight:800;line-height:1.2}
+.exped-nome span{font-weight:500;font-size:13px;color:#fff}
 .exped-achado{display:block;flex:none;background-repeat:no-repeat;image-rendering:pixelated;animation:exped-brilho 1.2s steps(var(--n)) infinite}
 @keyframes exped-brilho{to{background-position-x:var(--fim)}}
-.exped-fila{display:flex;gap:10px;overflow-x:auto;margin:0;padding:3px 3px 6px;list-style:none;scrollbar-width:thin}
+.exped-fila{display:flex;gap:12px;overflow-x:auto;margin:0 -12px -6px;padding:5px 12px 6px;scrollbar-width:thin}
 .exped-mon{flex:none;display:grid;justify-items:center;min-width:62px;font-weight:700;font-size:13px;line-height:1.35}
 .exped-mon .diario-sprite{margin-bottom:4px}
 .exped-mon small{font-weight:500;font-size:12px;color:var(--pr-tinta-2)}
-.exped-mon.com small{color:#12805c}
 .exped-cena .exped-achado{position:absolute;right:14px;bottom:14px}
-.exped-mon.com .diario-sprite{border:2px solid #20a878;background:#dff6e9}
-.exped-item{display:flex;align-items:center;gap:14px;margin-bottom:10px;padding:9px 14px;border-radius:15px;background:#fff1f7;border:1px solid #f0bcd3}
-.exped-item strong{font-size:16px}
-.exped-item strong,.exped-item small{display:block}
-.exped-item small{color:#7c4a60;font-weight:500;font-size:13px}
-@media(max-width:949px){.rancho-diario.rancho-exped{width:min(440px,92vw)}}
-@media(max-width:700px){.rancho-diario.rancho-exped{inset:auto 0 0;width:100%;height:auto;max-height:92dvh;padding:14px 14px max(12px,env(safe-area-inset-bottom))}}
-/* celular deitado: a cena inteira cabe sem rolar */
-@media(max-height:450px) and (min-width:701px){.exped-cena canvas{height:calc(100dvh - 112px);object-fit:cover;object-position:50% 40%}}
+/* escolhido, em todo o jogo: dourado com fio escuro */
+.exped-mon.com .diario-sprite{outline:3px solid var(--pr-sol);box-shadow:inset 0 0 0 2px var(--pr-sol-linha)}
+.exped-item{margin-bottom:10px;background:#fff1f7;border:1px solid #f0bcd3}
+.exped-item strong{display:block}
+.exped-item small{color:#7c4a60}

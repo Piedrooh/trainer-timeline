@@ -122,8 +122,8 @@
     botao.setAttribute('aria-label', 'Expedições'); botao.setAttribute('aria-haspopup', 'dialog'); botao.setAttribute('aria-controls', 'rancho-exped'); botao.setAttribute('aria-expanded', 'false');
     op.comandos.insertBefore(botao, op.antes || null);
     var painel = document.createElement('dialog');
-    painel.id = 'rancho-exped'; painel.className = 'rancho-diario rancho-exped'; painel.setAttribute('aria-labelledby', 'exped-titulo');
-    painel.innerHTML = '<div class="diario-head"><div class="diario-emblema exped-emblema" aria-hidden="true"></div><div class="diario-titles"><h2 id="exped-titulo">Expedições</h2><p>Explore e descubra</p></div><button type="button" class="diario-x exped-x" aria-label="Fechar expedições">×</button></div><div class="exped-corpo" tabindex="-1"></div>';
+    painel.id = 'rancho-exped'; painel.className = 'pr rancho-diario rancho-exped'; painel.setAttribute('aria-labelledby', 'exped-titulo');
+    painel.innerHTML = '<div class="diario-head pr-cab"><span class="pr-emblema" aria-hidden="true"><span class="pr-i expedicao"></span></span><div class="txt"><h2 class="pr-h2" id="exped-titulo">Expedições</h2><p class="pr-sub">Explore e descubra</p></div><button type="button" class="diario-x exped-x pr-ic p" aria-label="Fechar expedições"><i><span class="pr-i fecha"></span></i></button></div><div class="exped-corpo" tabindex="-1"></div>';
     var corpo = painel.querySelector('.exped-corpo');
 
     function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
@@ -184,7 +184,7 @@
       i.style.cssText = 'width:' + sp.w * k + 'px;height:' + sp.h * k + 'px;background-size:' + sp.w * sp.quadros * k + 'px ' + sp.h * k + 'px;--fim:-' + sp.w * sp.quadros * k + 'px;--n:' + sp.quadros;
       i.style.backgroundImage = 'url(' + JSON.stringify(base + sp.img) + ')'; if (calmo) i.style.animation = 'none'; return i;
     }
-    function selo(s, c) { return el('span', 'exped-selo ' + (s.ok ? 'ok' : c ? 'nao' : 'vazio'), s.selo); }
+    function selo(s, c) { return el('span', 'exped-selo pr-selo ponto ' + (s.ok ? 'ok' : c ? 'nao' : 'vazio'), s.selo); }
     function desenhaLista(c) {
       regras.lista().forEach(function (e) {
         var s = estado(e, c), p = regras.progresso(e.id), sim = aberta === e.id, item = el('div', 'exped-item-lista' + (s.ok ? ' ok' : '')), b = el('button', 'exped-card'), f = el('div', 'exped-cena'), mais = el('div', 'exped-mais');
@@ -204,7 +204,7 @@
     /* ao tocar no card: o que já foi descoberto e quem no rancho aprende a habilidade */
     function dentro(mais, e, c, p) {
       var podem = regras.quemPode(e.id, op.moradores()), h = e.requisito.habilidade.nome;
-      p.descobertas.forEach(function (d) { if (d.achada) mais.appendChild(junta(el('div', 'exped-item'), figura(d.sprite), junta(el('div'), el('strong', '', d.nome), el('small', '', (d.com ? 'com ' + d.com.nome + ', ' : '') + dia(d.em))))); });
+      p.descobertas.forEach(function (d) { if (d.achada) mais.appendChild(junta(el('div', 'exped-item pr-nota'), figura(d.sprite), junta(el('div', 'txt'), el('strong', 'pr-h3', d.nome), el('small', '', (d.com ? 'com ' + d.com.nome + ', ' : '') + dia(d.em))))); });
       if (!podem.length) { mais.appendChild(el('p', 'exped-ninguem', 'Ninguém do rancho aprende ' + h + ' ainda')); return; }
       var fila = el('ul', 'exped-fila'); fila.setAttribute('aria-label', 'Quem aprende ' + h);
       podem.slice(0, 12).forEach(function (r) { var com = c && c.id === r.id, li = junta(el('li', 'exped-mon' + (com ? ' com' : '')), op.retrato(r), el('span', '', r.nome), el('small', '', com ? 'com você' : op.onde(r))); fila.appendChild(li); });
@@ -213,7 +213,7 @@
     function pinta(ms) { telas.forEach(function (f) { f(ms / 1000 - relogio); }); }
     var raf=0; function gira(ms) { raf=0; if (!mostrando) return; if (!gira.u || ms - gira.u > 40) { gira.u = ms; pinta(ms); } raf=requestAnimationFrame(gira); }
     function desenha() { if (!mostrando) return; corpo.replaceChildren(); telas = []; relogio = performance.now() / 1000; desenhaLista(op.companheiro()); pinta(performance.now()); }
-    function lugar() { if (mostrando) painel.style.setProperty('--diario-top', Math.max(12, Math.min(op.mapa.getBoundingClientRect().top, innerHeight - 380)) + 'px'); }
+    function lugar() { if (mostrando && op.lugar) op.lugar(painel); }
     function fecha() { if (!mostrando) return; mostrando = false; if(raf)cancelAnimationFrame(raf);raf=0; telas = []; botao.setAttribute('aria-expanded', 'false'); if (painel.open) painel.close(); botao.focus({preventScroll: true}); }
     function abre() {
       if (mostrando) { fecha(); return; }
