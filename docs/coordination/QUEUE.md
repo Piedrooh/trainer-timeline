@@ -36,7 +36,7 @@ O [ROADMAP.md](ROADMAP.md) consolida **todas** as fases originais, inclusive as 
 | CON-03 | Direção de acontecimentos opcionais aprovada | Revisar o existente; não adicionar manutenção |
 | F4 | Treino de ação manual 1×1 e torneio autônomo publicados | Verificar integração de chave comandada e medalha individual; manter modalidades |
 | F5 | Arte, animação, áudio e UX em melhoria contínua | QA visual e performance |
-| F6 | Opcional, concept pendente | Decidir se haverá simulação limitada de ausência |
+| F6 | Pausada por Midas em 02/01 | Não desenvolver agora |
 | F7 | Beta, contas, Trainer Cards, abertura e evolução publicados | Beta-teste, regressão e dispositivos físicos |
 | AND | Adiada | Task independente quando o mantenedor solicitar |
 
@@ -242,3 +242,13 @@ Midas pediu reiniciar o concept de Expedições: rancho cozy como base, destinos
 
 ### 02/01 — Revisão de vida autônoma e relações (F1/F6)
 Midas observou ausência de novas rivalidades e passeios em 01/01. Auditoria da main confirmou: simulação pausa em aba oculta/fechada; retorno offline apenas recupera atributos, sem simular viagens; visita autônoma no diário só entra na primeira visita por habitat e passeio com treinador exige caminhar juntos. Encontros espontâneos têm piso de laço -15, enquanto rivalidade dinâmica exige -30, alcançável principalmente via Dojo/treino. Revisar como concept independente (raridade, progressão orgânica, limite e deduplicação da simulação entre sessões, histórico/múltiplos dispositivos, sem grind ou punição pela ausência). Nenhuma alteração de regras aprovada implicitamente. Hotfix do retorno noturno permanece isolado no PR #5.
+
+
+### Sprint paralelo 07 — 02/01/2027, 00h32 BRT
+Midas autorizou 3 frentes independentes, com visual como prioridade máxima. **Vida autônoma durante ausência (F6) foi explicitamente pausada; não desenvolver agora.** A Ilha EXP-MAP-01 segue Duet, hotfix noturno PR #5 em CI isolado.
+
+- **RANCH-VIS-01 / FIELD-05:** Dot prepara concepts privados do Posto e Floresta com linguagem visual Ranger, preservando estrutura/mapas e HUD HOME vigentes, sem publicar arte ou migrar o rancho. Aprovação visual do mantenedor precede a integração nos demais 11 habitats.
+- **REL-01 / F1/F3:** Dot prototipa rivalidades orgânicas raras em encontros recorrentes coerentes com Natures e vínculos; revisar piso -15 versus limiar -30, preservar vínculos/IDs explícitos, Diário e progresso. Dados sintéticos, sem punições, briga forçada ou novos passeios entre amigos.
+- **INPUT-01 / CON-21:** Dot prototipa adaptador isolado de gamepads Xbox/DualSense/equivalentes; oito direções, deadzone, interação, menus/foco, coexistência teclado/touch, desconexão e QA. Mapeamentos Dojo/Expedições depois.
+
+Escopos e pastas separados; resultados de concept/protótipo passam por revisão independente e aprovação antes de integração. Nenhuma mudança em main/beta/Firebase, dados privados ou arte aprovada por este sprint. Duet continua exclusivamente a frente EXP-MAP-01 previamente encaminhada; não duplicar as três tarefas.
