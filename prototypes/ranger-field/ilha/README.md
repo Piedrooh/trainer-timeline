@@ -75,7 +75,7 @@ Oeste (vila) e leste (fazenda) são as duas subidas. Fora dessas faixas ninguém
 ## Limitações
 
 - Não testado em celular de verdade, nem em Safari ou Firefox.
-- As 10 moitas de grama alta (68 células) são acréscimo ao layout R9 e esperam o olho do mantenedor.
+- As 10 moitas de grama alta (68 células) são acréscimo ao layout R9, aprovado pelo mantenedor em 2 de janeiro de 2027.
 - Samambaias e pedrinhas de até 12 px contam como chão e são atravessadas; as pedras maiores são sólidas.
 - Os andares são lógicos. O relevo já está pintado na arte, então o desenho usa altura 0; `rise` 1 e 2 nos mapas existe só porque o formato da FIELD-E exige valores crescentes.
 - Duas células diagonais, (10, 34) e (85, 55), foram abertas para a rota automática, que anda por células.
