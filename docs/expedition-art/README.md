@@ -2,7 +2,7 @@
 
 Conceito da primeira região de expedição, montado com os mapas reais das amostras privadas. As imagens foram entregues só ao mantenedor. Aqui ficam a descrição, os IDs das amostras e um layout sintético, sem nenhum pixel do acervo.
 
-- **Estado:** décima versão (R9). O visual da ilha foi aprovado pelo mantenedor em 01/01/2027, na R7. A arte dos dois interiores está pronta e espera a aprovação dele, assim como os ajustes da R8. Não é mapa final nem colisão final.
+- **Estado:** décima versão (R9). O visual da ilha foi aprovado pelo mantenedor em 01/01/2027, na R7. A arte dos dois interiores foi aprovada por ele no mesmo dia, às 23h30. Essa aprovação não cita os ajustes da R8 no exterior (tom do toco, plantas em volta e mata na saída norte), que ele já recebeu. Não é mapa final nem colisão final.
 - **Base:** `bf9b922a05bc4eacc16721989d9de68c0ccf83c0`
 - **Contrato:** `docs/coordination/SPRINT-PARALELO-06-FRENTES-ADICIONAIS.md`, na branch `coordination/pokeranch`
 
@@ -118,6 +118,5 @@ Na resolução do pixel, o mesmo percurso passou com um corpo circular de raio 7
 ## Em aberto
 
 1. Se as casas e o celeiro ganham função, e se a sede também ganha interior.
-2. Se a arte dos dois interiores está aprovada.
-3. O que é a descoberta opcional da toca.
-4. Qual missão da história abre a saída norte.
+2. O que é a descoberta opcional da toca.
+3. Qual missão da história abre a saída norte.
