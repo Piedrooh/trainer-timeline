@@ -1856,7 +1856,9 @@ function RanchV3(profiles, options) {
     /* a fila desliza com o dedo; com o mouse, as setas nas pontas e a rodinha levam ao resto */
     var fila=$('.diario-filters'),fa=$('.fila-seta.antes'),fd=$('.fila-seta.depois');
     function pontas(){var m=fila.scrollWidth-fila.clientWidth,x=fila.scrollLeft;fa.hidden=x<4;fd.hidden=x>m-4;fila.classList.toggle('tem-antes',!fa.hidden);fila.classList.toggle('tem-depois',!fd.hidden);}
-    function desliza(d){var calmo=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;fila.scrollBy({left:d*(fila.clientWidth-110),behavior:calmo?'auto':'smooth'});}
+    function desliza(d){var calmo=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;r=fila.getBoundingClientRect(),l=[].slice.call(fila.children),b;
+      if(d>0)b=l.find(function(e){return e.getBoundingClientRect().right>r.right-58;});else b=l.reverse().find(function(e){return e.getBoundingClientRect().left<r.left+58;});
+      if(!b)return;b=b.getBoundingClientRect();fila.scrollBy({left:d>0?b.left-r.left-58:b.right-r.right+58,behavior:calmo?'auto':'smooth'});}   /* o primeiro que estava cortado vira o primeiro inteiro */
     fa.onclick=function(){desliza(-1);};fd.onclick=function(){desliza(1);};fila.addEventListener('scroll',pontas,{passive:true});
     fila.addEventListener('wheel',function(e){if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||fila.scrollWidth<=fila.clientWidth)return;e.preventDefault();fila.scrollLeft+=e.deltaMode===1?e.deltaY*32:e.deltaY;},{passive:false});
     if(window.ResizeObserver)new ResizeObserver(pontas).observe(fila);
