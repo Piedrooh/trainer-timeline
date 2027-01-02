@@ -35,7 +35,7 @@
 | F3 | Diário, interações, talentos do companheiro, Compêndio e acontecimentos especiais | Diário e talentos publicados; Compêndio/troféus integrados ainda pendentes |
 | F4 | Treino e torneio do Dojo comandado, balanceamento e medalhas | Treino de ação 1×1 e torneio autônomo existentes; integração da modalidade comandada à chave e medalha individual a validar |
 | F5 | Arte, sprites, animações, efeitos, áudio, mapas, UI e acessibilidade | Melhorias publicadas; polimento contínuo |
-| F6 | Simulação limitada durante ausência do jogador | Opcional; concept/decisão pendente |
+| F6 | Simulação limitada durante ausência do jogador | Pausada por Midas em 02/01; não desenvolver agora |
 | F7 | Beta: login, isolamento de contas, Trainer Cards, rancho pessoal, evolução e PWA | Base publicada; beta-teste e validação em dispositivos reais contínuos |
 | F8 | Novos sistemas: CON-04 a CON-21 | Concepts a definir, vide tabela abaixo |
 | AND | Reformulação Android | Adiada; tarefa nova e independente |
@@ -154,7 +154,7 @@ Pedido do mantenedor: definir as quatorze ideias abaixo antes de implementar. S�
 | CON-17 | Mega Evolução e transformações temporárias | Concept a definir | Reutilizar botão Evoluir contextualmente em dungeons/combates elegíveis; regras de forma, duração, balanceamento e reversão; sem alterar coleção permanente. |
 | CON-18 | Motor de campo estilo Ranger | Sprint FIELD em andamento | Motor próprio de renderização, profundidade, movimento, colisão e altura; prova jogável antes da região completa. |
 | CON-19 | Main Story e Side Quests | Direção aprovada; concept a definir | Campanha original em capítulos e missões, personagens recorrentes, side quests independentes; rancho permanece livre. |
-| CON-21 | Suporte a gamepads no rancho | Requisito registrado; concept e protótipo pendentes | Xbox, DualSense e equivalentes; movimentação, interação, menus, convivência com teclado/toque; QA USB/Bluetooth e Android/desktop. |
+| CON-21 | Suporte a gamepads no rancho | Protótipo isolado em andamento | Xbox, DualSense e equivalentes; movimentação, interação, menus, convivência com teclado/toque; QA USB/Bluetooth e Android/desktop. |
 
 Os briefings, critérios de aprovação e dependências estão em [NEXT-CONCEPTS.md — próximas etapas](NEXT-CONCEPTS.md#próximas-etapas--revisão-do-mantenedor). A [QUEUE.md](QUEUE.md#pr%C3%B3ximos-concepts--status-e-coordena%C3%A7%C3%A3o-dot--claude-duet) acompanha o status de cada item, sem abrir tarefas automaticamente.
 
@@ -321,3 +321,13 @@ A pedido de Midas: [CON-19 — Main Story & Side Quests](CON-19-MAIN-STORY-SIDE-
 
 ### 02/01 — Revisão de vida autônoma e relações (F1/F6)
 Midas observou ausência de novas rivalidades e passeios em 01/01. Auditoria da main confirmou: simulação pausa em aba oculta/fechada; retorno offline apenas recupera atributos, sem simular viagens; visita autônoma no diário só entra na primeira visita por habitat e passeio com treinador exige caminhar juntos. Encontros espontâneos têm piso de laço -15, enquanto rivalidade dinâmica exige -30, alcançável principalmente via Dojo/treino. Revisar como concept independente (raridade, progressão orgânica, limite e deduplicação da simulação entre sessões, histórico/múltiplos dispositivos, sem grind ou punição pela ausência). Nenhuma alteração de regras aprovada implicitamente. Hotfix do retorno noturno permanece isolado no PR #5.
+
+
+### Sprint paralelo 07 — 02/01/2027, 00h32 BRT
+Midas autorizou 3 frentes independentes, com visual como prioridade máxima. **Vida autônoma durante ausência (F6) foi explicitamente pausada; não desenvolver agora.** A Ilha EXP-MAP-01 segue Duet, hotfix noturno PR #5 em CI isolado.
+
+- **RANCH-VIS-01 / FIELD-05:** Dot prepara concepts privados do Posto e Floresta com linguagem visual Ranger, preservando estrutura/mapas e HUD HOME vigentes, sem publicar arte ou migrar o rancho. Aprovação visual do mantenedor precede a integração nos demais 11 habitats.
+- **REL-01 / F1/F3:** Dot prototipa rivalidades orgânicas raras em encontros recorrentes coerentes com Natures e vínculos; revisar piso -15 versus limiar -30, preservar vínculos/IDs explícitos, Diário e progresso. Dados sintéticos, sem punições, briga forçada ou novos passeios entre amigos.
+- **INPUT-01 / CON-21:** Dot prototipa adaptador isolado de gamepads Xbox/DualSense/equivalentes; oito direções, deadzone, interação, menus/foco, coexistência teclado/touch, desconexão e QA. Mapeamentos Dojo/Expedições depois.
+
+Escopos e pastas separados; resultados de concept/protótipo passam por revisão independente e aprovação antes de integração. Nenhuma mudança em main/beta/Firebase, dados privados ou arte aprovada por este sprint. Duet continua exclusivamente a frente EXP-MAP-01 previamente encaminhada; não duplicar as três tarefas.
